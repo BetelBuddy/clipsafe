@@ -3,6 +3,8 @@ import { toBlobURL, fetchFile } from '@ffmpeg/util';
 import { useVideoStore } from '@/stores/videoStore';
 
 let ffmpegInstance: FFmpeg | null = null;
+let ffmpegLoadPromise: Promise<FFmpeg> | null = null;
+const listenersAttached = new WeakSet<FFmpeg>();
 
 export function getFFmpeg(): FFmpeg {
   if (!ffmpegInstance) {
@@ -11,43 +13,46 @@ export function getFFmpeg(): FFmpeg {
   return ffmpegInstance;
 }
 
-export async function loadFFmpeg(): Promise<FFmpeg> {
+export function loadFFmpeg(): Promise<FFmpeg> {
   const ffmpeg = getFFmpeg();
   const store = useVideoStore.getState();
 
-  if (store.ffmpegLoaded) return ffmpeg;
-  if (store.ffmpegLoading) {
-    // Wait for existing load
-    return new Promise((resolve) => {
-      const unsub = useVideoStore.subscribe((s) => {
-        if (s.ffmpegLoaded) { unsub(); resolve(ffmpeg); }
-      });
-    });
-  }
+  if (store.ffmpegLoaded) return Promise.resolve(ffmpeg);
+  if (ffmpegLoadPromise) return ffmpegLoadPromise;
 
   store.setFFmpegState(false, true);
 
-  ffmpeg.on('progress', ({ progress }) => {
-    useVideoStore.getState().setProgress(Math.round(progress * 100));
-  });
-
-  ffmpeg.on('log', ({ message }) => {
-    useVideoStore.getState().appendLog(message);
-  });
-
-  try {
-    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
-    await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+  if (!listenersAttached.has(ffmpeg)) {
+    ffmpeg.on('progress', ({ progress }) => {
+      useVideoStore.getState().setProgress(Math.round(progress * 100));
     });
-    store.setFFmpegState(true, false);
-  } catch (e) {
-    store.setFFmpegState(false, false);
-    throw e;
+
+    ffmpeg.on('log', ({ message }) => {
+      useVideoStore.getState().appendLog(message);
+    });
+
+    listenersAttached.add(ffmpeg);
   }
 
-  return ffmpeg;
+  ffmpegLoadPromise = (async () => {
+    try {
+      const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
+      const [coreURL, wasmURL] = await Promise.all([
+        toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+        toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+      ]);
+      await ffmpeg.load({ coreURL, wasmURL });
+      useVideoStore.getState().setFFmpegState(true, false);
+      return ffmpeg;
+    } catch (e) {
+      useVideoStore.getState().setFFmpegState(false, false);
+      throw e;
+    } finally {
+      ffmpegLoadPromise = null;
+    }
+  })();
+
+  return ffmpegLoadPromise;
 }
 
 export { fetchFile };
@@ -67,22 +72,34 @@ export async function runFFmpegCommand(
   args: string[],
   outputFileName: string
 ): Promise<{ url: string; size: number }> {
-  const ffmpeg = await loadFFmpeg();
-  const store = useVideoStore.getState();
-  store.setProcessing(true);
+  const initialStore = useVideoStore.getState();
+  const existingLabel = initialStore.isProcessing ? initialStore.processingLabel : '';
+  const needsEngineLoad = !initialStore.ffmpegLoaded;
 
-  await ffmpeg.writeFile('input', await fetchFile(inputFile));
-  await ffmpeg.exec(args);
-  const data = await ffmpeg.readFile(outputFileName);
-  const rawData = data as unknown;
-  const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
-  const url = URL.createObjectURL(blob);
+  initialStore.setProcessing(true, needsEngineLoad ? 'Loading video engine...' : existingLabel);
 
-  try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-  try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+  try {
+    const ffmpeg = await loadFFmpeg();
+    if (needsEngineLoad) {
+      useVideoStore.getState().setProcessing(true, existingLabel);
+    }
 
-  store.setOutput(url, blob.size, outputFileName);
-  return { url, size: blob.size };
+    await ffmpeg.writeFile('input', await fetchFile(inputFile));
+    await ffmpeg.exec(args);
+    const data = await ffmpeg.readFile(outputFileName);
+    const rawData = data as unknown;
+    const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
+    const url = URL.createObjectURL(blob);
+
+    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+
+    useVideoStore.getState().setOutput(url, blob.size, outputFileName);
+    return { url, size: blob.size };
+  } catch (e) {
+    useVideoStore.getState().setProcessing(false);
+    throw e;
+  }
 }
 
 export function triggerDownload(url: string, filename: string) {
