@@ -1,10 +1,20 @@
 import { useEditorStore, type FilterConfig } from '@/stores/editorStore';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/button';
 import { Trash2, Plus, GripVertical, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+
+const CLIP_COLORS = [
+  { value: 'hsl(0 100% 62%)', name: 'Red' },
+  { value: 'hsl(210 100% 56%)', name: 'Blue' },
+  { value: 'hsl(142 72% 46%)', name: 'Green' },
+  { value: 'hsl(48 96% 53%)', name: 'Yellow' },
+  { value: 'hsl(280 87% 65%)', name: 'Purple' },
+  { value: 'hsl(180 60% 45%)', name: 'Teal' },
+];
 
 const AVAILABLE_FILTERS = [
   { type: 'blur', label: 'Blur', defaults: { intensity: 5 } },
@@ -22,6 +32,7 @@ const AVAILABLE_FILTERS = [
 ];
 
 export function PropertiesPanel() {
+  const baseId = useId();
   const { selection, clips, updateClip, addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed } = useEditorStore();
   const [showFilterPicker, setShowFilterPicker] = useState(false);
 
@@ -51,8 +62,9 @@ export function PropertiesPanel() {
       <div className="flex-1 p-3 overflow-y-auto space-y-4 text-xs">
         {/* Clip name */}
         <div>
-          <label className="text-muted-foreground block mb-1">Label</label>
+          <Label htmlFor={`${baseId}-label`} className="text-xs font-normal text-muted-foreground block mb-1">Label</Label>
           <Input
+            id={`${baseId}-label`}
             value={selectedClip.label}
             onChange={(e) => updateClip(clipId, { label: e.target.value })}
             className="h-7 text-xs"
@@ -62,8 +74,9 @@ export function PropertiesPanel() {
         {/* Time controls */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-muted-foreground block mb-1">Start (s)</label>
+            <Label htmlFor={`${baseId}-start`} className="text-xs font-normal text-muted-foreground block mb-1">Start (s)</Label>
             <Input
+              id={`${baseId}-start`}
               type="number"
               step="0.1"
               value={selectedClip.startOnTimeline.toFixed(2)}
@@ -72,8 +85,9 @@ export function PropertiesPanel() {
             />
           </div>
           <div>
-            <label className="text-muted-foreground block mb-1">Duration (s)</label>
+            <Label htmlFor={`${baseId}-duration`} className="text-xs font-normal text-muted-foreground block mb-1">Duration (s)</Label>
             <Input
+              id={`${baseId}-duration`}
               type="number"
               step="0.1"
               value={selectedClip.duration.toFixed(2)}
@@ -82,8 +96,9 @@ export function PropertiesPanel() {
             />
           </div>
           <div>
-            <label className="text-muted-foreground block mb-1">Trim In</label>
+            <Label htmlFor={`${baseId}-trim-in`} className="text-xs font-normal text-muted-foreground block mb-1">Trim In</Label>
             <Input
+              id={`${baseId}-trim-in`}
               type="number"
               step="0.1"
               value={selectedClip.trimStart.toFixed(2)}
@@ -92,8 +107,9 @@ export function PropertiesPanel() {
             />
           </div>
           <div>
-            <label className="text-muted-foreground block mb-1">Trim Out</label>
+            <Label htmlFor={`${baseId}-trim-out`} className="text-xs font-normal text-muted-foreground block mb-1">Trim Out</Label>
             <Input
+              id={`${baseId}-trim-out`}
               type="number"
               step="0.1"
               value={selectedClip.trimEnd.toFixed(2)}
@@ -105,8 +121,10 @@ export function PropertiesPanel() {
 
         {/* Opacity */}
         <div>
-          <label className="text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</label>
+          <Label id={`${baseId}-opacity`} className="text-xs font-normal text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</Label>
           <Slider
+            aria-labelledby={`${baseId}-opacity`}
+            aria-valuetext={`${Math.round((selectedClip.opacity ?? 1) * 100)}%`}
             value={[(selectedClip.opacity ?? 1) * 100]}
             onValueChange={([v]) => setClipOpacity(clipId, v / 100)}
             max={100} min={0} step={1}
@@ -115,8 +133,10 @@ export function PropertiesPanel() {
 
         {/* Volume */}
         <div>
-          <label className="text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</label>
+          <Label id={`${baseId}-volume`} className="text-xs font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
           <Slider
+            aria-labelledby={`${baseId}-volume`}
+            aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`}
             value={[(selectedClip.volume ?? 1) * 100]}
             onValueChange={([v]) => setClipVolume(clipId, v / 100)}
             max={200} min={0} step={1}
@@ -125,8 +145,10 @@ export function PropertiesPanel() {
 
         {/* Speed */}
         <div>
-          <label className="text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</label>
+          <Label id={`${baseId}-speed`} className="text-xs font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
           <Slider
+            aria-labelledby={`${baseId}-speed`}
+            aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`}
             value={[(selectedClip.speed ?? 1) * 100]}
             onValueChange={([v]) => setClipSpeed(clipId, v / 100)}
             max={400} min={25} step={5}
@@ -135,14 +157,17 @@ export function PropertiesPanel() {
 
         {/* Color picker */}
         <div>
-          <label className="text-muted-foreground block mb-1">Clip Color</label>
-          <div className="flex gap-1.5">
-            {['hsl(0 100% 62%)', 'hsl(210 100% 56%)', 'hsl(142 72% 46%)', 'hsl(48 96% 53%)', 'hsl(280 87% 65%)', 'hsl(180 60% 45%)'].map((c) => (
+          <span id={`${baseId}-color`} className="text-muted-foreground block mb-1">Clip Color</span>
+          <div className="flex gap-1.5" role="group" aria-labelledby={`${baseId}-color`}>
+            {CLIP_COLORS.map((c) => (
               <button
-                key={c}
-                className={cn('w-5 h-5 rounded-full border-2 transition-transform', selectedClip.color === c ? 'border-foreground scale-125' : 'border-transparent')}
-                style={{ backgroundColor: c }}
-                onClick={() => updateClip(clipId, { color: c })}
+                key={c.value}
+                type="button"
+                aria-label={`Set clip color to ${c.name}`}
+                aria-pressed={selectedClip.color === c.value}
+                className={cn('w-5 h-5 rounded-full border-2 transition-transform', selectedClip.color === c.value ? 'border-foreground scale-125' : 'border-transparent')}
+                style={{ backgroundColor: c.value }}
+                onClick={() => updateClip(clipId, { color: c.value })}
               />
             ))}
           </div>
@@ -151,10 +176,16 @@ export function PropertiesPanel() {
         {/* Filter stack */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-muted-foreground">Filters ({selectedClip.filters.length})</label>
-            <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setShowFilterPicker(!showFilterPicker)}>
-              <Plus className="w-3 h-3" />
-            </Button>
+            <span className="text-muted-foreground">Filters ({selectedClip.filters.length})</span>
+            <IconButton
+              variant="ghost"
+              className="h-5 w-5"
+              aria-label="Add filter"
+              aria-expanded={showFilterPicker}
+              onClick={() => setShowFilterPicker(!showFilterPicker)}
+            >
+              <Plus className="w-3 h-3" aria-hidden="true" />
+            </IconButton>
           </div>
 
           {showFilterPicker && (
@@ -162,6 +193,7 @@ export function PropertiesPanel() {
               {AVAILABLE_FILTERS.map((f) => (
                 <button
                   key={f.type}
+                  type="button"
                   className="w-full text-left px-2 py-1 text-[10px] hover:bg-surface-elevated rounded transition-colors"
                   onClick={() => {
                     addFilterToClip(clipId, { id: crypto.randomUUID(), type: f.type, params: { ...f.defaults } });
@@ -178,12 +210,17 @@ export function PropertiesPanel() {
             <div className="text-muted-foreground text-[10px] text-center py-2">No filters applied</div>
           ) : (
             <div className="space-y-1">
-              {selectedClip.filters.map((f, i) => (
+              {selectedClip.filters.map((f) => (
                 <div key={f.id} className="flex items-center gap-1 bg-surface-elevated rounded px-2 py-1">
-                  <GripVertical className="w-3 h-3 text-muted-foreground/40 cursor-grab flex-shrink-0" />
+                  <GripVertical className="w-3 h-3 text-muted-foreground/40 cursor-grab flex-shrink-0" aria-hidden="true" />
                   <span className="flex-1 text-[10px] font-medium">{f.type}</span>
-                  <button onClick={() => removeFilterFromClip(clipId, f.id)} className="text-destructive hover:text-destructive/80">
-                    <Trash2 className="w-3 h-3" />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${f.type} filter`}
+                    onClick={() => removeFilterFromClip(clipId, f.id)}
+                    className="text-destructive hover:text-destructive/80"
+                  >
+                    <Trash2 className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </div>
               ))}

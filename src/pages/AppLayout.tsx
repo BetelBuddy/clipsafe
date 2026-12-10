@@ -2,7 +2,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Film, Menu, Search, Keyboard, ChevronDown, Sun, Moon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { FFmpegLoader } from '@/components/FFmpegLoader';
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -56,8 +56,8 @@ function MobileNavSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button className="p-2 hover:bg-muted/50 rounded-md transition-colors">
-          <Menu className="w-5 h-5" />
+        <button type="button" aria-label="Open navigation menu" className="p-2 hover:bg-muted/50 rounded-md transition-colors">
+          <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[300px] p-0 flex flex-col">
@@ -68,10 +68,11 @@ function MobileNavSheet() {
             <span>ClipSafe Tools</span>
           </SheetTitle>
           <div className="relative mt-2">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               type="text"
               placeholder="Search tools..."
+              aria-label="Search tools"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-9 text-sm"
@@ -178,21 +179,22 @@ export default function AppLayout() {
               <Badge variant="secondary" className="px-1 py-0 h-3 text-[8px] font-bold opacity-70 flex-shrink-0">BETA</Badge>
             </Link>
             <div className="ml-auto flex items-center gap-1">
-              <Button
+              <IconButton
                 variant="ghost"
-                size="icon"
+                aria-label="Toggle theme"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="h-9 w-9 rounded-md"
               >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                <span className="sr-only">Toggle theme</span>
-              </Button>
+                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+              </IconButton>
               <button
+                type="button"
+                aria-label="Keyboard shortcuts"
                 onClick={() => setShowHelp(true)}
                 className="p-2 hover:bg-muted/50 rounded-md transition-colors"
               >
-                <Keyboard className="w-5 h-5 text-muted-foreground" />
+                <Keyboard className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
               </button>
             </div>
           </header>
@@ -205,16 +207,15 @@ export default function AppLayout() {
               <span className="text-xs font-bold">ClipSafe</span>
               <Badge variant="secondary" className="px-1 py-0 h-3 text-[8px] font-bold opacity-70">BETA</Badge>
             </div>
-            <Button
+            <IconButton
               variant="ghost"
-              size="icon"
+              aria-label="Toggle theme"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="h-8 w-8 rounded-md"
             >
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">Toggle theme</span>
-            </Button>
+              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+            </IconButton>
           </header>
 
           {/* Main Area */}

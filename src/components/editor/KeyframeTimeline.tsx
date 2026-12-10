@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useKeyframeStore, ANIMATABLE_PROPERTIES, type Keyframe } from '@/stores/keyframeStore';
 import { useEditorStore } from '@/stores/editorStore';
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Diamond, Plus, Trash2 } from 'lucide-react';
@@ -60,9 +60,9 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" size="icon" className="h-7 w-7" onClick={handleAddKeyframe}>
-          <Plus className="w-3 h-3" />
-        </Button>
+        <IconButton variant="outline" className="h-7 w-7" onClick={handleAddKeyframe} aria-label="Add keyframe">
+          <Plus className="w-3 h-3" aria-hidden="true" />
+        </IconButton>
       </div>
 
       {/* List of keyframes for selected property */}
@@ -116,6 +116,7 @@ function KeyframeRow({
           min={propDef.min}
           max={propDef.max}
           step={'step' in propDef ? propDef.step : 1}
+          aria-label={`${propDef.label} value`}
           className="h-1"
         />
       </div>
@@ -131,9 +132,9 @@ function KeyframeRow({
         <option value="ease-out">Out</option>
         <option value="ease-in-out">InOut</option>
       </select>
-      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); onDelete(); }}>
-        <Trash2 className="w-2.5 h-2.5" />
-      </Button>
+      <IconButton variant="ghost" className="h-5 w-5" aria-label="Delete keyframe" onClick={(e) => { e.stopPropagation(); onDelete(); }}>
+        <Trash2 className="w-2.5 h-2.5" aria-hidden="true" />
+      </IconButton>
     </div>
   );
 }

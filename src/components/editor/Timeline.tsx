@@ -3,7 +3,7 @@ import { useEditorStore, type Track, type Clip, getNextClipColor } from '@/store
 import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
 import { cn } from '@/lib/utils';
 import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions, Music } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { buildMediaFile } from '@/lib/mediaImport';
 
 function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
@@ -415,28 +415,28 @@ export function Timeline() {
     <div className="h-full flex flex-col bg-card" onClick={(e) => { if (e.target === e.currentTarget) clearSelection(); }}>
       {/* Timeline header */}
       <div className="flex items-center gap-1 px-2 py-1 border-b border-border flex-shrink-0">
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => addTrack('video')}>
-          <Plus className="w-3 h-3" />
-        </Button>
+        <IconButton variant="ghost" className="h-6 w-6" onClick={() => addTrack('video')} aria-label="Add video track">
+          <Plus className="w-3 h-3" aria-hidden="true" />
+        </IconButton>
         <span className="text-[10px] text-muted-foreground">Add Track</span>
         <div className="flex-1" />
         <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={splitClipAtPlayhead}>
-          <Scissors className="w-3 h-3" /> Split
+          <Scissors className="w-3 h-3" aria-hidden="true" /> Split
         </Button>
         <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={duplicateSelected}>
-          <Copy className="w-3 h-3" /> Dup
+          <Copy className="w-3 h-3" aria-hidden="true" /> Dup
         </Button>
         <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1 text-destructive" onClick={deleteSelected}>
-          <Trash2 className="w-3 h-3" /> Del
+          <Trash2 className="w-3 h-3" aria-hidden="true" /> Del
         </Button>
         <div className="w-px h-4 bg-border mx-1" />
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)}>
-          <ZoomOut className="w-3 h-3" />
-        </Button>
+        <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)} aria-label="Zoom out timeline">
+          <ZoomOut className="w-3 h-3" aria-hidden="true" />
+        </IconButton>
         <span className="text-[10px] text-muted-foreground font-mono w-8 text-center">{Math.round(zoom)}%</span>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setZoom(zoom * 1.33)}>
-          <ZoomIn className="w-3 h-3" />
-        </Button>
+        <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 1.33)} aria-label="Zoom in timeline">
+          <ZoomIn className="w-3 h-3" aria-hidden="true" />
+        </IconButton>
       </div>
 
       {/* Timeline body */}
