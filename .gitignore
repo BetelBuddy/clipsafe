@@ -40,5 +40,6 @@ Thumbs.db
 *.diff
 
 # Scripts & Automation
-scripts/
+scripts/*
+!scripts/*.mjs
 *.py

@@ -25,7 +25,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "seo:generate": "node scripts/generate-seo-assets.mjs",
+    "seo:prerender": "node scripts/prerender-seo.mjs",
+    "build": "node scripts/generate-seo-assets.mjs && vite build && node scripts/prerender-seo.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",

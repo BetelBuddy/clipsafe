@@ -1,6 +1,19 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useMemo, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { TOOLS, CATEGORIES, searchTools, type ToolDef, type ToolCategory } from '@/lib/toolRegistry';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const toolsPageSEO: PageSEO = {
+  path: CORE_PAGES.tools.path,
+  title: CORE_PAGES.tools.title,
+  description: CORE_PAGES.tools.description,
+  ogType: 'website',
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Tools', path: '/tools' },
+  ],
+};
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,7 +80,8 @@ function ToolCard({ tool, isFav, onToggleFav }: { tool: ToolDef; isFav: boolean;
 }
 
 export default function ToolsBrowserPage() {
-  const [query, setQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'favorites' | 'recent'>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const recents = useMemo(() => loadRecents(), []);
@@ -101,6 +115,7 @@ export default function ToolsBrowserPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead seo={toolsPageSEO} />
       {/* Header */}
       <div className="border-b border-border bg-card">
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
