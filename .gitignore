@@ -15,6 +15,7 @@ bun.lockb
 # Build
 dist/
 dist-ssr/
+public/ffmpeg/
 
 # Environment
 .env
