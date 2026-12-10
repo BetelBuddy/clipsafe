@@ -1,76 +1,106 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TOOLS, CATEGORIES, searchTools, type ToolDef, type ToolCategory } from '@/lib/toolRegistry';
+import { useTheme } from 'next-themes';
+import {
+  TOOLS,
+  CATEGORIES,
+  searchTools,
+  type ToolDef,
+  type ToolCategory,
+} from '@/lib/toolRegistry';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Star, Clock, ChevronRight, Film, ArrowLeft, Twitter } from 'lucide-react';
+import { Search, Star, Clock, ChevronRight, Film, Sun, Moon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const FAVORITES_KEY = 'clipsafe_fav_tools';
 const RECENTS_KEY = 'clipsafe_recent_tools';
 
 function loadFavorites(): string[] {
-  try { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+  } catch {
+    return [];
+  }
 }
-function saveFavorites(ids: string[]) { localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids)); }
+
+function saveFavorites(ids: string[]) {
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+}
 
 function loadRecents(): string[] {
-  try { return JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]'); } catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]');
+  } catch {
+    return [];
+  }
 }
+
 function addRecent(id: string) {
   const recents = loadRecents().filter((r) => r !== id);
   recents.unshift(id);
   localStorage.setItem(RECENTS_KEY, JSON.stringify(recents.slice(0, 10)));
 }
 
-function ToolCard({ tool, isFav, onToggleFav }: { tool: ToolDef; isFav: boolean; onToggleFav: () => void }) {
+function ToolCard({
+  tool,
+  isFav,
+  onToggleFav,
+}: {
+  tool: ToolDef;
+  isFav: boolean;
+  onToggleFav: () => void;
+}) {
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.15 }}
-    >
-      <div className="group relative rounded-lg bg-card border border-border hover:border-primary/40 hover:shadow-glow-primary transition-all duration-200">
-        <Link
-          to={`/app/${tool.id}`}
-          onClick={() => addRecent(tool.id)}
-          className="block p-4"
-        >
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-surface-elevated flex items-center justify-center flex-shrink-0 group-hover:bg-primary/10 transition-colors">
-              <tool.icon className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-sm">{tool.title}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{tool.description}</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-1" />
+    <div className="group relative rounded-2xl bg-card border border-border shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150">
+      <Link
+        to={`/app/${tool.id}`}
+        onClick={() => addRecent(tool.id)}
+        className="flex items-start gap-3.5 p-4 pr-10"
+      >
+        <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-border/60 flex items-center justify-center flex-shrink-0 text-foreground group-hover:text-primary group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
+          <tool.icon className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-semibold text-sm text-foreground truncate">{tool.title}</h3>
+            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 opacity-0 group-hover:opacity-100 group-hover:text-primary transition-all flex-shrink-0" />
           </div>
-        </Link>
-        <button
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleFav(); }}
-          className={cn(
-            'absolute top-2 right-2 p-1 rounded-md transition-all',
-            isFav ? 'text-secondary' : 'text-muted-foreground/30 hover:text-muted-foreground/60'
-          )}
-        >
-          <Star className={cn('w-3.5 h-3.5', isFav && 'fill-current')} />
-        </button>
-      </div>
-    </motion.div>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+            {tool.description}
+          </p>
+        </div>
+      </Link>
+      <button
+        type="button"
+        aria-label={isFav ? `Remove ${tool.title} from favorites` : `Add ${tool.title} to favorites`}
+        aria-pressed={isFav}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onToggleFav();
+        }}
+        className={cn(
+          'absolute top-3 right-3 p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          isFav
+            ? 'text-primary bg-primary/10'
+            : 'text-muted-foreground/40 hover:text-foreground hover:bg-surface-elevated'
+        )}
+      >
+        <Star className={cn('w-3.5 h-3.5', isFav && 'fill-current')} />
+      </button>
+    </div>
   );
 }
 
+type FilterOption = ToolCategory | 'all' | 'favorites' | 'recent';
+
 export default function ToolsBrowserPage() {
+  const { resolvedTheme, setTheme } = useTheme();
   const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'favorites' | 'recent'>('all');
+  const [activeCategory, setActiveCategory] = useState<FilterOption>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
-  const recents = useMemo(() => loadRecents(), []);
+  const isDark = resolvedTheme === 'dark';
 
   const toggleFav = useCallback((id: string) => {
     setFavorites((prev) => {
@@ -81,171 +111,249 @@ export default function ToolsBrowserPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    let tools = query ? searchTools(query) : TOOLS;
-    if (activeCategory === 'favorites') tools = tools.filter((t) => favorites.includes(t.id));
-    else if (activeCategory === 'recent') {
+    let tools = query.trim() ? searchTools(query) : TOOLS;
+    if (activeCategory === 'favorites') {
+      tools = tools.filter((t) => favorites.includes(t.id));
+    } else if (activeCategory === 'recent') {
       const recentIds = loadRecents();
-      tools = recentIds.map((id) => tools.find((t) => t.id === id)).filter(Boolean) as ToolDef[];
+      tools = recentIds
+        .map((id) => tools.find((t) => t.id === id))
+        .filter(Boolean) as ToolDef[];
+    } else if (activeCategory !== 'all') {
+      tools = tools.filter((t) => t.category === activeCategory);
     }
-    else if (activeCategory !== 'all') tools = tools.filter((t) => t.category === activeCategory);
     return tools;
   }, [query, activeCategory, favorites]);
 
   const groupedByCategory = useMemo(() => {
-    if (activeCategory !== 'all' || query) return null;
+    if (activeCategory !== 'all' || query.trim()) return null;
     const groups: Record<string, ToolDef[]> = {};
-    CATEGORIES.forEach((c) => { groups[c.id] = []; });
-    TOOLS.forEach((t) => { if (groups[t.category]) groups[t.category].push(t); });
+    CATEGORIES.forEach((c) => {
+      groups[c.id] = [];
+    });
+    TOOLS.forEach((t) => {
+      if (groups[t.category]) groups[t.category].push(t);
+    });
     return groups;
   }, [activeCategory, query]);
 
+  const resetFilters = () => {
+    setQuery('');
+    setActiveCategory('all');
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="border-b border-border bg-card">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Link to="/" className="flex items-center gap-1.5 flex-shrink-0">
-                <img src="/logo.png" className="w-8 sm:w-16 h-8 sm:h-16 object-contain dark:hidden" alt="ClipSafe Logo" />
-                <img src="/logo-white.png" className="w-8 sm:w-16 h-8 sm:h-16 object-contain hidden dark:block" alt="ClipSafe Logo" />
-                <span className="font-bold text-base sm:text-lg">ClipSafe</span>
-              </Link>
-              <div className="hidden sm:flex items-center gap-1.5 ml-2">
-                <span className="text-muted-foreground text-sm">/ Tools</span>
-                <span className="text-muted-foreground opacity-30 mx-1">|</span>
-                <a 
-                  href="https://github.com/BetelBuddy/clipsafe" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Twitter className="w-2.5 h-2.5 fill-current" />
-                  <span>@BetelBuddy</span>
-                </a>
-              </div>
-            </div>
-            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[8px] font-bold opacity-70">BETA</Badge>
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight">
+              <img src="/logo.png" className="w-8 h-8 object-contain dark:hidden" alt="ClipSafe" />
+              <img src="/logo-white.png" className="w-8 h-8 object-contain hidden dark:block" alt="ClipSafe" />
+              <span>ClipSafe</span>
+            </Link>
+            <span className="text-muted-foreground/40">/</span>
+            <span className="text-sm font-medium text-muted-foreground truncate">Tools</span>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 55+ tools..."
-                className="pl-9 h-10 bg-surface border-border"
-              />
-            </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle theme"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
             <Link to="/editor">
-              <Button variant="outline" className="h-10 whitespace-nowrap">
-                <ArrowLeft className="w-4 h-4 mr-2" /> Back to Editor
+              <Button size="sm" className="h-9 px-4 gap-1.5">
+                <Film className="w-3.5 h-3.5" />
+                <span>Open Video Editor</span>
               </Button>
             </Link>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Sidebar categories */}
-          <aside className="w-full md:w-48 flex-shrink-0">
-            <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
-              <button
-                onClick={() => setActiveCategory('all')}
-                className={cn(
-                  'flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors',
-                  activeCategory === 'all' ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
-                )}
-              >
-                All Tools
-                <span className="text-[10px] ml-auto opacity-60">{TOOLS.length}</span>
-              </button>
-              <button
-                onClick={() => setActiveCategory('favorites')}
-                className={cn(
-                  'flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors',
-                  activeCategory === 'favorites' ? 'bg-secondary/10 text-secondary font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
-                )}
-              >
-                <Star className="w-3.5 h-3.5" /> Favorites
-                <span className="text-[10px] ml-auto opacity-60">{favorites.length}</span>
-              </button>
-              <button
-                onClick={() => setActiveCategory('recent')}
-                className={cn(
-                  'flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors',
-                  activeCategory === 'recent' ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
-                )}
-              >
-                <Clock className="w-3.5 h-3.5" /> Recent
-              </button>
-              <div className="hidden md:block w-full h-px bg-border my-2" />
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={cn(
-                    'flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors',
-                    activeCategory === cat.id ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
-                  )}
-                >
-                  <cat.icon className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span className="hidden md:inline">{cat.title}</span>
-                  <span className="md:hidden">{cat.title}</span>
-                </button>
-              ))}
-            </div>
-          </aside>
+      <main className="max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-12">
+        {/* Page Heading & Search */}
+        <div className="max-w-2xl space-y-2 mb-6">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+            All video tools
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Every tool runs 100% locally in your browser with zero uploads.
+          </p>
+        </div>
 
-          {/* Tool grid */}
-          <div className="flex-1">
-            {groupedByCategory && !query ? (
-              // Grouped view
-              <div className="space-y-8">
-                {CATEGORIES.map((cat) => {
-                  const tools = groupedByCategory[cat.id];
-                  if (!tools || tools.length === 0) return null;
-                  return (
-                    <div key={cat.id}>
-                      <div className="flex items-center gap-2 mb-3">
-                        <cat.icon className="w-4 h-4 text-primary" />
-                        <h2 className="font-semibold text-sm">{cat.title}</h2>
-                        <span className="text-[10px] text-muted-foreground">{tools.length}</span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        <AnimatePresence mode="popLayout">
-                          {tools.map((tool) => (
-                            <ToolCard key={tool.id} tool={tool} isFav={favorites.includes(tool.id)} onToggleFav={() => toggleFav(tool.id)} />
-                          ))}
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  );
-                })}
+        <div className="relative max-w-xl mb-6">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search tools (e.g. trim, compress, gif, subtitles)..."
+            aria-label="Search tools"
+            className="pl-10 pr-10 h-11 bg-surface border-border rounded-xl"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Category Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Filter tools by category"
+          className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 -mx-1 px-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'all'}
+            onClick={() => setActiveCategory('all')}
+            className={cn(
+              'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
+              activeCategory === 'all'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-surface text-muted-foreground border-border hover:text-foreground hover:bg-surface-elevated'
+            )}
+          >
+            All ({TOOLS.length})
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'favorites'}
+            onClick={() => setActiveCategory('favorites')}
+            className={cn(
+              'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
+              activeCategory === 'favorites'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-surface text-muted-foreground border-border hover:text-foreground hover:bg-surface-elevated'
+            )}
+          >
+            <Star className="w-3.5 h-3.5" />
+            Favorites{favorites.length > 0 ? ` (${favorites.length})` : ''}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'recent'}
+            onClick={() => setActiveCategory('recent')}
+            className={cn(
+              'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
+              activeCategory === 'recent'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-surface text-muted-foreground border-border hover:text-foreground hover:bg-surface-elevated'
+            )}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            Recent
+          </button>
+
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat.id}
+              onClick={() => setActiveCategory(cat.id)}
+              className={cn(
+                'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
+                activeCategory === cat.id
+                  ? 'bg-foreground text-background border-foreground'
+                  : 'bg-surface text-muted-foreground border-border hover:text-foreground hover:bg-surface-elevated'
+              )}
+            >
+              {cat.title}
+            </button>
+          ))}
+        </div>
+
+        {/* Tools Grid */}
+        {groupedByCategory && !query.trim() ? (
+          <div className="space-y-10">
+            {CATEGORIES.map((cat) => {
+              const tools = groupedByCategory[cat.id];
+              if (!tools || tools.length === 0) return null;
+              return (
+                <section key={cat.id} aria-labelledby={`cat-${cat.id}`}>
+                  <div className="flex items-center gap-2 mb-4">
+                    <cat.icon className="w-4 h-4 text-primary" />
+                    <h2 id={`cat-${cat.id}`} className="font-semibold text-base text-foreground">
+                      {cat.title}
+                    </h2>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {tools.length}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {tools.map((tool) => (
+                      <ToolCard
+                        key={tool.id}
+                        tool={tool}
+                        isFav={favorites.includes(tool.id)}
+                        onToggleFav={() => toggleFav(tool.id)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-4">
+              {filtered.length} {filtered.length === 1 ? 'tool' : 'tools'} found
+            </p>
+            {filtered.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filtered.map((tool) => (
+                  <ToolCard
+                    key={tool.id}
+                    tool={tool}
+                    isFav={favorites.includes(tool.id)}
+                    onToggleFav={() => toggleFav(tool.id)}
+                  />
+                ))}
               </div>
             ) : (
-              // Flat filtered view
-              <div>
-                <div className="text-xs text-muted-foreground mb-3">{filtered.length} tool{filtered.length !== 1 ? 's' : ''} found</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <AnimatePresence mode="popLayout">
-                    {filtered.map((tool) => (
-                      <ToolCard key={tool.id} tool={tool} isFav={favorites.includes(tool.id)} onToggleFav={() => toggleFav(tool.id)} />
-                    ))}
-                  </AnimatePresence>
+              <div className="rounded-2xl border border-border bg-surface py-16 px-6 text-center space-y-3">
+                <Search className="w-8 h-8 mx-auto text-muted-foreground/40" />
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-foreground">
+                    {query.trim()
+                      ? `No tools found for "${query}"`
+                      : activeCategory === 'favorites'
+                        ? 'No favorite tools yet'
+                        : 'No recently used tools yet'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {query.trim()
+                      ? 'Try a different keyword or browse all categories.'
+                      : 'Star tools or open one to see it here.'}
+                  </p>
                 </div>
-                {filtered.length === 0 && (
-                  <div className="text-center py-16 text-muted-foreground">
-                    <Search className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                    <p className="text-sm">No tools found for "{query}"</p>
-                  </div>
-                )}
+                <Button variant="outline" size="sm" onClick={resetFilters}>
+                  Show all tools
+                </Button>
               </div>
             )}
           </div>
-        </div>
-      </div>
+        )}
+      </main>
     </div>
   );
 }

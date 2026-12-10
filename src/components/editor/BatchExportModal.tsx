@@ -114,8 +114,8 @@ export function BatchExportModal({ onClose }: Props) {
   const allDone = Object.values(statuses).length > 0 && Object.values(statuses).every(s => s === 'done' || s === 'error');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div className="bg-card border border-border rounded-lg shadow-cinematic w-full max-w-lg p-6 space-y-4 animate-scale-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-card border border-border rounded-2xl shadow-elevated w-full max-w-lg p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Multi-Platform Export</h2>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
