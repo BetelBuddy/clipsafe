@@ -85,6 +85,62 @@ export async function runFFmpegCommand(
   return { url, size: blob.size };
 }
 
+export interface FFmpegBatchCommand {
+  args: string[];
+  outputFileName: string;
+}
+
+export interface FFmpegBatchResult {
+  url: string;
+  name: string;
+  size: number;
+}
+
+export async function runFFmpegBatch(
+  inputFile: File,
+  commands: FFmpegBatchCommand[],
+  processingLabel = 'Processing...'
+): Promise<FFmpegBatchResult[]> {
+  if (commands.length === 0) return [];
+
+  const ffmpeg = await loadFFmpeg();
+  const store = useVideoStore.getState();
+  store.setProcessing(true, processingLabel);
+
+  const results: FFmpegBatchResult[] = [];
+  let inputStaged = false;
+
+  try {
+    await ffmpeg.writeFile('input', await fetchFile(inputFile));
+    inputStaged = true;
+
+    for (const { args, outputFileName } of commands) {
+      try {
+        await ffmpeg.exec(args);
+        const data = await ffmpeg.readFile(outputFileName);
+        const rawData = data as unknown;
+        const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
+        const url = URL.createObjectURL(blob);
+        results.push({ url, name: outputFileName, size: blob.size });
+      } finally {
+        try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+      }
+    }
+
+    return results;
+  } catch (err) {
+    for (const result of results) {
+      URL.revokeObjectURL(result.url);
+    }
+    throw err;
+  } finally {
+    if (inputStaged) {
+      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+    }
+    store.setProcessing(false);
+  }
+}
+
 export function triggerDownload(url: string, filename: string) {
   const a = document.createElement('a');
   a.href = url;
