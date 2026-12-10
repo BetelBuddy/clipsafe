@@ -1,16 +1,8 @@
 import GenericFilterTool from '../GenericFilterTool';
-import type { FilterToolConfig } from '../GenericFilterTool';
+import { getToolConfig } from '@/lib/toolConfigs';
 
-const config: FilterToolConfig = {
-  title: 'Treble Boost',
-  description: 'Boost high frequencies.',
-  params: [
-    { id: 'gain', label: 'Gain (dB)', type: 'slider', defaultValue: 5, min: 1, max: 20, step: 1 },
-  ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-af', `treble=g=${p.gain}`, '-c:v', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
-};
+const config = getToolConfig('TrebleBoostTool');
 
-export default function TrebleBoostTool() { return <GenericFilterTool config={config} />; }
+export default function TrebleBoostTool() {
+  return <GenericFilterTool config={config} />;
+}
