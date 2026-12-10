@@ -12,14 +12,18 @@ const AppLayout = lazy(() => import("./pages/AppLayout"));
 const EditorLayout = lazy(() => import("./components/editor/EditorLayout"));
 const ToolsBrowserPage = lazy(() => import("./pages/ToolsBrowserPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
-
-// Dynamic tool loader
-import { DynamicToolLoader } from "@/components/DynamicToolLoader";
+const DynamicToolLoader = lazy(() => import("./components/DynamicToolLoader"));
 
 const queryClient = new QueryClient();
 
 const Fallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+  </div>
+);
+
+const ToolFallback = () => (
+  <div className="flex items-center justify-center py-20">
     <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
 );
@@ -39,7 +43,14 @@ const App = () => (
               <Route path="/tools" element={<ToolsBrowserPage />} />
               <Route path="/app" element={<AppLayout />}>
                 <Route index element={<Navigate to="/app/trim" replace />} />
-                <Route path=":toolId" element={<DynamicToolLoader />} />
+                <Route
+                  path=":toolId"
+                  element={
+                    <Suspense fallback={<ToolFallback />}>
+                      <DynamicToolLoader />
+                    </Suspense>
+                  }
+                />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
