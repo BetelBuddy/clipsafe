@@ -130,7 +130,7 @@ export function AppSidebar({ onShortcutsClick }: AppSidebarProps) {
                       <SidebarMenuItem key={tool.id}>
                         <SidebarMenuButton asChild>
                           <Link
-                            to={`/app/${tool.id}`}
+                            to={tool.route || `/app/${tool.id}`}
                             className={cn(
                               'flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors',
                               isActive

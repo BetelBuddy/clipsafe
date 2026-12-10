@@ -37,7 +37,7 @@ function ToolCard({ tool, isFav, onToggleFav }: { tool: ToolDef; isFav: boolean;
     >
       <div className="group relative rounded-lg bg-card border border-border hover:border-primary/40 hover:shadow-glow-primary transition-all duration-200">
         <Link
-          to={`/app/${tool.id}`}
+          to={tool.route || `/app/${tool.id}`}
           onClick={() => addRecent(tool.id)}
           className="block p-4"
         >
