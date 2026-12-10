@@ -4,6 +4,7 @@ import { TOOLS, CATEGORIES, searchTools, type ToolDef, type ToolCategory } from 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { BrandLogo } from '@/components/BrandLogo';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, Star, Clock, ChevronRight, Film, ArrowLeft, Twitter } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -107,8 +108,7 @@ export default function ToolsBrowserPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-1.5 min-w-0">
               <Link to="/" className="flex items-center gap-1.5 flex-shrink-0">
-                <img src="/logo.png" className="w-8 sm:w-16 h-8 sm:h-16 object-contain dark:hidden" alt="ClipSafe Logo" />
-                <img src="/logo-white.png" className="w-8 sm:w-16 h-8 sm:h-16 object-contain hidden dark:block" alt="ClipSafe Logo" />
+                <BrandLogo className="w-8 sm:w-16 h-8 sm:h-16 object-contain" alt="ClipSafe Logo" />
                 <span className="font-bold text-base sm:text-lg">ClipSafe</span>
               </Link>
               <div className="hidden sm:flex items-center gap-1.5 ml-2">
