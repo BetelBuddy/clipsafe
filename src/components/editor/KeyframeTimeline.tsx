@@ -53,14 +53,21 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
 
       <div className="flex gap-2">
         <Select value={selectedProp} onValueChange={setSelectedProp}>
-          <SelectTrigger className="h-7 text-xs flex-1"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Keyframe property" className="h-7 text-xs flex-1"><SelectValue /></SelectTrigger>
           <SelectContent>
             {ANIMATABLE_PROPERTIES.map(p => (
               <SelectItem key={p.id} value={p.id} className="text-xs">{p.label}</SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" size="icon" className="h-7 w-7" onClick={handleAddKeyframe}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="h-7 w-7"
+          aria-label={`Add ${propDef?.label ?? selectedProp} keyframe at playhead`}
+          onClick={handleAddKeyframe}
+        >
           <Plus className="w-3 h-3" />
         </Button>
       </div>
@@ -99,16 +106,32 @@ function KeyframeRow({
   onUpdate: (u: Partial<Keyframe>) => void;
   onDelete: () => void;
 }) {
+  const labelId = `keyframe-label-${kf.id}`;
+
   return (
     <div
+      role="group"
+      aria-labelledby={labelId}
       className={cn(
-        'flex items-center gap-2 px-2 py-1.5 rounded text-[10px] cursor-pointer transition-colors',
+        'flex items-center gap-2 px-2 py-1.5 rounded text-[10px] transition-colors',
         isSelected ? 'bg-primary/10 border border-primary/30' : 'bg-muted/30 hover:bg-muted/50 border border-transparent',
       )}
-      onClick={onSelect}
     >
-      <Diamond className="w-2.5 h-2.5 text-primary flex-shrink-0" />
-      <span className="font-mono text-muted-foreground w-12">{kf.time.toFixed(2)}s</span>
+      <button
+        type="button"
+        aria-pressed={isSelected}
+        aria-labelledby={labelId}
+        onClick={onSelect}
+        className="flex items-center gap-1.5 rounded px-0.5 py-0.5 text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Diamond className="w-2.5 h-2.5 text-primary flex-shrink-0" aria-hidden="true" />
+        <span id={labelId} className="sr-only">
+          {`${propDef.label} keyframe at ${kf.time.toFixed(2)}s, value ${kf.value.toFixed(2)}`}
+        </span>
+        <span aria-hidden="true" className="font-mono text-muted-foreground w-12">
+          {kf.time.toFixed(2)}s
+        </span>
+      </button>
       <div className="flex-1">
         <Slider
           value={[kf.value]}
@@ -116,6 +139,7 @@ function KeyframeRow({
           min={propDef.min}
           max={propDef.max}
           step={'step' in propDef ? propDef.step : 1}
+          aria-label={`${propDef.label} value at ${kf.time.toFixed(2)}s`}
           className="h-1"
         />
       </div>
@@ -123,15 +147,22 @@ function KeyframeRow({
       <select
         value={kf.easing}
         onChange={(e) => onUpdate({ easing: e.target.value as Keyframe['easing'] })}
+        aria-label={`Easing for ${propDef.label} keyframe at ${kf.time.toFixed(2)}s`}
         className="h-5 text-[9px] bg-transparent border border-border rounded px-0.5"
-        onClick={(e) => e.stopPropagation()}
       >
         <option value="linear">Lin</option>
         <option value="ease-in">In</option>
         <option value="ease-out">Out</option>
         <option value="ease-in-out">InOut</option>
       </select>
-      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); onDelete(); }}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-5 w-5"
+        aria-label={`Delete ${propDef.label} keyframe at ${kf.time.toFixed(2)}s`}
+        onClick={onDelete}
+      >
         <Trash2 className="w-2.5 h-2.5" />
       </Button>
     </div>
@@ -141,8 +172,8 @@ function KeyframeRow({
 /** Diamond markers rendered on timeline clips */
 export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: number }) {
   const { keyframes, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-  
-  const clipKfs = useMemo(() => 
+
+  const clipKfs = useMemo(() =>
     keyframes.filter(k => k.clipId === clipId),
     [keyframes, clipId]
   );
@@ -151,24 +182,37 @@ export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: n
 
   return (
     <>
-      {clipKfs.map(kf => (
-        <div
-          key={kf.id}
-          className={cn(
-            'absolute top-0 bottom-0 flex items-center z-10 cursor-pointer',
-          )}
-          style={{ left: kf.time * zoom }}
-          onClick={(e) => { e.stopPropagation(); selectKeyframe(kf.id); }}
-          title={`${kf.property}: ${kf.value.toFixed(2)} @ ${kf.time.toFixed(2)}s`}
-        >
-          <Diamond
-            className={cn(
-              'w-2.5 h-2.5 -translate-x-1/2',
-              kf.id === selectedKeyframeId ? 'text-primary fill-primary' : 'text-yellow-400 fill-yellow-400/50',
-            )}
-          />
-        </div>
-      ))}
+      {clipKfs.map(kf => {
+        const propLabel = ANIMATABLE_PROPERTIES.find((p) => p.id === kf.property)?.label ?? kf.property;
+        const isSelected = kf.id === selectedKeyframeId;
+        const label = `${propLabel} keyframe: ${kf.value.toFixed(2)} at ${kf.time.toFixed(2)}s`;
+
+        return (
+          <button
+            key={kf.id}
+            type="button"
+            aria-label={label}
+            aria-pressed={isSelected}
+            className="absolute top-0 bottom-0 flex items-center z-10 cursor-pointer p-0 bg-transparent border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
+            style={{ left: kf.time * zoom }}
+            onClick={(e) => { e.stopPropagation(); selectKeyframe(kf.id); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+              }
+            }}
+            title={label}
+          >
+            <Diamond
+              aria-hidden="true"
+              className={cn(
+                'w-2.5 h-2.5 -translate-x-1/2',
+                isSelected ? 'text-primary fill-primary' : 'text-yellow-400 fill-yellow-400/50',
+              )}
+            />
+          </button>
+        );
+      })}
     </>
   );
 }

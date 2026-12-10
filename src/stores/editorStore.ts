@@ -77,11 +77,14 @@ interface EditorState {
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  // Accessibility live region
+  liveAnnouncement: string;
 
   setProjectName: (n: string) => void;
   addMediaFile: (file: MediaFile) => void;
   removeMediaFile: (id: string) => void;
   importAndAddToTimeline: (file: MediaFile) => void;
+  addMediaToTimeline: (mediaId: string) => void;
   addTrack: (type: TrackType, label?: string) => void;
   removeTrack: (id: string) => void;
   toggleTrackMute: (id: string) => void;
@@ -90,6 +93,11 @@ interface EditorState {
   updateClip: (id: string, updates: Partial<Clip>) => void;
   removeClip: (id: string) => void;
   moveClip: (id: string, newStart: number, newTrackId?: string) => void;
+  nudgeClip: (id: string, deltaSeconds: number) => void;
+  trimClipEdge: (id: string, edge: 'left' | 'right', deltaSeconds: number) => void;
+  moveClipToAdjacentTrack: (id: string, direction: 'up' | 'down') => void;
+  selectAdjacentClip: (direction: 'prev' | 'next') => void;
+  announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
   duplicateSelected: () => void;
   deleteSelected: () => void;
@@ -144,6 +152,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
+  liveAnnouncement: '',
+
+  announce: (message) => set({ liveAnnouncement: message }),
 
   setProjectName: (n) => set({ projectName: n }),
   addMediaFile: (file) => set((s) => ({ mediaFiles: [...s.mediaFiles, file] })),
@@ -151,11 +162,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
-    const s = get();
     // Add to media bin
     set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
+    get().addMediaToTimeline(media.id);
+  },
 
-    // Find or use existing track
+  // Insert an existing MediaBin item onto the timeline without dragging
+  addMediaToTimeline: (mediaId) => {
+    const media = get().mediaFiles.find((f) => f.id === mediaId);
+    if (!media) return;
+
     const trackType = media.type === 'audio' ? 'audio' : 'video';
     let track = get().tracks.find((t) => t.type === trackType);
     if (!track) {
@@ -163,7 +179,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       track = get().tracks.find((t) => t.type === trackType)!;
     }
 
-    // Find the end of existing clips on this track
     const existingClips = Object.values(get().clips).filter((c) => c.trackId === track!.id);
     const endTime = existingClips.reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0);
 
@@ -183,6 +198,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       opacity: 1,
       volume: 1,
       speed: 1,
+    });
+    set({
+      selection: [clipId],
+      liveAnnouncement: `Added ${media.name} to track ${track.label} at ${endTime.toFixed(2)}s`,
     });
   },
 
@@ -233,6 +252,125 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         [id]: { ...s.clips[id], startOnTimeline: Math.max(0, newStart), ...(newTrackId ? { trackId: newTrackId } : {}) },
       },
     }));
+  },
+
+  nudgeClip: (id, deltaSeconds) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return;
+    }
+
+    const newStart = Math.max(0, Number((clip.startOnTimeline + deltaSeconds).toFixed(3)));
+    s.moveClip(id, newStart);
+    set((st) => ({
+      duration: Math.max(st.duration, newStart + clip.duration + 10),
+      liveAnnouncement: `Moved ${clip.label} to ${newStart.toFixed(2)}s`,
+    }));
+  },
+
+  trimClipEdge: (id, edge, deltaSeconds) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return;
+    }
+
+    const minDuration = 0.1;
+    if (edge === 'left') {
+      // Clamp delta so startOnTimeline >= 0, trimStart >= 0, and duration >= minDuration
+      const minDelta = -Math.min(clip.startOnTimeline, clip.trimStart);
+      const maxDelta = clip.duration - minDuration;
+      const clampedDelta = Math.max(minDelta, Math.min(maxDelta, deltaSeconds));
+      const newStart = Number((clip.startOnTimeline + clampedDelta).toFixed(3));
+      const newTrimStart = Number((clip.trimStart + clampedDelta).toFixed(3));
+      const newDuration = Number((clip.duration - clampedDelta).toFixed(3));
+
+      s.updateClip(id, {
+        startOnTimeline: newStart,
+        trimStart: newTrimStart,
+        duration: newDuration,
+      });
+      set({
+        liveAnnouncement: `Trimmed ${clip.label} start to ${newStart.toFixed(2)}s, duration ${newDuration.toFixed(2)}s`,
+      });
+    } else {
+      const newDuration = Math.max(minDuration, Number((clip.duration + deltaSeconds).toFixed(3)));
+      const newTrimEnd = Number((clip.trimStart + newDuration).toFixed(3));
+      const newEnd = Number((clip.startOnTimeline + newDuration).toFixed(3));
+
+      s.updateClip(id, {
+        duration: newDuration,
+        trimEnd: newTrimEnd,
+      });
+      set((st) => ({
+        duration: Math.max(st.duration, newEnd + 10),
+        liveAnnouncement: `Trimmed ${clip.label} end to ${newEnd.toFixed(2)}s, duration ${newDuration.toFixed(2)}s`,
+      }));
+    }
+  },
+
+  moveClipToAdjacentTrack: (id, direction) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const currentIndex = s.tracks.findIndex((t) => t.id === clip.trackId);
+    if (currentIndex === -1) return;
+
+    const currentTrack = s.tracks[currentIndex];
+    if (currentTrack.locked) {
+      set({ liveAnnouncement: `Track ${currentTrack.label} is locked` });
+      return;
+    }
+
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= s.tracks.length) {
+      set({ liveAnnouncement: `${clip.label} is already on the ${direction === 'up' ? 'top' : 'bottom'} track` });
+      return;
+    }
+
+    const targetTrack = s.tracks[targetIndex];
+    if (targetTrack.locked) {
+      set({ liveAnnouncement: `Track ${targetTrack.label} is locked` });
+      return;
+    }
+
+    s.moveClip(id, clip.startOnTimeline, targetTrack.id);
+    set({ liveAnnouncement: `Moved ${clip.label} to track ${targetTrack.label}` });
+  },
+
+  selectAdjacentClip: (direction) => {
+    const s = get();
+    const trackOrder = new Map(s.tracks.map((t, i) => [t.id, i]));
+    const sorted = Object.values(s.clips).sort((a, b) => {
+      if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+      const ta = trackOrder.get(a.trackId) ?? 0;
+      const tb = trackOrder.get(b.trackId) ?? 0;
+      if (ta !== tb) return ta - tb;
+      return a.id.localeCompare(b.id);
+    });
+    if (sorted.length === 0) return;
+
+    const currentId = s.selection[0];
+    const currentIdx = currentId ? sorted.findIndex((c) => c.id === currentId) : -1;
+    let nextIdx: number;
+    if (currentIdx === -1) {
+      nextIdx = direction === 'next' ? 0 : sorted.length - 1;
+    } else {
+      nextIdx = Math.max(0, Math.min(sorted.length - 1, currentIdx + (direction === 'next' ? 1 : -1)));
+    }
+
+    const target = sorted[nextIdx];
+    set({
+      selection: [target.id],
+      liveAnnouncement: `Selected ${target.label} at ${target.startOnTimeline.toFixed(2)}s`,
+    });
   },
 
   splitClipAtPlayhead: () => {
