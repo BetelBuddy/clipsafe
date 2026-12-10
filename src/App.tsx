@@ -12,6 +12,12 @@ const AppLayout = lazy(() => import("./pages/AppLayout"));
 const EditorLayout = lazy(() => import("./components/editor/EditorLayout"));
 const ToolsBrowserPage = lazy(() => import("./pages/ToolsBrowserPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const NoUploadPage = lazy(() => import("./pages/seo/NoUploadPage"));
+const IsItSafePage = lazy(() => import("./pages/seo/IsItSafePage"));
+const OfflinePage = lazy(() => import("./pages/seo/OfflinePage"));
+const ComparePage = lazy(() => import("./pages/seo/ComparePage"));
+const FormatsPage = lazy(() => import("./pages/seo/FormatsPage"));
+const ProgrammaticToolPage = lazy(() => import("./pages/seo/ProgrammaticToolPage"));
 
 // Dynamic tool loader
 import { DynamicToolLoader } from "@/components/DynamicToolLoader";
@@ -35,6 +41,13 @@ const App = () => (
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/no-upload" element={<NoUploadPage />} />
+              <Route path="/is-it-safe" element={<IsItSafePage />} />
+              <Route path="/offline" element={<OfflinePage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/formats" element={<FormatsPage />} />
+              <Route path="/convert/:slug" element={<ProgrammaticToolPage routeType="convert" />} />
+              <Route path="/compress/:slug" element={<ProgrammaticToolPage routeType="compress" />} />
               <Route path="/editor" element={<EditorLayout />} />
               <Route path="/tools" element={<ToolsBrowserPage />} />
               <Route path="/app" element={<AppLayout />}>

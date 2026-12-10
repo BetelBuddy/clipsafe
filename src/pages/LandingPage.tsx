@@ -4,6 +4,22 @@ import { useTheme } from 'next-themes';
 import { Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare, Wrench, Lock, ChevronRight, Film, Zap, Shield, Wifi, FileImage, Undo2, Repeat, Paintbrush, Timer, Split, Grid2x2, Gauge, Activity, Sun, Moon, Twitter, Github, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const homeSEO: PageSEO = {
+  path: CORE_PAGES.home.path,
+  title: CORE_PAGES.home.title,
+  description: CORE_PAGES.home.description,
+  ogType: 'website',
+  breadcrumbs: [{ name: 'Home', path: '/' }],
+  howTo: {
+    name: 'How to edit or convert video privately in your browser with ClipSafe',
+    description: CORE_PAGES.home.directAnswer,
+    steps: CORE_PAGES.home.howTo,
+  },
+  faqs: CORE_PAGES.home.faqs,
+};
 
 const tools = [
   { icon: Scissors, title: 'Trim', desc: 'Cut your video to the perfect length', path: '/app/trim' },
@@ -37,6 +53,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead seo={homeSEO} />
       {/* Nav */}
       <nav className="border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -46,10 +63,12 @@ export default function LandingPage() {
             <span>ClipSafe</span>
             <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-wider ml-1">0.0.1 Beta</Badge>
           </Link>
-          <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
+          <div className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#tools" className="hover:text-foreground transition-colors">Tools</a>
-            <a href="#how" className="hover:text-foreground transition-colors">How It Works</a>
-            <a href="#privacy" className="hover:text-foreground transition-colors">Privacy</a>
+            <Link to="/formats" className="hover:text-foreground transition-colors">Formats</Link>
+            <Link to="/no-upload" className="hover:text-foreground transition-colors">No Upload</Link>
+            <Link to="/compare" className="hover:text-foreground transition-colors">Compare</Link>
+            <Link to="/is-it-safe" className="hover:text-foreground transition-colors">Is It Safe?</Link>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <Button
@@ -203,6 +222,11 @@ export default function LandingPage() {
           </div>
           <p className="text-center md:text-left max-w-[280px] md:max-w-none">Powered by FFmpeg.wasm · Professional Tools · Runs 100% in your browser</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/formats" className="hover:text-foreground transition-colors">Formats</Link>
+            <Link to="/no-upload" className="hover:text-foreground transition-colors">No Upload</Link>
+            <Link to="/is-it-safe" className="hover:text-foreground transition-colors">Is It Safe?</Link>
+            <Link to="/offline" className="hover:text-foreground transition-colors">Offline</Link>
+            <Link to="/compare" className="hover:text-foreground transition-colors">Compare</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
             <span className="hidden sm:inline text-[10px] opacity-50 select-none">|</span>
             <a 
