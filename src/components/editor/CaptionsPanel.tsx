@@ -1,13 +1,14 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { transcribeMedia } from '@/lib/transcribe';
+import { parseSubtitleText, generateVTT } from '@/lib/mediaImport';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import {
   Mic, Trash2, RotateCcw, Sparkles, Download, Scissors,
-  AlertCircle, Loader2, Wand2, Volume2, VolumeX
+  AlertCircle, Loader2, Wand2, Volume2, VolumeX, Upload
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -107,6 +108,34 @@ export function CaptionsPanel() {
     toast.success('SRT exported');
   }, [segments]);
 
+  const handleExportVTT = useCallback(() => {
+    const vtt = generateVTT(segments);
+    if (!vtt) {
+      toast.error('No active words to export');
+      return;
+    }
+    const blob = new Blob([vtt], { type: 'text/vtt' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'captions.vtt';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('VTT exported');
+  }, [segments]);
+
+  const handleImportSubtitles = useCallback(async (file?: File) => {
+    if (!file) return;
+    const text = await file.text();
+    const parsed = parseSubtitleText(text);
+    if (parsed.length === 0) {
+      toast.error('No valid subtitle cues found in file');
+      return;
+    }
+    setSegments(parsed, selectedClip?.id || 'imported-subtitles');
+    toast.success(`Imported captions from ${file.name}`);
+  }, [selectedClip, setSegments]);
+
   const handleApplyToTimeline = useCallback(() => {
     if (!sourceClipId) return;
     const store = useEditorStore.getState();
@@ -196,15 +225,28 @@ export function CaptionsPanel() {
               Transcribe your video to edit by text. Click words to seek, delete words to cut video, auto-remove fillers and silences.
             </p>
           </div>
-          <Button
-            onClick={handleTranscribe}
-            disabled={Object.keys(clips).length === 0}
-            className="gap-2"
-            size="sm"
-          >
-            <Sparkles className="w-4 h-4" />
-            Transcribe Video
-          </Button>
+          <div className="flex flex-col gap-2 items-center">
+            <Button
+              onClick={handleTranscribe}
+              disabled={Object.keys(clips).length === 0}
+              className="gap-2"
+              size="sm"
+            >
+              <Sparkles className="w-4 h-4" />
+              Transcribe Video
+            </Button>
+            <label className="cursor-pointer">
+              <Button variant="outline" size="sm" className="gap-1.5 pointer-events-none text-xs">
+                <Upload className="w-3.5 h-3.5" /> Import SRT / VTT
+              </Button>
+              <input
+                type="file"
+                accept=".srt,.vtt"
+                className="hidden"
+                onChange={(e) => { handleImportSubtitles(e.target.files?.[0]); e.currentTarget.value = ''; }}
+              />
+            </label>
+          </div>
           {Object.keys(clips).length === 0 && (
             <p className="text-xs text-muted-foreground">Import a video first</p>
           )}
@@ -269,6 +311,9 @@ export function CaptionsPanel() {
             <div className="flex-1" />
             <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={handleExportSRT}>
               <Download className="w-3 h-3" /> SRT
+            </Button>
+            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={handleExportVTT}>
+              <Download className="w-3 h-3" /> VTT
             </Button>
             <Button variant="default" size="sm" className="h-6 text-[10px] gap-1" onClick={handleApplyToTimeline} disabled={deletedWords === 0}>
               <Scissors className="w-3 h-3" /> Apply Cuts ({deletedWords})

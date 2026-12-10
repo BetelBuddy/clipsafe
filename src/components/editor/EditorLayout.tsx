@@ -1,80 +1,202 @@
+import { useState, useEffect, useRef } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
+import { ToolsEffectsPanel } from './ToolsEffectsPanel';
 import { PreviewPlayer } from './PreviewPlayer';
 import { PropertiesPanel } from './PropertiesPanel';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
 import { AiChat } from '@/components/ai/AiChat';
 import { CaptionsPanel } from './CaptionsPanel';
-import { useAiStore } from '@/stores/aiStore';
-import { useLayoutStore } from '@/stores/layoutStore';
+import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useEditorStore } from '@/stores/editorStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
+import { saveProjectToIndexedDB, loadProjectFromIndexedDB } from '@/lib/projectPersistence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
+import { Film, Layers, Sparkles, FolderOpen, Mic, Wand2, SlidersHorizontal } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-function DesktopLayout() {
-  const { isPanelOpen } = useAiStore();
-  const { panelSizes, showMediaBin, showProperties, showCaptions, theaterMode } = useLayoutStore();
+type LeftTab = 'media' | 'tools' | 'captions';
+type RightTab = 'inspector' | 'ai';
 
-  const showRightPanel = showProperties || isPanelOpen || showCaptions;
+function useProjectAutoSave() {
+  const hydratedRef = useRef(false);
 
-  if (theaterMode) {
-    return (
-      <div className="h-screen flex flex-col bg-background">
-        <ToolBar />
-        <ResizablePanelGroup direction="vertical" className="flex-1">
-          <ResizablePanel defaultSize={75} minSize={40}>
-            <div className="h-full flex">
-              <div className="flex-1">
-                <PreviewPlayer />
-              </div>
-              {(isPanelOpen || showCaptions) && (
-                <div className="w-[300px] border-l border-border flex-shrink-0">
-                  {showCaptions ? <CaptionsPanel /> : <AiChat />}
-                </div>
-              )}
-            </div>
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={25} minSize={10} maxSize={50}>
-            <Timeline />
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
-    );
-  }
+  // Restore saved project from IndexedDB on mount
+  useEffect(() => {
+    let cancelled = false;
+    const projectId = useEditorStore.getState().projectId;
+    loadProjectFromIndexedDB(projectId).then((saved) => {
+      if (cancelled) return;
+      hydratedRef.current = true;
+      if (saved && (Object.keys(saved.state.clips).length > 0 || saved.mediaFiles.length > 0)) {
+        useEditorStore.getState().hydrateProject(saved.state, saved.mediaFiles);
+        if (saved.keyframes.length > 0) {
+          useKeyframeStore.setState({ keyframes: saved.keyframes });
+        }
+        if (saved.captions.length > 0) {
+          useCaptionsStore.getState().setSegments(saved.captions, saved.captionSourceClipId || 'restored');
+        }
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Debounced auto-save whenever project state changes
+  useEffect(() => {
+    let timer: number | undefined;
+    const scheduleSave = () => {
+      if (!hydratedRef.current) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(async () => {
+        const s = useEditorStore.getState();
+        const kfs = useKeyframeStore.getState().keyframes;
+        const cap = useCaptionsStore.getState();
+        const now = Date.now();
+        const ok = await saveProjectToIndexedDB(
+          s.projectId,
+          {
+            projectName: s.projectName,
+            aspectRatio: s.aspectRatio,
+            fps: s.fps,
+            tracks: s.tracks,
+            clips: s.clips,
+            duration: s.duration,
+            updatedAt: now,
+          },
+          s.mediaFiles,
+          kfs,
+          cap.segments,
+          cap.sourceClipId,
+        );
+        if (ok) s.setLastSavedAt(now);
+      }, 900);
+    };
+
+    const unsubEditor = useEditorStore.subscribe(scheduleSave);
+    const unsubKf = useKeyframeStore.subscribe(scheduleSave);
+    const unsubCap = useCaptionsStore.subscribe(scheduleSave);
+
+    return () => {
+      window.clearTimeout(timer);
+      unsubEditor();
+      unsubKf();
+      unsubCap();
+    };
+  }, []);
+}
+
+function DesktopStudioLayout({ onShowShortcuts }: { onShowShortcuts: () => void }) {
+  const [leftTab, setLeftTab] = useState<LeftTab>('media');
+  const [rightTab, setRightTab] = useState<RightTab>('inspector');
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      <ToolBar />
-      <ResizablePanelGroup direction="vertical" className="flex-1">
-        <ResizablePanel defaultSize={65} minSize={30}>
-          <ResizablePanelGroup direction="horizontal">
-            {showMediaBin && (
-              <>
-                <ResizablePanel defaultSize={panelSizes.mediaBin} minSize={10} maxSize={30}>
-                  <MediaBin />
-                </ResizablePanel>
-                <ResizableHandle withHandle />
-              </>
-            )}
-            <ResizablePanel defaultSize={panelSizes.preview} minSize={30}>
+    <div className="h-screen flex flex-col bg-background overflow-hidden">
+      <ToolBar onShowShortcuts={onShowShortcuts} />
+
+      <ResizablePanelGroup direction="vertical" className="flex-1 min-h-0">
+        {/* Upper Studio Workspace */}
+        <ResizablePanel defaultSize={64} minSize={35}>
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            {/* Left Docked Rail + Panel (Media / ClipSafe Effects & Tools / Captions) */}
+            <ResizablePanel defaultSize={22} minSize={15} maxSize={36}>
+              <div className="h-full flex bg-card border-r border-border">
+                <div className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setLeftTab('media')}
+                    className={cn(
+                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+                      leftTab === 'media' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                    )}
+                    title="Media Bin"
+                    aria-label="Media Bin"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeftTab('tools')}
+                    className={cn(
+                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+                      leftTab === 'tools' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                    )}
+                    title="ClipSafe Effects & Tools"
+                    aria-label="Effects & Tools"
+                  >
+                    <Wand2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeftTab('captions')}
+                    className={cn(
+                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+                      leftTab === 'captions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                    )}
+                    title="Captions & Subtitles"
+                    aria-label="Captions"
+                  >
+                    <Mic className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 min-w-0 h-full overflow-hidden">
+                  {leftTab === 'media' && <MediaBin />}
+                  {leftTab === 'tools' && <ToolsEffectsPanel />}
+                  {leftTab === 'captions' && <CaptionsPanel />}
+                </div>
+              </div>
+            </ResizablePanel>
+
+            <ResizableHandle withHandle />
+
+            {/* Center Real-Time Canvas/Video Preview */}
+            <ResizablePanel defaultSize={52} minSize={30}>
               <PreviewPlayer />
             </ResizablePanel>
-            {showRightPanel && (
-              <>
-                <ResizableHandle withHandle />
-                <ResizablePanel defaultSize={panelSizes.properties} minSize={15} maxSize={45}>
-                  {showCaptions ? <CaptionsPanel /> : isPanelOpen ? <AiChat /> : <PropertiesPanel />}
-                </ResizablePanel>
-              </>
-            )}
+
+            <ResizableHandle withHandle />
+
+            {/* Right Docked Inspector & Multi-AI Copilot */}
+            <ResizablePanel defaultSize={26} minSize={18} maxSize={42}>
+              <div className="h-full flex flex-col bg-card border-l border-border">
+                <div className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setRightTab('inspector')}
+                    className={cn(
+                      'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
+                      rightTab === 'inspector' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" /> Inspector
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRightTab('ai')}
+                    className={cn(
+                      'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
+                      rightTab === 'ai' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-primary" /> AI Copilot
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  {rightTab === 'inspector' ? <PropertiesPanel /> : <AiChat />}
+                </div>
+              </div>
+            </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>
 
         <ResizableHandle withHandle />
 
-        <ResizablePanel defaultSize={35} minSize={15} maxSize={60}>
+        {/* Bottom Multi-Track Timeline */}
+        <ResizablePanel defaultSize={36} minSize={18} maxSize={60}>
           <Timeline />
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -82,27 +204,27 @@ function DesktopLayout() {
   );
 }
 
-function MobileLayout() {
-  const { activeMobileTab, setActiveMobileTab } = useLayoutStore();
+function MobileStudioLayout({ onShowShortcuts }: { onShowShortcuts: () => void }) {
+  const [tab, setTab] = useState('preview');
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <ToolBar />
+      <ToolBar onShowShortcuts={onShowShortcuts} />
       <div className="flex-1 overflow-hidden">
-        <Tabs value={activeMobileTab} onValueChange={(v) => setActiveMobileTab(v as typeof activeMobileTab)} className="h-full flex flex-col">
+        <Tabs value={tab} onValueChange={setTab} className="h-full flex flex-col">
           <div className="flex-1 overflow-hidden">
             <TabsContent value="preview" className="h-full m-0"><PreviewPlayer /></TabsContent>
             <TabsContent value="timeline" className="h-full m-0"><Timeline /></TabsContent>
-            <TabsContent value="ai" className="h-full m-0"><AiChat /></TabsContent>
             <TabsContent value="media" className="h-full m-0"><MediaBin /></TabsContent>
-            <TabsContent value="captions" className="h-full m-0"><CaptionsPanel /></TabsContent>
+            <TabsContent value="tools" className="h-full m-0"><ToolsEffectsPanel /></TabsContent>
+            <TabsContent value="ai" className="h-full m-0"><AiChat /></TabsContent>
           </div>
-          <TabsList className="w-full rounded-none h-12 bg-card border-t border-border safe-bottom">
-            <TabsTrigger value="preview" className="flex-1 gap-1 text-xs"><Film className="w-4 h-4" /> Preview</TabsTrigger>
-            <TabsTrigger value="timeline" className="flex-1 gap-1 text-xs"><Layers className="w-4 h-4" /> Timeline</TabsTrigger>
-            <TabsTrigger value="media" className="flex-1 gap-1 text-xs"><FolderOpen className="w-4 h-4" /> Media</TabsTrigger>
-            <TabsTrigger value="captions" className="flex-1 gap-1 text-xs"><Mic className="w-4 h-4" /> Captions</TabsTrigger>
-            <TabsTrigger value="ai" className="flex-1 gap-1 text-xs"><Sparkles className="w-4 h-4" /> AI</TabsTrigger>
+          <TabsList className="w-full rounded-none h-12 bg-card border-t border-border">
+            <TabsTrigger value="preview" className="flex-1 gap-1 text-[10px]"><Film className="w-3.5 h-3.5" /> Preview</TabsTrigger>
+            <TabsTrigger value="timeline" className="flex-1 gap-1 text-[10px]"><Layers className="w-3.5 h-3.5" /> Tracks</TabsTrigger>
+            <TabsTrigger value="media" className="flex-1 gap-1 text-[10px]"><FolderOpen className="w-3.5 h-3.5" /> Media</TabsTrigger>
+            <TabsTrigger value="tools" className="flex-1 gap-1 text-[10px]"><Wand2 className="w-3.5 h-3.5" /> Tools</TabsTrigger>
+            <TabsTrigger value="ai" className="flex-1 gap-1 text-[10px]"><Sparkles className="w-3.5 h-3.5" /> AI</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -112,5 +234,17 @@ function MobileLayout() {
 
 export default function EditorLayout() {
   const isMobile = useIsMobile();
-  return isMobile ? <MobileLayout /> : <DesktopLayout />;
+  const { showHelp, setShowHelp } = useKeyboardShortcuts();
+  useProjectAutoSave();
+
+  return (
+    <>
+      {isMobile ? (
+        <MobileStudioLayout onShowShortcuts={() => setShowHelp(true)} />
+      ) : (
+        <DesktopStudioLayout onShowShortcuts={() => setShowHelp(true)} />
+      )}
+      <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+    </>
+  );
 }
