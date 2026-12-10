@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState, useCallback, memo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
@@ -54,33 +55,105 @@ function TextOverlays({ clipId }: { clipId: string }) {
   );
 }
 
-/** Interpolates keyframed properties and applies them to video wrapper */
-function useKeyframeInterpolation(clipId: string | null, playhead: number) {
-  const { getInterpolatedValue, getClipKeyframes } = useKeyframeStore();
-  if (!clipId) return {};
+/** Leaf component for info bar timecode & frame display */
+const PreviewInfoTimecode = memo(function PreviewInfoTimecode({ hasVideoMeta }: { hasVideoMeta: boolean }) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <span className="text-[10px] font-mono text-muted-foreground">
+      {formatTimecode(playhead)} {hasVideoMeta ? `· F${Math.floor(playhead * 30)}` : ''}
+    </span>
+  );
+});
 
+/** Leaf component for video scrubber slider */
+const PreviewScrubber = memo(function PreviewScrubber({
+  totalDuration,
+  onScrub,
+  onScrubEnd,
+}: {
+  totalDuration: number;
+  onScrub: (values: number[]) => void;
+  onScrubEnd: () => void;
+}) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <div className="px-3 pb-1">
+      <Slider value={[playhead]} onValueChange={onScrub} onValueCommit={onScrubEnd} max={totalDuration} step={0.01} className="h-2" />
+    </div>
+  );
+});
+
+/** Leaf component for transport bar timecode */
+const PreviewTransportTimecode = memo(function PreviewTransportTimecode({ totalDuration }: { totalDuration: number }) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <span className="font-mono text-[10px] text-muted-foreground min-w-[80px]">
+      {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(totalDuration)}</span>
+    </span>
+  );
+});
+
+/** Applies interpolated keyframe styles directly to the video element */
+function applyKeyframeStyles(videoEl: HTMLVideoElement | null, clipId: string | null, playhead: number) {
+  if (!videoEl) return;
+  if (!clipId) {
+    videoEl.style.transform = '';
+    videoEl.style.opacity = '';
+    videoEl.style.filter = '';
+    return;
+  }
+
+  const { getClipKeyframes, getInterpolatedValue } = useKeyframeStore.getState();
   const kfs = getClipKeyframes(clipId);
-  if (kfs.length === 0) return {};
+  if (kfs.length === 0) {
+    videoEl.style.transform = '';
+    videoEl.style.opacity = '';
+    videoEl.style.filter = '';
+    return;
+  }
 
   const props: Record<string, number> = {};
-  const properties = [...new Set(kfs.map(k => k.property))];
+  const properties = [...new Set(kfs.map((k) => k.property))];
   for (const prop of properties) {
     props[prop] = getInterpolatedValue(clipId, prop, playhead);
   }
-  return props;
+
+  const transforms: string[] = [];
+  if (props.positionX !== undefined || props.positionY !== undefined) {
+    transforms.push(`translate(${props.positionX ?? 0}px, ${props.positionY ?? 0}px)`);
+  }
+  if (props.scale !== undefined) transforms.push(`scale(${props.scale})`);
+  if (props.rotation !== undefined) transforms.push(`rotate(${props.rotation}deg)`);
+
+  videoEl.style.transform = transforms.length > 0 ? transforms.join(' ') : '';
+  videoEl.style.opacity = props.opacity !== undefined ? String(props.opacity) : '';
+  videoEl.style.filter = props.blur !== undefined ? `blur(${props.blur}px)` : '';
 }
 
 export function PreviewPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
-  const { playhead, setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importAndAddToTimeline, selection, clips } = useEditorStore();
+  const scrubbingRef = useRef(false);
+  const { setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importAndAddToTimeline, selection, clips } = useEditorStore(
+    useShallow((s) => ({
+      setPlayhead: s.setPlayhead,
+      isPlaying: s.isPlaying,
+      setPlaying: s.setPlaying,
+      mediaFiles: s.mediaFiles,
+      playbackRate: s.playbackRate,
+      setPlaybackRate: s.setPlaybackRate,
+      importAndAddToTimeline: s.importAndAddToTimeline,
+      selection: s.selection,
+      clips: s.clips,
+    }))
+  );
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
+  const keyframes = useKeyframeStore((s) => s.keyframes);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [videoMeta, setVideoMeta] = useState<{ w: number; h: number; dur: number } | null>(null);
-  const [scrubbing, setScrubbing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
   const [showCaptionProps, setShowCaptionProps] = useState(false);
@@ -90,9 +163,6 @@ export function PreviewPlayer() {
 
   const selectedClipId = selection.length === 1 ? selection[0] : null;
   const hasTextOverlays = selectedClipId && clips[selectedClipId]?.filters.some(f => f.type === 'text-overlay');
-
-  // Keyframe interpolation
-  const kfProps = useKeyframeInterpolation(selectedClipId, playhead);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -107,11 +177,36 @@ export function PreviewPlayer() {
     v.playbackRate = playbackRate;
   }, [playbackRate]);
 
+  // Sync external playhead seeks to videoRef without subscribing PreviewPlayer to playhead
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v || isPlaying || scrubbing) return;
-    if (Math.abs(v.currentTime - playhead) > 0.05) v.currentTime = playhead;
-  }, [playhead, isPlaying, scrubbing]);
+    const syncVideoTime = (playhead: number, playing: boolean) => {
+      const v = videoRef.current;
+      if (!v || playing || scrubbingRef.current) return;
+      if (Math.abs(v.currentTime - playhead) > 0.05) {
+        v.currentTime = playhead;
+      }
+    };
+
+    const initial = useEditorStore.getState();
+    syncVideoTime(initial.playhead, initial.isPlaying);
+
+    return useEditorStore.subscribe((state, prevState) => {
+      if (state.playhead !== prevState.playhead || state.isPlaying !== prevState.isPlaying) {
+        syncVideoTime(state.playhead, state.isPlaying);
+      }
+    });
+  }, [src]);
+
+  // Sync keyframe interpolation imperatively on playhead updates
+  useEffect(() => {
+    applyKeyframeStyles(videoRef.current, selectedClipId, useEditorStore.getState().playhead);
+
+    return useEditorStore.subscribe((state, prevState) => {
+      if (state.playhead !== prevState.playhead) {
+        applyKeyframeStyles(videoRef.current, selectedClipId, state.playhead);
+      }
+    });
+  }, [selectedClipId, keyframes, src]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -126,7 +221,7 @@ export function PreviewPlayer() {
 
   const handleTimeUpdate = () => {
     const v = videoRef.current;
-    if (v && isPlaying && !scrubbing) setPlayhead(v.currentTime);
+    if (v && isPlaying && !scrubbingRef.current) setPlayhead(v.currentTime);
   };
 
   const handleLoadedMetadata = () => {
@@ -136,13 +231,13 @@ export function PreviewPlayer() {
 
   const handleScrub = useCallback((values: number[]) => {
     const time = values[0];
-    setScrubbing(true);
+    scrubbingRef.current = true;
     setPlayhead(time);
     const v = videoRef.current;
     if (v) v.currentTime = time;
   }, [setPlayhead]);
 
-  const handleScrubEnd = useCallback(() => { setScrubbing(false); }, []);
+  const handleScrubEnd = useCallback(() => { scrubbingRef.current = false; }, []);
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
@@ -177,20 +272,6 @@ export function PreviewPlayer() {
   const aspectRatio = videoMeta ? `${Math.round(videoMeta.w / gcd(videoMeta.w, videoMeta.h))}:${Math.round(videoMeta.h / gcd(videoMeta.w, videoMeta.h))}` : '';
   const totalDuration = videoMeta?.dur || 0;
 
-  // Build transform from keyframe properties
-  const videoTransformStyle: React.CSSProperties = {};
-  if (Object.keys(kfProps).length > 0) {
-    const transforms: string[] = [];
-    if (kfProps.positionX !== undefined || kfProps.positionY !== undefined) {
-      transforms.push(`translate(${kfProps.positionX ?? 0}px, ${kfProps.positionY ?? 0}px)`);
-    }
-    if (kfProps.scale !== undefined) transforms.push(`scale(${kfProps.scale})`);
-    if (kfProps.rotation !== undefined) transforms.push(`rotate(${kfProps.rotation}deg)`);
-    if (transforms.length > 0) videoTransformStyle.transform = transforms.join(' ');
-    if (kfProps.opacity !== undefined) videoTransformStyle.opacity = kfProps.opacity;
-    if (kfProps.blur !== undefined) videoTransformStyle.filter = `blur(${kfProps.blur}px)`;
-  }
-
   return (
     <div ref={containerRef} className="h-full flex bg-background">
       {/* Main preview area */}
@@ -209,7 +290,6 @@ export function PreviewPlayer() {
                 ref={videoRef}
                 src={src}
                 className="max-w-full max-h-full object-contain"
-                style={videoTransformStyle}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={() => setPlaying(false)}
                 onLoadedMetadata={handleLoadedMetadata}
@@ -267,9 +347,7 @@ export function PreviewPlayer() {
           <div className="bg-card border-t border-border flex-shrink-0">
             {/* Info bar: timecode left, resolution right */}
             <div className="flex items-center justify-between px-3 py-1">
-              <span className="text-[10px] font-mono text-muted-foreground">
-                {formatTimecode(playhead)} {videoMeta ? `· F${Math.floor(playhead * 30)}` : ''}
-              </span>
+              <PreviewInfoTimecode hasVideoMeta={!!videoMeta} />
               {videoMeta && (
                 <span className="text-[10px] font-mono text-muted-foreground">
                   {aspectRatio} · {videoMeta.h}p
@@ -279,9 +357,11 @@ export function PreviewPlayer() {
 
             {/* Scrubber bar */}
             {totalDuration > 0 && (
-              <div className="px-3 pb-1">
-                <Slider value={[playhead]} onValueChange={handleScrub} onValueCommit={handleScrubEnd} max={totalDuration} step={0.01} className="h-2" />
-              </div>
+              <PreviewScrubber
+                totalDuration={totalDuration}
+                onScrub={handleScrub}
+                onScrubEnd={handleScrubEnd}
+              />
             )}
 
             {/* Transport controls */}
@@ -296,9 +376,7 @@ export function PreviewPlayer() {
                 <SkipForward className="w-3.5 h-3.5" />
               </Button>
 
-              <span className="font-mono text-[10px] text-muted-foreground min-w-[80px]">
-                {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(totalDuration)}</span>
-              </span>
+              <PreviewTransportTimecode totalDuration={totalDuration} />
 
               <select
                 value={playbackRate}

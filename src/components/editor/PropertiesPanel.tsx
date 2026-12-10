@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore, type FilterConfig } from '@/stores/editorStore';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
@@ -22,7 +23,18 @@ const AVAILABLE_FILTERS = [
 ];
 
 export function PropertiesPanel() {
-  const { selection, clips, updateClip, addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed } = useEditorStore();
+  const { selection, clips, updateClip, addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed } = useEditorStore(
+    useShallow((s) => ({
+      selection: s.selection,
+      clips: s.clips,
+      updateClip: s.updateClip,
+      addFilterToClip: s.addFilterToClip,
+      removeFilterFromClip: s.removeFilterFromClip,
+      setClipOpacity: s.setClipOpacity,
+      setClipVolume: s.setClipVolume,
+      setClipSpeed: s.setClipSpeed,
+    }))
+  );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;

@@ -11,7 +11,6 @@ import { useState } from 'react';
 /** Keyframe property editor for the properties panel */
 export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
   const { keyframes, addKeyframe, removeKeyframe, updateKeyframe, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-  const { playhead } = useEditorStore();
   const [selectedProp, setSelectedProp] = useState<string>('opacity');
 
   const clipKeyframes = useMemo(() => 
@@ -28,6 +27,7 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
 
   const handleAddKeyframe = () => {
     if (!propDef) return;
+    const playhead = useEditorStore.getState().playhead;
     // Check if keyframe already exists at this time
     const existing = propKeyframes.find(k => Math.abs(k.time - playhead) < 0.05);
     if (existing) return;
