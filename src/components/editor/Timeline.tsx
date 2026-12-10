@@ -4,7 +4,7 @@ import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
 import { cn } from '@/lib/utils';
 import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { buildMediaFile } from '@/lib/mediaImport';
+import { buildMediaFiles } from '@/lib/mediaImport';
 
 function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
   const marks: number[] = [];
@@ -324,7 +324,7 @@ function BeatMarkers({ zoom }: { zoom: number }) {
 
 /* ───── Main Timeline ───── */
 export function Timeline() {
-  const { tracks, clips, playhead, setPlayhead, zoom, setZoom, duration, addTrack, addClip, mediaFiles, clearSelection, splitClipAtPlayhead, duplicateSelected, deleteSelected, importAndAddToTimeline } = useEditorStore();
+  const { tracks, clips, playhead, setPlayhead, zoom, setZoom, duration, addTrack, addClip, mediaFiles, clearSelection, splitClipAtPlayhead, duplicateSelected, deleteSelected, importMediaBatchToTimeline } = useEditorStore();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const hasClips = Object.keys(clips).length > 0;
@@ -397,12 +397,10 @@ export function Timeline() {
     }
 
     if (e.dataTransfer.files.length > 0) {
-      for (const file of Array.from(e.dataTransfer.files)) {
-        const media = await buildMediaFile(file);
-        importAndAddToTimeline(media);
-      }
+      const mediaList = await buildMediaFiles(e.dataTransfer.files);
+      importMediaBatchToTimeline(mediaList);
     }
-  }, [mediaFiles, zoom, tracks, addTrack, addClip, importAndAddToTimeline]);
+  }, [mediaFiles, zoom, tracks, addTrack, addClip, importMediaBatchToTimeline]);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (e.ctrlKey || e.metaKey) {

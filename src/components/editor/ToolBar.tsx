@@ -12,14 +12,14 @@ import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ExportModal } from './ExportModal';
-import { buildMediaFile } from '@/lib/mediaImport';
+import { buildMediaFiles } from '@/lib/mediaImport';
 
 export function ToolBar() {
   const {
     undo, redo, historyIndex, history, snapEnabled, toggleSnap,
     isPlaying, setPlaying, playhead, setPlayhead, zoom, setZoom,
     projectName, setProjectName, splitClipAtPlayhead, selection,
-    importAndAddToTimeline,
+    importMediaBatchToTimeline,
   } = useEditorStore();
   const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
   const { togglePanel, isPanelOpen } = useAiStore();
@@ -28,12 +28,10 @@ export function ToolBar() {
   const importRef = useRef<HTMLInputElement>(null);
 
   const handleImport = useCallback(async (files: FileList | null) => {
-    if (!files) return;
-    for (const file of Array.from(files)) {
-      const media = await buildMediaFile(file);
-      importAndAddToTimeline(media);
-    }
-  }, [importAndAddToTimeline]);
+    if (!files || files.length === 0) return;
+    const mediaList = await buildMediaFiles(files);
+    importMediaBatchToTimeline(mediaList);
+  }, [importMediaBatchToTimeline]);
 
   return (
     <>

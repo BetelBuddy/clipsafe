@@ -1,30 +1,27 @@
 import type { MediaFile } from '@/stores/editorStore';
 
-function waitForEvent(target: EventTarget, event: string, timeoutMs = 3000): Promise<void> {
+type MetadataLoadStatus = 'loaded' | 'error' | 'timeout';
+
+function waitForMediaMetadata(target: EventTarget, timeoutMs = 3000): Promise<MetadataLoadStatus> {
   return new Promise((resolve) => {
     let done = false;
-    const cleanup = () => {
+    const finish = (status: MetadataLoadStatus) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
-      target.removeEventListener(event, onEvent as EventListener);
-      resolve();
+      target.removeEventListener('loadedmetadata', onLoaded as EventListener);
+      target.removeEventListener('error', onError as EventListener);
+      resolve(status);
     };
-    const onEvent = () => cleanup();
-    const timer = window.setTimeout(cleanup, timeoutMs);
-    target.addEventListener(event, onEvent as EventListener, { once: true });
+    const onLoaded = () => finish('loaded');
+    const onError = () => finish('error');
+    const timer = window.setTimeout(() => finish('timeout'), timeoutMs);
+    target.addEventListener('loadedmetadata', onLoaded as EventListener, { once: true });
+    target.addEventListener('error', onError as EventListener, { once: true });
   });
 }
 
-async function createVideoThumbnail(url: string, duration: number): Promise<string | undefined> {
-  const video = document.createElement('video');
-  video.preload = 'metadata';
-  video.src = url;
-  video.muted = true;
-  video.crossOrigin = 'anonymous';
-
-  await waitForEvent(video, 'loadedmetadata', 2000);
-
+async function createVideoThumbnail(video: HTMLVideoElement, duration: number): Promise<string | undefined> {
   const targetTime = Number.isFinite(duration) && duration > 0 ? Math.min(1, Math.max(0, duration / 3)) : 0;
 
   return await new Promise((resolve) => {
@@ -32,6 +29,8 @@ async function createVideoThumbnail(url: string, duration: number): Promise<stri
     const finish = (val?: string) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
+      video.onseeked = null;
       resolve(val);
     };
 
@@ -45,10 +44,8 @@ async function createVideoThumbnail(url: string, duration: number): Promise<stri
         const ctx = canvas.getContext('2d');
         if (!ctx) return finish(undefined);
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        clearTimeout(timer);
         finish(canvas.toDataURL('image/jpeg', 0.6));
       } catch {
-        clearTimeout(timer);
         finish(undefined);
       }
     };
@@ -56,7 +53,6 @@ async function createVideoThumbnail(url: string, duration: number): Promise<stri
     try {
       video.currentTime = targetTime;
     } catch {
-      clearTimeout(timer);
       finish(undefined);
     }
   });
@@ -71,25 +67,40 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
   let duration = 0;
   let width = 0;
   let height = 0;
+  let thumbnailUrl: string | undefined;
 
   if (type === 'video' || type === 'audio') {
     const el = document.createElement(type === 'audio' ? 'audio' : 'video');
-    el.preload = 'metadata';
-    el.src = url;
+    try {
+      el.preload = 'metadata';
+      if (type === 'video') {
+        el.muted = true;
+        el.crossOrigin = 'anonymous';
+      }
+      el.src = url;
 
-    await Promise.race([
-      waitForEvent(el, 'loadedmetadata', 3000),
-      waitForEvent(el, 'error', 3000),
-    ]);
-
-    duration = Number.isFinite(el.duration) ? el.duration : 0;
-    if (type === 'video') {
-      width = (el as HTMLVideoElement).videoWidth || 0;
-      height = (el as HTMLVideoElement).videoHeight || 0;
+      const status = await waitForMediaMetadata(el, 3000);
+      if (status === 'loaded') {
+        duration = Number.isFinite(el.duration) ? el.duration : 0;
+        if (type === 'video') {
+          const videoEl = el as HTMLVideoElement;
+          width = videoEl.videoWidth || 0;
+          height = videoEl.videoHeight || 0;
+          thumbnailUrl = await createVideoThumbnail(videoEl, duration);
+        }
+      }
+    } finally {
+      el.src = '';
+      el.removeAttribute('src');
+      if (typeof el.load === 'function') {
+        try {
+          el.load();
+        } catch {
+          // Ignore environments where HTMLMediaElement.load is not implemented
+        }
+      }
     }
   }
-
-  const thumbnailUrl = type === 'video' ? await createVideoThumbnail(url, duration) : undefined;
 
   return {
     id: crypto.randomUUID(),
@@ -104,4 +115,24 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     addedAt: Date.now(),
     thumbnailUrl,
   };
+}
+
+export async function buildMediaFiles(files: FileList | File[], concurrency = 4): Promise<MediaFile[]> {
+  const list = Array.from(files);
+  if (list.length === 0) return [];
+
+  const limit = Math.max(1, Math.floor(concurrency));
+  const results = new Array<MediaFile>(list.length);
+  let nextIndex = 0;
+
+  const worker = async () => {
+    while (nextIndex < list.length) {
+      const currentIndex = nextIndex++;
+      results[currentIndex] = await buildMediaFile(list[currentIndex]);
+    }
+  };
+
+  const workerCount = Math.min(limit, list.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return results;
 }
