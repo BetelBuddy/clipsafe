@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { clampClipSpeed } from '@/lib/clipSpeed';
 
 export type TrackType = 'video' | 'audio' | 'text';
 
@@ -207,15 +208,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   addClip: (clip) => {
     const s = get();
     s.pushHistory('Add clip');
+    const sanitizedClip = { ...clip, speed: clampClipSpeed(clip.speed) };
     set((s) => {
-      const newDuration = Math.max(s.duration, clip.startOnTimeline + clip.duration + 10);
-      return { clips: { ...s.clips, [clip.id]: clip }, duration: newDuration };
+      const newDuration = Math.max(s.duration, sanitizedClip.startOnTimeline + sanitizedClip.duration + 10);
+      return { clips: { ...s.clips, [sanitizedClip.id]: sanitizedClip }, duration: newDuration };
     });
   },
   updateClip: (id, updates) => {
     get().pushHistory('Edit clip');
+    const sanitizedUpdates = 'speed' in updates
+      ? { ...updates, speed: clampClipSpeed(updates.speed) }
+      : updates;
     set((s) => ({
-      clips: { ...s.clips, [id]: { ...s.clips[id], ...updates } },
+      clips: { ...s.clips, [id]: { ...s.clips[id], ...sanitizedUpdates } },
     }));
   },
   removeClip: (id) => {
@@ -329,10 +334,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
   setClipSpeed: (clipId, speed) => {
+    const safeSpeed = clampClipSpeed(speed);
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, speed } } };
+      return { clips: { ...s.clips, [clipId]: { ...clip, speed: safeSpeed } } };
     });
   },
 
