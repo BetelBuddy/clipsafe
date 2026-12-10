@@ -2,6 +2,9 @@ import type { Clip, FilterConfig } from '@/stores/editorStore';
 import type { CaptionSegment } from '@/stores/captionsStore';
 
 import { type CaptionStyle } from '@/lib/captionStyles';
+import { clampClipSpeed } from '@/lib/clipSpeed';
+
+const MAX_ATEMPO_ITERATIONS = 8;
 
 export interface ExportOptions {
   clips: Clip[];
@@ -129,8 +132,9 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
   const videoFilters: string[] = [];
 
   // Speed (video)
-  if (clip && clip.speed !== 1) {
-    videoFilters.push(`setpts=PTS/${clip.speed}`);
+  const clipSpeed = clip ? clampClipSpeed(clip.speed) : 1;
+  if (clip && clipSpeed !== 1) {
+    videoFilters.push(`setpts=PTS/${clipSpeed}`);
   }
 
   // Clip filters
@@ -159,11 +163,20 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
   // Build audio filter chain
   const audioFilters: string[] = [];
 
-  if (clip && clip.speed !== 1) {
-    // atempo only supports 0.5-2.0, chain for extreme values
-    let speed = clip.speed;
-    while (speed > 2.0) { audioFilters.push('atempo=2.0'); speed /= 2.0; }
-    while (speed < 0.5) { audioFilters.push('atempo=0.5'); speed *= 2.0; }
+  if (clip && clipSpeed !== 1) {
+    // atempo only supports 0.5-2.0, chain for extreme values with a defensive iteration cap
+    let speed = clipSpeed;
+    let iterations = 0;
+    while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
+      audioFilters.push('atempo=2.0');
+      speed /= 2.0;
+      iterations++;
+    }
+    while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
+      audioFilters.push('atempo=0.5');
+      speed *= 2.0;
+      iterations++;
+    }
     if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
   }
 
@@ -202,8 +215,9 @@ export function getExportSummary(options: ExportOptions): string[] {
   const clip = options.clips[0];
 
   if (clip) {
+    const clipSpeed = clampClipSpeed(clip.speed);
     if (clip.filters.length > 0) items.push(`${clip.filters.length} filter(s)`);
-    if (clip.speed !== 1) items.push(`${clip.speed}x speed`);
+    if (clipSpeed !== 1) items.push(`${clipSpeed}x speed`);
     if (clip.volume !== 1) items.push(`${Math.round(clip.volume * 100)}% volume`);
     if (clip.opacity !== 1) items.push(`${Math.round(clip.opacity * 100)}% opacity`);
   }
