@@ -115,7 +115,7 @@ function MobileNavSheet() {
                       return (
                         <Link
                           key={tool.id}
-                          to={`/app/${tool.id}`}
+                          to={tool.route || `/app/${tool.id}`}
                           onClick={() => setOpen(false)}
                           className={cn(
                             'flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors',

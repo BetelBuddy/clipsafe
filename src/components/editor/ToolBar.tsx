@@ -12,6 +12,7 @@ import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ExportModal } from './ExportModal';
+import { MediaImportModal } from './MediaImportModal';
 import { buildMediaFile } from '@/lib/mediaImport';
 
 export function ToolBar() {
@@ -25,6 +26,7 @@ export function ToolBar() {
   const { togglePanel, isPanelOpen } = useAiStore();
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
 
   const handleImport = useCallback(async (files: FileList | null) => {
@@ -65,11 +67,11 @@ export function ToolBar() {
         {/* Import button */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5" onClick={() => importRef.current?.click()}>
+            <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setShowImportModal(true)}>
               <Upload className="w-3.5 h-3.5" /> Import
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Import media (I)</TooltipContent>
+          <TooltipContent>Import media, links &amp; transcripts (I for quick file)</TooltipContent>
         </Tooltip>
         <input id="editor-file-import" ref={importRef} type="file" multiple accept="video/*,audio/*,image/*" className="hidden" onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }} />
 
@@ -194,6 +196,7 @@ export function ToolBar() {
       </div>
 
       {showExport && <ExportModal onClose={() => setShowExport(false)} />}
+      <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
     </>
   );
 }

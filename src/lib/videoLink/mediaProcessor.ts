@@ -1,0 +1,276 @@
+/**
+ * Client-Side Media Fetcher, FFmpeg.wasm Segment Trimmer,
+ * BYOK AI Summary/Hooks Generator, and ClipSafe Editor Handoff.
+ */
+
+import { loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { buildMediaFile } from '@/lib/mediaImport';
+import { useEditorStore } from '@/stores/editorStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
+import { useLayoutStore } from '@/stores/layoutStore';
+import { useAiStore, AI_MODELS } from '@/stores/aiStore';
+import { sanitizeHttpUrl } from './urlParser';
+import {
+  toEditorCaptionSegments,
+  serializeTXT,
+  type TranscriptSegment,
+} from './transcriptParser';
+
+/**
+ * Fetch a CORS-enabled direct media URL into a local browser File with streaming progress.
+ */
+export async function fetchDirectMediaFile(
+  rawUrl: string,
+  suggestedName = 'remote-media.mp4',
+  onProgress?: (percent: number, loadedBytes: number, totalBytes?: number) => void,
+  signal?: AbortSignal,
+): Promise<File> {
+  const valid = sanitizeHttpUrl(rawUrl, { allowPrivateHosts: true });
+  if (!valid) {
+    throw new Error('Invalid media URL.');
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(valid.toString(), { signal });
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') throw new Error('Download cancelled');
+    throw new Error(
+      'Unable to fetch this media URL directly from your browser (likely blocked by CORS on the remote server). Use Strategy C (Tab Audio Capture) or download the file locally and drop it in.',
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(`Remote media returned HTTP ${response.status}`);
+  }
+
+  const contentType = response.headers.get('content-type') || 'video/mp4';
+  const totalHeader = response.headers.get('content-length');
+  const totalBytes = totalHeader ? Number(totalHeader) : undefined;
+
+  if (!response.body) {
+    const blob = await response.blob();
+    onProgress?.(100, blob.size, blob.size);
+    return new File([blob], suggestedName, { type: blob.type || contentType });
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(value);
+      loaded += value.byteLength;
+      const pct = totalBytes && totalBytes > 0 ? Math.min(99, Math.round((loaded / totalBytes) * 100)) : 50;
+      onProgress?.(pct, loaded, totalBytes);
+    }
+  }
+
+  onProgress?.(100, loaded, totalBytes ?? loaded);
+  const blob = new Blob(chunks as unknown as BlobPart[], { type: contentType });
+  return new File([blob], suggestedName, { type: contentType });
+}
+
+/**
+ * Trim a media segment in-browser via FFmpeg.wasm and return a downloadable File + object URL.
+ */
+export async function trimMediaSegmentInBrowser(
+  sourceFile: File,
+  startSeconds: number,
+  endSeconds: number,
+  onProgress?: (percent: number) => void,
+): Promise<{ file: File; url: string; size: number }> {
+  const start = Math.max(0, startSeconds);
+  const duration = Math.max(0.2, endSeconds - start);
+  const isAudio = sourceFile.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac|opus)$/i.test(sourceFile.name);
+  const outExt = isAudio ? 'mp3' : 'mp4';
+  const inName = `clip_in_${Date.now()}`;
+  const outName = `clip_out_${Date.now()}.${outExt}`;
+
+  const ffmpeg = await loadFFmpeg();
+  const progressHandler = ({ progress }: { progress: number }) => {
+    onProgress?.(Math.min(100, Math.max(0, Math.round(progress * 100))));
+  };
+  ffmpeg.on('progress', progressHandler);
+
+  try {
+    await ffmpeg.writeFile(inName, await fetchFile(sourceFile));
+
+    const args = isAudio
+      ? [
+          '-ss', start.toFixed(3),
+          '-i', inName,
+          '-t', duration.toFixed(3),
+          '-vn',
+          '-c:a', 'libmp3lame',
+          '-b:a', '192k',
+          outName,
+        ]
+      : [
+          '-ss', start.toFixed(3),
+          '-i', inName,
+          '-t', duration.toFixed(3),
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-c:a', 'aac',
+          outName,
+        ];
+
+    await ffmpeg.exec(args);
+    const data = await ffmpeg.readFile(outName);
+    const mime = isAudio ? 'audio/mpeg' : 'video/mp4';
+    const blob = new Blob([data as unknown as BlobPart], { type: mime });
+    const baseName = sourceFile.name.replace(/\.[^.]+$/, '');
+    const fileName = `${baseName}_${Math.floor(start)}s-${Math.ceil(endSeconds)}s.${outExt}`;
+    const file = new File([blob], fileName, { type: mime });
+    const url = URL.createObjectURL(blob);
+
+    return { file, url, size: blob.size };
+  } finally {
+    ffmpeg.off('progress', progressHandler);
+    try { await ffmpeg.deleteFile(inName); } catch { /* ignore */ }
+    try { await ffmpeg.deleteFile(outName); } catch { /* ignore */ }
+  }
+}
+
+/**
+ * Send local/fetched/captured media + timed transcript directly into ClipSafe Editor.
+ */
+export async function sendMediaAndTranscriptToEditor(
+  mediaFile: File | null,
+  segments: TranscriptSegment[],
+  projectTitle?: string,
+): Promise<{ importedMedia: boolean; importedCaptions: boolean }> {
+  const editorStore = useEditorStore.getState();
+  const captionsStore = useCaptionsStore.getState();
+  const layoutStore = useLayoutStore.getState();
+
+  if (projectTitle && projectTitle.trim()) {
+    editorStore.setProjectName(projectTitle.trim().slice(0, 60));
+  }
+
+  let sourceClipId = 'transcript-import';
+  let importedMedia = false;
+
+  if (mediaFile) {
+    const media = await buildMediaFile(mediaFile);
+    editorStore.importAndAddToTimeline(media);
+    // Find the clip that was just added for this media file
+    const clips = Object.values(useEditorStore.getState().clips);
+    const matchedClip = clips.find((c) => c.sourceFileId === media.id);
+    if (matchedClip) {
+      sourceClipId = matchedClip.id;
+    }
+    importedMedia = true;
+  }
+
+  let importedCaptions = false;
+  if (segments.length > 0) {
+    const captionSegments = toEditorCaptionSegments(segments);
+    captionsStore.setSegments(captionSegments, sourceClipId);
+    if (!layoutStore.showCaptions) {
+      layoutStore.toggleShowCaptions();
+    }
+    importedCaptions = true;
+  }
+
+  return { importedMedia, importedCaptions };
+}
+
+/**
+ * Generate AI Summary, Viral Hooks, and Chapters using ClipSafe's BYOK AI settings (useAiStore).
+ * Calls the user's configured provider directly from the browser.
+ */
+export async function generateByokAiInsights(
+  segments: TranscriptSegment[],
+  title?: string,
+): Promise<string> {
+  const aiState = useAiStore.getState();
+  const selectedModel = aiState.selectedModel;
+  const modelMeta = AI_MODELS.find((m) => m.id === selectedModel);
+  const primaryProvider = modelMeta?.provider || 'gemini';
+
+  const providerOrder = [primaryProvider, 'gemini', 'openai', 'anthropic'] as const;
+  let chosenProvider: 'openai' | 'gemini' | 'anthropic' | null = null;
+  let apiKey = '';
+  let modelId = selectedModel;
+
+  for (const p of providerOrder) {
+    const key = aiState.getKey(p);
+    if (key) {
+      chosenProvider = p;
+      apiKey = key;
+      if (p !== primaryProvider) {
+        modelId = AI_MODELS.find((m) => m.provider === p)?.id || modelId;
+      }
+      break;
+    }
+  }
+
+  if (!chosenProvider || !apiKey) {
+    throw new Error(
+      'No BYOK AI API key configured. Configure an OpenAI, Gemini, or Anthropic key in ClipSafe AI settings to generate AI summaries & hooks.',
+    );
+  }
+
+  const transcriptText = serializeTXT(segments, { includeTimestamps: true, includeSpeakers: true }).slice(0, 18000);
+  const prompt = `Analyze this video transcript${title ? ` ("${title}")` : ''} and return concise Markdown with:
+1. **TL;DR Summary** (3 bullet points)
+2. **Suggested Chapters** (with exact timestamps from the transcript)
+3. **3 Short-Form Hooks / Quote Clips** (with timestamps)
+
+Transcript:
+${transcriptText}`;
+
+  if (chosenProvider === 'anthropic') {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: modelId,
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    if (!resp.ok) throw new Error(`Anthropic API error (${resp.status})`);
+    const json = (await resp.json()) as { content?: Array<{ text?: string }> };
+    return json.content?.[0]?.text || 'No summary returned.';
+  }
+
+  const endpoint =
+    chosenProvider === 'gemini'
+      ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+      : 'https://api.openai.com/v1/chat/completions';
+
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: modelId,
+      messages: [
+        { role: 'system', content: 'You are a concise video producer assistant.' },
+        { role: 'user', content: prompt },
+      ],
+    }),
+  });
+
+  if (!resp.ok) {
+    throw new Error(`${chosenProvider.toUpperCase()} API error (${resp.status})`);
+  }
+
+  const json = (await resp.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  return json.choices?.[0]?.message?.content || 'No summary returned.';
+}

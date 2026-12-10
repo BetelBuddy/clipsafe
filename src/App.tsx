@@ -11,6 +11,7 @@ const LandingPage = lazy(() => import("./pages/LandingPage"));
 const AppLayout = lazy(() => import("./pages/AppLayout"));
 const EditorLayout = lazy(() => import("./components/editor/EditorLayout"));
 const ToolsBrowserPage = lazy(() => import("./pages/ToolsBrowserPage"));
+const VideoLinkTranscriptPage = lazy(() => import("./pages/VideoLinkTranscriptPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 
 // Dynamic tool loader
@@ -37,6 +38,7 @@ const App = () => (
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/editor" element={<EditorLayout />} />
               <Route path="/tools" element={<ToolsBrowserPage />} />
+              <Route path="/tools/video-link-transcript" element={<VideoLinkTranscriptPage />} />
               <Route path="/app" element={<AppLayout />}>
                 <Route index element={<Navigate to="/app/trim" replace />} />
                 <Route path=":toolId" element={<DynamicToolLoader />} />

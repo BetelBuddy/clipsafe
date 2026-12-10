@@ -1,11 +1,12 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
 import { useEditorStore } from '@/stores/editorStore';
-import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload } from 'lucide-react';
+import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import { buildMediaFile } from '@/lib/mediaImport';
+import { MediaImportModal } from './MediaImportModal';
 
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
@@ -15,6 +16,7 @@ export function MediaBin() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');
   const [gridView, setGridView] = useState(true);
+  const [showImportModal, setShowImportModal] = useState(false);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files) return;
@@ -56,6 +58,9 @@ export function MediaBin() {
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setGridView(!gridView)}>
             {gridView ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
+          </Button>
+          <Button variant="ghost" size="icon" className="h-6 w-6" title="Import from Video Link / Transcript Studio" onClick={() => setShowImportModal(true)}>
+            <Link2 className="w-3.5 h-3.5" />
           </Button>
           <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => inputRef.current?.click()}>
             <Plus className="w-3.5 h-3.5" />
@@ -147,6 +152,7 @@ export function MediaBin() {
           </div>
         )}
       </ScrollArea>
+      <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
     </div>
   );
 }

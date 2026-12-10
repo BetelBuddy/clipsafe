@@ -1,0 +1,367 @@
+/**
+ * 100% Client-Side URL Parser & Strict Sanitizer
+ * Supports YouTube URLs (watch, youtu.be, shorts, live, embed, v)
+ * and direct CORS-enabled video/audio URLs.
+ * Prevents XSS, SSRF-like private host targeting, and unsafe URL schemes.
+ */
+
+export type ParsedLinkKind = 'youtube' | 'direct-video' | 'direct-audio' | 'unknown';
+
+export interface ParsedMediaLink {
+  kind: ParsedLinkKind;
+  rawUrl: string;
+  normalizedUrl: string;
+  youtubeId?: string;
+  youtubeFormat?: 'watch' | 'short-link' | 'shorts' | 'live' | 'embed' | 'v';
+  startSeconds?: number;
+  extension?: string;
+  fileName?: string;
+  error?: string;
+}
+
+export interface SanitizedOEmbed {
+  title: string;
+  authorName: string;
+  authorUrl?: string;
+  thumbnailUrl?: string;
+  providerName: string;
+}
+
+const YOUTUBE_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/;
+
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+  'youtu.be',
+  'www.youtu.be',
+]);
+
+const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv', 'mkv', 'avi']);
+const AUDIO_EXTENSIONS = new Set(['mp3', 'm4a', 'wav', 'ogg', 'aac', 'flac', 'opus', 'weba']);
+
+const ALLOWED_YT_THUMB_HOSTS = new Set([
+  'i.ytimg.com',
+  'i1.ytimg.com',
+  'i2.ytimg.com',
+  'i3.ytimg.com',
+  'i4.ytimg.com',
+  'i9.ytimg.com',
+  'img.youtube.com',
+]);
+
+/**
+ * Strip HTML tags, script payloads, and unsafe control characters from untrusted text.
+ */
+export function sanitizeText(input: unknown, maxLength = 500): string {
+  if (typeof input !== 'string') return '';
+  return input
+    // Remove script/style blocks completely
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    // Strip remaining HTML tags
+    .replace(/<[^>]*>/g, '')
+    // Remove ASCII control characters except tab, LF, CR
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+/**
+ * Check if a hostname points to loopback, link-local, or RFC1918 private networks.
+ */
+export function isPrivateOrLocalHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host === '::' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+
+  // IPv4 private / loopback / link-local ranges
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
+    if (a === 127) return true; // 127.0.0.0/8 loopback
+    if (a === 10) return true; // 10.0.0.0/8
+    if (a === 0) return true; // 0.0.0.0/8
+    if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
+    if (a === 192 && b === 168) return true; // 192.168.0.0/16
+    if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+  }
+
+  // IPv6 unique local / link-local
+  if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Validate and sanitize an external HTTP/HTTPS URL.
+ * Returns null if the scheme is disallowed or if private hosts are blocked.
+ */
+export function sanitizeHttpUrl(
+  raw: string,
+  options: { allowPrivateHosts?: boolean } = {},
+): URL | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return null;
+
+  // Reject explicit dangerous schemes immediately
+  if (/^(javascript|data|vbscript|file|blob|ftp):/i.test(trimmed)) {
+    return null;
+  }
+
+  let candidate = trimmed;
+  if (!/^https?:\/\//i.test(candidate)) {
+    // Allow bare domain links like "youtu.be/dQw4w9WgXcQ" or "youtube.com/watch?v=..."
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(candidate)) {
+      candidate = `https://${candidate}`;
+    } else {
+      return null;
+    }
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    if (parsed.username || parsed.password) {
+      return null;
+    }
+    if (!options.allowPrivateHosts && isPrivateOrLocalHost(parsed.hostname)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validate a YouTube video ID strictly (11 URL-safe base64 characters).
+ */
+export function isValidYouTubeId(id: string | null | undefined): id is string {
+  return typeof id === 'string' && YOUTUBE_ID_REGEX.test(id);
+}
+
+/**
+ * Parse YouTube timestamp query parameter (e.g. "90", "1m30s", "1h2m3s", "45s").
+ */
+export function parseYouTubeTimestamp(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) {
+    return Number(trimmed);
+  }
+  const match = trimmed.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+  if (!match || (!match[1] && !match[2] && !match[3])) return undefined;
+  const h = Number(match[1] || 0);
+  const m = Number(match[2] || 0);
+  const s = Number(match[3] || 0);
+  return h * 3600 + m * 60 + s;
+}
+
+/**
+ * Parse a YouTube URL or direct video/audio URL into a structured, sanitized result.
+ */
+export function parseMediaLink(rawInput: string): ParsedMediaLink {
+  const rawUrl = rawInput.trim();
+  if (!rawUrl) {
+    return {
+      kind: 'unknown',
+      rawUrl,
+      normalizedUrl: '',
+      error: 'Please enter a YouTube URL or direct video/audio link.',
+    };
+  }
+
+  // Reject unsafe schemes explicitly with a clear error message
+  if (/^(javascript|data|vbscript|file|ftp):/i.test(rawUrl)) {
+    return {
+      kind: 'unknown',
+      rawUrl,
+      normalizedUrl: '',
+      error: 'Unsupported or unsafe URL scheme. Only http:// and https:// links are allowed.',
+    };
+  }
+
+  const parsed = sanitizeHttpUrl(rawUrl, { allowPrivateHosts: false });
+  if (!parsed) {
+    return {
+      kind: 'unknown',
+      rawUrl,
+      normalizedUrl: '',
+      error: 'Invalid URL or restricted private/local network address.',
+    };
+  }
+
+  const host = parsed.hostname.toLowerCase();
+
+  // 1. Check YouTube hosts
+  if (YOUTUBE_HOSTS.has(host)) {
+    const startSeconds =
+      parseYouTubeTimestamp(parsed.searchParams.get('t')) ??
+      parseYouTubeTimestamp(parsed.searchParams.get('start'));
+
+    let videoId: string | null = null;
+    let youtubeFormat: ParsedMediaLink['youtubeFormat'];
+
+    if (host === 'youtu.be' || host === 'www.youtu.be') {
+      const seg = parsed.pathname.split('/').filter(Boolean)[0] || null;
+      videoId = seg;
+      youtubeFormat = 'short-link';
+    } else {
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      const first = segments[0]?.toLowerCase();
+
+      if (first === 'watch' || parsed.searchParams.has('v')) {
+        videoId = parsed.searchParams.get('v');
+        youtubeFormat = 'watch';
+      } else if (first === 'shorts' && segments[1]) {
+        videoId = segments[1];
+        youtubeFormat = 'shorts';
+      } else if (first === 'live' && segments[1]) {
+        videoId = segments[1];
+        youtubeFormat = 'live';
+      } else if (first === 'embed' && segments[1]) {
+        videoId = segments[1];
+        youtubeFormat = 'embed';
+      } else if (first === 'v' && segments[1]) {
+        videoId = segments[1];
+        youtubeFormat = 'v';
+      }
+    }
+
+    if (!isValidYouTubeId(videoId)) {
+      return {
+        kind: 'unknown',
+        rawUrl,
+        normalizedUrl: parsed.toString(),
+        error: 'Could not extract a valid 11-character YouTube video ID from this URL.',
+      };
+    }
+
+    return {
+      kind: 'youtube',
+      rawUrl,
+      normalizedUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      youtubeId: videoId,
+      youtubeFormat,
+      startSeconds,
+    };
+  }
+
+  // 2. Check direct video/audio extensions
+  const pathname = parsed.pathname;
+  const lastSegment = pathname.split('/').filter(Boolean).pop() || '';
+  const cleanFileName = decodeURIComponentSafe(lastSegment).replace(/[^a-zA-Z0-9._-]/g, '_');
+  const extMatch = cleanFileName.match(/\.([a-z0-9]{2,5})$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : undefined;
+
+  if (ext && VIDEO_EXTENSIONS.has(ext)) {
+    return {
+      kind: 'direct-video',
+      rawUrl,
+      normalizedUrl: parsed.toString(),
+      extension: ext,
+      fileName: cleanFileName || `media.${ext}`,
+    };
+  }
+
+  if (ext && AUDIO_EXTENSIONS.has(ext)) {
+    return {
+      kind: 'direct-audio',
+      rawUrl,
+      normalizedUrl: parsed.toString(),
+      extension: ext,
+      fileName: cleanFileName || `audio.${ext}`,
+    };
+  }
+
+  // Allow generic HTTPS media endpoints (e.g. signed CDN URLs without file extension)
+  return {
+    kind: 'direct-video',
+    rawUrl,
+    normalizedUrl: parsed.toString(),
+    fileName: cleanFileName || 'remote-media.mp4',
+  };
+}
+
+function decodeURIComponentSafe(str: string): string {
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    return str;
+  }
+}
+
+/**
+ * Build a strictly validated privacy-enhanced YouTube embed URL.
+ */
+export function buildYouTubeEmbedUrl(videoId: string, startSeconds?: number): string | null {
+  if (!isValidYouTubeId(videoId)) return null;
+  const params = new URLSearchParams({
+    enablejsapi: '1',
+    rel: '0',
+    modestbranding: '1',
+  });
+  if (typeof startSeconds === 'number' && Number.isFinite(startSeconds) && startSeconds > 0) {
+    params.set('start', String(Math.floor(startSeconds)));
+  }
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+}
+
+/**
+ * Sanitize untrusted oEmbed JSON payload returned by YouTube.
+ */
+export function sanitizeOEmbedMetadata(raw: Record<string, unknown>, videoId: string): SanitizedOEmbed {
+  const title = sanitizeText(raw.title, 200) || `YouTube Video (${videoId})`;
+  const authorName = sanitizeText(raw.author_name, 120) || 'Unknown Channel';
+  const providerName = sanitizeText(raw.provider_name, 60) || 'YouTube';
+
+  let authorUrl: string | undefined;
+  if (typeof raw.author_url === 'string') {
+    const parsedAuthor = sanitizeHttpUrl(raw.author_url);
+    if (parsedAuthor && YOUTUBE_HOSTS.has(parsedAuthor.hostname.toLowerCase())) {
+      authorUrl = parsedAuthor.toString();
+    }
+  }
+
+  let thumbnailUrl: string | undefined;
+  if (typeof raw.thumbnail_url === 'string') {
+    const parsedThumb = sanitizeHttpUrl(raw.thumbnail_url);
+    if (
+      parsedThumb &&
+      parsedThumb.protocol === 'https:' &&
+      ALLOWED_YT_THUMB_HOSTS.has(parsedThumb.hostname.toLowerCase())
+    ) {
+      thumbnailUrl = parsedThumb.toString();
+    }
+  }
+
+  if (!thumbnailUrl && isValidYouTubeId(videoId)) {
+    thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  }
+
+  return {
+    title,
+    authorName,
+    authorUrl,
+    thumbnailUrl,
+    providerName,
+  };
+}

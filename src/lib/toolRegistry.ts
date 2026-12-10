@@ -56,6 +56,7 @@ export interface ToolDef {
   category: ToolCategory;
   icon: LucideIcon;
   keywords: string[];
+  route?: string;
   component: React.LazyExoticComponent<React.ComponentType<unknown>>;
 }
 
@@ -299,6 +300,7 @@ const FaceTrackZoomTool = lazy(() => import('@/components/tools/configs/FaceTrac
 const AutoReframeTool = lazy(() => import('@/components/tools/configs/AutoReframeTool'));
 const BackgroundRemoveTool = lazy(() => import('@/components/tools/configs/BackgroundRemoveTool'));
 const UpscaleAiTool = lazy(() => import('@/components/tools/configs/UpscaleAiTool'));
+const VideoLinkTranscriptTool = lazy(() => import('@/pages/VideoLinkTranscriptPage'));
 
 export const TOOLS: ToolDef[] = [
   // ==================== Cut & Trim ====================
@@ -537,6 +539,16 @@ export const TOOLS: ToolDef[] = [
   { id: 'auto-reframe', title: 'Auto Reframe', description: 'Automatic reframing for socials', category: 'ai-smart', icon: Sparkles, keywords: ['auto', 'reframe', 'social'], component: AutoReframeTool },
   { id: 'background-remove', title: 'Background Remove', description: 'Background removal by keying', category: 'ai-smart', icon: Sparkles, keywords: ['background', 'remove', 'key'], component: BackgroundRemoveTool },
   { id: 'upscale-ai', title: 'Upscale AI', description: 'AI-style detail upscaling', category: 'ai-smart', icon: Sparkles, keywords: ['upscale', 'ai', 'resolution'], component: UpscaleAiTool },
+  {
+    id: 'video-link-transcript',
+    title: 'Video Link & Transcript Studio',
+    description: '100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)',
+    category: 'ai-smart',
+    icon: Captions,
+    keywords: ['youtube', 'video', 'link', 'url', 'transcript', 'whisper', 'captions', 'srt', 'vtt', 'piped', 'invidious', 'cobalt', 'audio'],
+    route: '/tools/video-link-transcript',
+    component: VideoLinkTranscriptTool,
+  },
 ];
 
 export function searchTools(query: string): ToolDef[] {
