@@ -27,6 +27,80 @@ export const ANIMATABLE_PROPERTIES = [
   { id: 'volume', label: 'Volume', defaultValue: 1, min: 0, max: 2, step: 0.01 },
 ] as const;
 
+const DEFAULT_PROPERTY_VALUES: ReadonlyMap<string, number> = new Map(
+  ANIMATABLE_PROPERTIES.map((p) => [p.id, p.defaultValue])
+);
+
+const EMPTY_KEYFRAMES: readonly Keyframe[] = Object.freeze([]);
+const EMPTY_PROPERTIES: readonly string[] = Object.freeze([]);
+
+interface KeyframeIndex {
+  byClip: Map<string, readonly Keyframe[]>;
+  byClipProperty: Map<string, Map<string, readonly Keyframe[]>>;
+  clipProperties: Map<string, readonly string[]>;
+}
+
+let cachedKeyframes: Keyframe[] | null = null;
+let cachedIndex: KeyframeIndex | null = null;
+
+/** Lazily builds and caches per-clip and sorted per-(clip, property) lookup maps keyed by array reference */
+function getKeyframeIndex(keyframes: Keyframe[]): KeyframeIndex {
+  if (cachedKeyframes === keyframes && cachedIndex !== null) {
+    return cachedIndex;
+  }
+
+  const mutableByClip = new Map<string, Keyframe[]>();
+  const mutableByClipProperty = new Map<string, Map<string, Keyframe[]>>();
+
+  for (let i = 0; i < keyframes.length; i++) {
+    const kf = keyframes[i];
+
+    let clipList = mutableByClip.get(kf.clipId);
+    if (!clipList) {
+      clipList = [];
+      mutableByClip.set(kf.clipId, clipList);
+    }
+    clipList.push(kf);
+
+    let propMap = mutableByClipProperty.get(kf.clipId);
+    if (!propMap) {
+      propMap = new Map<string, Keyframe[]>();
+      mutableByClipProperty.set(kf.clipId, propMap);
+    }
+    let propList = propMap.get(kf.property);
+    if (!propList) {
+      propList = [];
+      propMap.set(kf.property, propList);
+    }
+    propList.push(kf);
+  }
+
+  const byClip = new Map<string, readonly Keyframe[]>();
+  for (const [clipId, list] of mutableByClip) {
+    byClip.set(clipId, Object.freeze(list));
+  }
+
+  const byClipProperty = new Map<string, Map<string, readonly Keyframe[]>>();
+  const clipProperties = new Map<string, readonly string[]>();
+  for (const [clipId, propMap] of mutableByClipProperty) {
+    const frozenPropMap = new Map<string, readonly Keyframe[]>();
+    const props: string[] = [];
+    for (const [property, list] of propMap) {
+      if (list.length > 1) {
+        list.sort((a, b) => a.time - b.time);
+      }
+      frozenPropMap.set(property, Object.freeze(list));
+      props.push(property);
+    }
+    byClipProperty.set(clipId, frozenPropMap);
+    clipProperties.set(clipId, Object.freeze(props));
+  }
+
+  cachedKeyframes = keyframes;
+  cachedIndex = { byClip, byClipProperty, clipProperties };
+  return cachedIndex;
+}
+
 const EASING_BEZIER: Record<EasingType, BezierPoints> = {
   'linear': { x1: 0, y1: 0, x2: 1, y2: 1 },
   'ease-in': { x1: 0.42, y1: 0, x2: 1, y2: 1 },
@@ -64,8 +138,12 @@ interface KeyframeState {
   removeClipKeyframes: (clipId: string) => void;
   selectKeyframe: (id: string | null) => void;
   
-  getClipKeyframes: (clipId: string) => Keyframe[];
-  getPropertyKeyframes: (clipId: string, property: string) => Keyframe[];
+  /** Returns all keyframes for a clip in O(1) time. Returned array is frozen and read-only. */
+  getClipKeyframes: (clipId: string) => readonly Keyframe[];
+  /** Returns unique animated property names for a clip in O(1) time. Returned array is frozen and read-only. */
+  getClipProperties: (clipId: string) => readonly string[];
+  /** Returns keyframes for a clip property sorted by time in O(1) time. Returned array is frozen and read-only. */
+  getPropertyKeyframes: (clipId: string, property: string) => readonly Keyframe[];
   getInterpolatedValue: (clipId: string, property: string, time: number) => number;
 }
 
@@ -94,45 +172,51 @@ export const useKeyframeStore = create<KeyframeState>((set, get) => ({
   
   selectKeyframe: (id) => set({ selectedKeyframeId: id }),
   
-  getClipKeyframes: (clipId) => get().keyframes.filter(k => k.clipId === clipId),
-  
-  getPropertyKeyframes: (clipId, property) => 
-    get().keyframes
-      .filter(k => k.clipId === clipId && k.property === property)
-      .sort((a, b) => a.time - b.time),
-  
+  getClipKeyframes: (clipId) =>
+    getKeyframeIndex(get().keyframes).byClip.get(clipId) ?? EMPTY_KEYFRAMES,
+
+  getClipProperties: (clipId) =>
+    getKeyframeIndex(get().keyframes).clipProperties.get(clipId) ?? EMPTY_PROPERTIES,
+
+  getPropertyKeyframes: (clipId, property) =>
+    getKeyframeIndex(get().keyframes).byClipProperty.get(clipId)?.get(property) ?? EMPTY_KEYFRAMES,
+
   getInterpolatedValue: (clipId, property, time) => {
-    const kfs = get().getPropertyKeyframes(clipId, property);
+    const kfs =
+      getKeyframeIndex(get().keyframes).byClipProperty.get(clipId)?.get(property) ?? EMPTY_KEYFRAMES;
     if (kfs.length === 0) {
-      const prop = ANIMATABLE_PROPERTIES.find(p => p.id === property);
-      return prop?.defaultValue ?? 0;
+      return DEFAULT_PROPERTY_VALUES.get(property) ?? 0;
     }
     if (kfs.length === 1) return kfs[0].value;
-    
+
     // Before first keyframe
     if (time <= kfs[0].time) return kfs[0].value;
     // After last keyframe
     if (time >= kfs[kfs.length - 1].time) return kfs[kfs.length - 1].value;
-    
-    // Find surrounding keyframes
-    let prev = kfs[0], next = kfs[1];
-    for (let i = 0; i < kfs.length - 1; i++) {
-      if (time >= kfs[i].time && time <= kfs[i + 1].time) {
-        prev = kfs[i];
-        next = kfs[i + 1];
-        break;
+
+    // Lower-bound binary search: smallest hi in [1, kfs.length - 1] where kfs[hi].time >= time
+    let lo = 1;
+    let hi = kfs.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (kfs[mid].time < time) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
       }
     }
-    
+    const prev = kfs[lo - 1];
+    const next = kfs[lo];
+
     // Normalize t to [0, 1]
     const duration = next.time - prev.time;
     if (duration <= 0) return prev.value;
     const t = (time - prev.time) / duration;
-    
+
     // Apply easing
     const bezierPts = prev.bezier || EASING_BEZIER[prev.easing] || EASING_BEZIER.linear;
     const easedT = cubicBezier(t, bezierPts);
-    
+
     // Lerp
     return prev.value + (next.value - prev.value) * easedT;
   },

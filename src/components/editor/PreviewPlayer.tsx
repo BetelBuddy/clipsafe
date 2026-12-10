@@ -56,14 +56,13 @@ function TextOverlays({ clipId }: { clipId: string }) {
 
 /** Interpolates keyframed properties and applies them to video wrapper */
 function useKeyframeInterpolation(clipId: string | null, playhead: number) {
-  const { getInterpolatedValue, getClipKeyframes } = useKeyframeStore();
+  const { getInterpolatedValue, getClipProperties } = useKeyframeStore();
   if (!clipId) return {};
 
-  const kfs = getClipKeyframes(clipId);
-  if (kfs.length === 0) return {};
+  const properties = getClipProperties(clipId);
+  if (properties.length === 0) return {};
 
   const props: Record<string, number> = {};
-  const properties = [...new Set(kfs.map(k => k.property))];
   for (const prop of properties) {
     props[prop] = getInterpolatedValue(clipId, prop, playhead);
   }
