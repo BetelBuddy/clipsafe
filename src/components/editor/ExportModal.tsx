@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import { loadFFmpeg, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
 import { buildExportArgs, getExportSummary } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
@@ -49,23 +49,36 @@ export function ExportModal({ onClose }: Props) {
     if (clipList.length === 0 || !media) return;
 
     setExporting(true);
+    let ffmpeg: Awaited<ReturnType<typeof loadFFmpeg>> | null = null;
+    const { args, outputFileName, virtualFiles } = buildExportArgs(exportOptions);
+
     try {
-      const ffmpeg = await loadFFmpeg();
+      ffmpeg = await loadFFmpeg();
       await ffmpeg.writeFile('input', await fetchFile(media.file));
 
-      const { args, outputFileName } = buildExportArgs(exportOptions);
+      if (virtualFiles.length > 0) {
+        await ensureCaptionFont(ffmpeg);
+        for (const vf of virtualFiles) {
+          await ffmpeg.writeFile(vf.name, vf.content);
+        }
+      }
+
       await ffmpeg.exec(args);
 
       const data = await ffmpeg.readFile(outputFileName);
       const blob = new Blob([data as unknown as BlobPart], { type: `video/${format}` });
       const url = URL.createObjectURL(blob);
       triggerDownload(url, `export.${format}`);
-
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-      try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
     } catch (err) {
       console.error('Export failed:', err);
     } finally {
+      if (ffmpeg) {
+        try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+        try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+        for (const vf of virtualFiles) {
+          try { await ffmpeg.deleteFile(vf.name); } catch (e) { /* Intentionally empty */ }
+        }
+      }
       setExporting(false);
     }
   };
