@@ -10,7 +10,7 @@ import { buildMediaFile } from '@/lib/mediaImport';
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
 export function MediaBin() {
-  const { mediaFiles, removeMediaFile, importAndAddToTimeline } = useEditorStore();
+  const { mediaFiles, removeMediaFile, importAndAddToTimeline, addMediaToTimeline } = useEditorStore();
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');
@@ -54,10 +54,24 @@ export function MediaBin() {
       <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-1">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex-shrink-0">Media</span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setGridView(!gridView)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}
+            onClick={() => setGridView(!gridView)}
+          >
             {gridView ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
           </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => inputRef.current?.click()}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            aria-label="Import media"
+            onClick={() => inputRef.current?.click()}
+          >
             <Plus className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -73,6 +87,7 @@ export function MediaBin() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortMode)}
+            aria-label="Sort media by"
             className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground"
           >
             <option value="date">Recent</option>
@@ -105,23 +120,40 @@ export function MediaBin() {
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData('media-id', f.id)}
               >
-                <div className="aspect-video bg-surface-elevated flex items-center justify-center overflow-hidden">
+                <div className="aspect-video bg-surface-elevated flex items-center justify-center overflow-hidden relative">
                   {f.thumbnailUrl ? (
                     <img src={f.thumbnailUrl} className="w-full h-full object-cover" alt={f.name} />
                   ) : (
                     <TypeIcon type={f.type} />
                   )}
-                </div>
-                {f.duration > 0 && (
-                  <span className="absolute top-1 right-1 bg-background/80 backdrop-blur-sm text-[9px] font-mono text-muted-foreground px-1 rounded">
-                    {formatTime(f.duration)}
-                  </span>
-                )}
-                <div className="px-1.5 py-1 flex items-center gap-1">
-                  <span className="text-[10px] truncate flex-1">{f.name}</span>
-                  <button onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive flex-shrink-0">
+                  {f.duration > 0 && (
+                    <span className="absolute bottom-1 right-1 bg-background/85 backdrop-blur-sm text-[9px] font-mono text-muted-foreground px-1 rounded">
+                      {formatTime(f.duration)}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
+                    aria-label={`Remove ${f.name}`}
+                    title={`Remove ${f.name}`}
+                    className="absolute top-1 right-1 p-1 rounded bg-background/80 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-destructive transition-opacity"
+                  >
                     <Trash2 className="w-2.5 h-2.5" />
                   </button>
+                </div>
+                <div className="px-1.5 py-1 flex items-center gap-1">
+                  <span className="text-[10px] truncate flex-1" title={f.name}>{f.name}</span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
+                    aria-label={`Add ${f.name} to timeline`}
+                    title="Add to timeline"
+                    onClick={(e) => { e.stopPropagation(); addMediaToTimeline(f.id); }}
+                  >
+                    <Plus className="w-3 h-3" />
+                  </Button>
                 </div>
               </div>
             ))}
@@ -136,10 +168,27 @@ export function MediaBin() {
                 onDragStart={(e) => e.dataTransfer.setData('media-id', f.id)}
               >
                 <TypeIcon type={f.type} />
-                <span className="truncate flex-1">{f.name}</span>
+                <span className="truncate flex-1" title={f.name}>{f.name}</span>
                 {f.duration > 0 && <span className="text-muted-foreground font-mono text-[10px]">{formatTime(f.duration)}</span>}
                 <span className="text-muted-foreground text-[10px]">{formatBytes(f.size)}</span>
-                <button onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
+                  aria-label={`Add ${f.name} to timeline`}
+                  title="Add to timeline"
+                  onClick={(e) => { e.stopPropagation(); addMediaToTimeline(f.id); }}
+                >
+                  <Plus className="w-3 h-3" />
+                </Button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
+                  aria-label={`Remove ${f.name}`}
+                  title={`Remove ${f.name}`}
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded text-destructive transition-opacity"
+                >
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>
