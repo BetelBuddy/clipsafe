@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Karaoke Captions',
@@ -18,15 +19,11 @@ const config: FilterToolConfig = {
     { id: 'borderw', label: 'Outline', type: 'slider', defaultValue: 3, min: 0, max: 8, step: 1 },
   ],
   buildArgs: (p, ext) => {
-    const words = (p.text as string).split(/\s+/);
-    const wd = p.wordDuration as number;
-    const filters = words.map((word, i) => {
-      const st = i * wd;
-      const en = st + wd;
-      return `drawtext=text='${word}':fontsize=${p.size}:fontcolor='if(between(t\\,${st}\\,${en})\\,${p.activeColor}\\,${p.baseColor})':borderw=${p.borderw}:bordercolor=black:x=(w-text_w)/2+${(i - words.length / 2) * 10}:y=h-100`;
-    });
-    // Simplified: show full text with first word highlighted as demo
-    const simpleFilter = `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.baseColor}:borderw=${p.borderw}:bordercolor=black:x=(w-text_w)/2:y=h-100`;
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 56, 8, 200);
+    const baseColor = sanitizeColor(p.baseColor, 'white');
+    const borderw = sanitizeNumber(p.borderw, 3, 0, 20);
+    const simpleFilter = `drawtext=text=${text}:fontsize=${size}:fontcolor=${baseColor}:borderw=${borderw}:bordercolor=black:x=(w-text_w)/2:y=h-100`;
     return {
       args: ['-i', 'input', '-vf', simpleFilter, '-c:a', 'copy', `output.${ext}`],
       outputFileName: `output.${ext}`,

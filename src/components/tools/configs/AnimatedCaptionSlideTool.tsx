@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Animated Caption Slide',
@@ -17,16 +18,19 @@ const config: FilterToolConfig = {
     ]},
   ],
   buildArgs: (p, ext) => {
-    const spd = p.speed as number;
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 52, 8, 200);
+    const spd = sanitizeNumber(p.speed, 200, 10, 2000);
+    const color = sanitizeColor(p.color, 'white');
     const posMap: Record<string, string> = {
       left: `x='min((w-text_w)/2\\, -text_w+${spd}*t)':y=h-80`,
       right: `x='max((w-text_w)/2\\, w-${spd}*t)':y=h-80`,
       top: `x=(w-text_w)/2:y='min(h-80\\, -text_h+${spd}*t)'`,
       bottom: `x=(w-text_w)/2:y='max(h-80\\, h-${spd}*t)'`,
     };
-    const pos = posMap[p.direction as string] || posMap.left;
+    const pos = posMap[String(p.direction)] || posMap.left;
     return {
-      args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:borderw=2:bordercolor=black:${pos}`, '-c:a', 'copy', `output.${ext}`],
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:borderw=2:bordercolor=black:${pos}`, '-c:a', 'copy', `output.${ext}`],
       outputFileName: `output.${ext}`,
     };
   },

@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Multi-Line Captions',
@@ -15,13 +16,16 @@ const config: FilterToolConfig = {
     ]},
   ],
   buildArgs: (p, ext) => {
-    const sz = p.size as number;
-    const sp = p.spacing as number;
-    const lines = [p.line1 as string, p.line2 as string, p.line3 as string].filter(Boolean);
-    const totalH = lines.length * sz + (lines.length - 1) * sp;
+    const sz = sanitizeNumber(p.size, 40, 8, 200);
+    const sp = sanitizeNumber(p.spacing, 10, 0, 100);
+    const color = sanitizeColor(p.color, 'white');
+    const lines = [p.line1, p.line2, p.line3]
+      .filter((line) => typeof line === 'string' && line.length > 0)
+      .map((line) => escapeDrawtext(line));
+    const totalH = lines.length * sz + Math.max(0, lines.length - 1) * sp;
     const filters = lines.map((line, i) => {
       const y = `h-${totalH + 40}+${i * (sz + sp)}`;
-      return `drawtext=text='${line}':fontsize=${sz}:fontcolor=${p.color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=${y}`;
+      return `drawtext=text=${line}:fontsize=${sz}:fontcolor=${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=${y}`;
     });
     return {
       args: ['-i', 'input', '-vf', filters.join(','), '-c:a', 'copy', `output.${ext}`],

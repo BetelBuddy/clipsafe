@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -117,47 +118,63 @@ export default function CaptionsProTool() {
   }, []);
 
   const getPositionExpr = () => {
+    const safeCustomX = sanitizeNumber(customX, 50, 0, 10000);
+    const safeCustomY = sanitizeNumber(customY, 50, 0, 10000);
     const posMap: Record<string, string> = {
       'top-center': 'x=(w-text_w)/2:y=40',
       'center': 'x=(w-text_w)/2:y=(h-text_h)/2',
       'bottom-center': 'x=(w-text_w)/2:y=h-text_h-40',
       'top-left': 'x=20:y=40',
       'bottom-right': 'x=w-text_w-20:y=h-text_h-40',
-      'custom': `x=${customX}:y=${customY}`,
+      'custom': `x=${safeCustomX}:y=${safeCustomY}`,
     };
     return posMap[position] || posMap['bottom-center'];
   };
 
-  const getAnimationExpr = (startTime: number, endTime: number) => {
+  const getAnimationExpr = (startTime: number, _endTime: number) => {
     if (entryAnim === 'fade-in') {
-      return `:alpha='if(lt(t\\,${startTime})\\,0\\,if(lt(t\\,${startTime}+0.5)\\,(t-${startTime})/0.5\\,1))'`;
+      const safeStart = sanitizeNumber(startTime, 0, 0, 86400);
+      return `:alpha='if(lt(t\\,${safeStart})\\,0\\,if(lt(t\\,${safeStart}+0.5)\\,(t-${safeStart})/0.5\\,1))'`;
     }
     return '';
   };
 
   const buildFilter = () => {
     const filters: string[] = [];
+    const safeFontSize = sanitizeNumber(fontSize, 48, 8, 200);
+    const safeTextColor = sanitizeColor(textColor, 'white');
+    const safeOutlineWidth = sanitizeNumber(outlineWidth, 2, 0, 20);
+    const safeOutlineColor = sanitizeColor(outlineColor, 'black');
+    const safeBgColor = sanitizeColor(bgColor, 'black@0.6');
+    const safeBgPadding = sanitizeNumber(bgPadding, 10, 0, 100);
+    const safeShadowColor = sanitizeColor(shadowColor, 'black@0.6');
+    const safeShadowX = sanitizeNumber(shadowX, 3, -50, 50);
+    const safeShadowY = sanitizeNumber(shadowY, 3, -50, 50);
+    const posExpr = getPositionExpr();
 
     for (const block of blocks) {
       let text = block.text;
       if (textTransform === 'uppercase') text = text.toUpperCase();
       if (textTransform === 'lowercase') text = text.toLowerCase();
+      const safeText = escapeDrawtext(text);
+      const safeStart = sanitizeNumber(block.startTime, 0, 0, 86400);
+      const safeEnd = sanitizeNumber(block.endTime, safeStart, safeStart, 86400);
 
-      let filter = `drawtext=text='${text}':fontsize=${fontSize}:fontcolor=${textColor}`;
-      filter += `:borderw=${outlineWidth}:bordercolor=${outlineColor}`;
-      filter += `:${getPositionExpr()}`;
+      let filter = `drawtext=text=${safeText}:fontsize=${safeFontSize}:fontcolor=${safeTextColor}`;
+      filter += `:borderw=${safeOutlineWidth}:bordercolor=${safeOutlineColor}`;
+      filter += `:${posExpr}`;
 
       if (bgEnabled) {
-        filter += `:box=1:boxcolor=${bgColor}:boxborderw=${bgPadding}`;
+        filter += `:box=1:boxcolor=${safeBgColor}:boxborderw=${safeBgPadding}`;
       }
 
       if (shadowEnabled) {
-        filter += `:shadowcolor=${shadowColor}:shadowx=${shadowX}:shadowy=${shadowY}`;
+        filter += `:shadowcolor=${safeShadowColor}:shadowx=${safeShadowX}:shadowy=${safeShadowY}`;
       }
 
-      filter += `:enable='between(t\\,${block.startTime}\\,${block.endTime})'`;
+      filter += `:enable='between(t\\,${safeStart}\\,${safeEnd})'`;
 
-      const animExpr = getAnimationExpr(block.startTime, block.endTime);
+      const animExpr = getAnimationExpr(safeStart, safeEnd);
       if (animExpr) filter += animExpr;
 
       filters.push(filter);
