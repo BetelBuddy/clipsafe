@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Lower Third',
@@ -13,11 +14,11 @@ const config: FilterToolConfig = {
     ]},
   ],
   buildArgs: (p, ext) => {
-    const name = String(p.name).replace(/'/g, "\\'");
-    const title = String(p.title).replace(/'/g, "\\'");
-    const bg = p.bgColor as string;
+    const name = escapeDrawtext(p.name);
+    const title = escapeDrawtext(p.title);
+    const bg = sanitizeColor(p.bgColor, 'black@0.7');
     return {
-      args: ['-i', 'input', '-vf', `drawbox=x=0:y=ih*0.78:w=iw*0.5:h=ih*0.12:color=${bg}:t=fill,drawtext=text='${name}':fontsize=28:fontcolor=white:x=20:y=h*0.80,drawtext=text='${title}':fontsize=20:fontcolor=white@0.8:x=20:y=h*0.80+32`, '-c:a', 'copy', `output.${ext}`],
+      args: ['-i', 'input', '-vf', `drawbox=x=0:y=ih*0.78:w=iw*0.5:h=ih*0.12:color=${bg}:t=fill,drawtext=text=${name}:fontsize=28:fontcolor=white:x=20:y=h*0.80,drawtext=text=${title}:fontsize=20:fontcolor=white@0.8:x=20:y=h*0.80+32`, '-c:a', 'copy', `output.${ext}`],
       outputFileName: `output.${ext}`,
     };
   },

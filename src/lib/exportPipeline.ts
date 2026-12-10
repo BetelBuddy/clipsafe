@@ -2,6 +2,7 @@ import type { Clip, FilterConfig } from '@/stores/editorStore';
 import type { CaptionSegment } from '@/stores/captionsStore';
 
 import { type CaptionStyle } from '@/lib/captionStyles';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 export interface ExportOptions {
   clips: Clip[];
@@ -24,40 +25,34 @@ const CRF_MAP: Record<string, number> = { low: 35, medium: 23, high: 18, lossles
 function mapFilter(f: FilterConfig): string | null {
   const p = f.params;
   switch (f.type) {
-    case 'blur': return `boxblur=luma_radius=${p.radius ?? 5}`;
-    case 'sharpen': return `unsharp=5:5:${p.amount ?? 1.5}`;
-    case 'brightness': return `eq=brightness=${p.value ?? 0}`;
-    case 'contrast': return `eq=contrast=${p.value ?? 1}`;
-    case 'saturation': return `eq=saturation=${p.value ?? 1}`;
-    case 'hue-shift': return `hue=h=${p.value ?? 0}`;
+    case 'blur': return `boxblur=luma_radius=${sanitizeNumber(p.radius ?? p.intensity, 5, 1, 50)}`;
+    case 'sharpen': return `unsharp=5:5:${sanitizeNumber(p.amount ?? p.intensity, 1.5, 0, 10)}`;
+    case 'brightness': return `eq=brightness=${sanitizeNumber(p.value, 0, -1, 1)}`;
+    case 'contrast': return `eq=contrast=${sanitizeNumber(p.value, 1, 0, 3)}`;
+    case 'saturation': return `eq=saturation=${sanitizeNumber(p.value, 1, 0, 3)}`;
+    case 'hue-shift': return `hue=h=${sanitizeNumber(p.value, 0, -360, 360)}`;
     case 'sepia': return 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131';
     case 'invert': case 'negate': return 'negate';
     case 'grayscale': return 'format=gray';
-    case 'vignette': return `vignette=angle=${p.angle ?? 0.5}`;
-    case 'film-grain': return `noise=alls=${p.amount ?? 20}:allf=t`;
+    case 'vignette': return `vignette=angle=${sanitizeNumber(p.angle ?? p.intensity, 0.5, 0, Math.PI)}`;
+    case 'film-grain': return `noise=alls=${sanitizeNumber(p.amount, 20, 0, 100)}:allf=t`;
     case 'edge-detect': return 'edgedetect';
     case 'emboss': return 'convolution=-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2';
-    case 'posterize': return `posterize=${p.levels ?? 4}`;
+    case 'posterize': return `posterize=${Math.round(sanitizeNumber(p.levels, 4, 2, 256))}`;
     case 'pixelate': {
-      const s = p.size ?? 10;
+      const s = Math.round(sanitizeNumber(p.size, 10, 2, 100));
       return `scale=iw/${s}:ih/${s}:flags=neighbor,scale=iw*${s}:ih*${s}:flags=neighbor`;
     }
     case 'text-overlay': {
-      const text = String(p.text ?? 'Text').replace(/'/g, "\\'");
-      return `drawtext=text='${text}':fontsize=${p.size ?? 48}:fontcolor=${p.color ?? 'white'}:x=${p.x ?? 50}:y=${p.y ?? 50}`;
+      const text = escapeDrawtext(p.text ?? 'Text');
+      const size = sanitizeNumber(p.size ?? p.fontSize, 48, 8, 200);
+      const color = sanitizeColor(p.color, 'white');
+      const x = sanitizeNumber(p.x, 50, 0, 10000);
+      const y = sanitizeNumber(p.y, 50, 0, 10000);
+      return `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}`;
     }
     default: return null;
   }
-}
-
-/** Escape text for FFmpeg drawtext */
-function escapeDrawtext(text: string): string {
-  return text
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/:/g, '\\:')
-    .replace(/;/g, '\\;')
-    .replace(/%/g, '%%');
 }
 
 /** Build drawtext filter for a caption group */
@@ -67,20 +62,32 @@ function buildCaptionDrawtext(
 ): string {
   if (words.length === 0) return '';
   const text = escapeDrawtext(words.map(w => w.text).join(' '));
-  const start = words[0].start;
-  const end = words[words.length - 1].end;
+  const start = sanitizeNumber(words[0].start, 0, 0, 86400);
+  const end = sanitizeNumber(words[words.length - 1].end, start, start, 86400);
 
-  let filter = `drawtext=text='${text}'`;
-  filter += `:fontsize=${style.fontSize}`;
-  filter += `:fontcolor=${style.color}`;
+  const fontSize = sanitizeNumber(style.fontSize, 28, 8, 200);
+  const color = sanitizeColor(style.color, 'white');
+  const yPct = sanitizeNumber(style.y, 85, 0, 100);
+  const outlineWidth = sanitizeNumber(style.outlineWidth, 2, 0, 20);
+  const outlineColor = sanitizeColor(style.outlineColor, 'black');
+  const shadowX = sanitizeNumber(style.shadowX, 0, -50, 50);
+  const shadowY = sanitizeNumber(style.shadowY, 2, -50, 50);
+  const shadowColor = sanitizeColor(style.shadowColor, 'black');
+  const bgOpacity = sanitizeNumber(style.bgOpacity, 0, 0, 1);
+
+  let filter = `drawtext=text=${text}`;
+  filter += `:fontsize=${fontSize}`;
+  filter += `:fontcolor=${color}`;
   filter += `:x=(w-text_w)/2`;
-  filter += `:y=h*${style.y / 100}-text_h/2`;
-  filter += `:borderw=${style.outlineWidth}`;
-  filter += `:bordercolor=${style.outlineColor}`;
-  filter += `:shadowx=${style.shadowX}:shadowy=${style.shadowY}:shadowcolor=${style.shadowColor}`;
+  filter += `:y=h*${yPct / 100}-text_h/2`;
+  filter += `:borderw=${outlineWidth}`;
+  filter += `:bordercolor=${outlineColor}`;
+  filter += `:shadowx=${shadowX}:shadowy=${shadowY}:shadowcolor=${shadowColor}`;
 
-  if (style.bgOpacity > 0) {
-    filter += `:box=1:boxcolor=${style.bgColor}@${style.bgOpacity}:boxborderw=8`;
+  if (bgOpacity > 0) {
+    const bgColor = sanitizeColor(style.bgColor, 'black');
+    const boxColor = bgColor.includes('@') ? bgColor : `${bgColor}@${bgOpacity}`;
+    filter += `:box=1:boxcolor=${boxColor}:boxborderw=8`;
   }
 
   filter += `:enable='between(t,${start.toFixed(3)},${end.toFixed(3)})'`;
@@ -119,18 +126,25 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
   // Trim
   const clip = clips[0];
   if (clip) {
-    if (clip.trimStart > 0) args.push('-ss', clip.trimStart.toFixed(3));
-    if (clip.trimEnd > 0 && options.mediaDuration && clip.trimEnd < options.mediaDuration) {
-      args.push('-to', clip.trimEnd.toFixed(3));
+    const trimStart = sanitizeNumber(clip.trimStart, 0, 0, 86400);
+    const trimEnd = sanitizeNumber(clip.trimEnd, 0, 0, 86400);
+    const mediaDuration = options.mediaDuration !== undefined
+      ? sanitizeNumber(options.mediaDuration, 0, 0, 86400)
+      : undefined;
+    if (trimStart > 0) args.push('-ss', trimStart.toFixed(3));
+    if (trimEnd > 0 && mediaDuration && trimEnd < mediaDuration) {
+      args.push('-to', trimEnd.toFixed(3));
     }
   }
 
   // Build video filter chain
   const videoFilters: string[] = [];
+  const safeSpeed = clip ? sanitizeNumber(clip.speed, 1, 0.1, 16) : 1;
+  const safeVolume = clip ? sanitizeNumber(clip.volume, 1, 0, 10) : 1;
 
   // Speed (video)
-  if (clip && clip.speed !== 1) {
-    videoFilters.push(`setpts=PTS/${clip.speed}`);
+  if (clip && safeSpeed !== 1) {
+    videoFilters.push(`setpts=PTS/${safeSpeed}`);
   }
 
   // Clip filters
@@ -152,23 +166,27 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
 
   // Resolution
   if (resolution !== 'original') {
-    const [w, h] = resolution.split('x');
-    videoFilters.push(`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`);
+    const match = /^(\d+)x(\d+)$/.exec(resolution);
+    if (match) {
+      const w = Math.round(sanitizeNumber(match[1], 1920, 16, 7680));
+      const h = Math.round(sanitizeNumber(match[2], 1080, 16, 4320));
+      videoFilters.push(`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`);
+    }
   }
 
   // Build audio filter chain
   const audioFilters: string[] = [];
 
-  if (clip && clip.speed !== 1) {
+  if (clip && safeSpeed !== 1) {
     // atempo only supports 0.5-2.0, chain for extreme values
-    let speed = clip.speed;
+    let speed = safeSpeed;
     while (speed > 2.0) { audioFilters.push('atempo=2.0'); speed /= 2.0; }
     while (speed < 0.5) { audioFilters.push('atempo=0.5'); speed *= 2.0; }
     if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
   }
 
-  if (clip && clip.volume !== 1) {
-    audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
+  if (clip && safeVolume !== 1) {
+    audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
   }
 
   // Apply filters

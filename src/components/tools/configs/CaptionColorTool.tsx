@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Caption Color',
@@ -15,10 +16,16 @@ const config: FilterToolConfig = {
     ]},
     { id: 'borderw', label: 'Outline', type: 'slider', defaultValue: 2, min: 0, max: 8, step: 1 },
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:borderw=${p.borderw}:bordercolor=black:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 48, 8, 200);
+    const color = sanitizeColor(p.color, 'white');
+    const borderw = sanitizeNumber(p.borderw, 2, 0, 20);
+    return {
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:borderw=${borderw}:bordercolor=black:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function CaptionColorTool() { return <GenericFilterTool config={config} />; }

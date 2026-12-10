@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Caption Gradient BG',
@@ -14,10 +15,14 @@ const config: FilterToolConfig = {
     ]},
   ],
   buildArgs: (p, ext) => {
-    const bh = p.barHeight as number;
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 44, 8, 200);
+    const bh = sanitizeNumber(p.barHeight, 60, 10, 400);
+    const opacity = sanitizeNumber(p.opacity, 0.7, 0, 1);
+    const color = sanitizeColor(p.color, 'white');
     const barY = `h-${bh + 20}`;
     return {
-      args: ['-i', 'input', '-vf', `drawbox=x=0:y=${barY}:w=iw:h=${bh}:color=black@${p.opacity}:t=fill,drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:x=(w-text_w)/2:y=${barY}+${Math.round(bh / 2 - (p.size as number) / 2)}`, '-c:a', 'copy', `output.${ext}`],
+      args: ['-i', 'input', '-vf', `drawbox=x=0:y=${barY}:w=iw:h=${bh}:color=black@${opacity}:t=fill,drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:x=(w-text_w)/2:y=${barY}+${Math.round(bh / 2 - size / 2)}`, '-c:a', 'copy', `output.${ext}`],
       outputFileName: `output.${ext}`,
     };
   },

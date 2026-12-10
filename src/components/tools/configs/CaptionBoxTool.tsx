@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Caption Background Box',
@@ -18,10 +19,17 @@ const config: FilterToolConfig = {
       { label: 'Black', value: 'black' },
     ]},
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:box=1:boxcolor=${p.boxcolor}:boxborderw=${p.boxborderw}:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 44, 8, 200);
+    const color = sanitizeColor(p.color, 'white');
+    const boxcolor = sanitizeColor(p.boxcolor, 'black@0.6');
+    const boxborderw = sanitizeNumber(p.boxborderw, 10, 0, 100);
+    return {
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:box=1:boxcolor=${boxcolor}:boxborderw=${boxborderw}:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function CaptionBoxTool() { return <GenericFilterTool config={config} />; }

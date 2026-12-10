@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Caption Stroke',
@@ -17,10 +18,17 @@ const config: FilterToolConfig = {
       { label: 'Dark Red', value: '0x330000' },
     ]},
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:borderw=${p.borderw}:bordercolor=${p.bordercolor}:x=(w-text_w)/2:y=h-text_h-40`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 60, 8, 200);
+    const color = sanitizeColor(p.color, 'white');
+    const borderw = sanitizeNumber(p.borderw, 6, 0, 30);
+    const bordercolor = sanitizeColor(p.bordercolor, 'black');
+    return {
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:borderw=${borderw}:bordercolor=${bordercolor}:x=(w-text_w)/2:y=h-text_h-40`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function CaptionStrokeTool() { return <GenericFilterTool config={config} />; }

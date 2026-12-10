@@ -4,6 +4,7 @@ import { useCaptionsStore, generateSRT } from '@/stores/captionsStore';
 import { useKeyframeStore, ANIMATABLE_PROPERTIES } from '@/stores/keyframeStore';
 import { detectBeats, estimateBPM, generateBeatSyncCuts } from '@/lib/audioAnalysis';
 import { analyzeVideoForReframe, buildReframeCropArgs, type TargetAspect } from '@/lib/smartCrop';
+import { sanitizeColor, sanitizeNumber, stripControlChars } from '@/lib/ffmpegSanitize';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -81,63 +82,90 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
   switch (name) {
     case 'trim_video': {
       if (!selectedClip) return 'Error: No clip selected. Select a clip first.';
-      const start = (args.start as number) ?? 0;
-      const end = (args.end as number) ?? selectedClip.duration;
+      const maxDur = sanitizeNumber(selectedClip.duration, 0, 0, 86400);
+      const start = sanitizeNumber(args.start, 0, 0, maxDur);
+      const end = sanitizeNumber(args.end, maxDur, start, maxDur);
       store.updateClip(selectedClip.id, { trimStart: start, trimEnd: end, duration: end - start });
       return `Trimmed "${selectedClip.label}" to ${start}s-${end}s`;
     }
     case 'change_speed': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const speed = (args.speed as number) ?? 1;
+      const speed = sanitizeNumber(args.speed, 1, 0.25, 4);
       store.setClipSpeed(selectedClip.id, speed);
       return `Set speed of "${selectedClip.label}" to ${speed}x`;
     }
     case 'adjust_color': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const filter = { id: crypto.randomUUID(), type: 'color-adjust', params: args as Record<string, number | string | boolean> };
+      const params: Record<string, number | string | boolean> = {};
+      if (args.brightness !== undefined) params.brightness = sanitizeNumber(args.brightness, 0, -1, 1);
+      if (args.contrast !== undefined) params.contrast = sanitizeNumber(args.contrast, 1, 0, 3);
+      if (args.saturation !== undefined) params.saturation = sanitizeNumber(args.saturation, 1, 0, 3);
+      const filter = { id: crypto.randomUUID(), type: 'color-adjust', params };
       store.addFilterToClip(selectedClip.id, filter);
       return `Applied color adjustment to "${selectedClip.label}"`;
     }
     case 'add_blur': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'blur', params: { intensity: (args.intensity as number) ?? 5 } });
-      return `Applied blur (intensity: ${args.intensity ?? 5}) to "${selectedClip.label}"`;
+      const intensity = sanitizeNumber(args.intensity, 5, 1, 20);
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'blur', params: { intensity } });
+      return `Applied blur (intensity: ${intensity}) to "${selectedClip.label}"`;
     }
     case 'add_sharpen': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'sharpen', params: { intensity: (args.intensity as number) ?? 3 } });
+      const intensity = sanitizeNumber(args.intensity, 3, 1, 10);
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'sharpen', params: { intensity } });
       return `Applied sharpen to "${selectedClip.label}"`;
     }
     case 'add_fade': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const fadeType = (args.type as string) ?? 'in';
-      const dur = (args.duration as number) ?? 1;
+      const allowedFadeTypes = ['in', 'out', 'both'] as const;
+      const fadeType = typeof args.type === 'string' && (allowedFadeTypes as readonly string[]).includes(args.type)
+        ? args.type
+        : 'in';
+      const dur = sanitizeNumber(args.duration, 1, 0.1, 30);
       store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: `fade-${fadeType}`, params: { duration: dur } });
       return `Applied fade ${fadeType} (${dur}s) to "${selectedClip.label}"`;
     }
     case 'add_vignette': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'vignette', params: { intensity: (args.intensity as number) ?? 0.5 } });
+      const intensity = sanitizeNumber(args.intensity, 0.5, 0, 1);
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'vignette', params: { intensity } });
       return `Applied vignette to "${selectedClip.label}"`;
     }
     case 'add_text': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'text-overlay', params: args as Record<string, number | string | boolean> });
-      return `Added text overlay "${args.text}" to "${selectedClip.label}"`;
+      const text = stripControlChars(args.text ?? 'Text');
+      const size = sanitizeNumber(args.size ?? args.fontSize, 48, 8, 200);
+      const color = sanitizeColor(args.color, 'white');
+      const x = sanitizeNumber(args.x, 50, 0, 10000);
+      const y = sanitizeNumber(args.y, 50, 0, 10000);
+      store.addFilterToClip(selectedClip.id, {
+        id: crypto.randomUUID(),
+        type: 'text-overlay',
+        params: { text, size, color, x, y },
+      });
+      return `Added text overlay "${text}" to "${selectedClip.label}"`;
     }
     case 'rotate_video': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'rotate', params: { degrees: (args.degrees as number) ?? 90 } });
-      return `Rotated "${selectedClip.label}" by ${args.degrees ?? 90}°`;
+      const rawDeg = sanitizeNumber(args.degrees, 90, 0, 360);
+      const degrees = [90, 180, 270].includes(rawDeg) ? rawDeg : 90;
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'rotate', params: { degrees } });
+      return `Rotated "${selectedClip.label}" by ${degrees}°`;
     }
     case 'flip_video': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'flip', params: { direction: (args.direction as string) ?? 'horizontal' } });
-      return `Flipped "${selectedClip.label}" ${args.direction ?? 'horizontal'}ly`;
+      const direction = args.direction === 'vertical' ? 'vertical' : 'horizontal';
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'flip', params: { direction } });
+      return `Flipped "${selectedClip.label}" ${direction}ly`;
     }
     case 'denoise': {
       if (!selectedClip) return 'Error: No clip selected.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'denoise', params: { strength: (args.strength as string) ?? 'medium' } });
+      const allowedStrengths = ['light', 'medium', 'heavy'] as const;
+      const strength = typeof args.strength === 'string' && (allowedStrengths as readonly string[]).includes(args.strength)
+        ? args.strength
+        : 'medium';
+      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'denoise', params: { strength } });
       return `Applied denoise to "${selectedClip.label}"`;
     }
     case 'reverse_video': {
@@ -179,7 +207,6 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
       return `SRT generated (${srt.split('\n\n').length} subtitle blocks):\n\n${srt.slice(0, 500)}${srt.length > 500 ? '...' : ''}`;
     }
     case 'set_caption_style': {
-      const style = (args.style as string) ?? 'youtube';
       if (!selectedClip) return 'Error: No clip selected.';
       const styleMap: Record<string, Record<string, number | string | boolean>> = {
         youtube: { fontSize: 48, color: 'white', outline: 3, outlineColor: 'black', bg: false },
@@ -187,32 +214,62 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
         news: { fontSize: 32, color: 'white', outline: 0, bg: true, bgColor: '0x003366@0.85' },
         minimal: { fontSize: 36, color: 'white', outline: 1, bg: false },
       };
-      const params = styleMap[style] || styleMap.youtube;
+      const style = typeof args.style === 'string' && Object.prototype.hasOwnProperty.call(styleMap, args.style)
+        ? args.style
+        : 'youtube';
+      const params = styleMap[style];
       store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'caption-style', params: { ...params, style } });
       return `Applied "${style}" caption style to "${selectedClip.label}"`;
     }
     case 'add_styled_text': {
       if (!selectedClip) return 'Error: No clip selected.';
+      const allowedAnimations = ['none', 'fade-in', 'slide-up', 'slide-left'] as const;
+      const text = stripControlChars(args.text ?? 'Text');
+      const params: Record<string, number | string | boolean> = {
+        text,
+        fontSize: sanitizeNumber(args.fontSize ?? args.size, 48, 8, 200),
+        color: sanitizeColor(args.color, 'white'),
+        x: sanitizeNumber(args.x, 50, 0, 10000),
+        y: sanitizeNumber(args.y, 50, 0, 10000),
+      };
+      if (args.outline !== undefined) params.outline = sanitizeNumber(args.outline, 0, 0, 20);
+      if (args.outlineColor !== undefined) params.outlineColor = sanitizeColor(args.outlineColor, 'black');
+      if (args.shadow !== undefined) params.shadow = Boolean(args.shadow);
+      if (args.shadowX !== undefined) params.shadowX = sanitizeNumber(args.shadowX, 0, -50, 50);
+      if (args.shadowY !== undefined) params.shadowY = sanitizeNumber(args.shadowY, 0, -50, 50);
+      if (args.bg !== undefined) params.bg = Boolean(args.bg);
+      if (args.bgColor !== undefined) params.bgColor = sanitizeColor(args.bgColor, 'black@0.6');
+      if (args.animation !== undefined) {
+        params.animation = typeof args.animation === 'string' && (allowedAnimations as readonly string[]).includes(args.animation)
+          ? args.animation
+          : 'none';
+      }
       store.addFilterToClip(selectedClip.id, {
         id: crypto.randomUUID(),
         type: 'styled-text-overlay',
-        params: args as Record<string, number | string | boolean>,
+        params,
       });
-      return `Added styled text "${args.text}" to "${selectedClip.label}" with ${Object.keys(args).filter(k => k !== 'text').join(', ')}`;
+      return `Added styled text "${text}" to "${selectedClip.label}" with ${Object.keys(params).filter(k => k !== 'text').join(', ')}`;
     }
     case 'add_keyframe': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const property = (args.property as string) ?? 'opacity';
-      const time = (args.time as number) ?? store.playhead;
-      const value = (args.value as number) ?? 1;
-      const easing = (args.easing as string) ?? 'ease-in-out';
+      const allowedProps = ANIMATABLE_PROPERTIES.map((p) => p.key);
+      const property = typeof args.property === 'string' && allowedProps.includes(args.property)
+        ? args.property
+        : 'opacity';
+      const time = sanitizeNumber(args.time, store.playhead, 0, 86400);
+      const value = sanitizeNumber(args.value, 1, -10000, 10000);
+      const allowedEasings = ['linear', 'ease-in', 'ease-out', 'ease-in-out'] as const;
+      const easing = typeof args.easing === 'string' && (allowedEasings as readonly string[]).includes(args.easing)
+        ? (args.easing as 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out')
+        : 'ease-in-out';
       const kfStore = useKeyframeStore.getState();
       kfStore.addKeyframe({
         clipId: selectedClip.id,
         property,
         time,
         value,
-        easing: easing as 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out',
+        easing,
       });
       return `Added keyframe: ${property}=${value} at ${time.toFixed(2)}s with ${easing} easing on "${selectedClip.label}"`;
     }
@@ -249,7 +306,6 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
     }
     case 'auto_color_grade': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const mood = (args.mood as string) ?? 'cinematic';
       const presets: Record<string, Record<string, number | string | boolean>> = {
         cinematic: { brightness: -0.05, contrast: 1.2, saturation: 0.9 },
         warm: { brightness: 0.05, contrast: 1.1, saturation: 1.2 },
@@ -258,7 +314,10 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
         vibrant: { brightness: 0.05, contrast: 1.2, saturation: 1.5 },
         moody: { brightness: -0.15, contrast: 1.4, saturation: 0.7 },
       };
-      const params = presets[mood] || presets.cinematic;
+      const mood = typeof args.mood === 'string' && Object.prototype.hasOwnProperty.call(presets, args.mood)
+        ? args.mood
+        : 'cinematic';
+      const params = presets[mood];
       store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'color-adjust', params });
       return `Applied "${mood}" color grading to "${selectedClip.label}": brightness ${params.brightness}, contrast ${params.contrast}, saturation ${params.saturation}. This creates a ${mood} look by ${mood === 'cinematic' ? 'slightly desaturating and boosting contrast for film-like depth' : mood === 'warm' ? 'warming tones to evoke comfort and nostalgia' : mood === 'cold' ? 'cooling tones for a clinical, tense atmosphere' : mood === 'vintage' ? 'reducing saturation and crushing blacks for retro feel' : mood === 'vibrant' ? 'boosting colors for energy and excitement' : 'darkening and desaturating for emotional weight'}.`;
     }

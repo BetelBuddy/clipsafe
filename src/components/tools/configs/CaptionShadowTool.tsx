@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Caption Shadow',
@@ -17,10 +18,18 @@ const config: FilterToolConfig = {
       { label: 'White', value: 'white' }, { label: 'Yellow', value: 'yellow' },
     ]},
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:shadowcolor=${p.shadowcolor}:shadowx=${p.shadowx}:shadowy=${p.shadowy}:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 48, 8, 200);
+    const color = sanitizeColor(p.color, 'white');
+    const shadowcolor = sanitizeColor(p.shadowcolor, 'black@0.6');
+    const shadowx = sanitizeNumber(p.shadowx, 3, -50, 50);
+    const shadowy = sanitizeNumber(p.shadowy, 3, -50, 50);
+    return {
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:shadowcolor=${shadowcolor}:shadowx=${shadowx}:shadowy=${shadowy}:x=(w-text_w)/2:y=h-80`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function CaptionShadowTool() { return <GenericFilterTool config={config} />; }

@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Text Overlay',
@@ -16,10 +17,17 @@ const config: FilterToolConfig = {
       { label: 'Red', value: 'red' },
     ]},
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `drawtext=text='${p.text}':fontsize=${p.size}:fontcolor=${p.color}:x=${p.x}:y=${p.y}`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const text = escapeDrawtext(p.text);
+    const size = sanitizeNumber(p.size, 48, 8, 200);
+    const color = sanitizeColor(p.color, 'white');
+    const x = sanitizeNumber(p.x, 50, 0, 10000);
+    const y = sanitizeNumber(p.y, 50, 0, 10000);
+    return {
+      args: ['-i', 'input', '-vf', `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function TextOverlayTool() { return <GenericFilterTool config={config} />; }

@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const config: FilterToolConfig = {
   title: 'Fit to Canvas',
@@ -9,10 +10,15 @@ const config: FilterToolConfig = {
     { id: 'height', label: 'Canvas Height', type: 'number', defaultValue: 1080, min: 100, step: 1, placeholder: '1080' },
     { id: 'color', label: 'Pad Color', type: 'text', defaultValue: 'black', placeholder: 'black' },
   ],
-  buildArgs: (p, ext) => ({
-    args: ['-i', 'input', '-vf', `scale=${p.width}:${p.height}:force_original_aspect_ratio=decrease,pad=${p.width}:${p.height}:(ow-iw)/2:(oh-ih)/2:color=${p.color}`, '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
+  buildArgs: (p, ext) => {
+    const width = Math.round(sanitizeNumber(p.width, 1920, 16, 7680));
+    const height = Math.round(sanitizeNumber(p.height, 1080, 16, 4320));
+    const color = sanitizeColor(p.color, 'black');
+    return {
+      args: ['-i', 'input', '-vf', `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=${color}`, '-c:a', 'copy', `output.${ext}`],
+      outputFileName: `output.${ext}`,
+    };
+  },
 };
 
 export default function FitToCanvasTool() { return <GenericFilterTool config={config} />; }
