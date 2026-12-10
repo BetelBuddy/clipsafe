@@ -1,14 +1,8 @@
 import GenericFilterTool from '../GenericFilterTool';
-import type { FilterToolConfig } from '../GenericFilterTool';
+import { getToolConfig } from '@/lib/toolConfigs';
 
-const config: FilterToolConfig = {
-  title: 'First Frame',
-  description: 'Extract the first frame as a PNG image.',
-  params: [],
-  buildArgs: () => ({
-    args: ['-i', 'input', '-vframes', '1', '-f', 'image2', 'output.png'],
-    outputFileName: 'output.png',
-  }),
-};
+const config = getToolConfig('FirstFrameTool');
 
-export default function FirstFrameTool() { return <GenericFilterTool config={config} />; }
+export default function FirstFrameTool() {
+  return <GenericFilterTool config={config} />;
+}

@@ -1,0 +1,348 @@
+import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
+import {
+  buildVideoFilterArgs,
+  FIT_MODE_PARAM,
+  OUTPUT_FORMAT_PARAM,
+  QUALITY_CRF_PARAM,
+} from './shared';
+
+function makeSocialPreset(spec: {
+  id: string;
+  title: string;
+  description: string;
+  width: number;
+  height: number;
+  defaultFps: string;
+  defaultCrf: number;
+}): FilterToolConfig {
+  return {
+    id: spec.id,
+    title: spec.title,
+    description: spec.description,
+    badge: `${spec.width}×${spec.height}`,
+    params: [
+      FIT_MODE_PARAM,
+      { id: 'bgColor', label: 'Letterbox / Pad Color', type: 'color', defaultValue: '#000000' },
+      { id: 'fps', label: 'Frame Rate', type: 'select', defaultValue: spec.defaultFps, options: [
+        { label: '24 fps (Cinematic)', value: '24' },
+        { label: '30 fps (Standard Social)', value: '30' },
+        { label: '60 fps (Ultra Smooth)', value: '60' },
+      ] },
+      { ...QUALITY_CRF_PARAM, defaultValue: spec.defaultCrf },
+      { id: 'format', label: 'Container Format', type: 'select', defaultValue: 'mp4', options: [
+        { label: 'MP4 (H.264 — Recommended)', value: 'mp4' },
+        { label: 'MOV (QuickTime)', value: 'mov' },
+      ] },
+    ],
+    presets: [
+      { label: 'Fill & Crop (Full Bleed)', values: { fitMode: 'crop', fps: spec.defaultFps, crf: spec.defaultCrf } },
+      { label: 'Fit with Black Bars', values: { fitMode: 'pad', bgColor: '#000000' } },
+      { label: 'High Quality (CRF 18)', values: { crf: 18 } },
+    ],
+    buildArgs: (p, ext) => {
+      const scale = buildFitScaleFilter(spec.width, spec.height, p.fitMode as 'pad' | 'crop' | 'stretch', String(p.bgColor));
+      return buildVideoFilterArgs(`${scale},fps=${p.fps}`, p, ext, { prefix: spec.id });
+    },
+  };
+}
+
+export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
+  // ==================== FORMAT & EXPORT ====================
+  WebpMakerTool: {
+    id: 'webp',
+    title: 'Animated WebP Maker',
+    description: 'Convert video into a lightweight animated WebP image with FPS, width, quality, and loop controls.',
+    params: [
+      { id: 'fps', label: 'Frame Rate', type: 'slider', defaultValue: 12, min: 4, max: 30, step: 1, unit: 'fps' },
+      { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1280, step: 32, unit: 'px' },
+      { id: 'quality', label: 'WebP Quality', type: 'slider', defaultValue: 75, min: 20, max: 100, step: 5, unit: '%' },
+      { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
+    ],
+    presets: [
+      { label: 'Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
+      { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
+    ],
+    buildArgs: (p) => {
+      const w = ensureEven(Number(p.width), 160);
+      return {
+        args: [
+          '-i', 'input',
+          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-vcodec', 'libwebp',
+          '-lossless', '0',
+          '-compression_level', '4',
+          '-q:v', String(p.quality),
+          '-loop', p.loop ? '0' : '1',
+          '-an', '-y', 'output.webp',
+        ],
+        outputFileName: 'output.webp',
+      };
+    },
+  },
+
+  ApngMakerTool: {
+    id: 'apng',
+    title: 'Animated PNG (APNG) Maker',
+    description: 'Create crisp lossless 24-bit animated PNGs with full color fidelity.',
+    params: [
+      { id: 'fps', label: 'Frame Rate', type: 'slider', defaultValue: 12, min: 4, max: 30, step: 1, unit: 'fps' },
+      { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1080, step: 32, unit: 'px' },
+      { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
+    ],
+    buildArgs: (p) => {
+      const w = ensureEven(Number(p.width), 160);
+      return {
+        args: [
+          '-i', 'input',
+          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-f', 'apng',
+          '-plays', p.loop ? '0' : '1',
+          '-an', '-y', 'output.apng',
+        ],
+        outputFileName: 'output.apng',
+      };
+    },
+  },
+
+  ExtractFramesTool: {
+    id: 'extract-frames',
+    title: 'Extract Frames (ZIP)',
+    description: 'Export video frames at a chosen interval and package ALL extracted images into a downloadable ZIP archive.',
+    badge: 'ZIP Export',
+    actionLabel: 'Extract Frames to ZIP',
+    params: [
+      { id: 'fps', label: 'Extraction Rate', type: 'slider', defaultValue: 1, min: 0.2, max: 10, step: 0.2, unit: 'fps' },
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'png', options: [
+        { label: 'PNG (Lossless)', value: 'png' },
+        { label: 'JPEG (Smaller Size)', value: 'jpg' },
+      ] },
+      { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
+    ],
+    buildArgs: (p) => {
+      const imgExt = p.format === 'jpg' ? 'jpg' : 'png';
+      const scalePart = Number(p.width) > 0 ? `,scale=${ensureEven(Number(p.width), 64)}:-2` : '';
+      const args = ['-i', 'input', '-vf', `fps=${p.fps}${scalePart}`];
+      if (imgExt === 'jpg') args.push('-q:v', '2');
+      args.push(`frame_%04d.${imgExt}`);
+      return {
+        args,
+        outputFileName: 'extracted_frames.zip',
+        outputPattern: { prefix: 'frame_', ext: imgExt, maxPreviews: 12 },
+      };
+    },
+  },
+
+  Av1EncodeTool: {
+    id: 'av1-encode',
+    title: 'High-Efficiency Encode',
+    description: 'Maximum-compression browser-supported encoding using VP8 WebM or H.264 High Profile (since libaom-av1 is unavailable in @ffmpeg/core wasm).',
+    badge: 'High Efficiency',
+    params: [
+      { id: 'encoder', label: 'Browser-Supported Encoder', type: 'select', defaultValue: 'h264-max', options: [
+        { label: 'H.264 High-Compression (MP4 — Fastest & Universal)', value: 'h264-max' },
+        { label: 'VP8 WebM (Open Royalty-Free Web Codec)', value: 'vp8' },
+      ] },
+      { id: 'crf', label: 'Compression Level (CRF)', type: 'slider', defaultValue: 28, min: 18, max: 40, step: 1, unit: 'CRF' },
+      { id: 'speed', label: 'Encoding Effort', type: 'select', defaultValue: 'medium', options: [
+        { label: 'Fast', value: 'fast' },
+        { label: 'Balanced (Recommended)', value: 'medium' },
+        { label: 'Smaller File (Slower)', value: 'slow' },
+      ] },
+    ],
+    presets: [
+      { label: 'Smallest MP4 (CRF 30)', values: { encoder: 'h264-max', crf: 30, speed: 'slow' } },
+      { label: 'Balanced MP4 (CRF 25)', values: { encoder: 'h264-max', crf: 25, speed: 'medium' } },
+      { label: 'WebM VP8', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
+    ],
+    buildArgs: (p) => {
+      if (p.encoder === 'vp8') {
+        const crf = Number(p.crf) || 28;
+        return {
+          args: ['-i', 'input', '-c:v', 'libvpx', '-b:v', `${Math.max(350, (46 - crf) * 70)}k`, '-crf', String(crf), '-c:a', 'libvorbis', '-y', 'encoded.webm'],
+          outputFileName: 'encoded.webm',
+        };
+      }
+      return {
+        args: ['-i', 'input', '-c:v', 'libx264', '-crf', String(p.crf), '-preset', String(p.speed), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '128k', '-y', 'encoded.mp4'],
+        outputFileName: 'encoded.mp4',
+      };
+    },
+  },
+
+  ProResExportTool: {
+    id: 'prores-export',
+    title: 'Editing Master Export',
+    description: 'Export high-bitrate All-Intra editing mezzanine MOV/MP4 with uncompressed PCM audio for NLEs (Premiere, Resolve, Final Cut).',
+    badge: 'Mezzanine',
+    params: [
+      { id: 'profile', label: 'Editing Profile', type: 'select', defaultValue: 'all-intra-hq', options: [
+        { label: 'All-Intra HQ (H.264 Intra + PCM WAV, MOV)', value: 'all-intra-hq' },
+        { label: 'All-Intra Proxy (Fast Scrubbing, MOV)', value: 'all-intra-proxy' },
+        { label: 'Near-Lossless Master (CRF 12, MOV)', value: 'near-lossless' },
+      ] },
+      { id: 'audioCodec', label: 'Audio Format', type: 'select', defaultValue: 'pcm', options: [
+        { label: 'Uncompressed PCM 16-bit (NLE Standard)', value: 'pcm' },
+        { label: 'AAC 320 kbps', value: 'aac' },
+      ] },
+    ],
+    buildArgs: (p) => {
+      const ac = p.audioCodec === 'pcm' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '320k'];
+      if (p.profile === 'all-intra-proxy') {
+        return {
+          args: ['-i', 'input', '-vf', 'scale=1280:-2:flags=lanczos', '-c:v', 'libx264', '-intra', '-crf', '20', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_proxy.mov'],
+          outputFileName: 'editing_proxy.mov',
+        };
+      }
+      const crf = p.profile === 'near-lossless' ? '12' : '15';
+      return {
+        args: ['-i', 'input', '-c:v', 'libx264', '-intra', '-crf', crf, '-preset', 'fast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_master.mov'],
+        outputFileName: 'editing_master.mov',
+      };
+    },
+  },
+
+  AudioOnlyExportTool: {
+    id: 'audio-only-export',
+    title: 'Audio Only Export',
+    description: 'Extract audio from any video into MP3, AAC, WAV, FLAC, or OGG with bitrate & sample rate controls.',
+    params: [
+      { id: 'format', label: 'Audio Format', type: 'select', defaultValue: 'mp3', options: [
+        { label: 'MP3 (Universal)', value: 'mp3' },
+        { label: 'WAV (Uncompressed Lossless)', value: 'wav' },
+        { label: 'FLAC (Compressed Lossless)', value: 'flac' },
+        { label: 'AAC / M4A (Apple & Web)', value: 'aac' },
+        { label: 'OGG Vorbis (Open Format)', value: 'ogg' },
+      ] },
+      { id: 'bitrate', label: 'Bitrate (Lossy Formats)', type: 'select', defaultValue: '192k', options: [
+        { label: '128 kbps', value: '128k' },
+        { label: '192 kbps (Recommended)', value: '192k' },
+        { label: '320 kbps (Maximum)', value: '320k' },
+      ] },
+      { id: 'sampleRate', label: 'Sample Rate', type: 'select', defaultValue: '44100', options: [
+        { label: '44.1 kHz (Music)', value: '44100' },
+        { label: '48 kHz (Video / Broadcast)', value: '48000' },
+      ] },
+    ],
+    buildArgs: (p) => {
+      const fmt = String(p.format || 'mp3');
+      const sr = String(p.sampleRate || '44100');
+      const br = String(p.bitrate || '192k');
+      if (fmt === 'wav') {
+        return { args: ['-i', 'input', '-vn', '-c:a', 'pcm_s16le', '-ar', sr, '-y', 'audio.wav'], outputFileName: 'audio.wav' };
+      }
+      if (fmt === 'flac') {
+        return { args: ['-i', 'input', '-vn', '-c:a', 'flac', '-ar', sr, '-y', 'audio.flac'], outputFileName: 'audio.flac' };
+      }
+      if (fmt === 'aac') {
+        return { args: ['-i', 'input', '-vn', '-c:a', 'aac', '-b:a', br, '-ar', sr, '-y', 'audio.m4a'], outputFileName: 'audio.m4a' };
+      }
+      if (fmt === 'ogg') {
+        return { args: ['-i', 'input', '-vn', '-c:a', 'libvorbis', '-b:a', br, '-ar', sr, '-y', 'audio.ogg'], outputFileName: 'audio.ogg' };
+      }
+      return { args: ['-i', 'input', '-vn', '-c:a', 'libmp3lame', '-b:a', br, '-ar', sr, '-y', 'audio.mp3'], outputFileName: 'audio.mp3' };
+    },
+  },
+
+  DeinterlaceTool: {
+    id: 'deinterlace',
+    title: 'Deinterlace (YADIF)',
+    description: 'Remove horizontal combing artifacts from broadcast, DVD, or camcorder interlaced footage.',
+    params: [
+      { id: 'mode', label: 'Deinterlace Mode', type: 'select', defaultValue: '0', options: [
+        { label: 'Send Frame (Standard 1× FPS)', value: '0' },
+        { label: 'Send Field (Smooth 2× FPS Bob)', value: '1' },
+      ] },
+      { id: 'parity', label: 'Field Order', type: 'select', defaultValue: '-1', options: [
+        { label: 'Auto Detect', value: '-1' },
+        { label: 'Top Field First (TFF)', value: '0' },
+        { label: 'Bottom Field First (BFF)', value: '1' },
+      ] },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => buildVideoFilterArgs(`yadif=mode=${p.mode}:parity=${p.parity}`, p, ext, { prefix: 'deinterlaced' }),
+  },
+
+  // ==================== SOCIAL EXPORT ====================
+  TikTok916Tool: makeSocialPreset({
+    id: 'tiktok-916', title: 'TikTok 9:16 Export',
+    description: 'Format video for TikTok vertical feed (1080×1920) with crop/pad choice, FPS, and quality control.',
+    width: 1080, height: 1920, defaultFps: '30', defaultCrf: 21,
+  }),
+  InstagramReelsTool: makeSocialPreset({
+    id: 'instagram-reels', title: 'Instagram Reels Export',
+    description: 'Export crisp 1080×1920 vertical video optimized for Instagram Reels compression.',
+    width: 1080, height: 1920, defaultFps: '30', defaultCrf: 20,
+  }),
+  YouTubeShortsTool: makeSocialPreset({
+    id: 'youtube-shorts', title: 'YouTube Shorts Export',
+    description: 'Export 1080×1920 vertical video tuned for YouTube Shorts playback.',
+    width: 1080, height: 1920, defaultFps: '30', defaultCrf: 20,
+  }),
+  StoriesExportTool: makeSocialPreset({
+    id: 'stories-export', title: 'Stories Export (IG / Snap / FB)',
+    description: 'Export 9:16 vertical Stories video with clean padding or full-bleed cropping.',
+    width: 1080, height: 1920, defaultFps: '30', defaultCrf: 22,
+  }),
+  TwitterXVideoTool: makeSocialPreset({
+    id: 'twitter-x-video', title: 'X / Twitter Video Export',
+    description: 'Export fast-loading 1280×720 H.264 video tailored for X / Twitter timelines.',
+    width: 1280, height: 720, defaultFps: '30', defaultCrf: 22,
+  }),
+  LinkedInVideoTool: makeSocialPreset({
+    id: 'linkedin-video', title: 'LinkedIn Video Export',
+    description: 'Export crisp 1920×1080 widescreen video optimized for LinkedIn feed engagement.',
+    width: 1920, height: 1080, defaultFps: '30', defaultCrf: 21,
+  }),
+  FacebookCoverTool: makeSocialPreset({
+    id: 'facebook-cover', title: 'Facebook Cover Video',
+    description: 'Format video to Facebook cover banner dimensions (820×312).',
+    width: 820, height: 312, defaultFps: '30', defaultCrf: 22,
+  }),
+  PinterestPinTool: makeSocialPreset({
+    id: 'pinterest-pin', title: 'Pinterest Video Pin (2:3)',
+    description: 'Format video to ideal Pinterest 2:3 vertical pin aspect ratio (1000×1500).',
+    width: 1000, height: 1500, defaultFps: '30', defaultCrf: 21,
+  }),
+  SquareExportTool: makeSocialPreset({
+    id: 'square-export', title: 'Square 1:1 Social Export',
+    description: 'Export 1080×1080 square video for Instagram, LinkedIn, and Facebook feeds.',
+    width: 1080, height: 1080, defaultFps: '30', defaultCrf: 21,
+  }),
+
+  ThumbnailGeneratorTool: {
+    id: 'thumbnail-generator',
+    title: 'Social Thumbnail Generator',
+    description: 'Capture a crisp high-resolution thumbnail at any timestamp with optional resolution and format.',
+    params: [
+      { id: 'time', label: 'Capture Timestamp', type: 'number', defaultValue: 1, min: 0, max: 3600, step: 0.1, unit: 's' },
+      { id: 'resolution', label: 'Thumbnail Size', type: 'select', defaultValue: '1280x720', options: [
+        { label: 'YouTube HD (1280×720)', value: '1280x720' },
+        { label: 'Full HD (1920×1080)', value: '1920x1080' },
+        { label: 'Square (1080×1080)', value: '1080x1080' },
+        { label: 'Original Resolution', value: 'original' },
+      ] },
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'jpg', options: [
+        { label: 'JPEG (Under 2MB, Fast)', value: 'jpg' },
+        { label: 'PNG (Lossless)', value: 'png' },
+      ] },
+      { id: 'enhance', label: 'Boost Thumbnail Pop', type: 'toggle', defaultValue: true },
+    ],
+    validate: (p) => (Number(p.time) < 0 ? 'Timestamp cannot be negative.' : null),
+    buildArgs: (p) => {
+      const ext = p.format === 'png' ? 'png' : 'jpg';
+      const vfParts: string[] = [];
+      if (p.resolution !== 'original') {
+        const [w, h] = String(p.resolution).split('x').map(Number);
+        vfParts.push(buildFitScaleFilter(w, h, 'crop'));
+      }
+      if (p.enhance) vfParts.push('eq=contrast=1.08:saturation=1.15,unsharp=5:5:0.7:5:5:0');
+      const args = ['-ss', String(Math.max(0, Number(p.time))), '-i', 'input', '-vframes', '1'];
+      if (vfParts.length > 0) args.push('-vf', vfParts.join(','));
+      if (ext === 'jpg') args.push('-q:v', '2');
+      args.push('-y', `thumbnail.${ext}`);
+      return { args, outputFileName: `thumbnail.${ext}` };
+    },
+  },
+};

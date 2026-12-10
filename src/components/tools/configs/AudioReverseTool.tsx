@@ -1,14 +1,8 @@
 import GenericFilterTool from '../GenericFilterTool';
-import type { FilterToolConfig } from '../GenericFilterTool';
+import { getToolConfig } from '@/lib/toolConfigs';
 
-const config: FilterToolConfig = {
-  title: 'Audio Reverse',
-  description: 'Reverse only the audio track.',
-  params: [],
-  buildArgs: (_p, ext) => ({
-    args: ['-i', 'input', '-af', 'areverse', '-c:v', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
-};
+const config = getToolConfig('AudioReverseTool');
 
-export default function AudioReverseTool() { return <GenericFilterTool config={config} />; }
+export default function AudioReverseTool() {
+  return <GenericFilterTool config={config} />;
+}

@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
+import { buildDrawtextFilter } from '@/lib/ffmpegHelpers';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -116,61 +117,107 @@ export default function CaptionsProTool() {
     setBlocks((prev) => prev.map((b) => b.id === id ? { ...b, [field]: value } : b));
   }, []);
 
-  const getPositionExpr = () => {
-    const posMap: Record<string, string> = {
-      'top-center': 'x=(w-text_w)/2:y=40',
-      'center': 'x=(w-text_w)/2:y=(h-text_h)/2',
-      'bottom-center': 'x=(w-text_w)/2:y=h-text_h-40',
-      'top-left': 'x=20:y=40',
-      'bottom-right': 'x=w-text_w-20:y=h-text_h-40',
-      'custom': `x=${customX}:y=${customY}`,
+  const getPositionXY = () => {
+    const posMap: Record<string, { x: string; y: string }> = {
+      'top-center': { x: '(w-text_w)/2', y: '40' },
+      'center': { x: '(w-text_w)/2', y: '(h-text_h)/2' },
+      'bottom-center': { x: '(w-text_w)/2', y: 'h-text_h-40' },
+      'top-left': { x: '20', y: '40' },
+      'bottom-right': { x: 'w-text_w-20', y: 'h-text_h-40' },
+      'custom': { x: String(customX), y: String(customY) },
     };
     return posMap[position] || posMap['bottom-center'];
   };
 
-  const getAnimationExpr = (startTime: number, endTime: number) => {
-    if (entryAnim === 'fade-in') {
-      return `:alpha='if(lt(t\\,${startTime})\\,0\\,if(lt(t\\,${startTime}+0.5)\\,(t-${startTime})/0.5\\,1))'`;
-    }
-    return '';
-  };
-
   const buildFilter = () => {
     const filters: string[] = [];
+    const basePos = getPositionXY();
 
     for (const block of blocks) {
       let text = block.text;
       if (textTransform === 'uppercase') text = text.toUpperCase();
-      if (textTransform === 'lowercase') text = text.toLowerCase();
-
-      let filter = `drawtext=text='${text}':fontsize=${fontSize}:fontcolor=${textColor}`;
-      filter += `:borderw=${outlineWidth}:bordercolor=${outlineColor}`;
-      filter += `:${getPositionExpr()}`;
-
-      if (bgEnabled) {
-        filter += `:box=1:boxcolor=${bgColor}:boxborderw=${bgPadding}`;
+      else if (textTransform === 'lowercase') text = text.toLowerCase();
+      else if (textTransform === 'capitalize') {
+        text = text.replace(/\b\w/g, (c) => c.toUpperCase());
       }
 
-      if (shadowEnabled) {
-        filter += `:shadowcolor=${shadowColor}:shadowx=${shadowX}:shadowy=${shadowY}`;
+      if (karaokeEnabled) {
+        const words = text.trim().split(/\s+/).filter(Boolean);
+        const dur = Math.max(0.2, block.endTime - block.startTime);
+        const step = dur / Math.max(1, words.length);
+        words.forEach((word, idx) => {
+          const st = (block.startTime + idx * step).toFixed(2);
+          const en = (block.startTime + (idx + 1) * step).toFixed(2);
+          filters.push(
+            buildDrawtextFilter({
+              text: word,
+              fontSize,
+              fontColor: activeWordColor,
+              borderW: outlineWidth,
+              borderColor: outlineColor,
+              box: bgEnabled,
+              boxColor: bgColor,
+              boxBorderW: bgPadding,
+              shadowX: shadowEnabled ? shadowX : undefined,
+              shadowY: shadowEnabled ? shadowY : undefined,
+              shadowColor: shadowEnabled ? shadowColor : undefined,
+              x: basePos.x,
+              y: basePos.y,
+              enable: `between(t,${st},${en})`,
+            })
+          );
+        });
+        continue;
       }
 
-      filter += `:enable='between(t\\,${block.startTime}\\,${block.endTime})'`;
+      let x = basePos.x;
+      let y = basePos.y;
+      let alpha: string | undefined;
 
-      const animExpr = getAnimationExpr(block.startTime, block.endTime);
-      if (animExpr) filter += animExpr;
+      if (entryAnim === 'fade-in') {
+        alpha = `if(lt(t,${block.startTime}),0,if(lt(t,${block.startTime + 0.5}),(t-${block.startTime})/0.5,1))`;
+      } else if (entryAnim === 'slide-up') {
+        y = `max(${basePos.y},h-(t-${block.startTime})*400)`;
+      } else if (entryAnim === 'slide-left') {
+        x = `max(${basePos.x},w-(t-${block.startTime})*600)`;
+      }
 
-      filters.push(filter);
+      filters.push(
+        buildDrawtextFilter({
+          text,
+          fontSize,
+          fontColor: textColor,
+          borderW: outlineWidth,
+          borderColor: outlineColor,
+          box: bgEnabled,
+          boxColor: bgColor,
+          boxBorderW: bgPadding,
+          shadowX: shadowEnabled ? shadowX : undefined,
+          shadowY: shadowEnabled ? shadowY : undefined,
+          shadowColor: shadowEnabled ? shadowColor : undefined,
+          x,
+          y,
+          alpha,
+          enable: `between(t,${block.startTime},${block.endTime})`,
+        })
+      );
     }
 
     return filters.join(',');
   };
 
   const handleProcess = async () => {
-    if (!file) return;
-    const ext = fileName.split('.').pop() || 'mp4';
+    if (!file || blocks.length === 0) return;
+    const ext = ['mp4', 'mov', 'mkv', 'webm'].includes(fileName.split('.').pop()?.toLowerCase() || '')
+      ? fileName.split('.').pop()!.toLowerCase()
+      : 'mp4';
     const vf = buildFilter();
-    await runFFmpegCommand(file, ['-i', 'input', '-vf', vf, '-c:a', 'copy', `output.${ext}`], `output.${ext}`);
+    await runFFmpegCommand(
+      file,
+      ['-i', 'input', '-vf', vf, '-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-y', `captions_pro.${ext}`],
+      `captions_pro.${ext}`,
+      { label: 'Rendering Captions Pro...' }
+    );
   };
 
   return (
