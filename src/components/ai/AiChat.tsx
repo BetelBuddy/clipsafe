@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { useAiStore, AI_MODELS, type AiProvider, type AiMessage as AiMessageType, type AiToolCallInfo } from '@/stores/aiStore';
 import { streamAiChat } from '@/lib/ai';
 import { Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle, Bot, User, ChevronDown, ChevronRight } from 'lucide-react';
@@ -55,7 +55,7 @@ function AiToolCallBadge({ tc, expandable }: { tc: AiToolCallInfo; expandable?: 
   );
 }
 
-function MessageBubble({ msg }: { msg: AiMessageType }) {
+export const MessageBubble = memo(function MessageBubble({ msg }: { msg: AiMessageType }) {
   const isUser = msg.role === 'user';
   return (
     <div className={cn('flex gap-2 px-3', isUser ? 'flex-row-reverse' : 'flex-row')}>
@@ -84,91 +84,224 @@ function MessageBubble({ msg }: { msg: AiMessageType }) {
       </div>
     </div>
   );
-}
+});
 
 export function AiChat() {
-  const {
-    messages, keys, selectedModel, setSelectedModel, setKey,
-    addMessage, updateLastAssistant, isStreaming, setStreaming,
-    addToolCall, updateToolCall, clearMessages, clearActiveToolCalls,
-    activeToolCalls,
-  } = useAiStore();
+  const messages = useAiStore((s) => s.messages);
+  const keys = useAiStore((s) => s.keys);
+  const selectedModel = useAiStore((s) => s.selectedModel);
+  const setSelectedModel = useAiStore((s) => s.setSelectedModel);
+  const setKey = useAiStore((s) => s.setKey);
+  const isStreaming = useAiStore((s) => s.isStreaming);
+  const activeToolCalls = useAiStore((s) => s.activeToolCalls);
 
   const [input, setInput] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const pendingContentRef = useRef<string | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const streamIdRef = useRef(0);
 
   const currentModel = AI_MODELS.find((m) => m.id === selectedModel);
   const currentProvider = currentModel?.provider || 'openai';
   const hasKey = !!keys[currentProvider];
 
+  const cancelScheduledFlush = useCallback(() => {
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+  }, []);
+
+  const flushBufferedContent = useCallback(() => {
+    cancelScheduledFlush();
+    if (pendingContentRef.current !== null) {
+      const contentToFlush = pendingContentRef.current;
+      pendingContentRef.current = null;
+      const aiState = useAiStore.getState();
+      if (aiState.messages.length > 0) {
+        aiState.updateLastAssistant(contentToFlush);
+      }
+    }
+  }, [cancelScheduledFlush]);
+
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, activeToolCalls]);
+    return () => {
+      if (timeoutRef.current !== null) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      flushBufferedContent();
+      streamIdRef.current += 1;
+      if (abortRef.current) {
+        abortRef.current.abort();
+        abortRef.current = null;
+      }
+      if (useAiStore.getState().isStreaming) {
+        useAiStore.getState().setStreaming(false);
+      }
+    };
+  }, [flushBufferedContent]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: isStreaming ? 'instant' : 'smooth',
+    });
+  }, [messages, activeToolCalls, isStreaming]);
+
+  const handleClearMessages = useCallback(() => {
+    streamIdRef.current += 1;
+    cancelScheduledFlush();
+    pendingContentRef.current = null;
+    if (timeoutRef.current !== null) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    const aiState = useAiStore.getState();
+    if (aiState.isStreaming) {
+      aiState.setStreaming(false);
+    }
+    aiState.clearMessages();
+  }, [cancelScheduledFlush]);
 
   const handleSend = useCallback(async () => {
-    if (!input.trim() || isStreaming || !hasKey) return;
     const text = input.trim();
+    const initialState = useAiStore.getState();
+    const model = AI_MODELS.find((m) => m.id === initialState.selectedModel);
+    const provider = model?.provider || 'openai';
+    const apiKey = initialState.keys[provider];
+
+    if (!text || initialState.isStreaming || !apiKey) return;
     setInput('');
 
-    clearActiveToolCalls();
+    cancelScheduledFlush();
+    pendingContentRef.current = null;
+    const streamId = ++streamIdRef.current;
+
+    initialState.clearActiveToolCalls();
 
     const userMsg: AiMessageType = { id: crypto.randomUUID(), role: 'user', content: text, timestamp: Date.now() };
-    addMessage(userMsg);
-    setStreaming(true);
+    initialState.addMessage(userMsg);
+    initialState.setStreaming(true);
 
-    const chatMessages = [...messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
-    abortRef.current = new AbortController();
+    const chatMessages = [...initialState.messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const handleAbort = () => {
+      if (streamId !== streamIdRef.current) return;
+      flushBufferedContent();
+      const aiState = useAiStore.getState();
+      if (aiState.isStreaming) {
+        aiState.setStreaming(false);
+      }
+    };
+    controller.signal.addEventListener('abort', handleAbort, { once: true });
 
     const timeoutId = setTimeout(() => {
-      abortRef.current?.abort();
+      controller.abort();
     }, 60000);
+    timeoutRef.current = timeoutId;
 
     let assistantContent = '';
 
     try {
       await streamAiChat(
         chatMessages,
-        selectedModel,
-        keys[currentProvider],
+        initialState.selectedModel,
+        apiKey,
         {
           onDelta: (delta) => {
+            if (streamId !== streamIdRef.current || controller.signal.aborted) return;
             assistantContent += delta;
-            updateLastAssistant(assistantContent);
+            pendingContentRef.current = assistantContent;
+            if (rafIdRef.current === null) {
+              rafIdRef.current = requestAnimationFrame(() => {
+                rafIdRef.current = null;
+                if (streamId !== streamIdRef.current) {
+                  pendingContentRef.current = null;
+                  return;
+                }
+                if (pendingContentRef.current !== null) {
+                  const contentToFlush = pendingContentRef.current;
+                  pendingContentRef.current = null;
+                  const aiState = useAiStore.getState();
+                  if (aiState.messages.length > 0) {
+                    aiState.updateLastAssistant(contentToFlush);
+                  }
+                }
+              });
+            }
           },
-          onToolCall: (tc) => addToolCall(tc),
-          onToolCallUpdate: (id, updates) => updateToolCall(id, updates),
+          onToolCall: (tc) => {
+            if (streamId !== streamIdRef.current) return;
+            useAiStore.getState().addToolCall(tc);
+          },
+          onToolCallUpdate: (id, updates) => {
+            if (streamId !== streamIdRef.current) return;
+            useAiStore.getState().updateToolCall(id, updates);
+          },
           onDone: () => {
+            if (streamId !== streamIdRef.current) return;
             clearTimeout(timeoutId);
-            setStreaming(false);
-            // Attach tool calls to last assistant message
+            if (timeoutRef.current === timeoutId) timeoutRef.current = null;
+            flushBufferedContent();
             const aiState = useAiStore.getState();
+            aiState.setStreaming(false);
+            // Attach tool calls to last assistant message
             const msgs = [...aiState.messages];
             const lastIdx = msgs.length - 1;
             if (lastIdx >= 0 && msgs[lastIdx].role === 'assistant' && aiState.activeToolCalls.length > 0) {
               msgs[lastIdx] = { ...msgs[lastIdx], toolCalls: [...aiState.activeToolCalls] };
-              // Manually update messages
               useAiStore.setState({ messages: msgs });
             }
             const stale = aiState.activeToolCalls.filter(tc => tc.status === 'calling');
-            stale.forEach(tc => updateToolCall(tc.id, { status: 'error', result: 'Stream ended unexpectedly' }));
+            stale.forEach(tc => aiState.updateToolCall(tc.id, { status: 'error', result: 'Stream ended unexpectedly' }));
           },
           onError: (err) => {
+            if (streamId !== streamIdRef.current) return;
             clearTimeout(timeoutId);
-            updateLastAssistant(assistantContent + `\n\n⚠️ Error: ${err}`);
-            setStreaming(false);
-            const stale = useAiStore.getState().activeToolCalls.filter(tc => tc.status === 'calling');
-            stale.forEach(tc => updateToolCall(tc.id, { status: 'error', result: err }));
+            if (timeoutRef.current === timeoutId) timeoutRef.current = null;
+            cancelScheduledFlush();
+            pendingContentRef.current = null;
+            const aiState = useAiStore.getState();
+            if (aiState.messages.length > 0) {
+              aiState.updateLastAssistant(assistantContent + `\n\n⚠️ Error: ${err}`);
+            }
+            aiState.setStreaming(false);
+            const stale = aiState.activeToolCalls.filter(tc => tc.status === 'calling');
+            stale.forEach(tc => aiState.updateToolCall(tc.id, { status: 'error', result: err }));
           },
         },
-        abortRef.current.signal,
+        controller.signal,
       );
     } catch {
+      if (streamId === streamIdRef.current) {
+        flushBufferedContent();
+        useAiStore.getState().setStreaming(false);
+      }
+    } finally {
       clearTimeout(timeoutId);
-      setStreaming(false);
+      if (timeoutRef.current === timeoutId) timeoutRef.current = null;
+      controller.signal.removeEventListener('abort', handleAbort);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      if (streamId === streamIdRef.current) {
+        flushBufferedContent();
+        if (useAiStore.getState().isStreaming) {
+          useAiStore.getState().setStreaming(false);
+        }
+      }
     }
-  }, [input, isStreaming, hasKey, messages, selectedModel, keys, currentProvider, addMessage, setStreaming, updateLastAssistant, addToolCall, updateToolCall, clearActiveToolCalls]);
+  }, [input, cancelScheduledFlush, flushBufferedContent]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
@@ -184,7 +317,7 @@ export function AiChat() {
           <span className="text-xs font-semibold">AI Assistant</span>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => clearMessages()}>
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleClearMessages}>
             <Trash2 className="w-3 h-3" />
           </Button>
           <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowSettings(!showSettings)}>
