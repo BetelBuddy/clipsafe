@@ -6,7 +6,7 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 interface Subtitle {
   id: number;
@@ -38,7 +38,6 @@ export default function SubtitlesTool() {
   const [fontSize, setFontSize] = useState('24');
   const [position, setPosition] = useState<'bottom' | 'top'>('bottom');
   const videoRef = useRef<HTMLVideoElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const handleSrtUpload = (f: File) => {
     const reader = new FileReader();
@@ -112,14 +111,14 @@ export default function SubtitlesTool() {
           </div>
 
           {/* Upload SRT */}
-          <div
-            className="rounded-lg border-2 border-dashed border-border hover:border-muted-foreground transition-colors cursor-pointer p-6 flex flex-col items-center gap-2"
-            onClick={() => fileRef.current?.click()}
-          >
-            <input ref={fileRef} type="file" accept=".srt,.vtt" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleSrtUpload(e.target.files[0]); }} />
-            <Upload className="w-6 h-6 text-muted-foreground" />
-            <p className="text-sm">{subtitles.length > 0 ? `${subtitles.length} subtitles loaded` : 'Upload .SRT or .VTT subtitle file'}</p>
-          </div>
+          <FileDropZone
+            accept=".srt,.vtt"
+            compact
+            onFilesSelected={(files) => { if (files[0]) handleSrtUpload(files[0]); }}
+            title={subtitles.length > 0 ? `${subtitles.length} subtitles loaded` : 'Upload .SRT or .VTT subtitle file'}
+            dragTitle="Drop your subtitle file here"
+            buttonLabel={subtitles.length > 0 ? 'Change Subtitle File' : 'Choose Subtitle File'}
+          />
 
           {subtitles.length > 0 && (
             <>
