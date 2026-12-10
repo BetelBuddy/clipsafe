@@ -48,7 +48,7 @@ export default function CompressTool() {
                 onClick={() => setPreset(p.id)}
                 className={`text-left rounded-lg border p-4 transition-all ${
                   preset === p.id
-                    ? 'border-primary bg-primary/5 shadow-glow-primary'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
                 }`}
               >
