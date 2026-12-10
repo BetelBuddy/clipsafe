@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useId } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { FileDropZone } from '@/components/FileDropZone';
@@ -41,6 +41,7 @@ interface Props {
 }
 
 export default function GenericFilterTool({ config }: Props) {
+  const baseId = useId();
   const { file, fileUrl, isProcessing, outputUrl, outputSize, outputFileName, fileName } = useVideoStore();
 
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() => {
@@ -78,69 +79,82 @@ export default function GenericFilterTool({ config }: Props) {
 
           {/* Controls */}
           <div className="space-y-5 bg-card border border-border rounded-lg p-5">
-            {config.params.map((param) => (
-              <div key={param.id} className="space-y-2">
-                <Label className="text-sm font-medium">{param.label}</Label>
+            {config.params.map((param) => {
+              const fieldId = `${baseId}-${param.id}`;
+              const labelId = `${fieldId}-label`;
 
-                {param.type === 'slider' && (
-                  <div className="flex items-center gap-3">
-                    <Slider
-                      value={[values[param.id] as number]}
-                      onValueChange={([v]) => setValue(param.id, v)}
-                      min={param.min || 0}
-                      max={param.max || 100}
-                      step={param.step || 1}
-                      className="flex-1"
+              return (
+                <div key={param.id} className="space-y-2">
+                  {param.type === 'slider' ? (
+                    <Label id={labelId} className="text-sm font-medium">{param.label}</Label>
+                  ) : (
+                    <Label htmlFor={fieldId} className="text-sm font-medium">{param.label}</Label>
+                  )}
+
+                  {param.type === 'slider' && (
+                    <div className="flex items-center gap-3">
+                      <Slider
+                        aria-labelledby={labelId}
+                        value={[values[param.id] as number]}
+                        onValueChange={([v]) => setValue(param.id, v)}
+                        min={param.min || 0}
+                        max={param.max || 100}
+                        step={param.step || 1}
+                        className="flex-1"
+                      />
+                      <span className="text-xs font-mono text-muted-foreground w-12 text-right">
+                        {values[param.id]}
+                      </span>
+                    </div>
+                  )}
+
+                  {param.type === 'select' && (
+                    <Select value={values[param.id] as string} onValueChange={(v) => setValue(param.id, v)}>
+                      <SelectTrigger id={fieldId}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {param.options?.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+
+                  {param.type === 'number' && (
+                    <Input
+                      id={fieldId}
+                      type="number"
+                      value={values[param.id] as number}
+                      onChange={(e) => setValue(param.id, parseFloat(e.target.value) || 0)}
+                      placeholder={param.placeholder}
+                      min={param.min}
+                      max={param.max}
+                      step={param.step}
                     />
-                    <span className="text-xs font-mono text-muted-foreground w-12 text-right">
-                      {values[param.id]}
-                    </span>
-                  </div>
-                )}
+                  )}
 
-                {param.type === 'select' && (
-                  <Select value={values[param.id] as string} onValueChange={(v) => setValue(param.id, v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {param.options?.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+                  {param.type === 'text' && (
+                    <Input
+                      id={fieldId}
+                      type="text"
+                      value={values[param.id] as string}
+                      onChange={(e) => setValue(param.id, e.target.value)}
+                      placeholder={param.placeholder}
+                    />
+                  )}
 
-                {param.type === 'number' && (
-                  <Input
-                    type="number"
-                    value={values[param.id] as number}
-                    onChange={(e) => setValue(param.id, parseFloat(e.target.value) || 0)}
-                    placeholder={param.placeholder}
-                    min={param.min}
-                    max={param.max}
-                    step={param.step}
-                  />
-                )}
-
-                {param.type === 'text' && (
-                  <Input
-                    type="text"
-                    value={values[param.id] as string}
-                    onChange={(e) => setValue(param.id, e.target.value)}
-                    placeholder={param.placeholder}
-                  />
-                )}
-
-                {param.type === 'toggle' && (
-                  <Switch
-                    checked={values[param.id] as boolean}
-                    onCheckedChange={(v) => setValue(param.id, v)}
-                  />
-                )}
-              </div>
-            ))}
+                  {param.type === 'toggle' && (
+                    <Switch
+                      id={fieldId}
+                      checked={values[param.id] as boolean}
+                      onCheckedChange={(v) => setValue(param.id, v)}
+                    />
+                  )}
+                </div>
+              );
+            })}
 
             <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-4" size="lg">
-              <Zap className="w-4 h-4 mr-2" />
+              <Zap className="w-4 h-4 mr-2" aria-hidden="true" />
               Apply {config.title}
             </Button>
           </div>

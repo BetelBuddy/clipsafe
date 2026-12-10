@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { X, Download, Loader2, Check, Youtube, Instagram, Twitter } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
 import { useEditorStore } from '@/stores/editorStore';
@@ -118,9 +118,9 @@ export function BatchExportModal({ onClose }: Props) {
       <div className="bg-card border border-border rounded-lg shadow-cinematic w-full max-w-lg p-6 space-y-4 animate-scale-in">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Multi-Platform Export</h2>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </Button>
+          <IconButton variant="ghost" className="h-7 w-7" onClick={onClose} aria-label="Close multi-platform export">
+            <X className="w-4 h-4" aria-hidden="true" />
+          </IconButton>
         </div>
 
         <p className="text-xs text-muted-foreground">

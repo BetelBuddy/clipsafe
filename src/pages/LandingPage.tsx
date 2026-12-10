@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare, Wrench, Lock, ChevronRight, Film, Zap, Shield, Wifi, FileImage, Undo2, Repeat, Paintbrush, Timer, Split, Grid2x2, Gauge, Activity, Sun, Moon, Twitter, Github, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 const tools = [
@@ -52,16 +52,15 @@ export default function LandingPage() {
             <a href="#privacy" className="hover:text-foreground transition-colors">Privacy</a>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
-            <Button
+            <IconButton
               variant="ghost"
-              size="icon"
+              aria-label="Toggle theme"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="rounded-full h-9 w-9 sm:h-10 sm:w-10"
             >
-              <Sun className="h-4 w-4 sm:h-5 sm:w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 sm:h-5 sm:w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">Toggle theme</span>
-            </Button>
+              <Sun className="h-4 w-4 sm:h-5 sm:w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+              <Moon className="absolute h-4 w-4 sm:h-5 sm:w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+            </IconButton>
             <Link to="/editor" className="sm:inline-block">
               <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-4 sm:px-6 h-9 sm:h-10 text-xs sm:text-sm">
                 Open Editor

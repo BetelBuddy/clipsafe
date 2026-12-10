@@ -3,7 +3,7 @@ import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimize, Upload, Film } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
 import { buildMediaFile } from '@/lib/mediaImport';
@@ -280,21 +280,21 @@ export function PreviewPlayer() {
             {/* Scrubber bar */}
             {totalDuration > 0 && (
               <div className="px-3 pb-1">
-                <Slider value={[playhead]} onValueChange={handleScrub} onValueCommit={handleScrubEnd} max={totalDuration} step={0.01} className="h-2" />
+                <Slider value={[playhead]} onValueChange={handleScrub} onValueCommit={handleScrubEnd} max={totalDuration} step={0.01} aria-label="Playback position" className="h-2" />
               </div>
             )}
 
             {/* Transport controls */}
             <div className="px-3 py-1.5 flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setPlayhead(0); if (videoRef.current) videoRef.current.currentTime = 0; }}>
-                <SkipBack className="w-3.5 h-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)}>
-                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { const v = videoRef.current; if (v) { v.currentTime = v.duration; setPlayhead(v.duration); } }}>
-                <SkipForward className="w-3.5 h-3.5" />
-              </Button>
+              <IconButton variant="ghost" className="h-7 w-7" aria-label="Jump to start" onClick={() => { setPlayhead(0); if (videoRef.current) videoRef.current.currentTime = 0; }}>
+                <SkipBack className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+              <IconButton variant="ghost" className="h-8 w-8" aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setPlaying(!isPlaying)}>
+                {isPlaying ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+              </IconButton>
+              <IconButton variant="ghost" className="h-7 w-7" aria-label="Jump to end" onClick={() => { const v = videoRef.current; if (v) { v.currentTime = v.duration; setPlayhead(v.duration); } }}>
+                <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
 
               <span className="font-mono text-[10px] text-muted-foreground min-w-[80px]">
                 {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(totalDuration)}</span>
@@ -303,6 +303,7 @@ export function PreviewPlayer() {
               <select
                 value={playbackRate}
                 onChange={(e) => setPlaybackRate(parseFloat(e.target.value))}
+                aria-label="Playback speed"
                 className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
               >
                 {PLAYBACK_RATES.map((r) => (
@@ -312,16 +313,16 @@ export function PreviewPlayer() {
 
               <div className="flex-1" />
 
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMuted(!muted)}>
-                {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              </Button>
+              <IconButton variant="ghost" className="h-7 w-7" aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}>
+                {muted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
+              </IconButton>
               <div className="w-16">
-                <Slider value={[muted ? 0 : volume * 100]} onValueChange={([v]) => { setVolume(v / 100); setMuted(false); }} max={100} step={1} />
+                <Slider value={[muted ? 0 : volume * 100]} onValueChange={([v]) => { setVolume(v / 100); setMuted(false); }} max={100} step={1} aria-label="Volume" aria-valuetext={`${Math.round(muted ? 0 : volume * 100)}%`} />
               </div>
 
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={toggleFullscreen}>
-                {isFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
-              </Button>
+              <IconButton variant="ghost" className="h-7 w-7" aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>
+                {isFullscreen ? <Minimize className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize className="w-3.5 h-3.5" aria-hidden="true" />}
+              </IconButton>
             </div>
           </div>
         )}

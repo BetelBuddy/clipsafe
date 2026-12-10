@@ -30,11 +30,26 @@ const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
-}
+type BaseButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+  Omit<VariantProps<typeof buttonVariants>, "size"> & {
+    asChild?: boolean;
+  };
+
+export type AccessibleLabelProps =
+  | { "aria-label": string; "aria-labelledby"?: string }
+  | { "aria-labelledby": string; "aria-label"?: string };
+
+export type ButtonProps =
+  | (BaseButtonProps & {
+      size?: Exclude<VariantProps<typeof buttonVariants>["size"], "icon">;
+    })
+  | (Omit<BaseButtonProps, "aria-label" | "aria-labelledby"> &
+      AccessibleLabelProps & {
+        size: "icon";
+      });
+
+export type IconButtonProps = Omit<BaseButtonProps, "aria-label" | "aria-labelledby"> &
+  AccessibleLabelProps;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
@@ -44,5 +59,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
+const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
+  ({ className, variant, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    return <Comp className={cn(buttonVariants({ variant, size: "icon", className }))} ref={ref} {...props} />;
+  },
+);
+IconButton.displayName = "IconButton";
+
 // eslint-disable-next-line react-refresh/only-export-components
-export { Button, buttonVariants };
+export { Button, IconButton, buttonVariants };
