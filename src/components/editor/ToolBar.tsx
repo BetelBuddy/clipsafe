@@ -1,10 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
 import { useEditorStore } from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
-import { useAiStore } from '@/stores/aiStore';
+import { useAiStore, getActiveCloudProviders, AI_PROVIDER_META } from '@/stores/aiStore';
 import {
   Undo2, Redo2, Download, Magnet, Sparkles, Play, Pause, SkipBack, SkipForward,
-  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2
+  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2, Shield, Cloud
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -22,7 +22,12 @@ export function ToolBar() {
     importAndAddToTimeline,
   } = useEditorStore();
   const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
-  const { togglePanel, isPanelOpen } = useAiStore();
+  const { togglePanel, isPanelOpen, chatConsent, transcriptionConsent } = useAiStore();
+  const activeCloudProviders = getActiveCloudProviders(chatConsent, transcriptionConsent);
+  const isCloudAiActive = activeCloudProviders.length > 0;
+  const activeProviderNames = activeCloudProviders
+    .map((p) => AI_PROVIDER_META[p].shortName)
+    .join(', ');
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -38,7 +43,7 @@ export function ToolBar() {
   return (
     <>
       <div className="h-10 border-b border-border flex items-center px-2 gap-1 bg-card flex-shrink-0">
-        {/* Left: project name + undo/redo */}
+        {/* Left: project name + privacy mode indicator */}
         {editingName ? (
           <Input
             value={projectName}
@@ -49,14 +54,43 @@ export function ToolBar() {
             autoFocus
           />
         ) : (
-          <div className="flex items-center gap-1.5 px-1 truncate max-w-[180px]">
+          <div className="flex items-center gap-1.5 px-1 min-w-0">
             <button
-              className="text-xs font-semibold text-foreground/90 hover:text-foreground transition-colors truncate"
+              className="text-xs font-semibold text-foreground/90 hover:text-foreground transition-colors truncate max-w-[130px]"
               onClick={() => setEditingName(true)}
             >
               {projectName}
             </button>
-            <Badge variant="outline" className="h-4 px-1 text-[8px] font-mono border-primary/20 text-primary/80">BETA</Badge>
+            <Badge variant="outline" className="h-4 px-1 text-[8px] font-mono border-primary/20 text-primary/80 flex-shrink-0">BETA</Badge>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  data-testid="privacy-mode-indicator"
+                  className={
+                    isCloudAiActive
+                      ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-medium text-amber-400 flex-shrink-0 cursor-default'
+                      : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-elevated border border-border text-[11px] font-medium text-foreground/80 flex-shrink-0 cursor-default'
+                  }
+                >
+                  {isCloudAiActive ? (
+                    <>
+                      <Cloud className="w-3 h-3 text-amber-400" />
+                      Cloud AI Active
+                    </>
+                  ) : (
+                    <>
+                      <Shield className="w-3 h-3 text-emerald-400" />
+                      Local Only
+                    </>
+                  )}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isCloudAiActive
+                  ? `Cloud AI Active (${activeProviderNames}) — Approved AI requests go directly to your configured provider.`
+                  : 'Local Only — All video editing runs locally in your browser with zero external uploads.'}
+              </TooltipContent>
+            </Tooltip>
           </div>
         )}
 

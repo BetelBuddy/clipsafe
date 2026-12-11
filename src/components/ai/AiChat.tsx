@@ -1,11 +1,23 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useAiStore, AI_MODELS, type AiProvider, type AiMessage as AiMessageType, type AiToolCallInfo } from '@/stores/aiStore';
+import {
+  useAiStore,
+  AI_MODELS,
+  AI_PROVIDER_META,
+  type AiProvider,
+  type AiMessage as AiMessageType,
+  type AiToolCallInfo,
+} from '@/stores/aiStore';
 import { streamAiChat } from '@/lib/ai';
-import { Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle, Bot, User, ChevronDown, ChevronRight } from 'lucide-react';
+import {
+  Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle,
+  Bot, User, ChevronDown, ChevronRight, Shield, Cloud
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import ReactMarkdown from 'react-markdown';
 
 function AiToolCallBadge({ tc, expandable }: { tc: AiToolCallInfo; expandable?: boolean }) {
@@ -88,7 +100,11 @@ function MessageBubble({ msg }: { msg: AiMessageType }) {
 
 export function AiChat() {
   const {
-    messages, keys, selectedModel, setSelectedModel, setKey,
+    messages, keys, persistKeys, selectedModel, setSelectedModel, setKey,
+    setPersistKeys, clearAllKeys,
+    chatConsent, setChatConsent,
+    shareTimelineContext, setShareTimelineContext,
+    shareCaptionsContext, setShareCaptionsContext,
     addMessage, updateLastAssistant, isStreaming, setStreaming,
     addToolCall, updateToolCall, clearMessages, clearActiveToolCalls,
     activeToolCalls,
@@ -101,14 +117,22 @@ export function AiChat() {
 
   const currentModel = AI_MODELS.find((m) => m.id === selectedModel);
   const currentProvider = currentModel?.provider || 'openai';
+  const currentProviderMeta = AI_PROVIDER_META[currentProvider];
   const hasKey = !!keys[currentProvider];
+  const hasAnyKey = Boolean(keys.openai || keys.gemini || keys.anthropic);
+  const isProviderConsented = Boolean(chatConsent[currentProvider]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, activeToolCalls]);
 
+  const handleClearAllKeys = useCallback(() => {
+    clearAllKeys();
+    toast.success('All API keys cleared and cloud AI consent revoked');
+  }, [clearAllKeys]);
+
   const handleSend = useCallback(async () => {
-    if (!input.trim() || isStreaming || !hasKey) return;
+    if (!input.trim() || isStreaming || !hasKey || !isProviderConsented) return;
     const text = input.trim();
     setInput('');
 
@@ -163,12 +187,20 @@ export function AiChat() {
           },
         },
         abortRef.current.signal,
+        {
+          includeTimelineContext: shareTimelineContext,
+          includeCaptionsContext: shareCaptionsContext,
+        },
       );
     } catch {
       clearTimeout(timeoutId);
       setStreaming(false);
     }
-  }, [input, isStreaming, hasKey, messages, selectedModel, keys, currentProvider, addMessage, setStreaming, updateLastAssistant, addToolCall, updateToolCall, clearActiveToolCalls]);
+  }, [
+    input, isStreaming, hasKey, isProviderConsented, messages, selectedModel, keys,
+    currentProvider, shareTimelineContext, shareCaptionsContext,
+    addMessage, setStreaming, updateLastAssistant, addToolCall, updateToolCall, clearActiveToolCalls,
+  ]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
@@ -184,10 +216,10 @@ export function AiChat() {
           <span className="text-xs font-semibold">AI Assistant</span>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => clearMessages()}>
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => clearMessages()} title="Clear conversation">
             <Trash2 className="w-3 h-3" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowSettings(!showSettings)}>
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowSettings(!showSettings)} title="AI Settings">
             <Settings className="w-3 h-3" />
           </Button>
         </div>
@@ -219,18 +251,125 @@ export function AiChat() {
               />
             </div>
           ))}
-          <Button variant="outline" size="sm" className="w-full text-xs h-7" onClick={() => setShowSettings(false)}>
-            <X className="w-3 h-3 mr-1" /> Close
-          </Button>
+
+          {/* Session-only vs persistent API key toggle */}
+          <div className="rounded-lg border border-border bg-background/60 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-medium text-foreground">Remember keys</div>
+                <div className="text-[10px] text-muted-foreground">
+                  {persistKeys
+                    ? 'Saved in browser localStorage across sessions'
+                    : 'Session only — clears when this tab closes'}
+                </div>
+              </div>
+              <Switch
+                checked={persistKeys}
+                onCheckedChange={setPersistKeys}
+                aria-label="Remember API keys across sessions"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="flex-1 text-xs h-7 text-destructive border-destructive/30 hover:bg-destructive/10"
+              onClick={handleClearAllKeys}
+              disabled={!hasAnyKey && !persistKeys}
+            >
+              <Trash2 className="w-3 h-3 mr-1" /> Clear All Keys
+            </Button>
+            <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => setShowSettings(false)}>
+              <X className="w-3 h-3 mr-1" /> Close
+            </Button>
+          </div>
         </div>
       )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto py-3 space-y-3" ref={scrollRef}>
-        {messages.length === 0 && (
+        {/* Inline Cloud AI opt-in disclosure when provider is not yet consented */}
+        {!isProviderConsented && (
+          <div className="px-3">
+            <div
+              data-testid="cloud-ai-chat-disclosure"
+              className="rounded-xl border border-border bg-surface p-3.5 space-y-3"
+            >
+              <div className="flex items-center gap-2">
+                <Cloud className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                <h3 className="text-xs font-semibold text-foreground">Cloud AI Disclosure</h3>
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Chat messages are sent directly from your browser to{' '}
+                <span className="text-foreground font-medium">{currentProviderMeta.apiName}</span>{' '}
+                using your API key. Video files and frames stay local on your device.
+              </p>
+
+              <div className="bg-background/60 border border-border rounded-lg p-2 space-y-1.5 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Destination:</span>
+                  <span className="text-foreground font-medium">{currentProviderMeta.apiName}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Key Storage:</span>
+                  <span className="text-foreground font-medium">
+                    {persistKeys ? 'Persistent (localStorage)' : 'Session only'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Context sharing toggles */}
+              <div className="space-y-2 pt-0.5">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-foreground/90">Attach timeline metadata</span>
+                  <Switch
+                    checked={shareTimelineContext}
+                    onCheckedChange={setShareTimelineContext}
+                    aria-label="Attach timeline metadata"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-foreground/90">Attach transcript preview</span>
+                  <Switch
+                    checked={shareCaptionsContext}
+                    onCheckedChange={setShareCaptionsContext}
+                    aria-label="Attach transcript preview"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                {!hasKey && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-7"
+                    onClick={() => setShowSettings(true)}
+                  >
+                    <Settings className="w-3 h-3 mr-1" /> API Key
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  className="flex-1 text-xs h-7 font-semibold"
+                  onClick={() => setChatConsent(currentProvider, true)}
+                >
+                  Approve Cloud AI ({currentProviderMeta.shortName})
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {messages.length === 0 && isProviderConsented && (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-xs gap-2 px-4 text-center">
-            <img src="/logo.png" className="w-40 h-40 opacity-40 object-contain mb-6 dark:hidden" alt="ClipSafe Logo" />
-            <img src="/logo-white.png" className="w-40 h-40 opacity-40 object-contain mb-6 hidden dark:block" alt="ClipSafe Logo" />
+            <img src="/logo.png" className="w-32 h-32 opacity-40 object-contain mb-4 dark:hidden" alt="ClipSafe Logo" />
+            <img src="/logo-white.png" className="w-32 h-32 opacity-40 object-contain mb-4 hidden dark:block" alt="ClipSafe Logo" />
             <span className="font-medium">ClipSafe AI</span>
             <span>Ask me to edit your video. I can trim, compress, add effects, style captions, and more.</span>
             {!hasKey && (
@@ -260,6 +399,41 @@ export function AiChat() {
         )}
       </div>
 
+      {/* Compact context sharing & consent status bar */}
+      {isProviderConsented && (
+        <div className="border-t border-border px-2.5 py-1.5 bg-surface/60 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={shareTimelineContext}
+                onChange={(e) => setShareTimelineContext(e.target.checked)}
+                className="rounded border-border h-3 w-3 accent-primary"
+              />
+              <span>Timeline</span>
+            </label>
+            <label className="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={shareCaptionsContext}
+                onChange={(e) => setShareCaptionsContext(e.target.checked)}
+                className="rounded border-border h-3 w-3 accent-primary"
+              />
+              <span>Transcript</span>
+            </label>
+          </div>
+          <button
+            type="button"
+            onClick={() => setChatConsent(currentProvider, false)}
+            className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+            title={`Revoke ${currentProviderMeta.shortName} consent`}
+          >
+            <Shield className="w-2.5 h-2.5" />
+            Revoke
+          </button>
+        </div>
+      )}
+
       {/* Input */}
       <div className="border-t border-border p-2">
         <div className="flex gap-2">
@@ -267,11 +441,22 @@ export function AiChat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={hasKey ? 'Ask AI to edit your video...' : 'Add an API key first...'}
-            disabled={!hasKey || isStreaming}
+            placeholder={
+              !isProviderConsented
+                ? `Approve ${currentProviderMeta.shortName} disclosure above...`
+                : hasKey
+                  ? 'Ask AI to edit your video...'
+                  : 'Add an API key first...'
+            }
+            disabled={!hasKey || !isProviderConsented || isStreaming}
             className="h-8 text-xs"
           />
-          <Button size="icon" className="h-8 w-8" onClick={handleSend} disabled={!input.trim() || isStreaming || !hasKey}>
+          <Button
+            size="icon"
+            className="h-8 w-8"
+            onClick={handleSend}
+            disabled={!input.trim() || isStreaming || !hasKey || !isProviderConsented}
+          >
             {isStreaming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
           </Button>
         </div>

@@ -1,13 +1,15 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
-import { transcribeMedia } from '@/lib/transcribe';
+import { useAiStore, AI_PROVIDER_META } from '@/stores/aiStore';
+import { transcribeMedia, resolveTranscriptionTarget, type TranscriptionProvider } from '@/lib/transcribe';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Mic, Trash2, RotateCcw, Sparkles, Download, Scissors,
-  AlertCircle, Loader2, Wand2, Volume2, VolumeX
+  AlertCircle, Loader2, Wand2, Volume2, VolumeX, Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -19,7 +21,13 @@ export function CaptionsPanel() {
     removeAllFillers, removeAllSilences, restoreAll, autoClean, clear,
   } = useCaptionsStore();
   const { clips, mediaFiles, playhead, setPlayhead, selection } = useEditorStore();
+  const {
+    selectedModel, keys, persistKeys, transcriptionConsent,
+    setTranscriptionConsent, setPanelOpen,
+  } = useAiStore();
   const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
+  const [showConsentCard, setShowConsentCard] = useState(false);
+  const [rememberConsent, setRememberConsent] = useState(false);
   const wordsRef = useRef<HTMLDivElement>(null);
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
@@ -29,7 +37,13 @@ export function CaptionsPanel() {
   const fillerCount = segments.reduce((sum, s) => sum + s.words.filter((w) => w.type === 'filler').length, 0);
   const silenceCount = segments.reduce((sum, s) => sum + s.words.filter((w) => w.type === 'silence').length, 0);
 
-  const handleTranscribe = useCallback(async () => {
+  // Recompute target info reactively when model, keys, or consent change
+  void selectedModel;
+  void keys;
+  const transcriptionTarget = resolveTranscriptionTarget();
+  const targetProviderMeta = AI_PROVIDER_META[transcriptionTarget.provider];
+
+  const runTranscription = useCallback(async (approvedProvider: TranscriptionProvider) => {
     const clip = selectedClip || (Object.values(clips).length > 0 ? Object.values(clips)[0] : null);
     if (!clip) {
       toast.error('No clip to transcribe. Import a video first.');
@@ -42,10 +56,13 @@ export function CaptionsPanel() {
       return;
     }
 
+    setShowConsentCard(false);
     setLoading(true);
     setError(null);
     try {
-      const result = await transcribeMedia(media.url, media.name);
+      const result = await transcribeMedia(media.url, media.name, undefined, {
+        consentedProviders: [approvedProvider],
+      });
       if (result.length === 0 || result.every((s) => s.words.length === 0)) {
         setError('No speech detected in this media. The file may not contain any spoken audio.');
         setLoading(false);
@@ -61,6 +78,36 @@ export function CaptionsPanel() {
       toast.error(msg);
     }
   }, [selectedClip, clips, mediaFiles, setSegments, setLoading, setError]);
+
+  const handleTranscribeClick = useCallback(() => {
+    const clip = selectedClip || (Object.values(clips).length > 0 ? Object.values(clips)[0] : null);
+    if (!clip) {
+      toast.error('No clip to transcribe. Import a video first.');
+      return;
+    }
+
+    const target = resolveTranscriptionTarget();
+    if (transcriptionConsent[target.provider]) {
+      void runTranscription(target.provider);
+      return;
+    }
+
+    setRememberConsent(false);
+    setShowConsentCard(true);
+  }, [selectedClip, clips, transcriptionConsent, runTranscription]);
+
+  const handleApproveAndTranscribe = useCallback(() => {
+    const target = resolveTranscriptionTarget();
+    if (rememberConsent) {
+      setTranscriptionConsent(target.provider, true);
+    }
+    void runTranscription(target.provider);
+  }, [rememberConsent, setTranscriptionConsent, runTranscription]);
+
+  const handleCancelConsent = useCallback(() => {
+    setShowConsentCard(false);
+    setRememberConsent(false);
+  }, []);
 
   const handleWordClick = useCallback((word: CaptionWord, e: React.MouseEvent) => {
     if (e.shiftKey) {
@@ -178,7 +225,104 @@ export function CaptionsPanel() {
     toast.success(`Applied ${deletedRegions.length} cuts to timeline`);
   }, [sourceClipId, segments]);
 
-  // Empty state
+  const destinationLabel =
+    targetProviderMeta.transcriptionApiName || targetProviderMeta.apiName;
+  const keyStorageLabel = persistKeys
+    ? 'Persistent (localStorage)'
+    : 'Session only (clears on close)';
+  const failoverLabel =
+    transcriptionTarget.consentedFallbacks.length > 0
+      ? `Fallback to ${transcriptionTarget.consentedFallbacks
+          .map((p) => AI_PROVIDER_META[p].shortName)
+          .join(', ')} (consented)`
+      : 'Disabled (single provider only)';
+
+  const consentCard = (
+    <div className="flex-1 p-3.5 overflow-y-auto">
+      <div
+        data-testid="cloud-transcription-consent-card"
+        className="bg-surface border border-border rounded-xl p-4 shadow-lg"
+      >
+        <h3 className="text-sm font-semibold text-foreground mb-2">
+          Cloud Transcription Consent
+        </h3>
+        <p className="text-xs leading-relaxed text-muted-foreground mb-3.5">
+          Transcribing sends extracted 16 kHz WAV audio from your clip directly to{' '}
+          {targetProviderMeta.shortName} using your API key. Video frames stay in your browser.
+        </p>
+
+        {/* Compact metadata rows */}
+        <div className="bg-background/60 border border-border rounded-lg p-2.5 space-y-2 mb-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Destination:</span>
+            <span className="text-foreground font-medium text-right">{destinationLabel}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Payload:</span>
+            <span className="text-foreground font-medium text-right">16 kHz mono WAV audio</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">API Key Storage:</span>
+            <span className="text-foreground font-medium text-right">{keyStorageLabel}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Failover:</span>
+            <span className="text-foreground font-medium text-right">{failoverLabel}</span>
+          </div>
+        </div>
+
+        {!transcriptionTarget.hasKey && (
+          <div className="mb-3.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-center justify-between gap-2">
+            <span>Add a {targetProviderMeta.shortName} API key in AI Settings first.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-6 text-[11px] px-2 flex-shrink-0"
+              onClick={() => setPanelOpen(true)}
+            >
+              <Settings className="w-3 h-3 mr-1" />
+              AI Settings
+            </Button>
+          </div>
+        )}
+
+        {/* Remember consent checkbox (unchecked by default) */}
+        <label className="flex items-center gap-2 mb-4 text-xs text-foreground/90 cursor-pointer select-none">
+          <Checkbox
+            checked={rememberConsent}
+            onCheckedChange={(checked) => setRememberConsent(checked === true)}
+            aria-label={`Remember consent for ${targetProviderMeta.shortName}`}
+          />
+          <span>Remember consent for {targetProviderMeta.shortName}</span>
+        </label>
+
+        {/* Action buttons */}
+        <div className="flex items-center justify-between gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 text-xs"
+            onClick={handleCancelConsent}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            className="flex-1 h-8 text-xs font-semibold"
+            onClick={handleApproveAndTranscribe}
+          >
+            Approve &amp; Transcribe
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Empty state (or inline consent card before first transcription)
   if (!hasSegments && !loading && !error) {
     return (
       <div className="h-full flex flex-col bg-card">
@@ -186,29 +330,33 @@ export function CaptionsPanel() {
           <Mic className="w-3.5 h-3.5 text-primary" />
           <span className="text-xs font-medium">Captions</span>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-            <Mic className="w-8 h-8 text-primary" />
+        {showConsentCard ? (
+          consentCard
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <Mic className="w-8 h-8 text-primary" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-foreground mb-1">Text-Based Editing</h3>
+              <p className="text-xs text-muted-foreground max-w-[240px]">
+                Transcribe your video to edit by text. Click words to seek, delete words to cut video, auto-remove fillers and silences.
+              </p>
+            </div>
+            <Button
+              onClick={handleTranscribeClick}
+              disabled={Object.keys(clips).length === 0}
+              className="gap-2"
+              size="sm"
+            >
+              <Sparkles className="w-4 h-4" />
+              Transcribe Video
+            </Button>
+            {Object.keys(clips).length === 0 && (
+              <p className="text-xs text-muted-foreground">Import a video first</p>
+            )}
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-1">Text-Based Editing</h3>
-            <p className="text-xs text-muted-foreground max-w-[240px]">
-              Transcribe your video to edit by text. Click words to seek, delete words to cut video, auto-remove fillers and silences.
-            </p>
-          </div>
-          <Button
-            onClick={handleTranscribe}
-            disabled={Object.keys(clips).length === 0}
-            className="gap-2"
-            size="sm"
-          >
-            <Sparkles className="w-4 h-4" />
-            Transcribe Video
-          </Button>
-          {Object.keys(clips).length === 0 && (
-            <p className="text-xs text-muted-foreground">Import a video first</p>
-          )}
-        </div>
+        )}
       </div>
     );
   }
@@ -227,30 +375,35 @@ export function CaptionsPanel() {
         )}
       </div>
 
+      {/* Inline consent card when triggered from retry or re-transcribe */}
+      {showConsentCard && !loading && consentCard}
+
       {/* Loading state */}
       {loading && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
           <div className="text-center">
             <p className="text-sm font-medium">Transcribing...</p>
-            <p className="text-xs text-muted-foreground mt-1">Extracting audio and processing with AI</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Extracting 16 kHz WAV audio and sending to {targetProviderMeta.shortName}
+            </p>
           </div>
         </div>
       )}
 
       {/* Error state */}
-      {error && !loading && (
+      {error && !loading && !showConsentCard && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6">
           <AlertCircle className="w-8 h-8 text-destructive" />
           <p className="text-xs text-center text-muted-foreground max-w-[240px]">{error}</p>
-          <Button variant="outline" size="sm" onClick={handleTranscribe} className="gap-1">
+          <Button variant="outline" size="sm" onClick={handleTranscribeClick} className="gap-1">
             <RotateCcw className="w-3.5 h-3.5" /> Retry
           </Button>
         </div>
       )}
 
       {/* Transcript */}
-      {hasSegments && !loading && (
+      {hasSegments && !loading && !showConsentCard && (
         <>
           {/* Action bar */}
           <div className="border-b border-border px-2 py-1.5 flex flex-wrap gap-1">
@@ -337,7 +490,7 @@ export function CaptionsPanel() {
 
           {/* Footer */}
           <div className="border-t border-border px-3 py-1.5 flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={handleTranscribe}>
+            <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={handleTranscribeClick}>
               <RotateCcw className="w-3 h-3" /> Re-transcribe
             </Button>
             <div className="flex-1" />

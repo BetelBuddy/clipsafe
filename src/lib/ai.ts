@@ -407,13 +407,17 @@ function flushPendingToolCalls(
   }
 }
 
-/** Get fallback models for transient errors (503/429) */
-function getFallbackModels(primaryModelId: string): { modelId: string; provider: AiProvider }[] {
+/** Get fallback models for transient errors (503/429).
+ * Cross-provider fallbacks are only included if the user explicitly consented to that provider. */
+function getFallbackModels(
+  primaryModelId: string,
+  isConsented: (p: AiProvider) => boolean,
+): { modelId: string; provider: AiProvider }[] {
   const aiState = useAiStore.getState();
   const primary = AI_MODELS.find(m => m.id === primaryModelId);
   const fallbacks: { modelId: string; provider: AiProvider }[] = [];
 
-  // Same-provider fallbacks
+  // Same-provider fallbacks (same provider already consented)
   if (primary) {
     const sameProvider = AI_MODELS.filter(m => m.provider === primary.provider && m.id !== primaryModelId);
     for (const m of sameProvider) {
@@ -421,10 +425,10 @@ function getFallbackModels(primaryModelId: string): { modelId: string; provider:
     }
   }
 
-  // Cross-provider fallbacks
+  // Cross-provider fallbacks — ONLY if explicitly consented
   const otherProviders: AiProvider[] = ['openai', 'gemini', 'anthropic'].filter(p => p !== primary?.provider) as AiProvider[];
   for (const p of otherProviders) {
-    if (aiState.keys[p]) {
+    if (aiState.keys[p] && isConsented(p)) {
       const model = AI_MODELS.find(m => m.provider === p);
       if (model) fallbacks.push({ modelId: model.id, provider: p });
     }
@@ -433,31 +437,66 @@ function getFallbackModels(primaryModelId: string): { modelId: string; provider:
   return fallbacks;
 }
 
+export interface AiChatOptions {
+  includeTimelineContext?: boolean;
+  includeCaptionsContext?: boolean;
+  consentedProviders?: AiProvider[];
+}
+
+export function buildAiSystemPrompt(options?: Pick<AiChatOptions, 'includeTimelineContext' | 'includeCaptionsContext'>): string {
+  const aiState = useAiStore.getState();
+  const includeTimeline = options?.includeTimelineContext ?? aiState.shareTimelineContext;
+  const includeCaptions = options?.includeCaptionsContext ?? aiState.shareCaptionsContext;
+
+  let prompt = VIDEO_EDITOR_SYSTEM_PROMPT;
+  if (includeTimeline) {
+    prompt += buildTimelineContext();
+  }
+  if (includeCaptions) {
+    prompt += buildCaptionsContext();
+  }
+  return prompt;
+}
+
 export async function streamAiChat(
   messages: ChatMessage[],
   modelId: string,
   apiKey: string,
   callbacks: StreamCallbacks,
   abortSignal?: AbortSignal,
+  options?: AiChatOptions,
 ) {
   const provider = getProviderForModel(modelId);
+  const aiState = useAiStore.getState();
+  const extraConsented = options?.consentedProviders || [];
+  const isConsented = (p: AiProvider) =>
+    Boolean(aiState.chatConsent[p]) || extraConsented.includes(p);
 
-  if (provider === 'anthropic') {
-    await streamAnthropic(messages, modelId, apiKey, callbacks, abortSignal);
+  if (!isConsented(provider)) {
+    callbacks.onError(`Cloud AI consent is required before sending requests to ${provider}.`);
     return;
   }
 
-  // Try primary, then fallbacks on transient errors
-  const attempts = [{ modelId, provider, key: apiKey }, ...getFallbackModels(modelId).map(f => ({
-    ...f, key: useAiStore.getState().keys[f.provider]
-  }))];
+  if (provider === 'anthropic') {
+    await streamAnthropic(messages, modelId, apiKey, callbacks, abortSignal, options);
+    return;
+  }
+
+  // Try primary, then fallbacks on transient errors (only consented providers)
+  const attempts = [
+    { modelId, provider, key: apiKey },
+    ...getFallbackModels(modelId, isConsented).map(f => ({
+      ...f,
+      key: useAiStore.getState().keys[f.provider],
+    })),
+  ];
 
   for (let attemptIdx = 0; attemptIdx < attempts.length; attemptIdx++) {
     const attempt = attempts[attemptIdx];
     const isLast = attemptIdx === attempts.length - 1;
 
     if (attempt.provider === 'anthropic') {
-      await streamAnthropic(messages, attempt.modelId, attempt.key, callbacks, abortSignal);
+      await streamAnthropic(messages, attempt.modelId, attempt.key, callbacks, abortSignal, options);
       return;
     }
 
@@ -467,7 +506,7 @@ export async function streamAiChat(
       'Authorization': `Bearer ${attempt.key}`,
     };
 
-    const systemPrompt = VIDEO_EDITOR_SYSTEM_PROMPT + buildTimelineContext() + buildCaptionsContext();
+    const systemPrompt = buildAiSystemPrompt(options);
     const body: Record<string, unknown> = {
       model: attempt.modelId,
       messages: [{ role: 'system', content: systemPrompt }, ...messages],
@@ -607,7 +646,16 @@ async function streamAnthropic(
   apiKey: string,
   callbacks: StreamCallbacks,
   abortSignal?: AbortSignal,
+  options?: AiChatOptions,
 ) {
+  const aiState = useAiStore.getState();
+  const extraConsented = options?.consentedProviders || [];
+  const isConsented = Boolean(aiState.chatConsent.anthropic) || extraConsented.includes('anthropic');
+  if (!isConsented) {
+    callbacks.onError('Cloud AI consent is required before sending requests to anthropic.');
+    return;
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'x-api-key': apiKey,
@@ -615,7 +663,7 @@ async function streamAnthropic(
     'anthropic-dangerous-direct-browser-access': 'true',
   };
 
-  const systemPrompt = VIDEO_EDITOR_SYSTEM_PROMPT + buildTimelineContext() + buildCaptionsContext();
+  const systemPrompt = buildAiSystemPrompt(options);
 
   const anthropicMessages = messages.filter((m) => m.role !== 'system').map((m) => ({
     role: m.role,

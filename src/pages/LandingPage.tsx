@@ -24,12 +24,12 @@ const tools = [
   { icon: Wrench, title: 'Utilities', desc: 'Rotate, speed, stabilize, watermark and more', path: '/app/tools' },
 ];
 
-const badges = ['✓ No Upload', '✓ No Account', '✓ Works Offline', '✓ No File Size Limit', '✓ Professional Tools', '✓ GDPR Compliant'];
+const badges = ['✓ Local-First Editing', '✓ No Account', '✓ Core Tools Work Offline', '✓ No File Size Limit', '✓ Opt-In Cloud AI', '✓ Zero ClipSafe Servers'];
 
 const steps = [
   { icon: Film, title: 'Drop your video', desc: 'Drag and drop or click to select any video file.' },
-  { icon: Zap, title: 'Choose your tool', desc: 'Pick from a massive collection of professional tools.' },
-  { icon: ChevronRight, title: 'Download instantly', desc: 'Get your processed video — never uploaded anywhere.' },
+  { icon: Zap, title: 'Choose your tool', desc: 'Pick from a massive collection of local FFmpeg.wasm tools.' },
+  { icon: ChevronRight, title: 'Download instantly', desc: 'Get your processed video — core edits stay 100% on your device.' },
 ];
 
 export default function LandingPage() {
@@ -94,7 +94,7 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.15 }}
             className="text-lg md:text-xl text-muted-foreground mt-6 max-w-2xl mx-auto"
           >
-            A massive collection of professional tools to trim, compress, convert, merge and more — right in your browser. Zero uploads. Zero accounts. AI-powered editor included.
+            A massive collection of professional tools to trim, compress, convert, merge and more — processed locally in your browser with FFmpeg.wasm. Zero accounts, works offline, with optional opt-in cloud AI tools using your own API key.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -186,10 +186,17 @@ export default function LandingPage() {
           <div className="w-16 h-16 rounded-full bg-surface-elevated flex items-center justify-center mx-auto mb-6">
             <Shield className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">Your videos stay on your device</h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Your videos are processed entirely on your device using WebAssembly technology. We have no servers, no database, and no way to see your files even if we wanted to.
+          <h2 className="text-2xl md:text-3xl font-bold mb-4">Local-first editing. Optional cloud AI.</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Core video editing runs entirely on your device using bundled FFmpeg.wasm and works offline after first load—we have no media servers and never see your files. Optional Cloud AI chat and transcription are strictly opt-in, require your explicit consent, and send only approved audio or text directly from your browser to OpenAI, Google Gemini, or Anthropic using your own API key.
           </p>
+          <div className="mt-6">
+            <Link to="/privacy">
+              <Button variant="outline" size="sm" className="gap-1.5">
+                Explore Privacy Architecture <ChevronRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -201,7 +208,7 @@ export default function LandingPage() {
             <img src="/logo-white.png" className="w-8 md:w-12 h-8 md:h-12 object-contain hidden dark:block" alt="ClipSafe Logo" />
             <span className="font-medium text-foreground">ClipSafe</span>
           </div>
-          <p className="text-center md:text-left max-w-[280px] md:max-w-none">Powered by FFmpeg.wasm · Professional Tools · Runs 100% in your browser</p>
+          <p className="text-center md:text-left max-w-[280px] md:max-w-none">Powered by FFmpeg.wasm · Local-first video tools · Optional opt-in Cloud AI</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
             <span className="hidden sm:inline text-[10px] opacity-50 select-none">|</span>
