@@ -3,9 +3,8 @@ import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
-import { runFFmpegCommand, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, Download } from 'lucide-react';
 
 interface Subtitle {
@@ -71,9 +70,9 @@ export default function SubtitlesTool() {
     const data = await ffmpeg.readFile('output.mp4');
     const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
     const url = URL.createObjectURL(blob);
-    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('subs.srt'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('input'); } catch { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('subs.srt'); } catch { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('output.mp4'); } catch { /* Intentionally empty */ }
     store.setOutput(url, blob.size, 'subtitled_video.mp4');
   };
 

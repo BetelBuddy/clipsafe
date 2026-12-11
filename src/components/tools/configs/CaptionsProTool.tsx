@@ -21,13 +21,6 @@ interface CaptionBlock {
   endTime: number;
 }
 
-const FONTS = [
-  { label: 'Sans-Serif', value: 'Sans' },
-  { label: 'Serif', value: 'Serif' },
-  { label: 'Monospace', value: 'Mono' },
-  { label: 'Impact', value: 'Impact' },
-];
-
 const POSITIONS = [
   { label: 'Top Center', value: 'top-center' },
   { label: 'Center', value: 'center' },
@@ -67,8 +60,6 @@ export default function CaptionsProTool() {
 
   // Typography
   const [fontSize, setFontSize] = useState(48);
-  const [fontWeight, setFontWeight] = useState('normal');
-  const [letterSpacing, setLetterSpacing] = useState(0);
   const [textTransform, setTextTransform] = useState('none');
 
   // Colors
@@ -128,7 +119,7 @@ export default function CaptionsProTool() {
     return posMap[position] || posMap['bottom-center'];
   };
 
-  const getAnimationExpr = (startTime: number, endTime: number) => {
+  const getAnimationExpr = (startTime: number) => {
     if (entryAnim === 'fade-in') {
       return `:alpha='if(lt(t\\,${startTime})\\,0\\,if(lt(t\\,${startTime}+0.5)\\,(t-${startTime})/0.5\\,1))'`;
     }
@@ -157,7 +148,7 @@ export default function CaptionsProTool() {
 
       filter += `:enable='between(t\\,${block.startTime}\\,${block.endTime})'`;
 
-      const animExpr = getAnimationExpr(block.startTime, block.endTime);
+      const animExpr = getAnimationExpr(block.startTime);
       if (animExpr) filter += animExpr;
 
       filters.push(filter);

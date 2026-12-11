@@ -1,9 +1,7 @@
 import { AiProvider, AI_MODELS, AiToolCallInfo, useAiStore } from '@/stores/aiStore';
-import { useEditorStore, getNextClipColor } from '@/stores/editorStore';
+import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore, generateSRT } from '@/stores/captionsStore';
-import { useKeyframeStore, ANIMATABLE_PROPERTIES } from '@/stores/keyframeStore';
-import { detectBeats, estimateBPM, generateBeatSyncCuts } from '@/lib/audioAnalysis';
-import { analyzeVideoForReframe, buildReframeCropArgs, type TargetAspect } from '@/lib/smartCrop';
+import { useKeyframeStore } from '@/stores/keyframeStore';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -385,7 +383,7 @@ function flushPendingToolCalls(
     let parsedArgs: Record<string, unknown> = {};
     try { parsedArgs = JSON.parse(tc.args || '{}'); } catch {
       // Try to salvage partial JSON
-      try { parsedArgs = JSON.parse(tc.args + '}'); } catch (e) { /* Intentionally empty: partial JSON salvage */ }
+      try { parsedArgs = JSON.parse(tc.args + '}'); } catch { /* Intentionally empty: partial JSON salvage */ }
     }
 
     // Ensure we emitted the "calling" status
@@ -672,7 +670,7 @@ async function streamAnthropic(
           if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
             callbacks.onDelta(parsed.delta.text);
           }
-        } catch (e) { /* Intentionally empty: silent JSON parse fallback */ }
+        } catch { /* Intentionally empty: silent JSON parse fallback */ }
       }
     }
 
