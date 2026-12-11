@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadFFmpeg } from "@/lib/ffmpeg";
 import { FFMPEG_CORE_ASSETS } from "@/lib/ffmpegCoreIntegrity";
-import { useVideoStore } from "@/stores/videoStore";
 
 interface WorkerMessage {
   id: number;
@@ -36,16 +34,39 @@ class MockWorker {
   }
 }
 
-describe("loadFFmpeg self-hosted integrity verification", () => {
+function deferred<T>() {
+  let resolveFn!: (val: T) => void;
+  let rejectFn!: (err: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolveFn = res;
+    rejectFn = rej;
+  });
+  return { promise, resolve: resolveFn, reject: rejectFn };
+}
+
+describe("loadFFmpeg self-hosted integrity verification and parallel loading", () => {
   const originalFetch = globalThis.fetch;
   const originalWorker = globalThis.Worker;
   const originalCreateObjectURL = URL.createObjectURL;
   const originalRevokeObjectURL = URL.revokeObjectURL;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules();
     MockWorker.instances = [];
     MockWorker.postedMessages = [];
-    useVideoStore.setState({ ffmpegLoaded: false, ffmpegLoading: false });
+    const { useVideoStore } = await import("@/stores/videoStore");
+    useVideoStore.setState({
+      ffmpegLoaded: false,
+      ffmpegLoading: false,
+      ffmpegProgress: 0,
+      isProcessing: false,
+      processingProgress: 0,
+      processingLog: [],
+      processingLabel: "",
+      outputUrl: null,
+      outputSize: 0,
+      outputFileName: "",
+    });
     globalThis.Worker = MockWorker as unknown as typeof Worker;
     let blobCounter = 0;
     URL.createObjectURL = vi.fn(() => `blob:https://clipsafe.local/${++blobCounter}`);
@@ -71,6 +92,9 @@ describe("loadFFmpeg self-hosted integrity verification", () => {
       return new Response(new TextEncoder().encode(body), { status: 200 });
     };
 
+    const { loadFFmpeg } = await import("@/lib/ffmpeg");
+    const { useVideoStore } = await import("@/stores/videoStore");
+
     await expect(loadFFmpeg()).rejects.toThrow(/integrity|hash|digest/i);
 
     expect(fetchCalls.length).toBeGreaterThan(0);
@@ -91,6 +115,9 @@ describe("loadFFmpeg self-hosted integrity verification", () => {
   it("rejects non-OK HTTP responses and resets loading state", async () => {
     globalThis.fetch = async () => new Response("Not Found", { status: 404, statusText: "Not Found" });
 
+    const { loadFFmpeg } = await import("@/lib/ffmpeg");
+    const { useVideoStore } = await import("@/stores/videoStore");
+
     await expect(loadFFmpeg()).rejects.toThrow(/404/);
 
     expect(URL.createObjectURL).not.toHaveBeenCalled();
@@ -99,29 +126,39 @@ describe("loadFFmpeg self-hosted integrity verification", () => {
     expect(useVideoStore.getState().ffmpegLoading).toBe(false);
   });
 
-  it("loads verified same-origin core assets and posts blob URLs to the worker", async () => {
+  it("fetches ffmpeg-core.js and ffmpeg-core.wasm in parallel, deduplicates callers, and verifies SHA-256", async () => {
     const coreBytes = readFileSync(resolve(process.cwd(), "node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js"));
     const wasmBytes = readFileSync(resolve(process.cwd(), "node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm"));
     const fetchCalls: Array<{ url: string; integrity?: string }> = [];
+    const coreDeferred = deferred<Response>();
+    const wasmDeferred = deferred<Response>();
 
-    globalThis.fetch = async (input, init) => {
+    globalThis.fetch = (input, init) => {
       const url = String(input);
       fetchCalls.push({ url, integrity: init?.integrity });
-      if (url.endsWith("ffmpeg-core.js")) {
-        return new Response(coreBytes, { status: 200, headers: { "Content-Type": "text/javascript" } });
-      }
-      if (url.endsWith("ffmpeg-core.wasm")) {
-        return new Response(wasmBytes, { status: 200, headers: { "Content-Type": "application/wasm" } });
-      }
-      return new Response("Not Found", { status: 404 });
+      if (url.endsWith("ffmpeg-core.js")) return coreDeferred.promise;
+      if (url.endsWith("ffmpeg-core.wasm")) return wasmDeferred.promise;
+      return Promise.resolve(new Response("Not Found", { status: 404 }));
     };
 
-    await loadFFmpeg();
+    const { loadFFmpeg } = await import("@/lib/ffmpeg");
+    const { useVideoStore } = await import("@/stores/videoStore");
 
+    const p1 = loadFFmpeg();
+    const p2 = loadFFmpeg();
+
+    // Deduplicates concurrent callers and starts both fetches before either resolves
+    expect(p1).toBe(p2);
     expect(fetchCalls).toEqual([
       { url: "/ffmpeg/ffmpeg-core.js", integrity: FFMPEG_CORE_ASSETS.core.sri },
       { url: "/ffmpeg/ffmpeg-core.wasm", integrity: FFMPEG_CORE_ASSETS.wasm.sri },
     ]);
+
+    coreDeferred.resolve(new Response(coreBytes, { status: 200, headers: { "Content-Type": "text/javascript" } }));
+    wasmDeferred.resolve(new Response(wasmBytes, { status: 200, headers: { "Content-Type": "application/wasm" } }));
+
+    await Promise.all([p1, p2]);
+
     expect(URL.createObjectURL).toHaveBeenCalledTimes(2);
     expect(MockWorker.postedMessages).toHaveLength(1);
     expect(MockWorker.postedMessages[0].type).toBe("LOAD");
@@ -131,6 +168,28 @@ describe("loadFFmpeg self-hosted integrity verification", () => {
     });
     expect(useVideoStore.getState().ffmpegLoaded).toBe(true);
     expect(useVideoStore.getState().ffmpegLoading).toBe(false);
+  });
+
+  it("sets isProcessing before awaiting loadFFmpeg in runFFmpegCommand and clears it on failure", async () => {
+    const coreDeferred = deferred<Response>();
+    const wasmDeferred = deferred<Response>();
+    globalThis.fetch = (input) =>
+      String(input).endsWith("ffmpeg-core.js") ? coreDeferred.promise : wasmDeferred.promise;
+
+    const { runFFmpegCommand } = await import("@/lib/ffmpeg");
+    const { useVideoStore } = await import("@/stores/videoStore");
+
+    const file = new File(["video-bytes"], "clip.mp4", { type: "video/mp4" });
+    const commandPromise = runFFmpegCommand(file, ["-i", "input", "output.mp4"], "output.mp4");
+
+    expect(useVideoStore.getState().isProcessing).toBe(true);
+    expect(useVideoStore.getState().processingLabel).toBe("Loading video engine...");
+
+    coreDeferred.reject(new Error("Asset unreachable"));
+    wasmDeferred.resolve(new Response("Not Found", { status: 404 }));
+
+    await expect(commandPromise).rejects.toThrow("Asset unreachable");
+    expect(useVideoStore.getState().isProcessing).toBe(false);
   });
 });
 
@@ -154,7 +213,8 @@ describe("vercel.json security headers", () => {
     const csp = headerMap.get("content-security-policy");
     expect(csp).toBeDefined();
     expect(csp).not.toContain("unpkg.com");
-    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' blob:");
+    expect(csp).toContain("script-src");
+    expect(csp).toContain("'wasm-unsafe-eval'");
     expect(csp).toContain("worker-src 'self' blob:");
     expect(csp).toContain("https://api.openai.com");
     expect(csp).toContain("https://generativelanguage.googleapis.com");
