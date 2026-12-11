@@ -2,6 +2,37 @@ import { create } from 'zustand';
 
 export type AiProvider = 'openai' | 'gemini' | 'anthropic';
 
+export interface AiProviderMeta {
+  id: AiProvider;
+  shortName: string;
+  apiName: string;
+  transcriptionApiName?: string;
+  supportsTranscription: boolean;
+}
+
+export const AI_PROVIDER_META: Record<AiProvider, AiProviderMeta> = {
+  openai: {
+    id: 'openai',
+    shortName: 'OpenAI',
+    apiName: 'OpenAI API',
+    transcriptionApiName: 'OpenAI Whisper API',
+    supportsTranscription: true,
+  },
+  gemini: {
+    id: 'gemini',
+    shortName: 'Gemini',
+    apiName: 'Google Gemini API',
+    transcriptionApiName: 'Google Gemini API',
+    supportsTranscription: true,
+  },
+  anthropic: {
+    id: 'anthropic',
+    shortName: 'Anthropic',
+    apiName: 'Anthropic API',
+    supportsTranscription: false,
+  },
+};
+
 export interface AiModel {
   id: string;
   name: string;
@@ -40,15 +71,27 @@ export interface AiMessage {
 
 interface AiState {
   keys: Record<AiProvider, string>;
+  persistKeys: boolean;
   selectedModel: string;
   messages: AiMessage[];
   isStreaming: boolean;
   streamingContent: string;
   activeToolCalls: AiToolCallInfo[];
   isPanelOpen: boolean;
+  chatConsent: Record<AiProvider, boolean>;
+  transcriptionConsent: Record<AiProvider, boolean>;
+  shareTimelineContext: boolean;
+  shareCaptionsContext: boolean;
 
   setKey: (provider: AiProvider, key: string) => void;
   getKey: (provider: AiProvider) => string;
+  setPersistKeys: (persist: boolean) => void;
+  clearAllKeys: () => void;
+  setChatConsent: (provider: AiProvider, consented: boolean) => void;
+  setTranscriptionConsent: (provider: AiProvider, consented: boolean) => void;
+  revokeAllConsents: () => void;
+  setShareTimelineContext: (v: boolean) => void;
+  setShareCaptionsContext: (v: boolean) => void;
   setSelectedModel: (id: string) => void;
   addMessage: (msg: AiMessage) => void;
   updateLastAssistant: (content: string) => void;
@@ -63,35 +106,125 @@ interface AiState {
   loadKeysFromStorage: () => void;
 }
 
-const STORAGE_KEY = 'clipsafe_ai_keys';
+const LOCAL_STORAGE_KEY = 'clipsafe_ai_keys';
+const PERSIST_FLAG_KEY = 'clipsafe_ai_persist_keys';
+const SESSION_STORAGE_KEY = 'clipsafe_ai_keys_session';
 
-function loadKeys(): Record<AiProvider, string> {
+const EMPTY_KEYS: Record<AiProvider, string> = { openai: '', gemini: '', anthropic: '' };
+const EMPTY_CONSENT: Record<AiProvider, boolean> = { openai: false, gemini: false, anthropic: false };
+
+function loadPersistFlag(): boolean {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { /* Intentionally empty: localStorage might be blocked */ }
-  return { openai: '', gemini: '', anthropic: '' };
+    return localStorage.getItem(PERSIST_FLAG_KEY) === 'true';
+  } catch {
+    return false;
+  }
 }
 
-function saveKeys(keys: Record<AiProvider, string>) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+function loadKeys(persist: boolean): Record<AiProvider, string> {
+  try {
+    const raw = persist
+      ? localStorage.getItem(LOCAL_STORAGE_KEY)
+      : sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Record<AiProvider, string>>;
+      return {
+        openai: parsed.openai || '',
+        gemini: parsed.gemini || '',
+        anthropic: parsed.anthropic || '',
+      };
+    }
+  } catch {
+    /* Storage might be blocked or unavailable */
+  }
+  return { ...EMPTY_KEYS };
 }
+
+function saveKeys(keys: Record<AiProvider, string>, persist: boolean) {
+  try {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(keys));
+  } catch {
+    /* sessionStorage might be blocked */
+  }
+
+  try {
+    if (persist) {
+      localStorage.setItem(PERSIST_FLAG_KEY, 'true');
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(keys));
+    } else {
+      localStorage.removeItem(PERSIST_FLAG_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    }
+  } catch {
+    /* localStorage might be blocked */
+  }
+}
+
+export function getActiveCloudProviders(
+  chatConsent: Record<AiProvider, boolean>,
+  transcriptionConsent: Record<AiProvider, boolean>,
+): AiProvider[] {
+  return (['openai', 'gemini', 'anthropic'] as AiProvider[]).filter(
+    (p) => chatConsent[p] || transcriptionConsent[p],
+  );
+}
+
+const initialPersistKeys = loadPersistFlag();
 
 export const useAiStore = create<AiState>((set, get) => ({
-  keys: loadKeys(),
+  keys: loadKeys(initialPersistKeys),
+  persistKeys: initialPersistKeys,
   selectedModel: 'gemini-3-flash-preview',
   messages: [],
   isStreaming: false,
   streamingContent: '',
   activeToolCalls: [],
   isPanelOpen: false,
+  chatConsent: { ...EMPTY_CONSENT },
+  transcriptionConsent: { ...EMPTY_CONSENT },
+  shareTimelineContext: true,
+  shareCaptionsContext: false,
 
   setKey: (provider, key) => {
     const keys = { ...get().keys, [provider]: key };
-    saveKeys(keys);
+    saveKeys(keys, get().persistKeys);
     set({ keys });
   },
   getKey: (provider) => get().keys[provider],
+  setPersistKeys: (persist) => {
+    saveKeys(get().keys, persist);
+    set({ persistKeys: persist });
+  },
+  clearAllKeys: () => {
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      localStorage.removeItem(PERSIST_FLAG_KEY);
+    } catch {
+      /* ignore */
+    }
+    set({
+      keys: { ...EMPTY_KEYS },
+      persistKeys: false,
+      chatConsent: { ...EMPTY_CONSENT },
+      transcriptionConsent: { ...EMPTY_CONSENT },
+    });
+  },
+  setChatConsent: (provider, consented) =>
+    set((s) => ({ chatConsent: { ...s.chatConsent, [provider]: consented } })),
+  setTranscriptionConsent: (provider, consented) =>
+    set((s) => ({ transcriptionConsent: { ...s.transcriptionConsent, [provider]: consented } })),
+  revokeAllConsents: () =>
+    set({
+      chatConsent: { ...EMPTY_CONSENT },
+      transcriptionConsent: { ...EMPTY_CONSENT },
+    }),
+  setShareTimelineContext: (v) => set({ shareTimelineContext: v }),
+  setShareCaptionsContext: (v) => set({ shareCaptionsContext: v }),
   setSelectedModel: (id) => set({ selectedModel: id }),
   addMessage: (msg) => set((s) => ({ messages: [...s.messages, msg] })),
   updateLastAssistant: (content) => set((s) => {
@@ -114,5 +247,8 @@ export const useAiStore = create<AiState>((set, get) => ({
   clearMessages: () => set({ messages: [], activeToolCalls: [] }),
   togglePanel: () => set((s) => ({ isPanelOpen: !s.isPanelOpen })),
   setPanelOpen: (v) => set({ isPanelOpen: v }),
-  loadKeysFromStorage: () => set({ keys: loadKeys() }),
+  loadKeysFromStorage: () => {
+    const persist = loadPersistFlag();
+    set({ persistKeys: persist, keys: loadKeys(persist) });
+  },
 }));

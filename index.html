@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ClipSafe — Private AI Video Editor & Media Platform</title>
-    <meta name="description" content="Edit, compress, and convert video privately in your browser. ClipSafe is a zero-upload AI media platform. No accounts, your files never leave your device." />
-    <meta name="keywords" content="video editor, browser video editor, private video editing, local ai, ffmpeg.wasm, webassembly, privacy, clipsafe, media tool, open source video editor" />
+    <title>ClipSafe — Local-First Video Editor &amp; Optional Cloud AI</title>
+    <meta name="description" content="Edit, compress, and convert video locally in your browser with FFmpeg.wasm—offline-capable and zero media uploads. Optional cloud AI chat and transcription are strictly opt-in using your own API key." />
+    <meta name="keywords" content="video editor, browser video editor, private video editing, local-first, offline video editor, ffmpeg.wasm, webassembly, privacy, clipsafe, media tool, open source video editor" />
     <meta name="author" content="ClipSafe" />
     <meta name="version" content="0.0.1 Beta" />
     <meta name="robots" content="index, follow" />
@@ -15,15 +15,15 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://clipsafe-edit.vercel.app/" />
-    <meta property="og:title" content="ClipSafe — Decentralized AI Media Platform" />
-    <meta property="og:description" content="Desktop-grade video tools in your browser. 100% Private. Zero Uploads." />
+    <meta property="og:title" content="ClipSafe — Local-First Browser Video Editor" />
+    <meta property="og:description" content="Local-first video editing powered by FFmpeg.wasm that works offline, plus optional opt-in cloud AI tools using your own API key." />
     <meta property="og:image" content="/logo.png" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://clipsafe-edit.vercel.app/" />
-    <meta property="twitter:title" content="ClipSafe — Decentralized AI Media Platform" />
-    <meta property="twitter:description" content="Edit video privately with AI-powered local tools. No servers, no tracking." />
+    <meta property="twitter:title" content="ClipSafe — Local-First Browser Video Editor" />
+    <meta property="twitter:description" content="Edit video locally in your browser with FFmpeg.wasm. Optional cloud AI features are strictly opt-in with explicit consent." />
     <meta property="twitter:image" content="/logo.png" />
 
     <!-- Favicon -->
@@ -52,7 +52,7 @@
         "@type": "Organization",
         "name": "BetelBuddy"
       },
-      "description": "Privacy-first, AI-powered media platform running entirely in the browser using WebAssembly and FFmpeg.",
+      "description": "Local-first browser video editor powered by WebAssembly and FFmpeg.wasm with optional opt-in cloud AI integrations.",
       "softwareVersion": "0.0.1 Beta"
     }
     </script>
@@ -62,23 +62,20 @@
     <div id="root">
       <!-- SEO Fallback Content (Hidden once React hydrates) -->
       <header style="display:none">
-        <h1>ClipSafe: Decentralized AI Video Editor & Private Media Platform</h1>
+        <h1>ClipSafe: Local-First Browser Video Editor &amp; Optional Cloud AI</h1>
         <p>
-          ClipSafe is a powerful, professional-grade Video Editor and AI Media Platform that runs entirely in your browser. 
-          By leveraging the combined power of WebAssembly (Wasm) and the FFmpeg engine, ClipSafe delivers desktop-grade 
-          video and audio processing performance directly within a secure, sandboxed web environment.
+          ClipSafe is a browser-based Video Editor and Media Platform powered by WebAssembly (Wasm) and locally bundled
+          FFmpeg.wasm. Core editing, trimming, compression, conversion, and exports run directly on your device inside
+          the browser sandbox and work offline after the initial load.
         </p>
         <p>
-          Unlike traditional cloud-based video editors, ClipSafe operates on a "Local-First" philosophy. This means 100% 
-          privacy for your data—no uploads, no accounts, and no tracking. Your private media files never leave your 
-          device's local storage or memory. This decentralized approach ensures that your creative workflows remain 
-          secure, anonymous, and GDPR-compliant by design.
+          Unlike cloud-hosted video editors, ClipSafe runs no media backend and requires no account. Your video files
+          and frames remain on your device during core editing.
         </p>
         <p>
-          Our platform includes an autonomous AI Editing Assistant. This intelligent agent uses natural language 
-          processing to understand your editorial intent, translating complex text commands into high-performance 
-          multimedia workflows. Whether you need to generate dynamic captions, perform AI-powered color correction, 
-          or automate batch conversions, ClipSafe provides the professional tools needed for modern content creation.
+          ClipSafe also offers an optional, strictly opt-in AI Editing Assistant and Cloud Transcription using your own
+          OpenAI, Google Gemini, or Anthropic API key. Before any extracted audio or text context leaves your browser,
+          ClipSafe displays an explicit consent prompt naming the destination provider, payload type, and key storage scope.
         </p>
       </header>
 

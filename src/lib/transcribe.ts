@@ -1,51 +1,132 @@
 import { CaptionSegment, CaptionWord, classifyWord } from '@/stores/captionsStore';
-import { useAiStore, AI_MODELS, type AiProvider } from '@/stores/aiStore';
+import { useAiStore, AI_MODELS, AI_PROVIDER_META, type AiProvider } from '@/stores/aiStore';
+
+export type TranscriptionProvider = 'gemini' | 'openai';
+
+export interface TranscribeOptions {
+  /** Providers explicitly consented for this transcription request (in addition to store consent). */
+  consentedProviders?: AiProvider[];
+}
+
+export interface TranscriptionTargetInfo {
+  provider: TranscriptionProvider;
+  modelId: string;
+  hasKey: boolean;
+  consentedFallbacks: TranscriptionProvider[];
+  unconsentedFallbackProviders: TranscriptionProvider[];
+}
+
+/**
+ * Resolve the primary transcription provider and eligible fallback providers.
+ * Anthropic does not support audio transcription, so when an Anthropic model is
+ * selected we resolve to a configured Gemini/OpenAI provider (defaulting to Gemini).
+ */
+export function resolveTranscriptionTarget(
+  extraConsentedProviders: AiProvider[] = [],
+): TranscriptionTargetInfo {
+  const aiState = useAiStore.getState();
+  const modelId = aiState.selectedModel;
+  const model = AI_MODELS.find((m) => m.id === modelId);
+  const selectedProvider = model?.provider || 'gemini';
+
+  let primaryProvider: TranscriptionProvider;
+  let primaryModelId: string;
+
+  if (selectedProvider === 'gemini' || selectedProvider === 'openai') {
+    primaryProvider = selectedProvider;
+    primaryModelId = modelId;
+  } else {
+    // Anthropic does not support audio transcription; pick configured Gemini/OpenAI or default to Gemini
+    if (aiState.getKey('gemini')) {
+      primaryProvider = 'gemini';
+    } else if (aiState.getKey('openai')) {
+      primaryProvider = 'openai';
+    } else {
+      primaryProvider = 'gemini';
+    }
+    primaryModelId = AI_MODELS.find((m) => m.provider === primaryProvider)?.id || 'gemini-2.5-flash';
+  }
+
+  const isConsented = (p: AiProvider) =>
+    Boolean(aiState.transcriptionConsent[p]) || extraConsentedProviders.includes(p);
+
+  const otherProviders = (['gemini', 'openai'] as TranscriptionProvider[]).filter(
+    (p) => p !== primaryProvider,
+  );
+  const consentedFallbacks: TranscriptionProvider[] = [];
+  const unconsentedFallbackProviders: TranscriptionProvider[] = [];
+
+  for (const p of otherProviders) {
+    if (aiState.getKey(p)) {
+      if (isConsented(p)) {
+        consentedFallbacks.push(p);
+      } else {
+        unconsentedFallbackProviders.push(p);
+      }
+    }
+  }
+
+  return {
+    provider: primaryProvider,
+    modelId: primaryModelId,
+    hasKey: Boolean(aiState.getKey(primaryProvider)),
+    consentedFallbacks,
+    unconsentedFallbackProviders,
+  };
+}
 
 /**
  * Transcribe audio/video using the configured AI provider.
- * Supports failover: Gemini -> OpenAI Whisper if primary fails.
- * Includes timeout and cancellation support.
+ * Requires explicit user consent for the target provider before extracting or uploading audio.
+ * Blocks silent cross-provider failover unless the fallback provider is also explicitly consented.
  */
 export async function transcribeMedia(
   mediaUrl: string,
   fileName: string,
   abortSignal?: AbortSignal,
+  options?: TranscribeOptions,
 ): Promise<CaptionSegment[]> {
+  const aiState = useAiStore.getState();
+  const extraConsented = options?.consentedProviders || [];
+  const isConsented = (p: AiProvider) =>
+    Boolean(aiState.transcriptionConsent[p]) || extraConsented.includes(p);
+
+  const target = resolveTranscriptionTarget(extraConsented);
+  const provider = target.provider;
+
+  if (!isConsented(provider)) {
+    const providerName = AI_PROVIDER_META[provider].transcriptionApiName || AI_PROVIDER_META[provider].apiName;
+    throw new Error(
+      `Explicit consent is required before sending audio to ${providerName}.`,
+    );
+  }
+
+  const apiKey = aiState.getKey(provider);
+  if (!apiKey) {
+    throw new Error(
+      `No ${AI_PROVIDER_META[provider].shortName} API key configured. Go to the AI panel and set your API key to enable transcription.`,
+    );
+  }
+
+  // Build attempt chain: primary + ONLY explicitly consented cross-provider fallbacks
+  const attempts: { provider: TranscriptionProvider; modelId: string; key: string }[] = [
+    { provider, modelId: target.modelId, key: apiKey },
+  ];
+
+  for (const fallbackProvider of target.consentedFallbacks) {
+    const k = aiState.getKey(fallbackProvider);
+    if (k && isConsented(fallbackProvider)) {
+      const m = AI_MODELS.find((x) => x.provider === fallbackProvider);
+      if (m) attempts.push({ provider: fallbackProvider, modelId: m.id, key: k });
+    }
+  }
+
+  if (abortSignal?.aborted) throw new Error('Transcription cancelled');
+
   const audioBase64 = await extractAudioBase64(mediaUrl);
 
   if (!audioBase64) {
     throw new Error('Could not extract audio from media file');
-  }
-
-  const aiState = useAiStore.getState();
-  const modelId = aiState.selectedModel;
-  const model = AI_MODELS.find((m) => m.id === modelId);
-  const provider = model?.provider || 'openai';
-  const apiKey = aiState.getKey(provider);
-
-  if (!apiKey) {
-    throw new Error('No AI API key configured. Go to the AI panel and set your API key to enable transcription.');
-  }
-
-  // Build attempt chain for failover
-  const attempts: { provider: AiProvider; modelId: string; key: string }[] = [];
-
-  if (provider === 'gemini' || provider === 'openai') {
-    attempts.push({ provider, modelId, key: apiKey });
-  }
-
-  // Add cross-provider fallbacks
-  const otherProviders: AiProvider[] = ['gemini', 'openai'].filter(p => p !== provider) as AiProvider[];
-  for (const p of otherProviders) {
-    const k = aiState.getKey(p);
-    if (k) {
-      const m = AI_MODELS.find(x => x.provider === p);
-      if (m) attempts.push({ provider: p, modelId: m.id, key: k });
-    }
-  }
-
-  if (attempts.length === 0) {
-    throw new Error('Transcription requires a Gemini or OpenAI API key. Anthropic does not support audio transcription.');
   }
 
   let lastError: Error | null = null;
@@ -64,7 +145,7 @@ export async function transcribeMedia(
       const msg = (err as Error).message || '';
       const isTransient = msg.includes('503') || msg.includes('429') || msg.includes('UNAVAILABLE') || msg.includes('overloaded');
       if (!isTransient) throw err; // non-transient = don't retry
-      console.warn(`[Transcribe] ${attempt.provider}/${attempt.modelId} failed (transient), trying fallback...`, err);
+      console.warn(`[Transcribe] ${attempt.provider}/${attempt.modelId} failed (transient), trying consented fallback...`, err);
     }
   }
 
