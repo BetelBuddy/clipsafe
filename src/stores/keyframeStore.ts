@@ -54,55 +54,34 @@ function cubicBezier(t: number, p: BezierPoints): number {
   return 3*(1-s)*(1-s)*s*y1 + 3*(1-s)*s*s*y2 + s*s*s;
 }
 
+function getPropertyKeyframes(keyframes: Keyframe[], clipId: string, property: string): Keyframe[] {
+  return keyframes
+    .filter(k => k.clipId === clipId && k.property === property)
+    .sort((a, b) => a.time - b.time);
+}
+
 interface KeyframeState {
   keyframes: Keyframe[];
-  selectedKeyframeId: string | null;
-  
+
   addKeyframe: (kf: Omit<Keyframe, 'id'>) => string;
-  updateKeyframe: (id: string, updates: Partial<Keyframe>) => void;
-  removeKeyframe: (id: string) => void;
-  removeClipKeyframes: (clipId: string) => void;
-  selectKeyframe: (id: string | null) => void;
-  
+
   getClipKeyframes: (clipId: string) => Keyframe[];
-  getPropertyKeyframes: (clipId: string, property: string) => Keyframe[];
   getInterpolatedValue: (clipId: string, property: string, time: number) => number;
 }
 
 export const useKeyframeStore = create<KeyframeState>((set, get) => ({
   keyframes: [],
-  selectedKeyframeId: null,
-  
+
   addKeyframe: (kf) => {
     const id = crypto.randomUUID();
     set((s) => ({ keyframes: [...s.keyframes, { ...kf, id }] }));
     return id;
   },
-  
-  updateKeyframe: (id, updates) => set((s) => ({
-    keyframes: s.keyframes.map(k => k.id === id ? { ...k, ...updates } : k),
-  })),
-  
-  removeKeyframe: (id) => set((s) => ({
-    keyframes: s.keyframes.filter(k => k.id !== id),
-    selectedKeyframeId: s.selectedKeyframeId === id ? null : s.selectedKeyframeId,
-  })),
-  
-  removeClipKeyframes: (clipId) => set((s) => ({
-    keyframes: s.keyframes.filter(k => k.clipId !== clipId),
-  })),
-  
-  selectKeyframe: (id) => set({ selectedKeyframeId: id }),
-  
+
   getClipKeyframes: (clipId) => get().keyframes.filter(k => k.clipId === clipId),
-  
-  getPropertyKeyframes: (clipId, property) => 
-    get().keyframes
-      .filter(k => k.clipId === clipId && k.property === property)
-      .sort((a, b) => a.time - b.time),
-  
+
   getInterpolatedValue: (clipId, property, time) => {
-    const kfs = get().getPropertyKeyframes(clipId, property);
+    const kfs = getPropertyKeyframes(get().keyframes, clipId, property);
     if (kfs.length === 0) {
       const prop = ANIMATABLE_PROPERTIES.find(p => p.id === property);
       return prop?.defaultValue ?? 0;
