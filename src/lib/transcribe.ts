@@ -11,9 +11,13 @@ export async function transcribeMedia(
   fileName: string,
   abortSignal?: AbortSignal,
 ): Promise<CaptionSegment[]> {
-  const audioBase64 = await extractAudioBase64(mediaUrl);
+  if (abortSignal?.aborted) {
+    throw new Error('Transcription cancelled');
+  }
 
-  if (!audioBase64) {
+  const wavBuffer = await extractAudioWav(mediaUrl);
+
+  if (!wavBuffer || wavBuffer.byteLength === 0) {
     throw new Error('Could not extract audio from media file');
   }
 
@@ -55,9 +59,9 @@ export async function transcribeMedia(
 
     try {
       if (attempt.provider === 'gemini') {
-        return await transcribeWithGemini(audioBase64, attempt.key, attempt.modelId, fileName, abortSignal);
+        return await transcribeWithGemini(wavBuffer, attempt.key, attempt.modelId, fileName, abortSignal);
       } else {
-        return await transcribeWithOpenAI(audioBase64, attempt.key, fileName, abortSignal);
+        return await transcribeWithOpenAI(wavBuffer, attempt.key, fileName, abortSignal);
       }
     } catch (err) {
       lastError = err as Error;
@@ -71,7 +75,7 @@ export async function transcribeMedia(
   throw lastError || new Error('Transcription failed after all attempts');
 }
 
-async function extractAudioBase64(mediaUrl: string): Promise<string | null> {
+async function extractAudioWav(mediaUrl: string): Promise<ArrayBuffer | null> {
   try {
     const response = await fetch(mediaUrl);
     const arrayBuffer = await response.arrayBuffer();
@@ -90,16 +94,67 @@ async function extractAudioBase64(mediaUrl: string): Promise<string | null> {
     const wavBuffer = encodeWAV(channelData, audioBuffer.sampleRate);
     await audioCtx.close();
 
-    const bytes = new Uint8Array(wavBuffer);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary);
+    return wavBuffer;
   } catch (err) {
     console.error('Audio extraction failed:', err);
     return null;
   }
+}
+
+/**
+ * Encodes an ArrayBuffer as a base64 string asynchronously using FileReader
+ * so large WAV payloads do not block the main UI thread.
+ */
+export function arrayBufferToBase64(
+  buffer: ArrayBuffer,
+  abortSignal?: AbortSignal,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (abortSignal?.aborted) {
+      reject(new Error('Transcription cancelled'));
+      return;
+    }
+
+    const reader = new FileReader();
+
+    const cleanup = () => {
+      abortSignal?.removeEventListener('abort', onAbort);
+    };
+
+    const onAbort = () => {
+      cleanup();
+      reader.abort();
+      reject(new Error('Transcription cancelled'));
+    };
+
+    abortSignal?.addEventListener('abort', onAbort, { once: true });
+
+    reader.onload = () => {
+      cleanup();
+      if (typeof reader.result !== 'string') {
+        reject(new Error('Failed to encode audio as base64: unexpected FileReader result'));
+        return;
+      }
+      const commaIndex = reader.result.indexOf(',');
+      if (commaIndex === -1) {
+        reject(new Error('Failed to encode audio as base64: invalid data URL format'));
+        return;
+      }
+      resolve(reader.result.slice(commaIndex + 1));
+    };
+
+    reader.onerror = () => {
+      cleanup();
+      reject(reader.error || new Error('Failed to encode audio as base64'));
+    };
+
+    reader.onabort = () => {
+      cleanup();
+      reject(new Error('Transcription cancelled'));
+    };
+
+    reader.readAsDataURL(new Blob([buffer], { type: 'audio/wav' }));
+  });
 }
 
 function encodeWAV(samples: Float32Array, sampleRate: number): ArrayBuffer {
@@ -133,12 +188,13 @@ function encodeWAV(samples: Float32Array, sampleRate: number): ArrayBuffer {
 }
 
 async function transcribeWithGemini(
-  audioBase64: string,
+  wavBuffer: ArrayBuffer,
   apiKey: string,
   modelId: string,
   fileName: string,
   abortSignal?: AbortSignal,
 ): Promise<CaptionSegment[]> {
+  const audioBase64 = await arrayBufferToBase64(wavBuffer, abortSignal);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
 
   const response = await fetch(url, {
@@ -198,17 +254,12 @@ Rules:
 }
 
 async function transcribeWithOpenAI(
-  audioBase64: string,
+  wavBuffer: ArrayBuffer,
   apiKey: string,
   fileName: string,
   abortSignal?: AbortSignal,
 ): Promise<CaptionSegment[]> {
-  const binaryString = atob(audioBase64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  const blob = new Blob([bytes], { type: 'audio/wav' });
+  const blob = new Blob([wavBuffer], { type: 'audio/wav' });
 
   const formData = new FormData();
   formData.append('file', blob, 'audio.wav');
