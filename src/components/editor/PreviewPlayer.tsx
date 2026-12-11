@@ -97,15 +97,65 @@ export function PreviewPlayer() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (isPlaying) v.play().catch(() => { });
+    if (isPlaying && playbackRate > 0) v.play().catch(() => { });
     else v.pause();
-  }, [isPlaying]);
+  }, [isPlaying, playbackRate]);
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    v.playbackRate = playbackRate;
+    if (!v || playbackRate <= 0) return;
+    const clampedRate = Math.min(16, Math.max(0.0625, playbackRate));
+    try {
+      v.playbackRate = clampedRate;
+    } catch {
+      // Ignore unsupported browser playbackRate values
+    }
   }, [playbackRate]);
+
+  useEffect(() => {
+    if (!isPlaying || playbackRate >= 0) return;
+    const v = videoRef.current;
+    v?.pause();
+
+    if (useEditorStore.getState().playhead <= 0) {
+      setPlaying(false);
+      setPlaybackRate(1);
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime: number | null = null;
+    const speed = Math.abs(playbackRate);
+
+    const step = (now: number) => {
+      if (lastTime === null) {
+        lastTime = now;
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      const dt = Math.max(0, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const currentPlayhead = useEditorStore.getState().playhead;
+      const nextTime = Math.max(0, currentPlayhead - dt * speed);
+      setPlayhead(nextTime);
+      if (videoRef.current) {
+        videoRef.current.currentTime = nextTime;
+      }
+
+      if (nextTime <= 0) {
+        setPlaying(false);
+        setPlaybackRate(1);
+        return;
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, playbackRate, setPlayhead, setPlaying, setPlaybackRate]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -126,7 +176,7 @@ export function PreviewPlayer() {
 
   const handleTimeUpdate = () => {
     const v = videoRef.current;
-    if (v && isPlaying && !scrubbing) setPlayhead(v.currentTime);
+    if (v && isPlaying && playbackRate > 0 && !scrubbing) setPlayhead(v.currentTime);
   };
 
   const handleLoadedMetadata = () => {
@@ -213,7 +263,10 @@ export function PreviewPlayer() {
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={() => setPlaying(false)}
                 onLoadedMetadata={handleLoadedMetadata}
-                onClick={() => setPlaying(!isPlaying)}
+                onClick={() => {
+                  if (playbackRate < 0) setPlaybackRate(1);
+                  setPlaying(!isPlaying);
+                }}
                 muted={muted}
               />
               {/* Live text overlays from filters */}
@@ -289,7 +342,15 @@ export function PreviewPlayer() {
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setPlayhead(0); if (videoRef.current) videoRef.current.currentTime = 0; }}>
                 <SkipBack className="w-3.5 h-3.5" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => {
+                  if (playbackRate < 0) setPlaybackRate(1);
+                  setPlaying(!isPlaying);
+                }}
+              >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               </Button>
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { const v = videoRef.current; if (v) { v.currentTime = v.duration; setPlayhead(v.duration); } }}>
@@ -305,6 +366,9 @@ export function PreviewPlayer() {
                 onChange={(e) => setPlaybackRate(parseFloat(e.target.value))}
                 className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
               >
+                {!PLAYBACK_RATES.includes(playbackRate) && (
+                  <option value={playbackRate}>{playbackRate}×</option>
+                )}
                 {PLAYBACK_RATES.map((r) => (
                   <option key={r} value={r}>{r}×</option>
                 ))}
