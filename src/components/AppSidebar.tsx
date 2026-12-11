@@ -157,7 +157,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                       <SidebarMenuItem key={tool.id}>
                         <SidebarMenuButton asChild isActive={isActive}>
                           <Link
-                            to={`/app/${tool.id}`}
+                            to={tool.route || `/app/${tool.id}`}
                             aria-label={collapsed ? tool.title : undefined}
                             aria-current={isActive ? 'page' : undefined}
                             className={cn(

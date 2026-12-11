@@ -1,12 +1,13 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
-import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload } from 'lucide-react';
+import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2 } from 'lucide-react';
 import { IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import { buildMediaFiles } from '@/lib/mediaImport';
+import { MediaImportModal } from './MediaImportModal';
 
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
@@ -23,6 +24,7 @@ export function MediaBin() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');
   const [gridView, setGridView] = useState(true);
+  const [showImportModal, setShowImportModal] = useState(false);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -62,6 +64,9 @@ export function MediaBin() {
         <div className="flex items-center gap-1">
           <IconButton variant="ghost" className="h-6 w-6" onClick={() => setGridView(!gridView)} aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}>
             {gridView ? <List className="w-3 h-3" aria-hidden="true" /> : <LayoutGrid className="w-3 h-3" aria-hidden="true" />}
+          </IconButton>
+          <IconButton variant="ghost" className="h-6 w-6" title="Import from Video Link / Transcript Studio" aria-label="Import from Video Link or Transcript Studio" onClick={() => setShowImportModal(true)}>
+            <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
           </IconButton>
           <IconButton variant="ghost" className="h-6 w-6" onClick={() => inputRef.current?.click()} aria-label="Import media">
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -184,6 +189,7 @@ export function MediaBin() {
           </div>
         )}
       </ScrollArea>
+      <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
     </div>
   );
 }

@@ -136,7 +136,7 @@ function MobileNavSheet() {
                       return (
                         <Link
                           key={tool.id}
-                          to={`/app/${tool.id}`}
+                          to={tool.route || `/app/${tool.id}`}
                           onClick={() => setOpen(false)}
                           aria-current={isActive ? 'page' : undefined}
                           className={cn(

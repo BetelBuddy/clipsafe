@@ -55,7 +55,7 @@ function ToolCard({
   return (
     <div className="group relative rounded-2xl bg-card border border-border shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150">
       <Link
-        to={`/app/${tool.id}`}
+        to={tool.route || `/app/${tool.id}`}
         onClick={() => addRecent(tool.id)}
         className="flex items-start gap-3.5 p-4 pr-10"
       >
