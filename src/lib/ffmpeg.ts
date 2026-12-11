@@ -1,8 +1,34 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL, fetchFile } from '@ffmpeg/util';
 import { useVideoStore } from '@/stores/videoStore';
+import {
+  classifyFFmpegError,
+  isJobCancelledError,
+  JobCancelledError,
+  type ClassifiedFFmpegError,
+} from '@/lib/ffmpegErrors';
 
 let ffmpegInstance: FFmpeg | null = null;
+const listenersAttachedTo = new WeakSet<FFmpeg>();
+let activeLoadPromise: Promise<FFmpeg> | null = null;
+let activeAbortController: AbortController | null = null;
+let activeJobId = 0;
+
+function attachFFmpegListeners(ffmpeg: FFmpeg): void {
+  if (listenersAttachedTo.has(ffmpeg)) return;
+  listenersAttachedTo.add(ffmpeg);
+
+  ffmpeg.on('progress', ({ progress }) => {
+    if (ffmpeg !== ffmpegInstance) return;
+    const clamped = Math.max(0, Math.min(100, Math.round(progress * 100)));
+    useVideoStore.getState().setProgress(clamped);
+  });
+
+  ffmpeg.on('log', ({ message }) => {
+    if (ffmpeg !== ffmpegInstance) return;
+    useVideoStore.getState().appendLog(message);
+  });
+}
 
 export function getFFmpeg(): FFmpeg {
   if (!ffmpegInstance) {
@@ -12,45 +38,240 @@ export function getFFmpeg(): FFmpeg {
 }
 
 export async function loadFFmpeg(): Promise<FFmpeg> {
-  const ffmpeg = getFFmpeg();
   const store = useVideoStore.getState();
 
-  if (store.ffmpegLoaded) return ffmpeg;
-  if (store.ffmpegLoading) {
-    // Wait for existing load
-    return new Promise((resolve) => {
-      const unsub = useVideoStore.subscribe((s) => {
-        if (s.ffmpegLoaded) { unsub(); resolve(ffmpeg); }
-      });
-    });
+  if (store.ffmpegLoaded && ffmpegInstance) {
+    return ffmpegInstance;
   }
 
+  if (activeLoadPromise) {
+    return activeLoadPromise;
+  }
+
+  const ffmpeg = getFFmpeg();
+  attachFFmpegListeners(ffmpeg);
+  store.setFFmpegError(null);
   store.setFFmpegState(false, true);
 
-  ffmpeg.on('progress', ({ progress }) => {
-    useVideoStore.getState().setProgress(Math.round(progress * 100));
-  });
+  const loadPromise = (async () => {
+    try {
+      const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+      });
 
-  ffmpeg.on('log', ({ message }) => {
-    useVideoStore.getState().appendLog(message);
-  });
+      if (ffmpeg !== ffmpegInstance) {
+        throw new JobCancelledError('FFmpeg engine load was cancelled');
+      }
 
-  try {
-    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
-    await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-    });
-    store.setFFmpegState(true, false);
-  } catch (e) {
-    store.setFFmpegState(false, false);
-    throw e;
+      useVideoStore.getState().setFFmpegError(null);
+      useVideoStore.getState().setFFmpegState(true, false);
+      return ffmpeg;
+    } catch (e) {
+      if (ffmpeg !== ffmpegInstance || isJobCancelledError(e)) {
+        useVideoStore.getState().setFFmpegState(false, false);
+        throw new JobCancelledError('FFmpeg engine load was cancelled');
+      }
+
+      const classified = classifyFFmpegError(e, useVideoStore.getState().processingLog, 'load');
+      ffmpegInstance = null;
+      useVideoStore.getState().setFFmpegError(classified);
+      useVideoStore.getState().setFFmpegState(false, false);
+      throw e;
+    } finally {
+      if (activeLoadPromise === loadPromise) {
+        activeLoadPromise = null;
+      }
+    }
+  })();
+
+  activeLoadPromise = loadPromise;
+  return loadPromise;
+}
+
+export function cancelActiveJob(): void {
+  activeJobId += 1;
+
+  if (activeAbortController) {
+    activeAbortController.abort();
+    activeAbortController = null;
   }
 
-  return ffmpeg;
+  const instanceToTerminate = ffmpegInstance;
+  ffmpegInstance = null;
+  activeLoadPromise = null;
+
+  if (instanceToTerminate) {
+    try {
+      instanceToTerminate.terminate();
+    } catch {
+      // Ignore errors if worker was already terminated
+    }
+  }
+
+  const store = useVideoStore.getState();
+  store.setFFmpegState(false, false);
+  store.setFFmpegError(null);
+  store.setProgress(0);
+  store.setJobError(null);
+  useVideoStore.setState({
+    isProcessing: false,
+    processingLabel: '',
+    jobStatus: 'cancelled',
+    jobError: null,
+  });
 }
 
 export { fetchFile };
+
+export interface FFmpegSessionContext {
+  ffmpeg: FFmpeg;
+  signal: AbortSignal;
+  trackFile: (fileName: string) => void;
+  exec: (args: string[]) => Promise<void>;
+}
+
+export interface FFmpegSessionOptions {
+  label?: string;
+  showOverlay?: boolean;
+  retry?: () => Promise<unknown>;
+}
+
+export type FFmpegSessionResult<T> =
+  | { status: 'success'; data: T }
+  | { status: 'cancelled' }
+  | { status: 'error'; error: ClassifiedFFmpegError };
+
+export async function runFFmpegSession<T>(
+  options: FFmpegSessionOptions,
+  task: (ctx: FFmpegSessionContext) => Promise<T>
+): Promise<FFmpegSessionResult<T>> {
+  const store = useVideoStore.getState();
+  const showOverlay = options.showOverlay !== false;
+  const effectiveLabel = options.label || store.processingLabel || 'Processing...';
+
+  const controller = new AbortController();
+  activeAbortController = controller;
+  activeJobId += 1;
+  const myJobId = activeJobId;
+
+  if (options.retry) {
+    store.setLastJob({ label: effectiveLabel, retry: options.retry });
+  }
+
+  if (showOverlay) {
+    store.setProcessing(true, effectiveLabel);
+  } else {
+    store.clearLogs();
+    store.setProgress(0);
+    store.setJobError(null);
+    store.setJobStatus('running');
+  }
+
+  const tempFiles = new Set<string>();
+  const trackFile = (fileName: string) => {
+    if (fileName) tempFiles.add(fileName);
+  };
+
+  let ffmpeg: FFmpeg | null = null;
+  let succeeded = false;
+
+  try {
+    ffmpeg = await loadFFmpeg();
+    if (controller.signal.aborted) {
+      throw new JobCancelledError();
+    }
+
+    const activeFfmpeg = ffmpeg;
+    const exec = async (args: string[]) => {
+      if (controller.signal.aborted) {
+        throw new JobCancelledError();
+      }
+      const exitCode = await activeFfmpeg.exec(args);
+      if (controller.signal.aborted) {
+        throw new JobCancelledError();
+      }
+      if (typeof exitCode === 'number' && exitCode !== 0) {
+        throw new Error(`Conversion failed (exit code ${exitCode})`);
+      }
+    };
+
+    const data = await task({
+      ffmpeg: activeFfmpeg,
+      signal: controller.signal,
+      trackFile,
+      exec,
+    });
+
+    if (controller.signal.aborted) {
+      throw new JobCancelledError();
+    }
+
+    succeeded = true;
+    return { status: 'success', data };
+  } catch (err) {
+    if (controller.signal.aborted || isJobCancelledError(err)) {
+      if (activeJobId === myJobId) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'cancelled',
+          jobError: null,
+        });
+      }
+      return { status: 'cancelled' };
+    }
+
+    const classified = classifyFFmpegError(err, useVideoStore.getState().processingLog, 'job');
+    if (activeJobId === myJobId) {
+      if (showOverlay) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'error',
+          jobError: classified,
+        });
+      } else {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'error',
+        });
+      }
+    }
+    return { status: 'error', error: classified };
+  } finally {
+    if (!controller.signal.aborted && ffmpeg && ffmpeg === ffmpegInstance) {
+      for (const fileName of tempFiles) {
+        try {
+          await ffmpeg.deleteFile(fileName);
+        } catch {
+          // Intentionally ignore missing or already-deleted virtual FS files
+        }
+      }
+    }
+
+    if (activeJobId === myJobId) {
+      if (activeAbortController === controller) {
+        activeAbortController = null;
+      }
+      if (succeeded) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'idle',
+          jobError: null,
+        });
+      } else {
+        useVideoStore.setState({ isProcessing: false });
+      }
+    }
+  }
+}
+
+export async function retryLastJob(): Promise<unknown> {
+  const { lastJob, clearJobError } = useVideoStore.getState();
+  if (!lastJob) return null;
+  clearJobError();
+  return lastJob.retry();
+}
 
 function getMimeType(filename: string): string {
   const ext = filename.split('.').pop()?.toLowerCase();
@@ -65,24 +286,45 @@ function getMimeType(filename: string): string {
 export async function runFFmpegCommand(
   inputFile: File,
   args: string[],
-  outputFileName: string
-): Promise<{ url: string; size: number }> {
-  const ffmpeg = await loadFFmpeg();
-  const store = useVideoStore.getState();
-  store.setProcessing(true);
+  outputFileName: string,
+  options?: { label?: string }
+): Promise<{ url: string; size: number } | null> {
+  const effectiveLabel = options?.label || useVideoStore.getState().processingLabel || 'Processing...';
 
-  await ffmpeg.writeFile('input', await fetchFile(inputFile));
-  await ffmpeg.exec(args);
-  const data = await ffmpeg.readFile(outputFileName);
-  const rawData = data as unknown;
-  const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
-  const url = URL.createObjectURL(blob);
+  const result = await runFFmpegSession(
+    {
+      label: effectiveLabel,
+      showOverlay: true,
+      retry: () => runFFmpegCommand(inputFile, args, outputFileName, { label: effectiveLabel }),
+    },
+    async ({ ffmpeg, trackFile, exec }) => {
+      trackFile('input');
+      trackFile(outputFileName);
 
-  try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-  try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+      await ffmpeg.writeFile('input', await fetchFile(inputFile));
+      await exec(args);
+      const data = await ffmpeg.readFile(outputFileName);
+      const rawData = data as unknown;
+      const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
+      const url = URL.createObjectURL(blob);
 
-  store.setOutput(url, blob.size, outputFileName);
-  return { url, size: blob.size };
+      useVideoStore.getState().setOutput(url, blob.size, outputFileName);
+      return { url, size: blob.size };
+    }
+  );
+
+  return result.status === 'success' ? result.data : null;
+}
+
+/** @internal Test helper to reset module-level singleton state between unit tests */
+export function __resetFFmpegManagerForTests(): void {
+  activeJobId += 1;
+  if (activeAbortController) {
+    activeAbortController.abort();
+    activeAbortController = null;
+  }
+  ffmpegInstance = null;
+  activeLoadPromise = null;
 }
 
 export function triggerDownload(url: string, filename: string) {

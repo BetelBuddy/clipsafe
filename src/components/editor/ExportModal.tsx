@@ -1,15 +1,17 @@
 import { useState, useMemo } from 'react';
-import { X, Download, Loader2, Captions, Layers } from 'lucide-react';
+import { X, Download, Loader2, Captions, Layers, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import { buildExportArgs, getExportSummary } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
+import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 
 interface Props { onClose: () => void; }
 
@@ -25,6 +27,7 @@ export function ExportModal({ onClose }: Props) {
   const [resolution, setResolution] = useState('original');
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
 
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList[0];
@@ -45,37 +48,62 @@ export function ExportModal({ onClose }: Props) {
 
   if (showBatch) return <BatchExportModal onClose={onClose} />;
 
+  const handleCancel = () => {
+    if (exporting) {
+      cancelActiveJob();
+      setExporting(false);
+      setExportError(null);
+      return;
+    }
+    onClose();
+  };
+
+  const handleClose = () => {
+    if (exporting) {
+      cancelActiveJob();
+      setExporting(false);
+    }
+    onClose();
+  };
+
   const handleExport = async () => {
     if (clipList.length === 0 || !media) return;
 
     setExporting(true);
-    try {
-      const ffmpeg = await loadFFmpeg();
-      await ffmpeg.writeFile('input', await fetchFile(media.file));
+    setExportError(null);
 
-      const { args, outputFileName } = buildExportArgs(exportOptions);
-      await ffmpeg.exec(args);
+    const result = await runFFmpegSession(
+      { label: 'Exporting video...', showOverlay: false },
+      async ({ ffmpeg, trackFile, exec }) => {
+        const { args, outputFileName } = buildExportArgs(exportOptions);
+        trackFile('input');
+        trackFile(outputFileName);
 
-      const data = await ffmpeg.readFile(outputFileName);
-      const blob = new Blob([data as unknown as BlobPart], { type: `video/${format}` });
-      const url = URL.createObjectURL(blob);
-      triggerDownload(url, `export.${format}`);
+        await ffmpeg.writeFile('input', await fetchFile(media.file));
+        await exec(args);
 
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-      try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
-    } catch (err) {
-      console.error('Export failed:', err);
-    } finally {
-      setExporting(false);
+        const data = await ffmpeg.readFile(outputFileName);
+        const blob = new Blob([data as unknown as BlobPart], { type: `video/${format}` });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, `export.${format}`);
+      }
+    );
+
+    setExporting(false);
+
+    if (result.status === 'error') {
+      setExportError(result.error);
+    } else if (result.status === 'cancelled') {
+      setExportError(null);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div className="bg-card border border-border rounded-lg shadow-cinematic w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+      <div className="bg-card border border-border rounded-xl shadow-cinematic w-full max-w-md p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Export Project</h2>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleClose} aria-label="Close modal">
             <X className="w-4 h-4" />
           </Button>
         </div>
@@ -83,7 +111,7 @@ export function ExportModal({ onClose }: Props) {
         <div className="space-y-3">
           <div>
             <label className="text-xs text-muted-foreground block mb-1">Format</label>
-            <Select value={format} onValueChange={setFormat}>
+            <Select value={format} onValueChange={setFormat} disabled={exporting}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="mp4">MP4</SelectItem>
@@ -95,7 +123,7 @@ export function ExportModal({ onClose }: Props) {
 
           <div>
             <label className="text-xs text-muted-foreground block mb-1">Quality</label>
-            <Select value={quality} onValueChange={setQuality}>
+            <Select value={quality} onValueChange={setQuality} disabled={exporting}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="low">Low (smaller file)</SelectItem>
@@ -108,7 +136,7 @@ export function ExportModal({ onClose }: Props) {
 
           <div>
             <label className="text-xs text-muted-foreground block mb-1">Resolution</label>
-            <Select value={resolution} onValueChange={setResolution}>
+            <Select value={resolution} onValueChange={setResolution} disabled={exporting}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="original">Original</SelectItem>
@@ -136,7 +164,7 @@ export function ExportModal({ onClose }: Props) {
             <Switch
               checked={burnCaptions}
               onCheckedChange={setBurnCaptions}
-              disabled={captions.length === 0}
+              disabled={exporting || captions.length === 0}
             />
           </div>
         </div>
@@ -162,14 +190,26 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
-        <div className="flex gap-2 justify-end">
+        {!exporting && exportError && (
+          <ErrorRecoveryBanner error={exportError} titlePrefix="Export failed" />
+        )}
+
+        <div className="flex gap-2 justify-end pt-1">
           <Button variant="outline" size="sm" onClick={() => setShowBatch(true)} disabled={exporting} className="gap-1 mr-auto">
             <Layers className="w-3 h-3" /> Batch Export
           </Button>
-          <Button variant="outline" size="sm" onClick={onClose} disabled={exporting}>Cancel</Button>
-          <Button size="sm" onClick={handleExport} disabled={exporting || clipList.length === 0} className="gap-1">
-            {exporting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-            Export
+          <Button variant="outline" size="sm" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={handleExport} disabled={exporting || clipList.length === 0} className="gap-1.5">
+            {exporting ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : exportError ? (
+              <RotateCw className="w-3.5 h-3.5" />
+            ) : (
+              <Download className="w-3 h-3" />
+            )}
+            {exportError ? 'Retry Export' : 'Export'}
           </Button>
         </div>
       </div>
