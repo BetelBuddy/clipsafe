@@ -1,18 +1,22 @@
+import type { ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
 import { PreviewPlayer } from './PreviewPlayer';
 import { PropertiesPanel } from './PropertiesPanel';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
+import { DraftRecoveryBanner } from './DraftRecoveryBanner';
 import { AiChat } from '@/components/ai/AiChat';
 import { CaptionsPanel } from './CaptionsPanel';
 import { useAiStore } from '@/stores/aiStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useDraftAutosave } from '@/hooks/useDraftAutosave';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
 
-function DesktopLayout() {
+function DesktopLayout({ banner }: { banner: ReactNode }) {
   const { isPanelOpen } = useAiStore();
   const { panelSizes, showMediaBin, showProperties, showCaptions, theaterMode } = useLayoutStore();
 
@@ -22,6 +26,7 @@ function DesktopLayout() {
     return (
       <div className="h-screen flex flex-col bg-background">
         <ToolBar />
+        {banner}
         <ResizablePanelGroup direction="vertical" className="flex-1">
           <ResizablePanel defaultSize={75} minSize={40}>
             <div className="h-full flex">
@@ -47,6 +52,7 @@ function DesktopLayout() {
   return (
     <div className="h-screen flex flex-col bg-background">
       <ToolBar />
+      {banner}
       <ResizablePanelGroup direction="vertical" className="flex-1">
         <ResizablePanel defaultSize={65} minSize={30}>
           <ResizablePanelGroup direction="horizontal">
@@ -82,12 +88,13 @@ function DesktopLayout() {
   );
 }
 
-function MobileLayout() {
+function MobileLayout({ banner }: { banner: ReactNode }) {
   const { activeMobileTab, setActiveMobileTab } = useLayoutStore();
 
   return (
     <div className="h-screen flex flex-col bg-background">
       <ToolBar />
+      {banner}
       <div className="flex-1 overflow-hidden">
         <Tabs value={activeMobileTab} onValueChange={(v) => setActiveMobileTab(v as typeof activeMobileTab)} className="h-full flex flex-col">
           <div className="flex-1 overflow-hidden">
@@ -112,5 +119,17 @@ function MobileLayout() {
 
 export default function EditorLayout() {
   const isMobile = useIsMobile();
-  return isMobile ? <MobileLayout /> : <DesktopLayout />;
+  useKeyboardShortcuts();
+  const { pendingDraft, isRestoring, restoreDraft, discardDraft } = useDraftAutosave();
+
+  const banner = pendingDraft ? (
+    <DraftRecoveryBanner
+      draft={pendingDraft}
+      isRestoring={isRestoring}
+      onRestore={restoreDraft}
+      onDiscard={discardDraft}
+    />
+  ) : null;
+
+  return isMobile ? <MobileLayout banner={banner} /> : <DesktopLayout banner={banner} />;
 }
