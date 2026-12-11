@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { buildDrawtextFilter } from '@/lib/ffmpegHelpers';
+import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -118,19 +119,31 @@ export default function CaptionsProTool() {
   }, []);
 
   const getPositionXY = () => {
+    const safeCustomX = sanitizeNumber(customX, 50, 0, 10000);
+    const safeCustomY = sanitizeNumber(customY, 50, 0, 10000);
     const posMap: Record<string, { x: string; y: string }> = {
       'top-center': { x: '(w-text_w)/2', y: '40' },
       'center': { x: '(w-text_w)/2', y: '(h-text_h)/2' },
       'bottom-center': { x: '(w-text_w)/2', y: 'h-text_h-40' },
       'top-left': { x: '20', y: '40' },
       'bottom-right': { x: 'w-text_w-20', y: 'h-text_h-40' },
-      'custom': { x: String(customX), y: String(customY) },
+      'custom': { x: String(safeCustomX), y: String(safeCustomY) },
     };
     return posMap[position] || posMap['bottom-center'];
   };
 
   const buildFilter = () => {
     const filters: string[] = [];
+    const safeFontSize = sanitizeNumber(fontSize, 48, 8, 200);
+    const safeTextColor = sanitizeColor(textColor, 'white');
+    const safeActiveWordColor = sanitizeColor(activeWordColor, 'yellow');
+    const safeOutlineWidth = sanitizeNumber(outlineWidth, 2, 0, 20);
+    const safeOutlineColor = sanitizeColor(outlineColor, 'black');
+    const safeBgColor = sanitizeColor(bgColor, 'black@0.6');
+    const safeBgPadding = sanitizeNumber(bgPadding, 10, 0, 100);
+    const safeShadowColor = sanitizeColor(shadowColor, 'black@0.6');
+    const safeShadowX = sanitizeNumber(shadowX, 3, -50, 50);
+    const safeShadowY = sanitizeNumber(shadowY, 3, -50, 50);
     const basePos = getPositionXY();
 
     for (const block of blocks) {
@@ -140,27 +153,29 @@ export default function CaptionsProTool() {
       else if (textTransform === 'capitalize') {
         text = text.replace(/\b\w/g, (c) => c.toUpperCase());
       }
+      const safeStart = sanitizeNumber(block.startTime, 0, 0, 86400);
+      const safeEnd = sanitizeNumber(block.endTime, safeStart, safeStart, 86400);
 
       if (karaokeEnabled) {
         const words = text.trim().split(/\s+/).filter(Boolean);
-        const dur = Math.max(0.2, block.endTime - block.startTime);
+        const dur = Math.max(0.2, safeEnd - safeStart);
         const step = dur / Math.max(1, words.length);
         words.forEach((word, idx) => {
-          const st = (block.startTime + idx * step).toFixed(2);
-          const en = (block.startTime + (idx + 1) * step).toFixed(2);
+          const st = (safeStart + idx * step).toFixed(2);
+          const en = (safeStart + (idx + 1) * step).toFixed(2);
           filters.push(
             buildDrawtextFilter({
               text: word,
-              fontSize,
-              fontColor: activeWordColor,
-              borderW: outlineWidth,
-              borderColor: outlineColor,
+              fontSize: safeFontSize,
+              fontColor: safeActiveWordColor,
+              borderW: safeOutlineWidth,
+              borderColor: safeOutlineColor,
               box: bgEnabled,
-              boxColor: bgColor,
-              boxBorderW: bgPadding,
-              shadowX: shadowEnabled ? shadowX : undefined,
-              shadowY: shadowEnabled ? shadowY : undefined,
-              shadowColor: shadowEnabled ? shadowColor : undefined,
+              boxColor: safeBgColor,
+              boxBorderW: safeBgPadding,
+              shadowX: shadowEnabled ? safeShadowX : undefined,
+              shadowY: shadowEnabled ? safeShadowY : undefined,
+              shadowColor: shadowEnabled ? safeShadowColor : undefined,
               x: basePos.x,
               y: basePos.y,
               enable: `between(t,${st},${en})`,
@@ -175,30 +190,30 @@ export default function CaptionsProTool() {
       let alpha: string | undefined;
 
       if (entryAnim === 'fade-in') {
-        alpha = `if(lt(t,${block.startTime}),0,if(lt(t,${block.startTime + 0.5}),(t-${block.startTime})/0.5,1))`;
+        alpha = `if(lt(t,${safeStart}),0,if(lt(t,${safeStart + 0.5}),(t-${safeStart})/0.5,1))`;
       } else if (entryAnim === 'slide-up') {
-        y = `max(${basePos.y},h-(t-${block.startTime})*400)`;
+        y = `max(${basePos.y},h-(t-${safeStart})*400)`;
       } else if (entryAnim === 'slide-left') {
-        x = `max(${basePos.x},w-(t-${block.startTime})*600)`;
+        x = `max(${basePos.x},w-(t-${safeStart})*600)`;
       }
 
       filters.push(
         buildDrawtextFilter({
           text,
-          fontSize,
-          fontColor: textColor,
-          borderW: outlineWidth,
-          borderColor: outlineColor,
+          fontSize: safeFontSize,
+          fontColor: safeTextColor,
+          borderW: safeOutlineWidth,
+          borderColor: safeOutlineColor,
           box: bgEnabled,
-          boxColor: bgColor,
-          boxBorderW: bgPadding,
-          shadowX: shadowEnabled ? shadowX : undefined,
-          shadowY: shadowEnabled ? shadowY : undefined,
-          shadowColor: shadowEnabled ? shadowColor : undefined,
+          boxColor: safeBgColor,
+          boxBorderW: safeBgPadding,
+          shadowX: shadowEnabled ? safeShadowX : undefined,
+          shadowY: shadowEnabled ? safeShadowY : undefined,
+          shadowColor: shadowEnabled ? safeShadowColor : undefined,
           x,
           y,
           alpha,
-          enable: `between(t,${block.startTime},${block.endTime})`,
+          enable: `between(t,${safeStart},${safeEnd})`,
         })
       );
     }

@@ -4,6 +4,7 @@ import type { CaptionSegment } from '@/stores/captionsStore';
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { FFMPEG_DEFAULT_FONT_NAME, FFMPEG_FONTS_DIR } from '@/lib/ffmpeg';
+import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 
 const MAX_ATEMPO_ITERATIONS = 8;
 
@@ -49,27 +50,31 @@ const CRF_MAP: Record<string, number> = { low: 35, medium: 23, high: 18, lossles
 function mapFilter(f: FilterConfig): string | null {
   const p = f.params;
   switch (f.type) {
-    case 'blur': return `boxblur=luma_radius=${p.radius ?? 5}`;
-    case 'sharpen': return `unsharp=5:5:${p.amount ?? 1.5}`;
-    case 'brightness': return `eq=brightness=${p.value ?? 0}`;
-    case 'contrast': return `eq=contrast=${p.value ?? 1}`;
-    case 'saturation': return `eq=saturation=${p.value ?? 1}`;
-    case 'hue-shift': return `hue=h=${p.value ?? 0}`;
+    case 'blur': return `boxblur=luma_radius=${sanitizeNumber(p.radius ?? p.intensity, 5, 1, 50)}`;
+    case 'sharpen': return `unsharp=5:5:${sanitizeNumber(p.amount ?? p.intensity, 1.5, 0, 10)}`;
+    case 'brightness': return `eq=brightness=${sanitizeNumber(p.value, 0, -1, 1)}`;
+    case 'contrast': return `eq=contrast=${sanitizeNumber(p.value, 1, 0, 3)}`;
+    case 'saturation': return `eq=saturation=${sanitizeNumber(p.value, 1, 0, 3)}`;
+    case 'hue-shift': return `hue=h=${sanitizeNumber(p.value, 0, -360, 360)}`;
     case 'sepia': return 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131';
     case 'invert': case 'negate': return 'negate';
     case 'grayscale': return 'format=gray';
-    case 'vignette': return `vignette=angle=${p.angle ?? 0.5}`;
-    case 'film-grain': return `noise=alls=${p.amount ?? 20}:allf=t`;
+    case 'vignette': return `vignette=angle=${sanitizeNumber(p.angle ?? p.intensity, 0.5, 0, Math.PI)}`;
+    case 'film-grain': return `noise=alls=${sanitizeNumber(p.amount, 20, 0, 100)}:allf=t`;
     case 'edge-detect': return 'edgedetect';
     case 'emboss': return 'convolution=-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2';
-    case 'posterize': return `posterize=${p.levels ?? 4}`;
+    case 'posterize': return `posterize=${Math.round(sanitizeNumber(p.levels, 4, 2, 256))}`;
     case 'pixelate': {
-      const s = p.size ?? 10;
+      const s = Math.round(sanitizeNumber(p.size, 10, 2, 100));
       return `scale=iw/${s}:ih/${s}:flags=neighbor,scale=iw*${s}:ih*${s}:flags=neighbor`;
     }
     case 'text-overlay': {
-      const text = String(p.text ?? 'Text').replace(/'/g, "\\'");
-      return `drawtext=text='${text}':fontsize=${p.size ?? 48}:fontcolor=${p.color ?? 'white'}:x=${p.x ?? 50}:y=${p.y ?? 50}`;
+      const text = escapeDrawtext(p.text ?? 'Text');
+      const size = sanitizeNumber(p.size ?? p.fontSize, 48, 8, 200);
+      const color = sanitizeColor(p.color, 'white');
+      const x = sanitizeNumber(p.x, 50, 0, 10000);
+      const y = sanitizeNumber(p.y, 50, 0, 10000);
+      return `drawtext=text=${text}:fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}`;
     }
     default: return null;
   }
@@ -239,14 +244,21 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   // Trim
   const clip = clips[0];
   if (clip) {
-    if (clip.trimStart > 0) args.push('-ss', clip.trimStart.toFixed(3));
-    if (clip.trimEnd > 0 && options.mediaDuration && clip.trimEnd < options.mediaDuration) {
-      args.push('-to', clip.trimEnd.toFixed(3));
+    const trimStart = sanitizeNumber(clip.trimStart, 0, 0, 86400);
+    const trimEnd = sanitizeNumber(clip.trimEnd, 0, 0, 86400);
+    const mediaDuration = options.mediaDuration !== undefined
+      ? sanitizeNumber(options.mediaDuration, 0, 0, 86400)
+      : undefined;
+    if (trimStart > 0) args.push('-ss', trimStart.toFixed(3));
+    if (trimEnd > 0 && mediaDuration && trimEnd < mediaDuration) {
+      args.push('-to', trimEnd.toFixed(3));
     }
   }
 
   // Build video filter chain
   const videoFilters: string[] = [];
+  const safeSpeed = clip ? sanitizeNumber(clip.speed, 1, 0.1, 16) : 1;
+  const safeVolume = clip ? sanitizeNumber(clip.volume, 1, 0, 10) : 1;
 
   // Speed (video)
   const clipSpeed = clip ? clampClipSpeed(clip.speed) : 1;
@@ -276,8 +288,12 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   // Resolution
   if (resolution !== 'original') {
-    const [w, h] = resolution.split('x');
-    videoFilters.push(`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`);
+    const match = /^(\d+)x(\d+)$/.exec(resolution);
+    if (match) {
+      const w = Math.round(sanitizeNumber(match[1], 1920, 16, 7680));
+      const h = Math.round(sanitizeNumber(match[2], 1080, 16, 4320));
+      videoFilters.push(`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`);
+    }
   }
 
   // Build audio filter chain
@@ -300,8 +316,8 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
   }
 
-  if (clip && clip.volume !== 1) {
-    audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
+  if (clip && safeVolume !== 1) {
+    audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
   }
 
   // Apply filters
