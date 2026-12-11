@@ -3,7 +3,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
-import { runFFmpegCommand, formatBytes, formatTime, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegCommand, runFFmpegToolCommand, downloadBlob, formatBytes, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { RotateCw, RotateCcw, FlipHorizontal, FlipVertical, Gauge, Camera, FileText, Upload } from 'lucide-react';
 
@@ -42,35 +42,24 @@ export default function UtilitiesTool() {
     ctx.drawImage(v, 0, 0);
     canvas.toBlob((blob) => {
       if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `frame_${Math.floor(v.currentTime)}s.png`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `frame_${Math.floor(v.currentTime)}s.png`);
     }, 'image/png');
   }, []);
 
   const addWatermark = async () => {
     if (!file || !watermarkFile) return;
-    const store = useVideoStore.getState();
-    store.setProcessing(true, 'Adding watermark...');
-    const ffmpeg = await loadFFmpeg();
-    await ffmpeg.writeFile('input', await fetchFile(file));
-    await ffmpeg.writeFile('wm.png', await fetchFile(watermarkFile));
     const posMap: Record<string, string> = {
       tl: '20:20', tc: '(W-w)/2:20', tr: 'W-w-20:20',
       ml: '20:(H-h)/2', mc: '(W-w)/2:(H-h)/2', mr: 'W-w-20:(H-h)/2',
       bl: '20:H-h-20', bc: '(W-w)/2:H-h-20', br: 'W-w-20:H-h-20',
     };
-    await ffmpeg.exec(['-i', 'input', '-i', 'wm.png', '-filter_complex', `[1:v]scale=iw/4:-1[wm];[0:v][wm]overlay=${posMap[watermarkPos]}`, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4']);
-    const data = await ffmpeg.readFile('output.mp4');
-    const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
-    const url = URL.createObjectURL(blob);
-    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('wm.png'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
-    store.setOutput(url, blob.size, 'watermarked_video.mp4');
+    await runFFmpegToolCommand({
+      inputs: { input: file, 'wm.png': watermarkFile },
+      args: ['-i', 'input', '-i', 'wm.png', '-filter_complex', `[1:v]scale=iw/4:-1[wm];[0:v][wm]overlay=${posMap[watermarkPos]}`, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4'],
+      outputFileName: 'output.mp4',
+      downloadFileName: 'watermarked_video.mp4',
+      processingLabel: 'Adding watermark...',
+    });
   };
 
   const stripMetadata = async () => {

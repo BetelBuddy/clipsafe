@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { transcribeMedia } from '@/lib/transcribe';
+import { downloadBlob } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
@@ -98,12 +99,7 @@ export function CaptionsPanel() {
       return;
     }
     const blob = new Blob([srt], { type: 'text/srt' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'captions.srt';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, 'captions.srt');
     toast.success('SRT exported');
   }, [segments]);
 

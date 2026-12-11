@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import { executeFFmpeg, triggerDownload } from '@/lib/ffmpeg';
 import { buildExportArgs, getExportSummary } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
@@ -50,19 +50,9 @@ export function ExportModal({ onClose }: Props) {
 
     setExporting(true);
     try {
-      const ffmpeg = await loadFFmpeg();
-      await ffmpeg.writeFile('input', await fetchFile(media.file));
-
       const { args, outputFileName } = buildExportArgs(exportOptions);
-      await ffmpeg.exec(args);
-
-      const data = await ffmpeg.readFile(outputFileName);
-      const blob = new Blob([data as unknown as BlobPart], { type: `video/${format}` });
-      const url = URL.createObjectURL(blob);
+      const { url } = await executeFFmpeg({ input: media.file }, args, outputFileName);
       triggerDownload(url, `export.${format}`);
-
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-      try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
     } catch (err) {
       console.error('Export failed:', err);
     } finally {
