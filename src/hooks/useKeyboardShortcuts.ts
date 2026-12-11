@@ -32,13 +32,11 @@ export const SHORTCUTS = [
   { keys: ['?'], action: 'Show keyboard shortcuts' },
 ];
 
-// JKL shuttle speeds
-const JKL_SPEEDS = [0, 0.5, 1, 2, 4, 8];
+// JKL shuttle speeds (step sequence: 1x -> 2x -> 4x -> 8x)
+const JKL_SHUTTLE_STEPS = [1, 2, 4, 8];
 
 export function useKeyboardShortcuts() {
   const [showHelp, setShowHelp] = useState(false);
-  const [jklDirection, setJklDirection] = useState<'forward' | 'reverse' | 'stopped'>('stopped');
-  const [jklSpeedIndex, setJklSpeedIndex] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const { fileUrl } = useVideoStore();
@@ -49,6 +47,7 @@ export function useKeyboardShortcuts() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     const ctrl = e.ctrlKey || e.metaKey;
+    const keyLower = e.key.toLowerCase();
 
     // ? — help
     if (e.key === '?' || (e.shiftKey && e.key === '/')) {
@@ -70,24 +69,28 @@ export function useKeyboardShortcuts() {
       // Space — play/pause
       if (e.code === 'Space') {
         e.preventDefault();
-        store.setPlaying(!store.isPlaying);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
+        if (store.isPlaying) {
+          store.setPlaying(false);
+          if (store.playbackRate < 0) {
+            store.setPlaybackRate(1);
+          }
+        } else {
+          if (store.playbackRate < 0) {
+            store.setPlaybackRate(1);
+          }
+          store.setPlaying(true);
+        }
         return;
       }
 
-      // J — reverse playback (NLE shuttle)
-      if (e.key === 'j' && !ctrl) {
+      // J — reverse playback (NLE shuttle: -1x -> -2x -> -4x -> -8x)
+      if (keyLower === 'j' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'reverse') {
-          // Increase reverse speed
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(-JKL_SPEEDS[newIndex]);
+        if (store.isPlaying && store.playbackRate < 0) {
+          const currentAbs = Math.abs(store.playbackRate);
+          const nextSpeed = JKL_SHUTTLE_STEPS.find((s) => s > currentAbs) ?? JKL_SHUTTLE_STEPS[JKL_SHUTTLE_STEPS.length - 1];
+          store.setPlaybackRate(-nextSpeed);
         } else {
-          // Start reverse
-          setJklDirection('reverse');
-          setJklSpeedIndex(2);
           store.setPlaybackRate(-1);
           store.setPlaying(true);
         }
@@ -95,27 +98,20 @@ export function useKeyboardShortcuts() {
       }
 
       // K — stop/pause (NLE shuttle)
-      if (e.key === 'k' && !ctrl) {
+      if (keyLower === 'k' && !ctrl) {
         e.preventDefault();
         store.setPlaying(false);
         store.setPlaybackRate(1);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
         return;
       }
 
-      // L — forward playback (NLE shuttle)
-      if (e.key === 'l' && !ctrl) {
+      // L — forward playback (NLE shuttle: 1x -> 2x -> 4x -> 8x)
+      if (keyLower === 'l' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'forward') {
-          // Increase forward speed
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(JKL_SPEEDS[newIndex]);
+        if (store.isPlaying && store.playbackRate > 0) {
+          const nextSpeed = JKL_SHUTTLE_STEPS.find((s) => s > store.playbackRate) ?? JKL_SHUTTLE_STEPS[JKL_SHUTTLE_STEPS.length - 1];
+          store.setPlaybackRate(nextSpeed);
         } else {
-          // Start forward
-          setJklDirection('forward');
-          setJklSpeedIndex(2);
           store.setPlaybackRate(1);
           store.setPlaying(true);
         }
@@ -247,7 +243,7 @@ export function useKeyboardShortcuts() {
         return;
       }
     }
-  }, [navigate, fileUrl, isEditor, jklDirection, jklSpeedIndex]);
+  }, [navigate, fileUrl, isEditor]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKey);

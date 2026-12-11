@@ -9,6 +9,8 @@ import { CaptionsPanel } from './CaptionsPanel';
 import { useAiStore } from '@/stores/aiStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
 
@@ -112,5 +114,12 @@ function MobileLayout() {
 
 export default function EditorLayout() {
   const isMobile = useIsMobile();
-  return isMobile ? <MobileLayout /> : <DesktopLayout />;
+  const { showHelp, setShowHelp } = useKeyboardShortcuts();
+
+  return (
+    <>
+      {isMobile ? <MobileLayout /> : <DesktopLayout />}
+      <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+    </>
+  );
 }
