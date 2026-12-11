@@ -1,8 +1,43 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { toBlobURL, fetchFile } from '@ffmpeg/util';
+import { fetchFile } from '@ffmpeg/util';
 import { useVideoStore } from '@/stores/videoStore';
+import { FFMPEG_CORE_ASSETS, type FFmpegCoreAsset } from '@/lib/ffmpegCoreIntegrity';
 
 let ffmpegInstance: FFmpeg | null = null;
+
+function getSameOriginAssetURL(relativePath: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+  return `${base}${relativePath.replace(/^\/+/, '')}`;
+}
+
+async function computeSha256Hex(buffer: ArrayBuffer): Promise<string> {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error('Web Crypto API is unavailable; cannot verify FFmpeg asset integrity.');
+  }
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new Uint8Array(buffer));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function fetchVerifiedBlobURL(asset: FFmpegCoreAsset): Promise<string> {
+  const url = getSameOriginAssetURL(asset.relativePath);
+  const response = await fetch(url, { integrity: asset.sri });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${url}: HTTP ${response.status} ${response.statusText}`.trim());
+  }
+
+  const buffer = await response.arrayBuffer();
+  const actualSha256Hex = await computeSha256Hex(buffer);
+
+  if (actualSha256Hex !== asset.sha256Hex) {
+    throw new Error(
+      `FFmpeg asset integrity check failed for ${url}: expected SHA-256 digest ${asset.sha256Hex}, got ${actualSha256Hex}`,
+    );
+  }
+
+  const blob = new Blob([buffer], { type: asset.mimeType });
+  return URL.createObjectURL(blob);
+}
 
 export function getFFmpeg(): FFmpeg {
   if (!ffmpegInstance) {
@@ -35,14 +70,21 @@ export async function loadFFmpeg(): Promise<FFmpeg> {
     useVideoStore.getState().appendLog(message);
   });
 
+  let coreURL: string | null = null;
+  let wasmURL: string | null = null;
+
   try {
-    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
+    coreURL = await fetchVerifiedBlobURL(FFMPEG_CORE_ASSETS.core);
+    wasmURL = await fetchVerifiedBlobURL(FFMPEG_CORE_ASSETS.wasm);
+
     await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+      coreURL,
+      wasmURL,
     });
     store.setFFmpegState(true, false);
   } catch (e) {
+    if (coreURL) URL.revokeObjectURL(coreURL);
+    if (wasmURL) URL.revokeObjectURL(wasmURL);
     store.setFFmpegState(false, false);
     throw e;
   }
