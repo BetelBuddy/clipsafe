@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { buildAtempoFilter } from '@/lib/ffmpegHelpers';
 
 const config: FilterToolConfig = {
   title: 'Speed Change',
@@ -12,8 +13,8 @@ const config: FilterToolConfig = {
     const speed = p.speed as number;
     const preservePitch = p.preservePitch as boolean;
     const vf = `setpts=${(1 / speed).toFixed(4)}*PTS`;
-    const af = preservePitch ? `atempo=${speed <= 0.5 ? `${speed * 2},atempo=0.5` : speed >= 2 ? `${speed / 2},atempo=2` : speed}` : `asetrate=44100*${speed},aresample=44100`;
-    return { args: ['-i', 'input.' + ext, '-filter:v', vf, '-filter:a', af, '-y', 'output.' + ext], outputFileName: 'speed_changed.' + ext };
+    const af = preservePitch ? buildAtempoFilter(speed) : `asetrate=44100*${speed},aresample=44100`;
+    return { args: ['-i', 'input', '-filter:v', vf, '-filter:a', af, '-y', 'speed_changed.' + ext], outputFileName: 'speed_changed.' + ext };
   },
 };
 

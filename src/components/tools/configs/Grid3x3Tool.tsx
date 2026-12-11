@@ -11,7 +11,7 @@ const config: FilterToolConfig = {
     const s = Number(p.size);
     return {
       args: ['-i', 'input', '-filter_complex',
-        `[0:v]scale=${s}:${s}[c];[c][c]hstack[r1];[c][r1]hstack[row1];[row1][row1]vstack[g1];[c][c]hstack[rr];[c][rr]hstack[row3];[g1][row3]vstack`,
+        `[0:v]scale=${s}:${s},split=3[c1][c2][c3];[c1][c2][c3]hstack=inputs=3,split=3[r1][r2][r3];[r1][r2][r3]vstack=inputs=3`,
         '-c:a', 'copy', `output.${ext}`],
       outputFileName: `output.${ext}`,
     };

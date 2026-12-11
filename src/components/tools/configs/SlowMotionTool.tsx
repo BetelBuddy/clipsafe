@@ -1,5 +1,6 @@
 import GenericFilterTool from '../GenericFilterTool';
 import type { FilterToolConfig } from '../GenericFilterTool';
+import { buildAtempoFilter } from '@/lib/ffmpegHelpers';
 
 const config: FilterToolConfig = {
   title: 'Slow Motion',
@@ -8,9 +9,10 @@ const config: FilterToolConfig = {
     { id: 'speed', label: 'Speed', type: 'slider', defaultValue: 0.5, min: 0.25, max: 0.75, step: 0.05 },
   ],
   buildArgs: (p, ext) => {
-    const pts = 1 / (p.speed as number);
+    const speed = p.speed as number;
+    const pts = 1 / speed;
     return {
-      args: ['-i', 'input', '-vf', `setpts=${pts.toFixed(4)}*PTS`, '-af', `atempo=${p.speed}`, `output.${ext}`],
+      args: ['-i', 'input', '-vf', `setpts=${pts.toFixed(4)}*PTS`, '-af', buildAtempoFilter(speed), `output.${ext}`],
       outputFileName: `output.${ext}`,
     };
   },

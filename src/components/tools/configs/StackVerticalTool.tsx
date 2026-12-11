@@ -10,7 +10,7 @@ const config: FilterToolConfig = {
   buildArgs: (p, ext) => {
     const width = p.width as number;
     return {
-      args: ['-i', 'input.' + ext, '-filter_complex', `[0:v]scale=${width}:-2[top];[0:v]scale=${width}:-2[bottom];[top][bottom]vstack=inputs=2`, '-y', 'output.' + ext],
+      args: ['-i', 'input', '-filter_complex', `[0:v]scale=${width}:-2[top];[0:v]scale=${width}:-2[bottom];[top][bottom]vstack=inputs=2`, '-y', 'stacked_vertical.' + ext],
       outputFileName: 'stacked_vertical.' + ext,
     };
   },

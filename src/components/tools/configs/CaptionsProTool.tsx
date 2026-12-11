@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Zap, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface CaptionBlock {
   id: string;
@@ -170,7 +171,11 @@ export default function CaptionsProTool() {
     if (!file) return;
     const ext = fileName.split('.').pop() || 'mp4';
     const vf = buildFilter();
-    await runFFmpegCommand(file, ['-i', 'input', '-vf', vf, '-c:a', 'copy', `output.${ext}`], `output.${ext}`);
+    try {
+      await runFFmpegCommand(file, ['-i', 'input', '-vf', vf, '-c:a', 'copy', `output.${ext}`], `output.${ext}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to process video.');
+    }
   };
 
   return (

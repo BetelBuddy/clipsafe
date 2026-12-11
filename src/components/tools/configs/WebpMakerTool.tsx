@@ -16,7 +16,7 @@ const config: FilterToolConfig = {
     const quality = p.quality as number;
     const loop = p.loop as boolean;
     return {
-      args: ['-i', 'input.mp4', '-vf', `fps=${fps},scale=${width}:-1:flags=lanczos`, '-vcodec', 'libwebp', '-quality', `${quality}`, '-loop', loop ? '0' : '1', '-y', 'output.webp'],
+      args: ['-i', 'input', '-vf', `fps=${fps},scale=${width}:-1:flags=lanczos`, '-vcodec', 'libwebp', '-quality', `${quality}`, '-loop', loop ? '0' : '1', '-y', 'animated.webp'],
       outputFileName: 'animated.webp',
     };
   },

@@ -15,7 +15,7 @@ const config: FilterToolConfig = {
       ? `drawtext=text='Frame\\: %{frame_num}':start_number=0:x=10:y=10:fontsize=${fontSize}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4`
       : 'null';
     return {
-      args: ['-i', 'input.' + ext, '-vf', filter, '-y', 'output.' + ext],
+      args: ['-i', 'input', '-vf', filter, '-y', 'frame_count.' + ext],
       outputFileName: 'frame_count.' + ext,
     };
   },

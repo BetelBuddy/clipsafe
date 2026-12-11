@@ -20,7 +20,7 @@ const config: FilterToolConfig = {
       { label: 'Orange', value: '0xff8800' },
     ]},
   ],
-  buildArgs: (p, ext) => {
+  buildArgs: (p) => {
     const mode = p.mode as string;
     const w = p.width as number;
     const h = p.height as number;
@@ -28,13 +28,13 @@ const config: FilterToolConfig = {
 
     if (mode === 'bars') {
       return {
-        args: ['-i', 'input.' + ext, '-filter_complex', `showfreqs=s=${w}x${h}:mode=bar:fscale=log:colors=${color}`, '-y', 'output.mp4'],
+        args: ['-i', 'input', '-filter_complex', `showfreqs=s=${w}x${h}:mode=bar:fscale=log:colors=${color}`, '-y', 'audio_visualizer.mp4'],
         outputFileName: 'audio_visualizer.mp4',
       };
     }
 
     return {
-      args: ['-i', 'input.' + ext, '-filter_complex', `showwaves=s=${w}x${h}:mode=${mode}:colors=${color}`, '-y', 'output.mp4'],
+      args: ['-i', 'input', '-filter_complex', `showwaves=s=${w}x${h}:mode=${mode}:colors=${color}`, '-y', 'audio_visualizer.mp4'],
       outputFileName: 'audio_visualizer.mp4',
     };
   },

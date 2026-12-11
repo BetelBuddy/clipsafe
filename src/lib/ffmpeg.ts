@@ -1,8 +1,24 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL, fetchFile } from '@ffmpeg/util';
 import { useVideoStore } from '@/stores/videoStore';
+import {
+  DEFAULT_FONT_URL,
+  DEFAULT_WASM_FONT_PATH,
+  adaptArgsForSilentClip,
+  buildAtempoFilter,
+  commandRequiresAudioProbe,
+  commandUsesDrawtext,
+  injectDrawtextFont,
+  resolveVirtualOutputFileName,
+  type ExtraInputFile,
+  type RunFFmpegOptions,
+} from './ffmpegHelpers';
+
+export { buildAtempoFilter, type ExtraInputFile, type RunFFmpegOptions };
 
 let ffmpegInstance: FFmpeg | null = null;
+const fontLoadedInstances = new WeakSet<FFmpeg>();
+const audioStreamCache = new WeakMap<File, boolean>();
 
 export function getFFmpeg(): FFmpeg {
   if (!ffmpegInstance) {
@@ -57,32 +73,135 @@ function getMimeType(filename: string): string {
   const map: Record<string, string> = {
     mp4: 'video/mp4', webm: 'video/webm', mkv: 'video/x-matroska',
     avi: 'video/x-msvideo', mov: 'video/quicktime', gif: 'image/gif',
+    webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
     mp3: 'audio/mpeg', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg',
+    flac: 'audio/flac',
   };
   return map[ext || ''] || 'application/octet-stream';
+}
+
+export async function ensureDrawtextFontLoaded(ffmpeg: FFmpeg): Promise<void> {
+  if (fontLoadedInstances.has(ffmpeg)) return;
+  const fontData = await fetchFile(DEFAULT_FONT_URL);
+  await ffmpeg.writeFile(DEFAULT_WASM_FONT_PATH, fontData);
+  fontLoadedInstances.add(ffmpeg);
+}
+
+/**
+ * Probes whether the input file (already written as `'input'` in WASM FS) has an audio stream.
+ * Results are cached per `File` reference.
+ */
+export async function probeFileHasAudio(ffmpeg: FFmpeg, inputFile: File): Promise<boolean> {
+  const cached = audioStreamCache.get(inputFile);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  let hasAudio = false;
+  const onProbeLog = ({ message }: { message: string }) => {
+    if (/Stream #\d+:\d+.*:\s*Audio:/i.test(message)) {
+      hasAudio = true;
+    }
+  };
+
+  ffmpeg.on('log', onProbeLog);
+  try {
+    // `-i input` without an output exits non-zero immediately after printing stream metadata
+    await ffmpeg.exec(['-hide_banner', '-i', 'input']);
+  } catch {
+    // Expected for metadata-only probe without an output target
+  } finally {
+    ffmpeg.off('log', onProbeLog);
+  }
+
+  audioStreamCache.set(inputFile, hasAudio);
+  return hasAudio;
 }
 
 export async function runFFmpegCommand(
   inputFile: File,
   args: string[],
-  outputFileName: string
+  outputFileName: string,
+  options?: RunFFmpegOptions
 ): Promise<{ url: string; size: number }> {
   const ffmpeg = await loadFFmpeg();
   const store = useVideoStore.getState();
   store.setProcessing(true);
 
-  await ffmpeg.writeFile('input', await fetchFile(inputFile));
-  await ffmpeg.exec(args);
-  const data = await ffmpeg.readFile(outputFileName);
-  const rawData = data as unknown;
-  const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
-  const url = URL.createObjectURL(blob);
+  const extraInputs = options?.extraInputs ?? [];
+  let virtualOutputFileName =
+    options?.virtualOutputFileName ?? resolveVirtualOutputFileName(args, outputFileName);
+  let succeeded = false;
 
-  try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-  try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+  try {
+    await ffmpeg.writeFile('input', await fetchFile(inputFile));
 
-  store.setOutput(url, blob.size, outputFileName);
-  return { url, size: blob.size };
+    for (const extra of extraInputs) {
+      const extraData =
+        extra.data instanceof Uint8Array ? extra.data : await fetchFile(extra.data);
+      await ffmpeg.writeFile(extra.name, extraData);
+    }
+
+    let finalArgs = [...args];
+
+    if (commandUsesDrawtext(finalArgs)) {
+      await ensureDrawtextFontLoaded(ffmpeg);
+      finalArgs = injectDrawtextFont(finalArgs, DEFAULT_WASM_FONT_PATH);
+    }
+
+    if (commandRequiresAudioProbe(finalArgs)) {
+      const hasAudio = await probeFileHasAudio(ffmpeg, inputFile);
+      if (!hasAudio) {
+        finalArgs = adaptArgsForSilentClip(finalArgs);
+      }
+    }
+
+    virtualOutputFileName =
+      options?.virtualOutputFileName ?? resolveVirtualOutputFileName(finalArgs, outputFileName);
+
+    const execLogs: string[] = [];
+    const onExecLog = ({ message }: { message: string }) => {
+      if (message) execLogs.push(message);
+    };
+    ffmpeg.on('log', onExecLog);
+    let exitCode: number;
+    try {
+      exitCode = await ffmpeg.exec(finalArgs);
+    } finally {
+      ffmpeg.off('log', onExecLog);
+    }
+
+    if (exitCode !== 0) {
+      const errorLine =
+        [...execLogs]
+          .reverse()
+          .find((line) => /error|invalid|no such|cannot|failed|unable/i.test(line)) ||
+        execLogs[execLogs.length - 1];
+      throw new Error(
+        errorLine
+          ? `FFmpeg failed (exit code ${exitCode}): ${errorLine}`
+          : `FFmpeg failed with exit code ${exitCode}.`
+      );
+    }
+
+    const data = await ffmpeg.readFile(virtualOutputFileName);
+    const rawData = data as unknown;
+    const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
+    const url = URL.createObjectURL(blob);
+
+    store.setOutput(url, blob.size, outputFileName);
+    succeeded = true;
+    return { url, size: blob.size };
+  } finally {
+    try { await ffmpeg.deleteFile('input'); } catch { /* Intentionally empty */ }
+    for (const extra of extraInputs) {
+      try { await ffmpeg.deleteFile(extra.name); } catch { /* Intentionally empty */ }
+    }
+    try { await ffmpeg.deleteFile(virtualOutputFileName); } catch { /* Intentionally empty */ }
+    if (!succeeded || useVideoStore.getState().isProcessing) {
+      useVideoStore.getState().setProcessing(false);
+    }
+  }
 }
 
 export function triggerDownload(url: string, filename: string) {
