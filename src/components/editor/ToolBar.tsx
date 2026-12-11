@@ -4,7 +4,8 @@ import { useLayoutStore } from '@/stores/layoutStore';
 import { useAiStore } from '@/stores/aiStore';
 import {
   Undo2, Redo2, Download, Magnet, Sparkles, Play, Pause, SkipBack, SkipForward,
-  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2
+  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2,
+  Check, Loader2, AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -16,10 +17,10 @@ import { buildMediaFile } from '@/lib/mediaImport';
 
 export function ToolBar() {
   const {
-    undo, redo, historyIndex, history, snapEnabled, toggleSnap,
+    undo, redo, past, future, snapEnabled, toggleSnap,
     isPlaying, setPlaying, playhead, setPlayhead, zoom, setZoom,
     projectName, setProjectName, splitClipAtPlayhead, selection,
-    importAndAddToTimeline,
+    importAndAddToTimeline, saveStatus,
   } = useEditorStore();
   const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
   const { togglePanel, isPanelOpen } = useAiStore();
@@ -49,14 +50,42 @@ export function ToolBar() {
             autoFocus
           />
         ) : (
-          <div className="flex items-center gap-1.5 px-1 truncate max-w-[180px]">
+          <div className="flex items-center gap-1.5 px-1 min-w-0">
             <button
-              className="text-xs font-semibold text-foreground/90 hover:text-foreground transition-colors truncate"
+              className="text-xs font-semibold text-foreground/90 hover:text-foreground transition-colors truncate max-w-[140px]"
               onClick={() => setEditingName(true)}
             >
               {projectName}
             </button>
-            <Badge variant="outline" className="h-4 px-1 text-[8px] font-mono border-primary/20 text-primary/80">BETA</Badge>
+            <Badge variant="outline" className="h-4 px-1 text-[8px] font-mono border-primary/20 text-primary/80 flex-shrink-0">BETA</Badge>
+            {saveStatus === 'saved' && (
+              <span
+                data-testid="save-status-label"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
+              >
+                <Check className="w-3 h-3 text-muted-foreground/80" />
+                Saved locally
+              </span>
+            )}
+            {saveStatus === 'saving' && (
+              <span
+                data-testid="save-status-label"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
+              >
+                <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/80" />
+                Saving...
+              </span>
+            )}
+            {(saveStatus === 'quota-exceeded' || saveStatus === 'error') && (
+              <span
+                data-testid="save-status-label"
+                className="inline-flex items-center gap-1 text-[11px] text-amber-500 whitespace-nowrap ml-1"
+                title="Browser storage quota reached. Export your project before closing this tab."
+              >
+                <AlertTriangle className="w-3 h-3" />
+                Storage full
+              </span>
+            )}
           </div>
         )}
 
@@ -77,7 +106,14 @@ export function ToolBar() {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={undo} disabled={historyIndex < 0}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Undo"
+              className="h-7 w-7 text-foreground/90 hover:text-foreground disabled:text-muted-foreground/40"
+              onClick={undo}
+              disabled={past.length === 0}
+            >
               <Undo2 className="w-3.5 h-3.5" />
             </Button>
           </TooltipTrigger>
@@ -85,7 +121,14 @@ export function ToolBar() {
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={redo} disabled={historyIndex >= history.length - 1}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Redo"
+              className="h-7 w-7 text-foreground/90 hover:text-foreground disabled:text-muted-foreground/40"
+              onClick={redo}
+              disabled={future.length === 0}
+            >
               <Redo2 className="w-3.5 h-3.5" />
             </Button>
           </TooltipTrigger>

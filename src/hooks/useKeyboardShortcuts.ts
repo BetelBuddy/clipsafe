@@ -144,14 +144,15 @@ export function useKeyboardShortcuts() {
       }
 
       // Ctrl+Z — undo
-      if (ctrl && e.key === 'z' && !e.shiftKey) {
+      const lowerKey = e.key.toLowerCase();
+      if (ctrl && lowerKey === 'z' && !e.shiftKey) {
         e.preventDefault();
         store.undo();
         return;
       }
 
       // Ctrl+Y or Ctrl+Shift+Z — redo
-      if ((ctrl && e.key === 'y') || (ctrl && e.shiftKey && e.key === 'z')) {
+      if ((ctrl && lowerKey === 'y') || (ctrl && e.shiftKey && lowerKey === 'z')) {
         e.preventDefault();
         store.redo();
         return;

@@ -1,6 +1,10 @@
 import { create } from 'zustand';
+import { deleteMediaBlob, type HydratedDraft } from '@/lib/draftStorage';
+
+export const MAX_HISTORY_ENTRIES = 50;
 
 export type TrackType = 'video' | 'audio' | 'text';
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
 
 export interface FilterConfig {
   id: string;
@@ -53,10 +57,32 @@ export interface BeatMarker {
   strength: number;
 }
 
-interface HistoryEntry {
+export interface HistoryEntry {
   tracks: Track[];
   clips: Record<string, Clip>;
   description: string;
+}
+
+function cloneSnapshot(tracks: Track[], clips: Record<string, Clip>): { tracks: Track[]; clips: Record<string, Clip> } {
+  return {
+    tracks: tracks.map((t) => ({ ...t })),
+    clips: Object.fromEntries(
+      Object.entries(clips).map(([id, c]) => [
+        id,
+        {
+          ...c,
+          filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
+        },
+      ]),
+    ),
+  };
+}
+
+function snapshotsEqual(
+  a: { tracks: Track[]; clips: Record<string, Clip> },
+  b: { tracks: Track[]; clips: Record<string, Clip> },
+): boolean {
+  return JSON.stringify(a.tracks) === JSON.stringify(b.tracks) && JSON.stringify(a.clips) === JSON.stringify(b.clips);
 }
 
 interface EditorState {
@@ -71,8 +97,11 @@ interface EditorState {
   isPlaying: boolean;
   snapEnabled: boolean;
   playbackRate: number;
-  history: HistoryEntry[];
-  historyIndex: number;
+  past: HistoryEntry[];
+  future: HistoryEntry[];
+  activeHistoryTransaction: HistoryEntry | null;
+  saveStatus: SaveStatus;
+  hasUnsavedChanges: boolean;
   // Beat sync
   beatMarkers: BeatMarker[];
   bpm: number;
@@ -108,8 +137,13 @@ interface EditorState {
   selectClip: (id: string, multi?: boolean) => void;
   clearSelection: () => void;
   pushHistory: (desc: string) => void;
+  beginHistoryTransaction: (desc: string) => void;
+  commitHistoryTransaction: () => void;
   undo: () => void;
   redo: () => void;
+  setSaveStatus: (status: SaveStatus) => void;
+  setHasUnsavedChanges: (dirty: boolean) => void;
+  hydrateDraft: (draft: HydratedDraft) => void;
   toggleSnap: () => void;
   triggerImport: () => void;
   // Beat sync
@@ -139,15 +173,25 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   isPlaying: false,
   snapEnabled: true,
   playbackRate: 1,
-  history: [],
-  historyIndex: -1,
+  past: [],
+  future: [],
+  activeHistoryTransaction: null,
+  saveStatus: 'idle',
+  hasUnsavedChanges: false,
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
 
   setProjectName: (n) => set({ projectName: n }),
   addMediaFile: (file) => set((s) => ({ mediaFiles: [...s.mediaFiles, file] })),
-  removeMediaFile: (id) => set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) })),
+  removeMediaFile: (id) => {
+    const existing = get().mediaFiles.find((f) => f.id === id);
+    if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(existing.url);
+    }
+    void deleteMediaBlob(id);
+    set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
+  },
 
   // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
@@ -305,6 +349,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
   reorderFilters: (clipId, fromIdx, toIdx) => {
+    get().pushHistory('Reorder filters');
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
@@ -348,22 +393,102 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   clearSelection: () => set({ selection: [] }),
 
   pushHistory: (desc) => set((s) => {
-    const entry: HistoryEntry = { tracks: [...s.tracks], clips: { ...s.clips }, description: desc };
-    const newHistory = s.history.slice(0, s.historyIndex + 1);
-    newHistory.push(entry);
-    if (newHistory.length > 50) newHistory.shift();
-    return { history: newHistory, historyIndex: newHistory.length - 1 };
+    if (s.activeHistoryTransaction) return s;
+    const snapshot = cloneSnapshot(s.tracks, s.clips);
+    const entry: HistoryEntry = { ...snapshot, description: desc };
+    const nextPast = [...s.past, entry];
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+    return { past: nextPast, future: [] };
+  }),
+  beginHistoryTransaction: (desc) => set((s) => {
+    if (s.activeHistoryTransaction) return s;
+    const snapshot = cloneSnapshot(s.tracks, s.clips);
+    return { activeHistoryTransaction: { ...snapshot, description: desc } };
+  }),
+  commitHistoryTransaction: () => set((s) => {
+    const tx = s.activeHistoryTransaction;
+    if (!tx) return s;
+    if (snapshotsEqual(tx, { tracks: s.tracks, clips: s.clips })) {
+      return { activeHistoryTransaction: null };
+    }
+    const nextPast = [...s.past, tx];
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+    return { past: nextPast, future: [], activeHistoryTransaction: null };
   }),
   undo: () => set((s) => {
-    if (s.historyIndex < 0) return s;
-    const entry = s.history[s.historyIndex];
-    return { tracks: entry.tracks, clips: entry.clips, historyIndex: s.historyIndex - 1 };
+    if (s.past.length === 0) return s;
+    const previous = s.past[s.past.length - 1];
+    const nextPast = s.past.slice(0, -1);
+    const liveSnapshot = cloneSnapshot(s.tracks, s.clips);
+    const nextFuture = [...s.future, { ...liveSnapshot, description: previous.description }];
+    if (nextFuture.length > MAX_HISTORY_ENTRIES) {
+      nextFuture.splice(0, nextFuture.length - MAX_HISTORY_ENTRIES);
+    }
+    const restored = cloneSnapshot(previous.tracks, previous.clips);
+    return {
+      tracks: restored.tracks,
+      clips: restored.clips,
+      selection: s.selection.filter((id) => Boolean(restored.clips[id])),
+      past: nextPast,
+      future: nextFuture,
+      activeHistoryTransaction: null,
+    };
   }),
   redo: () => set((s) => {
-    if (s.historyIndex >= s.history.length - 1) return s;
-    const entry = s.history[s.historyIndex + 1];
-    return { tracks: entry.tracks, clips: entry.clips, historyIndex: s.historyIndex + 1 };
+    if (s.future.length === 0) return s;
+    const next = s.future[s.future.length - 1];
+    const nextFuture = s.future.slice(0, -1);
+    const liveSnapshot = cloneSnapshot(s.tracks, s.clips);
+    const nextPast = [...s.past, { ...liveSnapshot, description: next.description }];
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+    const restored = cloneSnapshot(next.tracks, next.clips);
+    return {
+      tracks: restored.tracks,
+      clips: restored.clips,
+      selection: s.selection.filter((id) => Boolean(restored.clips[id])),
+      past: nextPast,
+      future: nextFuture,
+      activeHistoryTransaction: null,
+    };
   }),
+
+  setSaveStatus: (status) => set({ saveStatus: status }),
+  setHasUnsavedChanges: (dirty) => set({ hasUnsavedChanges: dirty }),
+  hydrateDraft: (draft) => {
+    // Revoke any existing ephemeral blob URLs before replacing mediaFiles
+    if (typeof URL.revokeObjectURL === 'function') {
+      for (const file of get().mediaFiles) {
+        if (file.url.startsWith('blob:')) {
+          URL.revokeObjectURL(file.url);
+        }
+      }
+    }
+    set({
+      projectName: draft.projectName,
+      mediaFiles: draft.mediaFiles,
+      tracks: draft.tracks,
+      clips: draft.clips,
+      playhead: draft.playhead,
+      zoom: draft.zoom,
+      duration: draft.duration,
+      beatMarkers: draft.beatMarkers,
+      bpm: draft.bpm,
+      rippleMode: draft.rippleMode,
+      selection: [],
+      isPlaying: false,
+      past: [],
+      future: [],
+      activeHistoryTransaction: null,
+      saveStatus: 'saved',
+      hasUnsavedChanges: false,
+    });
+  },
 
   toggleSnap: () => set((s) => ({ snapEnabled: !s.snapEnabled })),
 

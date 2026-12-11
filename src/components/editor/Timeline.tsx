@@ -119,7 +119,7 @@ const TimelineClip = memo(function TimelineClip({
 
 /* ───── Track row - MEMOIZED ───── */
 const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalTracks, allTracks }: { track: Track; clips: Clip[]; zoom: number; trackIndex: number; totalTracks: number; allTracks: Track[] }) {
-  const { toggleTrackMute, toggleTrackLock, removeTrack, selectClip, selection, moveClip, updateClip, snapEnabled, playhead } = useEditorStore();
+  const { toggleTrackMute, toggleTrackLock, removeTrack, selectClip, selection, moveClip, updateClip, beginHistoryTransaction, commitHistoryTransaction, snapEnabled, playhead } = useEditorStore();
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
   const [dropHighlight, setDropHighlight] = useState(false);
 
@@ -132,6 +132,8 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
     const originalTrimStart = clip.trimStart;
     const originalTrackId = clip.trackId;
     let currentTrackId = originalTrackId;
+
+    beginHistoryTransaction(edge ? 'Trim clip' : 'Move clip');
 
     const onMove = (me: globalThis.MouseEvent) => {
       const dx = (me.clientX - startX) / zoom;
@@ -179,10 +181,11 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      commitHistoryTransaction();
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [zoom, moveClip, updateClip, snapEnabled, playhead, track.height, trackIndex, allTracks]);
+  }, [zoom, moveClip, updateClip, beginHistoryTransaction, commitHistoryTransaction, snapEnabled, playhead, track.height, trackIndex, allTracks]);
 
   return (
     <div
