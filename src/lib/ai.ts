@@ -4,6 +4,7 @@ import { useCaptionsStore, generateSRT } from '@/stores/captionsStore';
 import { useKeyframeStore, ANIMATABLE_PROPERTIES } from '@/stores/keyframeStore';
 import { detectBeats, estimateBPM, generateBeatSyncCuts } from '@/lib/audioAnalysis';
 import { analyzeVideoForReframe, buildReframeCropArgs, type TargetAspect } from '@/lib/smartCrop';
+import { clampClipSpeed, MAX_CLIP_SPEED, MIN_CLIP_SPEED } from '@/lib/clipSpeed';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -119,7 +120,11 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
     }
     case 'change_speed': {
       if (!selectedClip) return 'Error: No clip selected.';
-      const speed = (args.speed as number) ?? 1;
+      const rawSpeed = args.speed;
+      if (typeof rawSpeed !== 'number' || !Number.isFinite(rawSpeed) || rawSpeed <= 0) {
+        return `Error: Invalid speed "${String(rawSpeed)}". Speed must be a positive number between ${MIN_CLIP_SPEED} and ${MAX_CLIP_SPEED}.`;
+      }
+      const speed = clampClipSpeed(rawSpeed);
       store.setClipSpeed(selectedClip.id, speed);
       return `Set speed of "${selectedClip.label}" to ${speed}x`;
     }
@@ -375,7 +380,7 @@ function buildOpenAIToolDefs() {
     { type: 'function' as const, function: { name: 'compress_video', description: 'Compress video', parameters: { type: 'object', properties: { crf: { type: 'number' }, preset: { type: 'string', enum: ['ultrafast', 'fast', 'medium', 'slow'] } }, required: ['crf'] } } },
     { type: 'function' as const, function: { name: 'convert_format', description: 'Convert format', parameters: { type: 'object', properties: { format: { type: 'string', enum: ['mp4', 'webm', 'avi', 'mov', 'gif'] } }, required: ['format'] } } },
     { type: 'function' as const, function: { name: 'resize_video', description: 'Resize video', parameters: { type: 'object', properties: { width: { type: 'number' }, height: { type: 'number' } }, required: ['width', 'height'] } } },
-    { type: 'function' as const, function: { name: 'change_speed', description: 'Change speed', parameters: { type: 'object', properties: { speed: { type: 'number' } }, required: ['speed'] } } },
+    { type: 'function' as const, function: { name: 'change_speed', description: 'Change playback speed (0.25x to 4x)', parameters: { type: 'object', properties: { speed: { type: 'number', minimum: MIN_CLIP_SPEED, maximum: MAX_CLIP_SPEED } }, required: ['speed'] } } },
     { type: 'function' as const, function: { name: 'adjust_color', description: 'Adjust color', parameters: { type: 'object', properties: { brightness: { type: 'number' }, contrast: { type: 'number' }, saturation: { type: 'number' } } } } },
     { type: 'function' as const, function: { name: 'add_blur', description: 'Add blur', parameters: { type: 'object', properties: { type: { type: 'string' }, intensity: { type: 'number' } }, required: ['intensity'] } } },
     { type: 'function' as const, function: { name: 'reverse_video', description: 'Reverse video', parameters: { type: 'object', properties: {} } } },
