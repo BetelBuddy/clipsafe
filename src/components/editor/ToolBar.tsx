@@ -22,7 +22,8 @@ export function ToolBar() {
     importMediaBatchToTimeline,
   } = useEditorStore();
   const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
-  const { togglePanel, isPanelOpen } = useAiStore();
+  const isPanelOpen = useAiStore((s) => s.isPanelOpen);
+  const togglePanel = useAiStore((s) => s.togglePanel);
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);

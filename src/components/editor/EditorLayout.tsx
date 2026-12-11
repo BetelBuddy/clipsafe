@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
 
 function DesktopLayout() {
-  const { isPanelOpen } = useAiStore();
+  const isPanelOpen = useAiStore((s) => s.isPanelOpen);
   const { panelSizes, showMediaBin, showProperties, showCaptions, theaterMode } = useLayoutStore();
 
   const showRightPanel = showProperties || isPanelOpen || showCaptions;
