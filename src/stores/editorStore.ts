@@ -151,7 +151,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
-    const s = get();
     // Add to media bin
     set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
 

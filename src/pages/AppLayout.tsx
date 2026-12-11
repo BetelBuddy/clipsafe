@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Film, Menu, Search, Keyboard, ChevronDown, Sun, Moon } from 'lucide-react';
+import { Menu, Search, Keyboard, ChevronDown, Sun, Moon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { FFmpegLoader } from '@/components/FFmpegLoader';
 import { Button } from '@/components/ui/button';

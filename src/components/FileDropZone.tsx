@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Upload, Film, X } from 'lucide-react';
 import { useVideoStore } from '@/stores/videoStore';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const ACCEPTED = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/x-msvideo', 'video/x-flv', 'video/3gpp'];
 

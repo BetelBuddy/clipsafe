@@ -21,3 +21,9 @@ ClipSafe is a **Browser-side AI Media Platform**. It avoids server-side processi
 1.  **Never add Cloud Dependencies**: All processing must remain serverless.
 2.  **Maintain High Performance**: Be mindful of Wasm memory and bundle sizes.
 3.  **Privacy First**: No telemetry or data collection in any generated code.
+
+## Local Verification
+Run the following static checks locally before committing or opening a pull request:
+- `npm run lint` — runs ESLint with `--max-warnings=0` and strict unused-variable checks.
+- `npx tsc -p tsconfig.app.json --noEmit` — runs strict TypeScript typechecking across `src/`.
+
