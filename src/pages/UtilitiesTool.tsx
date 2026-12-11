@@ -5,7 +5,7 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, formatBytes, formatTime, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
-import { RotateCw, RotateCcw, FlipHorizontal, FlipVertical, Gauge, Camera, FileText, Upload } from 'lucide-react';
+import { RotateCw, Gauge, Camera, FileText, Upload } from 'lucide-react';
 
 export default function UtilitiesTool() {
   const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, isProcessing } = useVideoStore();
@@ -67,9 +67,9 @@ export default function UtilitiesTool() {
     const data = await ffmpeg.readFile('output.mp4');
     const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
     const url = URL.createObjectURL(blob);
-    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('wm.png'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('input'); } catch { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('wm.png'); } catch { /* Intentionally empty */ }
+    try { await ffmpeg.deleteFile('output.mp4'); } catch { /* Intentionally empty */ }
     store.setOutput(url, blob.size, 'watermarked_video.mp4');
   };
 

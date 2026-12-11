@@ -1,12 +1,16 @@
-import { useEditorStore, type FilterConfig } from '@/stores/editorStore';
+import { useEditorStore } from '@/stores/editorStore';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus, GripVertical, ChevronDown } from 'lucide-react';
+import { Trash2, Plus, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
-const AVAILABLE_FILTERS = [
+const AVAILABLE_FILTERS: {
+  type: string;
+  label: string;
+  defaults: Record<string, string | number | boolean>;
+}[] = [
   { type: 'blur', label: 'Blur', defaults: { intensity: 5 } },
   { type: 'sharpen', label: 'Sharpen', defaults: { intensity: 3 } },
   { type: 'brightness', label: 'Brightness', defaults: { value: 0 } },
@@ -178,7 +182,7 @@ export function PropertiesPanel() {
             <div className="text-muted-foreground text-[10px] text-center py-2">No filters applied</div>
           ) : (
             <div className="space-y-1">
-              {selectedClip.filters.map((f, i) => (
+              {selectedClip.filters.map((f) => (
                 <div key={f.id} className="flex items-center gap-1 bg-surface-elevated rounded px-2 py-1">
                   <GripVertical className="w-3 h-3 text-muted-foreground/40 cursor-grab flex-shrink-0" />
                   <span className="flex-1 text-[10px] font-medium">{f.type}</span>

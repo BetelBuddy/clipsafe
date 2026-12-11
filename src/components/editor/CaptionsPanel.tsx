@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { transcribeMedia } from '@/lib/transcribe';

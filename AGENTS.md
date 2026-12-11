@@ -21,3 +21,18 @@ ClipSafe is a **Browser-side AI Media Platform**. It avoids server-side processi
 1.  **Never add Cloud Dependencies**: All processing must remain serverless.
 2.  **Maintain High Performance**: Be mindful of Wasm memory and bundle sizes.
 3.  **Privacy First**: No telemetry or data collection in any generated code.
+
+## Static Checks & Pre-Commit Hooks
+Before committing changes, validate the entire repository with the strict static analysis checks:
+
+- **Lint**: `npm run lint` — runs `eslint . --max-warnings=0` with `@typescript-eslint/no-unused-vars` enforced as an error (and fails on any warnings).
+- **Typecheck**: `npx tsc -p tsconfig.app.json --noEmit` — validates TypeScript under `strict`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, and `noUnusedParameters`.
+- **Tests & Build**: `npm run test` and `npm run build`.
+
+### Automated Pre-Commit Hook (`husky` + `lint-staged`)
+- Running `npm install` automatically initializes git hooks via the `"prepare": "husky"` script in `package.json`, activating `.husky/pre-commit` on fresh clones.
+- Every `git commit` runs `.husky/pre-commit`, which executes:
+  1. `npx lint-staged` — runs `eslint --max-warnings=0` on staged `*.{ts,tsx}` files.
+  2. `npx tsc -p tsconfig.app.json --noEmit` — runs strict TypeScript typechecking across the app.
+- Commits are blocked with a non-zero exit code if any lint error, lint warning, or TypeScript error is detected.
+

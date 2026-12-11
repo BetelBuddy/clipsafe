@@ -1,11 +1,10 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Film, Keyboard, ChevronDown, Sun, Moon, Twitter } from 'lucide-react';
+import { Search, Keyboard, ChevronDown, Sun, Moon, Twitter } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Sidebar,

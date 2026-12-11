@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useCaptionsStore, type CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
-import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
+import { type CaptionStyle } from '@/lib/captionStyles';
 
 // Moved to src/lib/captionStyles.ts to avoid Fast Refresh warnings
 
@@ -81,8 +81,6 @@ export function CaptionOverlay({ captionStyle, onStyleChange, onCaptionClick, co
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   };
-
-  const text = visibleWords.map((w) => (captionStyle.uppercase ? w.text.toUpperCase() : w.text));
 
   return (
     <div

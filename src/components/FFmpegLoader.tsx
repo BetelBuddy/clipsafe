@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
 import { loadFFmpeg } from '@/lib/ffmpeg';
 import { useVideoStore } from '@/stores/videoStore';
-import { Loader2 } from 'lucide-react';
 
 export function FFmpegLoader({ children }: { children: React.ReactNode }) {
-  const { ffmpegLoaded, ffmpegLoading } = useVideoStore();
+  const { ffmpegLoaded } = useVideoStore();
 
   useEffect(() => {
     loadFFmpeg();

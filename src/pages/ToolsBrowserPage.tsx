@@ -1,11 +1,10 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { TOOLS, CATEGORIES, searchTools, type ToolDef, type ToolCategory } from '@/lib/toolRegistry';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Star, Clock, ChevronRight, Film, ArrowLeft, Twitter } from 'lucide-react';
+import { Search, Star, Clock, ChevronRight, ArrowLeft, Twitter } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -70,7 +69,6 @@ export default function ToolsBrowserPage() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'favorites' | 'recent'>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
-  const recents = useMemo(() => loadRecents(), []);
 
   const toggleFav = useCallback((id: string) => {
     setFavorites((prev) => {

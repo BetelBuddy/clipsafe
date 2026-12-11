@@ -16,7 +16,7 @@ interface VideoMeta {
 }
 
 export default function MetadataTool() {
-  const { file, fileUrl, fileName } = useVideoStore();
+  const { file, fileUrl } = useVideoStore();
   const [meta, setMeta] = useState<VideoMeta | null>(null);
   const [copied, setCopied] = useState(false);
 

@@ -151,7 +151,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
-    const s = get();
     // Add to media bin
     set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
 
@@ -221,7 +220,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   removeClip: (id) => {
     get().pushHistory('Delete clip');
     set((s) => {
-      const { [id]: _, ...rest } = s.clips;
+      const rest = { ...s.clips };
+      delete rest[id];
       return { clips: rest, selection: s.selection.filter((x) => x !== id) };
     });
   },
