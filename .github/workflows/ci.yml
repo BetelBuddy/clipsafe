@@ -20,9 +20,15 @@ jobs:
     
     - name: Install dependencies
       run: npm install
-    
-    - name: Run Build
-      run: npm run build
-    
+
+    - name: Run Typecheck
+      run: npm run typecheck
+
     - name: Run Lint
       run: npm run lint
+
+    - name: Run Tests
+      run: npm test
+
+    - name: Run Build
+      run: npm run build
