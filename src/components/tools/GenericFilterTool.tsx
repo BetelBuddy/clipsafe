@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo, useRef, useId } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegCommand } from '@/lib/ffmpeg';
+import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -8,99 +8,511 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Zap } from 'lucide-react';
+import {
+  Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles,
+} from 'lucide-react';
 
-export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'toggle';
+export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'textarea' | 'color' | 'toggle';
+export type ParamValue = number | string | boolean;
+export type ParamRecord = Record<string, ParamValue>;
 
 export interface ToolParam {
   id: string;
   label: string;
   type: ParamType;
-  defaultValue: number | string | boolean;
-  // Slider
+  defaultValue: ParamValue;
+  description?: string;
+  unit?: string;
   min?: number;
   max?: number;
   step?: number;
-  // Select
   options?: { label: string; value: string }[];
-  // Number
   placeholder?: string;
 }
 
+export interface ToolPreset {
+  label: string;
+  values: Partial<ParamRecord>;
+}
+
+export interface MultiInputConfig {
+  label: string;
+  description?: string;
+  accept?: string;
+  minExtra?: number;
+  maxExtra: number;
+  /** Optional prefix used when mounting extra files in FFmpeg MEMFS (defaults to 'input_') */
+  filePrefix?: string;
+}
+
+export interface ExtraFileConfig {
+  id: string;
+  label: string;
+  description?: string;
+  accept: string;
+  mountName: string;
+  required?: boolean;
+}
+
+export interface BuildArgsContext {
+  duration: number;
+  width: number;
+  height: number;
+  extraVideoCount: number;
+  extraVideoNames: string[];
+  hasExtraFile: boolean;
+  extraFileName?: string;
+  hasAudio: boolean;
+}
+
+export interface BuildArgsResult {
+  args: string[];
+  outputFileName: string;
+  outputPattern?: { prefix: string; ext: string; maxPreviews?: number };
+  analyzeOnly?: boolean;
+}
+
+export interface AnalysisSummary {
+  headline: string;
+  metrics: { label: string; value: string }[];
+  columns?: string[];
+  rows?: (string | number)[][];
+  rawJson?: unknown;
+}
+
+export interface PreviewOverlayConfig {
+  text: string;
+  position?: 'top' | 'center' | 'bottom';
+  color?: string;
+  bgColor?: string;
+  fontSize?: number;
+  uppercase?: boolean;
+}
+
 export interface FilterToolConfig {
+  id?: string;
   title: string;
   description: string;
+  badge?: string;
   params: ToolParam[];
-  buildArgs: (params: Record<string, number | string | boolean>, inputExt: string) => { args: string[]; outputFileName: string };
+  presets?: ToolPreset[];
+  multiInput?: MultiInputConfig;
+  extraFile?: ExtraFileConfig;
+  validate?: (params: ParamRecord, ctx: BuildArgsContext) => string | null;
+  buildArgs: (params: ParamRecord, inputExt: string, ctx?: Partial<BuildArgsContext>) => BuildArgsResult;
+  getPreviewStyle?: (params: ParamRecord) => React.CSSProperties;
+  getPreviewOverlay?: (params: ParamRecord) => PreviewOverlayConfig | null;
+  parseAnalysis?: (logs: string[], params: ParamRecord, ctx: BuildArgsContext) => AnalysisSummary;
+  actionLabel?: string;
 }
 
 interface Props {
   config: FilterToolConfig;
 }
 
+function createInitialValues(params: ToolParam[]): ParamRecord {
+  const init: ParamRecord = {};
+  params.forEach((p) => { init[p.id] = p.defaultValue; });
+  return init;
+}
+
 export default function GenericFilterTool({ config }: Props) {
-  const { file, fileUrl, isProcessing, outputUrl, outputSize, outputFileName, fileName } = useVideoStore();
+  const baseId = useId();
+  const {
+    file,
+    fileUrl,
+    fileDuration,
+    fileWidth,
+    fileHeight,
+    isProcessing,
+    outputUrl,
+    fileName,
+  } = useVideoStore();
 
-  const [values, setValues] = useState<Record<string, number | string | boolean>>(() => {
-    const init: Record<string, number | string | boolean> = {};
-    config.params.forEach((p) => { init[p.id] = p.defaultValue; });
-    return init;
-  });
+  const [values, setValues] = useState<ParamRecord>(() => createInitialValues(config.params));
+  const [extraVideos, setExtraVideos] = useState<File[]>([]);
+  const [extraFile, setExtraFile] = useState<File | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisSummary | null>(null);
+  const [copiedJson, setCopiedJson] = useState(false);
 
-  const setValue = useCallback((id: string, val: number | string | boolean) => {
+  const extraVideoInputRef = useRef<HTMLInputElement>(null);
+  const extraFileInputRef = useRef<HTMLInputElement>(null);
+
+  const setValue = useCallback((id: string, val: ParamValue) => {
     setValues((prev) => ({ ...prev, [id]: val }));
+    setErrorMsg(null);
   }, []);
+
+  const applyPreset = useCallback((preset: ToolPreset) => {
+    setValues((prev) => ({ ...prev, ...(preset.values as ParamRecord) }));
+    setErrorMsg(null);
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setValues(createInitialValues(config.params));
+    setErrorMsg(null);
+  }, [config.params]);
+
+  const buildCtx = useMemo<BuildArgsContext>(() => {
+    const prefix = config.multiInput?.filePrefix || 'input_';
+    return {
+      duration: fileDuration || 10,
+      width: fileWidth || 1280,
+      height: fileHeight || 720,
+      extraVideoCount: extraVideos.length,
+      extraVideoNames: extraVideos.map((_, i) => `${prefix}${i + 1}`),
+      hasExtraFile: Boolean(extraFile),
+      extraFileName: extraFile ? config.extraFile?.mountName : undefined,
+      hasAudio: true,
+    };
+  }, [fileDuration, fileWidth, fileHeight, extraVideos, extraFile, config.multiInput, config.extraFile]);
+
+  const previewStyle = useMemo<React.CSSProperties>(() => {
+    try {
+      return config.getPreviewStyle ? config.getPreviewStyle(values) : {};
+    } catch {
+      return {};
+    }
+  }, [config, values]);
+
+  const previewOverlay = useMemo<PreviewOverlayConfig | null>(() => {
+    try {
+      return config.getPreviewOverlay ? config.getPreviewOverlay(values) : null;
+    } catch {
+      return null;
+    }
+  }, [config, values]);
+
+  const handleAddExtraVideos = (files: FileList | null) => {
+    if (!files || !config.multiInput) return;
+    const max = config.multiInput.maxExtra;
+    const added = Array.from(files);
+    setExtraVideos((prev) => [...prev, ...added].slice(0, max));
+    setErrorMsg(null);
+  };
 
   const handleProcess = async () => {
     if (!file) return;
-    const ext = fileName.split('.').pop() || 'mp4';
-    const { args, outputFileName: outName } = config.buildArgs(values, ext);
-    await runFFmpegCommand(file, args, outName);
+    setErrorMsg(null);
+    setAnalysis(null);
+
+    if (config.extraFile?.required && !extraFile) {
+      setErrorMsg(`Please upload a ${config.extraFile.label} first.`);
+      return;
+    }
+
+    if (config.multiInput?.minExtra && extraVideos.length < config.multiInput.minExtra) {
+      setErrorMsg(`Please add at least ${config.multiInput.minExtra} additional clip(s).`);
+      return;
+    }
+
+    if (config.validate) {
+      const validationError = config.validate(values, buildCtx);
+      if (validationError) {
+        setErrorMsg(validationError);
+        return;
+      }
+    }
+
+    const ext = fileName.split('.').pop()?.toLowerCase() || 'mp4';
+    const built = config.buildArgs(values, ext, buildCtx);
+
+    const extraInputs: ExtraInputFile[] = [];
+    const prefix = config.multiInput?.filePrefix || 'input_';
+    extraVideos.forEach((f, idx) => {
+      extraInputs.push({ name: `${prefix}${idx + 1}`, file: f });
+    });
+    if (extraFile && config.extraFile) {
+      extraInputs.push({ name: config.extraFile.mountName, file: extraFile });
+    }
+
+    try {
+      const result = await runFFmpegCommand(file, built.args, built.outputFileName, {
+        label: `Running ${config.title}...`,
+        extraInputs,
+        outputPattern: built.outputPattern,
+        analyzeOnly: built.analyzeOnly,
+      });
+
+      if (built.analyzeOnly && config.parseAnalysis) {
+        setAnalysis(config.parseAnalysis(result.logs || [], values, buildCtx));
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Processing failed. Check your input file and parameters.';
+      setErrorMsg(msg);
+    }
+  };
+
+  const handleCopyJson = () => {
+    if (!analysis) return;
+    navigator.clipboard.writeText(JSON.stringify(analysis.rawJson ?? analysis, null, 2));
+    setCopiedJson(true);
+    setTimeout(() => setCopiedJson(false), 2000);
+  };
+
+  const handleDownloadJson = () => {
+    if (!analysis) return;
+    const blob = new Blob([JSON.stringify(analysis.rawJson ?? analysis, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(config.id || config.title.toLowerCase().replace(/\s+/g, '_'))}_report.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{config.title}</h1>
-        <p className="text-muted-foreground text-sm mt-1">{config.description}</p>
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold">{config.title}</h1>
+            {config.badge && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
+                {config.badge}
+              </span>
+            )}
+          </div>
+          <p className="text-muted-foreground text-sm mt-1">{config.description}</p>
+        </div>
+        {file && config.params.length > 0 && (
+          <Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground">
+            <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+            Reset Defaults
+          </Button>
+        )}
       </div>
 
       {!file && <FileDropZone />}
 
       {file && fileUrl && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Preview */}
-          <div className="rounded-lg overflow-hidden bg-card border border-border">
-            <video src={fileUrl} controls className="w-full aspect-video object-contain bg-background" />
+          {/* Preview Column */}
+          <div className="space-y-3">
+            <div className="rounded-lg overflow-hidden bg-card border border-border relative">
+              <video
+                src={fileUrl}
+                controls
+                style={previewStyle}
+                className="w-full aspect-video object-contain bg-background transition-all duration-150"
+              />
+              {previewOverlay && previewOverlay.text && (
+                <div
+                  className={`pointer-events-none absolute inset-x-4 flex justify-center ${
+                    previewOverlay.position === 'top'
+                      ? 'top-4'
+                      : previewOverlay.position === 'center'
+                      ? 'top-1/2 -translate-y-1/2'
+                      : 'bottom-12'
+                  }`}
+                >
+                  <span
+                    className="px-3 py-1 rounded text-center font-bold drop-shadow-md max-w-full truncate"
+                    style={{
+                      color: previewOverlay.color || '#ffffff',
+                      backgroundColor: previewOverlay.bgColor || 'rgba(0,0,0,0.45)',
+                      fontSize: `${Math.max(12, Math.min(34, Math.round((previewOverlay.fontSize || 36) * 0.45)))}px`,
+                      textTransform: previewOverlay.uppercase ? 'uppercase' : 'none',
+                    }}
+                  >
+                    {previewOverlay.text}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+              <span className="truncate max-w-[60%] font-mono">{fileName}</span>
+              <span className="font-mono">
+                {fileWidth > 0 ? `${fileWidth}×${fileHeight}` : ''}{fileDuration > 0 ? ` · ${formatTime(fileDuration)}` : ''}
+              </span>
+            </div>
+
+            {/* Multi-video clip selector */}
+            {config.multiInput && (
+              <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-sm font-medium">{config.multiInput.label}</Label>
+                    {config.multiInput.description && (
+                      <p className="text-xs text-muted-foreground mt-0.5">{config.multiInput.description}</p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={extraVideos.length >= config.multiInput.maxExtra}
+                    onClick={() => extraVideoInputRef.current?.click()}
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    Add Clip ({extraVideos.length}/{config.multiInput.maxExtra})
+                  </Button>
+                  <input
+                    ref={extraVideoInputRef}
+                    type="file"
+                    accept={config.multiInput.accept || 'video/*'}
+                    multiple={config.multiInput.maxExtra > 1}
+                    className="hidden"
+                    onChange={(e) => {
+                      handleAddExtraVideos(e.target.files);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+
+                {extraVideos.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {extraVideos.map((v, i) => (
+                      <div key={`${v.name}-${i}`} className="flex items-center justify-between text-xs bg-muted/40 rounded px-2.5 py-1.5">
+                        <span className="truncate font-mono">
+                          Clip {i + 2}: {v.name} ({formatBytes(v.size)})
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove clip ${i + 2}`}
+                          className="h-6 w-6"
+                          onClick={() => setExtraVideos((prev) => prev.filter((_, idx) => idx !== i))}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">
+                    {config.multiInput.minExtra
+                      ? `Add at least ${config.multiInput.minExtra} more video clip(s) to compose.`
+                      : 'Optional: add another clip to compose multiple videos, or run on the primary video alone.'}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Secondary file input (Image overlay, .cube LUT, .srt) */}
+            {config.extraFile && (
+              <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-sm font-medium">{config.extraFile.label}</Label>
+                    {config.extraFile.description && (
+                      <p className="text-xs text-muted-foreground mt-0.5">{config.extraFile.description}</p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => extraFileInputRef.current?.click()}
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" />
+                    {extraFile ? 'Change File' : 'Upload File'}
+                  </Button>
+                  <input
+                    ref={extraFileInputRef}
+                    type="file"
+                    accept={config.extraFile.accept}
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      setExtraFile(f);
+                      setErrorMsg(null);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+                {extraFile && (
+                  <div className="flex items-center justify-between text-xs bg-muted/40 rounded px-2.5 py-1.5">
+                    <span className="truncate font-mono">{extraFile.name} ({formatBytes(extraFile.size)})</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Remove secondary file"
+                      className="h-6 w-6"
+                      onClick={() => setExtraFile(null)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Controls */}
-          <div className="space-y-5 bg-card border border-border rounded-lg p-5">
-            {config.params.map((param) => (
-              <div key={param.id} className="space-y-2">
-                <Label className="text-sm font-medium">{param.label}</Label>
+          {/* Controls Column */}
+          <div className="space-y-4 bg-card border border-border rounded-lg p-5">
+            {config.presets && config.presets.length > 0 && (
+              <div className="space-y-2 pb-3 border-b border-border/60">
+                <Label className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                  Quick Presets
+                </Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {config.presets.map((preset) => (
+                    <Button
+                      key={preset.label}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs px-2.5"
+                      onClick={() => applyPreset(preset)}
+                    >
+                      {preset.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {config.params.map((param) => {
+              const fieldId = `${baseId}-${param.id}`;
+              const labelId = `${fieldId}-label`;
+
+              return (
+              <div key={param.id} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  {param.type === 'slider' ? (
+                    <Label id={labelId} className="text-sm font-medium">
+                      {param.label}
+                    </Label>
+                  ) : (
+                    <Label htmlFor={fieldId} className="text-sm font-medium">
+                      {param.label}
+                    </Label>
+                  )}
+                  {param.type === 'slider' && (
+                    <span className="text-xs font-mono text-muted-foreground">
+                      {values[param.id]}{param.unit ? ` ${param.unit}` : ''}
+                    </span>
+                  )}
+                </div>
+
+                {param.description && (
+                  <p className="text-xs text-muted-foreground">{param.description}</p>
+                )}
 
                 {param.type === 'slider' && (
-                  <div className="flex items-center gap-3">
-                    <Slider
-                      value={[values[param.id] as number]}
-                      onValueChange={([v]) => setValue(param.id, v)}
-                      min={param.min || 0}
-                      max={param.max || 100}
-                      step={param.step || 1}
-                      className="flex-1"
-                    />
-                    <span className="text-xs font-mono text-muted-foreground w-12 text-right">
-                      {values[param.id]}
-                    </span>
-                  </div>
+                  <Slider
+                    aria-labelledby={labelId}
+                    value={[Number(values[param.id])]}
+                    onValueChange={([v]) => setValue(param.id, v)}
+                    min={param.min ?? 0}
+                    max={param.max ?? 100}
+                    step={param.step ?? 1}
+                    className="py-1"
+                  />
                 )}
 
                 {param.type === 'select' && (
-                  <Select value={values[param.id] as string} onValueChange={(v) => setValue(param.id, v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select value={String(values[param.id])} onValueChange={(v) => setValue(param.id, v)}>
+                    <SelectTrigger id={fieldId}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {param.options?.map((o) => (
                         <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -110,40 +522,141 @@ export default function GenericFilterTool({ config }: Props) {
                 )}
 
                 {param.type === 'number' && (
-                  <Input
-                    type="number"
-                    value={values[param.id] as number}
-                    onChange={(e) => setValue(param.id, parseFloat(e.target.value) || 0)}
-                    placeholder={param.placeholder}
-                    min={param.min}
-                    max={param.max}
-                    step={param.step}
-                  />
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id={fieldId}
+                      type="number"
+                      value={Number(values[param.id])}
+                      onChange={(e) => setValue(param.id, parseFloat(e.target.value) || 0)}
+                      placeholder={param.placeholder}
+                      min={param.min}
+                      max={param.max}
+                      step={param.step}
+                    />
+                    {param.unit && (
+                      <span className="text-xs font-mono text-muted-foreground shrink-0">{param.unit}</span>
+                    )}
+                  </div>
                 )}
 
                 {param.type === 'text' && (
                   <Input
+                    id={fieldId}
                     type="text"
-                    value={values[param.id] as string}
+                    value={String(values[param.id])}
                     onChange={(e) => setValue(param.id, e.target.value)}
                     placeholder={param.placeholder}
                   />
                 )}
 
-                {param.type === 'toggle' && (
-                  <Switch
-                    checked={values[param.id] as boolean}
-                    onCheckedChange={(v) => setValue(param.id, v)}
+                {param.type === 'textarea' && (
+                  <Textarea
+                    id={fieldId}
+                    value={String(values[param.id])}
+                    onChange={(e) => setValue(param.id, e.target.value)}
+                    placeholder={param.placeholder}
+                    rows={3}
                   />
                 )}
-              </div>
-            ))}
 
-            <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-4" size="lg">
-              <Zap className="w-4 h-4 mr-2" />
-              Apply {config.title}
+                {param.type === 'color' && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      id={fieldId}
+                      type="color"
+                      value={String(values[param.id]).startsWith('#') ? String(values[param.id]) : '#ffffff'}
+                      onChange={(e) => setValue(param.id, e.target.value)}
+                      className="h-9 w-12 rounded border border-border bg-background cursor-pointer p-0.5"
+                    />
+                    <Input
+                      type="text"
+                      aria-label={`${param.label} hex value`}
+                      value={String(values[param.id])}
+                      onChange={(e) => setValue(param.id, e.target.value)}
+                      className="font-mono text-xs"
+                    />
+                  </div>
+                )}
+
+                {param.type === 'toggle' && (
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <Switch
+                      id={fieldId}
+                      checked={Boolean(values[param.id])}
+                      onCheckedChange={(v) => setValue(param.id, v)}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      {values[param.id] ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </div>
+                )}
+              </div>
+              );
+            })}
+
+            {errorMsg && (
+              <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="whitespace-pre-wrap break-words">{errorMsg}</span>
+              </div>
+            )}
+
+            <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-2" size="lg">
+              <Zap className="w-4 h-4 mr-2" aria-hidden="true" />
+              {config.actionLabel || `Apply ${config.title}`}
             </Button>
           </div>
+        </div>
+      )}
+
+      {/* Analysis Results Panel */}
+      {analysis && (
+        <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h3 className="font-semibold text-base">{analysis.headline}</h3>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={handleCopyJson}>
+                {copiedJson ? <Check className="w-3.5 h-3.5 mr-1" /> : <Copy className="w-3.5 h-3.5 mr-1" />}
+                {copiedJson ? 'Copied' : 'Copy JSON'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadJson}>
+                <Download className="w-3.5 h-3.5 mr-1" />
+                Export JSON
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {analysis.metrics.map((m) => (
+              <div key={m.label} className="rounded-md border border-border/60 bg-muted/40 p-3">
+                <span className="text-xs text-muted-foreground block">{m.label}</span>
+                <span className="font-mono font-semibold text-sm">{m.value}</span>
+              </div>
+            ))}
+          </div>
+
+          {analysis.columns && analysis.rows && analysis.rows.length > 0 && (
+            <div className="overflow-x-auto rounded-md border border-border">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/60">
+                  <tr>
+                    {analysis.columns.map((c) => (
+                      <th key={c} className="text-left px-3 py-2 font-medium text-muted-foreground">{c}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.rows.map((row, rIdx) => (
+                    <tr key={rIdx} className="border-t border-border/50">
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} className="px-3 py-2 font-mono">{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

@@ -22,7 +22,9 @@ export function DynamicToolLoader() {
 
   return (
     <Suspense fallback={<LoadingSpinner />}>
-      <ToolComponent />
+      <ToolComponent key={tool.id} />
     </Suspense>
   );
 }
+
+export default DynamicToolLoader;

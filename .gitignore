@@ -15,6 +15,7 @@ bun.lockb
 # Build
 dist/
 dist-ssr/
+public/ffmpeg/
 
 # Environment
 .env
@@ -40,5 +41,6 @@ Thumbs.db
 *.diff
 
 # Scripts & Automation
-scripts/
+scripts/*
+!scripts/*.mjs
 *.py

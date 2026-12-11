@@ -1,52 +1,148 @@
-import { useRef, useEffect, useState, useCallback } from 'react';
-import { useEditorStore } from '@/stores/editorStore';
+import { useRef, useEffect, useState, useCallback, useMemo, memo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  useEditorStore,
+  ASPECT_RATIO_DIMENSIONS,
+  DEFAULT_CLIP_TRANSFORM,
+  type AspectRatio,
+  type Clip,
+  type FilterConfig,
+} from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimize, Upload, Film } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
+  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move,
+} from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
-import { buildMediaFile } from '@/lib/mediaImport';
+import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
+import {
+  buildClipVisualEffects,
+  clampMediaPlaybackRate,
+  clampMediaVolume,
+  evaluateTimelineAtPlayhead,
+  extractActiveTextOverlays,
+  formatShuttleIndicator,
+  getTimelineDuration,
+  type NormalizedTextOverlay,
+} from '@/lib/previewEngine';
 import { CaptionOverlay } from './CaptionOverlay';
 import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
 import { CaptionPropertiesPanel } from './CaptionPropertiesPanel';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
-const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4, 8];
+const ASPECT_RATIOS: AspectRatio[] = ['16:9', '9:16', '1:1', '4:5'];
+const REVERSE_SEEK_THROTTLE_MS = 66;
 
-/** Renders live text overlays from clip filters on top of the video */
-function TextOverlays({ clipId }: { clipId: string }) {
-  const clip = useEditorStore((s) => s.clips[clipId]);
-  if (!clip) return null;
+/** Convert clip FilterConfig array into live CSS filter string + vignette intensity */
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildCssFilterString(filters: FilterConfig[], extraBlur = 0): { cssFilter: string; vignette: number } {
+  const parts: string[] = [];
+  let vignette = 0;
 
-  const textFilters = clip.filters.filter((f) => f.type === 'text-overlay');
-  if (textFilters.length === 0) return null;
+  for (const f of filters) {
+    const p = f.params;
+    switch (f.type) {
+      case 'blur':
+        parts.push(`blur(${Number(p.intensity ?? p.radius ?? 5)}px)`);
+        break;
+      case 'brightness':
+        parts.push(`brightness(${1 + Number(p.value ?? 0)})`);
+        break;
+      case 'contrast':
+        parts.push(`contrast(${Number(p.value ?? 1)})`);
+        break;
+      case 'saturation':
+        parts.push(`saturate(${Number(p.value ?? 1)})`);
+        break;
+      case 'color-adjust': {
+        const b = 1 + Number(p.brightness ?? 0);
+        const c = Number(p.contrast ?? 1);
+        const s = Number(p.saturation ?? 1);
+        parts.push(`brightness(${b}) contrast(${c}) saturate(${s})`);
+        break;
+      }
+      case 'hue-shift':
+        parts.push(`hue-rotate(${Number(p.value ?? 0)}deg)`);
+        break;
+      case 'sepia':
+        parts.push('sepia(1)');
+        break;
+      case 'vintage':
+        parts.push('sepia(0.35) contrast(1.15) saturate(0.8) brightness(0.95)');
+        break;
+      case 'grayscale':
+      case 'black-white':
+        parts.push('grayscale(1)');
+        break;
+      case 'invert':
+      case 'negate':
+        parts.push('invert(1)');
+        break;
+      case 'sharpen':
+        parts.push('contrast(1.12)');
+        break;
+      case 'vignette':
+        vignette = Math.max(vignette, Number(p.intensity ?? p.angle ?? 0.5));
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (extraBlur > 0) parts.push(`blur(${extraBlur}px)`);
+  return { cssFilter: parts.join(' '), vignette };
+}
+
+function getClipKeyframeProps(clipId: string, playhead: number): Record<string, number> {
+  const kfStore = useKeyframeStore.getState();
+  const properties = kfStore.getClipProperties(clipId);
+  if (properties.length === 0) return {};
+
+  const props: Record<string, number> = {};
+  for (const prop of properties) {
+    props[prop] = kfStore.getInterpolatedValue(clipId, prop, playhead);
+  }
+  return props;
+}
+
+/** Renders normalized live text overlays from clip text-overlay filters */
+function TextOverlays({ overlays }: { overlays: NormalizedTextOverlay[] }) {
+  if (overlays.length === 0) return null;
 
   return (
     <>
-      {textFilters.map((f) => {
-        const text = (f.params.text as string) || '';
-        const x = (f.params.x as number) ?? 50;
-        const y = (f.params.y as number) ?? 400;
-        const fontSize = (f.params.fontSize as number) ?? 24;
-        const color = (f.params.color as string) || 'white';
+      {overlays.map((o) => {
+        const textShadow = o.shadow
+          ? `${o.shadowX}px ${o.shadowY}px 8px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.65)`
+          : undefined;
 
         return (
           <div
-            key={f.id}
-            className="absolute pointer-events-none select-none"
+            key={`${o.clipId}-${o.id}`}
+            data-testid="preview-text-overlay"
+            className="absolute pointer-events-none select-none text-center"
             style={{
-              left: `${Math.min(Math.max(x, 0), 100)}%`,
-              top: `${Math.min(Math.max(y, 0), 100)}%`,
+              left: `${o.xPercent}%`,
+              top: `${o.yPercent}%`,
               transform: 'translate(-50%, -50%)',
-              fontSize: `${Math.min(Math.max(fontSize, 8), 120)}px`,
-              color,
-              textShadow: '0 2px 8px rgba(0,0,0,0.8), 0 0 2px rgba(0,0,0,0.6)',
+              fontSize: `${o.fontSize}px`,
+              color: o.color,
+              textShadow,
+              WebkitTextStroke: o.outline > 0 ? `${o.outline}px ${o.outlineColor}` : undefined,
+              backgroundColor: o.bg ? o.bgColor : undefined,
+              padding: o.bg ? '4px 10px' : undefined,
+              borderRadius: o.bg ? '4px' : undefined,
               fontWeight: 700,
               whiteSpace: 'nowrap',
               zIndex: 20,
             }}
           >
-            {text}
+            {o.text}
           </div>
         );
       })}
@@ -54,69 +150,362 @@ function TextOverlays({ clipId }: { clipId: string }) {
   );
 }
 
-/** Interpolates keyframed properties and applies them to video wrapper */
-function useKeyframeInterpolation(clipId: string | null, playhead: number) {
-  const { getInterpolatedValue, getClipKeyframes } = useKeyframeStore();
-  if (!clipId) return {};
+const PreviewScrubSlider = memo(function PreviewScrubSlider({
+  effectiveDuration,
+  setPlayhead,
+}: {
+  effectiveDuration: number;
+  setPlayhead: (t: number) => void;
+}) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <Slider
+      value={[Math.min(playhead, effectiveDuration)]}
+      onValueChange={([v]) => setPlayhead(v)}
+      max={effectiveDuration}
+      step={0.01}
+      aria-label="Playback position"
+      className="h-2"
+    />
+  );
+});
 
-  const kfs = getClipKeyframes(clipId);
-  if (kfs.length === 0) return {};
-
-  const props: Record<string, number> = {};
-  const properties = [...new Set(kfs.map(k => k.property))];
-  for (const prop of properties) {
-    props[prop] = getInterpolatedValue(clipId, prop, playhead);
-  }
-  return props;
-}
+const PreviewTimecode = memo(function PreviewTimecode({
+  effectiveDuration,
+  fps,
+}: {
+  effectiveDuration: number;
+  fps: number;
+}) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <>
+      <span id="timecode-display" data-testid="preview-timecode" className="font-mono text-[10px] text-muted-foreground ml-1">
+        {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
+      </span>
+      <span id="timecode-frame" className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">
+        · F{Math.floor(playhead * fps)}
+      </span>
+    </>
+  );
+});
 
 export function PreviewPlayer() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const videoAreaRef = useRef<HTMLDivElement>(null);
-  const { playhead, setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importAndAddToTimeline, selection, clips } = useEditorStore();
+  const fallbackVideoRef = useRef<HTMLVideoElement>(null);
+  const videoElsRef = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  const lastReverseSeekRef = useRef<number>(-Infinity);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
+    playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips,
+    tracks, aspectRatio, setAspectRatio, fps, updateClipTransform,
+  } = useEditorStore(
+    useShallow((s) => ({
+      setPlayhead: s.setPlayhead,
+      stepFrame: s.stepFrame,
+      isPlaying: s.isPlaying,
+      setPlaying: s.setPlaying,
+      mediaFiles: s.mediaFiles,
+      playbackRate: s.playbackRate,
+      setPlaybackRate: s.setPlaybackRate,
+      importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+      selection: s.selection,
+      clips: s.clips,
+      tracks: s.tracks,
+      aspectRatio: s.aspectRatio,
+      setAspectRatio: s.setAspectRatio,
+      fps: s.fps,
+      updateClipTransform: s.updateClipTransform,
+    })),
+  );
+
+  // Subscribe only to active clip IDs at playhead so PreviewPlayer doesn't re-render on every tick
+  const activeClipSignature = useEditorStore((s) => {
+    const t = s.playhead;
+    return Object.values(s.clips)
+      .filter((c) => c.duration > 0 && t >= c.startOnTimeline && t < c.startOnTimeline + c.duration)
+      .map((c) => c.id)
+      .sort()
+      .join(',');
+  });
+  const playheadAtChange = useEditorStore.getState().playhead;
+  const keyframes = useKeyframeStore((s) => s.keyframes);
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
+
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [videoMeta, setVideoMeta] = useState<{ w: number; h: number; dur: number } | null>(null);
-  const [scrubbing, setScrubbing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
   const [showCaptionProps, setShowCaptionProps] = useState(false);
+  const [transformMode, setTransformMode] = useState(true);
 
-  const firstVideo = mediaFiles.find((f) => f.type === 'video');
-  const src = firstVideo?.url;
+  const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
+  volumeRef.current = volume;
+  mutedRef.current = muted;
 
-  const selectedClipId = selection.length === 1 ? selection[0] : null;
-  const hasTextOverlays = selectedClipId && clips[selectedClipId]?.filters.some(f => f.type === 'text-overlay');
+  const hasClips = Object.keys(clips).length > 0;
+  const hasContent = mediaFiles.length > 0 || hasClips;
 
-  // Keyframe interpolation
-  const kfProps = useKeyframeInterpolation(selectedClipId, playhead);
+  const hasSoloTrack = useMemo(() => tracks.some((t) => t.solo), [tracks]);
+  const isTrackVisible = useCallback(
+    (trackId: string) => {
+      const t = tracks.find((tr) => tr.id === trackId);
+      if (!t || t.visible === false) return false;
+      return true;
+    },
+    [tracks],
+  );
+  const isTrackAudioMuted = useCallback(
+    (trackId: string) => {
+      const t = tracks.find((tr) => tr.id === trackId);
+      if (!t) return true;
+      if (hasSoloTrack) return !t.solo;
+      return t.muted;
+    },
+    [tracks, hasSoloTrack],
+  );
 
+  // Evaluate timeline clips at playhead using previewEngine
+  const evaluation = useMemo(
+    () => evaluateTimelineAtPlayhead(tracks, clips, mediaFiles, playheadAtChange),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tracks, clips, mediaFiles, activeClipSignature],
+  );
+
+  const visibleVisualClips = useMemo(
+    () => evaluation.visualClips.filter((ac) => isTrackVisible(ac.track.id)),
+    [evaluation.visualClips, isTrackVisible],
+  );
+
+  const activeTextClips = useMemo(
+    () =>
+      evaluation.allActiveClips
+        .filter((ac) => ac.clip.type === 'text' && ac.clip.textContent && isTrackVisible(ac.track.id))
+        .map((ac) => ac.clip),
+    [evaluation.allActiveClips, isTrackVisible],
+  );
+
+  const fallbackMedia = useMemo(() => {
+    if (hasClips) return null;
+    return mediaFiles.find((m) => m.type === 'video' || m.type === 'image') || null;
+  }, [hasClips, mediaFiles]);
+
+  const primaryVisualClip: Clip | null = useMemo(() => {
+    if (visibleVisualClips.length > 0) {
+      return visibleVisualClips[visibleVisualClips.length - 1].clip;
+    }
+    return null;
+  }, [visibleVisualClips]);
+
+  const dims = ASPECT_RATIO_DIMENSIONS[aspectRatio];
+
+  const activeTextOverlays = useMemo(
+    () => extractActiveTextOverlays(evaluation.allActiveClips, dims.width, dims.height),
+    [evaluation.allActiveClips, dims.width, dims.height],
+  );
+
+  const exportOnlyFilters = evaluation.exportOnlyFilters;
+  const shuttleIndicator = formatShuttleIndicator(isPlaying, playbackRate);
+  const selectRate = playbackRate > 0 && PLAYBACK_RATES.includes(playbackRate) ? playbackRate : 1;
+
+  const effectiveDuration = useMemo(() => {
+    const timelineDur = getTimelineDuration(clips, fallbackMedia?.duration || 0);
+    return Math.max(timelineDur, 1);
+  }, [clips, fallbackMedia]);
+
+  const syncElement = useCallback(
+    (
+      el: HTMLMediaElement,
+      sourceTime: number,
+      clipSpeed: number,
+      clipVolume: number,
+      trackMuted: boolean,
+      currentRate: number,
+      playing: boolean,
+      timestamp: number,
+      forceSeek: boolean,
+    ) => {
+      const isReverse = currentRate < 0;
+      const effectiveMuted = mutedRef.current || trackMuted || isReverse;
+      const effectiveVolume = clampMediaVolume(clipVolume, volumeRef.current, effectiveMuted);
+
+      if (el.muted !== effectiveMuted) {
+        el.muted = effectiveMuted;
+      }
+      if (Math.abs(el.volume - effectiveVolume) > 0.001) {
+        try {
+          el.volume = effectiveVolume;
+        } catch {
+          // Ignore volume errors
+        }
+      }
+
+      if (isReverse) {
+        // Never assign a negative playbackRate (throws NotSupportedError in Chromium/Firefox).
+        el.pause();
+        if (forceSeek || timestamp - lastReverseSeekRef.current >= REVERSE_SEEK_THROTTLE_MS) {
+          if (Math.abs(el.currentTime - sourceTime) > 0.04 || sourceTime === 0) {
+            try {
+              el.currentTime = sourceTime;
+            } catch {
+              // Ignore seek errors before metadata loads
+            }
+          }
+          if (!forceSeek) {
+            lastReverseSeekRef.current = timestamp;
+          }
+        }
+        return;
+      }
+
+      const safeRate = clampMediaPlaybackRate(currentRate * (clipSpeed || 1));
+      if (Math.abs(el.playbackRate - safeRate) > 0.001) {
+        try {
+          el.playbackRate = safeRate;
+        } catch {
+          // Ignore browser NotSupportedError on playbackRate
+        }
+      }
+
+      if (playing) {
+        if (forceSeek || Math.abs(el.currentTime - sourceTime) > 0.25) {
+          try {
+            el.currentTime = sourceTime;
+          } catch {
+            // Ignore seek errors
+          }
+        }
+        if (el.paused) {
+          el.play().catch(() => {});
+        }
+      } else {
+        if (!el.paused) {
+          el.pause();
+        }
+        if (forceSeek || Math.abs(el.currentTime - sourceTime) > 0.03) {
+          try {
+            el.currentTime = sourceTime;
+          } catch {
+            // Ignore seek errors
+          }
+        }
+      }
+    },
+    [],
+  );
+
+  const syncAllMedia = useCallback(
+    (currentPlayhead: number, timestamp: number, forceSeek = false) => {
+      const state = useEditorStore.getState();
+      const currentRate = state.playbackRate;
+      const playing = state.isPlaying;
+
+      if (Object.keys(state.clips).length === 0) {
+        const v = fallbackVideoRef.current;
+        if (v) {
+          syncElement(v, Math.max(0, currentPlayhead), 1, 1, false, currentRate, playing, timestamp, forceSeek);
+        }
+        return;
+      }
+
+      const evalState = evaluateTimelineAtPlayhead(state.tracks, state.clips, state.mediaFiles, currentPlayhead);
+      const activeVisualIds = new Set<string>();
+      const activeAudioIds = new Set<string>();
+
+      for (const active of evalState.visualClips) {
+        if (active.media?.type !== 'video') continue;
+        activeVisualIds.add(active.clip.id);
+        const el = videoElsRef.current.get(active.clip.id);
+        if (!el) continue;
+        const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
+        const clipVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const trackMuted = isTrackAudioMuted(active.track.id);
+        syncElement(el, active.sourceTime, active.clip.speed, clipVol, trackMuted, currentRate, playing, timestamp, forceSeek);
+      }
+
+      for (const active of evalState.audioClips) {
+        activeAudioIds.add(active.clip.id);
+        const el = audioElsRef.current.get(active.clip.id);
+        if (!el) continue;
+        const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
+        const clipVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const trackMuted = isTrackAudioMuted(active.track.id);
+        syncElement(el, active.sourceTime, active.clip.speed, clipVol, trackMuted, currentRate, playing, timestamp, forceSeek);
+      }
+
+      for (const [clipId, el] of videoElsRef.current.entries()) {
+        if (!activeVisualIds.has(clipId) && !el.paused) {
+          el.pause();
+        }
+      }
+      for (const [clipId, el] of audioElsRef.current.entries()) {
+        if (!activeAudioIds.has(clipId) && !el.paused) {
+          el.pause();
+        }
+      }
+    },
+    [syncElement, isTrackAudioMuted],
+  );
+
+  // Playback timer loop (forward & reverse shuttle via rAF)
+  const isReverseShuttle = playbackRate < 0;
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (isPlaying) v.play().catch(() => { });
-    else v.pause();
-  }, [isPlaying]);
+    if (!isPlaying) return;
+    let rafId = 0;
+    let last: number | null = null;
+    lastReverseSeekRef.current = -Infinity;
 
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.playbackRate = playbackRate;
-  }, [playbackRate]);
+    const tick = (now: number) => {
+      if (last === null) {
+        last = now;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(2, Math.max(0, (now - last) / 1000));
+      last = now;
 
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v || isPlaying || scrubbing) return;
-    if (Math.abs(v.currentTime - playhead) > 0.05) v.currentTime = playhead;
-  }, [playhead, isPlaying, scrubbing]);
+      const state = useEditorStore.getState();
+      if (!state.isPlaying) return;
 
+      const nextTime = state.playhead + dt * state.playbackRate;
+      if (state.playbackRate < 0 && nextTime <= 0) {
+        state.setPlayhead(0);
+        state.setPlaying(false);
+        state.setPlaybackRate(1);
+        syncAllMedia(0, now, true);
+        return;
+      }
+      if (state.playbackRate >= 0 && nextTime >= effectiveDuration) {
+        state.setPlayhead(effectiveDuration);
+        state.setPlaying(false);
+        syncAllMedia(effectiveDuration, now, true);
+        return;
+      }
+
+      state.setPlayhead(nextTime);
+      syncAllMedia(nextTime, now, false);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, isReverseShuttle, effectiveDuration, syncAllMedia]);
+
+  // Sync media elements when playhead, playbackRate, volume, muted, or tracks change (0 re-renders on playhead ticks)
   useEffect(() => {
-    const v = videoRef.current;
-    if (v) { v.volume = muted ? 0 : volume; }
-  }, [volume, muted]);
+    syncAllMedia(useEditorStore.getState().playhead, performance.now(), true);
+    const unsub = useEditorStore.subscribe((state, prev) => {
+      if (state.playhead !== prev.playhead && !state.isPlaying) {
+        syncAllMedia(state.playhead, performance.now(), true);
+      }
+    });
+    return unsub;
+  }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, syncAllMedia]);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -124,210 +513,475 @@ export function PreviewPlayer() {
     return () => document.removeEventListener('fullscreenchange', handler);
   }, []);
 
-  const handleTimeUpdate = () => {
-    const v = videoRef.current;
-    if (v && isPlaying && !scrubbing) setPlayhead(v.currentTime);
+  const handleImportFiles = useCallback(
+    async (files: FileList | null) => {
+      if (!files || files.length === 0) return;
+      const mediaInputs: File[] = [];
+      for (const file of Array.from(files)) {
+        if (isSubtitleFile(file)) {
+          const text = await file.text();
+          const segs = parseSubtitleText(text);
+          if (segs.length > 0) {
+            useCaptionsStore.getState().setSegments(segs, 'imported-subtitle');
+            toast.success(`Imported captions from ${file.name}`);
+          } else {
+            toast.error(`Could not parse subtitles in ${file.name}`);
+          }
+        } else {
+          mediaInputs.push(file);
+        }
+      }
+      if (mediaInputs.length > 0) {
+        const mediaList = await buildMediaFiles(mediaInputs);
+        importMediaBatchToTimeline(mediaList);
+      }
+    },
+    [importMediaBatchToTimeline],
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragOver(false);
+      if (e.dataTransfer.files.length > 0) handleImportFiles(e.dataTransfer.files);
+    },
+    [handleImportFiles],
+  );
+
+  const handleTogglePlay = useCallback(() => {
+    if (playbackRate < 0) {
+      setPlaybackRate(1);
+    }
+    setPlaying(!isPlaying);
+  }, [isPlaying, playbackRate, setPlaybackRate, setPlaying]);
+
+  // Interactive on-canvas drag to reposition active visual clip
+  const handleStageDrag = (e: React.MouseEvent) => {
+    if (!transformMode || !primaryVisualClip || !stageRef.current) return;
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const rect = stageRef.current.getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const init = primaryVisualClip.transform || DEFAULT_CLIP_TRANSFORM;
+
+    const onMove = (me: MouseEvent) => {
+      const dxPct = ((me.clientX - startX) / rect.width) * 100;
+      const dyPct = ((me.clientY - startY) / rect.height) * 100;
+      updateClipTransform(primaryVisualClip.id, {
+        x: Math.round((init.x + dxPct) * 10) / 10,
+        y: Math.round((init.y + dyPct) * 10) / 10,
+      });
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   };
 
-  const handleLoadedMetadata = () => {
-    const v = videoRef.current;
-    if (v) setVideoMeta({ w: v.videoWidth, h: v.videoHeight, dur: v.duration });
+  // Interactive corner drag to scale active visual clip
+  const handleScaleDrag = (e: React.MouseEvent) => {
+    if (!primaryVisualClip) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startX = e.clientX;
+    const initScale = primaryVisualClip.transform?.scale ?? 1;
+    const onMove = (me: MouseEvent) => {
+      const delta = (me.clientX - startX) / 150;
+      const nextScale = Math.max(0.15, Math.min(4, Number((initScale + delta).toFixed(2))));
+      updateClipTransform(primaryVisualClip.id, { scale: nextScale });
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   };
-
-  const handleScrub = useCallback((values: number[]) => {
-    const time = values[0];
-    setScrubbing(true);
-    setPlayhead(time);
-    const v = videoRef.current;
-    if (v) v.currentTime = time;
-  }, [setPlayhead]);
-
-  const handleScrubEnd = useCallback(() => { setScrubbing(false); }, []);
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => { });
+      document.exitFullscreen().catch(() => {});
       return;
     }
-
-    // Target the video element directly for native fullscreen — zero black bars
-    const target = videoRef.current || videoAreaRef.current;
-    if (!target) return;
-
-    target.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
-      // Fallback to container if video element fullscreen fails
-      videoAreaRef.current?.requestFullscreen().catch(() => { });
-    });
+    stageRef.current?.requestFullscreen().catch(() => {});
   }, []);
 
-  const handleImportFiles = useCallback(async (files: FileList | null) => {
-    if (!files) return;
-    for (const file of Array.from(files)) {
-      const media = await buildMediaFile(file);
-      importAndAddToTimeline(media);
-    }
-  }, [importAndAddToTimeline]);
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault(); setDragOver(false);
-    if (e.dataTransfer.files.length > 0) handleImportFiles(e.dataTransfer.files);
-  }, [handleImportFiles]);
-
-  const gcd = (a: number, b: number): number => b === 0 ? a : gcd(b, a % b);
-  const aspectRatio = videoMeta ? `${Math.round(videoMeta.w / gcd(videoMeta.w, videoMeta.h))}:${Math.round(videoMeta.h / gcd(videoMeta.w, videoMeta.h))}` : '';
-  const totalDuration = videoMeta?.dur || 0;
-
-  // Build transform from keyframe properties
-  const videoTransformStyle: React.CSSProperties = {};
-  if (Object.keys(kfProps).length > 0) {
-    const transforms: string[] = [];
-    if (kfProps.positionX !== undefined || kfProps.positionY !== undefined) {
-      transforms.push(`translate(${kfProps.positionX ?? 0}px, ${kfProps.positionY ?? 0}px)`);
-    }
-    if (kfProps.scale !== undefined) transforms.push(`scale(${kfProps.scale})`);
-    if (kfProps.rotation !== undefined) transforms.push(`rotate(${kfProps.rotation}deg)`);
-    if (transforms.length > 0) videoTransformStyle.transform = transforms.join(' ');
-    if (kfProps.opacity !== undefined) videoTransformStyle.opacity = kfProps.opacity;
-    if (kfProps.blur !== undefined) videoTransformStyle.filter = `blur(${kfProps.blur}px)`;
-  }
+  const showBlackFrame =
+    hasClips &&
+    visibleVisualClips.length === 0 &&
+    activeTextClips.length === 0 &&
+    activeTextOverlays.length === 0;
 
   return (
-    <div ref={containerRef} className="h-full flex bg-background">
-      {/* Main preview area */}
+    <div className="h-full flex bg-background">
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Pure video area — NOTHING but the video, overlays, and captions */}
+        {/* Preview Top Bar: Aspect Ratio, Export-only Badge & Transform Toggle */}
+        <div className="h-8 px-3 border-b border-border bg-card/80 flex items-center justify-between gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1">
+              {ASPECT_RATIOS.map((ratio) => (
+                <button
+                  key={ratio}
+                  type="button"
+                  onClick={() => setAspectRatio(ratio)}
+                  className={cn(
+                    'px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors',
+                    aspectRatio === ratio
+                      ? 'bg-primary text-primary-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                  )}
+                >
+                  {ratio}
+                </button>
+              ))}
+            </div>
+            {exportOnlyFilters.length > 0 && (
+              <span
+                data-testid="export-only-filter-badge"
+                title={`Export-only filters (${exportOnlyFilters.join(', ')}) apply during export`}
+                className="px-2 py-0.5 rounded bg-muted/70 border border-border text-[10px] text-muted-foreground whitespace-nowrap"
+              >
+                {exportOnlyFilters.length} export-only {exportOnlyFilters.length === 1 ? 'filter' : 'filters'}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+            <span>{dims.width}×{dims.height} · {fps}fps</span>
+            {primaryVisualClip && (
+              <>
+                <Button
+                  variant={transformMode ? 'secondary' : 'ghost'}
+                  size="sm"
+                  className="h-5 px-1.5 text-[10px] gap-1"
+                  onClick={() => setTransformMode((v) => !v)}
+                  title="Toggle interactive on-canvas transform"
+                >
+                  <Move className="w-2.5 h-2.5" /> Transform
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-5 w-5"
+                  aria-label="Reset transform"
+                  onClick={() => updateClipTransform(primaryVisualClip.id, { ...DEFAULT_CLIP_TRANSFORM })}
+                  title="Reset transform"
+                >
+                  <RotateCcw className="w-2.5 h-2.5" />
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Canvas Viewport */}
         <div
-          ref={videoAreaRef}
-          className="flex-1 flex items-center justify-center bg-muted/30 dark:bg-black relative overflow-hidden"
+          className="flex-1 flex items-center justify-center bg-muted/20 dark:bg-zinc-950 relative overflow-hidden p-3"
           onDrop={handleDrop}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
         >
-          {src ? (
-            <>
-              <video
-                ref={videoRef}
-                src={src}
-                className="max-w-full max-h-full object-contain"
-                style={videoTransformStyle}
-                onTimeUpdate={handleTimeUpdate}
-                onEnded={() => setPlaying(false)}
-                onLoadedMetadata={handleLoadedMetadata}
-                onClick={() => setPlaying(!isPlaying)}
-                muted={muted}
-              />
-              {/* Live text overlays from filters */}
-              {selectedClipId && hasTextOverlays && (
-                <TextOverlays clipId={selectedClipId} />
+          {hasContent ? (
+            <div
+              ref={stageRef}
+              className="relative bg-black shadow-2xl overflow-hidden flex items-center justify-center border border-border/40"
+              style={{
+                aspectRatio: `${dims.width} / ${dims.height}`,
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: dims.width >= dims.height ? '100%' : 'auto',
+                height: dims.height > dims.width ? '100%' : 'auto',
+              }}
+            >
+              {/* Timeline gap black frame */}
+              {showBlackFrame && (
+                <div data-testid="preview-black-frame" className="absolute inset-0 bg-black" />
               )}
-              {/* Caption overlay on video */}
+
+              {/* Active visual timeline clips */}
+              {visibleVisualClips.map((active) => {
+                const media = active.media;
+                if (!media) return null;
+                // Re-read keyframes when keyframes array changes
+                void keyframes;
+                const kfProps = getClipKeyframeProps(active.clip.id, playheadAtChange);
+                const effects = buildClipVisualEffects(active.clip, playheadAtChange, kfProps);
+                const t = active.clip.transform || DEFAULT_CLIP_TRANSFORM;
+                const hasCustomTransform =
+                  t.x !== 0 || t.y !== 0 || t.scale !== 1 || t.rotation !== 0 || t.flipH || t.flipV;
+                const customTransform = hasCustomTransform
+                  ? `translate(${t.x}%, ${t.y}%) scale(${t.flipH ? -t.scale : t.scale}, ${t.flipV ? -t.scale : t.scale}) rotate(${t.rotation}deg)`
+                  : '';
+                const combinedTransform = [customTransform, effects.transform].filter(Boolean).join(' ') || undefined;
+                const isPrimary = primaryVisualClip?.id === active.clip.id;
+
+                return (
+                  <div
+                    key={active.clip.id}
+                    data-testid={`preview-visual-clip-${active.clip.id}`}
+                    className={cn(
+                      'absolute inset-0 flex items-center justify-center',
+                      isPrimary && transformMode && 'cursor-move',
+                    )}
+                    onMouseDown={isPrimary ? handleStageDrag : undefined}
+                  >
+                    {media.type === 'image' ? (
+                      <img
+                        src={media.url}
+                        alt={media.name}
+                        className="w-full h-full object-contain pointer-events-none select-none"
+                        style={{
+                          filter: effects.filter,
+                          transform: combinedTransform,
+                          opacity: effects.opacity,
+                        }}
+                      />
+                    ) : (
+                      <video
+                        ref={(el) => {
+                          if (el) videoElsRef.current.set(active.clip.id, el);
+                          else videoElsRef.current.delete(active.clip.id);
+                        }}
+                        src={media.url}
+                        className="w-full h-full object-contain pointer-events-none select-none"
+                        muted={muted || isTrackAudioMuted(active.track.id) || playbackRate < 0}
+                        playsInline
+                        style={{
+                          filter: effects.filter,
+                          transform: combinedTransform,
+                          opacity: effects.opacity,
+                        }}
+                      />
+                    )}
+
+                    {/* Live Vignette overlay */}
+                    {effects.vignetteIntensity > 0 && (
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background: `radial-gradient(circle, transparent 45%, rgba(0,0,0,${Math.min(0.85, effects.vignetteIntensity)}) 100%)`,
+                        }}
+                      />
+                    )}
+
+                    {/* Interactive Transform Selection Box */}
+                    {isPrimary && transformMode && selection.includes(active.clip.id) && (
+                      <div className="absolute inset-0 border border-primary/80 pointer-events-none">
+                        <div
+                          className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-primary border-2 border-background cursor-nwse-resize pointer-events-auto"
+                          onMouseDown={handleScaleDrag}
+                          title="Drag to scale"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Hidden audio-only elements for active audio tracks */}
+              {evaluation.audioClips.map((active) =>
+                active.media ? (
+                  <audio
+                    key={active.clip.id}
+                    ref={(el) => {
+                      if (el) audioElsRef.current.set(active.clip.id, el);
+                      else audioElsRef.current.delete(active.clip.id);
+                    }}
+                    src={active.media.url}
+                    muted={muted || isTrackAudioMuted(active.track.id) || playbackRate < 0}
+                  />
+                ) : null,
+              )}
+
+              {/* Fallback media preview when media is imported without timeline clips */}
+              {!hasClips && fallbackMedia && (
+                <div className="relative w-full h-full flex items-center justify-center">
+                  {fallbackMedia.type === 'image' ? (
+                    <img
+                      src={fallbackMedia.url}
+                      alt={fallbackMedia.name}
+                      className="w-full h-full object-contain pointer-events-none select-none"
+                    />
+                  ) : (
+                    <video
+                      ref={fallbackVideoRef}
+                      src={fallbackMedia.url}
+                      className="w-full h-full object-contain pointer-events-none select-none"
+                      muted={muted || playbackRate < 0}
+                      playsInline
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Normalized clip filter text overlays */}
+              <TextOverlays overlays={activeTextOverlays} />
+
+              {/* Active Text Track Clips */}
+              {activeTextClips.map((tc) => {
+                const cfg = tc.textContent!;
+                const t = tc.transform || DEFAULT_CLIP_TRANSFORM;
+                return (
+                  <div
+                    key={tc.id}
+                    className="absolute pointer-events-none select-none px-3 py-1 rounded max-w-[90%]"
+                    style={{
+                      left: `${50 + t.x}%`,
+                      top: `${50 + t.y}%`,
+                      transform: `translate(-50%, -50%) scale(${t.scale}) rotate(${t.rotation}deg)`,
+                      fontSize: `${Math.max(12, cfg.fontSize * 0.6)}px`,
+                      fontFamily: cfg.fontFamily,
+                      color: cfg.color,
+                      backgroundColor: cfg.backgroundColor,
+                      fontWeight: cfg.bold ? 700 : 400,
+                      textAlign: cfg.align,
+                      opacity: tc.opacity,
+                    }}
+                  >
+                    {cfg.text}
+                  </div>
+                );
+              })}
+
+              {/* Caption Overlay */}
               {hasCaptions && (
                 <CaptionOverlay
                   captionStyle={captionStyle}
                   onStyleChange={setCaptionStyle}
                   onCaptionClick={() => setShowCaptionProps(true)}
-                  containerRef={videoAreaRef}
+                  containerRef={stageRef}
                 />
               )}
-            </>
+            </div>
           ) : (
-            <label
-              className={`flex flex-col items-center justify-center gap-4 cursor-pointer w-full h-full transition-colors rounded-lg border-2 border-dashed ${dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/40'
-                }`}
+            <div
+              className={cn(
+                'flex flex-col items-center justify-center gap-3 cursor-pointer w-full h-full max-w-lg max-h-72 transition-colors rounded-xl border-2 border-dashed p-6',
+                dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/50',
+              )}
+              onClick={() => fileInputRef.current?.click()}
             >
-              <div className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center">
-                <Upload className="w-10 h-10 text-muted-foreground" />
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Upload className="w-7 h-7 text-primary" aria-hidden="true" />
               </div>
               <div className="text-center">
-                <p className="text-sm font-medium text-foreground">Drop video here or click to import</p>
-                <p className="text-xs text-muted-foreground mt-1">MP4, WebM, MOV, AVI, MKV, MP3, WAV</p>
+                <p className="text-sm font-medium text-foreground">Drop video, audio, image, or SRT/VTT captions</p>
+                <p className="text-xs text-muted-foreground mt-1">100% browser-local · Zero uploads · Auto-saved to IndexedDB</p>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 pointer-events-none">
-                <Film className="w-4 h-4" /> Choose File
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+              >
+                <Film className="w-4 h-4" aria-hidden="true" /> Import Media
               </Button>
               <input
+                ref={fileInputRef}
                 type="file"
                 multiple
-                accept="video/*,audio/*,image/*"
+                accept="video/*,audio/*,image/*,.srt,.vtt"
+                tabIndex={-1}
+                aria-hidden="true"
                 className="hidden"
+                onClick={(e) => e.stopPropagation()}
                 onChange={(e) => { handleImportFiles(e.target.files); e.currentTarget.value = ''; }}
               />
-            </label>
+            </div>
           )}
 
-          {dragOver && src && (
-            <div className="absolute inset-0 bg-primary/10 border-2 border-dashed border-primary rounded-lg flex items-center justify-center z-30">
-              <p className="text-sm font-medium text-primary">Drop to import</p>
+          {dragOver && hasContent && (
+            <div className="absolute inset-0 bg-primary/10 border-2 border-dashed border-primary flex items-center justify-center z-30">
+              <p className="text-sm font-semibold text-primary">Drop files to import</p>
             </div>
           )}
         </div>
 
-        {/* Everything below is OUTSIDE the video area */}
-        {src && (
-          <div className="bg-card border-t border-border flex-shrink-0">
-            {/* Info bar: timecode left, resolution right */}
-            <div className="flex items-center justify-between px-3 py-1">
-              <span className="text-[10px] font-mono text-muted-foreground">
-                {formatTimecode(playhead)} {videoMeta ? `· F${Math.floor(playhead * 30)}` : ''}
-              </span>
-              {videoMeta && (
-                <span className="text-[10px] font-mono text-muted-foreground">
-                  {aspectRatio} · {videoMeta.h}p
-                </span>
-              )}
-            </div>
+        {/* Transport Controls */}
+        <div className="bg-card border-t border-border flex-shrink-0">
+          <div className="px-3 pt-1.5">
+            <PreviewScrubSlider effectiveDuration={effectiveDuration} setPlayhead={setPlayhead} />
+          </div>
 
-            {/* Scrubber bar */}
-            {totalDuration > 0 && (
-              <div className="px-3 pb-1">
-                <Slider value={[playhead]} onValueChange={handleScrub} onValueCommit={handleScrubEnd} max={totalDuration} step={0.01} className="h-2" />
-              </div>
+          <div className="px-3 py-1.5 flex items-center gap-1">
+            <IconButton variant="ghost" className="h-7 w-7" title="Jump to start (Home)" aria-label="Jump to start" onClick={() => setPlayhead(0)}>
+              <SkipBack className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
+            <IconButton variant="ghost" className="h-7 w-7" title="Previous frame (Shift+Left)" aria-label="Previous frame" onClick={() => stepFrame(-1)}>
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              variant="secondary"
+              className="h-7 w-7"
+              title="Play / Pause (Space)"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              onClick={handleTogglePlay}
+            >
+              {isPlaying ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
+            </IconButton>
+            <IconButton variant="ghost" className="h-7 w-7" title="Next frame (Shift+Right)" aria-label="Next frame" onClick={() => stepFrame(1)}>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
+            <IconButton variant="ghost" className="h-7 w-7" title="Jump to end (End)" aria-label="Jump to end" onClick={() => setPlayhead(effectiveDuration)}>
+              <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
+
+            <PreviewTimecode effectiveDuration={effectiveDuration} fps={fps} />
+
+            <div className="flex-1" />
+
+            {shuttleIndicator && (
+              <span
+                data-testid="shuttle-speed-badge"
+                className={
+                  shuttleIndicator.direction === 'reverse'
+                    ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-400 text-[10px] font-semibold font-mono whitespace-nowrap'
+                    : 'px-2 py-0.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-semibold font-mono whitespace-nowrap'
+                }
+              >
+                {shuttleIndicator.label}
+              </span>
             )}
 
-            {/* Transport controls */}
-            <div className="px-3 py-1.5 flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setPlayhead(0); if (videoRef.current) videoRef.current.currentTime = 0; }}>
-                <SkipBack className="w-3.5 h-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)}>
-                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { const v = videoRef.current; if (v) { v.currentTime = v.duration; setPlayhead(v.duration); } }}>
-                <SkipForward className="w-3.5 h-3.5" />
-              </Button>
+            <select
+              value={selectRate}
+              onChange={(e) => setPlaybackRate(parseFloat(e.target.value))}
+              className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
+              aria-label="Playback rate"
+            >
+              {PLAYBACK_RATES.map((r) => (
+                <option key={r} value={r}>{r}×</option>
+              ))}
+            </select>
 
-              <span className="font-mono text-[10px] text-muted-foreground min-w-[80px]">
-                {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(totalDuration)}</span>
-              </span>
-
-              <select
-                value={playbackRate}
-                onChange={(e) => setPlaybackRate(parseFloat(e.target.value))}
-                className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
-              >
-                {PLAYBACK_RATES.map((r) => (
-                  <option key={r} value={r}>{r}×</option>
-                ))}
-              </select>
-
-              <div className="flex-1" />
-
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMuted(!muted)}>
-                {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              </Button>
-              <div className="w-16">
-                <Slider value={[muted ? 0 : volume * 100]} onValueChange={([v]) => { setVolume(v / 100); setMuted(false); }} max={100} step={1} />
-              </div>
-
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={toggleFullscreen}>
-                {isFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
-              </Button>
+            <IconButton variant="ghost" className="h-7 w-7" aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}>
+              {muted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
+            </IconButton>
+            <div className="w-14 hidden sm:block">
+              <Slider
+                value={[muted ? 0 : volume * 100]}
+                onValueChange={([v]) => { setVolume(v / 100); setMuted(false); }}
+                max={100}
+                step={1}
+                aria-label="Volume"
+                aria-valuetext={`${Math.round(muted ? 0 : volume * 100)}%`}
+              />
             </div>
+
+            <IconButton variant="ghost" className="h-7 w-7" aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>
+              {isFullscreen ? <Minimize className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize className="w-3.5 h-3.5" aria-hidden="true" />}
+            </IconButton>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Caption properties panel */}
       {showCaptionProps && hasCaptions && (
         <div className="w-[260px] border-l border-border flex-shrink-0 overflow-hidden">
           <CaptionPropertiesPanel
