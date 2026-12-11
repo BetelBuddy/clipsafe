@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegCommand } from '@/lib/ffmpeg';
+import { runFFmpegCommand, type ExtraInputFile } from '@/lib/ffmpeg';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -10,9 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Zap } from 'lucide-react';
+import { AlertCircle, Zap } from 'lucide-react';
+import { toast } from 'sonner';
 
-export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'toggle';
+export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'toggle' | 'file';
 
 export interface ToolParam {
   id: string;
@@ -25,15 +26,27 @@ export interface ToolParam {
   step?: number;
   // Select
   options?: { label: string; value: string }[];
-  // Number
+  // Number / Text
   placeholder?: string;
+  // File
+  accept?: string;
+}
+
+export interface BuildArgsResult {
+  args: string[];
+  outputFileName: string;
+  extraInputs?: ExtraInputFile[];
 }
 
 export interface FilterToolConfig {
   title: string;
   description: string;
   params: ToolParam[];
-  buildArgs: (params: Record<string, number | string | boolean>, inputExt: string) => { args: string[]; outputFileName: string };
+  buildArgs: (
+    params: Record<string, number | string | boolean>,
+    inputExt: string,
+    extraFiles?: Record<string, File>
+  ) => BuildArgsResult;
 }
 
 interface Props {
@@ -41,13 +54,15 @@ interface Props {
 }
 
 export default function GenericFilterTool({ config }: Props) {
-  const { file, fileUrl, isProcessing, outputUrl, outputSize, outputFileName, fileName } = useVideoStore();
+  const { file, fileUrl, isProcessing, outputUrl, fileName } = useVideoStore();
 
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() => {
     const init: Record<string, number | string | boolean> = {};
     config.params.forEach((p) => { init[p.id] = p.defaultValue; });
     return init;
   });
+  const [extraFiles, setExtraFiles] = useState<Record<string, File>>({});
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const setValue = useCallback((id: string, val: number | string | boolean) => {
     setValues((prev) => ({ ...prev, [id]: val }));
@@ -55,9 +70,16 @@ export default function GenericFilterTool({ config }: Props) {
 
   const handleProcess = async () => {
     if (!file) return;
+    setErrorMessage(null);
     const ext = fileName.split('.').pop() || 'mp4';
-    const { args, outputFileName: outName } = config.buildArgs(values, ext);
-    await runFFmpegCommand(file, args, outName);
+    try {
+      const { args, outputFileName: outName, extraInputs } = config.buildArgs(values, ext, extraFiles);
+      await runFFmpegCommand(file, args, outName, extraInputs ? { extraInputs } : undefined);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to process video.';
+      setErrorMessage(message);
+      toast.error(message);
+    }
   };
 
   return (
@@ -136,8 +158,44 @@ export default function GenericFilterTool({ config }: Props) {
                     onCheckedChange={(v) => setValue(param.id, v)}
                   />
                 )}
+
+                {param.type === 'file' && (
+                  <div className="space-y-1">
+                    <Input
+                      type="file"
+                      accept={param.accept}
+                      onChange={(e) => {
+                        const selected = e.target.files?.[0];
+                        if (selected) {
+                          setExtraFiles((prev) => ({ ...prev, [param.id]: selected }));
+                        } else {
+                          setExtraFiles((prev) => {
+                            const next = { ...prev };
+                            delete next[param.id];
+                            return next;
+                          });
+                        }
+                      }}
+                    />
+                    {extraFiles[param.id] && (
+                      <p className="text-xs text-muted-foreground truncate">
+                        Selected: {extraFiles[param.id].name}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
+
+            {errorMessage && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
             <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-4" size="lg">
               <Zap className="w-4 h-4 mr-2" />

@@ -12,9 +12,9 @@ const config: FilterToolConfig = {
     const w = p.cellWidth as number;
     const h = p.cellHeight as number;
     return {
-      args: ['-i', 'input.' + ext, '-filter_complex',
+      args: ['-i', 'input', '-filter_complex',
         `[0:v]scale=${w}:${h}[a];[0:v]scale=${w}:${h}[b];[0:v]scale=${w}:${h}[c];[0:v]scale=${w}:${h}[d];[a][b]hstack=inputs=2[top];[c][d]hstack=inputs=2[bot];[top][bot]vstack=inputs=2`,
-        '-y', 'output.' + ext],
+        '-y', 'grid_2x2.' + ext],
       outputFileName: 'grid_2x2.' + ext,
     };
   },

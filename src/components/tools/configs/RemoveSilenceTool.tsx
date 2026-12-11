@@ -12,7 +12,7 @@ const config: FilterToolConfig = {
     const threshold = p.threshold as number;
     const minDur = p.minDuration as number;
     return {
-      args: ['-i', 'input.' + ext, '-af', `silenceremove=stop_periods=-1:stop_duration=${minDur}:stop_threshold=${threshold}dB`, '-y', 'output.' + ext],
+      args: ['-i', 'input', '-af', `silenceremove=stop_periods=-1:stop_duration=${minDur}:stop_threshold=${threshold}dB`, '-y', 'no_silence.' + ext],
       outputFileName: 'no_silence.' + ext,
     };
   },

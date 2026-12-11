@@ -10,7 +10,7 @@ const config: FilterToolConfig = {
   buildArgs: (p, ext) => {
     const threshold = p.threshold as number;
     return {
-      args: ['-i', 'input.' + ext, '-filter:v', `select='gt(scene,${threshold})',setpts=N/FRAME_RATE/TB`, '-af', `aselect='gt(scene,${threshold})',asetpts=N/SR/TB`, '-y', 'output.' + ext],
+      args: ['-i', 'input', '-filter:v', `select='gt(scene,${threshold})',setpts=N/FRAME_RATE/TB`, '-an', '-y', 'scene_split.' + ext],
       outputFileName: 'scene_split.' + ext,
     };
   },
