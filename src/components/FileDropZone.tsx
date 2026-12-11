@@ -4,14 +4,22 @@ import { useVideoStore } from '@/stores/videoStore';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
 
-const ACCEPTED = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/x-msvideo', 'video/x-flv', 'video/3gpp'];
+const ACCEPTED = [
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+  'video/x-matroska',
+  'video/x-msvideo',
+  'video/x-flv',
+  'video/3gpp',
+];
 
 export interface FileDropZoneProps {
   accept?: string;
   multiple?: boolean;
   onFilesSelected?: (files: FileList) => void;
+  onFileLoaded?: (file: File) => void;
   title?: string;
   dragTitle?: string;
   subtitle?: string;
@@ -25,6 +33,7 @@ export function FileDropZone({
   accept = 'video/*',
   multiple = false,
   onFilesSelected,
+  onFileLoaded,
   title,
   dragTitle,
   subtitle,
@@ -53,9 +62,21 @@ export function FileDropZone({
         size: f.size,
         name: f.name,
       });
+      onFileLoaded?.(f);
+    };
+    video.onerror = () => {
+      setFile(f, {
+        url,
+        duration: 0,
+        width: 0,
+        height: 0,
+        size: f.size,
+        name: f.name,
+      });
+      onFileLoaded?.(f);
     };
     video.src = url;
-  }, [setFile]);
+  }, [setFile, onFileLoaded]);
 
   const handleFileList = useCallback((fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -77,18 +98,20 @@ export function FileDropZone({
     inputRef.current?.click();
   }, []);
 
-  if (!isCustomMode && file && fileUrl) {
+  if (!isCustomMode && !compact && file && fileUrl) {
     return (
-      <div className="rounded-lg bg-card border border-border p-4">
-        <div className="flex items-start gap-4">
-          <div className="w-40 h-24 rounded-md overflow-hidden bg-muted flex-shrink-0">
+      <div className={cn('rounded-2xl bg-card border border-border p-4 shadow-subtle', className)}>
+        <div className="flex items-center gap-4">
+          <div className="w-36 h-20 rounded-xl overflow-hidden bg-surface-elevated border border-border/60 flex-shrink-0">
             <video src={fileUrl} className="w-full h-full object-cover" muted />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-medium truncate">{fileName}</p>
-            <div className="flex gap-4 mt-1 text-sm text-muted-foreground font-mono">
+            <p className="font-medium text-sm text-foreground truncate">{fileName}</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground font-mono">
               <span>{formatTime(fileDuration)}</span>
+              <span aria-hidden="true" className="text-border">•</span>
               <span>{fileWidth}×{fileHeight}</span>
+              <span aria-hidden="true" className="text-border">•</span>
               <span>{formatBytes(fileSize)}</span>
             </div>
           </div>
@@ -96,7 +119,7 @@ export function FileDropZone({
             type="button"
             aria-label="Remove video"
             onClick={clearFile}
-            className="p-2 rounded-md hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
           >
             <X className="w-4 h-4" />
           </button>
@@ -114,13 +137,13 @@ export function FileDropZone({
   const buttonIcon = icon ?? (accept.includes('video') ? <Film className="w-4 h-4" aria-hidden="true" /> : <Upload className="w-4 h-4" aria-hidden="true" />);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       className={cn(
-        'relative rounded-lg border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center text-center',
-        compact ? 'gap-2.5 p-5' : 'min-h-[280px] gap-4 p-8',
-        dragging ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground',
+        'group relative rounded-2xl border border-dashed transition-all duration-150 cursor-pointer flex flex-col items-center justify-center text-center',
+        compact ? 'min-h-[190px] px-6 py-8 gap-3' : 'min-h-[260px] px-8 py-12 gap-4',
+        dragging
+          ? 'border-primary bg-primary/[0.04]'
+          : 'border-input bg-surface hover:border-primary/60 hover:bg-surface-elevated/70',
         className,
       )}
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -146,22 +169,24 @@ export function FileDropZone({
           e.currentTarget.value = '';
         }}
       />
-      <div className={cn(
-        'rounded-full bg-surface-elevated flex items-center justify-center',
-        compact ? 'w-10 h-10' : 'w-16 h-16',
-      )}>
+      <div
+        className={cn(
+          'rounded-2xl border border-border bg-background shadow-subtle flex items-center justify-center transition-transform duration-150 group-hover:scale-[1.03]',
+          compact ? 'w-12 h-12' : 'w-14 h-14',
+        )}
+      >
         {dragging ? (
-          <Film className={cn(compact ? 'w-5 h-5' : 'w-8 h-8', 'text-primary')} aria-hidden="true" />
+          <Film className="w-6 h-6 text-primary" aria-hidden="true" />
         ) : (
-          <Upload className={cn(compact ? 'w-5 h-5' : 'w-8 h-8', 'text-muted-foreground')} aria-hidden="true" />
+          <Upload className="w-6 h-6 text-primary" aria-hidden="true" />
         )}
       </div>
-      <div>
-        <p className={cn('font-medium', compact ? 'text-sm' : 'text-lg')}>
+      <div className="space-y-1">
+        <p className={cn('font-semibold text-foreground tracking-tight', compact ? 'text-base' : 'text-lg')}>
           {dragging ? resolvedDragTitle : resolvedTitle}
         </p>
         {resolvedSubtitle && (
-          <p className={cn('text-muted-foreground mt-1', compact ? 'text-xs' : 'text-sm')}>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {resolvedSubtitle}
           </p>
         )}
@@ -179,6 +204,6 @@ export function FileDropZone({
         {buttonIcon}
         <span>{resolvedButtonLabel}</span>
       </Button>
-    </motion.div>
+    </div>
   );
 }

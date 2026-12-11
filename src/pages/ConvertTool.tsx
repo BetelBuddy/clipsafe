@@ -45,7 +45,7 @@ export default function ConvertTool() {
                 onClick={() => setFormat(f.id)}
                 className={`text-left rounded-lg border p-4 transition-all ${
                   format === f.id
-                    ? 'border-primary bg-primary/5 shadow-glow-primary'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
                 }`}
               >
@@ -56,8 +56,8 @@ export default function ConvertTool() {
           </div>
 
           {format === 'gif' && (
-            <div className="rounded-lg bg-secondary/10 border border-secondary/30 p-3 text-sm text-secondary">
-              ⚠️ GIFs can be large. Consider keeping it short or choosing WebM instead.
+            <div className="rounded-xl bg-surface border border-border p-3 text-sm text-muted-foreground">
+              GIFs can be large. Consider keeping it short or choosing WebM instead.
             </div>
           )}
 

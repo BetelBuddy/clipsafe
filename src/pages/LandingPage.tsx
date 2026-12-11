@@ -1,231 +1,248 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
-import { Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare, Wrench, Lock, ChevronRight, Film, Zap, Shield, Wifi, FileImage, Undo2, Repeat, Paintbrush, Timer, Split, Grid2x2, Gauge, Activity, Sun, Moon, Twitter, Github, ExternalLink } from 'lucide-react';
+import {
+  Scissors,
+  Minimize2,
+  RefreshCw,
+  Merge,
+  Volume2,
+  Maximize2,
+  MessageSquare,
+  FileImage,
+  Gauge,
+  ShieldCheck,
+  UserX,
+  Sparkles,
+  WifiOff,
+  ChevronRight,
+  Film,
+  Grid2x2,
+  Sun,
+  Moon,
+  Github,
+  Lock,
+} from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { BrandLogo } from '@/components/BrandLogo';
+import { FileDropZone } from '@/components/FileDropZone';
 
-const tools = [
-  { icon: Scissors, title: 'Trim', desc: 'Cut your video to the perfect length', path: '/app/trim' },
-  { icon: Minimize2, title: 'Compress', desc: 'Shrink file size without losing quality', path: '/app/compress' },
-  { icon: RefreshCw, title: 'Convert', desc: 'Change format to MP4, WebM, GIF and more', path: '/app/convert' },
-  { icon: Merge, title: 'Merge', desc: 'Join multiple videos into one', path: '/app/merge' },
-  { icon: Volume2, title: 'Audio', desc: 'Remove, extract or replace audio', path: '/app/audio' },
-  { icon: Maximize2, title: 'Resize', desc: 'Change resolution or crop to any dimension', path: '/app/resize' },
-  { icon: MessageSquare, title: 'Subtitles', desc: 'Add captions and subtitles', path: '/app/subtitles' },
-  { icon: FileImage, title: 'GIF Maker', desc: 'Convert any clip to an animated GIF', path: '/app/gif' },
-  { icon: Undo2, title: 'Reverse', desc: 'Play your video backwards instantly', path: '/app/reverse' },
-  { icon: Repeat, title: 'Loop', desc: 'Repeat your video multiple times', path: '/app/loop' },
-  { icon: Paintbrush, title: 'Color', desc: 'Adjust brightness, contrast and color filters', path: '/app/color' },
-  { icon: Timer, title: 'Frame Rate', desc: 'Change FPS for smooth playback or smaller files', path: '/app/fps' },
-  { icon: Split, title: 'Split', desc: 'Split video into equal parts or by duration', path: '/app/split' },
-  { icon: Gauge, title: 'Speed Change', desc: 'Speed up or slow down playback 0.25x-4x', path: '/app/speed-change' },
-  { icon: Activity, title: 'Audio Visualizer', desc: 'Generate waveform or spectrum visualization', path: '/app/audio-visualizer' },
-  { icon: Wrench, title: 'Utilities', desc: 'Rotate, speed, stabilize, watermark and more', path: '/app/tools' },
+const popularTools = [
+  { icon: Scissors, title: 'Trim', desc: 'Cut clips to exact start and end timestamps.', path: '/app/trim' },
+  { icon: Minimize2, title: 'Compress', desc: 'Reduce file size while preserving visual clarity.', path: '/app/compress' },
+  { icon: RefreshCw, title: 'Convert', desc: 'Transcode between MP4, WebM, MOV, and GIF.', path: '/app/convert' },
+  { icon: Merge, title: 'Merge', desc: 'Combine multiple video clips into a single file.', path: '/app/merge' },
+  { icon: Volume2, title: 'Audio', desc: 'Extract, mute, normalize, or replace audio tracks.', path: '/app/audio' },
+  { icon: Maximize2, title: 'Resize & Crop', desc: 'Adjust resolution or frame for any aspect ratio.', path: '/app/resize' },
+  { icon: MessageSquare, title: 'Subtitles', desc: 'Add, style, and burn in captions locally.', path: '/app/subtitles' },
+  { icon: FileImage, title: 'GIF Maker', desc: 'Turn any video segment into a crisp animated GIF.', path: '/app/gif' },
+  { icon: Gauge, title: 'Speed Change', desc: 'Adjust playback speed smoothly from 0.25× to 4×.', path: '/app/speed-change' },
 ];
 
-const badges = ['✓ No Upload', '✓ No Account', '✓ Works Offline', '✓ No File Size Limit', '✓ Professional Tools', '✓ GDPR Compliant'];
-
-const steps = [
-  { icon: Film, title: 'Drop your video', desc: 'Drag and drop or click to select any video file.' },
-  { icon: Zap, title: 'Choose your tool', desc: 'Pick from a massive collection of professional tools.' },
-  { icon: ChevronRight, title: 'Download instantly', desc: 'Get your processed video — never uploaded anywhere.' },
+const trustItems = [
+  { icon: ShieldCheck, label: 'No Upload', detail: 'Files stay on your device' },
+  { icon: UserX, label: 'No Account', detail: 'Start editing immediately' },
+  { icon: Sparkles, label: 'Free', detail: 'Open source, no watermarks' },
+  { icon: WifiOff, label: 'Works Offline', detail: 'Powered by WebAssembly' },
 ];
 
 export default function LandingPage() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const navigate = useNavigate();
+  const isDark = resolvedTheme === 'dark';
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Nav */}
-      <nav className="border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-1.5 font-bold text-xl">
-            <BrandLogo className="w-10 md:w-20 h-10 md:h-20 object-contain" alt="ClipSafe Logo" />
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* Navigation */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight">
+            <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
             <span>ClipSafe</span>
-            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-wider ml-1">0.0.1 Beta</Badge>
           </Link>
-          <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-            <a href="#tools" className="hover:text-foreground transition-colors">Tools</a>
-            <a href="#how" className="hover:text-foreground transition-colors">How It Works</a>
-            <a href="#privacy" className="hover:text-foreground transition-colors">Privacy</a>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
+            <Link to="/tools" className="hover:text-foreground transition-colors">
+              Tools
+            </Link>
+            <Link to="/editor" className="hover:text-foreground transition-colors">
+              Editor
+            </Link>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">
+              Privacy
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
             <IconButton
               variant="ghost"
               aria-label="Toggle theme"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="rounded-full h-9 w-9 sm:h-10 sm:w-10"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="text-muted-foreground hover:text-foreground"
             >
-              <Sun className="h-4 w-4 sm:h-5 sm:w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-              <Moon className="absolute h-4 w-4 sm:h-5 sm:w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </IconButton>
-            <Link to="/editor" className="sm:inline-block">
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-4 sm:px-6 h-9 sm:h-10 text-xs sm:text-sm">
+            <Link to="/tools" className="hidden sm:inline-flex">
+              <Button variant="outline" size="sm" className="h-9 px-3.5">
+                Browse Tools
+              </Button>
+            </Link>
+            <Link to="/editor">
+              <Button size="sm" className="h-9 px-4">
                 Open Editor
               </Button>
             </Link>
-            <Link to="/tools" className="hidden sm:inline-block">
-              <Button variant="outline" className="border-border hover:bg-surface-elevated rounded-md px-6 h-10">
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-surface text-xs font-medium text-muted-foreground mb-6">
+            <Lock className="w-3.5 h-3.5 text-primary" />
+            <span>100% in your browser · Zero uploads</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-foreground">
+            Private video editing &amp; tools.
+          </h1>
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground mt-5 max-w-2xl mx-auto leading-relaxed">
+            100% in your browser. Zero uploads. Trim, compress, convert, and edit video locally with desktop-grade speed and complete privacy.
+          </p>
+
+          {/* Quick-Start Action Bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+            <Link to="/editor" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto px-7 gap-2">
+                <Film className="w-4 h-4" />
+                Open Video Editor
+              </Button>
+            </Link>
+            <Link to="/tools" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto px-7 gap-2">
+                <Grid2x2 className="w-4 h-4" />
                 Browse Tools
               </Button>
             </Link>
           </div>
-        </div>
-      </nav>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden grain-overlay">
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-24 md:py-36 text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05]"
-          >
-            Edit Video.<br />
-            <span className="text-gradient-primary">Privately.</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-lg md:text-xl text-muted-foreground mt-6 max-w-2xl mx-auto"
-          >
-            A massive collection of professional tools to trim, compress, convert, merge and more — right in your browser. Zero uploads. Zero accounts. AI-powered editor included.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center mt-10"
-          >
-            <Link to="/editor">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 text-base shadow-glow-primary">
-                Open AI Editor
-              </Button>
-            </Link>
-            <Link to="/tools">
-              <Button size="lg" variant="outline" className="px-8 text-base border-border hover:bg-surface-elevated">
-                Browse all Professional Tools
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Marquee */}
-      <div className="border-y border-border overflow-hidden py-4">
-        <div className="marquee-track">
-          {[...badges, ...badges, ...badges, ...badges].map((b, i) => (
-            <span key={i} className="flex-shrink-0 px-6 text-sm font-medium text-muted-foreground whitespace-nowrap">{b}</span>
-          ))}
-        </div>
-      </div>
-
-      {/* Tools Grid */}
-      <section id="tools" className="max-w-7xl mx-auto px-6 py-20">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">Everything you need</h2>
-        <p className="text-muted-foreground text-center mb-12">Professional video tools, all running locally in your browser</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {tools.map((tool, i) => (
-            <motion.div
-              key={tool.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.04 }}
-              className="h-full"
-            >
-              <Link
-                to={tool.path}
-                className="flex flex-col h-full rounded-lg bg-card border border-border p-6 hover:border-primary/40 hover:shadow-glow-primary transition-all duration-300 group"
-              >
-                <tool.icon className="w-8 h-8 text-primary mb-4" />
-                <h3 className="font-semibold text-lg">{tool.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{tool.desc}</p>
-                <span className="text-sm text-primary mt-auto pt-3 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  Try it <ChevronRight className="w-3 h-3" />
-                </span>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-        <div className="text-center mt-8">
-          <Link to="/tools">
-            <Button variant="outline" size="lg">
-              See all Professional Tools <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </Link>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="max-w-4xl mx-auto px-6 py-20">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">How it works</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
-            <div key={i} className="text-center">
-              <div className="w-32 h-32 rounded-full bg-surface-elevated flex items-center justify-center mx-auto mb-4">
-                <BrandLogo className="w-20 h-20 object-contain" alt="Step Icon" loading="lazy" />
-              </div>
-              <div className="text-xs font-mono text-muted-foreground mb-2">Step {i + 1}</div>
-              <h3 className="font-semibold text-lg">{step.title}</h3>
-              <p className="text-sm text-muted-foreground mt-1">{step.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Privacy */}
-      <section id="privacy" className="max-w-4xl mx-auto px-6 py-20">
-        <div className="rounded-xl bg-card border border-border p-8 md:p-12 text-center shadow-cinematic">
-          <div className="w-16 h-16 rounded-full bg-surface-elevated flex items-center justify-center mx-auto mb-6">
-            <Shield className="w-8 h-8 text-primary" />
+          {/* Instant File Dropzone */}
+          <div className="mt-10 max-w-2xl mx-auto">
+            <FileDropZone
+              compact
+              onFileLoaded={() => navigate('/app/trim')}
+            />
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">Your videos stay on your device</h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Your videos are processed entirely on your device using WebAssembly technology. We have no servers, no database, and no way to see your files even if we wanted to.
-          </p>
-        </div>
-      </section>
+        </section>
+
+        {/* Clean Trust Strip */}
+        <section aria-label="Privacy and reliability highlights" className="border-y border-border bg-surface">
+          <div className="max-w-6xl mx-auto px-5 sm:px-6 py-7">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              {trustItems.map((item) => (
+                <div key={item.label} className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl border border-border bg-background flex items-center justify-center flex-shrink-0 shadow-subtle">
+                    <item.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Popular Tools Grid */}
+        <section id="tools" className="max-w-6xl mx-auto px-5 sm:px-6 py-16 md:py-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                Popular video tools
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground mt-1.5">
+                Pick a focused utility and process your video locally in seconds.
+              </p>
+            </div>
+            <Link to="/tools">
+              <Button variant="ghost" className="gap-1 text-primary hover:text-primary">
+                View all tools
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {popularTools.map((tool) => (
+              <Link
+                key={tool.title}
+                to={tool.path}
+                className="group flex flex-col rounded-2xl bg-card border border-border p-5 shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-border/60 flex items-center justify-center text-foreground group-hover:text-primary group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
+                    <tool.icon className="w-5 h-5" />
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <h3 className="font-semibold text-base text-foreground">{tool.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{tool.desc}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Privacy Section */}
+        <section id="privacy" className="max-w-4xl mx-auto px-5 sm:px-6 pb-20 md:pb-28">
+          <div className="rounded-3xl bg-surface border border-border p-8 sm:p-12 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-subtle flex items-center justify-center mx-auto mb-5">
+              <ShieldCheck className="w-6 h-6 text-primary" />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+              Your videos never leave your device
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground mt-3 max-w-xl mx-auto leading-relaxed">
+              ClipSafe runs FFmpeg directly inside your browser via WebAssembly. There are no upload servers, no cloud storage, and no accounts required.
+            </p>
+            <div className="mt-6">
+              <Link to="/privacy">
+                <Button variant="outline">Learn how local processing works</Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1.5 order-first md:order-none">
-            <BrandLogo className="w-8 md:w-12 h-8 md:h-12 object-contain" alt="ClipSafe Logo" loading="lazy" />
+      <footer className="border-t border-border bg-background">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <BrandLogo className="w-6 h-6 object-contain" alt="ClipSafe" loading="lazy" />
             <span className="font-medium text-foreground">ClipSafe</span>
+            <span className="text-border">·</span>
+            <span className="text-xs">100% browser-based via FFmpeg.wasm</span>
           </div>
-          <p className="text-center md:text-left max-w-[280px] md:max-w-none">Powered by FFmpeg.wasm · Professional Tools · Runs 100% in your browser</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <span className="hidden sm:inline text-[10px] opacity-50 select-none">|</span>
-            <a 
-              href="https://github.com/BetelBuddy/clipsafe" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:text-primary transition-colors flex items-center gap-1.5 font-medium group"
+
+          <div className="flex items-center gap-5 text-xs sm:text-sm">
+            <Link to="/tools" className="hover:text-foreground transition-colors">
+              Tools
+            </Link>
+            <Link to="/editor" className="hover:text-foreground transition-colors">
+              Editor
+            </Link>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">
+              Privacy
+            </Link>
+            <a
+              href="https://github.com/BetelBuddy/clipsafe"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
             >
               <Github className="w-4 h-4" />
               <span>GitHub</span>
             </a>
-            <span className="hidden sm:inline text-[10px] opacity-50 select-none">|</span>
-            <a 
-              href="https://twitter.com/imkaakash" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:text-primary transition-colors flex items-center gap-1.5 font-medium group"
-            >
-              <Twitter className="w-4 h-4 fill-current" />
-              <span>Twitter</span>
-              <ExternalLink className="w-2.5 h-2.5 hidden md:block opacity-0 group-hover:opacity-100 transition-opacity" />
-            </a>
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-6 mt-4 text-[11px] text-muted-foreground/70 text-center md:text-left leading-relaxed font-medium">
-          ClipSafe is currently in Beta. By using this software, you acknowledge that functional components are subject to unexpected failure, and features may be modified or removed without prior notice. The software is provided "as is" without warranty of any kind.
         </div>
       </footer>
     </div>

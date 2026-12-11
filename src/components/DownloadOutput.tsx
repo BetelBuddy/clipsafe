@@ -4,7 +4,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
 import { formatBytes, formatTime, getMimeType, triggerDownload } from '@/lib/ffmpeg';
-import { Download, RotateCcw, Check, Film, Loader2 } from 'lucide-react';
+import { Download, RotateCcw, CheckCircle2, Film, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function DownloadOutput() {
@@ -49,14 +49,14 @@ export function DownloadOutput() {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card p-6 space-y-5">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-subtle space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2 text-green-400">
-          <Check className="w-5 h-5" />
-          <span className="font-medium">
+        <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <span className="font-semibold text-base">
             {isZip && outputFrameCount > 0
-              ? `Done! Extracted ${outputFrameCount} frames into ZIP.`
-              : 'Done! Your file is ready.'}
+              ? `Done — extracted ${outputFrameCount} frames into ZIP`
+              : 'Done — your file is ready'}
           </span>
         </div>
         <span className="text-xs font-mono text-muted-foreground">{outputFileName}</span>
@@ -64,17 +64,17 @@ export function DownloadOutput() {
 
       {/* Inline Output Preview */}
       {isVideo && (
-        <div className="rounded-md overflow-hidden border border-border bg-background">
+        <div className="rounded-xl overflow-hidden border border-border bg-background">
           <video src={outputUrl} controls className="w-full max-h-72 object-contain" />
         </div>
       )}
       {isAudio && (
-        <div className="rounded-md border border-border bg-background p-3">
+        <div className="rounded-xl border border-border bg-background p-3">
           <audio src={outputUrl} controls className="w-full" />
         </div>
       )}
       {isImage && (
-        <div className="rounded-md overflow-hidden border border-border bg-background flex justify-center p-2">
+        <div className="rounded-xl overflow-hidden border border-border bg-background flex justify-center p-2">
           <img src={outputUrl} alt={outputFileName} className="max-h-72 object-contain rounded" />
         </div>
       )}
@@ -85,7 +85,7 @@ export function DownloadOutput() {
           </p>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
             {outputFramePreviews.map((src, idx) => (
-              <div key={idx} className="rounded overflow-hidden border border-border bg-background aspect-video">
+              <div key={idx} className="rounded-lg overflow-hidden border border-border bg-background aspect-video">
                 <img src={src} alt={`Frame ${idx + 1}`} className="w-full h-full object-cover" />
               </div>
             ))}
@@ -94,7 +94,7 @@ export function DownloadOutput() {
       )}
 
       {/* Before / After Comparison */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-muted/40 rounded-md p-3 border border-border/60">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-surface-elevated rounded-xl p-3 border border-border/60">
         <div>
           <span className="text-xs text-muted-foreground block">Original Size</span>
           <span className="font-mono font-medium">{formatBytes(fileSize)}</span>
@@ -103,7 +103,7 @@ export function DownloadOutput() {
           <span className="text-xs text-muted-foreground block">Output Size</span>
           <span className="font-mono font-medium">{formatBytes(outputSize)}</span>
           {fileSize > 0 && (
-            <span className={`ml-1.5 text-xs font-medium ${sizeDeltaPct <= 0 ? 'text-green-400' : 'text-amber-400'}`}>
+            <span className={`ml-1.5 text-xs font-medium ${sizeDeltaPct <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
               ({sizeDeltaPct <= 0 ? `${Math.abs(sizeDeltaPct)}% smaller` : `+${sizeDeltaPct}%`})
             </span>
           )}
@@ -126,30 +126,32 @@ export function DownloadOutput() {
       <div className="flex flex-wrap gap-3">
         <Button
           onClick={() => triggerDownload(outputUrl, outputFileName)}
-          className="flex-1 min-w-[160px] bg-primary hover:bg-primary/90 text-primary-foreground"
+          size="lg"
+          className="flex-1 min-w-[160px]"
         >
-          <Download className="w-4 h-4 mr-2" />
+          <Download className="w-4 h-4" />
           Download {outputFileName}
         </Button>
 
         {canOpenInEditor && (
           <Button
             variant="secondary"
+            size="lg"
             onClick={handleOpenInEditor}
             disabled={openingEditor}
             className="min-w-[160px]"
           >
             {openingEditor ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Film className="w-4 h-4 mr-2" />
+              <Film className="w-4 h-4" />
             )}
             Open Result in Editor
           </Button>
         )}
 
-        <Button variant="outline" onClick={resetOutput}>
-          <RotateCcw className="w-4 h-4 mr-2" />
+        <Button variant="outline" size="lg" onClick={resetOutput}>
+          <RotateCcw className="w-4 h-4" />
           Process Again
         </Button>
       </div>

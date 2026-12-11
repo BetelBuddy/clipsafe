@@ -30,7 +30,7 @@ const ToolFallback = () => (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="dark" storageKey="vite-ui-theme">
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="clipsafe-theme">
       <TooltipProvider>
         <Toaster />
         <Sonner />
