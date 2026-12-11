@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegCommand, formatTime, triggerDownload } from '@/lib/ffmpeg';
+import { runFFmpegBatch, formatTime, triggerDownload } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Download } from 'lucide-react';
@@ -16,23 +16,26 @@ export default function SplitTool() {
 
   const handleSplit = async () => {
     if (!file) return;
-    const results: { url: string; name: string; size: number }[] = [];
     const segDur = mode === 'equal' ? fileDuration / parts : segmentDuration;
-    const numSegs = mode === 'equal' ? parts : Math.ceil(fileDuration / segmentDuration);
+    const commands: { args: string[]; outputFileName: string }[] = [];
 
-    for (let i = 0; i < numSegs; i++) {
-      const start = i * segDur;
-      const end = Math.min((i + 1) * segDur, fileDuration);
-      if (start >= fileDuration) break;
+    if (fileDuration > 0 && segDur > 0) {
+      const numSegs = mode === 'equal' ? parts : Math.ceil(fileDuration / segmentDuration);
 
-      const outName = `segment_${i + 1}.mp4`;
-      const result = await runFFmpegCommand(
-        file,
-        ['-ss', String(start), '-to', String(end), '-i', 'input', '-c', 'copy', outName],
-        outName
-      );
-      results.push({ url: result.url, name: outName, size: result.size });
+      for (let i = 0; i < numSegs; i++) {
+        const start = i * segDur;
+        const end = Math.min((i + 1) * segDur, fileDuration);
+        if (start >= fileDuration) break;
+
+        const outName = `segment_${i + 1}.mp4`;
+        commands.push({
+          args: ['-ss', String(start), '-to', String(end), '-i', 'input', '-c', 'copy', outName],
+          outputFileName: outName,
+        });
+      }
     }
+
+    const results = await runFFmpegBatch(file, commands, 'Splitting video...');
     setSegments(results);
   };
 
