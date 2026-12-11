@@ -6,7 +6,7 @@ import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimiz
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
-import { buildMediaFile } from '@/lib/mediaImport';
+import { buildMediaFiles } from '@/lib/mediaImport';
 import { CaptionOverlay } from './CaptionOverlay';
 import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
 import { CaptionPropertiesPanel } from './CaptionPropertiesPanel';
@@ -73,7 +73,7 @@ export function PreviewPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
-  const { playhead, setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importAndAddToTimeline, selection, clips } = useEditorStore();
+  const { playhead, setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips } = useEditorStore();
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -160,12 +160,10 @@ export function PreviewPlayer() {
   }, []);
 
   const handleImportFiles = useCallback(async (files: FileList | null) => {
-    if (!files) return;
-    for (const file of Array.from(files)) {
-      const media = await buildMediaFile(file);
-      importAndAddToTimeline(media);
-    }
-  }, [importAndAddToTimeline]);
+    if (!files || files.length === 0) return;
+    const mediaList = await buildMediaFiles(files);
+    importMediaBatchToTimeline(mediaList);
+  }, [importMediaBatchToTimeline]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault(); setDragOver(false);

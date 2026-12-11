@@ -83,6 +83,7 @@ interface EditorState {
   addMediaFile: (file: MediaFile) => void;
   removeMediaFile: (id: string) => void;
   importAndAddToTimeline: (file: MediaFile) => void;
+  importMediaBatchToTimeline: (mediaList: MediaFile[]) => void;
   addTrack: (type: TrackType, label?: string) => void;
   removeTrack: (id: string) => void;
   toggleTrackMute: (id: string) => void;
@@ -152,38 +153,86 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
-    const s = get();
-    // Add to media bin
-    set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
+    get().importMediaBatchToTimeline([media]);
+  },
 
-    // Find or use existing track
-    const trackType = media.type === 'audio' ? 'audio' : 'video';
-    let track = get().tracks.find((t) => t.type === trackType);
-    if (!track) {
-      get().addTrack(trackType);
-      track = get().tracks.find((t) => t.type === trackType)!;
-    }
+  // Atomically import a batch of media files and append clips to their tracks
+  importMediaBatchToTimeline: (mediaList) => {
+    if (mediaList.length === 0) return;
 
-    // Find the end of existing clips on this track
-    const existingClips = Object.values(get().clips).filter((c) => c.trackId === track!.id);
-    const endTime = existingClips.reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0);
+    set((s) => {
+      const historyEntry: HistoryEntry = {
+        tracks: [...s.tracks],
+        clips: { ...s.clips },
+        description: mediaList.length === 1 ? 'Add clip' : `Import ${mediaList.length} clips`,
+      };
+      const newHistory = s.history.slice(0, s.historyIndex + 1);
+      newHistory.push(historyEntry);
+      if (newHistory.length > 50) newHistory.shift();
 
-    const clipId = genId();
-    get().addClip({
-      id: clipId,
-      trackId: track.id,
-      sourceFileId: media.id,
-      sourceFileName: media.name,
-      startOnTimeline: endTime,
-      trimStart: 0,
-      trimEnd: media.duration,
-      duration: media.duration || 5,
-      filters: [],
-      color: getNextClipColor(),
-      label: media.name.split('.')[0],
-      opacity: 1,
-      volume: 1,
-      speed: 1,
+      const nextTracks = [...s.tracks];
+      const ensureTrack = (trackType: 'video' | 'audio'): Track => {
+        const existing = nextTracks.find((t) => t.type === trackType);
+        if (existing) return existing;
+        const newTrack: Track = {
+          id: genId(),
+          type: trackType,
+          label: `${trackType.charAt(0).toUpperCase()}${nextTracks.filter((t) => t.type === trackType).length + 1}`,
+          muted: false,
+          locked: false,
+          height: trackType === 'video' ? 64 : 48,
+        };
+        nextTracks.push(newTrack);
+        return newTrack;
+      };
+
+      const trackEndTimes = new Map<string, number>();
+      for (const clip of Object.values(s.clips)) {
+        const end = clip.startOnTimeline + clip.duration;
+        const prev = trackEndTimes.get(clip.trackId) ?? 0;
+        if (end > prev) trackEndTimes.set(clip.trackId, end);
+      }
+
+      const nextClips: Record<string, Clip> = { ...s.clips };
+      let nextDuration = s.duration;
+
+      for (const media of mediaList) {
+        const trackType = media.type === 'audio' ? 'audio' : 'video';
+        const track = ensureTrack(trackType);
+        const startOnTimeline = trackEndTimes.get(track.id) ?? 0;
+        const clipDuration = media.duration || 5;
+        const clipId = genId();
+
+        nextClips[clipId] = {
+          id: clipId,
+          trackId: track.id,
+          sourceFileId: media.id,
+          sourceFileName: media.name,
+          startOnTimeline,
+          trimStart: 0,
+          trimEnd: media.duration,
+          duration: clipDuration,
+          filters: [],
+          color: getNextClipColor(),
+          label: media.name.split('.')[0],
+          opacity: 1,
+          volume: 1,
+          speed: 1,
+        };
+
+        const endTime = startOnTimeline + clipDuration;
+        trackEndTimes.set(track.id, endTime);
+        nextDuration = Math.max(nextDuration, endTime + 10);
+      }
+
+      return {
+        mediaFiles: [...s.mediaFiles, ...mediaList],
+        tracks: nextTracks,
+        clips: nextClips,
+        duration: nextDuration,
+        history: newHistory,
+        historyIndex: newHistory.length - 1,
+      };
     });
   },
 

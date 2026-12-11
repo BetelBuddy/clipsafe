@@ -5,24 +5,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
-import { buildMediaFile } from '@/lib/mediaImport';
+import { buildMediaFiles } from '@/lib/mediaImport';
 
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
 export function MediaBin() {
-  const { mediaFiles, removeMediaFile, importAndAddToTimeline } = useEditorStore();
+  const { mediaFiles, removeMediaFile, importMediaBatchToTimeline } = useEditorStore();
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');
   const [gridView, setGridView] = useState(true);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
-    if (!files) return;
-    for (const file of Array.from(files)) {
-      const media = await buildMediaFile(file);
-      importAndAddToTimeline(media);
-    }
-  }, [importAndAddToTimeline]);
+    if (!files || files.length === 0) return;
+    const mediaList = await buildMediaFiles(files);
+    importMediaBatchToTimeline(mediaList);
+  }, [importMediaBatchToTimeline]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
