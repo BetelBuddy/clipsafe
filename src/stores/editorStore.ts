@@ -48,11 +48,6 @@ export interface MediaFile {
   thumbnailUrl?: string;
 }
 
-export interface BeatMarker {
-  time: number;
-  strength: number;
-}
-
 interface HistoryEntry {
   tracks: Track[];
   clips: Record<string, Clip>;
@@ -73,13 +68,8 @@ interface EditorState {
   playbackRate: number;
   history: HistoryEntry[];
   historyIndex: number;
-  // Beat sync
-  beatMarkers: BeatMarker[];
-  bpm: number;
-  rippleMode: boolean;
 
   setProjectName: (n: string) => void;
-  addMediaFile: (file: MediaFile) => void;
   removeMediaFile: (id: string) => void;
   importAndAddToTimeline: (file: MediaFile) => void;
   addTrack: (type: TrackType, label?: string) => void;
@@ -96,14 +86,12 @@ interface EditorState {
   selectAll: () => void;
   addFilterToClip: (clipId: string, filter: FilterConfig) => void;
   removeFilterFromClip: (clipId: string, filterId: string) => void;
-  reorderFilters: (clipId: string, fromIdx: number, toIdx: number) => void;
   setClipOpacity: (clipId: string, opacity: number) => void;
   setClipVolume: (clipId: string, volume: number) => void;
   setClipSpeed: (clipId: string, speed: number) => void;
   setPlayhead: (time: number) => void;
   setPlaying: (v: boolean) => void;
   setZoom: (z: number) => void;
-  setDuration: (d: number) => void;
   setPlaybackRate: (r: number) => void;
   selectClip: (id: string, multi?: boolean) => void;
   clearSelection: () => void;
@@ -112,11 +100,6 @@ interface EditorState {
   redo: () => void;
   toggleSnap: () => void;
   triggerImport: () => void;
-  // Beat sync
-  setBeatMarkers: (markers: BeatMarker[], bpm: number) => void;
-  clearBeatMarkers: () => void;
-  snapToNearestBeat: () => void;
-  toggleRippleMode: () => void;
 }
 
 const TRACK_COLORS = ['hsl(0 100% 62%)', 'hsl(210 100% 56%)', 'hsl(142 72% 46%)', 'hsl(48 96% 53%)', 'hsl(280 87% 65%)'];
@@ -141,12 +124,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   playbackRate: 1,
   history: [],
   historyIndex: -1,
-  beatMarkers: [],
-  bpm: 0,
-  rippleMode: false,
 
   setProjectName: (n) => set({ projectName: n }),
-  addMediaFile: (file) => set((s) => ({ mediaFiles: [...s.mediaFiles, file] })),
   removeMediaFile: (id) => set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) })),
 
   // Import media AND auto-add to timeline
@@ -304,16 +283,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return { clips: { ...s.clips, [clipId]: { ...clip, filters: clip.filters.filter((f) => f.id !== filterId) } } };
     });
   },
-  reorderFilters: (clipId, fromIdx, toIdx) => {
-    set((s) => {
-      const clip = s.clips[clipId];
-      if (!clip) return s;
-      const filters = [...clip.filters];
-      const [moved] = filters.splice(fromIdx, 1);
-      filters.splice(toIdx, 0, moved);
-      return { clips: { ...s.clips, [clipId]: { ...clip, filters } } };
-    });
-  },
   setClipOpacity: (clipId, opacity) => {
     set((s) => {
       const clip = s.clips[clipId];
@@ -339,7 +308,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setPlayhead: (time) => set({ playhead: Math.max(0, time) }),
   setPlaying: (v) => set({ isPlaying: v }),
   setZoom: (z) => set({ zoom: Math.max(10, Math.min(500, z)) }),
-  setDuration: (d) => set({ duration: d }),
   setPlaybackRate: (r) => set({ playbackRate: r }),
 
   selectClip: (id, multi) => set((s) => ({
@@ -372,19 +340,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const input = document.getElementById('editor-file-import') as HTMLInputElement | null;
     input?.click();
   },
-
-  // Beat sync
-  setBeatMarkers: (markers, bpm) => set({ beatMarkers: markers, bpm }),
-  clearBeatMarkers: () => set({ beatMarkers: [], bpm: 0 }),
-  snapToNearestBeat: () => {
-    const s = get();
-    if (s.beatMarkers.length === 0) return;
-    const nearest = s.beatMarkers.reduce((prev, curr) => 
-      Math.abs(curr.time - s.playhead) < Math.abs(prev.time - s.playhead) ? curr : prev
-    );
-    set({ playhead: nearest.time });
-  },
-  toggleRippleMode: () => set((s) => ({ rippleMode: !s.rippleMode })),
 }));
 
 export function getNextClipColor() {

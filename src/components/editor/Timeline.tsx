@@ -2,7 +2,7 @@ import { useRef, useCallback, useMemo, useState, memo, type MouseEvent } from 'r
 import { useEditorStore, type Track, type Clip, getNextClipColor } from '@/stores/editorStore';
 import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
 import { cn } from '@/lib/utils';
-import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions, Music } from 'lucide-react';
+import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildMediaFile } from '@/lib/mediaImport';
 
@@ -293,35 +293,6 @@ function CaptionTrackRow({ zoom, duration }: { zoom: number; duration: number })
   );
 }
 
-/* ───── Beat Markers Display ───── */
-function BeatMarkers({ zoom }: { zoom: number }) {
-  const beatMarkers = useEditorStore((s) => s.beatMarkers);
-  const bpm = useEditorStore((s) => s.bpm);
-
-  if (beatMarkers.length === 0) return null;
-
-  return (
-    <>
-      {/* BPM indicator */}
-      <div className="absolute top-7 left-2 z-30 flex items-center gap-1 bg-accent/80 px-1.5 py-0.5 rounded text-[9px] font-mono text-accent-foreground">
-        <Music className="w-3 h-3" />
-        {bpm} BPM
-      </div>
-      {/* Beat lines */}
-      {beatMarkers.map((beat, i) => (
-        <div
-          key={i}
-          className="absolute top-6 bottom-0 w-px pointer-events-none z-10"
-          style={{
-            left: 112 + beat.time * zoom,
-            backgroundColor: `hsl(var(--primary) / ${0.3 + beat.strength * 0.5})`,
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
 /* ───── Main Timeline ───── */
 export function Timeline() {
   const { tracks, clips, playhead, setPlayhead, zoom, setZoom, duration, addTrack, addClip, mediaFiles, clearSelection, splitClipAtPlayhead, duplicateSelected, deleteSelected, importAndAddToTimeline } = useEditorStore();
@@ -475,9 +446,6 @@ export function Timeline() {
 
             {/* Caption Track */}
             <CaptionTrackRow zoom={zoom} duration={duration} />
-
-            {/* Beat Markers */}
-            <BeatMarkers zoom={zoom} />
 
             {/* Playhead - using id for direct DOM updates from playhead engine */}
             <div

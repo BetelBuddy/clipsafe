@@ -4,7 +4,6 @@ interface VideoState {
   // FFmpeg
   ffmpegLoaded: boolean;
   ffmpegLoading: boolean;
-  ffmpegProgress: number;
 
   // Current file
   file: File | null;
@@ -28,7 +27,6 @@ interface VideoState {
 
   // Actions
   setFFmpegState: (loaded: boolean, loading: boolean) => void;
-  setFFmpegProgress: (p: number) => void;
   setFile: (file: File, meta: { url: string; duration: number; width: number; height: number; size: number; name: string }) => void;
   clearFile: () => void;
   setProcessing: (v: boolean, label?: string) => void;
@@ -41,7 +39,6 @@ interface VideoState {
 export const useVideoStore = create<VideoState>((set) => ({
   ffmpegLoaded: false,
   ffmpegLoading: false,
-  ffmpegProgress: 0,
   file: null,
   fileUrl: null,
   fileDuration: 0,
@@ -58,7 +55,6 @@ export const useVideoStore = create<VideoState>((set) => ({
   outputFileName: '',
 
   setFFmpegState: (loaded, loading) => set({ ffmpegLoaded: loaded, ffmpegLoading: loading }),
-  setFFmpegProgress: (p) => set({ ffmpegProgress: p }),
   setFile: (file, meta) => set({
     file,
     fileUrl: meta.url,

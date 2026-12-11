@@ -43,7 +43,6 @@ interface AiState {
   selectedModel: string;
   messages: AiMessage[];
   isStreaming: boolean;
-  streamingContent: string;
   activeToolCalls: AiToolCallInfo[];
   isPanelOpen: boolean;
 
@@ -53,14 +52,11 @@ interface AiState {
   addMessage: (msg: AiMessage) => void;
   updateLastAssistant: (content: string) => void;
   setStreaming: (v: boolean) => void;
-  setStreamingContent: (c: string) => void;
   addToolCall: (tc: AiToolCallInfo) => void;
   updateToolCall: (id: string, updates: Partial<AiToolCallInfo>) => void;
   clearActiveToolCalls: () => void;
   clearMessages: () => void;
   togglePanel: () => void;
-  setPanelOpen: (v: boolean) => void;
-  loadKeysFromStorage: () => void;
 }
 
 const STORAGE_KEY = 'clipsafe_ai_keys';
@@ -82,7 +78,6 @@ export const useAiStore = create<AiState>((set, get) => ({
   selectedModel: 'gemini-3-flash-preview',
   messages: [],
   isStreaming: false,
-  streamingContent: '',
   activeToolCalls: [],
   isPanelOpen: false,
 
@@ -105,7 +100,6 @@ export const useAiStore = create<AiState>((set, get) => ({
     return { messages: msgs };
   }),
   setStreaming: (v) => set({ isStreaming: v }),
-  setStreamingContent: (c) => set({ streamingContent: c }),
   addToolCall: (tc) => set((s) => ({ activeToolCalls: [...s.activeToolCalls, tc] })),
   updateToolCall: (id, updates) => set((s) => ({
     activeToolCalls: s.activeToolCalls.map((tc) => (tc.id === id ? { ...tc, ...updates } : tc)),
@@ -113,6 +107,4 @@ export const useAiStore = create<AiState>((set, get) => ({
   clearActiveToolCalls: () => set({ activeToolCalls: [] }),
   clearMessages: () => set({ messages: [], activeToolCalls: [] }),
   togglePanel: () => set((s) => ({ isPanelOpen: !s.isPanelOpen })),
-  setPanelOpen: (v) => set({ isPanelOpen: v }),
-  loadKeysFromStorage: () => set({ keys: loadKeys() }),
 }));
