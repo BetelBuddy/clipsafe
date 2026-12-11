@@ -4,7 +4,7 @@ import { useLayoutStore } from '@/stores/layoutStore';
 import { useAiStore } from '@/stores/aiStore';
 import {
   Undo2, Redo2, Download, Magnet, Sparkles, Play, Pause, SkipBack, SkipForward,
-  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2
+  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2, Keyboard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -14,10 +14,14 @@ import { Badge } from '@/components/ui/badge';
 import { ExportModal } from './ExportModal';
 import { buildMediaFile } from '@/lib/mediaImport';
 
-export function ToolBar() {
+interface ToolBarProps {
+  onOpenShortcuts?: () => void;
+}
+
+export function ToolBar({ onOpenShortcuts }: ToolBarProps = {}) {
   const {
     undo, redo, historyIndex, history, snapEnabled, toggleSnap,
-    isPlaying, setPlaying, playhead, setPlayhead, zoom, setZoom,
+    isPlaying, setPlaying, playbackRate, setPlaybackRate, playhead, setPlayhead, zoom, setZoom,
     projectName, setProjectName, splitClipAtPlayhead, selection,
     importAndAddToTimeline,
   } = useEditorStore();
@@ -115,7 +119,15 @@ export function ToolBar() {
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, playhead - 5))}>
             <SkipBack className="w-3 h-3" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => {
+              if (playbackRate < 0) setPlaybackRate(1);
+              setPlaying(!isPlaying);
+            }}
+          >
             {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(playhead + 5)}>
@@ -181,6 +193,23 @@ export function ToolBar() {
             </TooltipTrigger>
             <TooltipContent>AI Assistant</TooltipContent>
           </Tooltip>
+
+          {onOpenShortcuts && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={onOpenShortcuts}
+                  aria-label="Keyboard shortcuts"
+                >
+                  <Keyboard className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
+            </Tooltip>
+          )}
 
           <Tooltip>
             <TooltipTrigger asChild>

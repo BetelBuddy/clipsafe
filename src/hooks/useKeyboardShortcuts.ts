@@ -45,10 +45,22 @@ export function useKeyboardShortcuts() {
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const target = e.target as HTMLElement | null;
+    const tag = target?.tagName;
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      target?.isContentEditable ||
+      target?.getAttribute?.('contenteditable') === 'true' ||
+      target?.getAttribute?.('contenteditable') === '' ||
+      Boolean(target?.closest?.('[contenteditable="true"], [contenteditable=""]'))
+    ) {
+      return;
+    }
 
     const ctrl = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
 
     // ? — help
     if (e.key === '?' || (e.shiftKey && e.key === '/')) {
@@ -68,8 +80,11 @@ export function useKeyboardShortcuts() {
       const store = useEditorStore.getState();
 
       // Space — play/pause
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
+        if (store.playbackRate < 0) {
+          store.setPlaybackRate(1);
+        }
         store.setPlaying(!store.isPlaying);
         setJklDirection('stopped');
         setJklSpeedIndex(0);
@@ -77,9 +92,9 @@ export function useKeyboardShortcuts() {
       }
 
       // J — reverse playback (NLE shuttle)
-      if (e.key === 'j' && !ctrl) {
+      if (key === 'j' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'reverse') {
+        if (jklDirection === 'reverse' && store.isPlaying && store.playbackRate < 0) {
           // Increase reverse speed
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
           setJklSpeedIndex(newIndex);
@@ -95,7 +110,7 @@ export function useKeyboardShortcuts() {
       }
 
       // K — stop/pause (NLE shuttle)
-      if (e.key === 'k' && !ctrl) {
+      if (key === 'k' && !ctrl) {
         e.preventDefault();
         store.setPlaying(false);
         store.setPlaybackRate(1);
@@ -105,9 +120,9 @@ export function useKeyboardShortcuts() {
       }
 
       // L — forward playback (NLE shuttle)
-      if (e.key === 'l' && !ctrl) {
+      if (key === 'l' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'forward') {
+        if (jklDirection === 'forward' && store.isPlaying && store.playbackRate > 0) {
           // Increase forward speed
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
           setJklSpeedIndex(newIndex);
@@ -123,7 +138,7 @@ export function useKeyboardShortcuts() {
       }
 
       // S — split
-      if (e.key === 's' && !ctrl) {
+      if (key === 's' && !ctrl) {
         e.preventDefault();
         store.splitClipAtPlayhead();
         return;
@@ -137,28 +152,28 @@ export function useKeyboardShortcuts() {
       }
 
       // Ctrl+D — duplicate
-      if (ctrl && e.key === 'd') {
+      if (ctrl && key === 'd') {
         e.preventDefault();
         store.duplicateSelected();
         return;
       }
 
       // Ctrl+Z — undo
-      if (ctrl && e.key === 'z' && !e.shiftKey) {
+      if (ctrl && key === 'z' && !e.shiftKey) {
         e.preventDefault();
         store.undo();
         return;
       }
 
       // Ctrl+Y or Ctrl+Shift+Z — redo
-      if ((ctrl && e.key === 'y') || (ctrl && e.shiftKey && e.key === 'z')) {
+      if ((ctrl && key === 'y') || (ctrl && e.shiftKey && key === 'z')) {
         e.preventDefault();
         store.redo();
         return;
       }
 
       // Ctrl+A — select all
-      if (ctrl && e.key === 'a') {
+      if (ctrl && key === 'a') {
         e.preventDefault();
         store.selectAll();
         return;
@@ -202,7 +217,7 @@ export function useKeyboardShortcuts() {
     }
 
     // O or I — open file / import
-    if (e.key === 'o' || e.key === 'O' || e.key === 'i' || e.key === 'I') {
+    if (key === 'o' || key === 'i') {
       if (ctrl) return; // don't intercept Ctrl+I
       e.preventDefault();
       if (isEditor) {

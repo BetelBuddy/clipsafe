@@ -11,8 +11,14 @@ import { useLayoutStore } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
 
-function DesktopLayout() {
+interface LayoutProps {
+  onOpenShortcuts: () => void;
+}
+
+function DesktopLayout({ onOpenShortcuts }: LayoutProps) {
   const { isPanelOpen } = useAiStore();
   const { panelSizes, showMediaBin, showProperties, showCaptions, theaterMode } = useLayoutStore();
 
@@ -21,7 +27,7 @@ function DesktopLayout() {
   if (theaterMode) {
     return (
       <div className="h-screen flex flex-col bg-background">
-        <ToolBar />
+        <ToolBar onOpenShortcuts={onOpenShortcuts} />
         <ResizablePanelGroup direction="vertical" className="flex-1">
           <ResizablePanel defaultSize={75} minSize={40}>
             <div className="h-full flex">
@@ -46,7 +52,7 @@ function DesktopLayout() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <ToolBar />
+      <ToolBar onOpenShortcuts={onOpenShortcuts} />
       <ResizablePanelGroup direction="vertical" className="flex-1">
         <ResizablePanel defaultSize={65} minSize={30}>
           <ResizablePanelGroup direction="horizontal">
@@ -82,12 +88,12 @@ function DesktopLayout() {
   );
 }
 
-function MobileLayout() {
+function MobileLayout({ onOpenShortcuts }: LayoutProps) {
   const { activeMobileTab, setActiveMobileTab } = useLayoutStore();
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <ToolBar />
+      <ToolBar onOpenShortcuts={onOpenShortcuts} />
       <div className="flex-1 overflow-hidden">
         <Tabs value={activeMobileTab} onValueChange={(v) => setActiveMobileTab(v as typeof activeMobileTab)} className="h-full flex flex-col">
           <div className="flex-1 overflow-hidden">
@@ -112,5 +118,17 @@ function MobileLayout() {
 
 export default function EditorLayout() {
   const isMobile = useIsMobile();
-  return isMobile ? <MobileLayout /> : <DesktopLayout />;
+  const { showHelp, setShowHelp } = useKeyboardShortcuts();
+  const handleOpenShortcuts = () => setShowHelp(true);
+
+  return (
+    <>
+      {isMobile ? (
+        <MobileLayout onOpenShortcuts={handleOpenShortcuts} />
+      ) : (
+        <DesktopLayout onOpenShortcuts={handleOpenShortcuts} />
+      )}
+      <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+    </>
+  );
 }
