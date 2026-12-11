@@ -3,7 +3,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
-import { runFFmpegCommand, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, Download } from 'lucide-react';
@@ -62,19 +62,28 @@ export default function SubtitlesTool() {
 
   const handleBurnIn = async () => {
     if (!file || !srtText) return;
-    const store = useVideoStore.getState();
-    store.setProcessing(true, 'Burning subtitles...');
-    const ffmpeg = await loadFFmpeg();
-    await ffmpeg.writeFile('input', await fetchFile(file));
-    await ffmpeg.writeFile('subs.srt', srtText);
-    await ffmpeg.exec(['-i', 'input', '-vf', `subtitles=subs.srt:force_style='FontSize=${fontSize}'`, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4']);
-    const data = await ffmpeg.readFile('output.mp4');
-    const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
-    const url = URL.createObjectURL(blob);
-    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('subs.srt'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
-    store.setOutput(url, blob.size, 'subtitled_video.mp4');
+
+    await runFFmpegSession(
+      {
+        label: 'Burning subtitles...',
+        showOverlay: true,
+        retry: () => handleBurnIn(),
+      },
+      async ({ ffmpeg, trackFile, exec }) => {
+        trackFile('input');
+        trackFile('subs.srt');
+        trackFile('output.mp4');
+
+        await ffmpeg.writeFile('input', await fetchFile(file));
+        await ffmpeg.writeFile('subs.srt', srtText);
+        await exec(['-i', 'input', '-vf', `subtitles=subs.srt:force_style='FontSize=${fontSize}'`, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4']);
+        const data = await ffmpeg.readFile('output.mp4');
+        const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
+        const url = URL.createObjectURL(blob);
+
+        useVideoStore.getState().setOutput(url, blob.size, 'subtitled_video.mp4');
+      }
+    );
   };
 
   const exportSrt = () => {

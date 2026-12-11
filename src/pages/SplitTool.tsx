@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegCommand, formatTime, triggerDownload } from '@/lib/ffmpeg';
+import { runFFmpegSession, fetchFile, formatTime, triggerDownload } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Download } from 'lucide-react';
@@ -16,24 +16,42 @@ export default function SplitTool() {
 
   const handleSplit = async () => {
     if (!file) return;
-    const results: { url: string; name: string; size: number }[] = [];
     const segDur = mode === 'equal' ? fileDuration / parts : segmentDuration;
     const numSegs = mode === 'equal' ? parts : Math.ceil(fileDuration / segmentDuration);
 
-    for (let i = 0; i < numSegs; i++) {
-      const start = i * segDur;
-      const end = Math.min((i + 1) * segDur, fileDuration);
-      if (start >= fileDuration) break;
+    const sessionResult = await runFFmpegSession(
+      {
+        label: 'Splitting video...',
+        showOverlay: true,
+        retry: () => handleSplit(),
+      },
+      async ({ ffmpeg, signal, trackFile, exec }) => {
+        const results: { url: string; name: string; size: number }[] = [];
+        trackFile('input');
+        await ffmpeg.writeFile('input', await fetchFile(file));
 
-      const outName = `segment_${i + 1}.mp4`;
-      const result = await runFFmpegCommand(
-        file,
-        ['-ss', String(start), '-to', String(end), '-i', 'input', '-c', 'copy', outName],
-        outName
-      );
-      results.push({ url: result.url, name: outName, size: result.size });
+        for (let i = 0; i < numSegs; i++) {
+          if (signal.aborted) break;
+          const start = i * segDur;
+          const end = Math.min((i + 1) * segDur, fileDuration);
+          if (start >= fileDuration) break;
+
+          const outName = `segment_${i + 1}.mp4`;
+          trackFile(outName);
+          await exec(['-ss', String(start), '-to', String(end), '-i', 'input', '-c', 'copy', outName]);
+          const data = await ffmpeg.readFile(outName);
+          const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
+          const url = URL.createObjectURL(blob);
+          results.push({ url, name: outName, size: blob.size });
+        }
+
+        return results;
+      }
+    );
+
+    if (sessionResult.status === 'success') {
+      setSegments(sessionResult.data);
     }
-    setSegments(results);
   };
 
   return (
