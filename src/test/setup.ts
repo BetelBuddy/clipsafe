@@ -15,12 +15,12 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 if (typeof window.ResizeObserver === "undefined") {
-  class ResizeObserver {
+  class ResizeObserverMock {
     observe() {}
     unobserve() {}
     disconnect() {}
   }
-  window.ResizeObserver = ResizeObserver;
+  window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
 }
 
 if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {

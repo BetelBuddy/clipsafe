@@ -1,65 +1,96 @@
 import { useState, useCallback, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { Link } from 'react-router-dom';
+import { useTheme } from 'next-themes';
 import { useEditorStore } from '@/stores/editorStore';
-import { useLayoutStore } from '@/stores/layoutStore';
-import { useAiStore } from '@/stores/aiStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
 import {
-  Undo2, Redo2, Download, Magnet, Sparkles, Play, Pause, SkipBack, SkipForward,
-  ZoomIn, ZoomOut, PanelLeft, PanelRight, Scissors, Upload, Mic, Maximize2
+  Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
+  Scissors, Upload, Sun, Moon, Keyboard, Home, HardDrive, RotateCcw,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ExportModal } from './ExportModal';
 import { MediaImportModal } from './MediaImportModal';
-import { buildMediaFiles } from '@/lib/mediaImport';
+import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
+import { clearProjectFromIndexedDB } from '@/lib/projectPersistence';
+import { toast } from 'sonner';
 
-export function ToolBar() {
+export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
+  const { theme, setTheme } = useTheme();
   const {
-    undo, redo, historyIndex, history, snapEnabled, toggleSnap,
-    isPlaying, setPlaying, setPlayhead, zoom, setZoom,
-    projectName, setProjectName, splitClipAtPlayhead, selection,
-    importMediaBatchToTimeline,
+    undo, redo, history, future, snapEnabled, toggleSnap,
+    isPlaying, setPlaying, setPlayhead,
+    projectId, projectName, setProjectName, splitClipAtPlayhead,
+    importMediaBatchToTimeline, lastSavedAt, resetProject,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
       redo: s.redo,
-      historyIndex: s.historyIndex,
       history: s.history,
+      future: s.future,
       snapEnabled: s.snapEnabled,
       toggleSnap: s.toggleSnap,
       isPlaying: s.isPlaying,
       setPlaying: s.setPlaying,
       setPlayhead: s.setPlayhead,
-      zoom: s.zoom,
-      setZoom: s.setZoom,
+      projectId: s.projectId,
       projectName: s.projectName,
       setProjectName: s.setProjectName,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
-      selection: s.selection,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+      lastSavedAt: s.lastSavedAt,
+      resetProject: s.resetProject,
     }))
   );
-  const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
-  const isPanelOpen = useAiStore((s) => s.isPanelOpen);
-  const togglePanel = useAiStore((s) => s.togglePanel);
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
 
-  const handleImport = useCallback(async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const mediaList = await buildMediaFiles(files);
-    importMediaBatchToTimeline(mediaList);
-  }, [importMediaBatchToTimeline]);
+  const handleImport = useCallback(
+    async (files: FileList | null) => {
+      if (!files || files.length === 0) return;
+      const mediaInputs: File[] = [];
+      for (const file of Array.from(files)) {
+        if (isSubtitleFile(file)) {
+          const segs = parseSubtitleText(await file.text());
+          if (segs.length > 0) {
+            useCaptionsStore.getState().setSegments(segs, 'imported-sub');
+            toast.success(`Imported captions from ${file.name}`);
+          }
+        } else {
+          mediaInputs.push(file);
+        }
+      }
+      if (mediaInputs.length > 0) {
+        const mediaList = await buildMediaFiles(mediaInputs);
+        importMediaBatchToTimeline(mediaList);
+      }
+    },
+    [importMediaBatchToTimeline],
+  );
+
+  const handleResetProject = async () => {
+    await clearProjectFromIndexedDB(projectId);
+    useCaptionsStore.getState().clear();
+    resetProject();
+    toast.success('Started a fresh project');
+  };
 
   return (
     <>
-      <div className="h-10 border-b border-border flex items-center px-2 gap-1 bg-card flex-shrink-0">
-        {/* Left: project name + undo/redo */}
+      <div className="h-11 border-b border-border flex items-center px-2.5 gap-1.5 bg-card flex-shrink-0">
+        {/* Brand & Project Name */}
+        <Link to="/" className="flex items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity" title="Back to Home">
+          <Home className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-bold tracking-tight hidden sm:inline">ClipSafe</span>
+        </Link>
+
+        <div className="w-px h-4 bg-border" />
+
         {editingName ? (
           <Input
             value={projectName}
@@ -71,47 +102,59 @@ export function ToolBar() {
             autoFocus
           />
         ) : (
-          <div className="flex items-center gap-1.5 px-1 truncate max-w-[180px]">
-            <button
-              className="text-xs font-semibold text-foreground/90 hover:text-foreground transition-colors truncate"
-              onClick={() => setEditingName(true)}
-            >
-              {projectName}
-            </button>
-            <Badge variant="outline" className="h-4 px-1 text-[8px] font-mono border-primary/20 text-primary/80">BETA</Badge>
-          </div>
+          <button
+            type="button"
+            className="text-xs font-medium text-foreground/90 hover:text-foreground transition-colors truncate max-w-[140px]"
+            onClick={() => setEditingName(true)}
+            title="Click to rename project"
+          >
+            {projectName}
+          </button>
         )}
 
-        <div className="w-px h-5 bg-border mx-1" />
+        {lastSavedAt && (
+          <Badge variant="outline" className="h-5 px-1.5 text-[9px] gap-1 text-muted-foreground hidden md:inline-flex">
+            <HardDrive className="w-2.5 h-2.5 text-emerald-400" /> Saved
+          </Badge>
+        )}
 
-        {/* Import button */}
+        <div className="w-px h-4 bg-border mx-0.5" />
+
+        {/* Import */}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setShowImportModal(true)}>
-              <Upload className="w-3.5 h-3.5" /> Import
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" /> <span className="hidden sm:inline">Import</span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Import media, links &amp; transcripts (I for quick file)</TooltipContent>
+          <TooltipContent>Import media, links, SRT/VTT &amp; transcripts (I for quick file)</TooltipContent>
         </Tooltip>
-        <input id="editor-file-import" ref={importRef} type="file" multiple accept="video/*,audio/*,image/*" className="hidden" onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }} />
+        <input
+          id="editor-file-import"
+          ref={importRef}
+          type="file"
+          multiple
+          accept="video/*,audio/*,image/*,.srt,.vtt"
+          className="hidden"
+          onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }}
+        />
 
-        <div className="w-px h-5 bg-border mx-1" />
-
+        {/* Undo / Redo */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={historyIndex < 0} aria-label="Undo">
+            <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={history.length === 0} aria-label="Undo">
               <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
           </TooltipTrigger>
-          <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
+          <TooltipContent>Undo (Cmd+Z)</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={redo} disabled={historyIndex >= history.length - 1} aria-label="Redo">
+            <IconButton variant="ghost" className="h-7 w-7" onClick={redo} disabled={future.length === 0} aria-label="Redo">
               <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
           </TooltipTrigger>
-          <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
+          <TooltipContent>Redo (Cmd+Shift+Z)</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -125,14 +168,14 @@ export function ToolBar() {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={splitClipAtPlayhead} disabled={selection.length !== 1} aria-label="Split at playhead">
+            <IconButton variant="ghost" className="h-7 w-7" onClick={splitClipAtPlayhead} aria-label="Split at playhead">
               <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
           </TooltipTrigger>
           <TooltipContent>Split at playhead (S)</TooltipContent>
         </Tooltip>
 
-        {/* Center: playback controls */}
+        {/* Center transport quick buttons */}
         <div className="flex-1 flex items-center justify-center gap-0.5">
           <IconButton variant="ghost" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))} aria-label="Skip back 5 seconds">
             <SkipBack className="w-3 h-3" aria-hidden="true" />
@@ -145,81 +188,41 @@ export function ToolBar() {
           </IconButton>
         </div>
 
-        {/* Right: zoom, view toggles, export */}
+        {/* Right actions */}
         <div className="flex items-center gap-1">
-          <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)} aria-label="Zoom out">
-            <ZoomOut className="w-3 h-3" aria-hidden="true" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton variant="ghost" className="h-7 w-7" onClick={handleResetProject} aria-label="New project">
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>New blank project</TooltipContent>
+          </Tooltip>
+
+          {onShowShortcuts && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton variant="ghost" className="h-7 w-7" onClick={onShowShortcuts} aria-label="Keyboard shortcuts">
+                  <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
+            </Tooltip>
+          )}
+
+          <IconButton
+            variant="ghost"
+            className="h-7 w-7"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-label="Toggle theme"
+          >
+            <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+            <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
           </IconButton>
-          <div className="w-16">
-            <Slider
-              value={[zoom]}
-              onValueChange={([v]) => setZoom(v)}
-              min={10}
-              max={500}
-              step={5}
-              aria-label="Timeline zoom"
-              aria-valuetext={`${Math.round(zoom)}%`}
-            />
-          </div>
-          <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 1.33)} aria-label="Zoom in">
-            <ZoomIn className="w-3 h-3" aria-hidden="true" />
-          </IconButton>
 
-          <div className="w-px h-5 bg-border mx-1" />
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant={theaterMode ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleTheaterMode} aria-label="Theater Mode" aria-pressed={theaterMode}>
-                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>Theater Mode</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant={showMediaBin ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleShowMediaBin} aria-label="Media Bin" aria-pressed={showMediaBin}>
-                <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>Media Bin</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant={showProperties ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleShowProperties} aria-label="Properties" aria-pressed={showProperties}>
-                <PanelRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>Properties</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant={showCaptions ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleShowCaptions} aria-label="Captions" aria-pressed={showCaptions}>
-                <Mic className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>Captions</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant={isPanelOpen ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={togglePanel} aria-label="AI Assistant" aria-pressed={isPanelOpen}>
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>AI Assistant</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="default" size="sm" className="h-7 text-xs gap-1" onClick={() => setShowExport(true)}>
-                <Download className="w-3 h-3" /> Export
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Export project</TooltipContent>
-          </Tooltip>
+          <Button variant="default" size="sm" className="h-7 text-xs gap-1.5 ml-1" onClick={() => setShowExport(true)}>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /> Export
+          </Button>
         </div>
       </div>
 

@@ -1,6 +1,5 @@
-import type { Clip, FilterConfig } from '@/stores/editorStore';
+import type { Clip, FilterConfig, AspectRatio } from '@/stores/editorStore';
 import type { CaptionSegment } from '@/stores/captionsStore';
-
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { FFMPEG_DEFAULT_FONT_NAME, FFMPEG_FONTS_DIR } from '@/lib/ffmpeg';
@@ -8,10 +7,33 @@ import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanit
 
 const MAX_ATEMPO_ITERATIONS = 8;
 
+export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mp3' | 'mov';
+
+export interface SocialExportPreset {
+  id: string;
+  label: string;
+  platform: string;
+  aspectRatio: AspectRatio;
+  resolution: string;
+  fps: number;
+  format: ExportFormat;
+  crf: number;
+}
+
+export const SOCIAL_EXPORT_PRESETS: SocialExportPreset[] = [
+  { id: 'tiktok', label: 'TikTok', platform: 'TikTok', aspectRatio: '9:16', resolution: '1080x1920', fps: 30, format: 'mp4', crf: 21 },
+  { id: 'reels', label: 'Instagram Reels', platform: 'Reels', aspectRatio: '9:16', resolution: '1080x1920', fps: 30, format: 'mp4', crf: 21 },
+  { id: 'shorts', label: 'YouTube Shorts', platform: 'Shorts', aspectRatio: '9:16', resolution: '1080x1920', fps: 60, format: 'mp4', crf: 20 },
+  { id: 'youtube-1080', label: 'YouTube 1080p', platform: 'YouTube', aspectRatio: '16:9', resolution: '1920x1080', fps: 30, format: 'mp4', crf: 18 },
+  { id: 'youtube-4k', label: 'YouTube 4K', platform: 'YouTube 4K', aspectRatio: '16:9', resolution: '3840x2160', fps: 60, format: 'mp4', crf: 18 },
+];
+
 export interface ExportOptions {
   clips: Clip[];
   format: string;
   quality: string;
+  crf?: number;
+  fps?: number;
   resolution: string;
   burnCaptions: boolean;
   captions: CaptionSegment[];
@@ -44,23 +66,31 @@ const CAPTIONS_ASS_FILE = 'captions.ass';
 
 // types unified in lib/captionStyles.ts
 
-const CRF_MAP: Record<string, number> = { low: 35, medium: 23, high: 18, lossless: 0 };
+const CRF_MAP: Record<string, number> = { low: 32, medium: 23, high: 18, lossless: 0 };
 
 /** Map editor filter types to FFmpeg filter strings */
-function mapFilter(f: FilterConfig): string | null {
+export function mapFilter(f: FilterConfig): string | null {
   const p = f.params;
   switch (f.type) {
-    case 'blur': return `boxblur=luma_radius=${sanitizeNumber(p.radius ?? p.intensity, 5, 1, 50)}`;
-    case 'sharpen': return `unsharp=5:5:${sanitizeNumber(p.amount ?? p.intensity, 1.5, 0, 10)}`;
+    case 'blur': return `boxblur=luma_radius=${sanitizeNumber(p.intensity ?? p.radius, 5, 1, 50)}`;
+    case 'sharpen': return `unsharp=5:5:${sanitizeNumber(p.intensity ?? p.amount, 1.5, 0, 10)}`;
     case 'brightness': return `eq=brightness=${sanitizeNumber(p.value, 0, -1, 1)}`;
     case 'contrast': return `eq=contrast=${sanitizeNumber(p.value, 1, 0, 3)}`;
     case 'saturation': return `eq=saturation=${sanitizeNumber(p.value, 1, 0, 3)}`;
+    case 'color-adjust': {
+      const b = sanitizeNumber(p.brightness, 0, -1, 1);
+      const c = sanitizeNumber(p.contrast, 1, 0, 3);
+      const s = sanitizeNumber(p.saturation, 1, 0, 3);
+      return `eq=brightness=${b}:contrast=${c}:saturation=${s}`;
+    }
     case 'hue-shift': return `hue=h=${sanitizeNumber(p.value, 0, -360, 360)}`;
     case 'sepia': return 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131';
+    case 'vintage': return 'curves=vintage,eq=contrast=1.1:saturation=0.8';
     case 'invert': case 'negate': return 'negate';
-    case 'grayscale': return 'format=gray';
-    case 'vignette': return `vignette=angle=${sanitizeNumber(p.angle ?? p.intensity, 0.5, 0, Math.PI)}`;
+    case 'grayscale': case 'black-white': return 'format=gray';
+    case 'vignette': return `vignette=angle=${sanitizeNumber(p.intensity ?? p.angle, 0.5, 0, Math.PI)}`;
     case 'film-grain': return `noise=alls=${sanitizeNumber(p.amount, 20, 0, 100)}:allf=t`;
+    case 'denoise': return 'hqdn3d=4:3:6:4.5';
     case 'edge-detect': return 'edgedetect';
     case 'emboss': return 'convolution=-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2:-2 -1 0 -1 1 1 0 1 2';
     case 'posterize': return `posterize=${Math.round(sanitizeNumber(p.levels, 4, 2, 256))}`;
@@ -68,7 +98,19 @@ function mapFilter(f: FilterConfig): string | null {
       const s = Math.round(sanitizeNumber(p.size, 10, 2, 100));
       return `scale=iw/${s}:ih/${s}:flags=neighbor,scale=iw*${s}:ih*${s}:flags=neighbor`;
     }
-    case 'text-overlay': {
+    case 'rotate': {
+      const deg = Number(p.degrees ?? 90);
+      if (deg === 90) return 'transpose=1';
+      if (deg === 180) return 'transpose=1,transpose=1';
+      if (deg === 270) return 'transpose=2';
+      return null;
+    }
+    case 'flip': return p.direction === 'vertical' ? 'vflip' : 'hflip';
+    case 'fade-in': return `fade=t=in:st=0:d=${sanitizeNumber(p.duration, 1, 0.05, 60)}`;
+    case 'fade-out': return `fade=t=out:st=${sanitizeNumber(p.start, 0, 0, 86400)}:d=${sanitizeNumber(p.duration, 1, 0.05, 60)}`;
+    case 'reverse': return 'reverse';
+    case 'text-overlay':
+    case 'styled-text-overlay': {
       const text = escapeDrawtext(p.text ?? 'Text');
       const size = sanitizeNumber(p.size ?? p.fontSize, 48, 8, 200);
       const color = sanitizeColor(p.color, 'white');
@@ -143,8 +185,8 @@ export function escapeAssText(text: string): string {
 
 /** Group caption words into display chunks (by sentence boundaries / pauses) */
 export function groupCaptionWords(segments: CaptionSegment[]): CaptionWordGroupItem[][] {
-  const allWords = segments.flatMap(s =>
-    s.words.filter(w => !w.deleted && w.type !== 'silence')
+  const allWords = segments.flatMap((s) =>
+    s.words.filter((w) => !w.deleted && w.type !== 'silence')
   );
 
   const groups: CaptionWordGroupItem[][] = [];
@@ -235,13 +277,16 @@ export function buildCaptionsAss(
   return `${lines.join('\n')}\n`;
 }
 
+export function isWebCodecsSupported(): boolean {
+  return typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined';
+}
+
 /** Build complete FFmpeg args from editor state */
 export function buildExportArgs(options: ExportOptions): ExportBuildResult {
-  const { clips, format, quality, resolution, burnCaptions, captions, captionStyle } = options;
+  const { clips, format, quality, resolution, burnCaptions, captions, captionStyle, fps } = options;
   const args: string[] = ['-i', 'input'];
   const virtualFiles: ExportVirtualFile[] = [];
 
-  // Trim
   const clip = clips[0];
   if (clip) {
     const trimStart = sanitizeNumber(clip.trimStart, 0, 0, 86400);
@@ -255,9 +300,30 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     }
   }
 
-  // Build video filter chain
+  // Audio-only MP3 export
+  if (format === 'mp3') {
+    const audioFilters: string[] = [];
+    if (clip && clip.speed !== 1) {
+      let speed = clip.speed;
+      while (speed > 2.0) { audioFilters.push('atempo=2.0'); speed /= 2.0; }
+      while (speed < 0.5) { audioFilters.push('atempo=0.5'); speed *= 2.0; }
+      if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
+    }
+    if (clip && clip.volume !== 1) {
+      audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
+    }
+    if (clip?.fadeIn && clip.fadeIn > 0) {
+      audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
+    }
+    if (clip?.fadeOut && clip.fadeOut > 0 && clip.duration > clip.fadeOut) {
+      audioFilters.push(`afade=t=out:st=${(clip.duration - clip.fadeOut).toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+    }
+    if (audioFilters.length > 0) args.push('-af', audioFilters.join(','));
+    args.push('-vn', '-c:a', 'libmp3lame', '-b:a', '192k', 'output.mp3');
+    return { args, outputFileName: 'output.mp3', virtualFiles };
+  }
+
   const videoFilters: string[] = [];
-  const safeSpeed = clip ? sanitizeNumber(clip.speed, 1, 0.1, 16) : 1;
   const safeVolume = clip ? sanitizeNumber(clip.volume, 1, 0, 10) : 1;
 
   // Speed (video)
@@ -266,7 +332,11 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     videoFilters.push(`setpts=PTS/${clipSpeed}`);
   }
 
-  // Clip filters
+  if (clip?.transform) {
+    if (clip.transform.flipH) videoFilters.push('hflip');
+    if (clip.transform.flipV) videoFilters.push('vflip');
+  }
+
   if (clip) {
     for (const f of clip.filters) {
       const mapped = mapFilter(f);
@@ -296,7 +366,14 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     }
   }
 
-  // Build audio filter chain
+  if (format === 'gif') {
+    const gifFps = Math.min(fps || 15, 24);
+    videoFilters.push(`fps=${gifFps}`);
+    if (videoFilters.length > 0) args.push('-vf', videoFilters.join(','));
+    args.push('-loop', '0', 'output.gif');
+    return { args, outputFileName: 'output.gif', virtualFiles };
+  }
+
   const audioFilters: string[] = [];
 
   if (clip && clipSpeed !== 1) {
@@ -320,16 +397,24 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
   }
 
-  // Apply filters
+  if (clip?.fadeIn && clip.fadeIn > 0) {
+    audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
+  }
+  if (clip?.fadeOut && clip.fadeOut > 0 && clip.duration > clip.fadeOut) {
+    audioFilters.push(`afade=t=out:st=${(clip.duration - clip.fadeOut).toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+  }
+
   if (videoFilters.length > 0) {
     args.push('-vf', videoFilters.join(','));
   }
   if (audioFilters.length > 0) {
     args.push('-af', audioFilters.join(','));
   }
+  if (fps && fps > 0) {
+    args.push('-r', String(fps));
+  }
 
-  // Codec
-  const crf = CRF_MAP[quality] ?? 23;
+  const crf = options.crf ?? CRF_MAP[quality] ?? 23;
   if (format === 'mp4') {
     args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
     if (audioFilters.length === 0) args.push('-c:a', 'aac');
@@ -345,7 +430,6 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   return { args, outputFileName, virtualFiles };
 }
 
-/** Get a summary of what will be included in the export */
 export function getExportSummary(options: ExportOptions): string[] {
   const items: string[] = [];
   const clip = options.clips[0];
@@ -356,14 +440,17 @@ export function getExportSummary(options: ExportOptions): string[] {
     if (clipSpeed !== 1) items.push(`${clipSpeed}x speed`);
     if (clip.volume !== 1) items.push(`${Math.round(clip.volume * 100)}% volume`);
     if (clip.opacity !== 1) items.push(`${Math.round(clip.opacity * 100)}% opacity`);
+    if ((clip.fadeIn ?? 0) > 0 || (clip.fadeOut ?? 0) > 0) items.push('Audio fades');
   }
 
   if (options.burnCaptions && options.captions.length > 0) {
-    const wordCount = options.captions.reduce((n, s) => n + s.words.filter(w => !w.deleted).length, 0);
+    const wordCount = options.captions.reduce((n, s) => n + s.words.filter((w) => !w.deleted).length, 0);
     items.push(`${wordCount} caption words`);
   }
 
-  if (options.resolution !== 'original') items.push(options.resolution);
+  if (options.resolution !== 'original' && options.format !== 'mp3') items.push(options.resolution);
+  if (options.fps && options.format !== 'mp3') items.push(`${options.fps} fps`);
+  items.push(options.format.toUpperCase());
 
   return items;
 }

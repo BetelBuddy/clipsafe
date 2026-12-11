@@ -1,4 +1,5 @@
 import type { MediaFile } from '@/stores/editorStore';
+import { classifyWord, type CaptionSegment, type CaptionWord } from '@/stores/captionsStore';
 
 type MetadataLoadStatus = 'loaded' | 'error' | 'timeout';
 
@@ -44,7 +45,7 @@ async function createVideoThumbnail(video: HTMLVideoElement, duration: number): 
         const ctx = canvas.getContext('2d');
         if (!ctx) return finish(undefined);
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        finish(canvas.toDataURL('image/jpeg', 0.6));
+        finish(canvas.toDataURL('image/jpeg', 0.65));
       } catch {
         finish(undefined);
       }
@@ -58,13 +59,148 @@ async function createVideoThumbnail(video: HTMLVideoElement, duration: number): 
   });
 }
 
+async function extractWaveformPeaks(file: File, barCount = 48): Promise<number[] | undefined> {
+  if (typeof AudioContext === 'undefined' && typeof (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext === 'undefined') {
+    return undefined;
+  }
+  // Skip huge files (> 120MB) to keep browser memory responsive
+  if (file.size > 120 * 1024 * 1024) return undefined;
+
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    const buffer = await file.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(buffer.slice(0));
+    const channel = decoded.getChannelData(0);
+    const blockSize = Math.max(1, Math.floor(channel.length / barCount));
+    const peaks: number[] = [];
+    for (let i = 0; i < barCount; i++) {
+      let sum = 0;
+      const start = i * blockSize;
+      const end = Math.min(channel.length, start + blockSize);
+      for (let j = start; j < end; j++) {
+        sum += Math.abs(channel[j]);
+      }
+      peaks.push(sum / Math.max(1, end - start));
+    }
+    await ctx.close();
+    const max = Math.max(...peaks, 0.001);
+    return peaks.map((p) => Number((p / max).toFixed(2)));
+  } catch {
+    return undefined;
+  }
+}
+
+export function isSubtitleFile(file: File): boolean {
+  const lower = file.name.toLowerCase();
+  return lower.endsWith('.srt') || lower.endsWith('.vtt');
+}
+
+function parseTimestamp(raw: string): number {
+  const clean = raw.trim().replace(',', '.');
+  const parts = clean.split(':').map((p) => parseFloat(p));
+  if (parts.length === 3) {
+    return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+  }
+  if (parts.length === 2) {
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
+  return parts[0] || 0;
+}
+
+/** Parse SRT or WebVTT subtitle text into CaptionSegments for the editor */
+export function parseSubtitleText(content: string): CaptionSegment[] {
+  const normalized = content
+    .replace(/\r\n/g, '\n')
+    .replace(/^WEBVTT[^\n]*\n+/i, '')
+    .trim();
+
+  if (!normalized) return [];
+
+  const blocks = normalized.split(/\n{2,}/);
+  const words: CaptionWord[] = [];
+
+  for (let bIdx = 0; bIdx < blocks.length; bIdx++) {
+    const lines = blocks[bIdx].split('\n').map((l) => l.trim()).filter(Boolean);
+    const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
+    if (timeLineIdx === -1) continue;
+
+    const [rawStart, rawEnd] = lines[timeLineIdx].split('-->').map((s) => s.trim().split(/\s+/)[0]);
+    const start = parseTimestamp(rawStart);
+    const end = Math.max(start + 0.1, parseTimestamp(rawEnd));
+    const text = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+    if (!text) continue;
+
+    const tokens = text.split(/\s+/).filter(Boolean);
+    const durPerWord = (end - start) / Math.max(1, tokens.length);
+
+    tokens.forEach((token, wIdx) => {
+      const wStart = start + wIdx * durPerWord;
+      const wEnd = start + (wIdx + 1) * durPerWord;
+      words.push({
+        id: `sub-${bIdx}-${wIdx}-${crypto.randomUUID().slice(0, 6)}`,
+        text: token,
+        start: Number(wStart.toFixed(3)),
+        end: Number(wEnd.toFixed(3)),
+        speaker: 'Caption',
+        confidence: 1,
+        type: classifyWord(token),
+        deleted: false,
+      });
+    });
+  }
+
+  if (words.length === 0) return [];
+  return [
+    {
+      id: `seg-sub-${crypto.randomUUID().slice(0, 8)}`,
+      speaker: 'Captions',
+      words,
+      start: words[0].start,
+      end: words[words.length - 1].end,
+    },
+  ];
+}
+
+export function generateVTT(segments: CaptionSegment[]): string {
+  const activeWords = segments.flatMap((s) => s.words.filter((w) => !w.deleted && w.type !== 'silence'));
+  if (activeWords.length === 0) return '';
+
+  const formatVTT = (seconds: number) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    const ms = Math.round((seconds % 1) * 1000);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+  };
+
+  const cues: string[] = ['WEBVTT\n'];
+  let group: CaptionWord[] = [];
+
+  const flush = () => {
+    if (group.length === 0) return;
+    cues.push(`${formatVTT(group[0].start)} --> ${formatVTT(group[group.length - 1].end)}\n${group.map((w) => w.text).join(' ')}\n`);
+    group = [];
+  };
+
+  for (const w of activeWords) {
+    if (group.length > 0 && (w.start - group[group.length - 1].end > 0.5 || group.length >= 12)) {
+      flush();
+    }
+    group.push(w);
+  }
+  flush();
+
+  return cues.join('\n');
+}
+
 export async function buildMediaFile(file: File): Promise<MediaFile> {
   const url = URL.createObjectURL(file);
-  const isAudio = file.type.startsWith('audio/');
-  const isImage = file.type.startsWith('image/');
+  const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|aac|flac|m4a)$/i.test(file.name);
+  const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
   const type: MediaFile['type'] = isAudio ? 'audio' : isImage ? 'image' : 'video';
 
-  let duration = 0;
+  let duration = type === 'image' ? 5 : 0;
   let width = 0;
   let height = 0;
   let thumbnailUrl: string | undefined;
@@ -102,6 +238,13 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     }
   }
 
+  if (type === 'image') {
+    thumbnailUrl = url;
+  }
+
+  const waveform = type === 'audio' || type === 'video'
+    ? await extractWaveformPeaks(file)
+    : undefined;
   return {
     id: crypto.randomUUID(),
     file,
@@ -114,6 +257,7 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     type,
     addedAt: Date.now(),
     thumbnailUrl,
+    waveform,
   };
 }
 
