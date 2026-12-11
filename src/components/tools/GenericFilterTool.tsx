@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef, useId } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
 import { FileDropZone } from '@/components/FileDropZone';
@@ -120,6 +120,7 @@ function createInitialValues(params: ToolParam[]): ParamRecord {
 }
 
 export default function GenericFilterTool({ config }: Props) {
+  const baseId = useId();
   const {
     file,
     fileUrl,
@@ -448,7 +449,7 @@ export default function GenericFilterTool({ config }: Props) {
             {config.presets && config.presets.length > 0 && (
               <div className="space-y-2 pb-3 border-b border-border/60">
                 <Label className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                   Quick Presets
                 </Label>
                 <div className="flex flex-wrap gap-1.5">
@@ -468,12 +469,22 @@ export default function GenericFilterTool({ config }: Props) {
               </div>
             )}
 
-            {config.params.map((param) => (
+            {config.params.map((param) => {
+              const fieldId = `${baseId}-${param.id}`;
+              const labelId = `${fieldId}-label`;
+
+              return (
               <div key={param.id} className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor={`param-${param.id}`} className="text-sm font-medium">
-                    {param.label}
-                  </Label>
+                  {param.type === 'slider' ? (
+                    <Label id={labelId} className="text-sm font-medium">
+                      {param.label}
+                    </Label>
+                  ) : (
+                    <Label htmlFor={fieldId} className="text-sm font-medium">
+                      {param.label}
+                    </Label>
+                  )}
                   {param.type === 'slider' && (
                     <span className="text-xs font-mono text-muted-foreground">
                       {values[param.id]}{param.unit ? ` ${param.unit}` : ''}
@@ -487,7 +498,7 @@ export default function GenericFilterTool({ config }: Props) {
 
                 {param.type === 'slider' && (
                   <Slider
-                    id={`param-${param.id}`}
+                    aria-labelledby={labelId}
                     value={[Number(values[param.id])]}
                     onValueChange={([v]) => setValue(param.id, v)}
                     min={param.min ?? 0}
@@ -499,7 +510,7 @@ export default function GenericFilterTool({ config }: Props) {
 
                 {param.type === 'select' && (
                   <Select value={String(values[param.id])} onValueChange={(v) => setValue(param.id, v)}>
-                    <SelectTrigger id={`param-${param.id}`}><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={fieldId}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {param.options?.map((o) => (
                         <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -511,7 +522,7 @@ export default function GenericFilterTool({ config }: Props) {
                 {param.type === 'number' && (
                   <div className="flex items-center gap-2">
                     <Input
-                      id={`param-${param.id}`}
+                      id={fieldId}
                       type="number"
                       value={Number(values[param.id])}
                       onChange={(e) => setValue(param.id, parseFloat(e.target.value) || 0)}
@@ -528,7 +539,7 @@ export default function GenericFilterTool({ config }: Props) {
 
                 {param.type === 'text' && (
                   <Input
-                    id={`param-${param.id}`}
+                    id={fieldId}
                     type="text"
                     value={String(values[param.id])}
                     onChange={(e) => setValue(param.id, e.target.value)}
@@ -538,7 +549,7 @@ export default function GenericFilterTool({ config }: Props) {
 
                 {param.type === 'textarea' && (
                   <Textarea
-                    id={`param-${param.id}`}
+                    id={fieldId}
                     value={String(values[param.id])}
                     onChange={(e) => setValue(param.id, e.target.value)}
                     placeholder={param.placeholder}
@@ -549,7 +560,7 @@ export default function GenericFilterTool({ config }: Props) {
                 {param.type === 'color' && (
                   <div className="flex items-center gap-2">
                     <input
-                      id={`param-${param.id}`}
+                      id={fieldId}
                       type="color"
                       value={String(values[param.id]).startsWith('#') ? String(values[param.id]) : '#ffffff'}
                       onChange={(e) => setValue(param.id, e.target.value)}
@@ -557,6 +568,7 @@ export default function GenericFilterTool({ config }: Props) {
                     />
                     <Input
                       type="text"
+                      aria-label={`${param.label} hex value`}
                       value={String(values[param.id])}
                       onChange={(e) => setValue(param.id, e.target.value)}
                       className="font-mono text-xs"
@@ -567,7 +579,7 @@ export default function GenericFilterTool({ config }: Props) {
                 {param.type === 'toggle' && (
                   <div className="flex items-center gap-2 pt-0.5">
                     <Switch
-                      id={`param-${param.id}`}
+                      id={fieldId}
                       checked={Boolean(values[param.id])}
                       onCheckedChange={(v) => setValue(param.id, v)}
                     />
@@ -577,17 +589,18 @@ export default function GenericFilterTool({ config }: Props) {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
 
             {errorMsg && (
               <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="whitespace-pre-wrap break-words">{errorMsg}</span>
               </div>
             )}
 
             <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-2" size="lg">
-              <Zap className="w-4 h-4 mr-2" />
+              <Zap className="w-4 h-4 mr-2" aria-hidden="true" />
               {config.actionLabel || `Apply ${config.title}`}
             </Button>
           </div>

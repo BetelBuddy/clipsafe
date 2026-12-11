@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { useState, useRef, useEffect, useCallback, memo, useId } from 'react';
 import { useAiStore, AI_MODELS, type AiProvider, type AiMessage as AiMessageType, type AiToolCallInfo } from '@/stores/aiStore';
 import { streamAiChat } from '@/lib/ai';
 import { Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle, Bot, User, ChevronDown, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
@@ -106,6 +107,7 @@ export const MessageBubble = memo(function MessageBubble({ msg }: { msg: AiMessa
 });
 
 export function AiChat() {
+  const baseId = useId();
   const messages = useAiStore((s) => s.messages);
   const keys = useAiStore((s) => s.keys);
   const selectedModel = useAiStore((s) => s.selectedModel);
@@ -335,12 +337,12 @@ export function AiChat() {
           <span className="text-xs font-semibold">AI Assistant</span>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleClearMessages}>
-            <Trash2 className="w-3 h-3" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowSettings(!showSettings)}>
-            <Settings className="w-3 h-3" />
-          </Button>
+          <IconButton variant="ghost" className="h-6 w-6" onClick={handleClearMessages} aria-label="Clear chat messages">
+            <Trash2 className="w-3 h-3" aria-hidden="true" />
+          </IconButton>
+          <IconButton variant="ghost" className="h-6 w-6" onClick={() => setShowSettings(!showSettings)} aria-label="AI settings" aria-pressed={showSettings}>
+            <Settings className="w-3 h-3" aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
 
@@ -348,9 +350,9 @@ export function AiChat() {
       {showSettings && (
         <div className="border-b border-border p-3 space-y-3 bg-surface">
           <div>
-            <label className="text-[10px] text-muted-foreground uppercase mb-1 block">Model</label>
+            <Label htmlFor={`${baseId}-model`} className="text-[10px] font-normal text-muted-foreground uppercase mb-1 block">Model</Label>
             <Select value={selectedModel} onValueChange={setSelectedModel}>
-              <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`${baseId}-model`} className="h-7 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {AI_MODELS.map((m) => (
                   <SelectItem key={m.id} value={m.id} className="text-xs">{m.name} ({m.provider})</SelectItem>
@@ -360,8 +362,9 @@ export function AiChat() {
           </div>
           {(['openai', 'gemini', 'anthropic'] as AiProvider[]).map((p) => (
             <div key={p}>
-              <label className="text-[10px] text-muted-foreground uppercase mb-1 block">{p} API Key</label>
+              <Label htmlFor={`${baseId}-key-${p}`} className="text-[10px] font-normal text-muted-foreground uppercase mb-1 block">{p} API Key</Label>
               <Input
+                id={`${baseId}-key-${p}`}
                 type="password"
                 value={keys[p]}
                 onChange={(e) => setKey(p, e.target.value)}
@@ -371,7 +374,7 @@ export function AiChat() {
             </div>
           ))}
           <Button variant="outline" size="sm" className="w-full text-xs h-7" onClick={() => setShowSettings(false)}>
-            <X className="w-3 h-3 mr-1" /> Close
+            <X className="w-3 h-3 mr-1" aria-hidden="true" /> Close
           </Button>
         </div>
       )}
@@ -418,12 +421,13 @@ export function AiChat() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={hasKey ? 'Ask AI to edit your video...' : 'Add an API key first...'}
+            aria-label="Ask AI to edit your video"
             disabled={!hasKey || isStreaming}
             className="h-8 text-xs"
           />
-          <Button size="icon" className="h-8 w-8" onClick={handleSend} disabled={!input.trim() || isStreaming || !hasKey}>
-            {isStreaming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-          </Button>
+          <IconButton className="h-8 w-8" onClick={handleSend} disabled={!input.trim() || isStreaming || !hasKey} aria-label="Send message">
+            {isStreaming ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Send className="w-3.5 h-3.5" aria-hidden="true" />}
+          </IconButton>
         </div>
       </div>
     </div>

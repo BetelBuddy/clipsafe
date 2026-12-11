@@ -6,7 +6,7 @@ import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -282,9 +282,9 @@ export default function CaptionsProTool() {
                         placeholder="Caption text..."
                       />
                       {blocks.length > 1 && (
-                        <Button variant="ghost" size="icon" onClick={() => removeBlock(block.id)}>
-                          <Trash2 className="w-4 h-4 text-destructive" />
-                        </Button>
+                        <IconButton variant="ghost" aria-label="Remove caption block" onClick={() => removeBlock(block.id)}>
+                          <Trash2 className="w-4 h-4 text-destructive" aria-hidden="true" />
+                        </IconButton>
                       )}
                     </div>
                     <div className="grid grid-cols-2 gap-2">

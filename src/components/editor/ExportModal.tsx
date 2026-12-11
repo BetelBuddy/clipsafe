@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { X, Download, Loader2, Captions, Layers } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useShallow } from 'zustand/react/shallow';
@@ -95,9 +95,9 @@ export function ExportModal({ onClose }: Props) {
       <div className="bg-card border border-border rounded-lg shadow-cinematic w-full max-w-md p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Export Project</h2>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </Button>
+          <IconButton variant="ghost" className="h-7 w-7" onClick={onClose} aria-label="Close export modal">
+            <X className="w-4 h-4" aria-hidden="true" />
+          </IconButton>
         </div>
 
         <div className="space-y-3">

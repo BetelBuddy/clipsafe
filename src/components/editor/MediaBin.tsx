@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
@@ -59,12 +59,12 @@ export function MediaBin() {
       <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-1">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex-shrink-0">Media</span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setGridView(!gridView)}>
-            {gridView ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => inputRef.current?.click()}>
-            <Plus className="w-3.5 h-3.5" />
-          </Button>
+          <IconButton variant="ghost" className="h-6 w-6" onClick={() => setGridView(!gridView)} aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}>
+            {gridView ? <List className="w-3 h-3" aria-hidden="true" /> : <LayoutGrid className="w-3 h-3" aria-hidden="true" />}
+          </IconButton>
+          <IconButton variant="ghost" className="h-6 w-6" onClick={() => inputRef.current?.click()} aria-label="Import media">
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+          </IconButton>
         </div>
         <input ref={inputRef} type="file" multiple accept="video/*,audio/*,image/*" className="hidden" onChange={(e) => { handleFiles(e.target.files); e.currentTarget.value = ''; }} />
       </div>
@@ -72,12 +72,13 @@ export function MediaBin() {
       {mediaFiles.length > 0 && (
         <div className="px-2 py-1.5 flex gap-1 border-b border-border">
           <div className="relative flex-1">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-6 text-[10px] pl-6" />
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" aria-hidden="true" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." aria-label="Search media" className="h-6 text-[10px] pl-6" />
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortMode)}
+            aria-label="Sort media"
             className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground"
           >
             <option value="date">Recent</option>
@@ -124,8 +125,8 @@ export function MediaBin() {
                 )}
                 <div className="px-1.5 py-1 flex items-center gap-1">
                   <span className="text-[10px] truncate flex-1">{f.name}</span>
-                  <button onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive flex-shrink-0">
-                    <Trash2 className="w-2.5 h-2.5" />
+                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive flex-shrink-0">
+                    <Trash2 className="w-2.5 h-2.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -144,8 +145,8 @@ export function MediaBin() {
                 <span className="truncate flex-1">{f.name}</span>
                 {f.duration > 0 && <span className="text-muted-foreground font-mono text-[10px]">{formatTime(f.duration)}</span>}
                 <span className="text-muted-foreground text-[10px]">{formatBytes(f.size)}</span>
-                <button onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive">
-                  <Trash2 className="w-3 h-3" />
+                <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removeMediaFile(f.id)} className="opacity-0 group-hover:opacity-100 text-destructive">
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
                 </button>
               </div>
             ))}
