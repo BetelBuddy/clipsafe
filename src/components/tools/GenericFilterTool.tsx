@@ -41,7 +41,7 @@ interface Props {
 }
 
 export default function GenericFilterTool({ config }: Props) {
-  const { file, fileUrl, isProcessing, outputUrl, outputSize, outputFileName, fileName } = useVideoStore();
+  const { file, fileUrl, isProcessing, outputUrl, fileName } = useVideoStore();
 
   const [values, setValues] = useState<Record<string, number | string | boolean>>(() => {
     const init: Record<string, number | string | boolean> = {};

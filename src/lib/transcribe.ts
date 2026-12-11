@@ -136,7 +136,7 @@ async function transcribeWithGemini(
   audioBase64: string,
   apiKey: string,
   modelId: string,
-  fileName: string,
+  _fileName: string,
   abortSignal?: AbortSignal,
 ): Promise<CaptionSegment[]> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
@@ -197,7 +197,7 @@ Rules:
 async function transcribeWithOpenAI(
   audioBase64: string,
   apiKey: string,
-  fileName: string,
+  _fileName: string,
   abortSignal?: AbortSignal,
 ): Promise<CaptionSegment[]> {
   const binaryString = atob(audioBase64);

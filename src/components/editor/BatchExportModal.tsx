@@ -94,7 +94,7 @@ export function BatchExportModal({ onClose }: Props) {
           const url = URL.createObjectURL(blob);
           triggerDownload(url, `export-${platform.id}.${platform.format}`);
           
-          try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+          try { await ffmpeg.deleteFile(outputFileName); } catch { /* Intentionally empty */ }
           setStatuses(prev => ({ ...prev, [platform.id]: 'done' }));
         } catch (err) {
           console.error(`Export failed for ${platform.label}:`, err);
@@ -102,7 +102,7 @@ export function BatchExportModal({ onClose }: Props) {
         }
       }
 
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+      try { await ffmpeg.deleteFile('input'); } catch { /* Intentionally empty */ }
     } catch (err) {
       console.error('Batch export failed:', err);
     } finally {

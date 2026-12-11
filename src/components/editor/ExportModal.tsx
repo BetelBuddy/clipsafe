@@ -61,8 +61,8 @@ export function ExportModal({ onClose }: Props) {
       const url = URL.createObjectURL(blob);
       triggerDownload(url, `export.${format}`);
 
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-      try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+      try { await ffmpeg.deleteFile('input'); } catch { /* Intentionally empty */ }
+      try { await ffmpeg.deleteFile(outputFileName); } catch { /* Intentionally empty */ }
     } catch (err) {
       console.error('Export failed:', err);
     } finally {

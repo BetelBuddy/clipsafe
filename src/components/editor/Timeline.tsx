@@ -1,6 +1,6 @@
 import { useRef, useCallback, useMemo, useState, memo, type MouseEvent } from 'react';
 import { useEditorStore, type Track, type Clip, getNextClipColor } from '@/stores/editorStore';
-import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
 import { cn } from '@/lib/utils';
 import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -118,10 +118,10 @@ const TimelineClip = memo(function TimelineClip({
 });
 
 /* ───── Track row - MEMOIZED ───── */
-const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalTracks, allTracks }: { track: Track; clips: Clip[]; zoom: number; trackIndex: number; totalTracks: number; allTracks: Track[] }) {
+const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, allTracks }: { track: Track; clips: Clip[]; zoom: number; trackIndex: number; allTracks: Track[] }) {
   const { toggleTrackMute, toggleTrackLock, removeTrack, selectClip, selection, moveClip, updateClip, snapEnabled, playhead } = useEditorStore();
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
-  const [dropHighlight, setDropHighlight] = useState(false);
+  const [dropHighlight] = useState(false);
 
   const handleDragStart = useCallback((e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
     e.preventDefault();
@@ -223,7 +223,7 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
 });
 
 /* ───── Caption Track Row ───── */
-function CaptionTrackRow({ zoom, duration }: { zoom: number; duration: number }) {
+function CaptionTrackRow({ zoom }: { zoom: number }) {
   const { segments } = useCaptionsStore();
   const { playhead } = useEditorStore();
 
@@ -468,13 +468,12 @@ export function Timeline() {
                 clips={clipsByTrack[track.id] || []}
                 zoom={zoom}
                 trackIndex={idx}
-                totalTracks={tracks.length}
                 allTracks={tracks}
               />
             ))}
 
             {/* Caption Track */}
-            <CaptionTrackRow zoom={zoom} duration={duration} />
+            <CaptionTrackRow zoom={zoom} />
 
             {/* Beat Markers */}
             <BeatMarkers zoom={zoom} />
