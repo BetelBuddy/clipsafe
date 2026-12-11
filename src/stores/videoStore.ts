@@ -1,5 +1,11 @@
 import { create } from 'zustand';
 
+export interface OutputExtra {
+  duration?: number | null;
+  framePreviews?: string[];
+  frameCount?: number;
+}
+
 interface VideoState {
   // FFmpeg
   ffmpegLoaded: boolean;
@@ -25,6 +31,9 @@ interface VideoState {
   outputUrl: string | null;
   outputSize: number;
   outputFileName: string;
+  outputDuration: number | null;
+  outputFramePreviews: string[];
+  outputFrameCount: number;
 
   // Actions
   setFFmpegState: (loaded: boolean, loading: boolean) => void;
@@ -33,7 +42,7 @@ interface VideoState {
   clearFile: () => void;
   setProcessing: (v: boolean, label?: string) => void;
   setProgress: (p: number) => void;
-  setOutput: (url: string, size: number, name: string) => void;
+  setOutput: (url: string, size: number, name: string, extra?: OutputExtra) => void;
   resetOutput: () => void;
   appendLog: (log: string) => void;
 }
@@ -56,6 +65,9 @@ export const useVideoStore = create<VideoState>((set) => ({
   outputUrl: null,
   outputSize: 0,
   outputFileName: '',
+  outputDuration: null,
+  outputFramePreviews: [],
+  outputFrameCount: 0,
 
   setFFmpegState: (loaded, loading) => set({ ffmpegLoaded: loaded, ffmpegLoading: loading }),
   setFFmpegProgress: (p) => set({ ffmpegProgress: p }),
@@ -70,14 +82,32 @@ export const useVideoStore = create<VideoState>((set) => ({
     outputUrl: null,
     outputSize: 0,
     outputFileName: '',
+    outputDuration: null,
+    outputFramePreviews: [],
+    outputFrameCount: 0,
   }),
   clearFile: () => set({
     file: null, fileUrl: null, fileDuration: 0, fileWidth: 0, fileHeight: 0, fileSize: 0, fileName: '',
-    outputUrl: null, outputSize: 0, outputFileName: '',
+    outputUrl: null, outputSize: 0, outputFileName: '', outputDuration: null, outputFramePreviews: [], outputFrameCount: 0,
   }),
   setProcessing: (v, label = '') => set({ isProcessing: v, processingLabel: label, processingProgress: 0, processingLog: [] }),
   setProgress: (p) => set({ processingProgress: p }),
-  setOutput: (url, size, name) => set({ outputUrl: url, outputSize: size, outputFileName: name, isProcessing: false }),
-  resetOutput: () => set({ outputUrl: null, outputSize: 0, outputFileName: '' }),
-  appendLog: (log) => set((s) => ({ processingLog: [...s.processingLog.slice(-50), log] })),
+  setOutput: (url, size, name, extra) => set({
+    outputUrl: url,
+    outputSize: size,
+    outputFileName: name,
+    outputDuration: extra?.duration ?? null,
+    outputFramePreviews: extra?.framePreviews ?? [],
+    outputFrameCount: extra?.frameCount ?? 0,
+    isProcessing: false,
+  }),
+  resetOutput: () => set({
+    outputUrl: null,
+    outputSize: 0,
+    outputFileName: '',
+    outputDuration: null,
+    outputFramePreviews: [],
+    outputFrameCount: 0,
+  }),
+  appendLog: (log) => set((s) => ({ processingLog: [...s.processingLog.slice(-100), log] })),
 }));

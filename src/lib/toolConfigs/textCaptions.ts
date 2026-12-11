@@ -1,0 +1,719 @@
+import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import {
+  buildDrawtextFilter,
+  ensureEven,
+  sanitizeColor,
+  validateTimeRange,
+} from '@/lib/ffmpegHelpers';
+import {
+  buildVideoFilterArgs,
+  COLOR_SELECT_OPTIONS,
+  hexToCss,
+  OUTPUT_FORMAT_PARAM,
+  POSITION_SELECT_OPTIONS,
+  positionToXY,
+  QUALITY_CRF_PARAM,
+} from './shared';
+
+export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
+  // ==================== TEXT & OVERLAY ====================
+  TextOverlayTool: {
+    id: 'text-overlay',
+    title: 'Text Overlay',
+    description: 'Burn custom text or watermark onto video with bundled TTF font, position, outline, and box controls.',
+    params: [
+      { id: 'text', label: 'Overlay Text', type: 'text', defaultValue: 'ClipSafe Studio', placeholder: 'Enter text...' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 14, max: 140, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
+      { id: 'borderW', label: 'Outline Thickness', type: 'slider', defaultValue: 2, min: 0, max: 12, step: 1, unit: 'px' },
+      { id: 'box', label: 'Background Pill Box', type: 'toggle', defaultValue: false },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Please enter overlay text.' : null),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text || ''),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: String(p.position).startsWith('top') ? 'top' : p.position === 'center' ? 'center' : 'bottom',
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      const dt = buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: Number(p.size),
+        fontColor: String(p.color),
+        borderW: Number(p.borderW),
+        box: Boolean(p.box),
+        x,
+        y,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'text_overlay' });
+    },
+  },
+
+  TimestampOverlayTool: {
+    id: 'timestamp',
+    title: 'Timestamp / Timecode Burn-In',
+    description: 'Burn running HH:MM:SS timecode onto video with bundled TTF font and box styling.',
+    params: [
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 32, min: 14, max: 96, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'top-left', options: POSITION_SELECT_OPTIONS },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'box', label: 'Dark Backing Box', type: 'toggle', defaultValue: true },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position), 24);
+      const dt = buildDrawtextFilter({
+        rawText: '%{pts\\:hms}',
+        fontSize: Number(p.size),
+        fontColor: String(p.color),
+        box: Boolean(p.box),
+        boxColor: 'black@0.55',
+        boxBorderW: 6,
+        x,
+        y,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'timestamp' });
+    },
+  },
+
+  ImageOverlayTool: {
+    id: 'image-overlay',
+    title: 'Image / Logo Overlay',
+    description: 'Overlay a real PNG/JPG logo or watermark image onto your video with position, scale, and opacity controls.',
+    extraFile: {
+      id: 'overlayImage',
+      label: 'Overlay Image / Logo (PNG, JPG, WebP)',
+      description: 'Upload a transparent PNG logo or image to composite over the video.',
+      accept: 'image/png,image/jpeg,image/webp',
+      mountName: 'overlay_img',
+      required: true,
+    },
+    params: [
+      { id: 'position', label: 'Placement', type: 'select', defaultValue: 'top-right', options: [
+        { label: 'Top Left', value: 'top-left' },
+        { label: 'Top Right', value: 'top-right' },
+        { label: 'Bottom Left', value: 'bottom-left' },
+        { label: 'Bottom Right', value: 'bottom-right' },
+        { label: 'Center', value: 'center' },
+      ] },
+      { id: 'width', label: 'Logo Width', type: 'slider', defaultValue: 180, min: 40, max: 800, step: 10, unit: 'px' },
+      { id: 'opacity', label: 'Opacity', type: 'slider', defaultValue: 0.9, min: 0.1, max: 1, step: 0.05 },
+      { id: 'margin', label: 'Edge Margin', type: 'slider', defaultValue: 24, min: 0, max: 120, step: 4, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const m = Number(p.margin) || 24;
+      const w = ensureEven(Number(p.width), 40);
+      const posMap: Record<string, string> = {
+        'top-left': `${m}:${m}`,
+        'top-right': `W-w-${m}:${m}`,
+        'bottom-left': `${m}:H-h-${m}`,
+        'bottom-right': `W-w-${m}:H-h-${m}`,
+        'center': '(W-w)/2:(H-h)/2',
+      };
+      const xy = posMap[String(p.position)] || posMap['top-right'];
+      const imgName = ctx?.extraFileName || 'overlay_img';
+      const fc = `[1:v]scale=${w}:-1,format=rgba,colorchannelmixer=aa=${p.opacity}[logo];[0:v][logo]overlay=${xy}`;
+      return buildVideoFilterArgs(fc, p, ext, {
+        extraInputs: [imgName],
+        filterComplex: true,
+        prefix: 'watermarked',
+      });
+    },
+  },
+
+  CountdownTimerTool: {
+    id: 'countdown-timer',
+    title: 'Countdown Timer',
+    description: 'Burn a live ticking countdown timer onto video with custom start seconds, color, and position.',
+    params: [
+      { id: 'start', label: 'Start Countdown From', type: 'number', defaultValue: 10, min: 1, max: 3600, step: 1, unit: 's' },
+      { id: 'fontSize', label: 'Font Size', type: 'slider', defaultValue: 72, min: 20, max: 160, step: 4, unit: 'px' },
+      { id: 'color', label: 'Timer Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'center', options: POSITION_SELECT_OPTIONS },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => {
+      const start = Math.max(1, Math.round(Number(p.start) || 10));
+      const { x, y } = positionToXY(String(p.position), 32);
+      const dt = buildDrawtextFilter({
+        rawText: `%{eif\\:max(0\\,${start}-t)\\:d}`,
+        fontSize: Number(p.fontSize),
+        fontColor: String(p.color),
+        borderW: 3,
+        box: true,
+        boxColor: 'black@0.45',
+        boxBorderW: 12,
+        x,
+        y,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'countdown' });
+    },
+  },
+
+  ScrollingTextTool: {
+    id: 'scrolling-text',
+    title: 'Scrolling Credits / Marquee',
+    description: 'Add smooth vertical movie credits or horizontal news-ticker scrolling text.',
+    params: [
+      { id: 'text', label: 'Scrolling Text', type: 'text', defaultValue: 'Directed & Edited in ClipSafe — 100% Local Privacy', placeholder: 'Enter text...' },
+      { id: 'direction', label: 'Scroll Direction', type: 'select', defaultValue: 'up', options: [
+        { label: 'Vertical Credits (Bottom → Top)', value: 'up' },
+        { label: 'Horizontal Ticker (Right → Left)', value: 'left' },
+      ] },
+      { id: 'speed', label: 'Scroll Speed', type: 'slider', defaultValue: 80, min: 20, max: 300, step: 10, unit: 'px/s' },
+      { id: 'fontSize', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 100, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Please enter scrolling text.' : null),
+    buildArgs: (p, ext) => {
+      const speed = Number(p.speed) || 80;
+      const x = p.direction === 'left' ? `w-${speed}*t` : '(w-text_w)/2';
+      const y = p.direction === 'left' ? 'h-text_h-36' : `h-${speed}*t`;
+      const dt = buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: Number(p.fontSize),
+        fontColor: String(p.color),
+        borderW: 2,
+        x,
+        y,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'scrolling_text' });
+    },
+  },
+
+  BorderFrameTool: {
+    id: 'border-frame',
+    title: 'Border / Picture Frame',
+    description: 'Wrap your video in a clean solid-colored frame border with even-pixel padding.',
+    params: [
+      { id: 'size', label: 'Border Thickness', type: 'slider', defaultValue: 24, min: 4, max: 160, step: 2, unit: 'px' },
+      { id: 'color', label: 'Border Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    presets: [
+      { label: 'Polaroid White (32px)', values: { size: 32, color: '#ffffff' } },
+      { label: 'Cinema Matte (40px)', values: { size: 40, color: '#000000' } },
+      { label: 'Accent Gold (16px)', values: { size: 16, color: '#f59e0b' } },
+    ],
+    buildArgs: (p, ext) => {
+      const s = ensureEven(Number(p.size), 4);
+      const col = sanitizeColor(String(p.color), 'white');
+      const vf = `scale=trunc(iw/2)*2:trunc(ih/2)*2,pad=iw+${s * 2}:ih+${s * 2}:${s}:${s}:color=${col}`;
+      return buildVideoFilterArgs(vf, p, ext, { prefix: 'framed' });
+    },
+  },
+
+  BlurBackgroundTool: {
+    id: 'blur-background',
+    title: 'Blurred Background Fill',
+    description: 'Convert vertical footage to landscape (or vice versa) with a stylish blurred video backdrop instead of black bars.',
+    params: [
+      { id: 'preset', label: 'Target Canvas', type: 'select', defaultValue: '1920x1080', options: [
+        { label: 'Landscape 16:9 (1920×1080)', value: '1920x1080' },
+        { label: 'HD 16:9 (1280×720)', value: '1280x720' },
+        { label: 'Vertical 9:16 (1080×1920)', value: '1080x1920' },
+        { label: 'Square 1:1 (1080×1080)', value: '1080x1080' },
+      ] },
+      { id: 'blur', label: 'Backdrop Blur Strength', type: 'slider', defaultValue: 20, min: 5, max: 45, step: 1, unit: 'px' },
+      { id: 'darken', label: 'Dim Backdrop', type: 'slider', defaultValue: -0.1, min: -0.4, max: 0, step: 0.05 },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => {
+      const [w, h] = String(p.preset || '1920x1080').split('x').map((n) => ensureEven(Number(n), 320));
+      const b = Math.max(2, Math.round(Number(p.blur) || 20));
+      const fc = `[0:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},boxblur=${b}:2,eq=brightness=${p.darken}[bg];[0:v]scale=${w}:${h}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;
+      return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'blur_bg' });
+    },
+  },
+
+  LowerThirdTool: {
+    id: 'lower-third',
+    title: 'Lower Third Banner',
+    description: 'Add a broadcast-style name and subtitle lower-third banner with bundled TTF typography.',
+    params: [
+      { id: 'name', label: 'Speaker / Main Title', type: 'text', defaultValue: 'Alex Rivera', placeholder: 'Name or headline' },
+      { id: 'subtitle', label: 'Role / Subtitle', type: 'text', defaultValue: 'Creative Director', placeholder: 'Role or subtitle' },
+      { id: 'accentColor', label: 'Banner Color', type: 'color', defaultValue: '#2563eb' },
+      { id: 'startTime', label: 'Appear At', type: 'number', defaultValue: 0, min: 0, max: 3600, step: 0.5, unit: 's' },
+      { id: 'duration', label: 'Display Duration (0 = Always)', type: 'number', defaultValue: 6, min: 0, max: 3600, step: 0.5, unit: 's' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.name || '').trim() ? 'Please enter a main title/name.' : null),
+    getPreviewOverlay: (p) => ({
+      text: `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ''}`,
+      position: 'bottom',
+      color: '#ffffff',
+      bgColor: hexToCss(String(p.accentColor)),
+      fontSize: 32,
+    }),
+    buildArgs: (p, ext) => {
+      const bg = `${sanitizeColor(String(p.accentColor), '0x2563eb')}@0.88`;
+      const st = Math.max(0, Number(p.startTime) || 0);
+      const dur = Number(p.duration) || 0;
+      const enable = dur > 0 ? `between(t,${st},${st + dur})` : undefined;
+      const enableBox = enable ? `:enable='${enable}'` : '';
+      const box = `drawbox=x=32:y=ih-130:w=min(iw*0.55\\,580):h=92:color=${bg}:t=fill${enableBox}`;
+      const titleDt = buildDrawtextFilter({
+        text: String(p.name),
+        fontSize: 30,
+        fontColor: 'white',
+        x: '52',
+        y: 'h-116',
+        enable,
+      });
+      const subDt = buildDrawtextFilter({
+        text: String(p.subtitle || ''),
+        fontSize: 20,
+        fontColor: '0xE5E7EB',
+        x: '52',
+        y: 'h-76',
+        enable,
+      });
+      const vf = String(p.subtitle || '').trim() ? `${box},${titleDt},${subDt}` : `${box},${titleDt}`;
+      return buildVideoFilterArgs(vf, p, ext, { prefix: 'lower_third' });
+    },
+  },
+
+  ProgressBarTool: {
+    id: 'progress-bar',
+    title: 'Animated Progress Bar',
+    description: 'Overlay a smooth animated timeline progress bar across the top or bottom of your video.',
+    params: [
+      { id: 'color', label: 'Bar Color', type: 'color', defaultValue: '#ef4444' },
+      { id: 'height', label: 'Bar Height', type: 'slider', defaultValue: 10, min: 4, max: 32, step: 2, unit: 'px' },
+      { id: 'position', label: 'Bar Position', type: 'select', defaultValue: 'bottom', options: [
+        { label: 'Bottom Edge', value: 'bottom' },
+        { label: 'Top Edge', value: 'top' },
+      ] },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      // Real animated progress bar using color source + animated overlay x='-W+(t/dur)*W'
+      const w = ensureEven(ctx?.width || 1280, 64);
+      const h = ensureEven(Number(p.height) || 10, 4);
+      const dur = Math.max(0.5, ctx?.duration || 10);
+      const col = sanitizeColor(String(p.color), '0xef4444');
+      const y = p.position === 'top' ? '0' : `H-${h}`;
+      const fc = `color=c=${col}:s=${w}x${h}:d=${dur.toFixed(2)}[bar];[0:v]scale=${w}:-2[base];[base][bar]overlay=x='-W+min(W\\,(t/${dur.toFixed(2)})*W)':y=${y}:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'progress_bar' });
+    },
+  },
+
+  // ==================== CAPTIONS (15 TOOLS) ====================
+  CaptionFadeInTool: {
+    id: 'caption-fade-in',
+    title: 'Caption Fade In',
+    description: 'Burn captions that smoothly fade in with alpha animation.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Welcome to ClipSafe' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'startTime', label: 'Fade Start', type: 'number', defaultValue: 0.5, min: 0, max: 3600, step: 0.1, unit: 's' },
+      { id: 'fadeDur', label: 'Fade Duration', type: 'slider', defaultValue: 1.0, min: 0.2, max: 5, step: 0.1, unit: 's' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => {
+      const st = Math.max(0, Number(p.startTime) || 0);
+      const fd = Math.max(0.1, Number(p.fadeDur) || 1);
+      const alpha = `if(lt(t,${st}),0,if(lt(t,${st + fd}),(t-${st})/${fd},1))`;
+      const dt = buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: Number(p.size),
+        fontColor: String(p.color),
+        borderW: 2,
+        alpha,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'caption_fade' });
+    },
+  },
+
+  CaptionOutlineTool: {
+    id: 'caption-outline',
+    title: 'Caption Outline',
+    description: 'Bold high-contrast outlined captions that stay readable over bright or dark video.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'BOLD OUTLINED CAPTION' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 52, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 4, min: 1, max: 16, step: 1, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'bordercolor', label: 'Outline Color', type: 'color', defaultValue: '#000000' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
+      borderW: Number(p.borderw), borderColor: String(p.bordercolor),
+    }), p, ext, { prefix: 'caption_outline' }),
+  },
+
+  CaptionShadowTool: {
+    id: 'caption-shadow',
+    title: 'Caption Drop Shadow',
+    description: 'Cinematic captions with customizable drop shadow offset and color.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Cinematic Drop Shadow' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'shadowx', label: 'Shadow Offset X', type: 'slider', defaultValue: 4, min: -16, max: 16, step: 1, unit: 'px' },
+      { id: 'shadowy', label: 'Shadow Offset Y', type: 'slider', defaultValue: 4, min: -16, max: 16, step: 1, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'shadowcolor', label: 'Shadow Color', type: 'color', defaultValue: '#000000' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
+      shadowX: Number(p.shadowx), shadowY: Number(p.shadowy), shadowColor: `${sanitizeColor(String(p.shadowcolor), 'black')}@0.8`,
+    }), p, ext, { prefix: 'caption_shadow' }),
+  },
+
+  CaptionBoxTool: {
+    id: 'caption-box',
+    title: 'Caption Box',
+    description: 'High-legibility captions backed by a tinted highlight pill box.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Highlighted Caption Box' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 44, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'boxcolor', label: 'Box Color', type: 'color', defaultValue: '#000000' },
+      { id: 'boxborderw', label: 'Box Padding', type: 'slider', defaultValue: 14, min: 4, max: 40, step: 2, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), bgColor: hexToCss(String(p.boxcolor)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
+      box: true, boxColor: `${sanitizeColor(String(p.boxcolor), 'black')}@0.75`, boxBorderW: Number(p.boxborderw),
+    }), p, ext, { prefix: 'caption_box' }),
+  },
+
+  CaptionPositionTool: {
+    id: 'caption-position',
+    title: 'Caption Position',
+    description: 'Place styled captions precisely at any anchor point or edge margin.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Positioned Caption' },
+      { id: 'position', label: 'Anchor Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
+      { id: 'margin', label: 'Edge Margin', type: 'slider', defaultValue: 40, min: 10, max: 200, step: 5, unit: 'px' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 46, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size),
+      position: String(p.position).startsWith('top') ? 'top' : p.position === 'center' ? 'center' : 'bottom',
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position), Number(p.margin) || 40);
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: 2, x, y,
+      }), p, ext, { prefix: 'caption_pos' });
+    },
+  },
+
+  CaptionColorTool: {
+    id: 'caption-color',
+    title: 'Caption Color',
+    description: 'Style captions with vibrant color presets and outline contrast.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Vibrant Colored Caption' },
+      { id: 'color', label: 'Color Preset', type: 'select', defaultValue: 'yellow', options: COLOR_SELECT_OPTIONS },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 3, min: 0, max: 10, step: 1, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
+    }), p, ext, { prefix: 'caption_color' }),
+  },
+
+  CaptionSizeTool: {
+    id: 'caption-size',
+    title: 'Caption Size',
+    description: 'Scale caption typography from subtle subtitles to giant impact headlines.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Big Impact Headline' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 64, min: 16, max: 160, step: 4, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 3, min: 0, max: 12, step: 1, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
+    }), p, ext, { prefix: 'caption_size' }),
+  },
+
+  UppercaseCaptionsTool: {
+    id: 'uppercase-captions',
+    title: 'Uppercase Impact Captions',
+    description: 'Force bold ALL-CAPS creator-style captions for short-form social retention.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'stop scrolling and watch this' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 54, min: 20, max: 130, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#facc15' },
+      { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 4, min: 0, max: 12, step: 1, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size), uppercase: true }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text).toUpperCase(), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
+    }), p, ext, { prefix: 'uppercase_caption' }),
+  },
+
+  KaraokeCaptionsTool: {
+    id: 'karaoke-captions',
+    title: 'Karaoke Word-by-Word Captions',
+    description: 'Highlight each word sequentially in TikTok / Reels karaoke style with configurable pacing.',
+    params: [
+      { id: 'text', label: 'Caption Sentence', type: 'text', defaultValue: 'Privacy first browser video editing' },
+      { id: 'wordDur', label: 'Seconds per Word', type: 'slider', defaultValue: 0.6, min: 0.2, max: 2.5, step: 0.1, unit: 's' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 56, min: 24, max: 120, step: 2, unit: 'px' },
+      { id: 'activeColor', label: 'Active Word Color', type: 'color', defaultValue: '#facc15' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Please enter at least one word.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.activeColor)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => {
+      const words = String(p.text).trim().split(/\s+/).filter(Boolean);
+      const wd = Math.max(0.2, Number(p.wordDur) || 0.6);
+      const filters = words.map((word, idx) => {
+        const st = (idx * wd).toFixed(2);
+        const en = ((idx + 1) * wd).toFixed(2);
+        return buildDrawtextFilter({
+          text: word.toUpperCase(),
+          fontSize: Number(p.size),
+          fontColor: String(p.activeColor),
+          borderW: 4,
+          box: true,
+          boxColor: 'black@0.55',
+          boxBorderW: 10,
+          enable: `between(t,${st},${en})`,
+        });
+      });
+      return buildVideoFilterArgs(filters.join(','), p, ext, { prefix: 'karaoke' });
+    },
+  },
+
+  MultiLineCaptionsTool: {
+    id: 'multi-line-captions',
+    title: 'Multi-Line Stacked Captions',
+    description: 'Render up to 3 stacked caption lines with clean vertical spacing.',
+    params: [
+      { id: 'line1', label: 'Line 1', type: 'text', defaultValue: 'First line of caption' },
+      { id: 'line2', label: 'Line 2', type: 'text', defaultValue: 'Second line below it' },
+      { id: 'line3', label: 'Line 3 (Optional)', type: 'text', defaultValue: '' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 96, step: 2, unit: 'px' },
+      { id: 'spacing', label: 'Line Spacing', type: 'slider', defaultValue: 14, min: 4, max: 40, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (![p.line1, p.line2, p.line3].some((l) => String(l || '').trim()) ? 'Enter at least one caption line.' : null),
+    getPreviewOverlay: (p) => ({
+      text: [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).join(' / '),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+    }),
+    buildArgs: (p, ext) => {
+      const lines = [p.line1, p.line2, p.line3].map((l) => String(l || '').trim()).filter(Boolean);
+      const sz = Number(p.size) || 40;
+      const sp = Number(p.spacing) || 14;
+      const filters = lines.map((line, idx) => {
+        const fromBottom = (lines.length - idx) * (sz + sp) + 28;
+        return buildDrawtextFilter({
+          text: line,
+          fontSize: sz,
+          fontColor: String(p.color),
+          borderW: 2,
+          y: `h-${fromBottom}`,
+        });
+      });
+      return buildVideoFilterArgs(filters.join(','), p, ext, { prefix: 'multiline_caption' });
+    },
+  },
+
+  CaptionStrokeTool: {
+    id: 'caption-stroke',
+    title: 'Heavy Caption Stroke',
+    description: 'Thick YouTube-thumbnail style text stroke for maximum readability.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'THICK STROKE TEXT' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 56, min: 20, max: 130, step: 2, unit: 'px' },
+      { id: 'borderw', label: 'Stroke Thickness', type: 'slider', defaultValue: 7, min: 2, max: 20, step: 1, unit: 'px' },
+      { id: 'color', label: 'Fill Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'bordercolor', label: 'Stroke Color', type: 'color', defaultValue: '#111827' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
+      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
+      borderW: Number(p.borderw), borderColor: String(p.bordercolor),
+    }), p, ext, { prefix: 'caption_stroke' }),
+  },
+
+  AnimatedCaptionSlideTool: {
+    id: 'animated-caption-slide',
+    title: 'Animated Sliding Caption',
+    description: 'Smoothly slide captions into frame from the left, right, or bottom edge.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Sliding Into Frame' },
+      { id: 'direction', label: 'Slide Direction', type: 'select', defaultValue: 'left', options: [
+        { label: 'Slide In From Left', value: 'left' },
+        { label: 'Slide In From Right', value: 'right' },
+        { label: 'Slide Up From Bottom', value: 'up' },
+      ] },
+      { id: 'speed', label: 'Entrance Speed', type: 'slider', defaultValue: 600, min: 150, max: 1800, step: 50, unit: 'px/s' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => {
+      const spd = Number(p.speed) || 600;
+      let x = '(w-text_w)/2';
+      let y = 'h-text_h-48';
+      if (p.direction === 'left') x = `min((w-text_w)/2,-text_w+${spd}*t)`;
+      else if (p.direction === 'right') x = `max((w-text_w)/2,w-${spd}*t)`;
+      else y = `max(h-text_h-48,h-${spd}*t)`;
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: 2, x, y,
+      }), p, ext, { prefix: 'caption_slide' });
+    },
+  },
+
+  CaptionGradientBgTool: {
+    id: 'caption-gradient-bg',
+    title: 'Caption Banner Bar',
+    description: 'Place captions over a sleek full-width semi-transparent lower banner bar.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Breaking News / Feature Caption' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 42, min: 18, max: 100, step: 2, unit: 'px' },
+      { id: 'barHeight', label: 'Banner Height', type: 'slider', defaultValue: 96, min: 48, max: 220, step: 8, unit: 'px' },
+      { id: 'opacity', label: 'Bar Opacity', type: 'slider', defaultValue: 0.72, min: 0.2, max: 1, step: 0.05 },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => {
+      const bh = Math.round(Number(p.barHeight) || 96);
+      const box = `drawbox=x=0:y=ih-${bh}:w=iw:h=${bh}:color=black@${p.opacity}:t=fill`;
+      const dt = buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: Number(p.size),
+        fontColor: String(p.color),
+        y: `h-${Math.round(bh / 2)}-text_h/2`,
+      });
+      return buildVideoFilterArgs(`${box},${dt}`, p, ext, { prefix: 'caption_bar' });
+    },
+  },
+
+  SrtBurnInTool: {
+    id: 'srt-burn-in',
+    title: 'Timed Caption Burn-In',
+    description: 'Burn a timed subtitle cue into a specific start–end window with customizable typography.',
+    params: [
+      { id: 'text', label: 'Subtitle Text', type: 'text', defaultValue: 'Timed subtitle line' },
+      { id: 'startTime', label: 'Start Time', type: 'number', defaultValue: 0, min: 0, max: 3600, step: 0.1, unit: 's' },
+      { id: 'endTime', label: 'End Time', type: 'number', defaultValue: 5, min: 0.1, max: 3600, step: 0.1, unit: 's' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 100, step: 2, unit: 'px' },
+      { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'box', label: 'Subtitle Background Box', type: 'toggle', defaultValue: true },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p, ctx) => {
+      if (!String(p.text || '').trim()) return 'Subtitle text cannot be empty.';
+      return validateTimeRange(Number(p.startTime), Number(p.endTime), ctx.duration);
+    },
+    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    buildArgs: (p, ext) => {
+      const dt = buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: Number(p.size),
+        fontColor: String(p.color),
+        borderW: 2,
+        box: Boolean(p.box),
+        boxColor: 'black@0.65',
+        boxBorderW: 8,
+        enable: `between(t,${p.startTime},${p.endTime})`,
+      });
+      return buildVideoFilterArgs(dt, p, ext, { prefix: 'timed_subtitle' });
+    },
+  },
+
+  AutoCaptionStyleTool: {
+    id: 'auto-caption-style',
+    title: 'Auto Caption Style Presets',
+    description: 'One-click viral creator caption templates: YouTube, TikTok, Broadcast News, Cinema, and Minimal.',
+    params: [
+      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Subscribe for more tips!' },
+      { id: 'style', label: 'Style Preset', type: 'select', defaultValue: 'tiktok', options: [
+        { label: 'TikTok Bold Yellow', value: 'tiktok' },
+        { label: 'YouTube Clean White', value: 'youtube' },
+        { label: 'Broadcast News Bar', value: 'news' },
+        { label: 'Minimal Cinema', value: 'minimal' },
+      ] },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 20, max: 110, step: 2, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    getPreviewOverlay: (p) => ({
+      text: p.style === 'tiktok' ? String(p.text).toUpperCase() : String(p.text),
+      color: p.style === 'tiktok' ? '#facc15' : '#ffffff',
+      fontSize: Number(p.size),
+    }),
+    buildArgs: (p, ext) => {
+      const sz = Number(p.size) || 48;
+      let vf = '';
+      if (p.style === 'tiktok') {
+        vf = buildDrawtextFilter({ text: String(p.text).toUpperCase(), fontSize: sz, fontColor: 'yellow', borderW: 5, borderColor: 'black', y: 'h-text_h-90' });
+      } else if (p.style === 'news') {
+        vf = `drawbox=x=0:y=ih-96:w=iw:h=96:color=0x1e3a8a@0.9:t=fill,${buildDrawtextFilter({ text: String(p.text).toUpperCase(), fontSize: Math.max(24, sz - 8), fontColor: 'white', y: 'h-66' })}`;
+      } else if (p.style === 'minimal') {
+        vf = buildDrawtextFilter({ text: String(p.text), fontSize: Math.max(20, sz - 10), fontColor: 'white', shadowX: 2, shadowY: 2, y: 'h-text_h-48' });
+      } else {
+        vf = buildDrawtextFilter({ text: String(p.text), fontSize: sz, fontColor: 'white', borderW: 3, box: true, boxColor: 'black@0.5', boxBorderW: 8, y: 'h-text_h-60' });
+      }
+      return buildVideoFilterArgs(vf, p, ext, { prefix: 'styled_caption' });
+    },
+  },
+};
