@@ -162,6 +162,7 @@ describe('Multi-AI provider adapters & security', () => {
 
   it('reports provider HTTP errors cleanly via callbacks.onError', async () => {
     const onError = vi.fn();
+    useAiStore.getState().setChatConsent('openai', true);
     const mockFetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 401,

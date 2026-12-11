@@ -18,7 +18,11 @@ const CLIP_COLORS = [
   { value: 'hsl(188 86% 43%)', name: 'Cyan' },
 ];
 
-const AVAILABLE_FILTERS = [
+const AVAILABLE_FILTERS: Array<{
+  type: string;
+  label: string;
+  defaults: Record<string, string | number | boolean>;
+}> = [
   { type: 'blur', label: 'Blur', defaults: { intensity: 5 } },
   { type: 'sharpen', label: 'Sharpen', defaults: { intensity: 3 } },
   { type: 'color-adjust', label: 'Color Grade', defaults: { brightness: 0, contrast: 1.15, saturation: 1.1 } },

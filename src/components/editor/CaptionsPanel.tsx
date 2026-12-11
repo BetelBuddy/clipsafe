@@ -2,14 +2,15 @@ import { useState, useRef, useCallback, useMemo, memo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
-import { transcribeMedia } from '@/lib/transcribe';
+import { useAiStore } from '@/stores/aiStore';
+import { transcribeMedia, resolveTranscriptionProvider } from '@/lib/transcribe';
 import { parseSubtitleText, generateVTT } from '@/lib/mediaImport';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import {
   Mic, Trash2, RotateCcw, Sparkles, Download, Scissors,
-  AlertCircle, Loader2, Wand2, Volume2, VolumeX, Upload
+  AlertCircle, Loader2, Wand2, Volume2, VolumeX, Upload, ShieldAlert,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -60,7 +61,12 @@ export function CaptionsPanel() {
     }))
   );
   const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
+  const [showConsentCard, setShowConsentCard] = useState(false);
   const wordsRef = useRef<HTMLDivElement>(null);
+  const persistKeys = useAiStore((s) => s.persistKeys);
+  const setTranscriptionConsent = useAiStore((s) => s.setTranscriptionConsent);
+  const transcriptionConsent = useAiStore((s) => s.transcriptionConsent);
+  const resolvedProvider = resolveTranscriptionProvider();
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
   const hasSegments = segments.length > 0;
@@ -80,7 +86,7 @@ export function CaptionsPanel() {
     return { totalWords: total, deletedWords: deleted, fillerCount: fillers, silenceCount: silences };
   }, [segments]);
 
-  const handleTranscribe = useCallback(async () => {
+  const runTranscribe = useCallback(async () => {
     const clip = selectedClip || (Object.values(clips).length > 0 ? Object.values(clips)[0] : null);
     if (!clip) {
       toast.error('No clip to transcribe. Import a video first.');
@@ -112,6 +118,22 @@ export function CaptionsPanel() {
       toast.error(msg);
     }
   }, [selectedClip, clips, mediaFiles, setSegments, setLoading, setError]);
+
+  const handleTranscribe = useCallback(() => {
+    const plan = resolveTranscriptionProvider();
+    if (!plan.consented) {
+      setShowConsentCard(true);
+      return;
+    }
+    void runTranscribe();
+  }, [runTranscribe]);
+
+  const handleApproveAndTranscribe = useCallback(() => {
+    const plan = resolveTranscriptionProvider();
+    setTranscriptionConsent(plan.provider, true);
+    setShowConsentCard(false);
+    void runTranscribe();
+  }, [setTranscriptionConsent, runTranscribe]);
 
   const handleWordClick = useCallback((word: CaptionWord, e: React.MouseEvent) => {
     if (e.shiftKey) {
@@ -275,6 +297,60 @@ export function CaptionsPanel() {
               Transcribe your video to edit by text. Click words to seek, delete words to cut video, auto-remove fillers and silences.
             </p>
           </div>
+          {showConsentCard && (
+            <div
+              data-testid="cloud-transcription-consent-card"
+              className="w-full max-w-[290px] rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-left space-y-2.5"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-500">
+                <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                Cloud Transcription Consent
+              </div>
+              <dl className="space-y-1 text-[11px] text-muted-foreground">
+                <div className="flex justify-between gap-2">
+                  <dt className="font-medium text-foreground/80">Destination:</dt>
+                  <dd className="text-right">{resolvedProvider.providerApiName}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="font-medium text-foreground/80">Payload:</dt>
+                  <dd className="text-right">16 kHz mono WAV audio</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="font-medium text-foreground/80">Key storage:</dt>
+                  <dd className="text-right">
+                    {persistKeys ? 'Persistent (localStorage)' : 'Session only (clears on close)'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="font-medium text-foreground/80">Cross-provider failover:</dt>
+                  <dd className="text-right">
+                    {transcriptionConsent.gemini && transcriptionConsent.openai
+                      ? 'Enabled (both providers consented)'
+                      : 'Disabled (single provider only)'}
+                  </dd>
+                </div>
+              </dl>
+              <div className="flex gap-1.5 pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="flex-1 h-7 text-[11px]"
+                  onClick={handleApproveAndTranscribe}
+                >
+                  Approve &amp; Transcribe
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-[11px]"
+                  onClick={() => setShowConsentCard(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-col gap-2 items-center">
             <Button
               onClick={handleTranscribe}

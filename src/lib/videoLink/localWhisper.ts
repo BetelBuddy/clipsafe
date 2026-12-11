@@ -249,7 +249,7 @@ export class LocalWhisperClient {
       (() =>
         new Worker(new URL('../../workers/whisper.worker.ts', import.meta.url), {
           type: 'module',
-        }));
+        }) as unknown as WorkerLike);
   }
 
   private ensureWorker(): WorkerLike {

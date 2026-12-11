@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, memo, useId, type ReactNode }
 import {
   useAiStore,
   AI_MODELS,
+  AI_PROVIDER_META,
   PROVIDER_META,
   type AiProvider,
   type AiMessage as AiMessageType,
@@ -38,6 +39,7 @@ const QUICK_PROMPTS = [
 ];
 
 /** Validate URL scheme to prevent javascript:/data:/vbscript: XSS in markdown links */
+// eslint-disable-next-line react-refresh/only-export-components
 export function isSafeHref(href?: string): boolean {
   if (!href) return false;
   try {
@@ -206,6 +208,15 @@ export function AiChat() {
   const setCustomEndpoint = useAiStore((s) => s.setCustomEndpoint);
   const setAutoApplyTools = useAiStore((s) => s.setAutoApplyTools);
   const clearAllCredentials = useAiStore((s) => s.clearAllCredentials);
+  const clearAllKeys = useAiStore((s) => s.clearAllKeys);
+  const persistKeys = useAiStore((s) => s.persistKeys);
+  const setPersistKeys = useAiStore((s) => s.setPersistKeys);
+  const chatConsent = useAiStore((s) => s.chatConsent);
+  const setChatConsent = useAiStore((s) => s.setChatConsent);
+  const shareTimelineContext = useAiStore((s) => s.shareTimelineContext);
+  const setShareTimelineContext = useAiStore((s) => s.setShareTimelineContext);
+  const shareCaptionsContext = useAiStore((s) => s.shareCaptionsContext);
+  const setShareCaptionsContext = useAiStore((s) => s.setShareCaptionsContext);
   const updateMessageToolCall = useAiStore((s) => s.updateMessageToolCall);
   const isStreaming = useAiStore((s) => s.isStreaming);
   const activeToolCalls = useAiStore((s) => s.activeToolCalls);
@@ -232,6 +243,8 @@ export function AiChat() {
           : selectedProvider;
   const isCustomLocal = activeProvider === 'custom';
   const hasCredentials = isCustomLocal ? Boolean(customEndpoint.baseUrl.trim()) : Boolean(keys[activeProvider]);
+  const activeProviderMeta = AI_PROVIDER_META[activeProvider];
+  const needsChatConsent = !isCustomLocal && hasCredentials && !chatConsent[activeProvider];
 
   // Handle OpenRouter OAuth PKCE redirect callback (?code=...)
   useEffect(() => {
@@ -546,7 +559,7 @@ export function AiChat() {
           <IconButton
             variant={showSettings ? 'secondary' : 'ghost'}
             className="h-6 w-6"
-            title="AI Provider & Auth Settings"
+            title="AI Settings"
             aria-label="AI Provider Settings"
             aria-pressed={showSettings}
             onClick={() => setShowSettings(!showSettings)}
@@ -726,11 +739,26 @@ export function AiChat() {
             </div>
           )}
 
-          {/* Auto-apply toggle & Storage preference */}
+          {/* Auto-apply toggle, Context sharing & Storage preference */}
           <div className="space-y-2 pt-1 border-t border-border/60">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted-foreground">Auto-apply timeline actions</span>
               <Switch checked={autoApplyTools} onCheckedChange={setAutoApplyTools} />
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-muted-foreground">Share timeline metadata</span>
+              <Switch checked={shareTimelineContext} onCheckedChange={setShareTimelineContext} />
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-muted-foreground">Share transcript preview</span>
+              <Switch checked={shareCaptionsContext} onCheckedChange={setShareCaptionsContext} />
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-muted-foreground">Remember keys across sessions</span>
+              <Switch
+                checked={persistKeys}
+                onCheckedChange={(checked) => setPersistKeys(checked)}
+              />
             </div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted-foreground">Session-only key storage</span>
@@ -753,12 +781,24 @@ export function AiChat() {
             </p>
           </div>
 
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 flex-wrap">
             <Button
               type="button"
               variant="destructive"
               size="sm"
               className="flex-1 text-[10px] h-7"
+              onClick={() => {
+                clearAllKeys();
+                toast.success('All AI keys cleared and cloud consent revoked');
+              }}
+            >
+              Clear All Keys
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-[10px] h-7"
               onClick={() => {
                 clearAllCredentials();
                 toast.success('All AI credentials cleared from browser storage');
@@ -776,6 +816,32 @@ export function AiChat() {
               <X className="w-3 h-3 mr-1" aria-hidden="true" /> Done
             </Button>
           </div>
+        </div>
+      )}
+
+      {/* Inline Cloud AI Disclosure before first chat message to a cloud provider */}
+      {needsChatConsent && (
+        <div
+          data-testid="cloud-ai-chat-disclosure"
+          className="mx-3 mt-2 p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/5 text-xs space-y-2"
+        >
+          <div className="font-semibold text-amber-500 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+            Cloud AI Disclosure
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            Sending a message connects directly from your browser to{' '}
+            <strong className="text-foreground">{activeProviderMeta.apiName}</strong> using your own API key.
+            Video frames never leave your device.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            className="w-full h-7 text-[11px]"
+            onClick={() => setChatConsent(activeProvider, true)}
+          >
+            Approve Cloud AI ({activeProviderMeta.shortName})
+          </Button>
         </div>
       )}
 

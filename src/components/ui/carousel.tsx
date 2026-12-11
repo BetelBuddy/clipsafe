@@ -165,8 +165,15 @@ const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
 );
 CarouselItem.displayName = "CarouselItem";
 
-const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>(
-  ({ className, variant = "outline", size = "icon", ...props }, ref) => {
+type CarouselButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-label" | "aria-labelledby"> & {
+  variant?: React.ComponentProps<typeof Button>["variant"];
+  size?: "icon";
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+};
+
+const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+  ({ className, variant = "outline", size = "icon", "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
     const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
     return (
@@ -174,6 +181,9 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
         ref={ref}
         variant={variant}
         size={size}
+        {...(ariaLabelledBy
+          ? { "aria-labelledby": ariaLabelledBy, "aria-label": ariaLabel }
+          : { "aria-label": ariaLabel ?? "Previous slide" })}
         className={cn(
           "absolute h-8 w-8 rounded-full",
           orientation === "horizontal"
@@ -193,8 +203,8 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
 );
 CarouselPrevious.displayName = "CarouselPrevious";
 
-const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>(
-  ({ className, variant = "outline", size = "icon", ...props }, ref) => {
+const CarouselNext = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+  ({ className, variant = "outline", size = "icon", "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
     const { orientation, scrollNext, canScrollNext } = useCarousel();
 
     return (
@@ -202,6 +212,9 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
         ref={ref}
         variant={variant}
         size={size}
+        {...(ariaLabelledBy
+          ? { "aria-labelledby": ariaLabelledBy, "aria-label": ariaLabel }
+          : { "aria-label": ariaLabel ?? "Next slide" })}
         className={cn(
           "absolute h-8 w-8 rounded-full",
           orientation === "horizontal"

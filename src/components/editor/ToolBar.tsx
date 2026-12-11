@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
+import { useAiStore, getActiveCloudProviders } from '@/stores/aiStore';
 import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, HardDrive, RotateCcw,
+  Check, Loader2, AlertTriangle, Shield, Cloud,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,30 +23,41 @@ import { toast } from 'sonner';
 export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const { theme, setTheme } = useTheme();
   const {
-    undo, redo, history, future, snapEnabled, toggleSnap,
-    isPlaying, setPlaying, setPlayhead,
+    undo, redo, past, future, snapEnabled, toggleSnap,
+    isPlaying, setPlaying, setPlayhead, playbackRate, setPlaybackRate,
     projectId, projectName, setProjectName, splitClipAtPlayhead,
-    importMediaBatchToTimeline, lastSavedAt, resetProject,
+    importMediaBatchToTimeline, lastSavedAt, saveStatus, resetProject,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
       redo: s.redo,
-      history: s.history,
+      past: s.past,
       future: s.future,
       snapEnabled: s.snapEnabled,
       toggleSnap: s.toggleSnap,
       isPlaying: s.isPlaying,
       setPlaying: s.setPlaying,
       setPlayhead: s.setPlayhead,
+      playbackRate: s.playbackRate,
+      setPlaybackRate: s.setPlaybackRate,
       projectId: s.projectId,
       projectName: s.projectName,
       setProjectName: s.setProjectName,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
       lastSavedAt: s.lastSavedAt,
+      saveStatus: s.saveStatus,
       resetProject: s.resetProject,
     }))
   );
+  const { chatConsent, transcriptionConsent } = useAiStore(
+    useShallow((s) => ({
+      chatConsent: s.chatConsent,
+      transcriptionConsent: s.transcriptionConsent,
+    })),
+  );
+  const activeCloudProviders = getActiveCloudProviders(chatConsent, transcriptionConsent);
+  const isCloudAiActive = activeCloudProviders.length > 0;
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -112,7 +125,35 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           </button>
         )}
 
-        {lastSavedAt && (
+        {saveStatus === 'saved' && (
+          <span
+            data-testid="save-status-label"
+            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
+          >
+            <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+            Saved locally
+          </span>
+        )}
+        {saveStatus === 'saving' && (
+          <span
+            data-testid="save-status-label"
+            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
+          >
+            <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/80" aria-hidden="true" />
+            Saving...
+          </span>
+        )}
+        {(saveStatus === 'quota-exceeded' || saveStatus === 'error') && (
+          <span
+            data-testid="save-status-label"
+            className="inline-flex items-center gap-1 text-[11px] text-amber-500 whitespace-nowrap ml-1"
+            title="Browser storage quota reached. Export your project before closing this tab."
+          >
+            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+            Storage full
+          </span>
+        )}
+        {saveStatus === 'idle' && lastSavedAt && (
           <Badge variant="outline" className="h-5 px-1.5 text-[9px] gap-1 text-muted-foreground hidden md:inline-flex">
             <HardDrive className="w-2.5 h-2.5 text-emerald-400" /> Saved
           </Badge>
@@ -142,7 +183,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
         {/* Undo / Redo */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={history.length === 0} aria-label="Undo">
+            <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={past.length === 0} aria-label="Undo">
               <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
           </TooltipTrigger>
@@ -180,7 +221,15 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           <IconButton variant="ghost" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))} aria-label="Skip back 5 seconds">
             <SkipBack className="w-3 h-3" aria-hidden="true" />
           </IconButton>
-          <IconButton variant="ghost" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)} aria-label={isPlaying ? 'Pause' : 'Play'}>
+          <IconButton
+            variant="ghost"
+            className="h-8 w-8"
+            onClick={() => {
+              if (playbackRate < 0) setPlaybackRate(1);
+              setPlaying(!isPlaying);
+            }}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+          >
             {isPlaying ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
           </IconButton>
           <IconButton variant="ghost" className="h-7 w-7" onClick={() => setPlayhead(useEditorStore.getState().playhead + 5)} aria-label="Skip forward 5 seconds">
@@ -190,6 +239,36 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
         {/* Right actions */}
         <div className="flex items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span
+                data-testid="privacy-mode-indicator"
+                className={
+                  isCloudAiActive
+                    ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-amber-500/40 bg-amber-500/10 text-amber-500 whitespace-nowrap'
+                    : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 whitespace-nowrap'
+                }
+              >
+                {isCloudAiActive ? (
+                  <>
+                    <Cloud className="w-3 h-3" aria-hidden="true" />
+                    Cloud AI Active
+                  </>
+                ) : (
+                  <>
+                    <Shield className="w-3 h-3" aria-hidden="true" />
+                    Local Only
+                  </>
+                )}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {isCloudAiActive
+                ? `Opt-in Cloud AI consent active for: ${activeCloudProviders.join(', ')}`
+                : '100% browser-local mode — no media or text sent to cloud AI'}
+            </TooltipContent>
+          </Tooltip>
+
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton variant="ghost" className="h-7 w-7" onClick={handleResetProject} aria-label="New project">

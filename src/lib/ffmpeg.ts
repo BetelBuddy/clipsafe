@@ -3,16 +3,46 @@ import { fetchFile } from '@ffmpeg/util';
 import { useVideoStore } from '@/stores/videoStore';
 import { FFMPEG_CORE_ASSETS, type FFmpegCoreAsset } from '@/lib/ffmpegCoreIntegrity';
 import {
+  classifyFFmpegError,
+  isJobCancelledError,
+  JobCancelledError,
+  type ClassifiedFFmpegError,
+} from '@/lib/ffmpegErrors';
+import {
+  DEFAULT_FONT_URL,
+  DEFAULT_WASM_FONT_PATH,
   FFMPEG_FONT_PATH,
   PUBLIC_FONT_URL,
+  adaptArgsForSilentClip,
+  buildAtempoFilter,
+  commandRequiresAudioProbe,
+  commandUsesDrawtext,
   createZipBlob,
   getMimeType,
+  injectDrawtextFont,
+  resolveVirtualOutputFileName,
   stripAudioArgs,
+  type ExtraInputFile,
+  type RunFFmpegOptions,
 } from '@/lib/ffmpegHelpers';
 
+export {
+  fetchFile,
+  getMimeType,
+  buildAtempoFilter,
+  type ExtraInputFile,
+  type RunFFmpegOptions,
+};
+
 let ffmpegInstance: FFmpeg | null = null;
-let ffmpegLoadPromise: Promise<FFmpeg> | null = null;
+let activeLoadPromise: Promise<FFmpeg> | null = null;
+let activeAbortController: AbortController | null = null;
+let activeJobId = 0;
+
 const listenersAttached = new WeakSet<FFmpeg>();
+const fontLoadedInstances = new WeakSet<FFmpeg>();
+const audioStreamCache = new WeakMap<File, boolean>();
+
 let fontMounted = false;
 let fontProvisioned = false;
 let fontProvisionPromise: Promise<boolean> | null = null;
@@ -54,6 +84,21 @@ async function fetchVerifiedBlobURL(asset: FFmpegCoreAsset): Promise<string> {
 
   const blob = new Blob([buffer], { type: asset.mimeType });
   return URL.createObjectURL(blob);
+}
+
+function attachListeners(ffmpeg: FFmpeg): void {
+  if (listenersAttached.has(ffmpeg)) return;
+
+  ffmpeg.on('progress', ({ progress }) => {
+    const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+    useVideoStore.getState().setProgress(pct);
+  });
+
+  ffmpeg.on('log', ({ message }) => {
+    useVideoStore.getState().appendLog(message);
+  });
+
+  listenersAttached.add(ffmpeg);
 }
 
 export function getFFmpeg(): FFmpeg {
@@ -100,28 +145,25 @@ export function resetCaptionFontCache(): void {
 }
 
 export function loadFFmpeg(): Promise<FFmpeg> {
-  const ffmpeg = getFFmpeg();
   const store = useVideoStore.getState();
 
-  if (store.ffmpegLoaded) return Promise.resolve(ffmpeg);
-  if (ffmpegLoadPromise) return ffmpegLoadPromise;
-
-  store.setFFmpegState(false, true);
-
-  if (!listenersAttached.has(ffmpeg)) {
-    ffmpeg.on('progress', ({ progress }) => {
-      const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
-      useVideoStore.getState().setProgress(pct);
-    });
-
-    ffmpeg.on('log', ({ message }) => {
-      useVideoStore.getState().appendLog(message);
-    });
-
-    listenersAttached.add(ffmpeg);
+  if (store.ffmpegLoaded) {
+    const existing = getFFmpeg();
+    attachListeners(existing);
+    return Promise.resolve(existing);
+  }
+  if (activeLoadPromise) {
+    return activeLoadPromise;
   }
 
-  ffmpegLoadPromise = (async () => {
+  const ffmpeg = getFFmpeg();
+  attachListeners(ffmpeg);
+  store.setFFmpegError(null);
+  store.setFFmpegState(false, true);
+
+  const loadJobId = activeJobId;
+  let loadPromise: Promise<FFmpeg> | null = null;
+  loadPromise = (async () => {
     let coreURL: string | null = null;
     let wasmURL: string | null = null;
 
@@ -136,20 +178,91 @@ export function loadFFmpeg(): Promise<FFmpeg> {
       });
 
       const [resolvedCoreURL, resolvedWasmURL] = await Promise.all([corePromise, wasmPromise]);
+
+      if (loadJobId !== activeJobId || ffmpegInstance !== ffmpeg) {
+        if (coreURL) URL.revokeObjectURL(coreURL);
+        if (wasmURL) URL.revokeObjectURL(wasmURL);
+        throw new JobCancelledError('FFmpeg engine load was cancelled');
+      }
+
       await ffmpeg.load({ coreURL: resolvedCoreURL, wasmURL: resolvedWasmURL });
+
+      if (loadJobId !== activeJobId || ffmpegInstance !== ffmpeg) {
+        throw new JobCancelledError('FFmpeg engine load was cancelled');
+      }
+
       useVideoStore.getState().setFFmpegState(true, false);
       return ffmpeg;
     } catch (e) {
       if (coreURL) URL.revokeObjectURL(coreURL);
       if (wasmURL) URL.revokeObjectURL(wasmURL);
+
+      if (loadJobId !== activeJobId || isJobCancelledError(e)) {
+        useVideoStore.getState().setFFmpegState(false, false);
+        throw new JobCancelledError('FFmpeg engine load was cancelled');
+      }
+
+      const classified = classifyFFmpegError(e, useVideoStore.getState().processingLog, 'load');
+      ffmpegInstance = null;
+      useVideoStore.getState().setFFmpegError(classified);
       useVideoStore.getState().setFFmpegState(false, false);
       throw e;
     } finally {
-      ffmpegLoadPromise = null;
+      if (activeLoadPromise === loadPromise) {
+        activeLoadPromise = null;
+      }
     }
   })();
 
-  return ffmpegLoadPromise;
+  activeLoadPromise = loadPromise;
+  return loadPromise;
+}
+
+export function cancelActiveJob(): void {
+  activeJobId += 1;
+
+  if (activeAbortController) {
+    activeAbortController.abort();
+    activeAbortController = null;
+  }
+
+  const instanceToTerminate = ffmpegInstance;
+  ffmpegInstance = null;
+  activeLoadPromise = null;
+  fontMounted = false;
+  fontProvisioned = false;
+  fontProvisionPromise = null;
+
+  if (instanceToTerminate) {
+    try {
+      instanceToTerminate.terminate();
+    } catch {
+      // Ignore errors if worker was already terminated
+    }
+  }
+
+  const store = useVideoStore.getState();
+  store.setFFmpegState(false, false);
+  store.setFFmpegError(null);
+  store.setProgress(0);
+  store.setJobError(null);
+  useVideoStore.setState({
+    isProcessing: false,
+    processingLabel: '',
+    jobStatus: 'cancelled',
+    jobError: null,
+  });
+}
+
+/**
+ * Lazily loads the bundled TTF font into FFmpeg MEMFS at `/font.ttf` (cached per instance).
+ */
+export async function ensureDrawtextFontLoaded(ffmpeg: FFmpeg): Promise<void> {
+  if (fontLoadedInstances.has(ffmpeg)) return;
+  const fontData = await fetchFile(DEFAULT_FONT_URL);
+  await ffmpeg.writeFile(DEFAULT_WASM_FONT_PATH, fontData);
+  fontLoadedInstances.add(ffmpeg);
+  fontMounted = true;
 }
 
 /**
@@ -157,12 +270,13 @@ export function loadFFmpeg(): Promise<FFmpeg> {
  * so `drawtext` filters work reliably in FFmpeg.wasm.
  */
 export async function ensureFontMounted(ffmpeg: FFmpeg): Promise<boolean> {
-  if (fontMounted) return true;
+  if (fontLoadedInstances.has(ffmpeg) || fontMounted) return true;
   try {
     const resp = await fetch(PUBLIC_FONT_URL);
     if (!resp.ok) return false;
     const buf = await resp.arrayBuffer();
     await ffmpeg.writeFile(FFMPEG_FONT_PATH, new Uint8Array(buf));
+    fontLoadedInstances.add(ffmpeg);
     fontMounted = true;
     return true;
   } catch {
@@ -170,23 +284,289 @@ export async function ensureFontMounted(ffmpeg: FFmpeg): Promise<boolean> {
   }
 }
 
-export { fetchFile, getMimeType };
+/**
+ * Probes whether the input file (already written as `'input'` in WASM FS) has an audio stream.
+ * Results are cached per `File` reference.
+ */
+export async function probeFileHasAudio(ffmpeg: FFmpeg, inputFile: File): Promise<boolean> {
+  const cached = audioStreamCache.get(inputFile);
+  if (cached !== undefined) {
+    return cached;
+  }
 
-export interface ExtraInputFile {
-  name: string;
-  file: File | Blob | Uint8Array | string;
+  let hasAudio = false;
+  const onProbeLog = ({ message }: { message: string }) => {
+    if (/Stream #\d+:\d+.*:\s*Audio:/i.test(message)) {
+      hasAudio = true;
+    }
+  };
+
+  ffmpeg.on('log', onProbeLog);
+  try {
+    await ffmpeg.exec(['-hide_banner', '-i', 'input']);
+  } catch {
+    // Expected for metadata-only probe without an output target
+  } finally {
+    if (typeof ffmpeg.off === 'function') {
+      ffmpeg.off('log', onProbeLog);
+    }
+  }
+
+  audioStreamCache.set(inputFile, hasAudio);
+  return hasAudio;
 }
 
-export interface RunFFmpegOptions {
+async function safeDeleteFile(ffmpeg: FFmpeg, fileName: string): Promise<void> {
+  try {
+    await ffmpeg.deleteFile(fileName);
+  } catch {
+    /* Intentionally ignore missing or already-deleted virtual FS files */
+  }
+}
+
+// ==================== Composable Helpers (PR #29) ====================
+
+export type FFmpegInput = File | Blob | string | Uint8Array;
+
+export interface FFmpegRunResult {
+  url: string;
+  size: number;
+}
+
+export type FFmpegBatchRunner = (
+  args: string[],
+  outputFileName: string
+) => Promise<FFmpegRunResult>;
+
+export interface RunFFmpegToolOptions {
+  inputs: Record<string, FFmpegInput>;
+  args: string[];
+  outputFileName: string;
+  downloadFileName?: string;
+  processingLabel?: string;
+}
+
+export async function withFFmpegInputs<T>(
+  inputs: Record<string, FFmpegInput>,
+  callback: (run: FFmpegBatchRunner) => Promise<T>
+): Promise<T> {
+  const ffmpeg = await loadFFmpeg();
+  const writtenInputs: string[] = [];
+
+  try {
+    for (const [name, input] of Object.entries(inputs)) {
+      const data =
+        input instanceof Uint8Array || typeof input === 'string'
+          ? input
+          : await fetchFile(input);
+      await ffmpeg.writeFile(name, data);
+      writtenInputs.push(name);
+    }
+
+    const run: FFmpegBatchRunner = async (args, outputFileName) => {
+      try {
+        await ffmpeg.exec(args);
+        const data = await ffmpeg.readFile(outputFileName);
+        const rawData = data as unknown;
+        const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
+        const url = URL.createObjectURL(blob);
+        return { url, size: blob.size };
+      } finally {
+        await safeDeleteFile(ffmpeg, outputFileName);
+      }
+    };
+
+    return await callback(run);
+  } finally {
+    for (const name of writtenInputs) {
+      await safeDeleteFile(ffmpeg, name);
+    }
+  }
+}
+
+export async function executeFFmpeg(
+  inputs: Record<string, FFmpegInput>,
+  args: string[],
+  outputFileName: string
+): Promise<FFmpegRunResult> {
+  return withFFmpegInputs(inputs, (run) => run(args, outputFileName));
+}
+
+export async function runFFmpegToolCommand({
+  inputs,
+  args,
+  outputFileName,
+  downloadFileName = outputFileName,
+  processingLabel,
+}: RunFFmpegToolOptions): Promise<FFmpegRunResult> {
+  const store = useVideoStore.getState();
+  store.setProcessing(true, processingLabel);
+
+  let succeeded = false;
+  try {
+    const result = await executeFFmpeg(inputs, args, outputFileName);
+    store.setOutput(result.url, result.size, downloadFileName);
+    succeeded = true;
+    return result;
+  } finally {
+    if (!succeeded) {
+      useVideoStore.getState().setProcessing(false);
+    }
+  }
+}
+
+// ==================== Unified Job Session Manager (PR #37) ====================
+
+export interface FFmpegSessionContext {
+  ffmpeg: FFmpeg;
+  signal: AbortSignal;
+  trackFile: (fileName: string) => void;
+  exec: (args: string[]) => Promise<void>;
+}
+
+export interface FFmpegSessionOptions {
   label?: string;
-  extraInputs?: ExtraInputFile[];
-  /** For multi-frame exports (e.g. 'frame_%04d.png'), packs all matching frames into a ZIP */
-  outputPattern?: { prefix: string; ext: string; maxPreviews?: number };
-  /** For analysis tools: runs FFmpeg and returns captured log lines without reading an output file */
-  analyzeOnly?: boolean;
-  /** Retry automatically without audio args if input has no audio stream */
-  allowZeroAudioFallback?: boolean;
+  showOverlay?: boolean;
+  retry?: () => Promise<unknown>;
 }
+
+export type FFmpegSessionResult<T> =
+  | { status: 'success'; data: T }
+  | { status: 'cancelled' }
+  | { status: 'error'; error: ClassifiedFFmpegError; rawError?: unknown };
+
+export async function runFFmpegSession<T>(
+  options: FFmpegSessionOptions,
+  task: (ctx: FFmpegSessionContext) => Promise<T>
+): Promise<FFmpegSessionResult<T>> {
+  const store = useVideoStore.getState();
+  const showOverlay = options.showOverlay !== false;
+  const effectiveLabel = options.label || (store.isProcessing ? store.processingLabel : '') || 'Processing...';
+  const needsEngineLoad = !store.ffmpegLoaded;
+
+  const controller = new AbortController();
+  activeAbortController = controller;
+  activeJobId += 1;
+  const myJobId = activeJobId;
+
+  if (options.retry) {
+    store.setLastJob({ label: effectiveLabel, retry: options.retry });
+  }
+
+  if (showOverlay) {
+    store.setProcessing(true, needsEngineLoad ? 'Loading video engine...' : effectiveLabel);
+  } else {
+    store.clearLogs();
+    store.setProgress(0);
+    store.setJobError(null);
+    store.setJobStatus('running');
+  }
+
+  const tempFiles = new Set<string>();
+  const trackFile = (fileName: string) => {
+    if (fileName) tempFiles.add(fileName);
+  };
+
+  let ffmpeg: FFmpeg | null = null;
+  let succeeded = false;
+
+  try {
+    ffmpeg = await loadFFmpeg();
+    if (controller.signal.aborted) {
+      throw new JobCancelledError();
+    }
+
+    if (showOverlay && needsEngineLoad) {
+      useVideoStore.getState().setProcessing(true, effectiveLabel);
+    }
+
+    const activeFfmpeg = ffmpeg;
+    const exec = async (args: string[]) => {
+      if (controller.signal.aborted) {
+        throw new JobCancelledError();
+      }
+      const exitCode = await activeFfmpeg.exec(args);
+      if (controller.signal.aborted) {
+        throw new JobCancelledError();
+      }
+      if (typeof exitCode === 'number' && exitCode !== 0) {
+        throw new Error(`Conversion failed (exit code ${exitCode})`);
+      }
+    };
+
+    const data = await task({
+      ffmpeg: activeFfmpeg,
+      signal: controller.signal,
+      trackFile,
+      exec,
+    });
+
+    if (controller.signal.aborted) {
+      throw new JobCancelledError();
+    }
+
+    succeeded = true;
+    return { status: 'success', data };
+  } catch (err) {
+    if (controller.signal.aborted || isJobCancelledError(err)) {
+      if (activeJobId === myJobId) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'cancelled',
+          jobError: null,
+        });
+      }
+      return { status: 'cancelled' };
+    }
+
+    const classified = classifyFFmpegError(err, useVideoStore.getState().processingLog, 'job');
+    if (activeJobId === myJobId) {
+      if (showOverlay) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'error',
+          jobError: classified,
+        });
+      } else {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'error',
+        });
+      }
+    }
+    return { status: 'error', error: classified, rawError: err };
+  } finally {
+    if (!controller.signal.aborted && ffmpeg && ffmpeg === ffmpegInstance) {
+      for (const fileName of tempFiles) {
+        await safeDeleteFile(ffmpeg, fileName);
+      }
+    }
+
+    if (activeJobId === myJobId) {
+      if (activeAbortController === controller) {
+        activeAbortController = null;
+      }
+      if (succeeded) {
+        useVideoStore.setState({
+          isProcessing: false,
+          jobStatus: 'idle',
+          jobError: null,
+        });
+      } else {
+        useVideoStore.setState({ isProcessing: false });
+      }
+    }
+  }
+}
+
+export async function retryLastJob(): Promise<unknown> {
+  const { lastJob, clearJobError } = useVideoStore.getState();
+  if (!lastJob) return null;
+  clearJobError();
+  return lastJob.retry();
+}
+
+// ==================== Hardened Single-Command Runner (#25 + #37 + #38) ====================
 
 export interface RunFFmpegResult {
   url: string;
@@ -225,139 +605,178 @@ export async function runFFmpegCommand(
   options: RunFFmpegOptions = {}
 ): Promise<RunFFmpegResult> {
   const initialStore = useVideoStore.getState();
-  const targetLabel = options.label || (initialStore.isProcessing ? initialStore.processingLabel : '') || 'Processing...';
-  const needsEngineLoad = !initialStore.ffmpegLoaded;
+  const targetLabel =
+    options.label || (initialStore.isProcessing ? initialStore.processingLabel : '') || 'Processing...';
 
-  initialStore.setProcessing(true, needsEngineLoad ? 'Loading video engine...' : targetLabel);
+  const result = await runFFmpegSession(
+    {
+      label: targetLabel,
+      showOverlay: true,
+      retry: () => runFFmpegCommand(inputFile, args, outputFileName, options),
+    },
+    async ({ ffmpeg, signal, trackFile }) => {
+      const extraInputs = options.extraInputs ?? [];
+      let virtualOutputFileName =
+        options.virtualOutputFileName ?? resolveVirtualOutputFileName(args, outputFileName);
 
-  let ffmpeg: FFmpeg;
-  try {
-    ffmpeg = await loadFFmpeg();
-  } catch (err) {
-    useVideoStore.getState().setProcessing(false);
-    throw err;
-  }
-
-  const store = useVideoStore.getState();
-  if (needsEngineLoad) {
-    store.setProcessing(true, targetLabel);
-  }
-
-  const writtenFiles: string[] = ['input'];
-  const capturedLogs: string[] = [];
-  const onLog = ({ message }: { message: string }) => {
-    capturedLogs.push(message);
-  };
-  ffmpeg.on('log', onLog);
-
-  try {
-    // Auto-mount bundled font if args reference drawtext or /font.ttf
-    const needsFont = args.some((a) => a.includes('drawtext') || a.includes(FFMPEG_FONT_PATH) || a.includes('subtitles='));
-    if (needsFont) {
-      await ensureFontMounted(ffmpeg);
-    }
-
-    await ffmpeg.writeFile('input', await fetchFile(inputFile));
-
-    if (options.extraInputs && options.extraInputs.length > 0) {
-      for (const extra of options.extraInputs) {
-        if (typeof extra.file === 'string') {
-          await ffmpeg.writeFile(extra.name, extra.file);
-        } else if (extra.file instanceof Uint8Array) {
-          await ffmpeg.writeFile(extra.name, extra.file);
-        } else {
-          await ffmpeg.writeFile(extra.name, await fetchFile(extra.file));
-        }
-        writtenFiles.push(extra.name);
+      trackFile('input');
+      for (const extra of extraInputs) {
+        trackFile(extra.name);
       }
-    }
-
-    let exitCode = await ffmpeg.exec(args);
-
-    // Zero-audio fallback: if FFmpeg exited non-zero and logs indicate missing audio stream
-    if (
-      exitCode !== 0 &&
-      !options.analyzeOnly &&
-      options.allowZeroAudioFallback !== false &&
-      args.some((a) => a === '-af' || a === '-filter:a') &&
-      capturedLogs.some((l) => /does not contain any stream|matches no streams|Stream specifier :a/i.test(l))
-    ) {
-      const fallbackArgs = stripAudioArgs(args);
-      exitCode = await ffmpeg.exec(fallbackArgs);
-    }
-
-    if (options.analyzeOnly) {
-      store.setProcessing(false);
-      return { url: '', size: 0, logs: capturedLogs };
-    }
-
-    if (exitCode !== 0) {
-      const errTail = capturedLogs.slice(-6).join('\n');
-      throw new Error(`FFmpeg exited with code ${exitCode}${errTail ? `:\n${errTail}` : ''}`);
-    }
-
-    // Multi-frame ZIP extraction mode
-    if (options.outputPattern) {
-      const { prefix, ext, maxPreviews = 12 } = options.outputPattern;
-      const entries = await ffmpeg.listDir('/');
-      const frameFiles = entries
-        .filter((e) => !e.isDir && e.name.startsWith(prefix) && e.name.endsWith(`.${ext}`))
-        .map((e) => e.name)
-        .sort();
-
-      if (frameFiles.length === 0) {
-        throw new Error('No frames were extracted from this video.');
+      if (!options.analyzeOnly && !options.outputPattern) {
+        trackFile(virtualOutputFileName);
       }
 
-      const zipInputs: { name: string; data: Uint8Array }[] = [];
-      const previews: string[] = [];
-      const frameMime = getMimeType(`frame.${ext}`);
-
-      for (let i = 0; i < frameFiles.length; i++) {
-        const fname = frameFiles[i];
-        const raw = (await ffmpeg.readFile(fname)) as Uint8Array;
-        zipInputs.push({ name: fname, data: raw });
-        if (i < maxPreviews) {
-          previews.push(URL.createObjectURL(new Blob([raw as BlobPart], { type: frameMime })));
-        }
-        try { await ffmpeg.deleteFile(fname); } catch { /* ignore */ }
-      }
-
-      const zipBlob = createZipBlob(zipInputs);
-      const url = URL.createObjectURL(zipBlob);
-      store.setOutput(url, zipBlob.size, outputFileName, {
-        framePreviews: previews,
-        frameCount: frameFiles.length,
-      });
-      return {
-        url,
-        size: zipBlob.size,
-        logs: capturedLogs,
-        framePreviews: previews,
-        frameCount: frameFiles.length,
+      const capturedLogs: string[] = [];
+      const onLog = ({ message }: { message: string }) => {
+        if (message) capturedLogs.push(message);
       };
+      ffmpeg.on('log', onLog);
+
+      try {
+        await ffmpeg.writeFile('input', await fetchFile(inputFile));
+
+        for (const extra of extraInputs) {
+          const payload = extra.data !== undefined ? extra.data : extra.file;
+          if (payload === undefined) continue;
+          if (typeof payload === 'string' || payload instanceof Uint8Array) {
+            await ffmpeg.writeFile(extra.name, payload);
+          } else {
+            await ffmpeg.writeFile(extra.name, await fetchFile(payload));
+          }
+        }
+
+        let finalArgs = [...args];
+
+        if (commandUsesDrawtext(finalArgs)) {
+          await ensureDrawtextFontLoaded(ffmpeg);
+          finalArgs = injectDrawtextFont(finalArgs, DEFAULT_WASM_FONT_PATH);
+        } else if (finalArgs.some((a) => a.includes(FFMPEG_FONT_PATH) || a.includes('subtitles='))) {
+          await ensureFontMounted(ffmpeg);
+        }
+
+        if (!options.analyzeOnly && commandRequiresAudioProbe(finalArgs)) {
+          const hasAudio = await probeFileHasAudio(ffmpeg, inputFile);
+          if (!hasAudio) {
+            finalArgs = adaptArgsForSilentClip(finalArgs);
+          }
+        }
+
+        virtualOutputFileName =
+          options.virtualOutputFileName ?? resolveVirtualOutputFileName(finalArgs, outputFileName);
+        if (!options.analyzeOnly && !options.outputPattern) {
+          trackFile(virtualOutputFileName);
+        }
+
+        if (signal.aborted) {
+          throw new JobCancelledError();
+        }
+
+        let exitCode = await ffmpeg.exec(finalArgs);
+
+        if (signal.aborted) {
+          throw new JobCancelledError();
+        }
+
+        // Zero-audio fallback for commands that didn't trigger proactive audio probing
+        if (
+          exitCode !== 0 &&
+          !options.analyzeOnly &&
+          options.allowZeroAudioFallback !== false &&
+          finalArgs.some((a) => a === '-af' || a === '-filter:a') &&
+          capturedLogs.some((l) => /does not contain any stream|matches no streams|Stream specifier :a/i.test(l))
+        ) {
+          const fallbackArgs = stripAudioArgs(finalArgs);
+          exitCode = await ffmpeg.exec(fallbackArgs);
+        }
+
+        if (options.analyzeOnly) {
+          return { url: '', size: 0, logs: capturedLogs };
+        }
+
+        if (typeof exitCode === 'number' && exitCode !== 0) {
+          const errorLine =
+            [...capturedLogs]
+              .reverse()
+              .find((line) => /error|invalid|no such|cannot|failed|unable/i.test(line)) ||
+            capturedLogs[capturedLogs.length - 1];
+          throw new Error(
+            errorLine
+              ? `FFmpeg failed (exit code ${exitCode}): ${errorLine}`
+              : `FFmpeg failed with exit code ${exitCode}.`
+          );
+        }
+
+        // Multi-frame ZIP extraction mode
+        if (options.outputPattern) {
+          const { prefix, ext, maxPreviews = 12 } = options.outputPattern;
+          const entries = await ffmpeg.listDir('/');
+          const frameFiles = entries
+            .filter((e) => !e.isDir && e.name.startsWith(prefix) && e.name.endsWith(`.${ext}`))
+            .map((e) => e.name)
+            .sort();
+
+          if (frameFiles.length === 0) {
+            throw new Error('No frames were extracted from this video.');
+          }
+
+          const zipInputs: { name: string; data: Uint8Array }[] = [];
+          const previews: string[] = [];
+          const frameMime = getMimeType(`frame.${ext}`);
+
+          for (let i = 0; i < frameFiles.length; i++) {
+            const fname = frameFiles[i];
+            const raw = (await ffmpeg.readFile(fname)) as Uint8Array;
+            zipInputs.push({ name: fname, data: raw });
+            if (i < maxPreviews) {
+              previews.push(URL.createObjectURL(new Blob([raw as BlobPart], { type: frameMime })));
+            }
+            await safeDeleteFile(ffmpeg, fname);
+          }
+
+          const zipBlob = createZipBlob(zipInputs);
+          const url = URL.createObjectURL(zipBlob);
+          useVideoStore.getState().setOutput(url, zipBlob.size, outputFileName, {
+            framePreviews: previews,
+            frameCount: frameFiles.length,
+          });
+          return {
+            url,
+            size: zipBlob.size,
+            logs: capturedLogs,
+            framePreviews: previews,
+            frameCount: frameFiles.length,
+          };
+        }
+
+        const data = await ffmpeg.readFile(virtualOutputFileName);
+        const mimeType = getMimeType(outputFileName);
+        const blob = new Blob([data as unknown as BlobPart], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const duration = await probeMediaDuration(url, mimeType);
+
+        useVideoStore.getState().setOutput(url, blob.size, outputFileName, { duration });
+        return { url, size: blob.size, duration, logs: capturedLogs };
+      } finally {
+        if (typeof ffmpeg.off === 'function') {
+          ffmpeg.off('log', onLog);
+        }
+      }
     }
+  );
 
-    const data = await ffmpeg.readFile(outputFileName);
-    const mimeType = getMimeType(outputFileName);
-    const blob = new Blob([data as unknown as BlobPart], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const duration = await probeMediaDuration(url, mimeType);
-
-    try { await ffmpeg.deleteFile(outputFileName); } catch { /* ignore */ }
-
-    store.setOutput(url, blob.size, outputFileName, { duration });
-    return { url, size: blob.size, duration, logs: capturedLogs };
-  } catch (err) {
-    store.setProcessing(false);
-    throw err;
-  } finally {
-    ffmpeg.off('log', onLog);
-    for (const f of writtenFiles) {
-      try { await ffmpeg.deleteFile(f); } catch { /* ignore */ }
-    }
+  if (result.status === 'success') {
+    return result.data;
   }
+  if (result.status === 'cancelled') {
+    return null as unknown as RunFFmpegResult;
+  }
+  throw result.rawError instanceof Error
+    ? result.rawError
+    : new Error(result.error.rawError || result.error.message);
 }
+
+// ==================== Staged Batch Runner (PR #3) ====================
 
 export interface FFmpegBatchCommand {
   args: string[];
@@ -397,7 +816,7 @@ export async function runFFmpegBatch(
         const url = URL.createObjectURL(blob);
         results.push({ url, name: outputFileName, size: blob.size });
       } finally {
-        try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
+        await safeDeleteFile(ffmpeg, outputFileName);
       }
     }
 
@@ -409,17 +828,39 @@ export async function runFFmpegBatch(
     throw err;
   } finally {
     if (inputStaged) {
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+      await safeDeleteFile(ffmpeg, 'input');
     }
     store.setProcessing(false);
   }
 }
+
+/** @internal Test helper to reset module-level singleton state between unit tests */
+export function __resetFFmpegManagerForTests(): void {
+  activeJobId += 1;
+  if (activeAbortController) {
+    activeAbortController.abort();
+    activeAbortController = null;
+  }
+  ffmpegInstance = null;
+  activeLoadPromise = null;
+  fontMounted = false;
+  fontProvisioned = false;
+  fontProvisionPromise = null;
+}
+
+// ==================== Download & Formatting Helpers ====================
 
 export function triggerDownload(url: string, filename: string) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, filename);
 }
 
 export function formatBytes(bytes: number): string {

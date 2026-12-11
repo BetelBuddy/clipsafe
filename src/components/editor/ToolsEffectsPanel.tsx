@@ -28,6 +28,7 @@ const EDITOR_TOOL_CATEGORIES: ToolCategory[] = [
  * Map a ClipSafe tool ID to a non-destructive live preview filter/property preset
  * so users can apply effects directly onto the selected timeline clip with 1 click.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function getDirectEffectForTool(tool: ToolDef): {
   filter?: Omit<FilterConfig, 'id'>;
   speed?: number;
@@ -165,7 +166,7 @@ function ToolRunnerModal({
                 Bring Result Back to Timeline
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Close tool modal" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>
           </div>

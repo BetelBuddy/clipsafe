@@ -66,7 +66,7 @@ describe('AiChat streaming performance and lifecycle', () => {
     Element.prototype.scrollTo = scrollToSpy;
 
     useAiStore.setState({
-      keys: { openai: 'test-openai-key', gemini: 'test-gemini-key', anthropic: '' },
+      keys: { openai: 'test-openai-key', gemini: 'test-gemini-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
       messages: [],
       isStreaming: false,

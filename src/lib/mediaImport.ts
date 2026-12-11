@@ -194,6 +194,37 @@ export function generateVTT(segments: CaptionSegment[]): string {
   return cues.join('\n');
 }
 
+export interface PersistedMediaMetadata {
+  id: string;
+  name: string;
+  duration: number;
+  width: number;
+  height: number;
+  size: number;
+  type: MediaFile['type'];
+  addedAt: number;
+  thumbnailUrl?: string;
+  mimeType?: string;
+  lastModified?: number;
+}
+
+export function rehydrateMediaFile(file: File, metadata: PersistedMediaMetadata): MediaFile {
+  const url = URL.createObjectURL(file);
+  return {
+    id: metadata.id,
+    file,
+    url,
+    name: metadata.name || file.name,
+    duration: Number.isFinite(metadata.duration) ? metadata.duration : 0,
+    width: Number.isFinite(metadata.width) ? metadata.width : 0,
+    height: Number.isFinite(metadata.height) ? metadata.height : 0,
+    size: Number.isFinite(metadata.size) ? metadata.size : file.size,
+    type: metadata.type,
+    addedAt: Number.isFinite(metadata.addedAt) ? metadata.addedAt : Date.now(),
+    thumbnailUrl: metadata.thumbnailUrl,
+  };
+}
+
 export async function buildMediaFile(file: File): Promise<MediaFile> {
   const url = URL.createObjectURL(file);
   const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|aac|flac|m4a)$/i.test(file.name);

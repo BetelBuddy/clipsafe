@@ -10,7 +10,7 @@ describe('AiChat', () => {
       messages: [],
       isStreaming: false,
       activeToolCalls: [],
-      keys: { openai: '', gemini: '', anthropic: '' },
+      keys: { openai: '', gemini: '', anthropic: '', openrouter: '', custom: '' },
     });
   });
 

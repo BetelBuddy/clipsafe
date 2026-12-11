@@ -121,7 +121,7 @@ describe('AiChat streaming benchmark (20 prior markdown messages, 200 streamed t
 
     // 1. Measure Baseline (unmemoized bubbles + unbatched per-token store commits)
     useAiStore.setState({
-      keys: { openai: 'test-key', gemini: '', anthropic: '' },
+      keys: { openai: 'test-key', gemini: '', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
       messages: priorMessages,
       isStreaming: false,
@@ -174,7 +174,7 @@ describe('AiChat streaming benchmark (20 prior markdown messages, 200 streamed t
 
     // 2. Measure Optimized AiChat (memoized MessageBubble + rAF delta batching)
     useAiStore.setState({
-      keys: { openai: 'test-key', gemini: '', anthropic: '' },
+      keys: { openai: 'test-key', gemini: '', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
       messages: priorMessages,
       isStreaming: false,

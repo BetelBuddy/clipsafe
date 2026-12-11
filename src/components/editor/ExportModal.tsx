@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { X, Download, Loader2, Captions, Layers, Sparkles } from 'lucide-react';
+import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -9,7 +9,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
+import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
+import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import {
   buildExportArgs,
   getExportSummary,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
+import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { BatchExportModal } from './BatchExportModal';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -49,6 +51,7 @@ export function ExportModal({ onClose }: Props) {
   const [resolution, setResolution] = useState('1920x1080');
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
 
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList.find((c) => c.sourceFileId) || clipList[0];
@@ -82,6 +85,24 @@ export function ExportModal({ onClose }: Props) {
 
   if (showBatch) return <BatchExportModal onClose={onClose} />;
 
+  const handleCancel = () => {
+    if (exporting) {
+      cancelActiveJob();
+      setExporting(false);
+      setExportError(null);
+      return;
+    }
+    onClose();
+  };
+
+  const handleClose = () => {
+    if (exporting) {
+      cancelActiveJob();
+      setExporting(false);
+    }
+    onClose();
+  };
+
   const handleExport = async () => {
     if (clipList.length === 0 || !media) {
       toast.error('Add a media clip to the timeline before exporting.');
@@ -89,41 +110,46 @@ export function ExportModal({ onClose }: Props) {
     }
 
     setExporting(true);
-    let ffmpeg: Awaited<ReturnType<typeof loadFFmpeg>> | null = null;
+    setExportError(null);
     const { args, outputFileName, virtualFiles } = buildExportArgs(exportOptions);
 
-    try {
-      ffmpeg = await loadFFmpeg();
-      await ffmpeg.writeFile('input', await fetchFile(media.file));
-
-      if (virtualFiles.length > 0) {
-        await ensureCaptionFont(ffmpeg);
+    const result = await runFFmpegSession(
+      { label: 'Exporting video...', showOverlay: false },
+      async ({ ffmpeg, trackFile, exec }) => {
+        trackFile('input');
+        trackFile(outputFileName);
         for (const vf of virtualFiles) {
-          await ffmpeg.writeFile(vf.name, vf.content);
+          trackFile(vf.name);
         }
-      }
 
-      await ffmpeg.exec(args);
+        await ffmpeg.writeFile('input', await fetchFile(media.file));
 
-      const data = await ffmpeg.readFile(outputFileName);
-      const mime = format === 'mp3' ? 'audio/mpeg' : format === 'gif' ? 'image/gif' : `video/${format}`;
-      const blob = new Blob([data as unknown as BlobPart], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
-      triggerDownload(url, `${safeName}.${format}`);
-      toast.success(`Exported ${safeName}.${format}`);
-    } catch (err) {
-      console.error('Export failed:', err);
-      toast.error('Export failed. Check console for details.');
-    } finally {
-      if (ffmpeg) {
-        try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-        try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
-        for (const vf of virtualFiles) {
-          try { await ffmpeg.deleteFile(vf.name); } catch (e) { /* Intentionally empty */ }
+        if (virtualFiles.length > 0) {
+          await ensureCaptionFont(ffmpeg);
+          for (const vf of virtualFiles) {
+            await ffmpeg.writeFile(vf.name, vf.content);
+          }
         }
+
+        await exec(args);
+
+        const data = await ffmpeg.readFile(outputFileName);
+        const mime = format === 'mp3' ? 'audio/mpeg' : format === 'gif' ? 'image/gif' : `video/${format}`;
+        const blob = new Blob([data as unknown as BlobPart], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+        triggerDownload(url, `${safeName}.${format}`);
+        toast.success(`Exported ${safeName}.${format}`);
       }
-      setExporting(false);
+    );
+
+    setExporting(false);
+
+    if (result.status === 'error') {
+      setExportError(result.error);
+      toast.error('Export failed. See error details below.');
+    } else if (result.status === 'cancelled') {
+      setExportError(null);
     }
   };
 
@@ -137,7 +163,7 @@ export function ExportModal({ onClose }: Props) {
               {isWebCodecsSupported() ? 'FFmpeg.wasm + WebCodecs Ready' : 'FFmpeg.wasm Local'}
             </Badge>
           </div>
-          <IconButton variant="ghost" className="h-7 w-7" onClick={onClose} aria-label="Close export modal">
+          <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close export modal">
             <X className="w-4 h-4" aria-hidden="true" />
           </IconButton>
         </div>
@@ -267,14 +293,24 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
+        {!exporting && exportError && (
+          <ErrorRecoveryBanner error={exportError} titlePrefix="Export failed" />
+        )}
+
         <div className="flex gap-2 justify-end pt-1">
           <Button variant="outline" size="sm" onClick={() => setShowBatch(true)} disabled={exporting} className="gap-1 mr-auto text-xs">
             <Layers className="w-3.5 h-3.5" /> Batch Export
           </Button>
-          <Button variant="outline" size="sm" onClick={onClose} disabled={exporting} className="text-xs">Cancel</Button>
+          <Button variant="outline" size="sm" onClick={handleCancel} className="text-xs">Cancel</Button>
           <Button size="sm" onClick={handleExport} disabled={exporting || clipList.length === 0} className="gap-1.5 text-xs">
-            {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            Export {format.toUpperCase()}
+            {exporting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : exportError ? (
+              <RotateCw className="w-3.5 h-3.5" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            {exportError ? 'Retry Export' : `Export ${format.toUpperCase()}`}
           </Button>
         </div>
       </div>

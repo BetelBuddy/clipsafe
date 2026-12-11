@@ -330,6 +330,8 @@ describe('AI executeToolCall + buildExportArgs end-to-end verification', () => {
         {
           id: 'seg-1',
           speaker: 'Speaker 1',
+          start: 0,
+          end: 2,
           words: [
             { id: 'w1', text: ADVERSARIAL_TEXT, start: 0, end: 2, confidence: 1, type: 'word', deleted: false },
           ],

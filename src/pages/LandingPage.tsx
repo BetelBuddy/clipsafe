@@ -132,7 +132,7 @@ export default function LandingPage() {
             Private video editing &amp; tools.
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground mt-5 max-w-2xl mx-auto leading-relaxed">
-            100% in your browser. Zero uploads. Trim, compress, convert, and edit video locally with desktop-grade speed and complete privacy.
+            100% in your browser. Zero uploads. Local-first editing. Optional cloud AI. Trim, compress, convert, and edit video locally with desktop-grade speed and complete privacy.
           </p>
 
           {/* Quick-Start Action Bar */}

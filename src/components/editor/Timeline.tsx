@@ -349,7 +349,7 @@ export const TrackRow = memo(function TrackRow({
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
     removeTrack, selectClip, selection, moveClip, trimClipLeft, trimClipRight,
-    snapEnabled, pushHistory, mediaFiles,
+    snapEnabled, beginHistoryTransaction, commitHistoryTransaction, mediaFiles,
   } = useEditorStore(
     useShallow((s) => ({
       toggleTrackMute: s.toggleTrackMute,
@@ -363,7 +363,8 @@ export const TrackRow = memo(function TrackRow({
       trimClipLeft: s.trimClipLeft,
       trimClipRight: s.trimClipRight,
       snapEnabled: s.snapEnabled,
-      pushHistory: s.pushHistory,
+      beginHistoryTransaction: s.beginHistoryTransaction,
+      commitHistoryTransaction: s.commitHistoryTransaction,
       mediaFiles: s.mediaFiles,
     }))
   );
@@ -387,7 +388,7 @@ export const TrackRow = memo(function TrackRow({
     (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
       if (track.locked) return;
       e.preventDefault();
-      pushHistory(edge ? 'Trim clip' : 'Move clip');
+      beginHistoryTransaction(edge ? 'Trim clip' : 'Move clip');
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -448,12 +449,13 @@ export const TrackRow = memo(function TrackRow({
         onSnapLine?.(null);
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
+        commitHistoryTransaction();
       };
 
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [track.locked, track.height, zoom, pushHistory, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
+    [track.locked, track.height, zoom, beginHistoryTransaction, commitHistoryTransaction, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
   );
 
   return (

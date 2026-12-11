@@ -199,7 +199,8 @@ describe("Editor panels and navigation accessibility", () => {
         "clip-1": {
           id: "clip-1",
           trackId: "track-1",
-          mediaId: "media-1",
+          sourceFileId: "media-1",
+          sourceFileName: "intro.mp4",
           label: "Intro Clip",
           startOnTimeline: 0,
           duration: 5,

@@ -290,9 +290,9 @@ describe('CaptionOverlay accessibility', () => {
       segments: [
         {
           id: 'seg-1',
+          speaker: 'Speaker 1',
           start: 0,
           end: 5,
-          text: 'Welcome to ClipSafe',
           words: [
             { id: 'w1', text: 'Welcome', start: 0, end: 2, confidence: 1, type: 'word', deleted: false },
             { id: 'w2', text: 'ClipSafe', start: 2, end: 5, confidence: 1, type: 'word', deleted: false },

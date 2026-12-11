@@ -23,6 +23,7 @@ import {
   generateLlmsTxt,
   generateLlmsFullTxt,
   renderRouteHtml,
+// @ts-expect-error -- untyped ESM build script
 } from '../../scripts/seo-core.mjs';
 
 const REQUIRED_CRAWLERS = [

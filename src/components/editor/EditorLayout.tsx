@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
 import { ToolsEffectsPanel } from './ToolsEffectsPanel';
@@ -6,10 +6,12 @@ import { PreviewPlayer } from './PreviewPlayer';
 import { PropertiesPanel } from './PropertiesPanel';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
+import { DraftRecoveryBanner } from './DraftRecoveryBanner';
 import { AiChat } from '@/components/ai/AiChat';
 import { CaptionsPanel } from './CaptionsPanel';
 import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useDraftAutosave } from '@/hooks/useDraftAutosave';
 import { useEditorStore } from '@/stores/editorStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
@@ -104,13 +106,14 @@ function useProjectAutoSave() {
   }, []);
 }
 
-function DesktopStudioLayout({ onShowShortcuts }: { onShowShortcuts: () => void }) {
+function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
   const [leftTab, setLeftTab] = useState<LeftTab>('media');
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       <ToolBar onShowShortcuts={onShowShortcuts} />
+      {banner}
 
       <ResizablePanelGroup direction="vertical" className="flex-1 min-h-0">
         {/* Upper Studio Workspace */}
@@ -219,12 +222,13 @@ function DesktopStudioLayout({ onShowShortcuts }: { onShowShortcuts: () => void 
   );
 }
 
-function MobileStudioLayout({ onShowShortcuts }: { onShowShortcuts: () => void }) {
+function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
   const [tab, setTab] = useState('preview');
 
   return (
     <div className="h-screen flex flex-col bg-background">
       <ToolBar onShowShortcuts={onShowShortcuts} />
+      {banner}
       <div className="flex-1 overflow-hidden">
         <Tabs value={tab} onValueChange={setTab} className="h-full flex flex-col">
           <div className="flex-1 overflow-hidden">
@@ -251,15 +255,25 @@ export default function EditorLayout() {
   const isMobile = useIsMobile();
   const liveAnnouncement = useEditorStore((s) => s.liveAnnouncement);
   const { showHelp, setShowHelp } = useKeyboardShortcuts();
+  const { pendingDraft, isRestoring, restoreDraft, discardDraft } = useDraftAutosave();
   useProjectAutoSave();
+
+  const banner = pendingDraft ? (
+    <DraftRecoveryBanner
+      draft={pendingDraft}
+      isRestoring={isRestoring}
+      onRestore={restoreDraft}
+      onDiscard={discardDraft}
+    />
+  ) : null;
 
   return (
     <>
       <SEOHead seo={editorSEO} />
       {isMobile ? (
-        <MobileStudioLayout onShowShortcuts={() => setShowHelp(true)} />
+        <MobileStudioLayout onShowShortcuts={() => setShowHelp(true)} banner={banner} />
       ) : (
-        <DesktopStudioLayout onShowShortcuts={() => setShowHelp(true)} />
+        <DesktopStudioLayout onShowShortcuts={() => setShowHelp(true)} banner={banner} />
       )}
       <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
       <div

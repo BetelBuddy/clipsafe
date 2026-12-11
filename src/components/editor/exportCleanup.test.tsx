@@ -19,6 +19,43 @@ vi.mock('@/lib/ffmpeg', async (importOriginal) => {
   return {
     ...actual,
     loadFFmpeg: vi.fn(async () => mockFFmpeg),
+    runFFmpegSession: vi.fn(async (_opts, task) => {
+      const tracked = new Set<string>();
+      const controller = new AbortController();
+      try {
+        const data = await task({
+          ffmpeg: mockFFmpeg,
+          signal: controller.signal,
+          trackFile: (name: string) => {
+            tracked.add(name);
+          },
+          exec: async (args: string[]) => {
+            await mockFFmpeg.exec(args);
+          },
+        });
+        return { status: 'success', data };
+      } catch (err) {
+        return {
+          status: 'error',
+          error: {
+            code: 'EXEC_FAILED',
+            title: 'Export failed',
+            message: err instanceof Error ? err.message : String(err),
+            suggestions: [],
+            technicalLogs: [],
+            rawError: err instanceof Error ? err.message : String(err),
+          },
+        };
+      } finally {
+        for (const name of tracked) {
+          try {
+            await mockFFmpeg.deleteFile(name);
+          } catch {
+            // ignore cleanup errors
+          }
+        }
+      }
+    }),
     fetchFile: vi.fn(async () => new Uint8Array([1, 2, 3])),
     triggerDownload: vi.fn(),
     ensureCaptionFont: vi.fn(async () => true),

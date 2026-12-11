@@ -191,9 +191,18 @@ export async function generateByokAiInsights(
   const aiState = useAiStore.getState();
   const selectedModel = aiState.selectedModel;
   const modelMeta = AI_MODELS.find((m) => m.id === selectedModel);
-  const primaryProvider = modelMeta?.provider || 'gemini';
+  const rawProvider = modelMeta?.provider;
+  const primaryProvider: 'openai' | 'gemini' | 'anthropic' =
+    rawProvider === 'openai' || rawProvider === 'gemini' || rawProvider === 'anthropic'
+      ? rawProvider
+      : 'gemini';
 
-  const providerOrder = [primaryProvider, 'gemini', 'openai', 'anthropic'] as const;
+  const providerOrder: ReadonlyArray<'openai' | 'gemini' | 'anthropic'> = [
+    primaryProvider,
+    'gemini',
+    'openai',
+    'anthropic',
+  ];
   let chosenProvider: 'openai' | 'gemini' | 'anthropic' | null = null;
   let apiKey = '';
   let modelId = selectedModel;

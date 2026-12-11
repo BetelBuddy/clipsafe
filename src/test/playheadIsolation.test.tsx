@@ -187,8 +187,8 @@ describe('Playhead isolation and Zustand selector scoping', () => {
                 track={track}
                 clips={clipsByTrack[track.id]}
                 zoom={80}
+                duration={60}
                 trackIndex={idx}
-                totalTracks={tracks.length}
                 allTracks={tracks}
               />
             </Profiler>
@@ -302,8 +302,8 @@ describe('Playhead isolation and Zustand selector scoping', () => {
         track={tracks[0]}
         clips={[clips['clip-1']]}
         zoom={100}
+        duration={60}
         trackIndex={0}
-        totalTracks={1}
         allTracks={tracks}
       />
     );

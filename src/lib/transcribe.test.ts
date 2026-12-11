@@ -48,7 +48,8 @@ describe('transcribeMedia', () => {
   beforeEach(() => {
     localStorage.clear();
     useAiStore.setState({
-      keys: { openai: '', gemini: '', anthropic: '' },
+      keys: { openai: '', gemini: '', anthropic: '', openrouter: '', custom: '' },
+      transcriptionConsent: { openai: true, gemini: true, anthropic: false, openrouter: false, custom: false },
       selectedModel: 'gemini-3-flash-preview',
     });
     vi.stubGlobal('AudioContext', MockAudioContext);
@@ -262,7 +263,7 @@ describe('arrayBufferToBase64', () => {
 
     for (const bytes of testCases) {
       const expected = Buffer.from(bytes).toString('base64');
-      const actual = await arrayBufferToBase64(bytes.buffer.slice(0));
+      const actual = await arrayBufferToBase64(bytes.buffer.slice(0) as ArrayBuffer);
       expect(actual).toBe(expected);
     }
   });
@@ -398,7 +399,8 @@ describe('transcribeMedia', () => {
 
   beforeEach(() => {
     useAiStore.setState({
-      keys: { openai: '', gemini: '', anthropic: '' },
+      keys: { openai: '', gemini: '', anthropic: '', openrouter: '', custom: '' },
+      transcriptionConsent: { openai: true, gemini: true, anthropic: false, openrouter: false, custom: false },
       selectedModel: 'gpt-4o',
     });
   });
@@ -410,7 +412,7 @@ describe('transcribeMedia', () => {
 
   it('uploads raw WAV Blob to OpenAI with zero base64 encoding/decoding', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: '', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: '', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
     });
 
@@ -467,7 +469,7 @@ describe('transcribeMedia', () => {
 
   it('encodes WAV bytes asynchronously to exact base64 for Gemini', async () => {
     useAiStore.setState({
-      keys: { openai: '', gemini: 'gem-test-key', anthropic: '' },
+      keys: { openai: '', gemini: 'gem-test-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gemini-2.5-flash',
     });
 
@@ -477,7 +479,8 @@ describe('transcribeMedia', () => {
     const btoaSpy = vi.spyOn(globalThis, 'btoa');
     const fileReaderSpy = vi.spyOn(FileReader.prototype, 'readAsDataURL');
 
-    let capturedBody: { contents: Array<{ parts: Array<{ inlineData?: { mimeType: string; data: string } }> }> } | null = null;
+    type GeminiRequestBody = { contents: Array<{ parts: Array<{ inlineData?: { mimeType: string; data: string } }> }> };
+    let capturedBody = null as GeminiRequestBody | null;
 
     const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
@@ -525,7 +528,7 @@ describe('transcribeMedia', () => {
 
   it('fails over from OpenAI to Gemini on transient 503 error and encodes base64 lazily', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
     });
 
@@ -589,7 +592,7 @@ describe('transcribeMedia', () => {
 
   it('fails over from Gemini to OpenAI on transient 429 error using raw WAV Blob', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gemini-2.5-flash',
     });
 
@@ -642,7 +645,7 @@ describe('transcribeMedia', () => {
 
   it('throws "Could not extract audio from media file" when extraction fails', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: '', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: '', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gpt-4o',
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -657,7 +660,7 @@ describe('transcribeMedia', () => {
 
   it('throws "Transcription cancelled" when abortSignal is already aborted', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gemini-2.5-flash',
     });
 
@@ -675,7 +678,7 @@ describe('transcribeMedia', () => {
 
   it('throws "Transcription cancelled" without failing over when aborted during Gemini base64 encoding', async () => {
     useAiStore.setState({
-      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '' },
+      keys: { openai: 'sk-test-openai', gemini: 'gem-test-key', anthropic: '', openrouter: '', custom: '' },
       selectedModel: 'gemini-2.5-flash',
     });
 

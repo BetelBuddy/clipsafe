@@ -376,6 +376,7 @@ export default function GenericFilterTool({ config }: Props) {
                           type="button"
                           variant="ghost"
                           size="icon"
+                          aria-label={`Remove clip ${i + 2}`}
                           className="h-6 w-6"
                           onClick={() => setExtraVideos((prev) => prev.filter((_, idx) => idx !== i))}
                         >
@@ -433,6 +434,7 @@ export default function GenericFilterTool({ config }: Props) {
                       type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label="Remove secondary file"
                       className="h-6 w-6"
                       onClick={() => setExtraFile(null)}
                     >

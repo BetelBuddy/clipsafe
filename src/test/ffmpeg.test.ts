@@ -58,7 +58,6 @@ describe("loadFFmpeg self-hosted integrity verification and parallel loading", (
     useVideoStore.setState({
       ffmpegLoaded: false,
       ffmpegLoading: false,
-      ffmpegProgress: 0,
       isProcessing: false,
       processingProgress: 0,
       processingLog: [],

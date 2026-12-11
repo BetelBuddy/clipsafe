@@ -18,7 +18,7 @@ class MockFFmpeg {
 }
 
 const fetchMock = vi.fn();
-const fetchFileMock = vi.fn(async () => new Uint8Array([1, 2, 3]));
+const fetchFileMock = vi.fn(async (..._args: unknown[]) => new Uint8Array([1, 2, 3]));
 
 vi.mock('@ffmpeg/ffmpeg', () => ({
   FFmpeg: vi.fn(() => new MockFFmpeg()),
@@ -50,7 +50,6 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
     useVideoStore.setState({
       ffmpegLoaded: false,
       ffmpegLoading: false,
-      ffmpegProgress: 0,
       file: null,
       fileUrl: null,
       fileDuration: 0,

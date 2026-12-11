@@ -4,24 +4,24 @@ import {
   Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare,
   Wrench, FileImage, Undo2, Repeat, Paintbrush, Timer, Split,
   Crop, RotateCw, FlipHorizontal2, Square, RatioIcon,
-  Gauge, FastForward, Rewind, IterationCw,
+  Gauge, FastForward, IterationCw,
   CircleDot, Sparkles, SunDim, Eclipse, SunMedium, Film,
   FlipVertical2, Scan, Grid3x3, Droplets,
   VolumeX, AudioLines, Headphones, Music,
-  Type, Clock, Image, Layers,
-  PictureInPicture2, LayoutGrid, AlignVerticalSpaceAround,
-  Camera, TableProperties, FileAudio, Hash, Activity,
-  Zap, Globe, ImagePlus, ArrowDownUp, Info,
-  Moon, Aperture, ZoomIn, Frame, Pause, Footprints,
+  Type, Clock, Layers,
+  PictureInPicture2, LayoutGrid,
+  Camera, TableProperties, Hash, Activity,
+  Globe, ImagePlus, ArrowDownUp, Info,
+  Moon, ZoomIn, Frame, Pause, Footprints,
   Palette, CircleOff, Sliders, Rainbow, Spline, Crosshair,
-  Sparkles as Grain, Stamp, Thermometer, Sun, PenTool, Dice1,
-  Music2, Mic, GitBranch, Radio, Rewind as RewindIcon,
+  Stamp, Thermometer, Sun, PenTool, Dice1,
+  Music2, Mic, Radio,
   ShieldAlert, FileVideo, Clapperboard, Download, FileDown,
   TimerOff, ScrollText, Box,
-  Grid2x2 as Grid2x2Icon, SplitSquareHorizontal, Layers2,
+  SplitSquareHorizontal, Layers2,
   ImageDown, ImageMinus, Clock4,
   BarChart3, PieChart, MicOff,
-  Captions, AlignCenter, Bold, Highlighter, LetterText, Rows3,
+  Captions, Bold, Highlighter, LetterText, Rows3,
   PaintBucket, MoveHorizontal, RectangleHorizontal, Subtitles, Wand2,
   // Phase 15 icons
   Contrast, Eye, CircleDashed, Brush, Pencil, Focus,
@@ -57,7 +57,7 @@ export interface ToolDef {
   icon: LucideIcon;
   keywords: string[];
   route?: string;
-  component: React.LazyExoticComponent<React.ComponentType<unknown>>;
+  component: React.LazyExoticComponent<React.ComponentType<object>>;
 }
 
 export interface CategoryDef {

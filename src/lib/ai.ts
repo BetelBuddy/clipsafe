@@ -1,6 +1,7 @@
 import {
   type AiProvider,
   AI_MODELS,
+  AI_PROVIDER_META,
   type AiToolCallInfo,
   useAiStore,
   type CustomEndpointConfig,
@@ -173,6 +174,26 @@ When helping the user:
 - Think step-by-step and briefly explain WHY your edit improves the video.
 - Call the appropriate structured editor tool(s) when the user asks to modify the timeline, aspect ratio, color grade, captions, speed, text, or keyframes.
 - Do not include raw HTML or external markdown images in responses.`;
+
+export interface AiContextOptions {
+  includeTimelineContext?: boolean;
+  includeCaptionsContext?: boolean;
+}
+
+export function buildAiSystemPrompt(options?: AiContextOptions): string {
+  const aiState = useAiStore.getState();
+  const includeTimeline = options?.includeTimelineContext ?? aiState.shareTimelineContext;
+  const includeCaptions = options?.includeCaptionsContext ?? aiState.shareCaptionsContext;
+
+  let prompt = VIDEO_EDITOR_SYSTEM_PROMPT;
+  if (includeTimeline) {
+    prompt += buildTimelineContext();
+  }
+  if (includeCaptions) {
+    prompt += buildCaptionsContext();
+  }
+  return prompt;
+}
 
 export interface ToolDefinition {
   name: string;
@@ -544,9 +565,9 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
     }
     case 'add_keyframe': {
       if (!selectedClip) return 'Error: No clip on timeline.';
-      const allowedProps = ANIMATABLE_PROPERTIES.map((p) => p.key);
+      const allowedProps: readonly string[] = ANIMATABLE_PROPERTIES.map((p) => p.id);
       const property = typeof args.property === 'string' && allowedProps.includes(args.property)
-        ? args.property
+        ? (args.property as (typeof ANIMATABLE_PROPERTIES)[number]['id'])
         : 'opacity';
       const time = sanitizeNumber(args.time, store.playhead, 0, 86400);
       const value = sanitizeNumber(args.value, 1, -10000, 10000);
@@ -782,12 +803,24 @@ export async function streamAiChat(
   apiKey: string,
   callbacks: StreamCallbacks,
   abortSignal?: AbortSignal,
-  providerOverride?: AiProvider,
+  providerOrOptions?: AiProvider | AiContextOptions,
   fetchImpl: typeof fetch = fetch,
 ) {
   const aiState = useAiStore.getState();
+  const providerOverride = typeof providerOrOptions === 'string' ? providerOrOptions : undefined;
+  const contextOptions = typeof providerOrOptions === 'object' ? providerOrOptions : undefined;
   const provider = providerOverride || getProviderForModel(modelId);
-  const systemPrompt = VIDEO_EDITOR_SYSTEM_PROMPT + buildIsolatedEditorContext();
+
+  // Enforce explicit user consent for cloud AI providers before any network request
+  if (provider !== 'custom' && !aiState.chatConsent[provider]) {
+    const apiName = AI_PROVIDER_META[provider]?.apiName || provider;
+    callbacks.onError(
+      `Cloud AI consent required before sending chat messages or project context to ${apiName}.`,
+    );
+    return;
+  }
+
+  const systemPrompt = buildAiSystemPrompt(contextOptions);
 
   const req = buildProviderRequest({
     provider,

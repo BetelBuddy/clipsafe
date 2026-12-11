@@ -1,6 +1,6 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildAtempoChain, ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
-import { buildAudioFilterArgs, buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import { buildAudioFilterArgs, buildVideoFilterArgs, QUALITY_CRF_PARAM } from './shared';
 
 const AUDIO_BITRATE_PARAM = {
   id: 'bitrate',

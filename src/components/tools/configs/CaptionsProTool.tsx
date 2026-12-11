@@ -23,13 +23,6 @@ interface CaptionBlock {
   endTime: number;
 }
 
-const FONTS = [
-  { label: 'Sans-Serif', value: 'Sans' },
-  { label: 'Serif', value: 'Serif' },
-  { label: 'Monospace', value: 'Mono' },
-  { label: 'Impact', value: 'Impact' },
-];
-
 const POSITIONS = [
   { label: 'Top Center', value: 'top-center' },
   { label: 'Center', value: 'center' },
@@ -69,8 +62,6 @@ export default function CaptionsProTool() {
 
   // Typography
   const [fontSize, setFontSize] = useState(48);
-  const [fontWeight, setFontWeight] = useState('normal');
-  const [letterSpacing, setLetterSpacing] = useState(0);
   const [textTransform, setTextTransform] = useState('none');
 
   // Colors
