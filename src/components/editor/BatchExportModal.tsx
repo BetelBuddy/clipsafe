@@ -3,6 +3,7 @@ import { X, Download, Loader2, Check, Youtube, Instagram, Twitter } from 'lucide
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
@@ -35,7 +36,12 @@ const PLATFORMS: PlatformConfig[] = [
 type ExportStatus = 'pending' | 'exporting' | 'done' | 'error';
 
 export function BatchExportModal({ onClose }: Props) {
-  const { clips, mediaFiles } = useEditorStore();
+  const { clips, mediaFiles } = useEditorStore(
+    useShallow((s) => ({
+      clips: s.clips,
+      mediaFiles: s.mediaFiles,
+    }))
+  );
   const { segments: captions } = useCaptionsStore();
   const { processingProgress } = useVideoStore();
   

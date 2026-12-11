@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useAiStore } from '@/stores/aiStore';
@@ -17,10 +18,29 @@ import { buildMediaFiles } from '@/lib/mediaImport';
 export function ToolBar() {
   const {
     undo, redo, historyIndex, history, snapEnabled, toggleSnap,
-    isPlaying, setPlaying, playhead, setPlayhead, zoom, setZoom,
+    isPlaying, setPlaying, setPlayhead, zoom, setZoom,
     projectName, setProjectName, splitClipAtPlayhead, selection,
     importMediaBatchToTimeline,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      undo: s.undo,
+      redo: s.redo,
+      historyIndex: s.historyIndex,
+      history: s.history,
+      snapEnabled: s.snapEnabled,
+      toggleSnap: s.toggleSnap,
+      isPlaying: s.isPlaying,
+      setPlaying: s.setPlaying,
+      setPlayhead: s.setPlayhead,
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+      projectName: s.projectName,
+      setProjectName: s.setProjectName,
+      splitClipAtPlayhead: s.splitClipAtPlayhead,
+      selection: s.selection,
+      importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+    }))
+  );
   const { toggleShowMediaBin, showMediaBin, toggleShowProperties, showProperties, toggleShowCaptions, showCaptions, toggleTheaterMode, theaterMode } = useLayoutStore();
   const isPanelOpen = useAiStore((s) => s.isPanelOpen);
   const togglePanel = useAiStore((s) => s.togglePanel);
@@ -111,13 +131,13 @@ export function ToolBar() {
 
         {/* Center: playback controls */}
         <div className="flex-1 flex items-center justify-center gap-0.5">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, playhead - 5))}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}>
             <SkipBack className="w-3 h-3" />
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPlaying(!isPlaying)}>
             {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(playhead + 5)}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPlayhead(useEditorStore.getState().playhead + 5)}>
             <SkipForward className="w-3 h-3" />
           </Button>
         </div>

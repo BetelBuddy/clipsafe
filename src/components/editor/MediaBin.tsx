@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,13 @@ import { buildMediaFiles } from '@/lib/mediaImport';
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
 export function MediaBin() {
-  const { mediaFiles, removeMediaFile, importMediaBatchToTimeline } = useEditorStore();
+  const { mediaFiles, removeMediaFile, importMediaBatchToTimeline } = useEditorStore(
+    useShallow((s) => ({
+      mediaFiles: s.mediaFiles,
+      removeMediaFile: s.removeMediaFile,
+      importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+    }))
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');

@@ -1,12 +1,13 @@
-import { useRef, useCallback, useMemo, useState, memo, type MouseEvent } from 'react';
+import { useRef, useCallback, useMemo, useState, memo, type MouseEvent, type RefObject } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore, type Track, type Clip, getNextClipColor } from '@/stores/editorStore';
-import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
 import { cn } from '@/lib/utils';
 import { Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors, Copy, GripVertical, Film, Captions, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildMediaFiles } from '@/lib/mediaImport';
 
-function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
+export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
   const marks: number[] = [];
   const step = zoom < 30 ? 10 : zoom < 80 ? 5 : zoom < 200 ? 1 : 0.5;
   for (let t = 0; t <= duration; t += step) marks.push(t);
@@ -23,11 +24,18 @@ function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
       ))}
     </div>
   );
-}
+});
 
 /* ───── Context menu ───── */
 function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clipId: string; onClose: () => void }) {
-  const { splitClipAtPlayhead, duplicateSelected, deleteSelected, selectClip } = useEditorStore();
+  const { splitClipAtPlayhead, duplicateSelected, deleteSelected, selectClip } = useEditorStore(
+    useShallow((s) => ({
+      splitClipAtPlayhead: s.splitClipAtPlayhead,
+      duplicateSelected: s.duplicateSelected,
+      deleteSelected: s.deleteSelected,
+      selectClip: s.selectClip,
+    }))
+  );
   const actions = [
     { label: 'Split at playhead', icon: <Scissors className="w-3 h-3" />, key: 'S', action: () => { selectClip(clipId); splitClipAtPlayhead(); } },
     { label: 'Duplicate', icon: <Copy className="w-3 h-3" />, key: 'Ctrl+D', action: () => { selectClip(clipId); duplicateSelected(); } },
@@ -118,8 +126,19 @@ const TimelineClip = memo(function TimelineClip({
 });
 
 /* ───── Track row - MEMOIZED ───── */
-const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalTracks, allTracks }: { track: Track; clips: Clip[]; zoom: number; trackIndex: number; totalTracks: number; allTracks: Track[] }) {
-  const { toggleTrackMute, toggleTrackLock, removeTrack, selectClip, selection, moveClip, updateClip, snapEnabled, playhead } = useEditorStore();
+export const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalTracks, allTracks }: { track: Track; clips: Clip[]; zoom: number; trackIndex: number; totalTracks: number; allTracks: Track[] }) {
+  const { toggleTrackMute, toggleTrackLock, removeTrack, selectClip, selection, moveClip, updateClip, snapEnabled } = useEditorStore(
+    useShallow((s) => ({
+      toggleTrackMute: s.toggleTrackMute,
+      toggleTrackLock: s.toggleTrackLock,
+      removeTrack: s.removeTrack,
+      selectClip: s.selectClip,
+      selection: s.selection,
+      moveClip: s.moveClip,
+      updateClip: s.updateClip,
+      snapEnabled: s.snapEnabled,
+    }))
+  );
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
   const [dropHighlight, setDropHighlight] = useState(false);
 
@@ -151,8 +170,9 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
         let newStart = Math.max(0, originalStart + dx);
         if (snapEnabled) {
           const snapThreshold = 5 / zoom;
-          const edges = [playhead, 0];
-          Object.values(useEditorStore.getState().clips).forEach((c) => {
+          const state = useEditorStore.getState();
+          const edges = [state.playhead, 0];
+          Object.values(state.clips).forEach((c) => {
             if (c.id === clip.id) return;
             edges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
           });
@@ -182,7 +202,7 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [zoom, moveClip, updateClip, snapEnabled, playhead, track.height, trackIndex, allTracks]);
+  }, [zoom, moveClip, updateClip, snapEnabled, track.height, trackIndex, allTracks]);
 
   return (
     <div
@@ -222,10 +242,37 @@ const TrackRow = memo(function TrackRow({ track, clips, zoom, trackIndex, totalT
   );
 });
 
+/* ───── Caption Track Block - MEMOIZED LEAF ───── */
+const CaptionTrackBlock = memo(function CaptionTrackBlock({
+  block,
+  zoom,
+}: {
+  block: { text: string; start: number; end: number };
+  zoom: number;
+}) {
+  const isActive = useEditorStore((s) => s.playhead >= block.start && s.playhead <= block.end);
+  const left = block.start * zoom;
+  const width = Math.max((block.end - block.start) * zoom, 4);
+
+  return (
+    <div
+      className={cn(
+        'absolute top-1 bottom-1 rounded-sm text-[9px] font-medium overflow-hidden select-none px-1.5 flex items-center',
+        isActive
+          ? 'bg-primary/30 ring-1 ring-primary text-primary-foreground'
+          : 'bg-accent/60 text-accent-foreground hover:bg-accent/80'
+      )}
+      style={{ left, width }}
+      title={block.text}
+    >
+      <span className="truncate">{block.text}</span>
+    </div>
+  );
+});
+
 /* ───── Caption Track Row ───── */
-function CaptionTrackRow({ zoom, duration }: { zoom: number; duration: number }) {
-  const { segments } = useCaptionsStore();
-  const { playhead } = useEditorStore();
+export const CaptionTrackRow = memo(function CaptionTrackRow({ zoom }: { zoom: number; duration: number }) {
+  const segments = useCaptionsStore((s) => s.segments);
 
   // Group words into display blocks
   const captionBlocks = useMemo(() => {
@@ -268,30 +315,13 @@ function CaptionTrackRow({ zoom, duration }: { zoom: number; duration: number })
         <span className="text-[10px] font-semibold text-muted-foreground">CC</span>
       </div>
       <div className="flex-1 relative bg-surface-elevated/30">
-        {captionBlocks.map((block, i) => {
-          const left = block.start * zoom;
-          const width = Math.max((block.end - block.start) * zoom, 4);
-          const isActive = playhead >= block.start && playhead <= block.end;
-          return (
-            <div
-              key={i}
-              className={cn(
-                'absolute top-1 bottom-1 rounded-sm text-[9px] font-medium overflow-hidden select-none px-1.5 flex items-center',
-                isActive
-                  ? 'bg-primary/30 ring-1 ring-primary text-primary-foreground'
-                  : 'bg-accent/60 text-accent-foreground hover:bg-accent/80'
-              )}
-              style={{ left, width }}
-              title={block.text}
-            >
-              <span className="truncate">{block.text}</span>
-            </div>
-          );
-        })}
+        {captionBlocks.map((block, i) => (
+          <CaptionTrackBlock key={i} block={block} zoom={zoom} />
+        ))}
       </div>
     </div>
   );
-}
+});
 
 /* ───── Beat Markers Display ───── */
 function BeatMarkers({ zoom }: { zoom: number }) {
@@ -322,9 +352,89 @@ function BeatMarkers({ zoom }: { zoom: number }) {
   );
 }
 
+/* ───── Playhead Cursor Leaf ───── */
+export const PlayheadCursor = memo(function PlayheadCursor({
+  scrollRef,
+}: {
+  scrollRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { playhead, zoom, setPlayhead } = useEditorStore(
+    useShallow((s) => ({
+      playhead: s.playhead,
+      zoom: s.zoom,
+      setPlayhead: s.setPlayhead,
+    }))
+  );
+
+  const handlePlayheadDrag = useCallback((e: MouseEvent) => {
+    e.preventDefault();
+    const scrollEl = scrollRef.current;
+    if (!scrollEl) return;
+
+    let rafId: number | null = null;
+    let latestClientX: number | null = null;
+
+    const flush = () => {
+      rafId = null;
+      if (latestClientX === null) return;
+      const rect = scrollEl.getBoundingClientRect();
+      const x = latestClientX - rect.left + scrollEl.scrollLeft - 112;
+      setPlayhead(Math.max(0, x / zoom));
+      latestClientX = null;
+    };
+
+    const onMove = (me: globalThis.MouseEvent) => {
+      latestClientX = me.clientX;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(flush);
+      }
+    };
+
+    const onUp = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        flush();
+      }
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }, [zoom, setPlayhead, scrollRef]);
+
+  return (
+    <div
+      id="playhead-cursor"
+      className="absolute top-0 bottom-0 w-px bg-primary z-20 pointer-events-auto cursor-col-resize"
+      style={{ left: 112, transform: `translateX(${playhead * zoom}px)` }}
+      onMouseDown={handlePlayheadDrag}
+    >
+      <div className="w-3 h-3 bg-primary rounded-full -translate-x-1/2 -translate-y-0.5" />
+    </div>
+  );
+});
+
 /* ───── Main Timeline ───── */
 export function Timeline() {
-  const { tracks, clips, playhead, setPlayhead, zoom, setZoom, duration, addTrack, addClip, mediaFiles, clearSelection, splitClipAtPlayhead, duplicateSelected, deleteSelected, importMediaBatchToTimeline } = useEditorStore();
+  const { tracks, clips, setPlayhead, zoom, setZoom, duration, addTrack, addClip, mediaFiles, clearSelection, splitClipAtPlayhead, duplicateSelected, deleteSelected, importMediaBatchToTimeline } = useEditorStore(
+    useShallow((s) => ({
+      tracks: s.tracks,
+      clips: s.clips,
+      setPlayhead: s.setPlayhead,
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+      duration: s.duration,
+      addTrack: s.addTrack,
+      addClip: s.addClip,
+      mediaFiles: s.mediaFiles,
+      clearSelection: s.clearSelection,
+      splitClipAtPlayhead: s.splitClipAtPlayhead,
+      duplicateSelected: s.duplicateSelected,
+      deleteSelected: s.deleteSelected,
+      importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+    }))
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const hasClips = Object.keys(clips).length > 0;
@@ -342,23 +452,6 @@ export function Timeline() {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left + (scrollRef.current?.scrollLeft || 0);
     setPlayhead(x / zoom);
-  }, [zoom, setPlayhead]);
-
-  const handlePlayheadDrag = useCallback((e: MouseEvent) => {
-    e.preventDefault();
-    const scrollEl = scrollRef.current;
-    if (!scrollEl) return;
-    const onMove = (me: globalThis.MouseEvent) => {
-      const rect = scrollEl.getBoundingClientRect();
-      const x = me.clientX - rect.left + scrollEl.scrollLeft - 112;
-      setPlayhead(Math.max(0, x / zoom));
-    };
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-    };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
   }, [zoom, setPlayhead]);
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
@@ -477,15 +570,8 @@ export function Timeline() {
             {/* Beat Markers */}
             <BeatMarkers zoom={zoom} />
 
-            {/* Playhead - using id for direct DOM updates from playhead engine */}
-            <div
-              id="playhead-cursor"
-              className="absolute top-0 bottom-0 w-px bg-primary z-20 pointer-events-auto cursor-col-resize"
-              style={{ left: 112, transform: `translateX(${playhead * zoom}px)` }}
-              onMouseDown={handlePlayheadDrag}
-            >
-              <div className="w-3 h-3 bg-primary rounded-full -translate-x-1/2 -translate-y-0.5" />
-            </div>
+            {/* Playhead - isolated leaf component */}
+            <PlayheadCursor scrollRef={scrollRef} />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import { X, Download, Loader2, Captions, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
@@ -17,7 +18,13 @@ import { BatchExportModal } from './BatchExportModal';
 
 export function ExportModal({ onClose }: Props) {
   const [showBatch, setShowBatch] = useState(false);
-  const { clips, mediaFiles, tracks } = useEditorStore();
+  const { clips, mediaFiles, tracks } = useEditorStore(
+    useShallow((s) => ({
+      clips: s.clips,
+      mediaFiles: s.mediaFiles,
+      tracks: s.tracks,
+    }))
+  );
   const { segments: captions } = useCaptionsStore();
   const { processingProgress: progress } = useVideoStore();
   const [format, setFormat] = useState('mp4');

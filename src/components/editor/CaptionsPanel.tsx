@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback, useMemo, memo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useCaptionsStore, generateSRT, CaptionWord } from '@/stores/captionsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { transcribeMedia } from '@/lib/transcribe';
@@ -12,22 +13,71 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
+const CaptionWordButton = memo(function CaptionWordButton({
+  word,
+  isSelected,
+  onWordClick,
+}: {
+  word: CaptionWord;
+  isSelected: boolean;
+  onWordClick: (word: CaptionWord, e: React.MouseEvent) => void;
+}) {
+  const isActive = useEditorStore((s) => s.playhead >= word.start && s.playhead < word.end);
+
+  return (
+    <button
+      onClick={(e) => onWordClick(word, e)}
+      className={cn(
+        'px-1 py-0.5 rounded text-xs transition-all cursor-pointer hover:ring-1 hover:ring-primary/30',
+        word.type === 'filler' && !word.deleted && 'bg-orange-500/20 text-orange-300',
+        word.type === 'silence' && !word.deleted && 'bg-muted/50 text-muted-foreground italic text-[10px]',
+        word.type === 'punctuation' && 'text-muted-foreground',
+        word.deleted && 'line-through opacity-40 bg-destructive/10 text-destructive',
+        isActive && !word.deleted && 'bg-primary/30 text-primary-foreground ring-1 ring-primary',
+        isSelected && 'ring-2 ring-accent-foreground bg-accent/50',
+        !word.deleted && word.type === 'word' && !isActive && !isSelected && 'text-foreground',
+      )}
+      title={`${word.start.toFixed(2)}s – ${word.end.toFixed(2)}s | ${word.type} | conf: ${(word.confidence * 100).toFixed(0)}%\nShift+click to multi-select`}
+    >
+      {word.text}
+    </button>
+  );
+});
+
 export function CaptionsPanel() {
   const {
     segments, loading, error, sourceClipId,
     setSegments, setLoading, setError, deleteWords, restoreWords,
     removeAllFillers, removeAllSilences, restoreAll, autoClean, clear,
   } = useCaptionsStore();
-  const { clips, mediaFiles, playhead, setPlayhead, selection } = useEditorStore();
+  const { clips, mediaFiles, setPlayhead, selection } = useEditorStore(
+    useShallow((s) => ({
+      clips: s.clips,
+      mediaFiles: s.mediaFiles,
+      setPlayhead: s.setPlayhead,
+      selection: s.selection,
+    }))
+  );
   const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
   const wordsRef = useRef<HTMLDivElement>(null);
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
   const hasSegments = segments.length > 0;
-  const totalWords = segments.reduce((sum, s) => sum + s.words.length, 0);
-  const deletedWords = segments.reduce((sum, s) => sum + s.words.filter((w) => w.deleted).length, 0);
-  const fillerCount = segments.reduce((sum, s) => sum + s.words.filter((w) => w.type === 'filler').length, 0);
-  const silenceCount = segments.reduce((sum, s) => sum + s.words.filter((w) => w.type === 'silence').length, 0);
+  const { totalWords, deletedWords, fillerCount, silenceCount } = useMemo(() => {
+    let total = 0;
+    let deleted = 0;
+    let fillers = 0;
+    let silences = 0;
+    for (const s of segments) {
+      total += s.words.length;
+      for (const w of s.words) {
+        if (w.deleted) deleted++;
+        if (w.type === 'filler') fillers++;
+        if (w.type === 'silence') silences++;
+      }
+    }
+    return { totalWords: total, deletedWords: deleted, fillerCount: fillers, silenceCount: silences };
+  }, [segments]);
 
   const handleTranscribe = useCallback(async () => {
     const clip = selectedClip || (Object.values(clips).length > 0 ? Object.values(clips)[0] : null);
@@ -305,30 +355,14 @@ export function CaptionsPanel() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-0.5">
-                    {segment.words.map((word) => {
-                      const isActive = playhead >= word.start && playhead < word.end;
-                      const isSelected = selectedWords.has(word.id);
-
-                      return (
-                        <button
-                          key={word.id}
-                          onClick={(e) => handleWordClick(word, e)}
-                          className={cn(
-                            'px-1 py-0.5 rounded text-xs transition-all cursor-pointer hover:ring-1 hover:ring-primary/30',
-                            word.type === 'filler' && !word.deleted && 'bg-orange-500/20 text-orange-300',
-                            word.type === 'silence' && !word.deleted && 'bg-muted/50 text-muted-foreground italic text-[10px]',
-                            word.type === 'punctuation' && 'text-muted-foreground',
-                            word.deleted && 'line-through opacity-40 bg-destructive/10 text-destructive',
-                            isActive && !word.deleted && 'bg-primary/30 text-primary-foreground ring-1 ring-primary',
-                            isSelected && 'ring-2 ring-accent-foreground bg-accent/50',
-                            !word.deleted && word.type === 'word' && !isActive && !isSelected && 'text-foreground',
-                          )}
-                          title={`${word.start.toFixed(2)}s – ${word.end.toFixed(2)}s | ${word.type} | conf: ${(word.confidence * 100).toFixed(0)}%\nShift+click to multi-select`}
-                        >
-                          {word.text}
-                        </button>
-                      );
-                    })}
+                    {segment.words.map((word) => (
+                      <CaptionWordButton
+                        key={word.id}
+                        word={word}
+                        isSelected={selectedWords.has(word.id)}
+                        onWordClick={handleWordClick}
+                      />
+                    ))}
                   </div>
                 </div>
               ))}
