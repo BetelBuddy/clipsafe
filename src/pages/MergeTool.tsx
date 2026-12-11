@@ -1,10 +1,11 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
+import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { loadFFmpeg, fetchFile, formatBytes, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
-import { Upload, X, GripVertical, AlertTriangle, CheckCircle } from 'lucide-react';
+import { X, GripVertical, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface MergeFile {
   id: string;
@@ -19,7 +20,6 @@ export default function MergeTool() {
   const { isProcessing } = useVideoStore();
   const [files, setFiles] = useState<MergeFile[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const addFiles = useCallback((fileList: FileList) => {
     Array.from(fileList).forEach((f) => {
@@ -98,17 +98,16 @@ export default function MergeTool() {
       </div>
 
       {/* Drop zone */}
-      <div
-        className="rounded-lg border-2 border-dashed border-border hover:border-muted-foreground transition-colors cursor-pointer min-h-[200px] flex flex-col items-center justify-center gap-4 p-8"
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
-      >
-        <input ref={inputRef} type="file" accept="video/*" multiple className="hidden" onChange={(e) => { if (e.target.files) addFiles(e.target.files); }} />
-        <Upload className="w-10 h-10 text-muted-foreground" />
-        <p className="font-medium">Drop multiple videos here or click to browse</p>
-        <p className="text-sm text-muted-foreground">They'll be merged in order — drag to reorder</p>
-      </div>
+      <FileDropZone
+        accept="video/*"
+        multiple
+        onFilesSelected={addFiles}
+        title="Drop multiple videos here or click to browse"
+        dragTitle="Drop your videos here"
+        subtitle="They'll be merged in order — drag to reorder"
+        buttonLabel="Choose Videos"
+        className="min-h-[200px]"
+      />
 
       {/* File list */}
       {files.length > 0 && (

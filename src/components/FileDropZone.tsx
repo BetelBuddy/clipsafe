@@ -1,17 +1,45 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Upload, Film, X } from 'lucide-react';
 import { useVideoStore } from '@/stores/videoStore';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 const ACCEPTED = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/x-msvideo', 'video/x-flv', 'video/3gpp'];
 
-export function FileDropZone() {
+export interface FileDropZoneProps {
+  accept?: string;
+  multiple?: boolean;
+  onFilesSelected?: (files: FileList) => void;
+  title?: string;
+  dragTitle?: string;
+  subtitle?: string;
+  buttonLabel?: string;
+  compact?: boolean;
+  icon?: ReactNode;
+  className?: string;
+}
+
+export function FileDropZone({
+  accept = 'video/*',
+  multiple = false,
+  onFilesSelected,
+  title,
+  dragTitle,
+  subtitle,
+  buttonLabel,
+  compact = false,
+  icon,
+  className,
+}: FileDropZoneProps = {}) {
   const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, setFile, clearFile } = useVideoStore();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = useCallback((f: File) => {
+  const isCustomMode = Boolean(onFilesSelected);
+
+  const handleVideoFile = useCallback((f: File) => {
     if (!f.type.startsWith('video/') && !ACCEPTED.some(t => f.type === t)) return;
     const url = URL.createObjectURL(f);
     const video = document.createElement('video');
@@ -29,14 +57,27 @@ export function FileDropZone() {
     video.src = url;
   }, [setFile]);
 
+  const handleFileList = useCallback((fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    if (onFilesSelected) {
+      onFilesSelected(fileList);
+      return;
+    }
+    const f = fileList[0];
+    if (f) handleVideoFile(f);
+  }, [onFilesSelected, handleVideoFile]);
+
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    const f = e.dataTransfer.files[0];
-    if (f) handleFile(f);
-  }, [handleFile]);
+    handleFileList(e.dataTransfer.files);
+  }, [handleFileList]);
 
-  if (file && fileUrl) {
+  const openFilePicker = useCallback(() => {
+    inputRef.current?.click();
+  }, []);
+
+  if (!isCustomMode && file && fileUrl) {
     return (
       <div className="rounded-lg bg-card border border-border p-4">
         <div className="flex items-start gap-4">
@@ -51,7 +92,12 @@ export function FileDropZone() {
               <span>{formatBytes(fileSize)}</span>
             </div>
           </div>
-          <button onClick={clearFile} className="p-2 rounded-md hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors">
+          <button
+            type="button"
+            aria-label="Remove video"
+            onClick={clearFile}
+            className="p-2 rounded-md hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -59,32 +105,80 @@ export function FileDropZone() {
     );
   }
 
+  const resolvedTitle = title ?? 'Drop a video or click to browse';
+  const resolvedDragTitle = dragTitle ?? (isCustomMode ? 'Drop your file here' : 'Drop your video here');
+  const resolvedSubtitle = subtitle !== undefined
+    ? subtitle
+    : (!isCustomMode && !compact ? 'MP4, MOV, AVI, MKV, WebM, FLV and more' : undefined);
+  const resolvedButtonLabel = buttonLabel ?? 'Choose Video';
+  const buttonIcon = icon ?? (accept.includes('video') ? <Film className="w-4 h-4" aria-hidden="true" /> : <Upload className="w-4 h-4" aria-hidden="true" />);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`relative rounded-lg border-2 border-dashed transition-colors cursor-pointer min-h-[280px] flex flex-col items-center justify-center gap-4 p-8 ${
-        dragging ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground'
-      }`}
+      className={cn(
+        'relative rounded-lg border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center text-center',
+        compact ? 'gap-2.5 p-5' : 'min-h-[280px] gap-4 p-8',
+        dragging ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground',
+        className,
+      )}
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setDragging(false);
+        }
+      }}
       onDrop={onDrop}
-      onClick={() => inputRef.current?.click()}
+      onClick={openFilePicker}
     >
       <input
         ref={inputRef}
         type="file"
-        accept="video/*"
+        accept={accept}
+        multiple={multiple}
+        tabIndex={-1}
+        aria-hidden="true"
         className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          handleFileList(e.target.files);
+          e.currentTarget.value = '';
+        }}
       />
-      <div className="w-16 h-16 rounded-full bg-surface-elevated flex items-center justify-center">
-        {dragging ? <Film className="w-8 h-8 text-primary" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
+      <div className={cn(
+        'rounded-full bg-surface-elevated flex items-center justify-center',
+        compact ? 'w-10 h-10' : 'w-16 h-16',
+      )}>
+        {dragging ? (
+          <Film className={cn(compact ? 'w-5 h-5' : 'w-8 h-8', 'text-primary')} aria-hidden="true" />
+        ) : (
+          <Upload className={cn(compact ? 'w-5 h-5' : 'w-8 h-8', 'text-muted-foreground')} aria-hidden="true" />
+        )}
       </div>
-      <div className="text-center">
-        <p className="font-medium text-lg">{dragging ? 'Drop your video here' : 'Drop a video or click to browse'}</p>
-        <p className="text-sm text-muted-foreground mt-1">MP4, MOV, AVI, MKV, WebM, FLV and more</p>
+      <div>
+        <p className={cn('font-medium', compact ? 'text-sm' : 'text-lg')}>
+          {dragging ? resolvedDragTitle : resolvedTitle}
+        </p>
+        {resolvedSubtitle && (
+          <p className={cn('text-muted-foreground mt-1', compact ? 'text-xs' : 'text-sm')}>
+            {resolvedSubtitle}
+          </p>
+        )}
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        size={compact ? 'sm' : 'default'}
+        className="gap-2"
+        onClick={(e) => {
+          e.stopPropagation();
+          openFilePicker();
+        }}
+      >
+        {buttonIcon}
+        <span>{resolvedButtonLabel}</span>
+      </Button>
     </motion.div>
   );
 }

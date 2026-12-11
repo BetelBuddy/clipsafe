@@ -73,6 +73,7 @@ export function PreviewPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { playhead, setPlayhead, isPlaying, setPlaying, mediaFiles, playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips } = useEditorStore();
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const [volume, setVolume] = useState(1);
@@ -228,28 +229,42 @@ export function PreviewPlayer() {
               )}
             </>
           ) : (
-            <label
+            <div
               className={`flex flex-col items-center justify-center gap-4 cursor-pointer w-full h-full transition-colors rounded-lg border-2 border-dashed ${dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/40'
                 }`}
+              onClick={() => fileInputRef.current?.click()}
             >
               <div className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center">
-                <Upload className="w-10 h-10 text-muted-foreground" />
+                <Upload className="w-10 h-10 text-muted-foreground" aria-hidden="true" />
               </div>
               <div className="text-center">
                 <p className="text-sm font-medium text-foreground">Drop video here or click to import</p>
                 <p className="text-xs text-muted-foreground mt-1">MP4, WebM, MOV, AVI, MKV, MP3, WAV</p>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 pointer-events-none">
-                <Film className="w-4 h-4" /> Choose File
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+              >
+                <Film className="w-4 h-4" aria-hidden="true" /> Choose File
               </Button>
               <input
+                ref={fileInputRef}
                 type="file"
                 multiple
                 accept="video/*,audio/*,image/*"
+                tabIndex={-1}
+                aria-hidden="true"
                 className="hidden"
+                onClick={(e) => e.stopPropagation()}
                 onChange={(e) => { handleImportFiles(e.target.files); e.currentTarget.value = ''; }}
               />
-            </label>
+            </div>
           )}
 
           {dragOver && src && (

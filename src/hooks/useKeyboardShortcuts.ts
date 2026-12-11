@@ -45,8 +45,10 @@ export function useKeyboardShortcuts() {
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement)?.tagName;
+    const target = e.target as HTMLElement | null;
+    const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (target?.closest('button, a, [role="button"]') && (e.code === 'Space' || e.key === 'Enter')) return;
 
     const ctrl = e.ctrlKey || e.metaKey;
 

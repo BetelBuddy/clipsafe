@@ -13,7 +13,6 @@ export default function UtilitiesTool() {
   const [watermarkFile, setWatermarkFile] = useState<File | null>(null);
   const [watermarkPos, setWatermarkPos] = useState('br');
   const videoRef = useRef<HTMLVideoElement>(null);
-  const wmRef = useRef<HTMLInputElement>(null);
 
   const rotate = async (filter: string, label: string) => {
     if (!file) return;
@@ -154,14 +153,14 @@ export default function UtilitiesTool() {
               <h3 className="font-semibold flex items-center gap-2"><Upload className="w-4 h-4 text-primary" /> Watermark</h3>
               <div className="flex gap-4 items-start">
                 <div className="flex-1 space-y-3">
-                  <div
-                    className="rounded-lg border-2 border-dashed border-border hover:border-muted-foreground transition-colors cursor-pointer p-4 flex items-center gap-2"
-                    onClick={() => wmRef.current?.click()}
-                  >
-                    <input ref={wmRef} type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) setWatermarkFile(e.target.files[0]); }} />
-                    <Upload className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{watermarkFile ? watermarkFile.name : 'Upload watermark image (PNG)'}</span>
-                  </div>
+                  <FileDropZone
+                    accept="image/*"
+                    compact
+                    onFilesSelected={(files) => { if (files[0]) setWatermarkFile(files[0]); }}
+                    title={watermarkFile ? watermarkFile.name : 'Upload watermark image (PNG)'}
+                    dragTitle="Drop your watermark image here"
+                    buttonLabel={watermarkFile ? 'Change Watermark Image' : 'Choose Watermark Image'}
+                  />
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">Position</label>
                     <div className="grid grid-cols-3 gap-1 w-24">

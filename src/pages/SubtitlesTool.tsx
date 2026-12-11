@@ -6,7 +6,7 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { buildDrawtextFilter, parseSRT, type SubtitleCue } from '@/lib/ffmpegHelpers';
 import { Button } from '@/components/ui/button';
-import { Upload, Download, AlertCircle } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 
 export default function SubtitlesTool() {
   const { file, fileUrl, isProcessing } = useVideoStore();
@@ -17,7 +17,6 @@ export default function SubtitlesTool() {
   const [position, setPosition] = useState<'bottom' | 'top'>('bottom');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const handleSrtUpload = (f: File) => {
     const reader = new FileReader();
@@ -105,14 +104,15 @@ export default function SubtitlesTool() {
             </div>
           </div>
 
-          <div
-            className="rounded-lg border-2 border-dashed border-border hover:border-muted-foreground transition-colors cursor-pointer p-6 flex flex-col items-center gap-2"
-            onClick={() => fileRef.current?.click()}
-          >
-            <input ref={fileRef} type="file" accept=".srt,.vtt" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleSrtUpload(e.target.files[0]); }} />
-            <Upload className="w-6 h-6 text-muted-foreground" />
-            <p className="text-sm">{subtitles.length > 0 ? `${subtitles.length} subtitles loaded` : 'Upload .SRT or .VTT subtitle file'}</p>
-          </div>
+          {/* Upload SRT */}
+          <FileDropZone
+            accept=".srt,.vtt"
+            compact
+            onFilesSelected={(files) => { if (files[0]) handleSrtUpload(files[0]); }}
+            title={subtitles.length > 0 ? `${subtitles.length} subtitles loaded` : 'Upload .SRT or .VTT subtitle file'}
+            dragTitle="Drop your subtitle file here"
+            buttonLabel={subtitles.length > 0 ? 'Change Subtitle File' : 'Choose Subtitle File'}
+          />
 
           {errorMsg && (
             <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
