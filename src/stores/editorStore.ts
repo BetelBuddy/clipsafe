@@ -297,46 +297,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   removeMediaFile: (id) => set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) })),
 
   importAndAddToTimeline: (media) => {
-    set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
-
-    const trackType: TrackType = media.type === 'audio' ? 'audio' : 'video';
-    let track = get().tracks.find((t) => t.type === trackType && !t.locked);
-    if (!track) {
-      const newTrackId = get().addTrack(trackType);
-      track = get().tracks.find((t) => t.id === newTrackId)!;
-    }
-
-    const existingClips = Object.values(get().clips).filter((c) => c.trackId === track!.id);
-    const endTime = existingClips.reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0);
-    const clipDuration = media.duration > 0 ? media.duration : 5;
-    const clipId = genId();
-
-    get().addClip({
-      id: clipId,
-      trackId: track.id,
-      type: media.type,
-      sourceFileId: media.id,
-      sourceFileName: media.name,
-      startOnTimeline: endTime,
-      trimStart: 0,
-      trimEnd: clipDuration,
-      duration: clipDuration,
-      sourceDuration: media.duration || clipDuration,
-      filters: [],
-      color: getNextClipColor(),
-      label: media.name.replace(/\.[^/.]+$/, ''),
-      opacity: 1,
-      volume: 1,
-      speed: 1,
-      fadeIn: 0,
-      fadeOut: 0,
-      transform: { ...DEFAULT_CLIP_TRANSFORM },
-    });
-    set({
-      selection: [clipId],
-      liveAnnouncement: `Added ${media.name} to track ${track.label} at ${endTime.toFixed(2)}s`,
-    });
-    return clipId;
+    const beforeClipIds = new Set(Object.keys(get().clips));
+    get().importMediaBatchToTimeline([media]);
+    const afterClips = Object.keys(get().clips);
+    return afterClips.find((id) => !beforeClipIds.has(id)) || afterClips[afterClips.length - 1] || '';
   },
 
   // Insert an existing MediaBin item onto the timeline without dragging

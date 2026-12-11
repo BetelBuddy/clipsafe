@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { useVideoStore } from '@/stores/videoStore';
+
+const coreBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js'));
+const wasmBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm'));
 
 const mockFFmpeg = {
   on: vi.fn(),
+  off: vi.fn(),
   load: vi.fn().mockResolvedValue(true),
   writeFile: vi.fn().mockResolvedValue(true),
   exec: vi.fn().mockResolvedValue(0),
@@ -40,12 +46,29 @@ describe('runFFmpegBatch', () => {
   let revokeObjectURLSpy: ReturnType<typeof vi.fn>;
   const originalCreateObjectURL = URL.createObjectURL;
   const originalRevokeObjectURL = URL.revokeObjectURL;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     vi.clearAllMocks();
     urlCounter = 0;
 
-    createObjectURLSpy = vi.fn(() => `blob:mock-segment-${++urlCounter}`);
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('ffmpeg-core.js')) {
+        return new Response(coreBytes, { status: 200, headers: { 'Content-Type': 'text/javascript' } });
+      }
+      if (url.endsWith('ffmpeg-core.wasm')) {
+        return new Response(wasmBytes, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as typeof fetch;
+
+    createObjectURLSpy = vi.fn((blob: Blob) => {
+      if (blob.type === 'text/javascript' || blob.type === 'application/wasm') {
+        return 'blob:mock-core';
+      }
+      return `blob:mock-segment-${++urlCounter}`;
+    });
     revokeObjectURLSpy = vi.fn();
     URL.createObjectURL = createObjectURLSpy;
     URL.revokeObjectURL = revokeObjectURLSpy;
@@ -73,6 +96,7 @@ describe('runFFmpegBatch', () => {
   afterEach(() => {
     URL.createObjectURL = originalCreateObjectURL;
     URL.revokeObjectURL = originalRevokeObjectURL;
+    globalThis.fetch = originalFetch;
   });
 
   it('returns [] immediately without loading FFmpeg or staging input when commands is empty', async () => {
@@ -259,5 +283,5 @@ describe('runFFmpegBatch', () => {
     console.info(
       `[Benchmark 20 segments] Looped runFFmpegCommand: ${(beforeBytes / (1024 * 1024)).toFixed(1)} MB written in ${beforeMs.toFixed(2)} ms | runFFmpegBatch: ${(afterBytes / (1024 * 1024)).toFixed(1)} MB written in ${afterMs.toFixed(2)} ms`
     );
-  });
+  }, 30000);
 });

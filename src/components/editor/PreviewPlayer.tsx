@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
+import { useRef, useEffect, useState, useCallback, useMemo, memo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
   ASPECT_RATIO_DIMENSIONS,
@@ -100,15 +101,83 @@ function useKeyframeInterpolation(clipId: string | null, playhead: number) {
   return props;
 }
 
+const PreviewScrubSlider = memo(function PreviewScrubSlider({
+  effectiveDuration,
+  setPlayhead,
+}: {
+  effectiveDuration: number;
+  setPlayhead: (t: number) => void;
+}) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <Slider
+      value={[Math.min(playhead, effectiveDuration)]}
+      onValueChange={([v]) => setPlayhead(v)}
+      max={effectiveDuration}
+      step={0.01}
+      aria-label="Playback position"
+      className="h-2"
+    />
+  );
+});
+
+const PreviewTimecode = memo(function PreviewTimecode({
+  effectiveDuration,
+  fps,
+}: {
+  effectiveDuration: number;
+  fps: number;
+}) {
+  const playhead = useEditorStore((s) => s.playhead);
+  return (
+    <>
+      <span id="timecode-display" className="font-mono text-[10px] text-muted-foreground ml-1">
+        {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
+      </span>
+      <span id="timecode-frame" className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">
+        · F{Math.floor(playhead * fps)}
+      </span>
+    </>
+  );
+});
+
 export function PreviewPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
-    playhead, setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
+    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
     playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips,
     tracks, aspectRatio, setAspectRatio, fps, updateClipTransform,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      setPlayhead: s.setPlayhead,
+      stepFrame: s.stepFrame,
+      isPlaying: s.isPlaying,
+      setPlaying: s.setPlaying,
+      mediaFiles: s.mediaFiles,
+      playbackRate: s.playbackRate,
+      setPlaybackRate: s.setPlaybackRate,
+      importMediaBatchToTimeline: s.importMediaBatchToTimeline,
+      selection: s.selection,
+      clips: s.clips,
+      tracks: s.tracks,
+      aspectRatio: s.aspectRatio,
+      setAspectRatio: s.setAspectRatio,
+      fps: s.fps,
+      updateClipTransform: s.updateClipTransform,
+    })),
+  );
+  // Subscribe only to the active clip IDs at playhead so PreviewPlayer doesn't re-render on every tick
+  const activeClipSignature = useEditorStore((s) => {
+    const t = s.playhead;
+    return Object.values(s.clips)
+      .filter((c) => t >= c.startOnTimeline && t <= c.startOnTimeline + c.duration)
+      .map((c) => c.id)
+      .sort()
+      .join(',');
+  });
+  const playheadAtChange = useEditorStore.getState().playhead;
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -131,11 +200,12 @@ export function PreviewPlayer() {
 
   // Active clips at playhead
   const activeClips = useMemo(() => {
+    const t = useEditorStore.getState().playhead;
     return Object.values(clips).filter((c) => {
       if (!isTrackActive(c.trackId)) return false;
-      return playhead >= c.startOnTimeline && playhead <= c.startOnTimeline + c.duration;
+      return t >= c.startOnTimeline && t <= c.startOnTimeline + c.duration;
     });
-  }, [clips, playhead, isTrackActive]);
+  }, [clips, activeClipSignature, isTrackActive]);
 
   const activeVisualClip: Clip | null = useMemo(() => {
     const visual = activeClips.find((c) => c.type !== 'audio' && c.type !== 'text');
@@ -157,7 +227,7 @@ export function PreviewPlayer() {
     return mediaFiles.find((m) => m.id === activeVisualClip.sourceFileId) || null;
   }, [activeVisualClip, mediaFiles]);
 
-  const kfProps = useKeyframeInterpolation(activeVisualClip?.id ?? null, playhead);
+  const kfProps = useKeyframeInterpolation(activeVisualClip?.id ?? null, playheadAtChange);
 
   const effectiveDuration = useMemo(() => {
     const maxEnd = Object.values(clips).reduce((m, c) => Math.max(m, c.startOnTimeline + c.duration), 0);
@@ -186,27 +256,40 @@ export function PreviewPlayer() {
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, effectiveDuration]);
 
-  // Sync underlying HTML5 video element to active clip & playhead
+  // Sync underlying HTML5 video element to active clip & playhead via subscribe (0 re-renders on playhead ticks)
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !activeVisualClip || activeMedia?.type !== 'video') return;
-    const clipLocalTime = Math.max(0, (playhead - activeVisualClip.startOnTimeline) * (activeVisualClip.speed || 1) + activeVisualClip.trimStart);
-    if (Math.abs(v.currentTime - clipLocalTime) > 0.15) {
-      try {
-        v.currentTime = clipLocalTime;
-      } catch {
-        // Ignore seek errors before metadata loads
+    const syncVideo = (currentPlayhead: number) => {
+      const v = videoRef.current;
+      if (!v || activeMedia?.type !== 'video') return;
+      const targetTime = activeVisualClip
+        ? Math.max(0, (currentPlayhead - activeVisualClip.startOnTimeline) * (activeVisualClip.speed || 1) + activeVisualClip.trimStart)
+        : Math.max(0, currentPlayhead);
+      if (Math.abs(v.currentTime - targetTime) > 0.15) {
+        try {
+          v.currentTime = targetTime;
+        } catch {
+          // Ignore seek errors before metadata loads
+        }
       }
-    }
-    v.playbackRate = Math.max(0.25, Math.min(4, Math.abs(playbackRate * (activeVisualClip.speed || 1))));
-    const clipVol = kfProps.volume ?? activeVisualClip.volume ?? 1;
-    v.volume = muted ? 0 : Math.max(0, Math.min(1, volume * clipVol));
-    if (isPlaying && v.paused) {
-      v.play().catch(() => {});
-    } else if (!isPlaying && !v.paused) {
-      v.pause();
-    }
-  }, [playhead, isPlaying, playbackRate, volume, muted, activeVisualClip, activeMedia, kfProps.volume]);
+      const speed = activeVisualClip ? activeVisualClip.speed || 1 : 1;
+      v.playbackRate = Math.max(0.25, Math.min(4, Math.abs(playbackRate * speed)));
+      const clipVol = kfProps.volume ?? activeVisualClip?.volume ?? 1;
+      v.volume = muted ? 0 : Math.max(0, Math.min(1, volume * clipVol));
+      if (isPlaying && v.paused) {
+        v.play().catch(() => {});
+      } else if (!isPlaying && !v.paused) {
+        v.pause();
+      }
+    };
+
+    syncVideo(useEditorStore.getState().playhead);
+    const unsub = useEditorStore.subscribe((state, prev) => {
+      if (state.playhead !== prev.playhead) {
+        syncVideo(state.playhead);
+      }
+    });
+    return unsub;
+  }, [isPlaying, playbackRate, volume, muted, activeVisualClip, activeMedia, kfProps.volume]);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -528,14 +611,7 @@ export function PreviewPlayer() {
         {/* Transport Controls */}
         <div className="bg-card border-t border-border flex-shrink-0">
           <div className="px-3 pt-1.5">
-            <Slider
-              value={[Math.min(playhead, effectiveDuration)]}
-              onValueChange={([v]) => setPlayhead(v)}
-              max={effectiveDuration}
-              step={0.01}
-              aria-label="Playback position"
-              className="h-2"
-            />
+            <PreviewScrubSlider effectiveDuration={effectiveDuration} setPlayhead={setPlayhead} />
           </div>
 
           <div className="px-3 py-1.5 flex items-center gap-1">
@@ -561,12 +637,7 @@ export function PreviewPlayer() {
               <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
 
-            <span id="timecode-display" className="font-mono text-[10px] text-muted-foreground ml-1">
-              {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
-            </span>
-            <span id="timecode-frame" className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">
-              · F{Math.floor(playhead * fps)}
-            </span>
+            <PreviewTimecode effectiveDuration={effectiveDuration} fps={fps} />
 
             <div className="flex-1" />
 

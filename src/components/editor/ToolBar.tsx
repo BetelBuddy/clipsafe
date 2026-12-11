@@ -227,7 +227,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       </div>
 
       {showExport && <ExportModal onClose={() => setShowExport(false)} />}
-      <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
+      {showImportModal && <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />}
     </>
   );
 }

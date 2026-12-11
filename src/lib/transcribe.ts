@@ -24,7 +24,7 @@ export async function transcribeMedia(
   const aiState = useAiStore.getState();
   const modelId = aiState.selectedModel;
   const model = AI_MODELS.find((m) => m.id === modelId);
-  const provider = model?.provider || 'openai';
+  const provider: AiProvider = model?.provider || (modelId.toLowerCase().startsWith('gemini') ? 'gemini' : 'openai');
   const apiKey = aiState.getKey(provider);
 
   if (!apiKey) {

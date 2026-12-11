@@ -27,7 +27,7 @@ describe('DownloadOutput', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Done! Your file is ready/i)).toBeInTheDocument();
+    expect(screen.getByText(/Done[!—\-\s]+your file is ready/i)).toBeInTheDocument();
     expect(screen.getByText(/50% smaller/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download compressed\.mp4/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open Result in Editor/i })).toBeInTheDocument();

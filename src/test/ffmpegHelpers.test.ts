@@ -46,7 +46,7 @@ describe('ffmpegHelpers', () => {
     expect(f).toContain('borderw=3');
     expect(f).toContain('box=1');
     expect(f).toContain("\\'");
-    expect(f).toContain('\\%');
+    expect(f).toContain('%%');
   });
 
   it('chains atempo strictly within [0.5, 2.0] for extreme speeds', () => {

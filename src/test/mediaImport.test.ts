@@ -349,8 +349,8 @@ describe('mediaImport', () => {
     expect(results[2].duration).toBe(9);
     expect(results[2].thumbnailUrl).toBeUndefined();
     expect(results[3].type).toBe('image');
-    expect(results[3].duration).toBe(0);
-    expect(results[3].thumbnailUrl).toBeUndefined();
+    expect(results[3].duration).toBe(5);
+    expect(results[3].thumbnailUrl).toBe('blob:mock/4/photo.png');
     expect(results[4].duration).toBe(9);
     expect(results[4].thumbnailUrl).toBe('data:image/jpeg;base64,mock-thumb');
     expect(tracker.videoCount).toBe(3);

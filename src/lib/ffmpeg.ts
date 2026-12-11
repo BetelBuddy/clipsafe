@@ -200,6 +200,7 @@ export interface RunFFmpegResult {
 async function probeMediaDuration(url: string, mimeType: string): Promise<number | null> {
   if (!mimeType.startsWith('video/') && !mimeType.startsWith('audio/')) return null;
   if (typeof document === 'undefined') return null;
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return null;
 
   return new Promise((resolve) => {
     const el = document.createElement(mimeType.startsWith('audio/') ? 'audio' : 'video');

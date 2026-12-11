@@ -48,7 +48,7 @@ export function useKeyboardShortcuts() {
 
   const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.defaultPrevented) return;
-    const target = e.target as HTMLElement | null;
+    const target = e.target instanceof Element ? e.target : null;
     const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (target?.closest('button, a, [role="button"]') && (e.code === 'Space' || e.key === 'Enter')) return;

@@ -12,7 +12,7 @@ describe('Tool Edge Cases', () => {
     );
     const vf = res.args[res.args.indexOf('-vf') + 1];
     expect(vf).toContain('fontfile=/font.ttf');
-    expect(vf).toContain("\\%");
+    expect(vf).toContain("%%");
     expect(vf).toContain("\\:");
     expect(vf).toContain("\\'");
     expect(vf).toContain("\\[");

@@ -376,6 +376,7 @@ describe('buildExportArgs caption ASS regression tests', () => {
       '75% volume',
       '150 caption words',
       '1920x1080',
+      'WEBM',
     ]);
   });
 });

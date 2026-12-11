@@ -128,10 +128,11 @@ function AiToolCallCard({
 }
 
 function safeMarkdownUrlTransform(url: string): string {
+  const trimmed = url.trim();
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.href;
+      return trimmed;
     }
   } catch {
     // Reject invalid or non-absolute URLs (e.g. javascript:, data:)
@@ -220,8 +221,17 @@ export function AiChat() {
   const streamIdRef = useRef(0);
 
   const providerModels = AI_MODELS.filter((m) => m.provider === selectedProvider);
-  const isCustomLocal = selectedProvider === 'custom';
-  const hasCredentials = isCustomLocal ? Boolean(customEndpoint.baseUrl.trim()) : Boolean(keys[selectedProvider]);
+  const modelProvider = AI_MODELS.find((m) => m.id === selectedModel)?.provider;
+  const activeProvider =
+    selectedProvider === 'custom'
+      ? 'custom'
+      : keys[selectedProvider]
+        ? selectedProvider
+        : modelProvider && keys[modelProvider]
+          ? modelProvider
+          : selectedProvider;
+  const isCustomLocal = activeProvider === 'custom';
+  const hasCredentials = isCustomLocal ? Boolean(customEndpoint.baseUrl.trim()) : Boolean(keys[activeProvider]);
 
   // Handle OpenRouter OAuth PKCE redirect callback (?code=...)
   useEffect(() => {
@@ -359,7 +369,15 @@ export function AiChat() {
     async (promptOverride?: string) => {
       const text = (promptOverride ?? input).trim();
       const initialState = useAiStore.getState();
-      const provider = initialState.selectedProvider;
+      const modelProv = AI_MODELS.find((m) => m.id === initialState.selectedModel)?.provider;
+      const provider =
+        initialState.selectedProvider === 'custom'
+          ? 'custom'
+          : initialState.keys[initialState.selectedProvider]
+            ? initialState.selectedProvider
+            : modelProv && initialState.keys[modelProv]
+              ? modelProv
+              : initialState.selectedProvider;
       const isLocal = provider === 'custom';
       const apiKey = initialState.keys[provider] || '';
       const credsOk = isLocal ? Boolean(initialState.customEndpoint.baseUrl.trim()) : Boolean(apiKey);
@@ -469,7 +487,7 @@ export function AiChat() {
               pendingContentRef.current = null;
               const aiState = useAiStore.getState();
               if (aiState.messages.length > 0) {
-                aiState.updateLastAssistant(assistantContent + `\n\nError: ${err}`);
+                aiState.updateLastAssistant(assistantContent + `\n\n⚠️ Error: ${err}`);
               }
               aiState.setStreaming(false);
               const stale = aiState.activeToolCalls.filter((tc) => tc.status === 'calling');

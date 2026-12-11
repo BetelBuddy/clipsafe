@@ -233,7 +233,7 @@ export function MediaBin() {
           <Subtitles className="w-3 h-3" aria-hidden="true" /> Import Media / SRT
         </Button>
       </div>
-      <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
+      {showImportModal && <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />}
     </div>
   );
 }

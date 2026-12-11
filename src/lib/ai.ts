@@ -483,7 +483,7 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
       const allowedFadeTypes = ['in', 'out', 'both'] as const;
       const fadeType = typeof args.type === 'string' && (allowedFadeTypes as readonly string[]).includes(args.type)
         ? args.type
-        : 'both';
+        : 'in';
       const dur = sanitizeNumber(args.duration, 1, 0.1, 30);
       if (fadeType === 'in' || fadeType === 'both') {
         store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'fade-in', label: 'Fade In', params: { duration: dur } });

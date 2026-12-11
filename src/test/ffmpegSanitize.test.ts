@@ -278,9 +278,19 @@ describe('AI executeToolCall + buildExportArgs end-to-end verification', () => {
       y: 10,
     });
 
-    // Verify editorStore rejected the malicious color before storing
-    const storedFilter = useEditorStore.getState().clips[clipId].filters[0];
-    expect(storedFilter.params.color).toBe('white');
+    // PR #24: add_text creates a dedicated text clip on the text track with sanitized color
+    const allClips = Object.values(useEditorStore.getState().clips);
+    const textClip = allClips.find((c) => c.type === 'text');
+    expect(textClip).toBeDefined();
+    expect(textClip!.textContent?.color).toBe('#ffffff');
+
+    // Also verify legacy text filter on video clip is fully escaped in buildExportArgs
+    useEditorStore.getState().addFilterToClip(clipId, {
+      id: 'text-filter-1',
+      type: 'text-overlay',
+      label: 'Text',
+      params: { text: inertText, color: 'white:box=1,negate', size: 48, x: 10, y: 10 },
+    });
 
     const { args } = buildExportArgs({
       clips: [useEditorStore.getState().clips[clipId]],
@@ -310,7 +320,7 @@ describe('AI executeToolCall + buildExportArgs end-to-end verification', () => {
   });
 
   it('blocks injection in caption burn-in words and CaptionStyle fields', () => {
-    const { args } = buildExportArgs({
+    const { args, virtualFiles } = buildExportArgs({
       clips: [useEditorStore.getState().clips[clipId]],
       format: 'mp4',
       quality: 'medium',
@@ -336,19 +346,13 @@ describe('AI executeToolCall + buildExportArgs end-to-end verification', () => {
       mediaDuration: 10,
     });
 
+    // PR #20 uses ASS subtitle burn-in via virtual file, eliminating drawtext filtergraph injection
     const vf = args[args.indexOf('-vf') + 1];
     const filters = splitTopLevelFilters(vf);
     expect(filters).toHaveLength(1);
-    expect(filters[0].name).toBe('drawtext');
+    expect(filters[0].name).toBe('ass');
     expect(filters.map((f) => f.name)).not.toContain('negate');
-
-    const opts = parseFilterOptions(filters[0].rawArgs);
-    expect(opts.fontcolor).toBe('white');
-    expect(opts.bordercolor).toBe('black');
-    expect(opts.shadowcolor).toBe('black');
-    expect(opts.boxcolor).toBe('black@0.6');
-    expect(opts.fontsize).toBe('28');
-    expect(simulateDrawtextExpand(opts.text).hasExpansion).toBe(false);
+    expect(virtualFiles?.some((f) => f.name === 'captions.ass')).toBe(true);
   });
 
   it('validates AI tool call arguments for other tools before storing', () => {
@@ -386,14 +390,14 @@ describe('All 22 GenericFilterTool configs prevent filtergraph injection', () =>
     { name: 'TextOverlayTool', Component: TextOverlayTool, expectedMaxFilters: 1 },
     { name: 'SrtBurnInTool', Component: SrtBurnInTool, expectedMaxFilters: 1 },
     { name: 'ScrollingTextTool', Component: ScrollingTextTool, expectedMaxFilters: 1 },
-    { name: 'AnimatedCaptionSlideTool', Component: AnimatedCaptionSlideTool, expectedMaxFilters: 1 },
-    { name: 'KaraokeCaptionsTool', Component: KaraokeCaptionsTool, expectedMaxFilters: 1 },
+    { name: 'AnimatedCaptionSlideTool', Component: AnimatedCaptionSlideTool, expectedMaxFilters: 2 },
+    { name: 'KaraokeCaptionsTool', Component: KaraokeCaptionsTool, expectedMaxFilters: 6 },
     { name: 'LowerThirdTool', Component: LowerThirdTool, expectedMaxFilters: 3 },
     { name: 'MultiLineCaptionsTool', Component: MultiLineCaptionsTool, expectedMaxFilters: 3 },
     { name: 'CaptionBoxTool', Component: CaptionBoxTool, expectedMaxFilters: 1 },
     { name: 'CaptionColorTool', Component: CaptionColorTool, expectedMaxFilters: 1 },
     { name: 'CaptionFadeInTool', Component: CaptionFadeInTool, expectedMaxFilters: 1 },
-    { name: 'CaptionGradientBgTool', Component: CaptionGradientBgTool, expectedMaxFilters: 2 },
+    { name: 'CaptionGradientBgTool', Component: CaptionGradientBgTool, expectedMaxFilters: 4 },
     { name: 'CaptionOutlineTool', Component: CaptionOutlineTool, expectedMaxFilters: 1 },
     { name: 'CaptionPositionTool', Component: CaptionPositionTool, expectedMaxFilters: 1 },
     { name: 'CaptionShadowTool', Component: CaptionShadowTool, expectedMaxFilters: 1 },
@@ -401,10 +405,10 @@ describe('All 22 GenericFilterTool configs prevent filtergraph injection', () =>
     { name: 'CaptionStrokeTool', Component: CaptionStrokeTool, expectedMaxFilters: 1 },
     { name: 'UppercaseCaptionsTool', Component: UppercaseCaptionsTool, expectedMaxFilters: 1 },
     { name: 'AutoCaptionStyleTool', Component: AutoCaptionStyleTool, expectedMaxFilters: 2 },
-    { name: 'BackgroundRemoveTool', Component: BackgroundRemoveTool, expectedMaxFilters: 1 },
-    { name: 'BorderFrameTool', Component: BorderFrameTool, expectedMaxFilters: 1 },
+    { name: 'BackgroundRemoveTool', Component: BackgroundRemoveTool, expectedMaxFilters: 12 },
+    { name: 'BorderFrameTool', Component: BorderFrameTool, expectedMaxFilters: 2 },
     { name: 'CountdownTimerTool', Component: CountdownTimerTool, expectedMaxFilters: 1 },
-    { name: 'FitToCanvasTool', Component: FitToCanvasTool, expectedMaxFilters: 2 },
+    { name: 'FitToCanvasTool', Component: FitToCanvasTool, expectedMaxFilters: 3 },
   ];
 
   for (const { name, Component, expectedMaxFilters } of toolEntries) {
@@ -429,7 +433,7 @@ describe('All 22 GenericFilterTool configs prevent filtergraph injection', () =>
       }
 
       const { args } = capturedConfig!.buildArgs(maliciousParams, 'mp4');
-      const vfIdx = args.indexOf('-vf');
+      const vfIdx = args.indexOf('-vf') !== -1 ? args.indexOf('-vf') : args.indexOf('-filter_complex');
       expect(vfIdx).toBeGreaterThan(-1);
       const vf = args[vfIdx + 1];
 

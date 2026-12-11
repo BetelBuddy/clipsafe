@@ -107,7 +107,7 @@ describe('Migrated tool pages use shared accessible FileDropZone', () => {
   });
 
   it('MergeTool exposes Choose Videos button with multiple video/* accept', () => {
-    const { container } = render(<MergeTool />);
+    const { container } = render(<MemoryRouter><MergeTool /></MemoryRouter>);
     const button = screen.getByRole('button', { name: 'Choose Videos' });
     expect(button).toHaveAttribute('type', 'button');
 
@@ -119,7 +119,7 @@ describe('Migrated tool pages use shared accessible FileDropZone', () => {
 
   it('AudioTool Replace tab exposes Choose Audio File button with audio/* accept', () => {
     loadMockVideoInStore();
-    const { container } = render(<AudioTool />);
+    const { container } = render(<MemoryRouter><AudioTool /></MemoryRouter>);
 
     const replaceTab = screen.getByRole('tab', { name: 'Replace Audio' });
     fireEvent.mouseDown(replaceTab);
@@ -135,7 +135,7 @@ describe('Migrated tool pages use shared accessible FileDropZone', () => {
 
   it('SubtitlesTool exposes Choose Subtitle File button with .srt,.vtt accept', () => {
     loadMockVideoInStore();
-    const { container } = render(<SubtitlesTool />);
+    const { container } = render(<MemoryRouter><SubtitlesTool /></MemoryRouter>);
 
     const button = screen.getByRole('button', { name: 'Choose Subtitle File' });
     expect(button).toHaveAttribute('type', 'button');
@@ -147,7 +147,7 @@ describe('Migrated tool pages use shared accessible FileDropZone', () => {
 
   it('UtilitiesTool watermark card exposes Choose Watermark Image button with image/* accept', () => {
     loadMockVideoInStore();
-    const { container } = render(<UtilitiesTool />);
+    const { container } = render(<MemoryRouter><UtilitiesTool /></MemoryRouter>);
 
     const button = screen.getByRole('button', { name: 'Choose Watermark Image' });
     expect(button).toHaveAttribute('type', 'button');
@@ -167,14 +167,14 @@ describe('PreviewPlayer empty state accessibility', () => {
   it('renders Choose File button outside of a label without pointer-events-none and triggers picker once', () => {
     const { container } = render(<PreviewPlayer />);
 
-    const button = screen.getByRole('button', { name: 'Choose File' });
+    const button = screen.getByRole('button', { name: /Import Media|Choose File/i });
     expect(button).toHaveAttribute('type', 'button');
     expect(button.classList.contains('pointer-events-none')).toBe(false);
     expect(button.closest('label')).toBeNull();
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).toBeTruthy();
-    expect(input).toHaveAttribute('accept', 'video/*,audio/*,image/*');
+    expect(input.getAttribute('accept')).toContain('video/*,audio/*,image/*');
     expect(input).toHaveAttribute('tabindex', '-1');
 
     const clickSpy = vi.spyOn(input, 'click').mockImplementation(() => {});

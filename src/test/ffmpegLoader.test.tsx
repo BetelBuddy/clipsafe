@@ -1,8 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const coreBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js'));
+const wasmBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm'));
 
 class MockFFmpeg {
   on = vi.fn();
+  off = vi.fn();
   load = vi.fn(async () => true);
   writeFile = vi.fn(async () => true);
   exec = vi.fn(async () => 0);
@@ -10,7 +17,7 @@ class MockFFmpeg {
   deleteFile = vi.fn(async () => true);
 }
 
-const toBlobURLMock = vi.fn();
+const fetchMock = vi.fn();
 const fetchFileMock = vi.fn(async () => new Uint8Array([1, 2, 3]));
 
 vi.mock('@ffmpeg/ffmpeg', () => ({
@@ -18,7 +25,7 @@ vi.mock('@ffmpeg/ffmpeg', () => ({
 }));
 
 vi.mock('@ffmpeg/util', () => ({
-  toBlobURL: (...args: unknown[]) => toBlobURLMock(...args),
+  toBlobURL: vi.fn(),
   fetchFile: (...args: unknown[]) => fetchFileMock(...args),
 }));
 
@@ -33,9 +40,12 @@ function deferred<T>() {
 }
 
 describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
+  const originalFetch = globalThis.fetch;
+
   beforeEach(async () => {
     vi.resetModules();
     vi.clearAllMocks();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
     const { useVideoStore } = await import('@/stores/videoStore');
     useVideoStore.setState({
       ffmpegLoaded: false,
@@ -63,11 +73,15 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
     }
   });
 
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
   it('renders children immediately while FFmpeg warms up in the background', async () => {
-    const coreDeferred = deferred<string>();
-    const wasmDeferred = deferred<string>();
-    toBlobURLMock.mockImplementation((url: string) =>
-      url.endsWith('ffmpeg-core.js') ? coreDeferred.promise : wasmDeferred.promise
+    const coreDeferred = deferred<Response>();
+    const wasmDeferred = deferred<Response>();
+    fetchMock.mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith('ffmpeg-core.js') ? coreDeferred.promise : wasmDeferred.promise
     );
 
     const { FFmpegLoader } = await import('@/components/FFmpegLoader');
@@ -80,14 +94,14 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
 
     expect(screen.getByTestId('tool-ui')).toBeInTheDocument();
     expect(screen.queryByText('Loading video engine...')).not.toBeInTheDocument();
-    expect(toBlobURLMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
-    coreDeferred.resolve('blob:core');
-    wasmDeferred.resolve('blob:wasm');
+    coreDeferred.resolve(new Response(coreBytes, { status: 200 }));
+    wasmDeferred.resolve(new Response(wasmBytes, { status: 200 }));
   });
 
   it('handles background warmup rejection cleanly without breaking children', async () => {
-    toBlobURLMock.mockRejectedValue(new Error('Offline'));
+    fetchMock.mockRejectedValue(new Error('Offline'));
 
     const { FFmpegLoader } = await import('@/components/FFmpegLoader');
     const { useVideoStore } = await import('@/stores/videoStore');
@@ -107,10 +121,10 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
   });
 
   it('shows ProcessingOverlay immediately when clicking Apply in GenericFilterTool while FFmpeg is loading and completes once loaded', async () => {
-    const coreDeferred = deferred<string>();
-    const wasmDeferred = deferred<string>();
-    toBlobURLMock.mockImplementation((url: string) =>
-      url.endsWith('ffmpeg-core.js') ? coreDeferred.promise : wasmDeferred.promise
+    const coreDeferred = deferred<Response>();
+    const wasmDeferred = deferred<Response>();
+    fetchMock.mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith('ffmpeg-core.js') ? coreDeferred.promise : wasmDeferred.promise
     );
 
     const { useVideoStore } = await import('@/stores/videoStore');
@@ -127,17 +141,19 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
     });
 
     render(
-      <GenericFilterTool
-        config={{
-          title: 'Grayscale',
-          description: 'Convert video to grayscale',
-          params: [],
-          buildArgs: (_params, ext) => ({
-            args: ['-i', 'input', '-vf', 'format=gray', `output.${ext}`],
-            outputFileName: `output.${ext}`,
-          }),
-        }}
-      />
+      <MemoryRouter>
+        <GenericFilterTool
+          config={{
+            title: 'Grayscale',
+            description: 'Convert video to grayscale',
+            params: [],
+            buildArgs: (_params, ext) => ({
+              args: ['-i', 'input', '-vf', 'format=gray', `output.${ext}`],
+              outputFileName: `output.${ext}`,
+            }),
+          }}
+        />
+      </MemoryRouter>
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Apply Grayscale/i }));
@@ -146,12 +162,15 @@ describe('FFmpegLoader and GenericFilterTool unblocked flow', () => {
     expect(await screen.findByText('Loading video engine...')).toBeInTheDocument();
 
     // Now finish downloading FFmpeg assets
-    coreDeferred.resolve('blob:core');
-    wasmDeferred.resolve('blob:wasm');
+    coreDeferred.resolve(new Response(coreBytes, { status: 200 }));
+    wasmDeferred.resolve(new Response(wasmBytes, { status: 200 }));
 
-    await waitFor(() => {
-      expect(useVideoStore.getState().isProcessing).toBe(false);
-      expect(useVideoStore.getState().outputUrl).toBe('blob:mock-output');
-    });
+    await waitFor(
+      () => {
+        expect(useVideoStore.getState().isProcessing).toBe(false);
+        expect(useVideoStore.getState().outputUrl).toBe('blob:mock-output');
+      },
+      { timeout: 5000 },
+    );
   });
 });

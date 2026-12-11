@@ -7,14 +7,14 @@
 - **Uploads**: Zero — all video and audio processing runs locally in the browser via FFmpeg.wasm / WebCodecs
 - **Accounts & Watermarks**: No sign-up required; zero watermarks on exports
 - **Offline Support**: Works offline once the web app and FFmpeg.wasm core (~35 MB) have loaded
-- **Tool Count**: 202 browser-side video and audio tools across 15 categories + multi-track AI Video Editor
+- **Tool Count**: 203 browser-side video and audio tools across 15 categories + multi-track AI Video Editor
 - **Full Reference**: https://clipsafe-edit.vercel.app/llms-full.txt
 - **Source Code**: https://github.com/BetelBuddy/clipsafe
 
 ## Core Pages
 - [Homepage](https://clipsafe-edit.vercel.app/): Overview of ClipSafe and quick access to local video tools
 - [AI Video Editor](https://clipsafe-edit.vercel.app/editor): Multi-track in-browser video editor with AI editing assistant
-- [All 202 Video & Audio Tools](https://clipsafe-edit.vercel.app/tools): Searchable directory of every local media tool
+- [All 203 Video & Audio Tools](https://clipsafe-edit.vercel.app/tools): Searchable directory of every local media tool
 - [Formats & Conversion Guides](https://clipsafe-edit.vercel.app/formats): Video/audio format comparison and direct browser converters
 
 ## Trust, Privacy & Architecture
@@ -53,4 +53,4 @@
 - **Combine & Layout** (9 tools): [Merge](https://clipsafe-edit.vercel.app/app/merge), [Picture in Picture](https://clipsafe-edit.vercel.app/app/pip), [Side by Side](https://clipsafe-edit.vercel.app/app/side-by-side), [Stack Vertical](https://clipsafe-edit.vercel.app/app/stack-vertical), [Grid 2×2](https://clipsafe-edit.vercel.app/app/grid-2x2)
 - **Extract & Analyze** (13 tools): [Utilities](https://clipsafe-edit.vercel.app/app/utilities), [Thumbnail Grid](https://clipsafe-edit.vercel.app/app/thumbnail-grid), [Frame Count](https://clipsafe-edit.vercel.app/app/frame-count), [Metadata Viewer](https://clipsafe-edit.vercel.app/app/metadata), [Audio Waveform](https://clipsafe-edit.vercel.app/app/audio-visualizer-extract)
 - **Stabilize & Fix** (10 tools): [Video Stabilize](https://clipsafe-edit.vercel.app/app/video-stabilize), [Shake Reduce](https://clipsafe-edit.vercel.app/app/shake-reduce), [Rolling Shutter Fix](https://clipsafe-edit.vercel.app/app/rolling-shutter-fix), [Horizon Level](https://clipsafe-edit.vercel.app/app/horizon-level), [Auto Rotate Fix](https://clipsafe-edit.vercel.app/app/auto-rotate-fix)
-- **AI Smart** (8 tools): [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance), [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai), [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai), [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur), [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom)
+- **AI Smart** (9 tools): [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance), [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai), [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai), [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur), [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom)

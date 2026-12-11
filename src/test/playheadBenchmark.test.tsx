@@ -1,6 +1,7 @@
 import { Profiler } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useEditorStore, type Track, type Clip, type MediaFile } from '@/stores/editorStore';
 import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
@@ -183,26 +184,28 @@ describe('Playhead tick render benchmark (10 tracks, 50 clips, 200 words)', () =
     };
 
     const postFix = render(
-      <TooltipProvider>
-        <Profiler id="ToolBar" onRender={onPostFixRender}>
-          <ToolBar />
-        </Profiler>
-        <Profiler id="MediaBin" onRender={onPostFixRender}>
-          <MediaBin />
-        </Profiler>
-        <Profiler id="PropertiesPanel" onRender={onPostFixRender}>
-          <PropertiesPanel />
-        </Profiler>
-        <Profiler id="Timeline" onRender={onPostFixRender}>
-          <Timeline />
-        </Profiler>
-        <Profiler id="PreviewPlayer" onRender={onPostFixRender}>
-          <PreviewPlayer />
-        </Profiler>
-        <Profiler id="CaptionsPanel" onRender={onPostFixRender}>
-          <CaptionsPanel />
-        </Profiler>
-      </TooltipProvider>
+      <MemoryRouter>
+        <TooltipProvider>
+          <Profiler id="ToolBar" onRender={onPostFixRender}>
+            <ToolBar />
+          </Profiler>
+          <Profiler id="MediaBin" onRender={onPostFixRender}>
+            <MediaBin />
+          </Profiler>
+          <Profiler id="PropertiesPanel" onRender={onPostFixRender}>
+            <PropertiesPanel />
+          </Profiler>
+          <Profiler id="Timeline" onRender={onPostFixRender}>
+            <Timeline />
+          </Profiler>
+          <Profiler id="PreviewPlayer" onRender={onPostFixRender}>
+            <PreviewPlayer />
+          </Profiler>
+          <Profiler id="CaptionsPanel" onRender={onPostFixRender}>
+            <CaptionsPanel />
+          </Profiler>
+        </TooltipProvider>
+      </MemoryRouter>
     );
 
     // Reset counters after initial mount layout effects

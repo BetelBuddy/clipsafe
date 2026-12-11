@@ -208,7 +208,7 @@ describe('AiChat streaming benchmark (20 prior markdown messages, 200 streamed t
       </Profiler>,
     );
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Summarize all edits' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 

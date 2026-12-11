@@ -204,7 +204,7 @@ describe('MediaBin accessibility', () => {
     const media = createSampleMedia({ id: 'm1', name: 'intro_clip.mp4', duration: 12 });
     useEditorStore.setState({ mediaFiles: [media] });
 
-    render(<MediaBin />);
+    render(<MemoryRouter><MediaBin /></MemoryRouter>);
 
     const addBtn = screen.getByRole('button', { name: 'Add intro_clip.mp4 to timeline' });
     expect(addBtn).toBeVisible();
@@ -401,7 +401,7 @@ describe('MergeTool accessibility', () => {
     }) as typeof document.createElement);
 
     try {
-      const { container } = render(<MergeTool />);
+      const { container } = render(<MemoryRouter><MergeTool /></MemoryRouter>);
       const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
       const f1 = new File(['a'], 'alpha.mp4', { type: 'video/mp4' });
       const f2 = new File(['b'], 'beta.mp4', { type: 'video/mp4' });

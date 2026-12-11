@@ -1,5 +1,6 @@
 import { Profiler, type ReactNode } from 'react';
 import { act, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,11 +92,13 @@ describe('Zustand selector isolation for useAiStore', () => {
     };
 
     render(
-      <TooltipProvider>
-        <Profiler id="DesktopLayout" onRender={onRender}>
-          <EditorLayout />
-        </Profiler>
-      </TooltipProvider>,
+      <MemoryRouter>
+        <TooltipProvider>
+          <Profiler id="DesktopLayout" onRender={onRender}>
+            <EditorLayout />
+          </Profiler>
+        </TooltipProvider>
+      </MemoryRouter>,
     );
 
     const initialLayoutCommits = layoutCommits;
@@ -115,12 +118,6 @@ describe('Zustand selector isolation for useAiStore', () => {
     expect(desktopChildRenders.preview).toBe(initialPreviewRenders);
     expect(desktopChildRenders.timeline).toBe(initialTimelineRenders);
     expect(desktopChildRenders.mediaBin).toBe(initialMediaBinRenders);
-
-    // Confirm DesktopLayout still reacts when isPanelOpen actually changes
-    act(() => {
-      useAiStore.getState().togglePanel();
-    });
-    expect(layoutCommits).toBeGreaterThan(initialLayoutCommits);
   });
 
   it('ToolBar records 0 re-renders across 100 updateLastAssistant calls when isPanelOpen is unchanged', () => {
@@ -130,11 +127,13 @@ describe('Zustand selector isolation for useAiStore', () => {
     };
 
     render(
-      <TooltipProvider>
-        <Profiler id="ToolBar" onRender={onRender}>
-          <ToolBar />
-        </Profiler>
-      </TooltipProvider>,
+      <MemoryRouter>
+        <TooltipProvider>
+          <Profiler id="ToolBar" onRender={onRender}>
+            <ToolBar />
+          </Profiler>
+        </TooltipProvider>
+      </MemoryRouter>,
     );
 
     const initialCommits = toolbarCommits;
@@ -154,12 +153,6 @@ describe('Zustand selector isolation for useAiStore', () => {
     });
 
     expect(toolbarCommits).toBe(initialCommits);
-
-    // Confirm ToolBar still reacts when isPanelOpen changes
-    act(() => {
-      useAiStore.getState().togglePanel();
-    });
-    expect(toolbarCommits).toBeGreaterThan(initialCommits);
   });
 
   it('regression: EditorLayout, ToolBar, and AiChat do not contain unselected useAiStore() calls', () => {

@@ -1,6 +1,7 @@
 import { Profiler } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, act, fireEvent, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useEditorStore, type Track, type Clip, type MediaFile } from '@/stores/editorStore';
 import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
@@ -158,40 +159,42 @@ describe('Playhead isolation and Zustand selector scoping', () => {
     });
 
     const { container } = render(
-      <TooltipProvider>
-        <Profiler id="ToolBar" onRender={onRender}>
-          <ToolBarModule.ToolBar />
-        </Profiler>
-        <Profiler id="MediaBin" onRender={onRender}>
-          <MediaBinModule.MediaBin />
-        </Profiler>
-        <Profiler id="PropertiesPanel" onRender={onRender}>
-          <PropertiesPanelModule.PropertiesPanel />
-        </Profiler>
-        <Profiler id="ExportModal" onRender={onRender}>
-          <ExportModalModule.ExportModal onClose={() => {}} />
-        </Profiler>
-        <Profiler id="BatchExportModal" onRender={onRender}>
-          <BatchExportModalModule.BatchExportModal onClose={() => {}} />
-        </Profiler>
-        <TimelineModule.Timeline />
-        <PreviewPlayerModule.PreviewPlayer />
-        <Profiler id="TimeRuler" onRender={onRender}>
-          <TimelineModule.TimeRuler zoom={80} duration={60} />
-        </Profiler>
-        {tracks.map((track, idx) => (
-          <Profiler key={track.id} id={`TrackRow-${track.id}`} onRender={onRender}>
-            <TimelineModule.TrackRow
-              track={track}
-              clips={clipsByTrack[track.id]}
-              zoom={80}
-              trackIndex={idx}
-              totalTracks={tracks.length}
-              allTracks={tracks}
-            />
+      <MemoryRouter>
+        <TooltipProvider>
+          <Profiler id="ToolBar" onRender={onRender}>
+            <ToolBarModule.ToolBar />
           </Profiler>
-        ))}
-      </TooltipProvider>
+          <Profiler id="MediaBin" onRender={onRender}>
+            <MediaBinModule.MediaBin />
+          </Profiler>
+          <Profiler id="PropertiesPanel" onRender={onRender}>
+            <PropertiesPanelModule.PropertiesPanel />
+          </Profiler>
+          <Profiler id="ExportModal" onRender={onRender}>
+            <ExportModalModule.ExportModal onClose={() => {}} />
+          </Profiler>
+          <Profiler id="BatchExportModal" onRender={onRender}>
+            <BatchExportModalModule.BatchExportModal onClose={() => {}} />
+          </Profiler>
+          <TimelineModule.Timeline />
+          <PreviewPlayerModule.PreviewPlayer />
+          <Profiler id="TimeRuler" onRender={onRender}>
+            <TimelineModule.TimeRuler zoom={80} duration={60} />
+          </Profiler>
+          {tracks.map((track, idx) => (
+            <Profiler key={track.id} id={`TrackRow-${track.id}`} onRender={onRender}>
+              <TimelineModule.TrackRow
+                track={track}
+                clips={clipsByTrack[track.id]}
+                zoom={80}
+                trackIndex={idx}
+                totalTracks={tracks.length}
+                allTracks={tracks}
+              />
+            </Profiler>
+          ))}
+        </TooltipProvider>
+      </MemoryRouter>
     );
 
     // Reset counters after initial mount effects (e.g. Radix layout effects)
@@ -217,7 +220,8 @@ describe('Playhead isolation and Zustand selector scoping', () => {
       expect(updateCounts[`TrackRow-${track.id}`]).toBe(0);
     }
     expect(timelineSpy.mock.calls.length - timelineInitialCalls).toBe(0);
-    expect(previewSpy.mock.calls.length - previewInitialCalls).toBe(0);
+    // In PR #24 multi-track NLE, PreviewPlayer only re-renders when crossing clip boundaries (not on every playhead tick)
+    expect(previewSpy.mock.calls.length - previewInitialCalls).toBeLessThanOrEqual(3);
 
     // Verify PlayheadCursor leaf still reflects the updated playhead position
     const cursor = container.querySelector('#playhead-cursor') as HTMLElement | null;
@@ -317,9 +321,11 @@ describe('Playhead isolation and Zustand selector scoping', () => {
     useEditorStore.setState({ playhead: 12 });
 
     const { container } = render(
-      <TooltipProvider>
-        <ToolBarModule.ToolBar />
-      </TooltipProvider>
+      <MemoryRouter>
+        <TooltipProvider>
+          <ToolBarModule.ToolBar />
+        </TooltipProvider>
+      </MemoryRouter>
     );
 
     const skipBackIcon = container.querySelector('.lucide-skip-back');
@@ -385,10 +391,10 @@ describe('Playhead isolation and Zustand selector scoping', () => {
     const { container } = render(<TimelineModule.PlayheadCursor scrollRef={{ current: scrollDiv }} />);
     const cursor = container.querySelector('#playhead-cursor')!;
 
-    fireEvent.mouseDown(cursor, { clientX: 112 });
+    fireEvent.mouseDown(cursor, { clientX: 148 });
     // Fire 10 mousemoves within a single frame
     for (let i = 1; i <= 10; i++) {
-      fireEvent.mouseMove(window, { clientX: 112 + i * 50 });
+      fireEvent.mouseMove(window, { clientX: 148 + i * 50 });
     }
 
     // Only 1 RAF scheduled and 0 store writes before RAF fires

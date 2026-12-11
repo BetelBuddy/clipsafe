@@ -91,7 +91,7 @@ describe('Export modals ASS virtual file lifecycle & cleanup', () => {
 
   it('ExportModal stages captions.ass before exec and deletes it on success', async () => {
     const { getByRole } = render(<ExportModal onClose={vi.fn()} />);
-    fireEvent.click(getByRole('button', { name: /^Export$/i }));
+    fireEvent.click(getByRole('button', { name: /^Export(\s+MP4)?$/i }));
 
     await waitFor(() => {
       expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('captions.ass');
@@ -111,7 +111,7 @@ describe('Export modals ASS virtual file lifecycle & cleanup', () => {
     mockFFmpeg.exec.mockRejectedValueOnce(new Error('exec failed'));
 
     const { getByRole } = render(<ExportModal onClose={vi.fn()} />);
-    fireEvent.click(getByRole('button', { name: /^Export$/i }));
+    fireEvent.click(getByRole('button', { name: /^Export(\s+MP4)?$/i }));
 
     await waitFor(() => {
       expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('captions.ass');

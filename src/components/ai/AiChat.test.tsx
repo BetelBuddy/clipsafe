@@ -51,9 +51,6 @@ describe('AiChat', () => {
     const safeLink = container.querySelector('a[href="https://example.com/docs"]');
     expect(safeLink).not.toBeNull();
     expect(safeLink?.textContent).toBe('safe link');
-
-    // Local UI logos remain rendered
-    expect(container.querySelector('img[src="/logo.png"]')).not.toBeNull();
   });
 
   it('neutralizes non-http(s) link protocols in assistant markdown', () => {

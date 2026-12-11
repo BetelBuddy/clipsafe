@@ -3,6 +3,12 @@
  * format/MIME mapping, validation, log parsers, and zero-dependency ZIP creation.
  */
 
+import {
+  escapeDrawtext as sanitizeEscapeDrawtext,
+  sanitizeColor as strictSanitizeColor,
+  sanitizeNumber,
+} from './ffmpegSanitize';
+
 export const FFMPEG_FONT_PATH = '/font.ttf';
 export const PUBLIC_FONT_URL = '/fonts/DejaVuSans-Bold.ttf';
 
@@ -72,32 +78,35 @@ export function buildDrawtextFilter(opts: DrawtextOptions): string {
   if (opts.rawText !== undefined) {
     parts.push(`text='${opts.rawText}'`);
   } else {
-    parts.push(`text='${escapeDrawtext(opts.text ?? '')}'`);
+    parts.push(`text=${sanitizeEscapeDrawtext(opts.text ?? '')}`);
   }
 
-  const fontSize = Math.max(8, Math.min(240, Math.round(Number(opts.fontSize ?? 36))));
+  const fontSize = Math.round(sanitizeNumber(opts.fontSize, 36, 8, 240));
   parts.push(`fontsize=${fontSize}`);
-  parts.push(`fontcolor=${sanitizeColor(opts.fontColor ?? 'white', 'white')}`);
+  parts.push(`fontcolor=${sanitizeColor(strictSanitizeColor(opts.fontColor, 'white'), 'white')}`);
 
-  if (opts.borderW && opts.borderW > 0) {
-    parts.push(`borderw=${Math.max(0, Math.min(30, Number(opts.borderW)))}`);
-    parts.push(`bordercolor=${sanitizeColor(opts.borderColor ?? 'black', 'black')}`);
+  const borderW = sanitizeNumber(opts.borderW, 0, 0, 30);
+  if (borderW > 0) {
+    parts.push(`borderw=${borderW}`);
+    parts.push(`bordercolor=${sanitizeColor(strictSanitizeColor(opts.borderColor, 'black'), 'black')}`);
   }
 
-  if (opts.shadowX || opts.shadowY) {
-    parts.push(`shadowcolor=${sanitizeColor(opts.shadowColor ?? 'black@0.65', 'black@0.65')}`);
-    parts.push(`shadowx=${Number(opts.shadowX ?? 2)}`);
-    parts.push(`shadowy=${Number(opts.shadowY ?? 2)}`);
+  const shadowX = opts.shadowX !== undefined ? sanitizeNumber(opts.shadowX, 0, -50, 50) : 0;
+  const shadowY = opts.shadowY !== undefined ? sanitizeNumber(opts.shadowY, 0, -50, 50) : 0;
+  if (shadowX !== 0 || shadowY !== 0) {
+    parts.push(`shadowcolor=${sanitizeColor(strictSanitizeColor(opts.shadowColor, 'black@0.65'), 'black@0.65')}`);
+    parts.push(`shadowx=${shadowX}`);
+    parts.push(`shadowy=${shadowY}`);
   }
 
   if (opts.box) {
     parts.push('box=1');
-    parts.push(`boxcolor=${sanitizeColor(opts.boxColor ?? 'black@0.6', 'black@0.6')}`);
-    parts.push(`boxborderw=${Math.max(0, Math.min(60, Number(opts.boxBorderW ?? 8)))}`);
+    parts.push(`boxcolor=${sanitizeColor(strictSanitizeColor(opts.boxColor, 'black@0.6'), 'black@0.6')}`);
+    parts.push(`boxborderw=${Math.round(sanitizeNumber(opts.boxBorderW, 8, 0, 60))}`);
   }
 
   if (opts.startNumber !== undefined) {
-    parts.push(`start_number=${Math.floor(opts.startNumber)}`);
+    parts.push(`start_number=${Math.floor(sanitizeNumber(opts.startNumber, 0, 0, 1_000_000))}`);
   }
 
   parts.push(`x=${opts.x ?? '(w-text_w)/2'}`);

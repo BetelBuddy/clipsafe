@@ -39,10 +39,10 @@ describe("LandingPage", () => {
     renderLanding();
 
     expect(
-      screen.getByRole("button", { name: /drop a video file or click to browse/i })
+      screen.getByRole("button", { name: /choose (video|file)|drop a video file or click to browse/i })
     ).toBeInTheDocument();
 
-    expect(screen.getByText("No Upload")).toBeInTheDocument();
+    expect(screen.getAllByText("No Upload").length).toBeGreaterThan(0);
     expect(screen.getByText("No Account")).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.getByText("Works Offline")).toBeInTheDocument();

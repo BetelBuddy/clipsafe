@@ -140,7 +140,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Trim clip' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -199,7 +199,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Apply effect' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -242,7 +242,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Trigger error' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -278,7 +278,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Slow request' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -314,7 +314,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     const { unmount } = render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'Unmount mid-stream' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -344,7 +344,7 @@ describe('AiChat streaming performance and lifecycle', () => {
 
     render(<AiChat />);
 
-    const input = screen.getByPlaceholderText('Ask AI to edit your video...');
+    const input = screen.getByPlaceholderText(/Ask AI to edit/i);
     fireEvent.change(input, { target: { value: 'First message' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 

@@ -170,7 +170,7 @@ Drop your video into ClipSafe above, choose 'Social Media' (~75% smaller) or 'Ma
 URL: https://clipsafe-edit.vercel.app/compress/video-for-slack
 Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller) or 'Social Media' (~75% smaller) preset selected and click Compress. Your internal company video is compressed locally in your browser via FFmpeg.wasm without ever leaving your laptop.
 
-## Complete Tool Catalog (202 Tools)
+## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
 - [Trim](https://clipsafe-edit.vercel.app/app/trim): Cut video to perfect length
@@ -394,7 +394,7 @@ Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller
 - [Audio Click Remove](https://clipsafe-edit.vercel.app/app/audio-click-remove): Remove clicks in audio
 - [Sync Audio Video](https://clipsafe-edit.vercel.app/app/sync-audio-video): Fix audio-video sync offset
 
-### AI Smart (8)
+### AI Smart (9)
 - [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance): Automatic visual enhancement
 - [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): AI-style smart crop and framing
 - [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai): Automatic color correction
@@ -403,3 +403,4 @@ Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller
 - [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): Automatic reframing for socials
 - [Background Remove](https://clipsafe-edit.vercel.app/app/background-remove): Background removal by keying
 - [Upscale AI](https://clipsafe-edit.vercel.app/app/upscale-ai): AI-style detail upscaling
+- [Video Link & Transcript Studio](https://clipsafe-edit.vercel.app/app/video-link-transcript): 100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)

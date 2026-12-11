@@ -355,9 +355,11 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
     buildArgs: (p, ext, ctx) => {
       const key = sanitizeColor(String(p.keyColor), '0x00ff00');
       const bg = sanitizeColor(String(p.replaceColor), '0x0f172a');
+      const sim = Math.min(0.55, Math.max(0.04, Number.isFinite(Number(p.similarity)) ? Number(p.similarity) : 0.22));
+      const blend = Math.min(0.4, Math.max(0, Number.isFinite(Number(p.blend)) ? Number(p.blend) : 0.1));
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);
-      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},chromakey=${key}:${p.similarity}:${p.blend}[fg];[bg][fg]overlay=shortest=1`;
+      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},chromakey=${key}:${sim}:${blend}[fg];[bg][fg]overlay=shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'bg_replaced' });
     },
   },
