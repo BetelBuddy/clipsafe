@@ -21,3 +21,12 @@ ClipSafe is a **Browser-side AI Media Platform**. It avoids server-side processi
 1.  **Never add Cloud Dependencies**: All processing must remain serverless.
 2.  **Maintain High Performance**: Be mindful of Wasm memory and bundle sizes.
 3.  **Privacy First**: No telemetry or data collection in any generated code.
+
+## Local Verification
+Run the same checks executed by CI before pushing changes:
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
