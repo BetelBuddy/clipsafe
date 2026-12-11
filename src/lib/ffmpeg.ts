@@ -6,6 +6,13 @@ import { FFMPEG_CORE_ASSETS, type FFmpegCoreAsset } from '@/lib/ffmpegCoreIntegr
 let ffmpegInstance: FFmpeg | null = null;
 let ffmpegLoadPromise: Promise<FFmpeg> | null = null;
 const listenersAttached = new WeakSet<FFmpeg>();
+let fontProvisioned = false;
+let fontProvisionPromise: Promise<boolean> | null = null;
+
+export const FFMPEG_FONTS_DIR = '/fonts';
+export const FFMPEG_DEFAULT_FONT_NAME = 'Poppins';
+export const FFMPEG_DEFAULT_FONT_FILE = 'Poppins-Bold.ttf';
+export const FFMPEG_DEFAULT_FONT_URL = `/fonts/${FFMPEG_DEFAULT_FONT_FILE}`;
 
 function getSameOriginAssetURL(relativePath: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
@@ -46,6 +53,42 @@ export function getFFmpeg(): FFmpeg {
     ffmpegInstance = new FFmpeg();
   }
   return ffmpegInstance;
+}
+
+/**
+ * Provision the bundled sans-serif caption font into FFmpeg MEMFS once and
+ * cache it across exports so repeated exports avoid redundant fetches/writes.
+ */
+export async function ensureCaptionFont(ffmpeg?: FFmpeg): Promise<boolean> {
+  if (fontProvisioned) return true;
+  if (fontProvisionPromise) return fontProvisionPromise;
+
+  fontProvisionPromise = (async () => {
+    const instance = ffmpeg ?? (await loadFFmpeg());
+    try {
+      try {
+        await instance.createDir(FFMPEG_FONTS_DIR);
+      } catch {
+        // Directory may already exist in MEMFS
+      }
+      const fontData = await fetchFile(FFMPEG_DEFAULT_FONT_URL);
+      await instance.writeFile(`${FFMPEG_FONTS_DIR}/${FFMPEG_DEFAULT_FONT_FILE}`, fontData);
+      fontProvisioned = true;
+      return true;
+    } catch (err) {
+      console.warn('Failed to provision bundled caption font:', err);
+      return false;
+    } finally {
+      fontProvisionPromise = null;
+    }
+  })();
+
+  return fontProvisionPromise;
+}
+
+export function resetCaptionFontCache(): void {
+  fontProvisioned = false;
+  fontProvisionPromise = null;
 }
 
 export function loadFFmpeg(): Promise<FFmpeg> {

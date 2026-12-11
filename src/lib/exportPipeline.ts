@@ -3,6 +3,7 @@ import type { CaptionSegment } from '@/stores/captionsStore';
 
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import { FFMPEG_DEFAULT_FONT_NAME, FFMPEG_FONTS_DIR } from '@/lib/ffmpeg';
 
 const MAX_ATEMPO_ITERATIONS = 8;
 
@@ -18,6 +19,27 @@ export interface ExportOptions {
   trimEnd?: number;
   mediaDuration?: number;
 }
+
+export interface ExportVirtualFile {
+  name: string;
+  content: string;
+}
+
+export interface ExportBuildResult {
+  args: string[];
+  outputFileName: string;
+  virtualFiles: ExportVirtualFile[];
+}
+
+export interface CaptionWordGroupItem {
+  text: string;
+  start: number;
+  end: number;
+}
+
+const ASS_PLAY_RES_X = 1280;
+const ASS_PLAY_RES_Y = 720;
+const CAPTIONS_ASS_FILE = 'captions.ass';
 
 // types unified in lib/captionStyles.ts
 
@@ -53,51 +75,75 @@ function mapFilter(f: FilterConfig): string | null {
   }
 }
 
-/** Escape text for FFmpeg drawtext */
-function escapeDrawtext(text: string): string {
-  return text
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/:/g, '\\:')
-    .replace(/;/g, '\\;')
-    .replace(/%/g, '%%');
-}
+const NAMED_COLORS: Record<string, string> = {
+  white: '#ffffff',
+  black: '#000000',
+  red: '#ff0000',
+  green: '#008000',
+  blue: '#0000ff',
+  yellow: '#ffff00',
+};
 
-/** Build drawtext filter for a caption group */
-function buildCaptionDrawtext(
-  words: { text: string; start: number; end: number }[],
-  style: CaptionStyle,
-): string {
-  if (words.length === 0) return '';
-  const text = escapeDrawtext(words.map(w => w.text).join(' '));
-  const start = words[0].start;
-  const end = words[words.length - 1].end;
+/**
+ * Convert a CSS hex color (#RRGGBB or #RGB) and opacity (0..1) into ASS
+ * &HAABBGGRR format (ASS alpha is inverted: 00 = opaque, FF = transparent).
+ */
+export function colorToAss(color: string, opacity = 1): string {
+  const normalized = NAMED_COLORS[color.trim().toLowerCase()] ?? color.trim();
+  const clampedOpacity = Math.max(0, Math.min(1, opacity));
+  const alphaHex = Math.round((1 - clampedOpacity) * 255)
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase();
 
-  let filter = `drawtext=text='${text}'`;
-  filter += `:fontsize=${style.fontSize}`;
-  filter += `:fontcolor=${style.color}`;
-  filter += `:x=(w-text_w)/2`;
-  filter += `:y=h*${style.y / 100}-text_h/2`;
-  filter += `:borderw=${style.outlineWidth}`;
-  filter += `:bordercolor=${style.outlineColor}`;
-  filter += `:shadowx=${style.shadowX}:shadowy=${style.shadowY}:shadowcolor=${style.shadowColor}`;
-
-  if (style.bgOpacity > 0) {
-    filter += `:box=1:boxcolor=${style.bgColor}@${style.bgOpacity}:boxborderw=8`;
+  let hex = normalized.startsWith('#') ? normalized.slice(1) : normalized;
+  if (hex.length === 3) {
+    hex = hex.split('').map((c) => c + c).join('');
+  }
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
+    hex = 'FFFFFF';
   }
 
-  filter += `:enable='between(t,${start.toFixed(3)},${end.toFixed(3)})'`;
-  return filter;
+  const rr = hex.slice(0, 2).toUpperCase();
+  const gg = hex.slice(2, 4).toUpperCase();
+  const bb = hex.slice(4, 6).toUpperCase();
+  return `&H${alphaHex}${bb}${gg}${rr}`;
+}
+
+/** Format seconds into ASS centisecond timestamp H:MM:SS.CC */
+export function formatAssTimestamp(seconds: number): string {
+  const totalCentiseconds = Math.round(Math.max(0, seconds) * 100);
+  const cs = totalCentiseconds % 100;
+  const totalSeconds = Math.floor(totalCentiseconds / 100);
+  const s = totalSeconds % 60;
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const m = totalMinutes % 60;
+  const h = Math.floor(totalMinutes / 60);
+
+  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+/**
+ * Escape ASS control sequences (\, {, }) and line breaks so user captions
+ * render as literal text without triggering ASS override tags.
+ */
+export function escapeAssText(text: string): string {
+  return text
+    .replace(/\r\n|\r|\n/g, '\n')
+    .replace(/\\/g, '\\\u200B')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}')
+    .replace(/\n/g, '\\N');
 }
 
 /** Group caption words into display chunks (by sentence boundaries / pauses) */
-function groupCaptionWords(segments: CaptionSegment[]): { text: string; start: number; end: number }[][] {
+export function groupCaptionWords(segments: CaptionSegment[]): CaptionWordGroupItem[][] {
   const allWords = segments.flatMap(s =>
     s.words.filter(w => !w.deleted && w.type !== 'silence')
   );
 
-  const groups: { text: string; start: number; end: number }[][] = [];
-  let current: { text: string; start: number; end: number }[] = [];
+  const groups: CaptionWordGroupItem[][] = [];
+  let current: CaptionWordGroupItem[] = [];
 
   for (const w of allWords) {
     if (current.length > 0) {
@@ -114,10 +160,81 @@ function groupCaptionWords(segments: CaptionSegment[]): { text: string; start: n
   return groups;
 }
 
+/**
+ * Serialize grouped caption words and CaptionStyle into an ASS v4+ script.
+ *
+ * ASS BorderStyle constraint:
+ * - BorderStyle=3 draws an opaque background box using OutlineColour (with
+ *   bgOpacity) and Outline as box padding; it cannot simultaneously draw a
+ *   separate text outline in a single Dialogue event.
+ * - BorderStyle=1 draws text outline (OutlineColour, Outline) and drop shadow
+ *   (BackColour, Shadow).
+ * When bgOpacity > 0 (including DEFAULT_CAPTION_STYLE), we use BorderStyle=3 so
+ * every caption group maps to one Dialogue line while keeping high contrast.
+ */
+export function buildCaptionsAss(
+  groups: CaptionWordGroupItem[][],
+  style: CaptionStyle,
+): string {
+  const rawFamily = style.fontFamily.trim();
+  const fontName =
+    !rawFamily || rawFamily.toLowerCase() === 'sans-serif'
+      ? FFMPEG_DEFAULT_FONT_NAME
+      : rawFamily.split(',')[0].replace(/['"]/g, '').trim() || FFMPEG_DEFAULT_FONT_NAME;
+
+  const primaryColour = colorToAss(style.color, 1);
+  const hasBox = style.bgOpacity > 0;
+  const borderStyle = hasBox ? 3 : 1;
+  const outlineColour = hasBox
+    ? colorToAss(style.bgColor, style.bgOpacity)
+    : colorToAss(style.outlineColor, 1);
+  const backColour = colorToAss(style.shadowColor, 1);
+  const outline = hasBox
+    ? (style.padding > 0 ? style.padding : 8)
+    : Math.max(0, style.outlineWidth);
+  const shadow = Math.round(Math.hypot(style.shadowX, style.shadowY));
+  const bold = style.fontWeight >= 700 ? -1 : 0;
+  const spacing = style.letterSpacing ?? 0;
+
+  const clampedY = Math.max(0, Math.min(100, style.y));
+  const alignment = clampedY >= 50 ? 2 : 8;
+  const marginV =
+    clampedY >= 50
+      ? Math.round(((100 - clampedY) / 100) * ASS_PLAY_RES_Y)
+      : Math.round((clampedY / 100) * ASS_PLAY_RES_Y);
+
+  const lines: string[] = [
+    '[Script Info]',
+    'ScriptType: v4.00+',
+    `PlayResX: ${ASS_PLAY_RES_X}`,
+    `PlayResY: ${ASS_PLAY_RES_Y}`,
+    'ScaledBorderAndShadow: yes',
+    'WrapStyle: 0',
+    '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    `Style: Default,${fontName},${style.fontSize},${primaryColour},${primaryColour},${outlineColour},${backColour},${bold},0,0,0,100,100,${spacing},0,${borderStyle},${outline},${shadow},${alignment},32,32,${marginV},1`,
+    '',
+    '[Events]',
+    'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+  ];
+
+  for (const group of groups) {
+    if (group.length === 0) continue;
+    const start = formatAssTimestamp(group[0].start);
+    const end = formatAssTimestamp(group[group.length - 1].end);
+    const text = escapeAssText(group.map((w) => w.text).join(' '));
+    lines.push(`Dialogue: 0,${start},${end},Default,,0,0,0,,${text}`);
+  }
+
+  return `${lines.join('\n')}\n`;
+}
+
 /** Build complete FFmpeg args from editor state */
-export function buildExportArgs(options: ExportOptions): { args: string[]; outputFileName: string } {
+export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   const { clips, format, quality, resolution, burnCaptions, captions, captionStyle } = options;
   const args: string[] = ['-i', 'input'];
+  const virtualFiles: ExportVirtualFile[] = [];
 
   // Trim
   const clip = clips[0];
@@ -145,12 +262,15 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
     }
   }
 
-  // Captions
+  // Captions (single ASS subtitle filter instead of O(K) drawtext nodes)
   if (burnCaptions && captions.length > 0) {
     const groups = groupCaptionWords(captions);
-    for (const group of groups) {
-      const dt = buildCaptionDrawtext(group, captionStyle);
-      if (dt) videoFilters.push(dt);
+    if (groups.length > 0) {
+      virtualFiles.push({
+        name: CAPTIONS_ASS_FILE,
+        content: buildCaptionsAss(groups, captionStyle),
+      });
+      videoFilters.push(`ass=${CAPTIONS_ASS_FILE}:fontsdir=${FFMPEG_FONTS_DIR}`);
     }
   }
 
@@ -206,7 +326,7 @@ export function buildExportArgs(options: ExportOptions): { args: string[]; outpu
   const outputFileName = `output.${format}`;
   args.push(outputFileName);
 
-  return { args, outputFileName };
+  return { args, outputFileName, virtualFiles };
 }
 
 /** Get a summary of what will be included in the export */

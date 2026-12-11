@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import { loadFFmpeg, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
 import { buildExportArgs } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { cn } from '@/lib/utils';
@@ -67,45 +67,71 @@ export function BatchExportModal({ onClose }: Props) {
     platforms.forEach(p => { initialStatuses[p.id] = 'pending'; });
     setStatuses(initialStatuses);
 
+    const platformJobs = platforms.map((platform) => {
+      const resolution = `${platform.width}x${platform.height}`;
+      const built = buildExportArgs({
+        clips: clipList,
+        format: platform.format,
+        quality: 'high',
+        resolution,
+        burnCaptions,
+        captions,
+        captionStyle: DEFAULT_CAPTION_STYLE,
+        mediaDuration: media.duration,
+      });
+      return { platform, ...built };
+    });
+
+    // Deduplicate virtual files (e.g., captions.ass) so they are written once and reused across all platforms
+    const stagedVirtualFiles = new Map<string, string>();
+    for (const job of platformJobs) {
+      for (const vf of job.virtualFiles) {
+        if (!stagedVirtualFiles.has(vf.name)) {
+          stagedVirtualFiles.set(vf.name, vf.content);
+        }
+      }
+    }
+
+    let ffmpeg: Awaited<ReturnType<typeof loadFFmpeg>> | null = null;
+
     try {
-      const ffmpeg = await loadFFmpeg();
+      ffmpeg = await loadFFmpeg();
       await ffmpeg.writeFile('input', await fetchFile(media.file));
 
-      for (const platform of platforms) {
+      if (stagedVirtualFiles.size > 0) {
+        await ensureCaptionFont(ffmpeg);
+        for (const [name, content] of stagedVirtualFiles) {
+          await ffmpeg.writeFile(name, content);
+        }
+      }
+
+      for (const { platform, args, outputFileName } of platformJobs) {
         setCurrentPlatform(platform.id);
         setStatuses(prev => ({ ...prev, [platform.id]: 'exporting' }));
 
         try {
-          const resolution = `${platform.width}x${platform.height}`;
-          const { args, outputFileName } = buildExportArgs({
-            clips: clipList,
-            format: platform.format,
-            quality: 'high',
-            resolution,
-            burnCaptions,
-            captions,
-            captionStyle: DEFAULT_CAPTION_STYLE,
-            mediaDuration: media.duration,
-          });
-
           await ffmpeg.exec(args);
           const data = await ffmpeg.readFile(outputFileName);
           const blob = new Blob([data as unknown as BlobPart], { type: `video/${platform.format}` });
           const url = URL.createObjectURL(blob);
           triggerDownload(url, `export-${platform.id}.${platform.format}`);
-          
-          try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
           setStatuses(prev => ({ ...prev, [platform.id]: 'done' }));
         } catch (err) {
           console.error(`Export failed for ${platform.label}:`, err);
           setStatuses(prev => ({ ...prev, [platform.id]: 'error' }));
+        } finally {
+          try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
         }
       }
-
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
     } catch (err) {
       console.error('Batch export failed:', err);
     } finally {
+      if (ffmpeg) {
+        try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+        for (const name of stagedVirtualFiles.keys()) {
+          try { await ffmpeg.deleteFile(name); } catch (e) { /* Intentionally empty */ }
+        }
+      }
       setExporting(false);
       setCurrentPlatform('');
     }
