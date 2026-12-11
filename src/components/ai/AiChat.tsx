@@ -55,6 +55,18 @@ function AiToolCallBadge({ tc, expandable }: { tc: AiToolCallInfo; expandable?: 
   );
 }
 
+function safeMarkdownUrlTransform(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    // Reject invalid or non-absolute URLs (e.g. javascript:, data:)
+  }
+  return '';
+}
+
 function MessageBubble({ msg }: { msg: AiMessageType }) {
   const isUser = msg.role === 'user';
   return (
@@ -73,7 +85,13 @@ function MessageBubble({ msg }: { msg: AiMessageType }) {
           <p>{msg.content}</p>
         ) : (
           <div className="prose prose-invert prose-sm max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-            <ReactMarkdown>{msg.content}</ReactMarkdown>
+            <ReactMarkdown
+              disallowedElements={['img']}
+              unwrapDisallowed
+              urlTransform={safeMarkdownUrlTransform}
+            >
+              {msg.content}
+            </ReactMarkdown>
           </div>
         )}
         {msg.toolCalls && msg.toolCalls.length > 0 && (
