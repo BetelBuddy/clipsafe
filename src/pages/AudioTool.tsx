@@ -3,7 +3,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
-import { runFFmpegCommand, loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegCommand, runFFmpegToolCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload } from 'lucide-react';
@@ -35,19 +35,13 @@ export default function AudioTool() {
 
   const handleReplaceAudio = async () => {
     if (!file || !replaceFile) return;
-    const store = useVideoStore.getState();
-    store.setProcessing(true, 'Replacing audio...');
-    const ffmpeg = await loadFFmpeg();
-    await ffmpeg.writeFile('input', await fetchFile(file));
-    await ffmpeg.writeFile('audio_input', await fetchFile(replaceFile));
-    await ffmpeg.exec(['-i', 'input', '-i', 'audio_input', '-c:v', 'copy', '-map', '0:v:0', '-map', '1:a:0', '-shortest', 'output.mp4']);
-    const data = await ffmpeg.readFile('output.mp4');
-    const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
-    const url = URL.createObjectURL(blob);
-    try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('audio_input'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
-    store.setOutput(url, blob.size, 'replaced_audio.mp4');
+    await runFFmpegToolCommand({
+      inputs: { input: file, audio_input: replaceFile },
+      args: ['-i', 'input', '-i', 'audio_input', '-c:v', 'copy', '-map', '0:v:0', '-map', '1:a:0', '-shortest', 'output.mp4'],
+      outputFileName: 'output.mp4',
+      downloadFileName: 'replaced_audio.mp4',
+      processingLabel: 'Replacing audio...',
+    });
   };
 
   return (

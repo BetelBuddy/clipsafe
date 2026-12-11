@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
-import { loadFFmpeg, fetchFile, formatBytes, formatTime } from '@/lib/ffmpeg';
+import { runFFmpegToolCommand, formatBytes, formatTime, type FFmpegInput } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Upload, X, GripVertical, AlertTriangle, CheckCircle } from 'lucide-react';
 
@@ -57,37 +57,28 @@ export default function MergeTool() {
 
   const handleMerge = async () => {
     if (files.length < 2) return;
-    const store = useVideoStore.getState();
-    store.setProcessing(true, 'Merging videos...');
 
-    const ffmpeg = await loadFFmpeg();
-
-    // Write all files and build concat list
+    // Collect all files and build concat list
+    const inputs: Record<string, FFmpegInput> = {};
     let concatList = '';
     for (let i = 0; i < files.length; i++) {
       const name = `input${i}.mp4`;
-      await ffmpeg.writeFile(name, await fetchFile(files[i].file));
+      inputs[name] = files[i].file;
       concatList += `file '${name}'\n`;
     }
-    await ffmpeg.writeFile('list.txt', concatList);
+    inputs['list.txt'] = concatList;
 
     const args = allSameRes
       ? ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', 'output.mp4']
       : ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c:v', 'libx264', '-c:a', 'aac', '-vf', `scale=${files[0].width}:${files[0].height}`, 'output.mp4'];
 
-    await ffmpeg.exec(args);
-    const data = await ffmpeg.readFile('output.mp4');
-    const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
-    const url = URL.createObjectURL(blob);
-
-    // Cleanup
-    for (let i = 0; i < files.length; i++) {
-      try { await ffmpeg.deleteFile(`input${i}.mp4`); } catch (e) { /* Intentionally empty */ }
-    }
-    try { await ffmpeg.deleteFile('list.txt'); } catch (e) { /* Intentionally empty */ }
-    try { await ffmpeg.deleteFile('output.mp4'); } catch (e) { /* Intentionally empty */ }
-
-    store.setOutput(url, blob.size, 'merged_video.mp4');
+    await runFFmpegToolCommand({
+      inputs,
+      args,
+      outputFileName: 'output.mp4',
+      downloadFileName: 'merged_video.mp4',
+      processingLabel: 'Merging videos...',
+    });
   };
 
   return (

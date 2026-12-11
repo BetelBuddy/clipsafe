@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { loadFFmpeg, fetchFile, triggerDownload } from '@/lib/ffmpeg';
+import { withFFmpegInputs, triggerDownload } from '@/lib/ffmpeg';
 import { buildExportArgs } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { cn } from '@/lib/utils';
@@ -68,41 +68,33 @@ export function BatchExportModal({ onClose }: Props) {
     setStatuses(initialStatuses);
 
     try {
-      const ffmpeg = await loadFFmpeg();
-      await ffmpeg.writeFile('input', await fetchFile(media.file));
+      await withFFmpegInputs({ input: media.file }, async (run) => {
+        for (const platform of platforms) {
+          setCurrentPlatform(platform.id);
+          setStatuses(prev => ({ ...prev, [platform.id]: 'exporting' }));
 
-      for (const platform of platforms) {
-        setCurrentPlatform(platform.id);
-        setStatuses(prev => ({ ...prev, [platform.id]: 'exporting' }));
+          try {
+            const resolution = `${platform.width}x${platform.height}`;
+            const { args, outputFileName } = buildExportArgs({
+              clips: clipList,
+              format: platform.format,
+              quality: 'high',
+              resolution,
+              burnCaptions,
+              captions,
+              captionStyle: DEFAULT_CAPTION_STYLE,
+              mediaDuration: media.duration,
+            });
 
-        try {
-          const resolution = `${platform.width}x${platform.height}`;
-          const { args, outputFileName } = buildExportArgs({
-            clips: clipList,
-            format: platform.format,
-            quality: 'high',
-            resolution,
-            burnCaptions,
-            captions,
-            captionStyle: DEFAULT_CAPTION_STYLE,
-            mediaDuration: media.duration,
-          });
-
-          await ffmpeg.exec(args);
-          const data = await ffmpeg.readFile(outputFileName);
-          const blob = new Blob([data as unknown as BlobPart], { type: `video/${platform.format}` });
-          const url = URL.createObjectURL(blob);
-          triggerDownload(url, `export-${platform.id}.${platform.format}`);
-          
-          try { await ffmpeg.deleteFile(outputFileName); } catch (e) { /* Intentionally empty */ }
-          setStatuses(prev => ({ ...prev, [platform.id]: 'done' }));
-        } catch (err) {
-          console.error(`Export failed for ${platform.label}:`, err);
-          setStatuses(prev => ({ ...prev, [platform.id]: 'error' }));
+            const { url } = await run(args, outputFileName);
+            triggerDownload(url, `export-${platform.id}.${platform.format}`);
+            setStatuses(prev => ({ ...prev, [platform.id]: 'done' }));
+          } catch (err) {
+            console.error(`Export failed for ${platform.label}:`, err);
+            setStatuses(prev => ({ ...prev, [platform.id]: 'error' }));
+          }
         }
-      }
-
-      try { await ffmpeg.deleteFile('input'); } catch (e) { /* Intentionally empty */ }
+      });
     } catch (err) {
       console.error('Batch export failed:', err);
     } finally {
