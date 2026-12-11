@@ -22,7 +22,9 @@ function getEntryBundlePath(): string {
 describe("entry bundle regression guard", () => {
   beforeAll(() => {
     if (!fs.existsSync(DIST_INDEX_HTML)) {
-      execSync("npm run build", { cwd: ROOT_DIR, stdio: "pipe" });
+      const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "production" };
+      delete env.VITEST;
+      execSync("npm run build", { cwd: ROOT_DIR, stdio: "pipe", env });
     }
   }, 60_000);
 
