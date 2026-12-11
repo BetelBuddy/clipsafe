@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { AppSidebar } from '@/components/AppSidebar';
+import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/utils';
 import { useState, useMemo, useEffect } from 'react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
@@ -63,8 +64,7 @@ function MobileNavSheet() {
       <SheetContent side="left" className="w-[300px] p-0 flex flex-col">
         <SheetHeader className="p-4 border-b border-border">
           <SheetTitle className="flex items-center gap-1.5">
-            <img src="/logo.png" className="w-16 h-16 object-contain dark:hidden" alt="ClipSafe Logo" />
-            <img src="/logo-white.png" className="w-16 h-16 object-contain hidden dark:block" alt="ClipSafe Logo" />
+            <BrandLogo className="w-16 h-16 object-contain" alt="ClipSafe Logo" />
             <span>ClipSafe Tools</span>
           </SheetTitle>
           <div className="relative mt-2">
@@ -172,8 +172,7 @@ export default function AppLayout() {
           <header className="md:hidden flex items-center gap-2 h-14 px-4 border-b border-border bg-background/80 backdrop-blur-sm fixed top-0 w-full z-20">
             <MobileNavSheet />
             <Link to="/" className="flex items-center gap-1.5 overflow-hidden">
-              <img src="/logo.png" className="w-8 h-8 object-contain dark:hidden flex-shrink-0" alt="ClipSafe Logo" />
-              <img src="/logo-white.png" className="w-8 h-8 object-contain hidden dark:block flex-shrink-0" alt="ClipSafe Logo" />
+              <BrandLogo className="w-8 h-8 object-contain flex-shrink-0" alt="ClipSafe Logo" />
               <span className="font-bold hidden xs:block truncate">ClipSafe</span>
               <Badge variant="secondary" className="px-1 py-0 h-3 text-[8px] font-bold opacity-70 flex-shrink-0">BETA</Badge>
             </Link>

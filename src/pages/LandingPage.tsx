@@ -4,6 +4,7 @@ import { useTheme } from 'next-themes';
 import { Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare, Wrench, Lock, ChevronRight, Film, Zap, Shield, Wifi, FileImage, Undo2, Repeat, Paintbrush, Timer, Split, Grid2x2, Gauge, Activity, Sun, Moon, Twitter, Github, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const tools = [
   { icon: Scissors, title: 'Trim', desc: 'Cut your video to the perfect length', path: '/app/trim' },
@@ -41,8 +42,7 @@ export default function LandingPage() {
       <nav className="border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-1.5 font-bold text-xl">
-            <img src="/logo.png" className="w-10 md:w-20 h-10 md:h-20 object-contain dark:hidden" alt="ClipSafe Logo" />
-            <img src="/logo-white.png" className="w-10 md:w-20 h-10 md:h-20 object-contain hidden dark:block" alt="ClipSafe Logo" />
+            <BrandLogo className="w-10 md:w-20 h-10 md:h-20 object-contain" alt="ClipSafe Logo" />
             <span>ClipSafe</span>
             <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-wider ml-1">0.0.1 Beta</Badge>
           </Link>
@@ -169,8 +169,7 @@ export default function LandingPage() {
           {steps.map((step, i) => (
             <div key={i} className="text-center">
               <div className="w-32 h-32 rounded-full bg-surface-elevated flex items-center justify-center mx-auto mb-4">
-                <img src="/logo.png" className="w-20 h-20 object-contain dark:hidden" alt="Step Icon" />
-                <img src="/logo-white.png" className="w-20 h-20 object-contain hidden dark:block" alt="Step Icon" />
+                <BrandLogo className="w-20 h-20 object-contain" alt="Step Icon" loading="lazy" />
               </div>
               <div className="text-xs font-mono text-muted-foreground mb-2">Step {i + 1}</div>
               <h3 className="font-semibold text-lg">{step.title}</h3>
@@ -197,8 +196,7 @@ export default function LandingPage() {
       <footer className="border-t border-border py-8">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5 order-first md:order-none">
-            <img src="/logo.png" className="w-8 md:w-12 h-8 md:h-12 object-contain dark:hidden" alt="ClipSafe Logo" />
-            <img src="/logo-white.png" className="w-8 md:w-12 h-8 md:h-12 object-contain hidden dark:block" alt="ClipSafe Logo" />
+            <BrandLogo className="w-8 md:w-12 h-8 md:h-12 object-contain" alt="ClipSafe Logo" loading="lazy" />
             <span className="font-medium text-foreground">ClipSafe</span>
           </div>
           <p className="text-center md:text-left max-w-[280px] md:max-w-none">Powered by FFmpeg.wasm · Professional Tools · Runs 100% in your browser</p>

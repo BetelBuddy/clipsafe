@@ -3,6 +3,7 @@ import { useAiStore, AI_MODELS, type AiProvider, type AiMessage as AiMessageType
 import { streamAiChat } from '@/lib/ai';
 import { Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle, Bot, User, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -197,8 +198,7 @@ export function AiChat() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <div className="flex items-center gap-2">
-          <img src="/logo.png" className="w-10 h-10 object-contain dark:hidden" alt="ClipSafe AI" />
-          <img src="/logo-white.png" className="w-10 h-10 object-contain hidden dark:block" alt="ClipSafe AI" />
+          <BrandLogo className="w-10 h-10 object-contain" alt="ClipSafe AI" />
           <span className="text-xs font-semibold">AI Assistant</span>
         </div>
         <div className="flex items-center gap-1">
@@ -247,8 +247,7 @@ export function AiChat() {
       <div className="flex-1 overflow-y-auto py-3 space-y-3" ref={scrollRef}>
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-xs gap-2 px-4 text-center">
-            <img src="/logo.png" className="w-40 h-40 opacity-40 object-contain mb-6 dark:hidden" alt="ClipSafe Logo" />
-            <img src="/logo-white.png" className="w-40 h-40 opacity-40 object-contain mb-6 hidden dark:block" alt="ClipSafe Logo" />
+            <BrandLogo className="w-40 h-40 opacity-40 object-contain mb-6" alt="ClipSafe Logo" />
             <span className="font-medium">ClipSafe AI</span>
             <span>Ask me to edit your video. I can trim, compress, add effects, style captions, and more.</span>
             {!hasKey && (
