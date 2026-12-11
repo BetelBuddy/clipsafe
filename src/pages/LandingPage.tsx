@@ -25,6 +25,22 @@ import {
 import { Button, IconButton } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
 import { FileDropZone } from '@/components/FileDropZone';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const homeSEO: PageSEO = {
+  path: CORE_PAGES.home.path,
+  title: CORE_PAGES.home.title,
+  description: CORE_PAGES.home.description,
+  ogType: 'website',
+  breadcrumbs: [{ name: 'Home', path: '/' }],
+  howTo: {
+    name: 'How to edit or convert video privately in your browser with ClipSafe',
+    description: CORE_PAGES.home.directAnswer,
+    steps: CORE_PAGES.home.howTo,
+  },
+  faqs: CORE_PAGES.home.faqs,
+};
 
 const popularTools = [
   { icon: Scissors, title: 'Trim', desc: 'Cut clips to exact start and end timestamps.', path: '/app/trim' },
@@ -52,6 +68,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <SEOHead seo={homeSEO} />
       {/* Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -59,12 +76,21 @@ export default function LandingPage() {
             <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
             <span>ClipSafe</span>
           </Link>
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <Link to="/tools" className="hover:text-foreground transition-colors">
               Tools
             </Link>
             <Link to="/editor" className="hover:text-foreground transition-colors">
               Editor
+            </Link>
+            <Link to="/formats" className="hover:text-foreground transition-colors">
+              Formats
+            </Link>
+            <Link to="/no-upload" className="hover:text-foreground transition-colors">
+              No Upload
+            </Link>
+            <Link to="/compare" className="hover:text-foreground transition-colors">
+              Compare
             </Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">
               Privacy
@@ -222,17 +248,15 @@ export default function LandingPage() {
             <span className="text-border">·</span>
             <span className="text-xs">100% browser-based via FFmpeg.wasm</span>
           </div>
-
-          <div className="flex items-center gap-5 text-xs sm:text-sm">
-            <Link to="/tools" className="hover:text-foreground transition-colors">
-              Tools
-            </Link>
-            <Link to="/editor" className="hover:text-foreground transition-colors">
-              Editor
-            </Link>
-            <Link to="/privacy" className="hover:text-foreground transition-colors">
-              Privacy
-            </Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+            <Link to="/tools" className="hover:text-foreground transition-colors">Tools</Link>
+            <Link to="/editor" className="hover:text-foreground transition-colors">Editor</Link>
+            <Link to="/formats" className="hover:text-foreground transition-colors">Formats</Link>
+            <Link to="/no-upload" className="hover:text-foreground transition-colors">No Upload</Link>
+            <Link to="/is-it-safe" className="hover:text-foreground transition-colors">Is It Safe?</Link>
+            <Link to="/offline" className="hover:text-foreground transition-colors">Offline</Link>
+            <Link to="/compare" className="hover:text-foreground transition-colors">Compare</Link>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
             <a
               href="https://github.com/BetelBuddy/clipsafe"
               target="_blank"

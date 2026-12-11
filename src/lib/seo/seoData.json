@@ -1,0 +1,675 @@
+{
+  "site": {
+    "name": "ClipSafe",
+    "legalName": "BetelBuddy",
+    "url": "https://clipsafe-edit.vercel.app",
+    "ogImage": "https://clipsafe-edit.vercel.app/og-image.png",
+    "ogImageWidth": 1200,
+    "ogImageHeight": 630,
+    "ogImageAlt": "ClipSafe — Free Private In-Browser Video Editor & 200+ Local Media Tools Powered by FFmpeg.wasm",
+    "logo": "https://clipsafe-edit.vercel.app/logo.png",
+    "version": "0.0.1 Beta",
+    "github": "https://github.com/BetelBuddy/clipsafe",
+    "twitter": "https://x.com/imkaakash",
+    "twitterHandle": "@imkaakash",
+    "tagline": "Private, 100% browser-based video editor & 200+ media tools. Zero uploads. Zero accounts."
+  },
+  "crawlers": [
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-SearchBot",
+    "Claude-User",
+    "anthropic-ai",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Google-Extended",
+    "Applebot",
+    "Applebot-Extended",
+    "Bingbot",
+    "meta-externalagent",
+    "Amazonbot",
+    "DuckAssistBot",
+    "MistralAI-User",
+    "cohere-ai",
+    "YouBot",
+    "CCBot"
+  ],
+  "corePages": {
+    "home": {
+      "path": "/",
+      "title": "ClipSafe — Private In-Browser Video Editor & 200+ Free Media Tools (No Upload)",
+      "description": "Edit, compress, convert, trim, and enhance video 100% privately in your browser with FFmpeg.wasm. Free, no uploads, no accounts, no watermarks, works offline.",
+      "directAnswer": "ClipSafe is a free, open-source browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm and WebAssembly. Every edit, conversion, and compression runs locally on your device—your files are never uploaded to any server.",
+      "priority": "1.0",
+      "changefreq": "weekly",
+      "howTo": [
+        { "name": "Open ClipSafe in your browser", "text": "Visit ClipSafe on any modern desktop or mobile browser—no account, download, or installation required." },
+        { "name": "Drop your video or audio file", "text": "Drag and drop a file from your device. It loads directly into local browser memory with zero network upload." },
+        { "name": "Edit, convert, or compress locally", "text": "Use the multi-track AI Video Editor or any of 200+ specialized tools powered by FFmpeg.wasm." },
+        { "name": "Download your processed file instantly", "text": "Export directly to your device with zero watermarks and zero server wait times." }
+      ],
+      "faqs": [
+        {
+          "question": "Does ClipSafe upload my videos to a server?",
+          "answer": "No. ClipSafe processes 100% of your video and audio locally inside your browser using FFmpeg.wasm (WebAssembly). Your media files never leave your device."
+        },
+        {
+          "question": "Is ClipSafe really free with no watermarks or account required?",
+          "answer": "Yes. ClipSafe is completely free, open-source (MIT license), requires no sign-up, and never adds watermarks to your exported videos."
+        },
+        {
+          "question": "Does ClipSafe work offline?",
+          "answer": "Yes. Once the app and FFmpeg.wasm engine (~35 MB) have loaded and cached in your browser, you can disconnect from the internet and keep editing, converting, and compressing videos offline."
+        },
+        {
+          "question": "What file size limits does ClipSafe have?",
+          "answer": "ClipSafe has no artificial server upload limits or paywalls. Maximum file size depends only on your device's available browser RAM."
+        }
+      ]
+    },
+    "editor": {
+      "path": "/editor",
+      "title": "AI Video Editor in Your Browser — Free, Local & No Upload | ClipSafe",
+      "description": "Multi-track browser video editor with an AI assistant, local FFmpeg.wasm rendering, captions, color grading, and zero uploads. Free with no account or watermarks.",
+      "directAnswer": "ClipSafe's AI Video Editor is a free multi-track timeline editor that runs entirely inside your web browser using FFmpeg.wasm. Cut clips, add captions, adjust color, and export MP4/WebM privately without uploading footage.",
+      "priority": "0.9",
+      "changefreq": "weekly"
+    },
+    "tools": {
+      "path": "/tools",
+      "title": "200+ Free Browser Video & Audio Tools (No Upload) | ClipSafe",
+      "description": "Browse 200+ free local video and audio utilities: trim, compress, convert, merge, resize, captions, color grading, audio lab, and social presets—all 100% in-browser.",
+      "directAnswer": "ClipSafe's Tools Directory indexes over 200 browser-side video and audio utilities across 15 categories, all running locally via FFmpeg.wasm with zero file uploads.",
+      "priority": "0.9",
+      "changefreq": "weekly"
+    },
+    "privacy": {
+      "path": "/privacy",
+      "title": "Privacy Policy & Zero-Server Architecture | ClipSafe",
+      "description": "ClipSafe has no media servers and never receives your files. Learn how our local-first WebAssembly architecture protects your video privacy and GDPR compliance.",
+      "directAnswer": "ClipSafe is architecturally incapable of viewing or storing your videos because all media processing occurs client-side in your browser sandbox via FFmpeg.wasm with zero file uploads.",
+      "priority": "0.8",
+      "changefreq": "monthly"
+    }
+  },
+  "trustPages": {
+    "no-upload": {
+      "path": "/no-upload",
+      "slug": "no-upload",
+      "title": "No-Upload Video Processing: How 100% In-Browser FFmpeg.wasm Works | ClipSafe",
+      "description": "Discover how ClipSafe edits, converts, and compresses video directly in your browser using FFmpeg.wasm and WebAssembly—with zero file uploads to any cloud server.",
+      "h1": "How 100% No-Upload Browser Video Processing Works",
+      "subtitle": "Your files never cross the network. Every frame is decoded, filtered, and encoded locally inside your browser sandbox.",
+      "directAnswer": "ClipSafe uses FFmpeg compiled to WebAssembly (FFmpeg.wasm) and browser memory buffers so your video files are read directly from your disk into local RAM, processed by your own CPU, and saved back to your device without a single byte ever being uploaded.",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "howTo": [
+        { "name": "Open Browser DevTools Network Tab", "text": "Press F12 (or Cmd+Option+I on macOS) and switch to the Network tab before selecting a file." },
+        { "name": "Drop any video into a ClipSafe tool", "text": "Select a video file in ClipSafe. Notice zero POST/PUT upload requests containing your media." },
+        { "name": "Run a conversion or compression", "text": "FFmpeg.wasm executes locally using WebAssembly linear memory on your CPU." },
+        { "name": "Download the local Blob output", "text": "Your browser creates a local blob:// URL in memory and saves the result directly to disk." }
+      ],
+      "faqs": [
+        {
+          "question": "How can a website process video without uploading it?",
+          "answer": "Modern browsers support WebAssembly (Wasm), which runs compiled C/C++ code—including FFmpeg—at near-native speed inside a sandboxed tab. ClipSafe loads the FFmpeg.wasm engine into your browser so your own computer performs the encoding."
+        },
+        {
+          "question": "Can I verify that my video is not being uploaded?",
+          "answer": "Yes. Open your browser's Developer Tools → Network tab (or even turn on Airplane Mode after the page loads) and run any ClipSafe tool. You will see zero media bytes transmitted over the internet."
+        },
+        {
+          "question": "Why is local browser processing faster than cloud converters?",
+          "answer": "Cloud tools force you to upload a large file, wait in a server queue, encode, and download it back. ClipSafe eliminates upload and download wait times completely."
+        },
+        {
+          "question": "Are my videos stored anywhere after I close the tab?",
+          "answer": "No. Input files and output blobs exist only in temporary browser memory for your current session and are immediately discarded when you close or refresh the tab."
+        }
+      ]
+    },
+    "is-it-safe": {
+      "path": "/is-it-safe",
+      "slug": "is-it-safe",
+      "title": "Is ClipSafe Safe? Security & Privacy vs Upload Video Converters | ClipSafe",
+      "description": "Is it safe to use online video converters? See how ClipSafe eliminates data breaches, cloud retention, and tracking by processing 100% locally in your browser.",
+      "h1": "Is ClipSafe Safe? Security & Privacy Architecture",
+      "subtitle": "Upload-based video converters require trusting a stranger's server with confidential footage. ClipSafe removes the server from the equation.",
+      "directAnswer": "Yes—ClipSafe is safe for sensitive, confidential, NDA-covered, and personal videos because files are never uploaded to external servers. Processing happens inside your browser's isolated WebAssembly sandbox, the codebase is open-source (MIT), and no account or telemetry is required.",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "faqs": [
+        {
+          "question": "Why are traditional upload-based online video converters risky?",
+          "answer": "Upload-based converters transmit your raw videos to remote third-party servers where files may be logged, cached, retained for hours or days, exposed in breaches, or inspected by third-party subprocessors."
+        },
+        {
+          "question": "Can I use ClipSafe for confidential work, legal, medical, or NDA footage?",
+          "answer": "Yes. Because media bytes never leave your local machine, ClipSafe avoids third-party data transfer risks and supports GDPR-friendly and air-gapped workflows."
+        },
+        {
+          "question": "Is ClipSafe open source?",
+          "answer": "Yes. ClipSafe is open source under the MIT License at github.com/BetelBuddy/clipsafe, allowing security teams and developers to audit every line of code."
+        },
+        {
+          "question": "Does ClipSafe install anything on my computer?",
+          "answer": "No. ClipSafe runs strictly inside your web browser's built-in security sandbox with no desktop installer, browser extension, or native binary access to your filesystem."
+        }
+      ]
+    },
+    "offline": {
+      "path": "/offline",
+      "slug": "offline",
+      "title": "Use ClipSafe Offline: Edit & Convert Videos Without Internet | ClipSafe",
+      "description": "Learn how to use ClipSafe offline in your browser once loaded. Trim, compress, and convert videos on flights, trains, or air-gapped networks with FFmpeg.wasm.",
+      "h1": "Edit & Convert Videos Completely Offline",
+      "subtitle": "Once loaded into your browser, ClipSafe runs 100% locally—even with Wi-Fi turned off.",
+      "directAnswer": "ClipSafe works offline after initial page and FFmpeg.wasm engine load (~35 MB). Because all video decoding, filtering, and encoding happen inside your browser's WebAssembly runtime, no internet connection is required to process or export files.",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "howTo": [
+        { "name": "Open ClipSafe while online", "text": "Visit ClipSafe and open any tool so your browser loads and caches the ~35 MB FFmpeg.wasm engine." },
+        { "name": "Disconnect from the internet", "text": "Enable Airplane Mode or turn off Wi-Fi to prove zero network dependency." },
+        { "name": "Process your videos locally", "text": "Drop video files, apply trims, conversions, or compression presets as normal." },
+        { "name": "Save directly to your device", "text": "Download finished MP4, WebM, GIF, or MP3 files straight from browser memory." }
+      ],
+      "faqs": [
+        {
+          "question": "Does ClipSafe really work with no internet connection?",
+          "answer": "Yes. Once the web app and FFmpeg.wasm core (~35 MB) have loaded in your open tab, all video processing executes on your local CPU without any network requests."
+        },
+        {
+          "question": "What happens if I refresh the page while offline?",
+          "answer": "Keep the tab open during flights or offline work. If the browser cache still holds the static assets and Wasm module, reloads can serve from cache, though keeping an open tab guarantees uninterrupted offline use."
+        },
+        {
+          "question": "Do AI transcription or cloud features require internet?",
+          "answer": "Core FFmpeg.wasm video and audio tools (200+ tools: trim, compress, convert, merge, resize, GIF, audio, filters) work 100% offline. Optional external LLM API keys only need internet if you explicitly use cloud AI chat."
+        }
+      ]
+    },
+    "compare": {
+      "path": "/compare",
+      "slug": "compare",
+      "title": "ClipSafe vs Cloud Video Editors & Converters (2026 Comparison) | ClipSafe",
+      "description": "Compare ClipSafe against CloudConvert, FreeConvert, Kapwing, VEED, and Clideo on privacy, file size limits, watermarks, offline support, and pricing.",
+      "h1": "ClipSafe vs Cloud Video Converters & Editors",
+      "subtitle": "A transparent, fact-based comparison of local browser-side processing versus traditional cloud video tools.",
+      "directAnswer": "Unlike cloud converters (CloudConvert, FreeConvert, Zamzar) and cloud editors (Kapwing, VEED, Clideo) that upload your files to remote servers, enforce daily caps or 100 MB–1 GB limits, and add watermarks on free tiers, ClipSafe runs 100% locally in your browser with zero uploads, zero watermarks, no account required, and 200+ free tools.",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "comparisonRows": [
+        { "feature": "File Uploads", "clipsafe": "Zero uploads (100% local)", "cloudConverters": "Uploads to remote servers", "cloudEditors": "Uploads to cloud storage" },
+        { "feature": "Account Required", "clipsafe": "No account needed", "cloudConverters": "Often required for large files", "cloudEditors": "Required to export" },
+        { "feature": "Watermarks on Free Tier", "clipsafe": "Never", "cloudConverters": "Usually none", "cloudEditors": "Yes (paid to remove)" },
+        { "feature": "Daily Conversion Limits", "clipsafe": "Unlimited", "cloudConverters": "10–25 free/day", "cloudEditors": "Export minute caps" },
+        { "feature": "File Size Cap", "clipsafe": "Limited only by browser RAM", "cloudConverters": "50 MB – 1 GB free cap", "cloudEditors": "250 MB – 1 GB free cap" },
+        { "feature": "Works Offline", "clipsafe": "Yes (once loaded)", "cloudConverters": "No", "cloudEditors": "No" },
+        { "feature": "Open Source", "clipsafe": "Yes (MIT License)", "cloudConverters": "No (proprietary)", "cloudEditors": "No (proprietary)" },
+        { "feature": "Best For", "clipsafe": "Private, instant edits & conversions", "cloudConverters": "Very large multi-GB batch server jobs", "cloudEditors": "Team cloud collaboration" }
+      ],
+      "faqs": [
+        {
+          "question": "When should I choose ClipSafe over a cloud converter?",
+          "answer": "Choose ClipSafe whenever privacy matters, when you don't want to wait for uploads/downloads, when you want zero watermarks and no account, or when you want 200+ free tools in one tab."
+        },
+        {
+          "question": "When might a cloud converter or desktop app still be better?",
+          "answer": "If you are transcoding massive multi-gigabyte 4K/8K cinema files (e.g., 10 GB+) that exceed browser memory limits, native desktop FFmpeg or hardware-accelerated desktop editors are faster than WebAssembly."
+        },
+        {
+          "question": "Does ClipSafe cost anything or have hidden paywalls?",
+          "answer": "No. ClipSafe is 100% free and open source with no subscriptions, no per-minute export charges, and no paywalled watermarks."
+        }
+      ]
+    },
+    "formats": {
+      "path": "/formats",
+      "slug": "formats",
+      "title": "Video & Audio Formats Guide + Free Local Converters | ClipSafe",
+      "description": "Compare MP4, WebM, MOV, MKV, AVI, GIF, MP3, and WAV formats—and convert or compress any video privately in your browser with zero uploads.",
+      "h1": "Video & Audio Formats Guide & Converters",
+      "subtitle": "Understand container formats, codecs, and compression targets—then convert or shrink files locally in your browser.",
+      "directAnswer": "ClipSafe supports converting and compressing all major video and audio formats—including MP4 (H.264/AAC), WebM (VP9/Opus), MOV, MKV, AVI, animated GIF, MP3, and WAV—100% in-browser using FFmpeg.wasm with zero uploads.",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "formatSpecs": [
+        { "format": "MP4", "codecs": "H.264 / H.265 + AAC", "bestFor": "Universal playback on iOS, Android, Windows, macOS, web, and social media", "fileSize": "Small to Medium", "transparency": "No" },
+        { "format": "WebM", "codecs": "VP9 / AV1 + Opus", "bestFor": "Fast web embeds, HTML5 video, and high compression efficiency", "fileSize": "Very Small", "transparency": "Yes (VP9 alpha)" },
+        { "format": "MOV", "codecs": "H.264 / ProRes + AAC/PCM", "bestFor": "Apple QuickTime, iPhone recordings, and macOS editing workflows", "fileSize": "Medium to Large", "transparency": "Yes (ProRes 4444)" },
+        { "format": "MKV", "codecs": "H.264 / H.265 / VP9 + multi-track audio", "bestFor": "Archiving, multiple subtitle/audio tracks, OBS recordings", "fileSize": "Medium to Large", "transparency": "Varies" },
+        { "format": "AVI", "codecs": "Xvid / MJPEG / MPEG-4", "bestFor": "Legacy Windows apps and older cameras (convert to MP4 for sharing)", "fileSize": "Large", "transparency": "No" },
+        { "format": "GIF", "codecs": "8-bit indexed LZW palette", "bestFor": "Short silent looping reactions, docs, and embeds where video isn't supported", "fileSize": "Large for length", "transparency": "1-bit" },
+        { "format": "MP3", "codecs": "MPEG-1 Layer III audio", "bestFor": "Podcasts, music clips, voice notes, universal audio sharing", "fileSize": "Very Small", "transparency": "N/A (audio)" },
+        { "format": "WAV", "codecs": "Uncompressed PCM audio", "bestFor": "Master audio editing, DAWs, and lossless sound extraction", "fileSize": "Large", "transparency": "N/A (audio)" }
+      ],
+      "faqs": [
+        {
+          "question": "What is the best universal video format for sharing?",
+          "answer": "MP4 with H.264 video and AAC audio is the most universally compatible format across iPhones, Android devices, Windows, macOS, browsers, Discord, WhatsApp, and social platforms."
+        },
+        {
+          "question": "Should I convert video to WebM or MP4 for websites?",
+          "answer": "MP4 (H.264) guarantees 100% browser compatibility including Safari, while WebM (VP9) typically achieves 20–35% smaller file sizes for Chrome, Firefox, and Edge."
+        },
+        {
+          "question": "Does converting formats in ClipSafe upload my file?",
+          "answer": "Never. All format conversions run locally inside your browser using FFmpeg.wasm."
+        }
+      ]
+    }
+  },
+  "programmaticPages": [
+    {
+      "path": "/convert/mov-to-mp4",
+      "routeType": "convert",
+      "slug": "mov-to-mp4",
+      "toolKind": "convert",
+      "defaultFormat": "mp4",
+      "title": "Convert MOV to MP4 Online Free (No Upload, Private) | ClipSafe",
+      "description": "Convert Apple QuickTime MOV videos to universal MP4 (H.264/AAC) directly in your browser. 100% private, zero uploads, no watermarks, works offline.",
+      "h1": "Convert MOV to MP4 Privately in Your Browser",
+      "subtitle": "Turn iPhone and QuickTime .mov files into universally compatible .mp4 videos without uploading to any server.",
+      "directAnswer": "To convert MOV to MP4 privately without uploading, drop your .mov file into ClipSafe's in-browser converter above, keep MP4 selected, and click Convert. FFmpeg.wasm encodes your video to H.264 + AAC MP4 locally on your device in seconds.",
+      "sourceFormat": "MOV",
+      "targetFormat": "MP4",
+      "comparison": [
+        { "aspect": "Compatibility", "from": "Best on Apple/QuickTime; can fail on Windows/Android apps", "to": "Universal across all phones, browsers, TVs, and social apps" },
+        { "aspect": "Typical File Size", "from": "Larger (especially iPhone HEVC/ProRes captures)", "to": "Compact H.264/AAC with high visual clarity" },
+        { "aspect": "Web & Messaging Support", "from": "Limited inline preview on web & Windows", "to": "Instant inline playback on Discord, Slack, WhatsApp, Chrome" }
+      ],
+      "pitfalls": [
+        "iPhone HDR (Dolby Vision) MOV files can look washed out on older SDR players—use ClipSafe's HDR to SDR tool if colors look overly bright.",
+        "ProRes MOV files are very large; converting to H.264 MP4 typically shrinks file size by 80–95%.",
+        "Avoid upload-based converters for personal iPhone videos to keep family or confidential footage off third-party servers."
+      ],
+      "howTo": [
+        { "name": "Drop your MOV file", "text": "Drag and drop your .mov video into the converter above. It stays in local browser memory." },
+        { "name": "Confirm MP4 format", "text": "MP4 (H.264 + AAC) is pre-selected for maximum compatibility." },
+        { "name": "Convert locally", "text": "Click 'Convert to MP4' to transcode directly on your CPU via FFmpeg.wasm." },
+        { "name": "Download your MP4", "text": "Save the converted .mp4 file immediately with zero watermarks." }
+      ],
+      "faqs": [
+        { "question": "Does converting MOV to MP4 reduce video quality?", "answer": "ClipSafe encodes with standard H.264 (libx264) and AAC audio, preserving sharp visual quality while dramatically improving compatibility and reducing file size." },
+        { "question": "Can I convert iPhone MOV videos to MP4 without uploading them?", "answer": "Yes. ClipSafe processes your iPhone .mov video 100% inside your browser using FFmpeg.wasm—no server ever receives your video." },
+        { "question": "Why won't my MOV file play on Windows or Android?", "answer": "Many MOV files use Apple-specific codecs (like HEVC/ProRes) or container flags that default Windows and Android players don't support. Converting to H.264 MP4 fixes playback everywhere." }
+      ],
+      "relatedPaths": ["/convert/mkv-to-mp4", "/convert/webm-to-mp4", "/compress/video-for-whatsapp", "/app/hdr-to-sdr"]
+    },
+    {
+      "path": "/convert/mp4-to-gif",
+      "routeType": "convert",
+      "slug": "mp4-to-gif",
+      "toolKind": "gif",
+      "defaultFormat": "gif",
+      "title": "Convert MP4 to GIF Online Free (No Upload, High Quality) | ClipSafe",
+      "description": "Convert MP4 video clips to smooth, high-quality animated GIFs directly in your browser using FFmpeg palette optimization. Zero uploads, no watermarks.",
+      "h1": "Convert MP4 to Animated GIF in Your Browser",
+      "subtitle": "Create crisp, looping GIFs from any MP4 clip with custom FPS, resolution, and time range—100% locally.",
+      "directAnswer": "Drop your MP4 clip into ClipSafe's GIF Maker above, choose your start/end timestamps, FPS (10–15 fps), and width (e.g., 480p), then export. ClipSafe uses FFmpeg's two-pass palettegen/paletteuse filter locally in your browser for sharp colors without uploading.",
+      "sourceFormat": "MP4",
+      "targetFormat": "GIF",
+      "comparison": [
+        { "aspect": "Audio Support", "from": "Full stereo/surround audio", "to": "Silent (no audio track)" },
+        { "aspect": "Looping & Autoplay", "from": "Requires video player controls", "to": "Loops automatically inline in docs, emails, Slack, GitHub" },
+        { "aspect": "File Size", "from": "Very efficient inter-frame compression", "to": "Larger per second—best kept under 10–15 seconds at 10–15 FPS" }
+      ],
+      "pitfalls": [
+        "Long high-resolution GIFs (1080p, 30 fps) explode in file size—keep GIFs to 3–10 seconds, 10–15 FPS, and 480px width.",
+        "Standard single-pass GIF encoders produce banding; ClipSafe uses FFmpeg two-pass custom palette generation for clean gradients.",
+        "If you need smaller looping web animations with better quality, consider WebP or WebM instead."
+      ],
+      "howTo": [
+        { "name": "Select your MP4 clip", "text": "Drop any MP4 video into the GIF Maker above." },
+        { "name": "Trim to the best moment", "text": "Set your start and end time (3–8 seconds works best for small, snappy GIFs)." },
+        { "name": "Pick FPS and resolution", "text": "Choose 10–15 FPS and 480p or 360p for an ideal balance of smoothness and size." },
+        { "name": "Generate and download GIF", "text": "FFmpeg.wasm builds an optimized color palette locally and saves your looping .gif." }
+      ],
+      "faqs": [
+        { "question": "How do I keep my MP4-to-GIF file size small?", "answer": "Trim the clip to under 8 seconds, set FPS to 10–12, and lower the width to 480px or 360px." },
+        { "question": "Does ClipSafe add a watermark to GIFs?", "answer": "Never. All GIFs exported by ClipSafe are 100% watermark-free and free to use anywhere." },
+        { "question": "Are my videos uploaded when making a GIF?", "answer": "No. Your MP4 stays in browser memory and is converted locally with FFmpeg.wasm." }
+      ],
+      "relatedPaths": ["/convert/mp4-to-webm", "/app/gif", "/app/webp-maker", "/app/trim"]
+    },
+    {
+      "path": "/convert/mp4-to-mp3",
+      "routeType": "convert",
+      "slug": "mp4-to-mp3",
+      "toolKind": "convert",
+      "defaultFormat": "mp3",
+      "title": "Convert MP4 to MP3 Online Free (Extract Audio, No Upload) | ClipSafe",
+      "description": "Extract crisp 192kbps MP3 audio from any MP4 video 100% locally in your browser. Zero uploads, no accounts, works offline with FFmpeg.wasm.",
+      "h1": "Convert MP4 to MP3 Audio Locally",
+      "subtitle": "Extract clean 192 kbps MP3 soundtracks, podcasts, or voice clips from video files without uploading.",
+      "directAnswer": "Drop your MP4 video into ClipSafe above with MP3 pre-selected and click Convert. ClipSafe strips the video stream (-vn) and encodes the soundtrack to 192 kbps MP3 via FFmpeg.wasm directly on your device with zero uploads.",
+      "sourceFormat": "MP4 (Video + Audio)",
+      "targetFormat": "MP3 (Audio Only)",
+      "comparison": [
+        { "aspect": "Content", "from": "Video + Audio tracks", "to": "Audio track only (192 kbps stereo MP3)" },
+        { "aspect": "Typical File Size", "from": "50–500 MB per 10 minutes", "to": "~14 MB per 10 minutes (up to 95% smaller)" },
+        { "aspect": "Best Use Cases", "from": "Watching and sharing video", "to": "Podcasts, lecture recordings, music extraction, transcription" }
+      ],
+      "pitfalls": [
+        "If you plan to further edit or master the audio in a DAW, extract to lossless WAV instead of MP3 to avoid generational loss.",
+        "If your source MP4 has no audio track, FFmpeg will have no audio stream to extract—verify sound plays in preview first."
+      ],
+      "howTo": [
+        { "name": "Drop your MP4 video", "text": "Select or drag any MP4 file into the converter above." },
+        { "name": "Confirm MP3 output", "text": "MP3 (192 kbps) is pre-selected for audio extraction." },
+        { "name": "Extract locally", "text": "Click 'Convert to MP3' to run FFmpeg.wasm locally without uploading." },
+        { "name": "Download your MP3", "text": "Save the extracted .mp3 audio file straight to your device." }
+      ],
+      "faqs": [
+        { "question": "What audio bitrate does ClipSafe use for MP3?", "answer": "ClipSafe encodes MP3 output at 192 kbps using libmp3lame, delivering transparent audio quality for speech and music." },
+        { "question": "Can I extract audio from confidential meeting recordings?", "answer": "Yes. Because ClipSafe never uploads your video to any server, it is safe for private Zoom, Meet, or Teams recordings." },
+        { "question": "Should I choose MP3 or WAV?", "answer": "Choose MP3 for small, shareable audio files; choose WAV if you want uncompressed lossless PCM audio for editing." }
+      ],
+      "relatedPaths": ["/convert/mp4-to-wav", "/app/audio", "/app/loudnorm", "/app/remove-silence"]
+    },
+    {
+      "path": "/convert/webm-to-mp4",
+      "routeType": "convert",
+      "slug": "webm-to-mp4",
+      "toolKind": "convert",
+      "defaultFormat": "mp4",
+      "title": "Convert WebM to MP4 Online Free (No Upload, Private) | ClipSafe",
+      "description": "Convert WebM videos (VP8/VP9) to universal MP4 (H.264/AAC) directly in your browser. Zero uploads, no account, no watermarks.",
+      "h1": "Convert WebM to MP4 in Your Browser",
+      "subtitle": "Make browser screen recordings and WebM clips playable on iPhone, QuickTime, Premiere, and social apps.",
+      "directAnswer": "Drop your .webm video into ClipSafe above with MP4 pre-selected and click Convert. FFmpeg.wasm transcodes VP8/VP9 + Opus into universally compatible H.264 + AAC MP4 right inside your browser with zero uploads.",
+      "sourceFormat": "WebM",
+      "targetFormat": "MP4",
+      "comparison": [
+        { "aspect": "Codecs", "from": "VP8 / VP9 / AV1 + Opus/Vorbis", "to": "H.264 + AAC" },
+        { "aspect": "iPhone & QuickTime Support", "from": "Not natively supported in Photos/QuickTime", "to": "100% native playback on iOS, macOS, Windows, Android" },
+        { "aspect": "Editing Software", "from": "Often rejected by Premiere/Final Cut/iMovie", "to": "Accepted by every video editor and social platform" }
+      ],
+      "pitfalls": [
+        "Browser screen recordings in WebM sometimes have variable frame rates (VFR)—converting to MP4 normalizes playback across editors.",
+        "Transparent WebM (VP9 alpha) loses transparency when converted to MP4 because H.264 does not support an alpha channel."
+      ],
+      "howTo": [
+        { "name": "Drop your WebM file", "text": "Drag your .webm screen recording or web clip into ClipSafe." },
+        { "name": "Keep MP4 selected", "text": "MP4 (H.264/AAC) is pre-selected for universal playback." },
+        { "name": "Convert locally", "text": "Run FFmpeg.wasm directly in your browser with zero server uploads." },
+        { "name": "Download MP4", "text": "Save your ready-to-share .mp4 file immediately." }
+      ],
+      "faqs": [
+        { "question": "Why can't I play WebM videos on my iPhone?", "answer": "Apple's Photos app and QuickTime do not natively play WebM containers. Converting WebM to H.264 MP4 solves this immediately." },
+        { "question": "Is converting WebM to MP4 private?", "answer": "Yes. Everything runs locally in your browser via FFmpeg.wasm with zero uploads." }
+      ],
+      "relatedPaths": ["/convert/mp4-to-webm", "/convert/mkv-to-mp4", "/app/convert", "/app/compress"]
+    },
+    {
+      "path": "/convert/mkv-to-mp4",
+      "routeType": "convert",
+      "slug": "mkv-to-mp4",
+      "toolKind": "convert",
+      "defaultFormat": "mp4",
+      "title": "Convert MKV to MP4 Online Free (OBS & Matroska, No Upload) | ClipSafe",
+      "description": "Convert MKV (Matroska) and OBS recordings to MP4 locally in your browser. Zero uploads, no file limits beyond RAM, completely free.",
+      "h1": "Convert MKV to MP4 Locally in Your Browser",
+      "subtitle": "Turn OBS Studio .mkv recordings and Matroska videos into universal MP4 files without uploading.",
+      "directAnswer": "Drop your .mkv file into ClipSafe above with MP4 selected and click Convert. ClipSafe converts Matroska video into standard H.264/AAC MP4 directly in your browser using FFmpeg.wasm with zero uploads.",
+      "sourceFormat": "MKV (Matroska)",
+      "targetFormat": "MP4",
+      "comparison": [
+        { "aspect": "Crash Resilience", "from": "Excellent (why OBS records to MKV by default)", "to": "Requires finalized header; best for finished exports" },
+        { "aspect": "Device & Editor Support", "from": "Rejected by iOS, QuickTime, many social platforms", "to": "Plays natively everywhere and imports cleanly into editors" },
+        { "aspect": "Subtitle Tracks", "from": "Supports embedded ASS/SRT/PGS tracks", "to": "Standard single-video/audio stream for web sharing" }
+      ],
+      "pitfalls": [
+        "Very large multi-GB MKV movies may exceed browser RAM limits; for files over ~1–2 GB, desktop FFmpeg remuxing (`ffmpeg -i in.mkv -c copy out.mp4`) is recommended.",
+        "If your MKV has multiple audio tracks, ClipSafe maps the primary audio track to AAC in the output MP4."
+      ],
+      "howTo": [
+        { "name": "Drop your MKV file", "text": "Select your .mkv recording from OBS or another source." },
+        { "name": "Confirm MP4 target", "text": "MP4 is pre-selected for universal compatibility." },
+        { "name": "Convert in-browser", "text": "Click 'Convert to MP4' to process locally via FFmpeg.wasm." },
+        { "name": "Download MP4", "text": "Save your converted .mp4 immediately with no watermark." }
+      ],
+      "faqs": [
+        { "question": "Why does OBS record in MKV instead of MP4?", "answer": "MKV files stay recoverable if OBS crashes mid-recording, whereas corrupted MP4 files can become unplayable. Converting finished MKV clips to MP4 makes them easy to edit and share." },
+        { "question": "Does ClipSafe upload my MKV video?", "answer": "No. Your MKV file stays on your computer and is converted locally in browser memory." }
+      ],
+      "relatedPaths": ["/convert/mov-to-mp4", "/convert/avi-to-mp4", "/app/trim", "/app/compress"]
+    },
+    {
+      "path": "/convert/avi-to-mp4",
+      "routeType": "convert",
+      "slug": "avi-to-mp4",
+      "toolKind": "convert",
+      "defaultFormat": "mp4",
+      "title": "Convert AVI to MP4 Online Free (No Upload, Private) | ClipSafe",
+      "description": "Convert legacy AVI video files to modern, compact MP4 (H.264/AAC) directly in your browser. Zero uploads, no watermarks, works offline.",
+      "h1": "Convert AVI to MP4 Privately in Your Browser",
+      "subtitle": "Modernize old camcorder, Windows, and screen-capture .avi videos into compact, universal .mp4 files.",
+      "directAnswer": "Drop your .avi video into ClipSafe above with MP4 selected and click Convert. FFmpeg.wasm re-encodes legacy AVI streams into modern H.264 + AAC MP4 locally in your browser—shrinking file size and fixing playback on phones and browsers.",
+      "sourceFormat": "AVI",
+      "targetFormat": "MP4",
+      "comparison": [
+        { "aspect": "Age & Efficiency", "from": "1992 Microsoft container; large uncompressed/legacy streams", "to": "Modern H.264/AAC compression—often 70–90% smaller" },
+        { "aspect": "Mobile & Web Playback", "from": "Fails in browsers, iOS, and modern messaging apps", "to": "Native playback on every phone, browser, and TV" }
+      ],
+      "pitfalls": [
+        "Older camcorder AVI files are sometimes interlaced—if you see horizontal combing lines, run ClipSafe's Deinterlace tool too.",
+        "Uncompressed AVI files can be very large for short clips; converting to MP4 dramatically reduces storage usage."
+      ],
+      "howTo": [
+        { "name": "Drop your AVI video", "text": "Drag your .avi file into the converter above." },
+        { "name": "Keep MP4 selected", "text": "MP4 (H.264/AAC) is pre-selected." },
+        { "name": "Convert locally", "text": "Click 'Convert to MP4'—FFmpeg.wasm converts it on your device." },
+        { "name": "Download MP4", "text": "Save your modern, smaller .mp4 file." }
+      ],
+      "faqs": [
+        { "question": "Why are AVI files so large compared to MP4?", "answer": "AVI typically uses older codecs like MJPEG, DivX, or uncompressed video. Re-encoding to H.264 MP4 usually cuts file size by 70–90% with equal visual quality." },
+        { "question": "Is it safe to convert personal family AVI tapes here?", "answer": "Yes. ClipSafe runs 100% locally in your browser with zero uploads, so personal archives never touch a remote server." }
+      ],
+      "relatedPaths": ["/convert/mov-to-mp4", "/convert/mkv-to-mp4", "/app/deinterlace", "/app/compress"]
+    },
+    {
+      "path": "/convert/mp4-to-webm",
+      "routeType": "convert",
+      "slug": "mp4-to-webm",
+      "toolKind": "convert",
+      "defaultFormat": "webm",
+      "title": "Convert MP4 to WebM Online Free (VP9 Web Video, No Upload) | ClipSafe",
+      "description": "Convert MP4 videos to lightweight WebM (VP9 + Opus) for faster web page loads and HTML5 embeds. 100% local in-browser FFmpeg.wasm with zero uploads.",
+      "h1": "Convert MP4 to WebM for Faster Websites",
+      "subtitle": "Create lightweight VP9/Opus .webm videos for HTML5 <video> embeds and faster Core Web Vitals—100% locally.",
+      "directAnswer": "Drop your MP4 video into ClipSafe above with WebM pre-selected and click Convert. FFmpeg.wasm encodes your video to VP9 + Opus locally in your browser so you get smaller web-ready video assets without uploading.",
+      "sourceFormat": "MP4 (H.264/AAC)",
+      "targetFormat": "WebM (VP9/Opus)",
+      "comparison": [
+        { "aspect": "Web File Size", "from": "Baseline H.264 size", "to": "Typically 20–35% smaller at equivalent quality" },
+        { "aspect": "Licensing", "from": "Patent-encumbered H.264", "to": "Royalty-free open web standard (VP9 + Opus)" },
+        { "aspect": "Best Practice", "from": "Keep as <source> fallback for older Safari", "to": "Serve first in HTML5 <video> for Chrome/Firefox/Edge" }
+      ],
+      "pitfalls": [
+        "VP9 encoding is more CPU-intensive than H.264, so longer clips take slightly longer in WebAssembly.",
+        "For maximum browser compatibility on websites, provide both `<source src='video.webm' type='video/webm'>` and `<source src='video.mp4' type='video/mp4'>`."
+      ],
+      "howTo": [
+        { "name": "Drop your MP4 file", "text": "Select your source MP4 video." },
+        { "name": "Confirm WebM format", "text": "WebM (VP9 + Opus) is pre-selected." },
+        { "name": "Encode locally", "text": "Click 'Convert to WebM' to encode inside your browser." },
+        { "name": "Download WebM", "text": "Save your lightweight .webm file for web deployment." }
+      ],
+      "faqs": [
+        { "question": "Does WebM improve website Core Web Vitals?", "answer": "Yes. Smaller VP9 WebM hero videos reduce bandwidth usage and improve Largest Contentful Paint (LCP) compared to heavier MP4 or GIF files." },
+        { "question": "Are my product demo videos uploaded?", "answer": "No. Unreleased product demos stay 100% on your device during conversion." }
+      ],
+      "relatedPaths": ["/convert/webm-to-mp4", "/convert/mp4-to-gif", "/app/compress", "/app/resize"]
+    },
+    {
+      "path": "/convert/mp4-to-wav",
+      "routeType": "convert",
+      "slug": "mp4-to-wav",
+      "toolKind": "convert",
+      "defaultFormat": "wav",
+      "title": "Convert MP4 to WAV Online Free (Lossless Audio, No Upload) | ClipSafe",
+      "description": "Extract uncompressed, lossless WAV (PCM) audio from MP4 videos directly in your browser. Zero uploads, no account, works offline.",
+      "h1": "Convert MP4 to Lossless WAV Audio",
+      "subtitle": "Extract uncompressed PCM .wav audio from any video for DAWs, mastering, and transcription—100% locally.",
+      "directAnswer": "Drop your MP4 video into ClipSafe above with WAV pre-selected and click Convert. ClipSafe strips the video track and writes uncompressed lossless PCM WAV audio locally via FFmpeg.wasm with zero uploads.",
+      "sourceFormat": "MP4 (Video + Audio)",
+      "targetFormat": "WAV (Lossless PCM Audio)",
+      "comparison": [
+        { "aspect": "Audio Compression", "from": "Typically lossy AAC inside MP4", "to": "Uncompressed PCM (no additional lossy re-encoding)" },
+        { "aspect": "DAW Compatibility", "from": "Video container—needs demuxing", "to": "Native import in Audacity, Logic Pro, Ableton, Pro Tools" }
+      ],
+      "pitfalls": [
+        "WAV files are uncompressed (~10 MB per minute of stereo 16-bit 44.1 kHz audio)—use MP3 if you need a small file for email or chat.",
+        "Converting AAC audio inside MP4 to WAV preserves the existing audio without further compression artifacts, though it cannot restore frequencies already discarded by AAC."
+      ],
+      "howTo": [
+        { "name": "Drop your MP4 file", "text": "Drag your video into the converter above." },
+        { "name": "Confirm WAV output", "text": "WAV (lossless audio) is pre-selected." },
+        { "name": "Extract locally", "text": "Click 'Convert to WAV' to process in your browser." },
+        { "name": "Download WAV", "text": "Save the uncompressed .wav file directly to disk." }
+      ],
+      "faqs": [
+        { "question": "When should I use WAV instead of MP3?", "answer": "Use WAV when importing audio into editing software (Audacity, Premiere, Ableton, Logic) or speech-to-text pipelines to avoid adding another layer of lossy MP3 compression." },
+        { "question": "Does ClipSafe upload my audio?", "answer": "No. Extraction runs 100% client-side in your browser." }
+      ],
+      "relatedPaths": ["/convert/mp4-to-mp3", "/app/audio", "/app/loudnorm", "/app/noise-gate"]
+    },
+    {
+      "path": "/compress/video-for-discord",
+      "routeType": "compress",
+      "slug": "video-for-discord",
+      "toolKind": "compress",
+      "defaultPreset": "tiny",
+      "title": "Compress Video for Discord (Under 10MB Free, No Upload) | ClipSafe",
+      "description": "Shrink video files to fit Discord's 10MB free upload limit directly in your browser. Zero server uploads, no watermarks, instant H.264 MP4 compression.",
+      "h1": "Compress Video for Discord (Under 10 MB)",
+      "subtitle": "Fit gaming clips and screen recordings under Discord's file limit—100% privately in your browser.",
+      "directAnswer": "Drop your video into ClipSafe's compressor above, select 'Social Media' (720p, ~75% smaller) or 'Max Compression' (480p, ~85% smaller) for Discord's 10 MB limit, and click Compress. FFmpeg.wasm shrinks your video locally on your device with zero uploads.",
+      "sourceFormat": "Original Video (>10 MB)",
+      "targetFormat": "Discord-Ready MP4 (<10 MB)",
+      "comparison": [
+        { "aspect": "Discord Free Limit", "from": "Rejected with 'Your files are too powerful'", "to": "Fits under 10 MB (or 50 MB Nitro Basic)" },
+        { "aspect": "Resolution & Codec", "from": "High-bitrate 1080p/4K raw capture", "to": "Efficient H.264 720p/480p + AAC audio" },
+        { "aspect": "Inline Embed", "from": "Fails or shows broken download box", "to": "Plays inline natively inside Discord channels" }
+      ],
+      "pitfalls": [
+        "Clips longer than 60 seconds may still exceed 10 MB even at 480p—trim to the key highlight first with ClipSafe's Trim tool.",
+        "Discord embeds H.264 MP4 reliably; avoid HEVC/H.265 if friends on Windows/web browsers report black screens."
+      ],
+      "howTo": [
+        { "name": "Drop your gaming or screen clip", "text": "Drag your video into the compressor above." },
+        { "name": "Choose Discord-friendly preset", "text": "'Max Compression' (~85% smaller) is pre-selected for strict 10 MB limits; pick 'Social Media' (~75% smaller) for shorter clips." },
+        { "name": "Compress locally", "text": "Click 'Compress Video'—FFmpeg.wasm re-encodes on your CPU with zero uploads." },
+        { "name": "Upload directly to Discord", "text": "Download the compact .mp4 and share it in Discord with native inline playback." }
+      ],
+      "faqs": [
+        { "question": "What is Discord's free video upload limit?", "answer": "Discord's free tier allows uploads up to 10 MB per file (50 MB with Nitro Basic, 500 MB with Nitro). Compressing to 720p/480p H.264 MP4 usually fits 15–45 second clips under 10 MB." },
+        { "question": "What if my compressed video is still over 10 MB?", "answer": "Trim unnecessary intro/outro seconds with ClipSafe's Trim tool or lower frame rate to 30 FPS with the Frame Rate tool before compressing." },
+        { "question": "Is it safe to compress private clips here?", "answer": "Yes. Your clips never leave your computer." }
+      ],
+      "relatedPaths": ["/compress/video-for-whatsapp", "/compress/video-for-email", "/app/trim", "/app/fps"]
+    },
+    {
+      "path": "/compress/video-for-whatsapp",
+      "routeType": "compress",
+      "slug": "video-for-whatsapp",
+      "toolKind": "compress",
+      "defaultPreset": "social",
+      "title": "Compress Video for WhatsApp Free (Under 16MB, No Upload) | ClipSafe",
+      "description": "Compress large videos for WhatsApp without losing clarity or uploading private clips to third-party servers. Free, local H.264 MP4 compression in your browser.",
+      "h1": "Compress Video for WhatsApp Privately",
+      "subtitle": "Shrink videos for fast WhatsApp sharing with sharp 720p H.264 quality—zero server uploads.",
+      "directAnswer": "Drop your video into ClipSafe above with the 'Social Media' preset (720p H.264, ~75% smaller) selected and click Compress. FFmpeg.wasm shrinks your clip locally in your browser so it sends cleanly on WhatsApp without exposing personal videos to cloud servers.",
+      "sourceFormat": "Large Camera Video",
+      "targetFormat": "WhatsApp-Ready MP4",
+      "comparison": [
+        { "aspect": "WhatsApp Inline Limit", "from": "Auto-trimmed or heavily degraded by WhatsApp", "to": "Clean 720p H.264 MP4 ready for fast sending" },
+        { "aspect": "Privacy", "from": "Cloud compressors store personal videos on remote servers", "to": "100% local in-browser processing—zero uploads" }
+      ],
+      "pitfalls": [
+        "WhatsApp heavily re-compresses oversized videos if sent as media; pre-compressing to clean 720p H.264 gives faster sends and better control.",
+        "Always export as H.264 MP4 with AAC audio so both iPhone and Android recipients play it seamlessly."
+      ],
+      "howTo": [
+        { "name": "Drop your video", "text": "Select your phone or camera video—it stays on your device." },
+        { "name": "Keep Social Media preset", "text": "720p H.264 (~75% smaller) is pre-selected for WhatsApp." },
+        { "name": "Compress in-browser", "text": "Click 'Compress Video' to shrink it locally." },
+        { "name": "Send on WhatsApp", "text": "Download the smaller .mp4 and share immediately." }
+      ],
+      "faqs": [
+        { "question": "What video format works best for WhatsApp?", "answer": "MP4 with H.264 video and AAC audio at 720p resolution is the gold standard for reliable WhatsApp playback on both iOS and Android." },
+        { "question": "Are my personal videos uploaded when compressing?", "answer": "Never. ClipSafe compresses your video locally in browser memory using FFmpeg.wasm." }
+      ],
+      "relatedPaths": ["/compress/video-for-discord", "/compress/video-for-email", "/convert/mov-to-mp4", "/app/compress"]
+    },
+    {
+      "path": "/compress/video-for-email",
+      "routeType": "compress",
+      "slug": "video-for-email",
+      "toolKind": "compress",
+      "defaultPreset": "tiny",
+      "title": "Compress Video for Email (Under 25MB Gmail/Outlook, No Upload) | ClipSafe",
+      "description": "Shrink video files to fit Gmail (25MB) and Outlook (20MB) attachment limits privately in your browser. Zero uploads, ideal for confidential work videos.",
+      "h1": "Compress Video for Email Attachments (Under 20–25 MB)",
+      "subtitle": "Fit business demos and personal clips under Gmail and Outlook attachment limits—without uploading to a third party.",
+      "directAnswer": "Drop your video into ClipSafe above, choose 'Social Media' (~75% smaller) or 'Max Compression' (~85% smaller) to stay safely under Gmail's 25 MB and Outlook's 20 MB attachment limits, and click Compress. Everything runs locally in your browser with zero uploads.",
+      "sourceFormat": "Large Video (>25 MB)",
+      "targetFormat": "Email-Ready MP4 (<20 MB)",
+      "comparison": [
+        { "aspect": "Gmail / Outlook Limits", "from": "Blocked at 25 MB (Gmail) / 20 MB (Outlook)", "to": "Compact H.264 MP4 that attaches cleanly" },
+        { "aspect": "Confidentiality", "from": "Risky to upload work videos to unknown web converters", "to": "Zero uploads—safe for client and internal emails" }
+      ],
+      "pitfalls": [
+        "Email MIME base64 encoding adds ~33% overhead, so aim for a file size under 18 MB for Gmail (25 MB cap) and under 14 MB for Outlook (20 MB cap).",
+        "If a video is over 2 minutes long, combine trimming with 'Max Compression' for reliable email delivery."
+      ],
+      "howTo": [
+        { "name": "Drop your video", "text": "Drag your video file into the compressor above." },
+        { "name": "Select email-safe compression", "text": "'Max Compression' (~85% smaller) is pre-selected to beat strict email caps." },
+        { "name": "Compress locally", "text": "Click 'Compress Video'—processed 100% on your machine." },
+        { "name": "Attach to your email", "text": "Download the compact .mp4 and attach it directly in Gmail or Outlook." }
+      ],
+      "faqs": [
+        { "question": "Why did Gmail reject my 22 MB video?", "answer": "Email attachments are base64-encoded, which increases transmission size by about 33%. Target under 18 MB to stay reliably below Gmail's 25 MB limit." },
+        { "question": "Is ClipSafe safe for confidential client videos?", "answer": "Yes. Zero bytes are uploaded to any server—compression runs strictly inside your local browser." }
+      ],
+      "relatedPaths": ["/compress/video-for-slack", "/compress/video-for-discord", "/no-upload", "/is-it-safe"]
+    },
+    {
+      "path": "/compress/video-for-slack",
+      "routeType": "compress",
+      "slug": "video-for-slack",
+      "toolKind": "compress",
+      "defaultPreset": "balanced",
+      "title": "Compress Video for Slack (Fast Local Compression, No Upload) | ClipSafe",
+      "description": "Compress screen recordings and product demos for fast Slack sharing without uploading confidential company footage to external servers. 100% in-browser.",
+      "h1": "Compress Video for Slack Privately",
+      "subtitle": "Shrink bug reports, product demos, and Loom-style screen recordings for instant Slack playback—with zero uploads.",
+      "directAnswer": "Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller) or 'Social Media' (~75% smaller) preset selected and click Compress. Your internal company video is compressed locally in your browser via FFmpeg.wasm without ever leaving your laptop.",
+      "sourceFormat": "Raw Screen Recording",
+      "targetFormat": "Slack-Ready H.264 MP4",
+      "comparison": [
+        { "aspect": "Slack Playback", "from": "Slow uploads & buffering on large raw captures", "to": "Instant upload and smooth inline playback in channels" },
+        { "aspect": "Company Security", "from": "Uploading internal screens to free converters violates IT policy", "to": "100% local browser execution—zero external upload" }
+      ],
+      "pitfalls": [
+        "macOS QuickTime screen recordings are saved as huge .mov files—compressing to H.264 MP4 shrinks them dramatically while keeping UI text crisp.",
+        "Use 'Balanced' (native resolution, CRF 28) when sharing code or small UI text so text stays readable."
+      ],
+      "howTo": [
+        { "name": "Drop your screen recording", "text": "Drag your .mov, .mp4, or .webm recording into ClipSafe." },
+        { "name": "Keep Balanced preset for crisp UI text", "text": "'Balanced' (~60% smaller, native resolution) keeps code and interfaces sharp." },
+        { "name": "Compress locally", "text": "Click 'Compress Video'—zero data leaves your corporate laptop." },
+        { "name": "Drop into Slack", "text": "Save the compressed .mp4 and share it in your Slack channel." }
+      ],
+      "faqs": [
+        { "question": "Which compression preset keeps code and UI text readable in Slack?", "answer": "Use 'Balanced' (native resolution, CRF 28) or 'Maximum Quality' (CRF 22) so text stays crisp without downscaling." },
+        { "question": "Does ClipSafe comply with strict company privacy policies?", "answer": "Yes. Because ClipSafe runs 100% client-side in WebAssembly with zero file uploads, internal product demos never touch third-party servers." }
+      ],
+      "relatedPaths": ["/compress/video-for-email", "/convert/mov-to-mp4", "/is-it-safe", "/no-upload"]
+    }
+  ]
+}

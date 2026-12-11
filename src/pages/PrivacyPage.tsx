@@ -1,10 +1,32 @@
 import { Link } from 'react-router-dom';
 import { Shield, Film, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const privacyFAQs = [
+  { question: 'Can you see my videos?', answer: 'Technically impossible. We have no server that receives your files.' },
+  { question: 'Does it work offline?', answer: 'Yes, after the first load, all processing works with no internet connection.' },
+  { question: 'What data do you collect?', answer: 'Zero video or file data ever leaves your device. No accounts or tracking required.' },
+  { question: 'Is this GDPR compliant?', answer: 'Yes, because we never upload or process your personal media on any server.' },
+];
+
+const privacySEO: PageSEO = {
+  path: CORE_PAGES.privacy.path,
+  title: CORE_PAGES.privacy.title,
+  description: CORE_PAGES.privacy.description,
+  ogType: 'article',
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Privacy', path: '/privacy' },
+  ],
+  faqs: privacyFAQs,
+};
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead seo={privacySEO} />
       <nav className="border-b border-border">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
           <Link to="/">

@@ -9,8 +9,11 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { AppSidebar } from '@/components/AppSidebar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/utils';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { SEOToolContent } from '@/components/seo/SEOToolContent';
+import { getToolAEOContent } from '@/lib/seo/seoUtils';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import {
   Sheet,
@@ -169,24 +172,19 @@ export default function AppLayout() {
   const location = useLocation();
 
   const isDark = resolvedTheme === 'dark';
-  const currentToolId = location.pathname.replace('/app/', '');
-  const activeTool = TOOLS.find((t) => t.id === currentToolId);
-
-  // Dynamic Canonical URL for SEO
-  useEffect(() => {
-    const domain = 'https://clipsafe-edit.vercel.app';
-    const canonicalUrl = `${domain}${location.pathname}`;
-    let link = document.querySelector("link[rel='canonical']");
-    if (!link) {
-      link = document.createElement('link');
-      link.setAttribute('rel', 'canonical');
-      document.head.appendChild(link);
-    }
-    link.setAttribute('href', canonicalUrl);
-  }, [location]);
+  const currentToolId = location.pathname.replace(/^\/app\/?/, '').split('/')[0];
+  const activeTool = useMemo(
+    () => TOOLS.find((t) => t.id === currentToolId),
+    [currentToolId],
+  );
+  const activeToolSEO = useMemo(
+    () => (activeTool ? getToolAEOContent(activeTool).seo : null),
+    [activeTool],
+  );
 
   return (
     <SidebarProvider>
+      {activeToolSEO && <SEOHead seo={activeToolSEO} />}
       <div className="min-h-screen bg-background flex w-full">
         {/* Desktop Sidebar */}
         <div className="hidden md:block">
@@ -295,6 +293,11 @@ export default function AppLayout() {
                 <Outlet />
               </div>
             </FFmpegLoader>
+            {activeTool && (
+              <div className="px-4 md:px-6 pb-12">
+                <SEOToolContent tool={activeTool} />
+              </div>
+            )}
           </main>
         </div>
 

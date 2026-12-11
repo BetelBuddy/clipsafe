@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
   TOOLS,
@@ -8,6 +8,19 @@ import {
   type ToolDef,
   type ToolCategory,
 } from '@/lib/toolRegistry';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const toolsPageSEO: PageSEO = {
+  path: CORE_PAGES.tools.path,
+  title: CORE_PAGES.tools.title,
+  description: CORE_PAGES.tools.description,
+  ogType: 'website',
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Tools', path: '/tools' },
+  ],
+};
 import { Input } from '@/components/ui/input';
 import { Button, IconButton } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -98,7 +111,8 @@ type FilterOption = ToolCategory | 'all' | 'favorites' | 'recent';
 
 export default function ToolsBrowserPage() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [query, setQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [activeCategory, setActiveCategory] = useState<FilterOption>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const isDark = resolvedTheme === 'dark';
@@ -145,6 +159,7 @@ export default function ToolsBrowserPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEOHead seo={toolsPageSEO} />
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">

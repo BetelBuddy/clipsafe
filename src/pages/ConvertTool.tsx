@@ -14,9 +14,14 @@ const formats = [
   { id: 'gif', label: 'GIF', desc: 'Animated, no audio', ext: 'gif', args: ['-vf', 'fps=10,scale=480:-1:flags=lanczos', '-loop', '0'] },
 ];
 
-export default function ConvertTool() {
+export interface ConvertToolProps {
+  defaultFormat?: string;
+  embedded?: boolean;
+}
+
+export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }: ConvertToolProps = {}) {
   const { file, fileUrl, isProcessing } = useVideoStore();
-  const [format, setFormat] = useState('mp4');
+  const [format, setFormat] = useState(defaultFormat);
 
   const handleConvert = async () => {
     if (!file) return;
@@ -29,10 +34,12 @@ export default function ConvertTool() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Convert Video</h1>
-        <p className="text-sm text-muted-foreground mt-1">Change format to MP4, WebM, GIF and more</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-bold">Convert Video</h1>
+          <p className="text-sm text-muted-foreground mt-1">Change format to MP4, WebM, GIF and more</p>
+        </div>
+      )}
 
       <FileDropZone />
 

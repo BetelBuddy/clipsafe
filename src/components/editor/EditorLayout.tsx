@@ -12,6 +12,21 @@ import { useLayoutStore } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic } from 'lucide-react';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const editorSEO: PageSEO = {
+  path: CORE_PAGES.editor.path,
+  title: CORE_PAGES.editor.title,
+  description: CORE_PAGES.editor.description,
+  ogType: 'website',
+  applicationName: 'ClipSafe AI Video Editor',
+  applicationDescription: CORE_PAGES.editor.description,
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'AI Video Editor', path: '/editor' },
+  ],
+};
 
 function DesktopLayout() {
   const isPanelOpen = useAiStore((s) => s.isPanelOpen);
@@ -116,6 +131,7 @@ export default function EditorLayout() {
   const liveAnnouncement = useEditorStore((s) => s.liveAnnouncement);
   return (
     <>
+      <SEOHead seo={editorSEO} />
       {isMobile ? <MobileLayout /> : <DesktopLayout />}
       <div
         role="status"
