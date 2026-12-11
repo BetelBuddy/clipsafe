@@ -1,10 +1,12 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { loadFFmpeg, fetchFile, formatBytes, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
+import { ReorderButtons } from '@/components/ui/ReorderButtons';
+import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
 import { X, GripVertical, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface MergeFile {
@@ -16,10 +18,123 @@ interface MergeFile {
   height: number;
 }
 
+type FocusTarget = {
+  fileId: string;
+  control: 'row' | 'up' | 'down';
+};
+
+function MergeFileRow({
+  item,
+  index,
+  total,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onMove,
+  onRemove,
+  rowRef,
+  upButtonRef,
+  downButtonRef,
+}: {
+  item: MergeFile;
+  index: number;
+  total: number;
+  onDragStart: () => void;
+  onDragOver: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+  onMove: (fromIdx: number, toIdx: number, source: 'row' | 'up' | 'down') => void;
+  onRemove: () => void;
+  rowRef: (el: HTMLDivElement | null) => void;
+  upButtonRef: (el: HTMLButtonElement | null) => void;
+  downButtonRef: (el: HTMLButtonElement | null) => void;
+}) {
+  const { onKeyDown } = useAccessibleNudge({
+    onUp: () => {
+      if (index > 0) onMove(index, index - 1, 'row');
+    },
+    onDown: () => {
+      if (index < total - 1) onMove(index, index + 1, 'row');
+    },
+    requireAlt: true,
+  });
+
+  return (
+    <div
+      ref={rowRef}
+      tabIndex={0}
+      role="listitem"
+      aria-label={`${item.file.name}, position ${index + 1} of ${total}`}
+      draggable
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+      onKeyDown={onKeyDown}
+      className="flex items-center gap-3 rounded-lg bg-card border border-border p-3 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
+      <div className="w-20 h-12 rounded bg-muted overflow-hidden flex-shrink-0">
+        <video src={item.url} className="w-full h-full object-cover" muted />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium truncate">{item.file.name}</p>
+        <p className="text-xs text-muted-foreground font-mono">
+          {formatTime(item.duration)} · {item.width}×{item.height} · {formatBytes(item.file.size)}
+        </p>
+      </div>
+      <ReorderButtons
+        index={index}
+        total={total}
+        itemLabel={item.file.name}
+        onMoveUp={() => onMove(index, index - 1, 'up')}
+        onMoveDown={() => onMove(index, index + 1, 'down')}
+        upButtonRef={upButtonRef}
+        downButtonRef={downButtonRef}
+      />
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove ${item.file.name}`}
+        className="p-1.5 rounded hover:bg-surface-hover text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
 export default function MergeTool() {
   const { isProcessing } = useVideoStore();
   const [files, setFiles] = useState<MergeFile[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const [pendingFocus, setPendingFocus] = useState<FocusTarget | null>(null);
+  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const upRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const downRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    if (!pendingFocus) return;
+    const { fileId, control } = pendingFocus;
+    const idx = files.findIndex((f) => f.id === fileId);
+    if (idx !== -1) {
+      if (control === 'row') {
+        rowRefs.current[fileId]?.focus();
+      } else if (control === 'up') {
+        if (idx === 0) {
+          downRefs.current[fileId]?.focus();
+        } else {
+          upRefs.current[fileId]?.focus();
+        }
+      } else if (control === 'down') {
+        if (idx === files.length - 1) {
+          upRefs.current[fileId]?.focus();
+        } else {
+          downRefs.current[fileId]?.focus();
+        }
+      }
+    }
+    setPendingFocus(null);
+  }, [files, pendingFocus]);
 
   const addFiles = useCallback((fileList: FileList) => {
     Array.from(fileList).forEach((f) => {
@@ -38,6 +153,20 @@ export default function MergeTool() {
   }, []);
 
   const removeFile = (id: string) => setFiles((prev) => prev.filter((f) => f.id !== id));
+
+  const moveFile = useCallback((fromIdx: number, toIdx: number, source: 'row' | 'up' | 'down') => {
+    setFiles((prev) => {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= prev.length || toIdx >= prev.length || fromIdx === toIdx) {
+        return prev;
+      }
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      setAnnouncement(`Moved ${moved.file.name} to position ${toIdx + 1} of ${next.length}`);
+      setPendingFocus({ fileId: moved.id, control: source });
+      return next;
+    });
+  }, []);
 
   const handleDragStart = (idx: number) => setDragIdx(idx);
   const handleDragOver = (e: React.DragEvent, idx: number) => {
@@ -104,7 +233,7 @@ export default function MergeTool() {
         onFilesSelected={addFiles}
         title="Drop multiple videos here or click to browse"
         dragTitle="Drop your videos here"
-        subtitle="They'll be merged in order — drag to reorder"
+        subtitle="They'll be merged in order — drag or use reorder buttons to arrange"
         buttonLabel="Choose Videos"
         className="min-h-[200px]"
       />
@@ -112,30 +241,24 @@ export default function MergeTool() {
       {/* File list */}
       {files.length > 0 && (
         <div className="space-y-2">
-          {files.map((f, i) => (
-            <div
-              key={f.id}
-              draggable
-              onDragStart={() => handleDragStart(i)}
-              onDragOver={(e) => handleDragOver(e, i)}
-              onDragEnd={() => setDragIdx(null)}
-              className="flex items-center gap-3 rounded-lg bg-card border border-border p-3 cursor-grab active:cursor-grabbing"
-            >
-              <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-              <div className="w-20 h-12 rounded bg-muted overflow-hidden flex-shrink-0">
-                <video src={f.url} className="w-full h-full object-cover" muted />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{f.file.name}</p>
-                <p className="text-xs text-muted-foreground font-mono">
-                  {formatTime(f.duration)} · {f.width}×{f.height} · {formatBytes(f.file.size)}
-                </p>
-              </div>
-              <button onClick={() => removeFile(f.id)} className="p-1.5 rounded hover:bg-surface-hover text-muted-foreground">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
+          <div role="list" aria-label="Videos to merge" className="space-y-2">
+            {files.map((f, i) => (
+              <MergeFileRow
+                key={f.id}
+                item={f}
+                index={i}
+                total={files.length}
+                onDragStart={() => handleDragStart(i)}
+                onDragOver={(e) => handleDragOver(e, i)}
+                onDragEnd={() => setDragIdx(null)}
+                onMove={moveFile}
+                onRemove={() => removeFile(f.id)}
+                rowRef={(el) => { rowRefs.current[f.id] = el; }}
+                upButtonRef={(el) => { upRefs.current[f.id] = el; }}
+                downButtonRef={(el) => { downRefs.current[f.id] = el; }}
+              />
+            ))}
+          </div>
 
           {/* Compatibility badge */}
           {files.length >= 2 && (
@@ -162,6 +285,7 @@ export default function MergeTool() {
           </div>
 
           <Button
+            type="button"
             onClick={handleMerge}
             disabled={isProcessing || files.length < 2}
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -170,6 +294,10 @@ export default function MergeTool() {
           </Button>
         </div>
       )}
+
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {announcement}
+      </div>
 
       <DownloadOutput />
       <ProcessingOverlay />

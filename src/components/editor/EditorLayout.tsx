@@ -7,6 +7,7 @@ import { ToolBar } from './ToolBar';
 import { AiChat } from '@/components/ai/AiChat';
 import { CaptionsPanel } from './CaptionsPanel';
 import { useAiStore } from '@/stores/aiStore';
+import { useEditorStore } from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -112,5 +113,18 @@ function MobileLayout() {
 
 export default function EditorLayout() {
   const isMobile = useIsMobile();
-  return isMobile ? <MobileLayout /> : <DesktopLayout />;
+  const liveAnnouncement = useEditorStore((s) => s.liveAnnouncement);
+  return (
+    <>
+      {isMobile ? <MobileLayout /> : <DesktopLayout />}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {liveAnnouncement}
+      </div>
+    </>
+  );
 }

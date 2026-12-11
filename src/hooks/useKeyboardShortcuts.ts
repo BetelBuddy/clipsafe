@@ -23,6 +23,8 @@ export const SHORTCUTS = [
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
+  { keys: ['Alt', '← / →'], action: 'Nudge focused clip left / right' },
+  { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
   { keys: ['-'], action: 'Zoom out timeline' },
   { keys: ['Home'], action: 'Go to start' },
@@ -45,10 +47,16 @@ export function useKeyboardShortcuts() {
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {
+    if (e.defaultPrevented) return;
     const target = e.target as HTMLElement | null;
     const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (target?.closest('button, a, [role="button"]') && (e.code === 'Space' || e.key === 'Enter')) return;
+
+    const isInteractiveButton = tag === 'BUTTON' || target?.getAttribute('role') === 'button';
+    const isSliderOrOverlay =
+      target?.getAttribute('role') === 'slider' ||
+      Boolean(target?.closest('[role="slider"], [data-caption-overlay="true"]'));
 
     const ctrl = e.ctrlKey || e.metaKey;
 
@@ -69,8 +77,9 @@ export function useKeyboardShortcuts() {
     if (isEditor) {
       const store = useEditorStore.getState();
 
-      // Space — play/pause
+      // Space — play/pause (do not hijack native/ARIA button activation)
       if (e.code === 'Space') {
+        if (isInteractiveButton) return;
         e.preventDefault();
         store.setPlaying(!store.isPlaying);
         setJklDirection('stopped');
@@ -178,25 +187,29 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Home/End
+      // Home/End (skip when a slider or overlay handles its own navigation)
       if (e.key === 'Home') {
+        if (isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(0);
         return;
       }
       if (e.key === 'End') {
+        if (isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.duration);
         return;
       }
 
-      // Arrow keys — seek
+      // Arrow keys — seek (preserve Alt+Arrow for clip nudging and arrows for sliders/overlays)
       if (e.key === 'ArrowLeft') {
+        if (e.altKey || isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.playhead - (e.shiftKey ? 1 / 30 : 5));
         return;
       }
       if (e.key === 'ArrowRight') {
+        if (e.altKey || isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.playhead + (e.shiftKey ? 1 / 30 : 5));
         return;
@@ -225,8 +238,9 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Space — play/pause video element
+      // Space — play/pause video element (do not hijack button activation)
       if (e.code === 'Space') {
+        if (isInteractiveButton) return;
         e.preventDefault();
         const video = document.querySelector<HTMLVideoElement>('video');
         if (video) {
