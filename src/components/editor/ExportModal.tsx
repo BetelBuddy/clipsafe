@@ -21,7 +21,8 @@ import {
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
-import { BatchExportModal } from './BatchExportModal';
+import { LazyBatchExportModal, prefetchBatchExportModal } from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -83,7 +84,13 @@ export function ExportModal({ onClose }: Props) {
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
 
-  if (showBatch) return <BatchExportModal onClose={onClose} />;
+  if (showBatch) {
+    return (
+      <LazyPanelBoundary panelName="Batch Export" modal onClose={onClose}>
+        <LazyBatchExportModal onClose={onClose} />
+      </LazyPanelBoundary>
+    );
+  }
 
   const handleCancel = () => {
     if (exporting) {
@@ -298,7 +305,15 @@ export function ExportModal({ onClose }: Props) {
         )}
 
         <div className="flex gap-2 justify-end pt-1">
-          <Button variant="outline" size="sm" onClick={() => setShowBatch(true)} disabled={exporting} className="gap-1 mr-auto text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowBatch(true)}
+            onPointerEnter={prefetchBatchExportModal}
+            onFocus={prefetchBatchExportModal}
+            disabled={exporting}
+            className="gap-1 mr-auto text-xs"
+          >
             <Layers className="w-3.5 h-3.5" /> Batch Export
           </Button>
           <Button variant="outline" size="sm" onClick={handleCancel} className="text-xs">Cancel</Button>

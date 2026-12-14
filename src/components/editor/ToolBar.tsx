@@ -14,8 +14,14 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ExportModal } from './ExportModal';
-import { MediaImportModal } from './MediaImportModal';
+import {
+  LazyExportModal,
+  LazyMediaImportModal,
+  prefetchExportModal,
+  prefetchKeyboardShortcutsModal,
+  prefetchMediaImportModal,
+} from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
 import { clearProjectFromIndexedDB } from '@/lib/projectPersistence';
 import { toast } from 'sonner';
@@ -164,7 +170,14 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
         {/* Import */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setShowImportModal(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs gap-1.5"
+              onClick={() => setShowImportModal(true)}
+              onPointerEnter={prefetchMediaImportModal}
+              onFocus={prefetchMediaImportModal}
+            >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" /> <span className="hidden sm:inline">Import</span>
             </Button>
           </TooltipTrigger>
@@ -281,7 +294,14 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           {onShowShortcuts && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton variant="ghost" className="h-7 w-7" onClick={onShowShortcuts} aria-label="Keyboard shortcuts">
+                <IconButton
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onClick={onShowShortcuts}
+                  onPointerEnter={prefetchKeyboardShortcutsModal}
+                  onFocus={prefetchKeyboardShortcutsModal}
+                  aria-label="Keyboard shortcuts"
+                >
                   <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
                 </IconButton>
               </TooltipTrigger>
@@ -299,14 +319,29 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
             <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
           </IconButton>
 
-          <Button variant="default" size="sm" className="h-7 text-xs gap-1.5 ml-1" onClick={() => setShowExport(true)}>
+          <Button
+            variant="default"
+            size="sm"
+            className="h-7 text-xs gap-1.5 ml-1"
+            onClick={() => setShowExport(true)}
+            onPointerEnter={prefetchExportModal}
+            onFocus={prefetchExportModal}
+          >
             <Download className="w-3.5 h-3.5" aria-hidden="true" /> Export
           </Button>
         </div>
       </div>
 
-      {showExport && <ExportModal onClose={() => setShowExport(false)} />}
-      {showImportModal && <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />}
+      {showExport && (
+        <LazyPanelBoundary panelName="Export" modal onClose={() => setShowExport(false)}>
+          <LazyExportModal onClose={() => setShowExport(false)} />
+        </LazyPanelBoundary>
+      )}
+      {showImportModal && (
+        <LazyPanelBoundary panelName="Media Import" modal onClose={() => setShowImportModal(false)}>
+          <LazyMediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
+        </LazyPanelBoundary>
+      )}
     </>
   );
 }

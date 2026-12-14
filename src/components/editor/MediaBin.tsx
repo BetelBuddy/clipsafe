@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
-import { MediaImportModal } from './MediaImportModal';
+import { LazyMediaImportModal, prefetchMediaImportModal } from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { toast } from 'sonner';
 
 type SortMode = 'name' | 'date' | 'size' | 'duration';
@@ -87,7 +88,15 @@ export function MediaBin() {
           <IconButton variant="ghost" className="h-6 w-6" onClick={() => setGridView(!gridView)} aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}>
             {gridView ? <List className="w-3 h-3" aria-hidden="true" /> : <LayoutGrid className="w-3 h-3" aria-hidden="true" />}
           </IconButton>
-          <IconButton variant="ghost" className="h-6 w-6" title="Import from Video Link / Transcript Studio" aria-label="Import from Video Link or Transcript Studio" onClick={() => setShowImportModal(true)}>
+          <IconButton
+            variant="ghost"
+            className="h-6 w-6"
+            title="Import from Video Link / Transcript Studio"
+            aria-label="Import from Video Link or Transcript Studio"
+            onClick={() => setShowImportModal(true)}
+            onPointerEnter={prefetchMediaImportModal}
+            onFocus={prefetchMediaImportModal}
+          >
             <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
           </IconButton>
           <IconButton variant="ghost" className="h-6 w-6" onClick={() => inputRef.current?.click()} title="Import media or SRT/VTT" aria-label="Import media">
@@ -233,7 +242,11 @@ export function MediaBin() {
           <Subtitles className="w-3 h-3" aria-hidden="true" /> Import Media / SRT
         </Button>
       </div>
-      {showImportModal && <MediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />}
+      {showImportModal && (
+        <LazyPanelBoundary panelName="Media Import" modal onClose={() => setShowImportModal(false)}>
+          <LazyMediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
+        </LazyPanelBoundary>
+      )}
     </div>
   );
 }

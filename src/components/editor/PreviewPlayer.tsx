@@ -30,7 +30,8 @@ import {
 } from '@/lib/previewEngine';
 import { CaptionOverlay } from './CaptionOverlay';
 import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
-import { CaptionPropertiesPanel } from './CaptionPropertiesPanel';
+import { LazyCaptionPropertiesPanel } from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -984,11 +985,13 @@ export function PreviewPlayer() {
 
       {showCaptionProps && hasCaptions && (
         <div className="w-[260px] border-l border-border flex-shrink-0 overflow-hidden">
-          <CaptionPropertiesPanel
-            style={captionStyle}
-            onChange={setCaptionStyle}
-            onClose={() => setShowCaptionProps(false)}
-          />
+          <LazyPanelBoundary panelName="Caption Style">
+            <LazyCaptionPropertiesPanel
+              style={captionStyle}
+              onChange={setCaptionStyle}
+              onClose={() => setShowCaptionProps(false)}
+            />
+          </LazyPanelBoundary>
         </div>
       )}
     </div>
