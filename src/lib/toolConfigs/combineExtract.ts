@@ -5,7 +5,25 @@ import {
   parseFFmpegMetadataLogs,
   parseSilenceDetectLogs,
 } from '@/lib/ffmpegHelpers';
-import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import { sanitizeNumber } from '@/lib/ffmpegSanitize';
+import {
+  buildVideoFilterArgs,
+  OUTPUT_FORMAT_PARAM,
+  POSITION_SELECT_OPTIONS,
+  positionToXY,
+  QUALITY_CRF_PARAM,
+} from './shared';
+
+const ALLOWED_SPLIT_FILTERS = new Set([
+  'eq=saturation=0:contrast=1.2',
+  'colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12',
+  'negate',
+  'gblur=sigma=8',
+  'edgedetect=mode=colormix',
+]);
+
+const ALLOWED_BLEND_MODES = new Set(['screen', 'multiply', 'overlay', 'addition', 'difference']);
+const ALLOWED_HIST_MODES = new Set(['stack', 'parade', 'overlay']);
 
 export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== COMBINE & LAYOUT ====================
@@ -34,8 +52,8 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const m = Number(p.margin) || 24;
-      const frac = (Number(p.scale) || 30) / 100;
+      const m = Math.round(sanitizeNumber(p.margin, 24, 0, 100));
+      const frac = sanitizeNumber(p.scale, 30, 15, 55) / 100;
       const pipW = ensureEven(Math.round((ctx?.width || 1280) * frac), 120);
       const posMap: Record<string, string> = {
         'top-left': `${m}:${m}`,
@@ -47,7 +65,7 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
       const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
       const srcIdx = hasSecond ? '[1:v]' : '[0:v]';
-      const fc = `${srcIdx}scale=${pipW}:-2[pip];[0:v][pip]overlay=${xy}:shortest=1`;
+      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,setpts=PTS-STARTPTS[base];${srcIdx}scale=${pipW}:-2,setsar=1,setpts=PTS-STARTPTS[pip];[base][pip]overlay=${xy}:shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'pip' });
     },
   },
@@ -75,12 +93,12 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const h = ensureEven(Number(p.height) || 720, 240);
+      const h = ensureEven(sanitizeNumber(p.height, 720, 240, 1080), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
       const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
       const rightSrc = hasSecond ? '[1:v]' : '[0:v]';
       const flip = p.mirrorRight ? ',hflip' : '';
-      const fc = `[0:v]scale=-2:${h},setsar=1[left];${rightSrc}scale=-2:${h}${flip},setsar=1[right];[left][right]hstack=inputs=2:shortest=1`;
+      const fc = `[0:v]scale=-2:${h},setsar=1,setpts=PTS-STARTPTS[left];${rightSrc}scale=-2:${h}${flip},setsar=1,setpts=PTS-STARTPTS[right];[left][right]hstack=inputs=2:shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'side_by_side' });
     },
   },
@@ -107,11 +125,11 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const w = ensureEven(Number(p.width) || 720, 240);
+      const w = ensureEven(sanitizeNumber(p.width, 720, 240, 1920), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
       const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
       const botSrc = hasSecond ? '[1:v]' : '[0:v]';
-      const fc = `[0:v]scale=${w}:-2,setsar=1[top];${botSrc}scale=${w}:-2,setsar=1[bottom];[top][bottom]vstack=inputs=2:shortest=1`;
+      const fc = `[0:v]scale=${w}:-2,setsar=1,setpts=PTS-STARTPTS[top];${botSrc}scale=${w}:-2,setsar=1,setpts=PTS-STARTPTS[bottom];[top][bottom]vstack=inputs=2:shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'stacked_vertical' });
     },
   },
@@ -135,10 +153,10 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const cw = ensureEven(Number(p.cellWidth) || 640, 160);
-      const ch = ensureEven(Number(p.cellHeight) || 360, 120);
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 640, 160, 1920), 160);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 360, 120, 1080), 120);
       const extras = ctx?.extraVideoNames || [];
-      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`;
+      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,setpts=PTS-STARTPTS`;
       const s0 = '[0:v]';
       const s1 = extras[0] ? '[1:v]' : '[0:v]';
       const s2 = extras[1] ? '[2:v]' : '[0:v]';
@@ -171,11 +189,11 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const cw = ensureEven(Number(p.cellWidth) || 426, 120);
-      const ch = ensureEven(Number(p.cellHeight) || 240, 90);
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 426, 120, 960), 120);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 240, 90, 540), 90);
       const extras = ctx?.extraVideoNames || [];
       const totalInputs = 1 + extras.length;
-      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`;
+      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,setpts=PTS-STARTPTS`;
       const parts: string[] = [];
       for (let i = 0; i < 9; i++) {
         const idx = i % totalInputs;
@@ -210,8 +228,11 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
+      const rightFilter = ALLOWED_SPLIT_FILTERS.has(String(p.filter))
+        ? String(p.filter)
+        : 'eq=saturation=0:contrast=1.2';
       const div = p.divider ? ',drawbox=x=iw/2-2:y=0:w=4:h=ih:color=white:t=fill' : '';
-      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,split[l][r];[l]crop=iw/2:ih:0:0[left];[r]crop=iw/2:ih:iw/2:0,${p.filter}[right];[left][right]hstack${div}`;
+      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,split[l][r];[l]crop=iw/2:ih:0:0[left];[r]crop=iw/2:ih:iw/2:0,${rightFilter}[right];[left][right]hstack${div}`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'split_screen' });
     },
   },
@@ -243,10 +264,12 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
     buildArgs: (p, ext, ctx) => {
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);
+      const mode = ALLOWED_BLEND_MODES.has(String(p.mode)) ? String(p.mode) : 'screen';
+      const opacity = sanitizeNumber(p.opacity, 0.65, 0.1, 1);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
       const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
       const topSrc = hasSecond ? '[1:v]' : '[0:v]';
-      const fc = `[0:v]scale=${w}:${h},setsar=1,format=gbrp[a];${topSrc}scale=${w}:${h},setsar=1,format=gbrp[b];[a][b]blend=all_mode=${p.mode}:all_opacity=${p.opacity}:shortest=1,format=yuv420p`;
+      const fc = `[0:v]scale=${w}:${h},setsar=1,setpts=PTS-STARTPTS,format=gbrp[a];${topSrc}scale=${w}:${h},setsar=1,setpts=PTS-STARTPTS,format=gbrp[b];[a][b]blend=all_mode=${mode}:all_opacity=${opacity}:shortest=1,format=yuv420p`;
       return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'blended' });
     },
   },
@@ -270,13 +293,13 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const d = Math.max(0.2, Number(p.duration) || 1.5);
+      const d = sanitizeNumber(p.duration, 1.5, 0.3, 5);
       const w = ensureEven(ctx?.width || 1280, 320);
       const h = ensureEven(ctx?.height || 720, 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
-      const scale = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
+      const scale = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,setpts=PTS-STARTPTS,format=yuv420p`;
       if (hasSecond) {
-        const offset = Math.max(0.1, Number(p.offset) || 3);
+        const offset = sanitizeNumber(p.offset, 3, 0.2, 3600);
         const fc = `[0:v]${scale}[v0];[1:v]${scale}[v1];[v0][v1]xfade=transition=dissolve:duration=${d}:offset=${offset}[v]`;
         const res = buildVideoFilterArgs(fc, { ...p, keepAudio: false }, ext, {
           extraInputs: [ctx!.extraVideoNames![0]],
@@ -287,7 +310,7 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         if (idx !== -1) res.args.splice(idx, 0, '-map', '[v]');
         return res;
       }
-      const fc = `color=c=black:s=${w}x${h}:r=30:d=${(d + 0.1).toFixed(2)},format=yuv420p[bg];[0:v]${scale}[v0];[bg][v0]xfade=transition=dissolve:duration=${d}:offset=0.05[v]`;
+      const fc = `color=c=black:s=${w}x${h}:r=30:d=${(d + 0.1).toFixed(2)},setsar=1,format=yuv420p[bg];[0:v]${scale}[v0];[bg][v0]xfade=transition=dissolve:duration=${d}:offset=0.05[v]`;
       const res = buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'cross_dissolve' });
       const idx = res.args.indexOf('-c:v');
       if (idx !== -1) res.args.splice(idx, 0, '-map', '[v]', '-map', '0:a?');
@@ -307,13 +330,13 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'padding', label: 'Tile Gap', type: 'slider', defaultValue: 4, min: 0, max: 16, step: 2, unit: 'px' },
     ],
     buildArgs: (p, _ext, ctx) => {
-      const cols = Math.max(2, Math.round(Number(p.cols) || 4));
-      const rows = Math.max(2, Math.round(Number(p.rows) || 3));
+      const cols = Math.round(sanitizeNumber(p.cols, 4, 2, 8));
+      const rows = Math.round(sanitizeNumber(p.rows, 3, 2, 8));
       const total = cols * rows;
       const dur = Math.max(1, ctx?.duration || 10);
       const fpsVal = Math.max(0.05, total / dur).toFixed(4);
-      const tw = ensureEven(Number(p.tileWidth) || 320, 120);
-      const pad = Math.max(0, Math.round(Number(p.padding) || 4));
+      const tw = ensureEven(sanitizeNumber(p.tileWidth, 320, 160, 640), 160);
+      const pad = Math.round(sanitizeNumber(p.padding, 4, 0, 16));
       return {
         args: ['-i', 'input', '-vf', `fps=${fpsVal},scale=${tw}:-2,tile=${cols}x${rows}:padding=${pad}:margin=${pad}`, '-frames:v', '1', '-y', 'contact_sheet.png'],
         outputFileName: 'contact_sheet.png',
@@ -331,21 +354,23 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Analyze Frame Count & FPS (Instant)', value: 'analyze' },
         { label: 'Burn Frame Counter Overlay onto Video', value: 'burn' },
       ] },
+      { id: 'position', label: 'Counter Position', type: 'select', defaultValue: 'top-left', options: POSITION_SELECT_OPTIONS },
       { id: 'fontSize', label: 'Counter Font Size', type: 'slider', defaultValue: 32, min: 16, max: 96, step: 2, unit: 'px' },
       { id: 'color', label: 'Counter Color', type: 'color', defaultValue: '#ffffff' },
     ],
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
+        const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
         const dt = buildDrawtextFilter({
           rawText: 'Frame\\: %{frame_num}',
           startNumber: 1,
-          fontSize: Number(p.fontSize),
+          fontSize: sanitizeNumber(p.fontSize, 32, 16, 96),
           fontColor: String(p.color),
           box: true,
           boxColor: 'black@0.65',
           boxBorderW: 6,
-          x: '20',
-          y: '20',
+          x,
+          y,
         });
         return buildVideoFilterArgs(dt, p, ext, { prefix: 'frame_counter' });
       }
@@ -385,8 +410,9 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
       const args = ['-i', 'input', '-vframes', '1'];
-      if (Number(p.width) > 0) args.push('-vf', `scale=${ensureEven(Number(p.width), 64)}:-2`);
+      if (width > 0) args.push('-vf', `scale=${ensureEven(width, 64)}:-2`);
       if (ext === 'jpg') args.push('-q:v', '2');
       args.push('-y', `first_frame.${ext}`);
       return { args, outputFileName: `first_frame.${ext}` };
@@ -406,7 +432,8 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
-      const args = ['-sseof', `-${Number(p.offset) || 0.2}`, '-i', 'input', '-vframes', '1'];
+      const offset = sanitizeNumber(p.offset, 0.2, 0.05, 2);
+      const args = ['-sseof', `-${offset}`, '-i', 'input', '-vframes', '1'];
       if (ext === 'jpg') args.push('-q:v', '2');
       args.push('-y', `last_frame.${ext}`);
       return { args, outputFileName: `last_frame.${ext}` };
@@ -431,10 +458,12 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
     },
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
-      const args = ['-ss', String(Math.max(0, Number(p.time))), '-i', 'input', '-vframes', '1'];
+      const safeTime = sanitizeNumber(p.time, 1, 0, 36000);
+      const outName = `frame_at_${Math.round(safeTime * 10)}.${ext}`;
+      const args = ['-ss', String(safeTime), '-i', 'input', '-vframes', '1'];
       if (ext === 'jpg') args.push('-q:v', '2');
-      args.push('-y', `frame_at_${Math.round(Number(p.time) * 10)}.${ext}`);
-      return { args, outputFileName: `frame_at_${Math.round(Number(p.time) * 10)}.${ext}` };
+      args.push('-y', outName);
+      return { args, outputFileName: outName };
     },
   },
 
@@ -453,9 +482,10 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
     buildArgs: (p) => {
-      const n = Math.max(2, Math.round(Number(p.n) || 15));
+      const n = Math.round(sanitizeNumber(p.n, 15, 2, 120));
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
       const imgExt = p.format === 'jpg' ? 'jpg' : 'png';
-      const scale = Number(p.width) > 0 ? `,scale=${ensureEven(Number(p.width), 64)}:-2` : '';
+      const scale = width > 0 ? `,scale=${ensureEven(width, 64)}:-2` : '';
       const args = ['-i', 'input', '-vf', `select='not(mod(n\\,${n}))'${scale}`, '-vsync', 'vfr'];
       if (imgExt === 'jpg') args.push('-q:v', '2');
       args.push(`nth_%04d.${imgExt}`);
@@ -478,19 +508,22 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Inspect Structured Stream Report (Instant)', value: 'analyze' },
         { label: 'Burn Timecode Overlay onto Video', value: 'burn' },
       ] },
+      { id: 'position', label: 'Overlay Position', type: 'select', defaultValue: 'top-left', options: POSITION_SELECT_OPTIONS },
       { id: 'fontSize', label: 'Overlay Font Size', type: 'slider', defaultValue: 26, min: 14, max: 72, step: 2, unit: 'px' },
+      { id: 'color', label: 'Overlay Color', type: 'color', defaultValue: '#ffffff' },
     ],
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
+        const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
         const dt = buildDrawtextFilter({
           rawText: 'Time\\: %{pts\\:hms}',
-          fontSize: Number(p.fontSize),
-          fontColor: 'white',
+          fontSize: sanitizeNumber(p.fontSize, 26, 14, 72),
+          fontColor: String(p.color || 'white'),
           box: true,
           boxColor: 'black@0.6',
           boxBorderW: 6,
-          x: '20',
-          y: '20',
+          x,
+          y,
         });
         return buildVideoFilterArgs(dt, p, ext, { prefix: 'duration_overlay' });
       }
@@ -584,10 +617,11 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
+      const mode = ALLOWED_HIST_MODES.has(String(p.mode)) ? String(p.mode) : 'stack';
       if (p.layout === 'fullscreen') {
-        return buildVideoFilterArgs(`histogram=display_mode=${p.mode},scale=trunc(iw/2)*2:trunc(ih/2)*2`, p, ext, { prefix: 'histogram' });
+        return buildVideoFilterArgs(`histogram=display_mode=${mode},scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1`, p, ext, { prefix: 'histogram' });
       }
-      const fc = `[0:v]split[main][hist];[hist]histogram=display_mode=${p.mode},scale=320:200[hv];[main][hv]overlay=W-w-16:H-h-16`;
+      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,split[main][hist];[hist]histogram=display_mode=${mode},scale=320:200,setsar=1[hv];[main][hv]overlay=W-w-16:H-h-16`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'histogram' });
     },
   },
@@ -607,11 +641,15 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Standard Speech (-35 dB, 0.8s)', values: { threshold: -35, duration: 0.8 } },
       { label: 'Dead Air Only (-48 dB, 2s)', values: { threshold: -48, duration: 2.0 } },
     ],
-    buildArgs: (p) => ({
-      args: ['-i', 'input', '-af', `silencedetect=noise=${p.threshold}dB:d=${p.duration}`, '-f', 'null', '-'],
-      outputFileName: 'silence_report.json',
-      analyzeOnly: true,
-    }),
+    buildArgs: (p) => {
+      const threshold = sanitizeNumber(p.threshold, -35, -60, -10);
+      const duration = sanitizeNumber(p.duration, 0.8, 0.1, 5);
+      return {
+        args: ['-i', 'input', '-af', `silencedetect=noise=${threshold}dB:d=${duration}`, '-f', 'null', '-'],
+        outputFileName: 'silence_report.json',
+        analyzeOnly: true,
+      };
+    },
     parseAnalysis: (logs, p, ctx) => {
       const intervals = parseSilenceDetectLogs(logs);
       const totalSilence = intervals.reduce((acc, i) => acc + i.duration, 0);

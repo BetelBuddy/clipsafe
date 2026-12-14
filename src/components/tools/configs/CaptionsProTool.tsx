@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
-import { buildDrawtextFilter } from '@/lib/ffmpegHelpers';
+import { buildDrawtextFilter, getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
 import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { FileDropZone } from '@/components/FileDropZone';
 import { DownloadOutput } from '@/components/DownloadOutput';
@@ -112,10 +112,12 @@ export default function CaptionsProTool() {
   const getPositionXY = () => {
     const safeCustomX = sanitizeNumber(customX, 50, 0, 10000);
     const safeCustomY = sanitizeNumber(customY, 50, 0, 10000);
+    const alignedX =
+      alignment === 'left' ? '24' : alignment === 'right' ? 'w-text_w-24' : '(w-text_w)/2';
     const posMap: Record<string, { x: string; y: string }> = {
-      'top-center': { x: '(w-text_w)/2', y: '40' },
-      'center': { x: '(w-text_w)/2', y: '(h-text_h)/2' },
-      'bottom-center': { x: '(w-text_w)/2', y: 'h-text_h-40' },
+      'top-center': { x: alignedX, y: '40' },
+      'center': { x: alignedX, y: '(h-text_h)/2' },
+      'bottom-center': { x: alignedX, y: 'h-text_h-40' },
       'top-left': { x: '20', y: '40' },
       'bottom-right': { x: 'w-text_w-20', y: 'h-text_h-40' },
       'custom': { x: String(safeCustomX), y: String(safeCustomY) },
@@ -188,6 +190,15 @@ export default function CaptionsProTool() {
         x = `max(${basePos.x},w-(t-${safeStart})*600)`;
       }
 
+      if (exitAnim === 'fade-out' && safeEnd > safeStart) {
+        const fadeOutStart = Math.max(safeStart, Number((safeEnd - 0.5).toFixed(2)));
+        const fadeOutExpr = `if(gt(t,${fadeOutStart}),max(0,(${safeEnd}-t)/0.5),1)`;
+        alpha = alpha ? `min(${alpha},${fadeOutExpr})` : fadeOutExpr;
+      } else if (exitAnim === 'slide-down' && safeEnd > safeStart) {
+        const slideStart = Math.max(safeStart, Number((safeEnd - 0.5).toFixed(2)));
+        y = `if(gt(t,${slideStart}),(${y})+(t-${slideStart})*400,${y})`;
+      }
+
       filters.push(
         buildDrawtextFilter({
           text,
@@ -218,10 +229,12 @@ export default function CaptionsProTool() {
       ? fileName.split('.').pop()!.toLowerCase()
       : 'mp4';
     const vf = buildFilter();
+    const enc = getVideoEncodeArgs(ext, 22, 'fast', true);
+    const outName = `captions_pro.${enc.ext}`;
     await runFFmpegCommand(
       file,
-      ['-i', 'input', '-vf', vf, '-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-y', `captions_pro.${ext}`],
-      `captions_pro.${ext}`,
+      ['-i', 'input', '-vf', vf, ...enc.args, '-y', outName],
+      outName,
       { label: 'Rendering Captions Pro...' }
     );
   };
