@@ -1,11 +1,8 @@
 import GenericFilterTool from '../GenericFilterTool';
-import type { FilterToolConfig } from '../GenericFilterTool';
+import { getToolConfig } from '@/lib/toolConfigs';
 
-const config: FilterToolConfig = {
-  title: 'Square 1:1 Export',
-  description: 'Export video in square format.',
-  params: [],
-  buildArgs: (_p, ext) => ({ args: ['-i', 'input', '-vf', 'scale=1080:1080:force_original_aspect_ratio=decrease,pad=1080:1080:(ow-iw)/2:(oh-ih)/2:black', '-c:a', 'copy', `output.${ext}`], outputFileName: `output.${ext}` }),
-};
+const config = getToolConfig('SquareExportTool');
 
-export default function SquareExportTool() { return <GenericFilterTool config={config} />; }
+export default function SquareExportTool() {
+  return <GenericFilterTool config={config} />;
+}

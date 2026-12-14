@@ -30,3 +30,17 @@ npm run lint
 npm test
 npm run build
 ```
+
+## Static Checks & Pre-Commit Hooks
+Before committing changes, validate the entire repository with the strict static analysis checks:
+
+- **Lint**: `npm run lint` — runs `eslint . --max-warnings=0` with `@typescript-eslint/no-unused-vars` enforced as an error (and fails on any warnings).
+- **Typecheck**: `npm run typecheck` (runs `tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`) — validates TypeScript under `strict`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, and `noUnusedParameters`.
+- **Tests & Build**: `npm test` and `npm run build`.
+
+### Automated Pre-Commit Hook (`husky` + `lint-staged`)
+- Running `npm install` automatically initializes git hooks via the `"prepare": "husky"` script in `package.json`, activating `.husky/pre-commit` on fresh clones.
+- Every `git commit` runs `.husky/pre-commit`, which executes:
+  1. `npx lint-staged` — runs `eslint --max-warnings=0` on staged `*.{ts,tsx}` files.
+  2. `npx tsc -p tsconfig.app.json --noEmit` — runs strict TypeScript typechecking across the app.
+- Commits are blocked with a non-zero exit code if any lint error, lint warning, or TypeScript error is detected.
