@@ -5,40 +5,25 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
     title: 'LUT Import (.cube)',
-    description: 'Apply a real 3D .cube LUT file to your video, or choose from built-in cinematic studio grades.',
+    description: 'Apply a real 3D .cube or .3dl LUT file to grade your video with contrast and saturation fine-tuning.',
     extraFile: {
       id: 'lut',
       label: '3D LUT File (.cube)',
-      description: 'Optional: upload a standard .cube LUT file. If omitted, the selected built-in grade preset is applied.',
+      description: 'Supports .cube and .3dl 3D LUT files.',
       accept: '.cube,.3dl',
       mountName: 'custom.cube',
-      required: false,
+      required: true,
     },
     params: [
-      { id: 'fallbackPreset', label: 'Built-in Grade (when no .cube uploaded)', type: 'select', defaultValue: 'cinema', options: [
-        { label: 'Cinema Teal & Gold', value: 'cinema' },
-        { label: 'Moody Nordic', value: 'nordic' },
-        { label: 'Warm Blockbuster', value: 'blockbuster' },
-        { label: 'Clean Commercial', value: 'commercial' },
-      ] },
       { id: 'contrast', label: 'Contrast Fine-Tune', type: 'slider', defaultValue: 1.05, min: 0.7, max: 1.6, step: 0.05 },
       { id: 'saturation', label: 'Saturation Fine-Tune', type: 'slider', defaultValue: 1.05, min: 0.5, max: 1.8, step: 0.05 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
+      const lutName = ctx?.extraFileName || 'custom.cube';
       const post = `,eq=contrast=${p.contrast}:saturation=${p.saturation}`;
-      if (ctx?.hasExtraFile && ctx.extraFileName) {
-        return buildVideoFilterArgs(`lut3d=file=${ctx.extraFileName}${post}`, p, ext, { prefix: 'lut_graded' });
-      }
-      const presetMap: Record<string, string> = {
-        cinema: 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12',
-        nordic: 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08',
-        blockbuster: 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14',
-        commercial: 'curves=preset=medium_contrast',
-      };
-      const base = presetMap[String(p.fallbackPreset)] || presetMap.cinema;
-      return buildVideoFilterArgs(`${base}${post}`, p, ext, { prefix: 'lut_graded' });
+      return buildVideoFilterArgs(`lut3d=file=${lutName}${post}`, p, ext, { prefix: 'lut_graded' });
     },
   },
 

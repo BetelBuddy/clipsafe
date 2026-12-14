@@ -76,8 +76,13 @@ function ToolCard({
           <tool.icon className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <h3 className="font-semibold text-sm text-foreground truncate">{tool.title}</h3>
+            {tool.badge && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary border border-primary/20 shrink-0">
+                {tool.badge}
+              </span>
+            )}
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 opacity-0 group-hover:opacity-100 group-hover:text-primary transition-all flex-shrink-0" />
           </div>
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">

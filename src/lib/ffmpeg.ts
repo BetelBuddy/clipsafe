@@ -261,6 +261,18 @@ export async function ensureDrawtextFontLoaded(ffmpeg: FFmpeg): Promise<void> {
   if (fontLoadedInstances.has(ffmpeg)) return;
   const fontData = await fetchFile(DEFAULT_FONT_URL);
   await ffmpeg.writeFile(DEFAULT_WASM_FONT_PATH, fontData);
+  if (typeof ffmpeg.createDir === 'function') {
+    try {
+      await ffmpeg.createDir(FFMPEG_FONTS_DIR);
+    } catch {
+      // Directory may already exist in MEMFS
+    }
+    try {
+      await ffmpeg.writeFile(DEFAULT_FONT_URL, fontData);
+    } catch {
+      // Non-fatal if alternate path write fails
+    }
+  }
   fontLoadedInstances.add(ffmpeg);
   fontMounted = true;
 }
