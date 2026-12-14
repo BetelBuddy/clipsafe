@@ -4,54 +4,88 @@ import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, runFFmpegSession, formatBytes, formatTime, fetchFile } from '@/lib/ffmpeg';
+import {
+  buildRotateArgs,
+  buildSpeedArgs,
+  buildWatermarkArgs,
+  buildStripMetadataArgs,
+  computeAspectRatio,
+} from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
-import { RotateCw, Gauge, Camera, FileText, Upload } from 'lucide-react';
+import { RotateCw, Gauge, Camera, FileText, Upload, AlertCircle } from 'lucide-react';
 
 export default function UtilitiesTool() {
   const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, isProcessing } = useVideoStore();
   const [speed, setSpeed] = useState(1);
+  const [muteSpeedAudio, setMuteSpeedAudio] = useState(false);
   const [watermarkFile, setWatermarkFile] = useState<File | null>(null);
   const [watermarkPos, setWatermarkPos] = useState('br');
+  const [watermarkScale, setWatermarkScale] = useState(20);
+  const [watermarkOpacity, setWatermarkOpacity] = useState(85);
+  const [screenshotFormat, setScreenshotFormat] = useState<'png' | 'jpeg'>('png');
+  const [utilError, setUtilError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const aspectRatio = computeAspectRatio(fileWidth, fileHeight);
 
   const rotate = async (filter: string, label: string) => {
     if (!file) return;
+    setUtilError(null);
+    const { args, outputFileName } = buildRotateArgs(filter);
     useVideoStore.getState().setProcessing(true, label);
-    await runFFmpegCommand(file, ['-i', 'input', '-vf', filter, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4'], 'output.mp4');
+    await runFFmpegCommand(file, args, outputFileName, { label });
   };
 
   const changeSpeed = async () => {
-    if (!file) return;
-    useVideoStore.getState().setProcessing(true, `Changing speed to ${speed}x...`);
-    const pts = (1 / speed).toFixed(4);
-    const atempo = speed > 2 ? `atempo=2.0,atempo=${(speed / 2).toFixed(4)}` : `atempo=${speed.toFixed(4)}`;
-    await runFFmpegCommand(file,
-      ['-i', 'input', '-filter_complex', `[0:v]setpts=${pts}*PTS[v];[0:a]${atempo}[a]`, '-map', '[v]', '-map', '[a]', 'output.mp4'],
-      'output.mp4'
-    );
+    if (!file || speed === 1) return;
+    setUtilError(null);
+    const { args, outputFileName, safeSpeed } = buildSpeedArgs({
+      speed,
+      muteAudio: muteSpeedAudio,
+    });
+    const label = `Changing speed to ${safeSpeed}x...`;
+    useVideoStore.getState().setProcessing(true, label);
+    await runFFmpegCommand(file, args, outputFileName, { label });
   };
 
   const captureFrame = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !v.videoWidth || !v.videoHeight) {
+      setUtilError('Video frame is not ready yet. Wait for the preview to load and try again.');
+      return;
+    }
+    setUtilError(null);
     const canvas = document.createElement('canvas');
     canvas.width = v.videoWidth;
     canvas.height = v.videoHeight;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     ctx.drawImage(v, 0, 0);
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `frame_${Math.floor(v.currentTime)}s.png`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }, 'image/png');
-  }, []);
+    const mime = screenshotFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const ext = screenshotFormat === 'jpeg' ? 'jpg' : 'png';
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `frame_${Math.floor(v.currentTime)}s.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      },
+      mime,
+      0.92
+    );
+  }, [screenshotFormat]);
 
   const addWatermark = async () => {
     if (!file || !watermarkFile) return;
+    setUtilError(null);
+    const { args, outputFileName } = buildWatermarkArgs({
+      position: watermarkPos,
+      scalePct: watermarkScale,
+      opacity: watermarkOpacity,
+    });
 
     await runFFmpegSession(
       {
@@ -62,44 +96,50 @@ export default function UtilitiesTool() {
       async ({ ffmpeg, trackFile, exec }) => {
         trackFile('input');
         trackFile('wm.png');
-        trackFile('output.mp4');
+        trackFile(outputFileName);
 
         await ffmpeg.writeFile('input', await fetchFile(file));
         await ffmpeg.writeFile('wm.png', await fetchFile(watermarkFile));
-        const posMap: Record<string, string> = {
-          tl: '20:20', tc: '(W-w)/2:20', tr: 'W-w-20:20',
-          ml: '20:(H-h)/2', mc: '(W-w)/2:(H-h)/2', mr: 'W-w-20:(H-h)/2',
-          bl: '20:H-h-20', bc: '(W-w)/2:H-h-20', br: 'W-w-20:H-h-20',
-        };
-        await exec(['-i', 'input', '-i', 'wm.png', '-filter_complex', `[1:v]scale=iw/4:-1[wm];[0:v][wm]overlay=${posMap[watermarkPos]}`, '-c:v', 'libx264', '-c:a', 'aac', 'output.mp4']);
-        const data = await ffmpeg.readFile('output.mp4');
+        await exec(args);
+        const data = await ffmpeg.readFile(outputFileName);
         const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
         const url = URL.createObjectURL(blob);
-        useVideoStore.getState().setOutput(url, blob.size, 'watermarked_video.mp4');
+        useVideoStore.getState().setOutput(url, blob.size, outputFileName);
       }
     );
   };
 
   const stripMetadata = async () => {
     if (!file) return;
+    setUtilError(null);
+    const { args, outputFileName } = buildStripMetadataArgs();
     useVideoStore.getState().setProcessing(true, 'Stripping metadata...');
-    await runFFmpegCommand(file, ['-i', 'input', '-map_metadata', '-1', '-c:v', 'copy', '-c:a', 'copy', 'output.mp4'], 'output.mp4');
+    await runFFmpegCommand(file, args, outputFileName, { label: 'Stripping metadata...' });
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 relative">
       <div>
         <h1 className="text-2xl font-bold">Video Utilities</h1>
-        <p className="text-sm text-muted-foreground mt-1">Rotate, speed, screenshot, watermark and more</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Rotate, flip, speed change, screenshot, watermark, and strip metadata
+        </p>
       </div>
 
       <FileDropZone />
+
+      {utilError && (
+        <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{utilError}</span>
+        </div>
+      )}
 
       {file && fileUrl && (
         <>
           {/* Video preview for screenshot */}
           <div className="rounded-lg bg-card border border-border overflow-hidden">
-            <div className="aspect-video">
+            <div className="aspect-video bg-black">
               <video ref={videoRef} src={fileUrl} className="w-full h-full" controls />
             </div>
           </div>
@@ -107,27 +147,58 @@ export default function UtilitiesTool() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Rotate & Flip */}
             <div className="rounded-lg bg-card border border-border p-5 space-y-3">
-              <h3 className="font-semibold flex items-center gap-2"><RotateCw className="w-4 h-4 text-primary" /> Rotate & Flip</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <h3 className="font-semibold flex items-center gap-2">
+                <RotateCw className="w-4 h-4 text-primary" /> Rotate &amp; Flip
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <Button variant="outline" size="sm" onClick={() => rotate('transpose=1', 'Rotating 90° CW...')} disabled={isProcessing} className="border-border text-sm">90° CW</Button>
                 <Button variant="outline" size="sm" onClick={() => rotate('transpose=2', 'Rotating 90° CCW...')} disabled={isProcessing} className="border-border text-sm">90° CCW</Button>
                 <Button variant="outline" size="sm" onClick={() => rotate('transpose=1,transpose=1', 'Rotating 180°...')} disabled={isProcessing} className="border-border text-sm">180°</Button>
                 <Button variant="outline" size="sm" onClick={() => rotate('hflip', 'Flipping horizontal...')} disabled={isProcessing} className="border-border text-sm">Flip H</Button>
+                <Button variant="outline" size="sm" onClick={() => rotate('vflip', 'Flipping vertical...')} disabled={isProcessing} className="border-border text-sm">Flip V</Button>
               </div>
             </div>
 
             {/* Speed Changer */}
             <div className="rounded-lg bg-card border border-border p-5 space-y-3">
-              <h3 className="font-semibold flex items-center gap-2"><Gauge className="w-4 h-4 text-primary" /> Speed Changer</h3>
+              <h3 className="font-semibold flex items-center gap-2">
+                <Gauge className="w-4 h-4 text-primary" /> Speed Changer
+              </h3>
               <div className="flex items-center gap-3">
-                <input type="range" min={0.25} max={4} step={0.25} value={speed} onChange={(e) => setSpeed(parseFloat(e.target.value))} className="flex-1" style={{ accentColor: 'hsl(0 100% 62%)' }} />
+                <input
+                  type="range"
+                  aria-label="Playback speed"
+                  min={0.25}
+                  max={4}
+                  step={0.25}
+                  value={speed}
+                  onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                  className="flex-1"
+                  style={{ accentColor: 'hsl(0 100% 62%)' }}
+                />
                 <span className="font-mono text-sm w-12 text-right">{speed}x</span>
               </div>
               <div className="flex gap-1 flex-wrap">
-                {[0.5, 1, 1.5, 2, 3, 4].map((s) => (
-                  <button key={s} onClick={() => setSpeed(s)} className={`px-2 py-1 rounded text-xs border ${speed === s ? 'border-primary bg-primary/5' : 'border-border'}`}>{s}x</button>
+                {[0.25, 0.5, 1, 1.5, 2, 3, 4].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSpeed(s)}
+                    className={`px-2 py-1 rounded text-xs border ${speed === s ? 'border-primary bg-primary/5' : 'border-border'}`}
+                  >
+                    {s}x
+                  </button>
                 ))}
               </div>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={muteSpeedAudio}
+                  onChange={(e) => setMuteSpeedAudio(e.target.checked)}
+                  className="rounded accent-primary"
+                />
+                Mute audio (silent clips are also handled automatically)
+              </label>
               <Button onClick={changeSpeed} disabled={isProcessing || speed === 1} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" size="sm">
                 Apply {speed}x Speed
               </Button>
@@ -135,8 +206,22 @@ export default function UtilitiesTool() {
 
             {/* Screenshot Extractor */}
             <div className="rounded-lg bg-card border border-border p-5 space-y-3">
-              <h3 className="font-semibold flex items-center gap-2"><Camera className="w-4 h-4 text-primary" /> Screenshot</h3>
+              <h3 className="font-semibold flex items-center gap-2">
+                <Camera className="w-4 h-4 text-primary" /> Screenshot
+              </h3>
               <p className="text-sm text-muted-foreground">Seek the video above to the frame you want, then capture.</p>
+              <div className="flex gap-2">
+                {(['png', 'jpeg'] as const).map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => setScreenshotFormat(fmt)}
+                    className={`px-3 py-1 rounded text-xs uppercase border ${screenshotFormat === fmt ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}
+                  >
+                    {fmt}
+                  </button>
+                ))}
+              </div>
               <Button onClick={captureFrame} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" size="sm">
                 Capture Current Frame
               </Button>
@@ -144,11 +229,16 @@ export default function UtilitiesTool() {
 
             {/* Metadata */}
             <div className="rounded-lg bg-card border border-border p-5 space-y-3">
-              <h3 className="font-semibold flex items-center gap-2"><FileText className="w-4 h-4 text-primary" /> Metadata</h3>
+              <h3 className="font-semibold flex items-center gap-2">
+                <FileText className="w-4 h-4 text-primary" /> Metadata
+              </h3>
               <div className="text-sm space-y-1 font-mono text-muted-foreground">
-                <p>File: {fileName}</p>
+                <p className="truncate">File: {fileName}</p>
                 <p>Duration: {formatTime(fileDuration)}</p>
-                <p>Resolution: {fileWidth}×{fileHeight}</p>
+                <p>
+                  Resolution: {fileWidth}×{fileHeight}
+                  {aspectRatio ? ` (${aspectRatio})` : ''}
+                </p>
                 <p>Size: {formatBytes(fileSize)}</p>
               </div>
               <Button variant="outline" size="sm" onClick={stripMetadata} disabled={isProcessing} className="w-full border-border text-sm">
@@ -158,31 +248,65 @@ export default function UtilitiesTool() {
 
             {/* Watermark */}
             <div className="rounded-lg bg-card border border-border p-5 space-y-3 md:col-span-2">
-              <h3 className="font-semibold flex items-center gap-2"><Upload className="w-4 h-4 text-primary" /> Watermark</h3>
-              <div className="flex gap-4 items-start">
-                <div className="flex-1 space-y-3">
+              <h3 className="font-semibold flex items-center gap-2">
+                <Upload className="w-4 h-4 text-primary" /> Watermark
+              </h3>
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <div className="flex-1 w-full space-y-3">
                   <FileDropZone
                     accept="image/*"
                     compact
-                    onFilesSelected={(files) => { if (files[0]) setWatermarkFile(files[0]); }}
+                    onFilesSelected={(files) => {
+                      if (files[0]) setWatermarkFile(files[0]);
+                    }}
                     title={watermarkFile ? watermarkFile.name : 'Upload watermark image (PNG)'}
                     dragTitle="Drop your watermark image here"
                     buttonLabel={watermarkFile ? 'Change Watermark Image' : 'Choose Watermark Image'}
                   />
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Position</label>
-                    <div className="grid grid-cols-3 gap-1 w-24">
-                      {['tl','tc','tr','ml','mc','mr','bl','bc','br'].map((pos) => (
-                        <button
-                          key={pos}
-                          onClick={() => setWatermarkPos(pos)}
-                          className={`w-7 h-7 rounded text-xs border ${watermarkPos === pos ? 'border-primary bg-primary/10' : 'border-border bg-surface-elevated'}`}
+                  <div className="flex flex-wrap gap-6 items-start">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Position</label>
+                      <div className="grid grid-cols-3 gap-1 w-24">
+                        {['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map((pos) => (
+                          <button
+                            key={pos}
+                            type="button"
+                            aria-label={`Position ${pos}`}
+                            onClick={() => setWatermarkPos(pos)}
+                            className={`w-7 h-7 rounded text-xs border ${watermarkPos === pos ? 'border-primary bg-primary/10' : 'border-border bg-surface-elevated'}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2 flex-1 min-w-[180px]">
+                      <div>
+                        <label className="text-xs text-muted-foreground block">Size: {watermarkScale}% width</label>
+                        <input
+                          type="range"
+                          min={5}
+                          max={50}
+                          step={5}
+                          value={watermarkScale}
+                          onChange={(e) => setWatermarkScale(Number(e.target.value))}
+                          className="w-full"
                         />
-                      ))}
+                      </div>
+                      <div>
+                        <label className="text-xs text-muted-foreground block">Opacity: {watermarkOpacity}%</label>
+                        <input
+                          type="range"
+                          min={10}
+                          max={100}
+                          step={5}
+                          value={watermarkOpacity}
+                          onChange={(e) => setWatermarkOpacity(Number(e.target.value))}
+                          className="w-full"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
-                <Button onClick={addWatermark} disabled={isProcessing || !watermarkFile} className="bg-primary hover:bg-primary/90 text-primary-foreground mt-6">
+                <Button onClick={addWatermark} disabled={isProcessing || !watermarkFile} className="bg-primary hover:bg-primary/90 text-primary-foreground sm:mt-6">
                   Add Watermark
                 </Button>
               </div>

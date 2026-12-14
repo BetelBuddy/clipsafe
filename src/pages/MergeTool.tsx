@@ -4,6 +4,12 @@ import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegSession, fetchFile, formatBytes, formatTime } from '@/lib/ffmpeg';
+import {
+  MERGE_RESOLUTION_PRESETS,
+  buildMergeNormalizedArgs,
+  computeAspectRatio,
+  type MergeClipMeta,
+} from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
 import { ReorderButtons } from '@/components/ui/ReorderButtons';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
@@ -58,6 +64,8 @@ function MergeFileRow({
     requireAlt: true,
   });
 
+  const aspect = computeAspectRatio(item.width, item.height);
+
   return (
     <div
       ref={rowRef}
@@ -78,7 +86,8 @@ function MergeFileRow({
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{item.file.name}</p>
         <p className="text-xs text-muted-foreground font-mono">
-          {formatTime(item.duration)} · {item.width}×{item.height} · {formatBytes(item.file.size)}
+          {formatTime(item.duration)} · {item.width}×{item.height}
+          {aspect ? ` (${aspect})` : ''} · {formatBytes(item.file.size)}
         </p>
       </div>
       <ReorderButtons
@@ -108,6 +117,10 @@ export default function MergeTool() {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [pendingFocus, setPendingFocus] = useState<FocusTarget | null>(null);
+  const [resPreset, setResPreset] = useState('match-first');
+  const [targetFps, setTargetFps] = useState(30);
+  const [fitMode, setFitMode] = useState<'pad' | 'crop'>('pad');
+  const [forceNormalize, setForceNormalize] = useState(true);
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const upRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const downRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -183,6 +196,7 @@ export default function MergeTool() {
 
   const allSameRes = files.length > 1 && files.every((f) => f.width === files[0].width && f.height === files[0].height);
   const totalDuration = files.reduce((a, f) => a + f.duration, 0);
+  const totalSize = files.reduce((a, f) => a + f.file.size, 0);
 
   const handleMerge = async () => {
     if (files.length < 2) return;
@@ -194,23 +208,70 @@ export default function MergeTool() {
         retry: () => handleMerge(),
       },
       async ({ ffmpeg, trackFile, exec }) => {
-        let concatList = '';
-        for (let i = 0; i < files.length; i++) {
-          const name = `input${i}.mp4`;
-          trackFile(name);
-          await ffmpeg.writeFile(name, await fetchFile(files[i].file));
-          concatList += `file '${name}'\n`;
+        const useFastCopy = allSameRes && !forceNormalize && resPreset === 'match-first';
+
+        if (useFastCopy) {
+          let concatList = '';
+          for (let i = 0; i < files.length; i++) {
+            const name = `input${i}.mp4`;
+            trackFile(name);
+            await ffmpeg.writeFile(name, await fetchFile(files[i].file));
+            concatList += `file '${name}'\n`;
+          }
+          trackFile('list.txt');
+          trackFile('merged_video.mp4');
+          await ffmpeg.writeFile('list.txt', concatList);
+          await exec(['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', '-movflags', '+faststart', '-y', 'merged_video.mp4']);
+        } else {
+          // Probe each clip for audio and normalize resolution/fps/SAR/audio cleanly
+          const clipMetas: MergeClipMeta[] = [];
+          for (let i = 0; i < files.length; i++) {
+            const name = `input${i}.mp4`;
+            trackFile(name);
+            await ffmpeg.writeFile(name, await fetchFile(files[i].file));
+
+            let hasAudio = false;
+            const onProbeLog = ({ message }: { message: string }) => {
+              if (/Stream #\d+:\d+.*:\s*Audio:/i.test(message)) {
+                hasAudio = true;
+              }
+            };
+            ffmpeg.on('log', onProbeLog);
+            try {
+              await ffmpeg.exec(['-hide_banner', '-i', name]);
+            } catch {
+              // Expected for metadata-only probe
+            } finally {
+              if (typeof ffmpeg.off === 'function') {
+                ffmpeg.off('log', onProbeLog);
+              }
+            }
+
+            clipMetas.push({
+              inputName: name,
+              duration: files[i].duration,
+              width: files[i].width,
+              height: files[i].height,
+              hasAudio,
+            });
+          }
+
+          const preset = MERGE_RESOLUTION_PRESETS.find((p) => p.id === resPreset);
+          const targetWidth = preset && preset.w > 0 ? preset.w : files[0].width || 1280;
+          const targetHeight = preset && preset.h > 0 ? preset.h : files[0].height || 720;
+
+          const { args, outputFileName } = buildMergeNormalizedArgs({
+            clips: clipMetas,
+            targetWidth,
+            targetHeight,
+            targetFps,
+            fitMode,
+          });
+          trackFile(outputFileName);
+          await exec(args);
         }
-        trackFile('list.txt');
-        trackFile('output.mp4');
-        await ffmpeg.writeFile('list.txt', concatList);
 
-        const args = allSameRes
-          ? ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', 'output.mp4']
-          : ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c:v', 'libx264', '-c:a', 'aac', '-vf', `scale=${files[0].width}:${files[0].height}`, 'output.mp4'];
-
-        await exec(args);
-        const data = await ffmpeg.readFile('output.mp4');
+        const data = await ffmpeg.readFile('merged_video.mp4');
         const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
         const url = URL.createObjectURL(blob);
 
@@ -223,7 +284,9 @@ export default function MergeTool() {
     <div className="max-w-4xl mx-auto space-y-6 relative">
       <div>
         <h1 className="text-2xl font-bold">Merge Videos</h1>
-        <p className="text-sm text-muted-foreground mt-1">Join multiple videos into one</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Join multiple videos into one with automatic resolution, FPS &amp; audio normalization
+        </p>
       </div>
 
       {/* Drop zone */}
@@ -240,7 +303,7 @@ export default function MergeTool() {
 
       {/* File list */}
       {files.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div role="list" aria-label="Videos to merge" className="space-y-2">
             {files.map((f, i) => (
               <MergeFileRow
@@ -262,9 +325,77 @@ export default function MergeTool() {
 
           {/* Compatibility badge */}
           {files.length >= 2 && (
-            <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${allSameRes ? 'bg-green-500/10 text-green-400' : 'bg-secondary/10 text-secondary'}`}>
-              {allSameRes ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-              {allSameRes ? '✓ All files are compatible' : '⚠️ Different resolutions — will re-encode to match'}
+            <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${allSameRes ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}>
+              {allSameRes ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+              {allSameRes
+                ? 'All clips share the same resolution'
+                : 'Mixed resolutions detected — clips will be automatically scaled, padded, and normalized for seamless concat'}
+            </div>
+          )}
+
+          {/* Normalization settings */}
+          {files.length >= 2 && (
+            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="merge-res-select" className="text-xs text-muted-foreground block mb-1">
+                    Output Resolution
+                  </label>
+                  <select
+                    id="merge-res-select"
+                    value={resPreset}
+                    onChange={(e) => setResPreset(e.target.value)}
+                    className="w-full bg-surface-elevated border border-border rounded-md px-2.5 py-1.5 text-xs"
+                  >
+                    {MERGE_RESOLUTION_PRESETS.map((p) => (
+                      <option key={p.id} value={p.id}>{p.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="merge-fps-select" className="text-xs text-muted-foreground block mb-1">
+                    Target FPS
+                  </label>
+                  <select
+                    id="merge-fps-select"
+                    value={targetFps}
+                    onChange={(e) => setTargetFps(Number(e.target.value))}
+                    className="w-full bg-surface-elevated border border-border rounded-md px-2.5 py-1.5 text-xs"
+                  >
+                    <option value={24}>24 FPS</option>
+                    <option value={30}>30 FPS</option>
+                    <option value={60}>60 FPS</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="merge-fit-select" className="text-xs text-muted-foreground block mb-1">
+                    Aspect Fit
+                  </label>
+                  <select
+                    id="merge-fit-select"
+                    value={fitMode}
+                    onChange={(e) => setFitMode(e.target.value as 'pad' | 'crop')}
+                    className="w-full bg-surface-elevated border border-border rounded-md px-2.5 py-1.5 text-xs"
+                  >
+                    <option value="pad">Fit with Black Bars (Pad)</option>
+                    <option value="crop">Fill &amp; Center Crop</option>
+                  </select>
+                </div>
+              </div>
+
+              {allSameRes && resPreset === 'match-first' && (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={forceNormalize}
+                    onChange={(e) => setForceNormalize(e.target.checked)}
+                    className="rounded accent-primary"
+                  />
+                  Safe normalize &amp; re-encode (recommended if clips come from different cameras/codecs)
+                </label>
+              )}
             </div>
           )}
 
@@ -275,13 +406,15 @@ export default function MergeTool() {
                 <div
                   key={f.id}
                   className="bg-primary/20 border border-primary/40 rounded-sm flex items-center justify-center text-xs font-mono text-muted-foreground overflow-hidden"
-                  style={{ flex: f.duration }}
+                  style={{ flex: Math.max(0.1, f.duration) }}
                 >
                   {formatTime(f.duration)}
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground mt-2">Total: {formatTime(totalDuration)}</p>
+            <p className="text-xs text-muted-foreground mt-2 font-mono">
+              {files.length} clips · Total Duration: {formatTime(totalDuration)} · Total Size: {formatBytes(totalSize)}
+            </p>
           </div>
 
           <Button

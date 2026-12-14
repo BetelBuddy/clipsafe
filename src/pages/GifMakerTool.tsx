@@ -1,18 +1,28 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegCommand, formatTime } from '@/lib/ffmpeg';
+import { runFFmpegCommand, formatTime, formatBytes } from '@/lib/ffmpeg';
+import {
+  GIF_DITHER_MODES,
+  GIF_LOOP_PRESETS,
+  buildGifArgs,
+  clampTrimRange,
+  estimateGifSizeBytes,
+  type GifDitherMode,
+} from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { AlertCircle } from 'lucide-react';
 
 const resolutions = [
-  { label: '480p', value: 480 },
-  { label: '360p', value: 360 },
-  { label: '240p', value: 240 },
-  { label: '160p', value: 160 },
+  { label: '720px', value: 720 },
+  { label: '480px', value: 480 },
+  { label: '360px', value: 360 },
+  { label: '240px', value: 240 },
+  { label: '160px', value: 160 },
 ];
 
 export interface GifMakerToolProps {
@@ -21,21 +31,47 @@ export interface GifMakerToolProps {
 
 export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {}) {
   const { file, fileDuration, outputUrl, isProcessing } = useVideoStore();
-  const [fps, setFps] = useState(10);
+  const [fps, setFps] = useState(12);
   const [maxWidth, setMaxWidth] = useState(480);
   const [startTime, setStartTime] = useState(0);
   const [endTime, setEndTime] = useState(5);
+  const [dither, setDither] = useState<GifDitherMode>('sierra2_4a');
+  const [loopCount, setLoopCount] = useState(0);
+
+  useEffect(() => {
+    if (fileDuration > 0) {
+      setStartTime(0);
+      setEndTime(Number(Math.min(5, fileDuration).toFixed(2)));
+    }
+  }, [fileDuration]);
+
+  const { start, end, error: rangeError } = useMemo(
+    () => clampTrimRange(startTime, endTime, fileDuration > 0 ? fileDuration : undefined),
+    [startTime, endTime, fileDuration]
+  );
+
+  const clipDuration = Math.max(0, end - start);
+  const estimatedFrames = Math.round(clipDuration * fps);
+  const estimatedBytes = useMemo(
+    () => estimateGifSizeBytes({ durationSec: clipDuration, fps, width: maxWidth, dither }),
+    [clipDuration, fps, maxWidth, dither]
+  );
 
   const handleConvert = async () => {
     if (!file) return;
-    const end = Math.min(endTime, fileDuration);
-    await runFFmpegCommand(
-      file,
-      ['-ss', String(startTime), '-to', String(end), '-i', 'input',
-        '-vf', `fps=${fps},scale=${maxWidth}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
-        '-loop', '0', 'output.gif'],
-      'output.gif'
-    );
+    const { args, outputFileName, error } = buildGifArgs({
+      startTime,
+      endTime,
+      duration: fileDuration > 0 ? fileDuration : undefined,
+      fps,
+      width: maxWidth,
+      dither,
+      loopCount,
+    });
+    if (error) return;
+    await runFFmpegCommand(file, args, outputFileName, {
+      label: 'Generating 2-pass palette GIF...',
+    });
   };
 
   return (
@@ -44,7 +80,9 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
       {!embedded && (
         <div>
           <h1 className="text-2xl font-bold">GIF Maker</h1>
-          <p className="text-muted-foreground mt-1">Convert any video clip to an animated GIF</p>
+          <p className="text-muted-foreground mt-1">
+            Convert any video clip to a crisp 2-pass palette animated GIF
+          </p>
         </div>
       )}
 
@@ -53,39 +91,141 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
       {file && !outputUrl && (
         <div className="space-y-6 rounded-lg bg-card border border-border p-6">
           <div>
-            <label className="text-sm font-medium mb-2 block">Time Range</label>
-            <div className="flex gap-4 items-center font-mono-tech text-sm">
-              <input type="number" min={0} max={fileDuration} step={0.1} value={startTime}
-                onChange={e => setStartTime(Number(e.target.value))}
-                className="w-24 bg-muted border border-border rounded px-2 py-1" />
+            <label className="text-sm font-medium mb-2 block">Time Range (seconds)</label>
+            <div className="flex flex-wrap gap-3 items-center font-mono-tech text-sm">
+              <input
+                type="number"
+                aria-label="GIF start time"
+                min={0}
+                max={fileDuration || undefined}
+                step={0.1}
+                value={startTime}
+                onChange={(e) => setStartTime(Math.max(0, Number(e.target.value) || 0))}
+                className="w-24 bg-muted border border-border rounded px-2 py-1"
+              />
               <span className="text-muted-foreground">to</span>
-              <input type="number" min={0} max={fileDuration} step={0.1} value={endTime}
-                onChange={e => setEndTime(Number(e.target.value))}
-                className="w-24 bg-muted border border-border rounded px-2 py-1" />
-              <span className="text-muted-foreground">({formatTime(Math.min(endTime, fileDuration) - startTime)} clip)</span>
+              <input
+                type="number"
+                aria-label="GIF end time"
+                min={0}
+                max={fileDuration || undefined}
+                step={0.1}
+                value={endTime}
+                onChange={(e) => setEndTime(Math.max(0, Number(e.target.value) || 0))}
+                className="w-24 bg-muted border border-border rounded px-2 py-1"
+              />
+              <span className="text-muted-foreground">
+                ({formatTime(clipDuration)} · ~{estimatedFrames} frames)
+              </span>
             </div>
+            {rangeError && (
+              <div className="mt-2 rounded-md border border-destructive/50 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{rangeError}</span>
+              </div>
+            )}
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">Frame Rate: {fps} FPS</label>
-            <Slider min={5} max={30} step={1} value={[fps]} onValueChange={v => setFps(v[0])} />
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-medium">Frame Rate: {fps} FPS</label>
+              <div className="flex gap-1.5">
+                {[10, 15, 24].map((presetFps) => (
+                  <button
+                    key={presetFps}
+                    type="button"
+                    onClick={() => setFps(presetFps)}
+                    className={cn(
+                      'px-2 py-0.5 rounded text-xs border transition-colors',
+                      fps === presetFps
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {presetFps}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Slider min={5} max={30} step={1} value={[fps]} onValueChange={(v) => setFps(v[0])} />
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-3 block">Max Width</label>
-            <div className="flex gap-2">
-              {resolutions.map(r => (
-                <button key={r.value} onClick={() => setMaxWidth(r.value)}
-                  className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
-                    maxWidth === r.value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-                  )}>
+            <label className="text-sm font-medium mb-2 block">Max Width</label>
+            <div className="flex flex-wrap gap-2">
+              {resolutions.map((r) => (
+                <button
+                  key={r.value}
+                  type="button"
+                  onClick={() => setMaxWidth(r.value)}
+                  className={cn(
+                    'px-3.5 py-2 rounded-md text-sm border transition-colors',
+                    maxWidth === r.value
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
                   {r.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <Button onClick={handleConvert} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+          <div>
+            <label className="text-sm font-medium mb-2 block">Palette Dithering Mode</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {GIF_DITHER_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setDither(m.id)}
+                  className={cn(
+                    'text-left px-3 py-2 rounded-md border transition-colors',
+                    dither === m.id
+                      ? 'border-primary bg-primary/10 text-foreground'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <p className="text-xs font-semibold">{m.label}</p>
+                  <p className="text-[11px] opacity-80">{m.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Loop Count</label>
+            <div className="flex flex-wrap gap-2">
+              {GIF_LOOP_PRESETS.map((lp) => (
+                <button
+                  key={lp.value}
+                  type="button"
+                  onClick={() => setLoopCount(lp.value)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-xs border transition-colors',
+                    loopCount === lp.value
+                      ? 'border-primary bg-primary/10 text-primary font-medium'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {lp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-surface-elevated border border-border p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground">Estimated GIF Size (2-pass palette):</span>
+            <span className="font-mono font-semibold text-foreground">
+              ~{formatBytes(estimatedBytes)} ({estimatedFrames} frames @ {maxWidth}px)
+            </span>
+          </div>
+
+          <Button
+            onClick={handleConvert}
+            disabled={isProcessing || Boolean(rangeError)}
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+          >
             Create GIF
           </Button>
         </div>
