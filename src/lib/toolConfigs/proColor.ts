@@ -1,20 +1,38 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import {
+  clampNum,
+  EVEN_SCALE_FILTER,
+  sanitizeOption,
+  withEvenDimensions,
+} from './videoFilterHelpers';
+
+const LOG_PROFILE_CURVES: Record<'slog3' | 'clog' | 'vlog' | 'dlog', string> = {
+  slog3: '0/0 0.14/0.05 0.42/0.46 0.78/0.88 1/1',
+  clog: '0/0 0.16/0.08 0.5/0.52 0.84/0.91 1/1',
+  vlog: '0/0 0.12/0.04 0.45/0.48 0.8/0.9 1/1',
+  dlog: '0/0 0.18/0.07 0.5/0.51 0.85/0.93 1/1',
+};
 
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
     title: 'LUT Import (.cube)',
-    description: 'Apply a real 3D .cube LUT file to your video, or choose from built-in cinematic studio grades.',
+    description: 'Apply a real 3D .cube or .3dl LUT file to your video with selectable interpolation, or choose from built-in cinematic studio grades.',
     extraFile: {
       id: 'lut',
-      label: '3D LUT File (.cube)',
-      description: 'Optional: upload a standard .cube LUT file. If omitted, the selected built-in grade preset is applied.',
+      label: '3D LUT File (.cube / .3dl)',
+      description: 'Optional: upload a standard .cube or .3dl LUT file. If omitted, the selected built-in grade preset is applied.',
       accept: '.cube,.3dl',
       mountName: 'custom.cube',
       required: false,
     },
     params: [
+      { id: 'interp', label: '3D LUT Interpolation (.cube)', type: 'select', defaultValue: 'tetrahedral', options: [
+        { label: 'Tetrahedral (Highest Accuracy)', value: 'tetrahedral' },
+        { label: 'Trilinear (Balanced)', value: 'trilinear' },
+        { label: 'Nearest (Fastest)', value: 'nearest' },
+      ] },
       { id: 'fallbackPreset', label: 'Built-in Grade (when no .cube uploaded)', type: 'select', defaultValue: 'cinema', options: [
         { label: 'Cinema Teal & Gold', value: 'cinema' },
         { label: 'Moody Nordic', value: 'nordic' },
@@ -27,9 +45,17 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const post = `,eq=contrast=${p.contrast}:saturation=${p.saturation}`;
+      const interp = sanitizeOption(p.interp, ['tetrahedral', 'trilinear', 'nearest'] as const, 'tetrahedral');
+      const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const sat = clampNum(p.saturation, 1.05, 0.5, 1.8, 2);
+      const post = `,eq=contrast=${contrast}:saturation=${sat}`;
       if (ctx?.hasExtraFile && ctx.extraFileName) {
-        return buildVideoFilterArgs(`lut3d=file=${ctx.extraFileName}${post}`, p, ext, { prefix: 'lut_graded' });
+        return buildVideoFilterArgs(
+          withEvenDimensions(`lut3d=file=${ctx.extraFileName}:interp=${interp}${post}`),
+          p,
+          ext,
+          { prefix: 'lut_graded' }
+        );
       }
       const presetMap: Record<string, string> = {
         cinema: 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12',
@@ -37,8 +63,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
         blockbuster: 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14',
         commercial: 'curves=preset=medium_contrast',
       };
-      const base = presetMap[String(p.fallbackPreset)] || presetMap.cinema;
-      return buildVideoFilterArgs(`${base}${post}`, p, ext, { prefix: 'lut_graded' });
+      const fallbackPreset = sanitizeOption(p.fallbackPreset, ['cinema', 'nordic', 'blockbuster', 'commercial'] as const, 'cinema');
+      return buildVideoFilterArgs(withEvenDimensions(`${presetMap[fallbackPreset]}${post}`), p, ext, { prefix: 'lut_graded' });
     },
   },
 
@@ -59,9 +85,12 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Neon Night', values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15 } },
     ],
     buildArgs: (p, ext) => {
-      const t = Number(p.tealShadows) || 0.16;
-      const o = Number(p.orangeHighlights) || 0.18;
-      const vf = `colorbalance=rs=${(-t).toFixed(2)}:gs=${(t * 0.25).toFixed(2)}:bs=${t.toFixed(2)}:rh=${o.toFixed(2)}:gh=${(o * 0.35).toFixed(2)}:bh=${(-o).toFixed(2)},eq=contrast=${p.contrast}`;
+      const t = clampNum(p.tealShadows, 0.16, 0, 0.4, 2);
+      const o = clampNum(p.orangeHighlights, 0.18, 0, 0.4, 2);
+      const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
+      const vf = withEvenDimensions(
+        `colorbalance=rs=${(-t).toFixed(2)}:gs=${(t * 0.25).toFixed(2)}:bs=${t.toFixed(2)}:rh=${o.toFixed(2)}:gh=${(o * 0.35).toFixed(2)}:bh=${(-o).toFixed(2)},eq=contrast=${contrast}`
+      );
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'orange_teal' });
     },
   },
@@ -78,13 +107,16 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
+      const contrast = clampNum(p.contrast, 1.12, 0.85, 1.6, 2);
+      const sat = clampNum(p.saturation, 1.1, 0.6, 1.6, 2);
+      const grain = Math.round(clampNum(p.grain, 10, 0, 35, 0));
       const parts = [
         `curves=preset=medium_contrast`,
-        `eq=contrast=${p.contrast}:saturation=${p.saturation}`,
+        `eq=contrast=${contrast}:saturation=${sat}`,
         `colorbalance=rs=-0.04:bs=0.05:rh=0.06:bh=-0.04`,
       ];
-      if (Number(p.grain) > 0) parts.push(`noise=alls=${p.grain}:allf=t+u`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'film_print' });
+      if (grain > 0) parts.push(`noise=alls=${grain}:allf=t+u`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'film_print' });
     },
   },
 
@@ -100,13 +132,15 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const w = Number(p.warmth) || 0.12;
+      const w = clampNum(p.warmth, 0.12, 0, 0.35, 2);
+      const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
+      const grain = Math.round(clampNum(p.grain, 8, 0, 25, 0));
       const parts = [
-        `eq=saturation=${p.saturation}:contrast=1.04:gamma=1.04`,
+        `eq=saturation=${sat}:contrast=1.04:gamma=1.04`,
         `colorbalance=rm=${w.toFixed(2)}:gm=${(w * 0.3).toFixed(2)}:bm=${(-w * 0.8).toFixed(2)}:rh=${(w * 0.8).toFixed(2)}:bh=${(-w * 0.5).toFixed(2)}`,
       ];
-      if (Number(p.grain) > 0) parts.push(`noise=alls=${p.grain}:allf=t+u`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'portra' });
+      if (grain > 0) parts.push(`noise=alls=${grain}:allf=t+u`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'portra' });
     },
   },
 
@@ -121,10 +155,14 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    getPreviewStyle: (p) => ({ filter: `saturate(${p.saturation}) contrast(${p.contrast})` }),
+    getPreviewStyle: (p) => ({
+      filter: `saturate(${clampNum(p.saturation, 1.38, 1, 2, 2)}) contrast(${clampNum(p.contrast, 1.14, 0.9, 1.6, 2)})`,
+    }),
     buildArgs: (p, ext) => {
-      const g = Number(p.greenBoost) || 0.08;
-      const vf = `eq=saturation=${p.saturation}:contrast=${p.contrast},colorbalance=gm=${g.toFixed(2)}:rm=${(g * 0.4).toFixed(2)}:bs=0.05`;
+      const sat = clampNum(p.saturation, 1.38, 1.0, 2.0, 2);
+      const contrast = clampNum(p.contrast, 1.14, 0.9, 1.6, 2);
+      const g = clampNum(p.greenBoost, 0.08, 0, 0.25, 2);
+      const vf = withEvenDimensions(`eq=saturation=${sat}:contrast=${contrast},colorbalance=gm=${g.toFixed(2)}:rm=${(g * 0.4).toFixed(2)}:bs=0.05`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'velvia' });
     },
   },
@@ -141,13 +179,15 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const r = Number(p.redRichness) || 0.14;
+      const contrast = clampNum(p.contrast, 1.18, 0.9, 1.7, 2);
+      const r = clampNum(p.redRichness, 0.14, 0, 0.35, 2);
+      const grain = Math.round(clampNum(p.grain, 6, 0, 24, 0));
       const parts = [
-        `eq=contrast=${p.contrast}:saturation=1.12`,
+        `eq=contrast=${contrast}:saturation=1.12`,
         `colorbalance=rm=${r.toFixed(2)}:bm=${(-r * 0.5).toFixed(2)}:rs=0.05:bs=-0.06`,
       ];
-      if (Number(p.grain) > 0) parts.push(`noise=alls=${p.grain}:allf=t+u`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'kodachrome' });
+      if (grain > 0) parts.push(`noise=alls=${grain}:allf=t+u`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'kodachrome' });
     },
   },
 
@@ -163,8 +203,10 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const gamma = Number(p.highlightRolloff) || 0.85;
-      const vf = `curves=m='0/0 0.25/0.21 0.5/0.52 0.8/0.86 1/0.97',eq=contrast=${p.contrast}:saturation=${p.saturation}:gamma=${gamma.toFixed(2)}`;
+      const gamma = clampNum(p.highlightRolloff, 0.85, 0.5, 1.2, 2);
+      const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
+      const sat = clampNum(p.saturation, 1.08, 0.5, 1.6, 2);
+      const vf = withEvenDimensions(`curves=m='0/0 0.25/0.21 0.5/0.52 0.8/0.86 1/0.97',eq=contrast=${contrast}:saturation=${sat}:gamma=${gamma.toFixed(2)}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'aces' });
     },
   },
@@ -172,7 +214,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LogToRec709Tool: {
     id: 'log-to-rec709',
     title: 'Log to Rec.709',
-    description: 'Convert flat camera Log footage (S-Log, C-Log, V-Log, D-Log) into punchy Rec.709 broadcast color.',
+    description: 'Convert flat camera Log footage (S-Log3, C-Log, V-Log, D-Log) into punchy Rec.709 broadcast color using profile-specific tone curves.',
     params: [
       { id: 'profile', label: 'Camera Log Profile', type: 'select', defaultValue: 'slog3', options: [
         { label: 'Sony S-Log3', value: 'slog3' },
@@ -189,10 +231,16 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
     presets: [
       { label: 'S-Log3 Standard', values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88 } },
       { label: 'C-Log Natural', values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94 } },
+      { label: 'V-Log Cinema', values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9 } },
       { label: 'D-Log Vivid', values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9 } },
     ],
     buildArgs: (p, ext) => {
-      const vf = `curves=m='0/0 0.15/0.07 0.5/0.5 0.85/0.92 1/1',eq=contrast=${p.contrast}:saturation=${p.saturation}:gamma=${p.gamma}`;
+      const profile = sanitizeOption(p.profile, ['slog3', 'clog', 'vlog', 'dlog'] as const, 'slog3');
+      const contrast = clampNum(p.contrast, 1.32, 1.0, 1.8, 2);
+      const sat = clampNum(p.saturation, 1.35, 1.0, 2.0, 2);
+      const gamma = clampNum(p.gamma, 0.92, 0.65, 1.35, 2);
+      const curve = LOG_PROFILE_CURVES[profile];
+      const vf = withEvenDimensions(`curves=m='${curve}',eq=contrast=${contrast}:saturation=${sat}:gamma=${gamma}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'rec709' });
     },
   },
@@ -209,7 +257,10 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const vf = `curves=m='0/0 0.2/0.14 0.5/0.52 0.85/0.9 1/0.98',eq=gamma=${p.highlightCompress}:contrast=${p.contrast}:saturation=${p.saturation}`;
+      const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
+      const contrast = clampNum(p.contrast, 1.22, 0.9, 1.7, 2);
+      const sat = clampNum(p.saturation, 1.28, 0.8, 1.8, 2);
+      const vf = withEvenDimensions(`curves=m='0/0 0.2/0.14 0.5/0.52 0.85/0.9 1/0.98',eq=gamma=${hc}:contrast=${contrast}:saturation=${sat}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'sdr' });
     },
   },
@@ -226,10 +277,13 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     getPreviewStyle: (p) => ({
-      filter: `contrast(${p.contrast}) brightness(${1 + Number(p.brightness)}) saturate(${p.saturation})`,
+      filter: `contrast(${clampNum(p.contrast, 1.24, 1, 1.7, 2)}) brightness(${(1 + clampNum(p.brightness, 0.04, 0, 0.2, 2)).toFixed(2)}) saturate(${clampNum(p.saturation, 1.26, 1, 1.8, 2)})`,
     }),
     buildArgs: (p, ext) => {
-      const vf = `eq=contrast=${p.contrast}:brightness=${p.brightness}:saturation=${p.saturation},unsharp=5:5:0.5:5:5:0`;
+      const contrast = clampNum(p.contrast, 1.24, 1.0, 1.7, 2);
+      const brightness = clampNum(p.brightness, 0.04, 0, 0.2, 3);
+      const sat = clampNum(p.saturation, 1.26, 1.0, 1.8, 2);
+      const vf = withEvenDimensions(`eq=contrast=${contrast}:brightness=${brightness}:saturation=${sat},unsharp=5:5:0.5:5:5:0`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'hdr_look' });
     },
   },
@@ -250,12 +304,13 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const s = Number(p.strength) || 0.5;
+      const targetLook = sanitizeOption(p.targetLook, ['neutral', 'warm', 'cool', 'bright'] as const, 'neutral');
+      const s = clampNum(p.strength, 0.5, 0.1, 1, 2);
       let bal = 'rm=0:gm=0:bm=0';
-      if (p.targetLook === 'warm') bal = `rm=${(s * 0.14).toFixed(2)}:bm=${(-s * 0.12).toFixed(2)}`;
-      else if (p.targetLook === 'cool') bal = `rm=${(-s * 0.1).toFixed(2)}:bm=${(s * 0.16).toFixed(2)}`;
-      else if (p.targetLook === 'bright') bal = `rh=${(s * 0.1).toFixed(2)}:gh=${(s * 0.1).toFixed(2)}:bh=${(s * 0.1).toFixed(2)}`;
-      const vf = `histeq=strength=${(s * 0.35).toFixed(2)}:intensity=${(s * 0.25).toFixed(2)},colorbalance=${bal}`;
+      if (targetLook === 'warm') bal = `rm=${(s * 0.14).toFixed(2)}:bm=${(-s * 0.12).toFixed(2)}`;
+      else if (targetLook === 'cool') bal = `rm=${(-s * 0.1).toFixed(2)}:bm=${(s * 0.16).toFixed(2)}`;
+      else if (targetLook === 'bright') bal = `rh=${(s * 0.1).toFixed(2)}:gh=${(s * 0.1).toFixed(2)}:bh=${(s * 0.1).toFixed(2)}`;
+      const vf = withEvenDimensions(`histeq=strength=${(s * 0.35).toFixed(2)}:intensity=${(s * 0.25).toFixed(2)},colorbalance=${bal}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'color_matched' });
     },
   },
@@ -263,7 +318,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   WhiteBalanceAutoTool: {
     id: 'white-balance-auto',
     title: 'White Balance Fix',
-    description: 'Correct warm tungsten or cool fluorescent color casts with Kelvin temperature and tint controls.',
+    description: 'Correct warm tungsten or cool fluorescent color casts with temperature and tint controls.',
     params: [
       { id: 'warmth', label: 'Temperature (Cool ← 0 → Warm)', type: 'slider', defaultValue: 0, min: -0.4, max: 0.4, step: 0.02 },
       { id: 'tint', label: 'Tint (Green ← 0 → Magenta)', type: 'slider', defaultValue: 0, min: -0.3, max: 0.3, step: 0.02 },
@@ -277,12 +332,12 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Warm Daylight', values: { warmth: 0.14, tint: 0.02, autoBalance: false } },
     ],
     buildArgs: (p, ext) => {
-      const w = Number(p.warmth) || 0;
-      const t = Number(p.tint) || 0;
+      const w = clampNum(p.warmth, 0, -0.4, 0.4, 2);
+      const t = clampNum(p.tint, 0, -0.3, 0.3, 2);
       const parts: string[] = [];
       if (p.autoBalance) parts.push('histeq=strength=0.18:intensity=0.15');
       parts.push(`colorbalance=rm=${w.toFixed(2)}:gm=${(-t).toFixed(2)}:bm=${(-w).toFixed(2)}:rh=${(w * 0.7).toFixed(2)}:bh=${(-w * 0.7).toFixed(2)}`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'white_balance' });
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'white_balance' });
     },
   },
 
@@ -298,13 +353,15 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const w = Number(p.warmth) || 0.08;
+      const w = clampNum(p.warmth, 0.08, -0.2, 0.25, 2);
+      const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
+      const soften = clampNum(p.soften, 1.5, 0, 5, 1);
       const parts = [
-        `eq=saturation=${p.saturation}:gamma=1.03`,
+        `eq=saturation=${sat}:gamma=1.03`,
         `colorbalance=rm=${w.toFixed(2)}:gm=${(w * 0.25).toFixed(2)}:bm=${(-w * 0.6).toFixed(2)}`,
       ];
-      if (Number(p.soften) > 0) parts.push(`hqdn3d=${p.soften}:${p.soften}:2:2`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'skin_tone' });
+      if (soften > 0) parts.push(`hqdn3d=${soften}:${soften}:2:2`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'skin_tone' });
     },
   },
 
@@ -326,11 +383,13 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      if (p.layout === 'fullscreen') {
-        return buildVideoFilterArgs('histogram=display_mode=parade:components=7,scale=trunc(iw/2)*2:trunc(ih/2)*2', p, ext, { prefix: 'rgb_parade' });
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      const scopeSize = sanitizeOption(p.opacity, ['360x200', '540x300'] as const, '360x200');
+      if (layout === 'fullscreen') {
+        return buildVideoFilterArgs(withEvenDimensions('histogram=display_mode=parade:components=7'), p, ext, { prefix: 'rgb_parade' });
       }
-      const [w, h] = String(p.opacity).split('x');
-      const fc = `[0:v]split[main][sc];[sc]histogram=display_mode=parade:components=7,scale=${w}:${h}[scope];[main][scope]overlay=W-w-16:H-h-16`;
+      const [w, h] = scopeSize.split('x');
+      const fc = `[0:v]${EVEN_SCALE_FILTER},split[main][sc];[sc]histogram=display_mode=parade:components=7,scale=${w}:${h}[scope];[main][scope]overlay=W-w-16:H-h-16`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'rgb_parade' });
     },
   },
@@ -354,10 +413,12 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      if (p.layout === 'fullscreen') {
-        return buildVideoFilterArgs(`vectorscope=m=${p.mode}:g=color,scale=512:512`, p, ext, { prefix: 'vectorscope' });
+      const mode = sanitizeOption(p.mode, ['color3', 'color2', 'gray'] as const, 'color3');
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      if (layout === 'fullscreen') {
+        return buildVideoFilterArgs(`vectorscope=m=${mode}:g=color,scale=512:512`, p, ext, { prefix: 'vectorscope' });
       }
-      const fc = `[0:v]split[main][sc];[sc]vectorscope=m=${p.mode}:g=color,scale=260:260[scope];[main][scope]overlay=W-w-16:H-h-16`;
+      const fc = `[0:v]${EVEN_SCALE_FILTER},split[main][sc];[sc]vectorscope=m=${mode}:g=color,scale=260:260[scope];[main][scope]overlay=W-w-16:H-h-16`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'vectorscope' });
     },
   },
@@ -380,10 +441,12 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      if (p.layout === 'fullscreen') {
-        return buildVideoFilterArgs(`waveform=m=${p.mode}:c=1,scale=trunc(iw/2)*2:trunc(ih/2)*2`, p, ext, { prefix: 'waveform' });
+      const mode = sanitizeOption(p.mode, ['column', 'row'] as const, 'column');
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      if (layout === 'fullscreen') {
+        return buildVideoFilterArgs(withEvenDimensions(`waveform=m=${mode}:c=1`), p, ext, { prefix: 'waveform' });
       }
-      const fc = `[0:v]split[main][sc];[sc]waveform=m=${p.mode}:c=1,scale=360:200[scope];[main][scope]overlay=W-w-16:H-h-16`;
+      const fc = `[0:v]${EVEN_SCALE_FILTER},split[main][sc];[sc]waveform=m=${mode}:c=1,scale=360:200[scope];[main][scope]overlay=W-w-16:H-h-16`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'waveform' });
     },
   },
@@ -403,7 +466,11 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`eq=contrast=${p.contrast},pseudocolor=preset=${p.preset}`, p, ext, { prefix: 'false_color' }),
+    buildArgs: (p, ext) => {
+      const preset = sanitizeOption(p.preset, ['viridis', 'turbo', 'magma'] as const, 'viridis');
+      const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`eq=contrast=${contrast},pseudocolor=preset=${preset}`), p, ext, { prefix: 'false_color' });
+    },
   },
 
   ZebraStripesTool: {
@@ -421,11 +488,13 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const th = Math.round((Number(p.ire) / 100) * 255);
-      const vf = p.highlightMode === 'red'
+      const ire = clampNum(p.ire, 90, 65, 100, 0);
+      const mode = sanitizeOption(p.highlightMode, ['red', 'white'] as const, 'red');
+      const th = Math.round((ire / 100) * 255);
+      const vf = mode === 'red'
         ? `lutrgb=r='if(gte(val\\,${th})\\,255\\,val)':g='if(gte(val\\,${th})\\,0\\,val)':b='if(gte(val\\,${th})\\,0\\,val)'`
         : `lut=y='if(gte(val\\,${th})\\,255\\,val)'`;
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'zebra' });
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'zebra' });
     },
   },
 
@@ -441,11 +510,14 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     getPreviewStyle: (p) => ({
-      filter: `brightness(${Math.max(0.2, 1 + Number(p.ev) * 0.22)}) contrast(${p.contrast})`,
+      filter: `brightness(${Math.max(0.2, 1 + clampNum(p.ev, 0.5, -2.5, 2.5, 1) * 0.22).toFixed(2)}) contrast(${clampNum(p.contrast, 1.0, 0.7, 1.5, 2)})`,
     }),
     buildArgs: (p, ext) => {
-      const b = (Number(p.ev) * 0.08).toFixed(3);
-      return buildVideoFilterArgs(`eq=brightness=${b}:gamma=${p.gamma}:contrast=${p.contrast}`, p, ext, { prefix: 'exposure' });
+      const ev = clampNum(p.ev, 0.5, -2.5, 2.5, 2);
+      const gamma = clampNum(p.gamma, 1.05, 0.5, 2.0, 2);
+      const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
+      const b = (ev * 0.08).toFixed(3);
+      return buildVideoFilterArgs(withEvenDimensions(`eq=brightness=${b}:gamma=${gamma}:contrast=${contrast}`), p, ext, { prefix: 'exposure' });
     },
   },
 
@@ -466,9 +538,10 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Reverse Cool/Warm', values: { highlightWarmth: -0.18, shadowCool: -0.15, saturation: 1.0 } },
     ],
     buildArgs: (p, ext) => {
-      const hw = Number(p.highlightWarmth) || 0.18;
-      const sc = Number(p.shadowCool) || 0.16;
-      const vf = `colorbalance=rh=${hw.toFixed(2)}:bh=${(-hw).toFixed(2)}:rs=${(-sc).toFixed(2)}:bs=${sc.toFixed(2)},eq=saturation=${p.saturation}`;
+      const hw = clampNum(p.highlightWarmth, 0.18, -0.4, 0.4, 2);
+      const sc = clampNum(p.shadowCool, 0.16, -0.4, 0.4, 2);
+      const sat = clampNum(p.saturation, 1.05, 0.5, 1.6, 2);
+      const vf = withEvenDimensions(`colorbalance=rh=${hw.toFixed(2)}:bh=${(-hw).toFixed(2)}:rs=${(-sc).toFixed(2)}:bs=${sc.toFixed(2)},eq=saturation=${sat}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'split_tone' });
     },
   },
