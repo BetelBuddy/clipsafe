@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -56,14 +55,7 @@ export default function AudioTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Audio Tools</h1>
-        <p className="text-sm text-muted-foreground mt-1">Remove, extract or replace audio</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell title="Audio Tools" description="Remove, extract or replace audio">
       {file && fileUrl && (
         <Tabs defaultValue="remove" className="space-y-4">
           <TabsList className="bg-surface-elevated border border-border">
@@ -121,9 +113,6 @@ export default function AudioTool() {
           </TabsContent>
         </Tabs>
       )}
-
-      <DownloadOutput />
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

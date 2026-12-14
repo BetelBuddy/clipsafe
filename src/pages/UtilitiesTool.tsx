@@ -1,8 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, runFFmpegSession, formatBytes, formatTime, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { RotateCw, Gauge, Camera, FileText, Upload } from 'lucide-react';
@@ -87,14 +86,10 @@ export default function UtilitiesTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Video Utilities</h1>
-        <p className="text-sm text-muted-foreground mt-1">Rotate, speed, screenshot, watermark and more</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Video Utilities"
+      description="Rotate, speed, screenshot, watermark and more"
+    >
       {file && fileUrl && (
         <>
           {/* Video preview for screenshot */}
@@ -188,12 +183,8 @@ export default function UtilitiesTool() {
               </div>
             </div>
           </div>
-
-          <DownloadOutput />
         </>
       )}
-
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 
@@ -33,16 +31,11 @@ export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }:
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      {!embedded && (
-        <div>
-          <h1 className="text-2xl font-bold">Convert Video</h1>
-          <p className="text-sm text-muted-foreground mt-1">Change format to MP4, WebM, GIF and more</p>
-        </div>
-      )}
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Convert Video"
+      description="Change format to MP4, WebM, GIF and more"
+      hideHeader={embedded}
+    >
       {file && fileUrl && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -75,12 +68,8 @@ export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }:
           >
             Convert to {formats.find((f) => f.id === format)?.label}
           </Button>
-
-          <DownloadOutput />
         </>
       )}
-
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
@@ -19,15 +17,12 @@ export default function ReverseTool() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 relative">
-      <ProcessingOverlay />
-      <div>
-        <h1 className="text-2xl font-bold">Reverse Video</h1>
-        <p className="text-muted-foreground mt-1">Play your video backwards — great for boomerang effects</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Reverse Video"
+      description="Play your video backwards — great for boomerang effects"
+      maxWidth="3xl"
+      subtitleSize="base"
+    >
       {file && !outputUrl && (
         <div className="space-y-4 rounded-lg bg-card border border-border p-6">
           <p className="text-sm text-muted-foreground">
@@ -45,8 +40,6 @@ export default function ReverseTool() {
           </Button>
         </div>
       )}
-
-      <DownloadOutput />
-    </div>
+    </ToolPageShell>
   );
 }

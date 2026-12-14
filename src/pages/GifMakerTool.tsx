@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
@@ -39,17 +37,13 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 relative">
-      <ProcessingOverlay />
-      {!embedded && (
-        <div>
-          <h1 className="text-2xl font-bold">GIF Maker</h1>
-          <p className="text-muted-foreground mt-1">Convert any video clip to an animated GIF</p>
-        </div>
-      )}
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="GIF Maker"
+      description="Convert any video clip to an animated GIF"
+      maxWidth="3xl"
+      subtitleSize="base"
+      hideHeader={embedded}
+    >
       {file && !outputUrl && (
         <div className="space-y-6 rounded-lg bg-card border border-border p-6">
           <div>
@@ -90,8 +84,6 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
           </Button>
         </div>
       )}
-
-      <DownloadOutput />
-    </div>
+    </ToolPageShell>
   );
 }
