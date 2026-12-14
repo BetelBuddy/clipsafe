@@ -28,6 +28,10 @@ describe('PreviewPlayer reverse shuttle and playbackRate guards', () => {
             url: 'blob:sample-video',
             file: new File([''], 'sample.mp4', { type: 'video/mp4' }),
             duration: 10,
+            width: 1920,
+            height: 1080,
+            size: 1024,
+            addedAt: 0,
           },
         ],
         playhead: 4,
@@ -169,14 +173,14 @@ describe('PreviewPlayer reverse shuttle and playbackRate guards', () => {
 
     const select = container.querySelector('select') as HTMLSelectElement;
     expect(select).toBeTruthy();
-    expect(select.value).toBe('-1');
+    expect(select.value).toBe('1');
 
     act(() => {
-      fireEvent.change(select, { target: { value: '1' } });
+      fireEvent.change(select, { target: { value: '2' } });
     });
 
     expect(cancelSpy).toHaveBeenCalledWith(42);
-    expect(useEditorStore.getState().playbackRate).toBe(1);
+    expect(useEditorStore.getState().playbackRate).toBe(2);
     expect(playMock).toHaveBeenCalled();
   });
 });

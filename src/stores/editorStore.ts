@@ -1,28 +1,79 @@
 import { create } from 'zustand';
+import { clampClipSpeed } from '@/lib/clipSpeed';
+import { deleteMediaBlob, type HydratedDraft } from '@/lib/draftStorage';
 
-export type TrackType = 'video' | 'audio' | 'text';
+export const MAX_HISTORY_ENTRIES = 50;
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
+
+export type TrackType = 'video' | 'audio' | 'text' | 'overlay';
+export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
+
+export const ASPECT_RATIO_DIMENSIONS: Record<AspectRatio, { width: number; height: number; label: string }> = {
+  '16:9': { width: 1920, height: 1080, label: '16:9 Landscape' },
+  '9:16': { width: 1080, height: 1920, label: '9:16 Vertical' },
+  '1:1': { width: 1080, height: 1080, label: '1:1 Square' },
+  '4:5': { width: 1080, height: 1350, label: '4:5 Portrait' },
+};
 
 export interface FilterConfig {
   id: string;
   type: string;
+  label?: string;
   params: Record<string, number | string | boolean>;
+}
+
+export interface ClipTransform {
+  x: number; // % offset from center (-100 to 100)
+  y: number; // % offset from center (-100 to 100)
+  scale: number; // 0.1 to 5
+  rotation: number; // degrees (-360 to 360)
+  flipH: boolean;
+  flipV: boolean;
+}
+
+export const DEFAULT_CLIP_TRANSFORM: ClipTransform = {
+  x: 0,
+  y: 0,
+  scale: 1,
+  rotation: 0,
+  flipH: false,
+  flipV: false,
+};
+
+export interface TextClipConfig {
+  text: string;
+  fontSize: number;
+  fontFamily: string;
+  color: string;
+  backgroundColor: string;
+  align: 'left' | 'center' | 'right';
+  bold: boolean;
+  preset?: 'title' | 'subtitle' | 'lower-third' | 'callout';
 }
 
 export interface Clip {
   id: string;
   trackId: string;
+  type?: 'video' | 'audio' | 'image' | 'text' | 'overlay';
   sourceFileId: string;
   sourceFileName: string;
   startOnTimeline: number;
   trimStart: number;
   trimEnd: number;
   duration: number;
+  sourceDuration?: number;
   filters: FilterConfig[];
   color: string;
   label: string;
   opacity: number;
   volume: number;
   speed: number;
+  fadeIn?: number;
+  fadeOut?: number;
+  transform?: ClipTransform;
+  textContent?: TextClipConfig;
+  transitionIn?: string;
+  transitionOut?: string;
 }
 
 export interface Track {
@@ -30,7 +81,9 @@ export interface Track {
   type: TrackType;
   label: string;
   muted: boolean;
+  solo?: boolean;
   locked: boolean;
+  visible?: boolean;
   height: number;
 }
 
@@ -46,6 +99,7 @@ export interface MediaFile {
   type: 'video' | 'audio' | 'image';
   addedAt: number;
   thumbnailUrl?: string;
+  waveform?: number[];
 }
 
 export interface BeatMarker {
@@ -53,14 +107,29 @@ export interface BeatMarker {
   strength: number;
 }
 
-interface HistoryEntry {
+export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
   description: string;
 }
 
-interface EditorState {
+export type HistoryEntry = HistorySnapshot;
+
+export interface SerializableProjectState {
   projectName: string;
+  aspectRatio: AspectRatio;
+  fps: number;
+  tracks: Track[];
+  clips: Record<string, Clip>;
+  duration: number;
+  updatedAt: number;
+}
+
+interface EditorState {
+  projectId: string;
+  projectName: string;
+  aspectRatio: AspectRatio;
+  fps: number;
   mediaFiles: MediaFile[];
   tracks: Track[];
   clips: Record<string, Clip>;
@@ -71,36 +140,63 @@ interface EditorState {
   isPlaying: boolean;
   snapEnabled: boolean;
   playbackRate: number;
-  history: HistoryEntry[];
+  // History stacks (past & future for lossless undo/redo)
+  history: HistorySnapshot[];
+  past: HistoryEntry[];
+  future: HistorySnapshot[];
   historyIndex: number;
-  // Beat sync
+  activeHistoryTransaction: HistoryEntry | null;
+  saveStatus: SaveStatus;
+  hasUnsavedChanges: boolean;
+  // Beat sync & ripple
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  // Accessibility live region
+  liveAnnouncement: string;
+  lastSavedAt: number | null;
 
   setProjectName: (n: string) => void;
+  setAspectRatio: (ratio: AspectRatio) => void;
+  setFps: (fps: number) => void;
   addMediaFile: (file: MediaFile) => void;
   removeMediaFile: (id: string) => void;
-  importAndAddToTimeline: (file: MediaFile) => void;
-  addTrack: (type: TrackType, label?: string) => void;
+  importAndAddToTimeline: (file: MediaFile) => string;
+  importMediaBatchToTimeline: (mediaList: MediaFile[]) => void;
+  addMediaToTimeline: (mediaId: string) => void;
+  addTrack: (type: TrackType, label?: string) => string;
   removeTrack: (id: string) => void;
   toggleTrackMute: (id: string) => void;
+  toggleTrackSolo: (id: string) => void;
   toggleTrackLock: (id: string) => void;
+  toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
-  updateClip: (id: string, updates: Partial<Clip>) => void;
+  addTextClip: (text?: string, startTime?: number) => string;
+  updateClip: (id: string, updates: Partial<Clip>, recordHistory?: boolean) => void;
+  updateClipTransform: (id: string, transform: Partial<ClipTransform>) => void;
   removeClip: (id: string) => void;
-  moveClip: (id: string, newStart: number, newTrackId?: string) => void;
+  rippleDeleteClip: (id: string) => void;
+  moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: boolean) => void;
+  trimClipLeft: (id: string, newStart: number) => void;
+  trimClipRight: (id: string, newDuration: number) => void;
+  nudgeClip: (id: string, deltaSeconds: number) => void;
+  trimClipEdge: (id: string, edge: 'left' | 'right', deltaSeconds: number) => void;
+  moveClipToAdjacentTrack: (id: string, direction: 'up' | 'down') => void;
+  selectAdjacentClip: (direction: 'prev' | 'next') => void;
+  announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
   duplicateSelected: () => void;
   deleteSelected: () => void;
   selectAll: () => void;
   addFilterToClip: (clipId: string, filter: FilterConfig) => void;
+  updateFilterOnClip: (clipId: string, filterId: string, params: Record<string, number | string | boolean>) => void;
   removeFilterFromClip: (clipId: string, filterId: string) => void;
   reorderFilters: (clipId: string, fromIdx: number, toIdx: number) => void;
   setClipOpacity: (clipId: string, opacity: number) => void;
   setClipVolume: (clipId: string, volume: number) => void;
   setClipSpeed: (clipId: string, speed: number) => void;
   setPlayhead: (time: number) => void;
+  stepFrame: (frames: number) => void;
   setPlaying: (v: boolean) => void;
   setZoom: (z: number) => void;
   setDuration: (d: number) => void;
@@ -108,8 +204,13 @@ interface EditorState {
   selectClip: (id: string, multi?: boolean) => void;
   clearSelection: () => void;
   pushHistory: (desc: string) => void;
+  beginHistoryTransaction: (desc: string) => void;
+  commitHistoryTransaction: () => void;
   undo: () => void;
   redo: () => void;
+  setSaveStatus: (status: SaveStatus) => void;
+  setHasUnsavedChanges: (dirty: boolean) => void;
+  hydrateDraft: (draft: HydratedDraft) => void;
   toggleSnap: () => void;
   triggerImport: () => void;
   // Beat sync
@@ -117,20 +218,74 @@ interface EditorState {
   clearBeatMarkers: () => void;
   snapToNearestBeat: () => void;
   toggleRippleMode: () => void;
+  // Persistence
+  setLastSavedAt: (ts: number | null) => void;
+  hydrateProject: (data: SerializableProjectState, mediaFiles: MediaFile[]) => void;
+  resetProject: () => void;
 }
 
-const TRACK_COLORS = ['hsl(0 100% 62%)', 'hsl(210 100% 56%)', 'hsl(142 72% 46%)', 'hsl(48 96% 53%)', 'hsl(280 87% 65%)'];
+const TRACK_COLORS = [
+  'hsl(217 91% 60%)',
+  'hsl(262 83% 58%)',
+  'hsl(142 71% 45%)',
+  'hsl(38 92% 50%)',
+  'hsl(340 82% 52%)',
+  'hsl(188 86% 43%)',
+];
 let colorIdx = 0;
 
 const genId = () => crypto.randomUUID();
 
+function cloneTracks(tracks: Track[]): Track[] {
+  return tracks.map((t) => ({ ...t }));
+}
+
+function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
+  const out: Record<string, Clip> = {};
+  for (const [k, c] of Object.entries(clips)) {
+    out[k] = {
+      ...c,
+      filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
+      transform: c.transform ? { ...c.transform } : undefined,
+      textContent: c.textContent ? { ...c.textContent } : undefined,
+    };
+  }
+  return out;
+}
+
+function defaultTracks(): Track[] {
+  return [
+    { id: 'v1', type: 'video', label: 'V1', muted: false, solo: false, locked: false, visible: true, height: 68 },
+    { id: 't1', type: 'text', label: 'T1', muted: false, solo: false, locked: false, visible: true, height: 44 },
+    { id: 'a1', type: 'audio', label: 'A1', muted: false, solo: false, locked: false, visible: true, height: 52 },
+  ];
+}
+
+function defaultTrackHeight(type: TrackType): number {
+  switch (type) {
+    case 'video': return 68;
+    case 'audio': return 52;
+    case 'overlay': return 52;
+    case 'text': return 44;
+  }
+}
+
+function defaultTrackPrefix(type: TrackType): string {
+  switch (type) {
+    case 'video': return 'V';
+    case 'audio': return 'A';
+    case 'text': return 'T';
+    case 'overlay': return 'FX';
+  }
+}
+
 export const useEditorStore = create<EditorState>((set, get) => ({
+  projectId: 'default-project',
   projectName: 'Untitled Project',
+  aspectRatio: '16:9',
+  fps: 30,
   mediaFiles: [],
-  tracks: [
-    { id: 'v1', type: 'video', label: 'V1', muted: false, locked: false, height: 64 },
-    { id: 'a1', type: 'audio', label: 'A1', muted: false, locked: false, height: 48 },
-  ],
+  tracks: defaultTracks(),
   clips: {},
   playhead: 0,
   zoom: 80,
@@ -140,121 +295,581 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   snapEnabled: true,
   playbackRate: 1,
   history: [],
+  past: [],
+  future: [],
   historyIndex: -1,
+  activeHistoryTransaction: null,
+  saveStatus: 'idle',
+  hasUnsavedChanges: false,
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
+  liveAnnouncement: '',
+  lastSavedAt: null,
+
+  announce: (message) => set({ liveAnnouncement: message }),
 
   setProjectName: (n) => set({ projectName: n }),
+  setAspectRatio: (aspectRatio) => set({ aspectRatio }),
+  setFps: (fps) => set({ fps: Math.max(12, Math.min(120, fps)) }),
   addMediaFile: (file) => set((s) => ({ mediaFiles: [...s.mediaFiles, file] })),
-  removeMediaFile: (id) => set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) })),
+  removeMediaFile: (id) => {
+    const existing = get().mediaFiles.find((f) => f.id === id);
+    if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(existing.url);
+    }
+    void deleteMediaBlob(id);
+    set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
+  },
 
-  // Import media AND auto-add to timeline
   importAndAddToTimeline: (media) => {
-    const s = get();
-    // Add to media bin
-    set((st) => ({ mediaFiles: [...st.mediaFiles, media] }));
+    const beforeClipIds = new Set(Object.keys(get().clips));
+    get().importMediaBatchToTimeline([media]);
+    const afterClips = Object.keys(get().clips);
+    return afterClips.find((id) => !beforeClipIds.has(id)) || afterClips[afterClips.length - 1] || '';
+  },
 
-    // Find or use existing track
-    const trackType = media.type === 'audio' ? 'audio' : 'video';
-    let track = get().tracks.find((t) => t.type === trackType);
+  // Insert an existing MediaBin item onto the timeline without dragging
+  addMediaToTimeline: (mediaId) => {
+    const media = get().mediaFiles.find((f) => f.id === mediaId);
+    if (!media) return;
+
+    const trackType: TrackType = media.type === 'audio' ? 'audio' : 'video';
+    let track = get().tracks.find((t) => t.type === trackType && !t.locked);
     if (!track) {
-      get().addTrack(trackType);
-      track = get().tracks.find((t) => t.type === trackType)!;
+      const newTrackId = get().addTrack(trackType);
+      track = get().tracks.find((t) => t.id === newTrackId)!;
     }
 
-    // Find the end of existing clips on this track
     const existingClips = Object.values(get().clips).filter((c) => c.trackId === track!.id);
     const endTime = existingClips.reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0);
-
+    const clipDuration = media.duration > 0 ? media.duration : 5;
     const clipId = genId();
+
     get().addClip({
       id: clipId,
       trackId: track.id,
+      type: media.type,
       sourceFileId: media.id,
       sourceFileName: media.name,
       startOnTimeline: endTime,
       trimStart: 0,
-      trimEnd: media.duration,
-      duration: media.duration || 5,
+      trimEnd: clipDuration,
+      duration: clipDuration,
+      sourceDuration: media.duration || clipDuration,
       filters: [],
       color: getNextClipColor(),
-      label: media.name.split('.')[0],
+      label: media.name.replace(/\.[^/.]+$/, ''),
       opacity: 1,
       volume: 1,
       speed: 1,
+      fadeIn: 0,
+      fadeOut: 0,
+      transform: { ...DEFAULT_CLIP_TRANSFORM },
+    });
+    set({ selection: [clipId] });
+    get().announce(`Added ${media.name} to track ${track.label}`);
+  },
+
+  // Atomically import a batch of media files and append clips to their tracks
+  importMediaBatchToTimeline: (mediaList) => {
+    if (mediaList.length === 0) return;
+
+    set((s) => {
+      const snapshot: HistorySnapshot = {
+        tracks: cloneTracks(s.tracks),
+        clips: cloneClips(s.clips),
+        description: mediaList.length === 1 ? 'Add clip' : `Import ${mediaList.length} clips`,
+      };
+      const newHistory = [...s.history, snapshot];
+      if (newHistory.length > 60) newHistory.shift();
+
+      const nextTracks = cloneTracks(s.tracks);
+      const ensureTrack = (trackType: 'video' | 'audio'): Track => {
+        const existing = nextTracks.find((t) => t.type === trackType && !t.locked);
+        if (existing) return existing;
+        const prefix = defaultTrackPrefix(trackType);
+        const count = nextTracks.filter((t) => t.type === trackType).length + 1;
+        const newTrack: Track = {
+          id: genId(),
+          type: trackType,
+          label: `${prefix}${count}`,
+          muted: false,
+          solo: false,
+          locked: false,
+          visible: true,
+          height: defaultTrackHeight(trackType),
+        };
+        nextTracks.push(newTrack);
+        return newTrack;
+      };
+
+      const trackEndTimes = new Map<string, number>();
+      for (const clip of Object.values(s.clips)) {
+        const end = clip.startOnTimeline + clip.duration;
+        const prev = trackEndTimes.get(clip.trackId) ?? 0;
+        if (end > prev) trackEndTimes.set(clip.trackId, end);
+      }
+
+      const nextClips: Record<string, Clip> = { ...s.clips };
+      let nextDuration = s.duration;
+      let lastClipId = '';
+
+      for (const media of mediaList) {
+        const trackType = media.type === 'audio' ? 'audio' : 'video';
+        const track = ensureTrack(trackType);
+        const startOnTimeline = trackEndTimes.get(track.id) ?? 0;
+        const clipDuration = media.duration > 0 ? media.duration : 5;
+        const clipId = genId();
+        lastClipId = clipId;
+
+        nextClips[clipId] = {
+          id: clipId,
+          trackId: track.id,
+          type: media.type,
+          sourceFileId: media.id,
+          sourceFileName: media.name,
+          startOnTimeline,
+          trimStart: 0,
+          trimEnd: clipDuration,
+          duration: clipDuration,
+          sourceDuration: media.duration || clipDuration,
+          filters: [],
+          color: getNextClipColor(),
+          label: media.name.replace(/\.[^/.]+$/, ''),
+          opacity: 1,
+          volume: 1,
+          speed: 1,
+          fadeIn: 0,
+          fadeOut: 0,
+          transform: { ...DEFAULT_CLIP_TRANSFORM },
+        };
+
+        const endTime = startOnTimeline + clipDuration;
+        trackEndTimes.set(track.id, endTime);
+        nextDuration = Math.max(nextDuration, endTime + 10);
+      }
+
+      return {
+        mediaFiles: [...s.mediaFiles, ...mediaList],
+        tracks: nextTracks,
+        clips: nextClips,
+        duration: nextDuration,
+        history: newHistory,
+        past: newHistory,
+        future: [],
+        historyIndex: newHistory.length - 1,
+        selection: lastClipId ? [lastClipId] : s.selection,
+        liveAnnouncement: `Imported ${mediaList.length} media item${mediaList.length === 1 ? '' : 's'} to timeline`,
+      };
     });
   },
 
   addTrack: (type, label) => {
     const id = genId();
-    const defaultLabel = label || `${type.charAt(0).toUpperCase()}${get().tracks.filter((t) => t.type === type).length + 1}`;
+    const prefix = defaultTrackPrefix(type);
+    const count = get().tracks.filter((t) => t.type === type).length + 1;
+    const defaultLabel = label || `${prefix}${count}`;
+    get().pushHistory(`Add ${type} track`);
     set((s) => ({
-      tracks: [...s.tracks, { id, type, label: defaultLabel, muted: false, locked: false, height: type === 'video' ? 64 : 48 }],
+      tracks: [
+        ...s.tracks,
+        {
+          id,
+          type,
+          label: defaultLabel,
+          muted: false,
+          solo: false,
+          locked: false,
+          visible: true,
+          height: defaultTrackHeight(type),
+        },
+      ],
     }));
+    return id;
   },
-  removeTrack: (id) => set((s) => ({
-    tracks: s.tracks.filter((t) => t.id !== id),
-    clips: Object.fromEntries(Object.entries(s.clips).filter(([, c]) => c.trackId !== id)),
-  })),
+
+  removeTrack: (id) => {
+    const track = get().tracks.find((t) => t.id === id);
+    if (!track || track.locked) return;
+    get().pushHistory(`Remove track ${track.label}`);
+    set((s) => {
+      const remainingClips = Object.fromEntries(Object.entries(s.clips).filter(([, c]) => c.trackId !== id));
+      return {
+        tracks: s.tracks.filter((t) => t.id !== id),
+        clips: remainingClips,
+        selection: s.selection.filter((selId) => Boolean(remainingClips[selId])),
+      };
+    });
+  },
+
   toggleTrackMute: (id) => set((s) => ({
     tracks: s.tracks.map((t) => (t.id === id ? { ...t, muted: !t.muted } : t)),
   })),
+
+  toggleTrackSolo: (id) => set((s) => ({
+    tracks: s.tracks.map((t) => (t.id === id ? { ...t, solo: !t.solo } : t)),
+  })),
+
   toggleTrackLock: (id) => set((s) => ({
     tracks: s.tracks.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)),
   })),
 
+  toggleTrackVisibility: (id) => set((s) => ({
+    tracks: s.tracks.map((t) => (t.id === id ? { ...t, visible: t.visible === false ? true : false } : t)),
+  })),
+
   addClip: (clip) => {
-    const s = get();
-    s.pushHistory('Add clip');
+    const track = get().tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    get().pushHistory('Add clip');
     set((s) => {
-      const newDuration = Math.max(s.duration, clip.startOnTimeline + clip.duration + 10);
-      return { clips: { ...s.clips, [clip.id]: clip }, duration: newDuration };
+      const normalized: Clip = {
+        ...clip,
+        speed: clampClipSpeed(clip.speed),
+        transform: clip.transform ? { ...DEFAULT_CLIP_TRANSFORM, ...clip.transform } : { ...DEFAULT_CLIP_TRANSFORM },
+        fadeIn: clip.fadeIn ?? 0,
+        fadeOut: clip.fadeOut ?? 0,
+      };
+      const newDuration = Math.max(s.duration, normalized.startOnTimeline + normalized.duration + 10);
+      return { clips: { ...s.clips, [normalized.id]: normalized }, duration: newDuration };
     });
   },
-  updateClip: (id, updates) => {
-    get().pushHistory('Edit clip');
-    set((s) => ({
-      clips: { ...s.clips, [id]: { ...s.clips[id], ...updates } },
-    }));
+
+  addTextClip: (text = 'New Title', startTime) => {
+    let textTrack = get().tracks.find((t) => t.type === 'text' && !t.locked);
+    if (!textTrack) {
+      const newId = get().addTrack('text');
+      textTrack = get().tracks.find((t) => t.id === newId)!;
+    }
+    const clipId = genId();
+    const start = startTime ?? get().playhead;
+    get().addClip({
+      id: clipId,
+      trackId: textTrack.id,
+      type: 'text',
+      sourceFileId: '',
+      sourceFileName: 'Text',
+      startOnTimeline: Math.max(0, start),
+      trimStart: 0,
+      trimEnd: 4,
+      duration: 4,
+      sourceDuration: 60,
+      filters: [],
+      color: 'hsl(280 75% 58%)',
+      label: text.slice(0, 24) || 'Text',
+      opacity: 1,
+      volume: 1,
+      speed: 1,
+      transform: { ...DEFAULT_CLIP_TRANSFORM },
+      textContent: {
+        text,
+        fontSize: 48,
+        fontFamily: 'Inter, system-ui, sans-serif',
+        color: '#ffffff',
+        backgroundColor: 'rgba(0,0,0,0.45)',
+        align: 'center',
+        bold: true,
+        preset: 'title',
+      },
+    });
+    set({ selection: [clipId] });
+    return clipId;
   },
-  removeClip: (id) => {
-    get().pushHistory('Delete clip');
+
+  updateClip: (id, updates, recordHistory = true) => {
+    const existing = get().clips[id];
+    if (!existing) return;
+    const track = get().tracks.find((t) => t.id === existing.trackId);
+    if (track?.locked) return;
+    if (recordHistory) get().pushHistory('Edit clip');
+    const sanitizedUpdates = 'speed' in updates
+      ? { ...updates, speed: clampClipSpeed(updates.speed) }
+      : updates;
     set((s) => {
-      const { [id]: _, ...rest } = s.clips;
-      return { clips: rest, selection: s.selection.filter((x) => x !== id) };
+      const updated = { ...s.clips[id], ...sanitizedUpdates };
+      const newDuration = Math.max(s.duration, updated.startOnTimeline + updated.duration + 5);
+      return {
+        clips: { ...s.clips, [id]: updated },
+        duration: newDuration,
+      };
     });
   },
-  moveClip: (id, newStart, newTrackId) => {
-    get().pushHistory('Move clip');
+
+  updateClipTransform: (id, transform) => {
+    const existing = get().clips[id];
+    if (!existing) return;
+    const track = get().tracks.find((t) => t.id === existing.trackId);
+    if (track?.locked) return;
     set((s) => ({
       clips: {
         ...s.clips,
-        [id]: { ...s.clips[id], startOnTimeline: Math.max(0, newStart), ...(newTrackId ? { trackId: newTrackId } : {}) },
+        [id]: {
+          ...s.clips[id],
+          transform: { ...DEFAULT_CLIP_TRANSFORM, ...s.clips[id].transform, ...transform },
+        },
       },
     }));
   },
 
+  removeClip: (id) => {
+    const clip = get().clips[id];
+    if (!clip) return;
+    const track = get().tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    get().pushHistory('Delete clip');
+    set((s) => {
+      const rest = { ...s.clips };
+      delete rest[id];
+      return { clips: rest, selection: s.selection.filter((x) => x !== id) };
+    });
+  },
+
+  rippleDeleteClip: (id) => {
+    const clip = get().clips[id];
+    if (!clip) return;
+    const track = get().tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    get().pushHistory('Ripple delete clip');
+    const removedEnd = clip.startOnTimeline + clip.duration;
+    const gap = clip.duration;
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      for (const [cid, c] of Object.entries(s.clips)) {
+        if (cid === id) continue;
+        if (c.trackId === clip.trackId && c.startOnTimeline >= removedEnd - 0.001) {
+          nextClips[cid] = { ...c, startOnTimeline: Math.max(0, c.startOnTimeline - gap) };
+        } else {
+          nextClips[cid] = c;
+        }
+      }
+      return { clips: nextClips, selection: s.selection.filter((x) => x !== id) };
+    });
+  },
+
+  moveClip: (id, newStart, newTrackId, recordHistory = true) => {
+    const clip = get().clips[id];
+    if (!clip) return;
+    const sourceTrack = get().tracks.find((t) => t.id === clip.trackId);
+    if (sourceTrack?.locked) return;
+    if (newTrackId) {
+      const targetTrack = get().tracks.find((t) => t.id === newTrackId);
+      if (targetTrack?.locked) return;
+    }
+    if (recordHistory) get().pushHistory('Move clip');
+    const clampedStart = Math.max(0, newStart);
+    set((s) => {
+      const updated = {
+        ...s.clips[id],
+        startOnTimeline: clampedStart,
+        ...(newTrackId ? { trackId: newTrackId } : {}),
+      };
+      const newDuration = Math.max(s.duration, updated.startOnTimeline + updated.duration + 10);
+      return {
+        clips: { ...s.clips, [id]: updated },
+        duration: newDuration,
+      };
+    });
+  },
+
+  trimClipLeft: (id, newStart) => {
+    const clip = get().clips[id];
+    if (!clip) return;
+    const track = get().tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    const clipEnd = clip.startOnTimeline + clip.duration;
+    const minStart = Math.max(0, clip.startOnTimeline - clip.trimStart);
+    const maxStart = clipEnd - 0.1;
+    const clampedStart = Math.max(minStart, Math.min(maxStart, newStart));
+    const delta = clampedStart - clip.startOnTimeline;
+    set((s) => ({
+      clips: {
+        ...s.clips,
+        [id]: {
+          ...s.clips[id],
+          startOnTimeline: clampedStart,
+          trimStart: Math.max(0, clip.trimStart + delta),
+          duration: Math.max(0.1, clip.duration - delta),
+        },
+      },
+    }));
+  },
+
+  trimClipRight: (id, newDuration) => {
+    const clip = get().clips[id];
+    if (!clip) return;
+    const track = get().tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    const maxDur = clip.sourceDuration && clip.type !== 'image' && clip.type !== 'text'
+      ? Math.max(0.1, clip.sourceDuration - clip.trimStart)
+      : 3600;
+    const clampedDur = Math.max(0.1, Math.min(maxDur, newDuration));
+    set((s) => ({
+      clips: {
+        ...s.clips,
+        [id]: {
+          ...s.clips[id],
+          duration: clampedDur,
+          trimEnd: clip.trimStart + clampedDur,
+        },
+      },
+    }));
+  },
+
+  nudgeClip: (id, deltaSeconds) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return;
+    }
+
+    const newStart = Math.max(0, Number((clip.startOnTimeline + deltaSeconds).toFixed(3)));
+    s.moveClip(id, newStart);
+    set((st) => ({
+      duration: Math.max(st.duration, newStart + clip.duration + 10),
+      liveAnnouncement: `Moved ${clip.label} to ${newStart.toFixed(2)}s`,
+    }));
+  },
+
+  trimClipEdge: (id, edge, deltaSeconds) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return;
+    }
+
+    const minDuration = 0.1;
+    if (edge === 'left') {
+      // Clamp delta so startOnTimeline >= 0, trimStart >= 0, and duration >= minDuration
+      const minDelta = -Math.min(clip.startOnTimeline, clip.trimStart);
+      const maxDelta = clip.duration - minDuration;
+      const clampedDelta = Math.max(minDelta, Math.min(maxDelta, deltaSeconds));
+      const newStart = Number((clip.startOnTimeline + clampedDelta).toFixed(3));
+      const newTrimStart = Number((clip.trimStart + clampedDelta).toFixed(3));
+      const newDuration = Number((clip.duration - clampedDelta).toFixed(3));
+
+      s.updateClip(id, {
+        startOnTimeline: newStart,
+        trimStart: newTrimStart,
+        duration: newDuration,
+      });
+      set({
+        liveAnnouncement: `Trimmed ${clip.label} start to ${newStart.toFixed(2)}s, duration ${newDuration.toFixed(2)}s`,
+      });
+    } else {
+      const newDuration = Math.max(minDuration, Number((clip.duration + deltaSeconds).toFixed(3)));
+      const newTrimEnd = Number((clip.trimStart + newDuration).toFixed(3));
+      const newEnd = Number((clip.startOnTimeline + newDuration).toFixed(3));
+
+      s.updateClip(id, {
+        duration: newDuration,
+        trimEnd: newTrimEnd,
+      });
+      set((st) => ({
+        duration: Math.max(st.duration, newEnd + 10),
+        liveAnnouncement: `Trimmed ${clip.label} end to ${newEnd.toFixed(2)}s, duration ${newDuration.toFixed(2)}s`,
+      }));
+    }
+  },
+
+  moveClipToAdjacentTrack: (id, direction) => {
+    const s = get();
+    const clip = s.clips[id];
+    if (!clip) return;
+    const currentIndex = s.tracks.findIndex((t) => t.id === clip.trackId);
+    if (currentIndex === -1) return;
+
+    const currentTrack = s.tracks[currentIndex];
+    if (currentTrack.locked) {
+      set({ liveAnnouncement: `Track ${currentTrack.label} is locked` });
+      return;
+    }
+
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= s.tracks.length) {
+      set({ liveAnnouncement: `${clip.label} is already on the ${direction === 'up' ? 'top' : 'bottom'} track` });
+      return;
+    }
+
+    const targetTrack = s.tracks[targetIndex];
+    if (targetTrack.locked) {
+      set({ liveAnnouncement: `Track ${targetTrack.label} is locked` });
+      return;
+    }
+
+    s.moveClip(id, clip.startOnTimeline, targetTrack.id);
+    set({ liveAnnouncement: `Moved ${clip.label} to track ${targetTrack.label}` });
+  },
+
+  selectAdjacentClip: (direction) => {
+    const s = get();
+    const trackOrder = new Map(s.tracks.map((t, i) => [t.id, i]));
+    const sorted = Object.values(s.clips).sort((a, b) => {
+      if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+      const ta = trackOrder.get(a.trackId) ?? 0;
+      const tb = trackOrder.get(b.trackId) ?? 0;
+      if (ta !== tb) return ta - tb;
+      return a.id.localeCompare(b.id);
+    });
+    if (sorted.length === 0) return;
+
+    const currentId = s.selection[0];
+    const currentIdx = currentId ? sorted.findIndex((c) => c.id === currentId) : -1;
+    let nextIdx: number;
+    if (currentIdx === -1) {
+      nextIdx = direction === 'next' ? 0 : sorted.length - 1;
+    } else {
+      nextIdx = Math.max(0, Math.min(sorted.length - 1, currentIdx + (direction === 'next' ? 1 : -1)));
+    }
+
+    const target = sorted[nextIdx];
+    set({
+      selection: [target.id],
+      liveAnnouncement: `Selected ${target.label} at ${target.startOnTimeline.toFixed(2)}s`,
+    });
+  },
+
   splitClipAtPlayhead: () => {
     const s = get();
-    if (s.selection.length !== 1) return;
-    const clip = s.clips[s.selection[0]];
-    if (!clip) return;
     const splitPoint = s.playhead;
-    if (splitPoint <= clip.startOnTimeline || splitPoint >= clip.startOnTimeline + clip.duration) return;
+    // Split selected clip if one is selected and intersects playhead, otherwise split any unlocked clip under playhead
+    let targetClip: Clip | undefined;
+    if (s.selection.length === 1) {
+      targetClip = s.clips[s.selection[0]];
+    } else {
+      targetClip = Object.values(s.clips).find((c) => {
+        const t = s.tracks.find((tr) => tr.id === c.trackId);
+        return !t?.locked && splitPoint > c.startOnTimeline + 0.05 && splitPoint < c.startOnTimeline + c.duration - 0.05;
+      });
+    }
+    if (!targetClip) return;
+    const track = s.tracks.find((t) => t.id === targetClip!.trackId);
+    if (track?.locked) return;
+    if (splitPoint <= targetClip.startOnTimeline + 0.05 || splitPoint >= targetClip.startOnTimeline + targetClip.duration - 0.05) return;
 
     s.pushHistory('Split clip');
-    const relSplit = splitPoint - clip.startOnTimeline;
-    const leftClip: Clip = { ...clip, duration: relSplit, trimEnd: clip.trimStart + relSplit };
+    const relSplit = splitPoint - targetClip.startOnTimeline;
+    const leftClip: Clip = {
+      ...targetClip,
+      duration: relSplit,
+      trimEnd: targetClip.trimStart + relSplit,
+    };
     const rightClip: Clip = {
-      ...clip,
+      ...targetClip,
       id: genId(),
       startOnTimeline: splitPoint,
-      trimStart: clip.trimStart + relSplit,
-      duration: clip.duration - relSplit,
+      trimStart: targetClip.trimStart + relSplit,
+      duration: targetClip.duration - relSplit,
+      filters: targetClip.filters.map((f) => ({ ...f, id: genId(), params: { ...f.params } })),
     };
     set((st) => ({
-      clips: { ...st.clips, [clip.id]: leftClip, [rightClip.id]: rightClip },
+      clips: { ...st.clips, [targetClip!.id]: leftClip, [rightClip.id]: rightClip },
       selection: [rightClip.id],
     }));
   },
@@ -269,7 +884,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const clip = s.clips[id];
       if (!clip) continue;
       const newId = genId();
-      newClips[newId] = { ...clip, id: newId, startOnTimeline: clip.startOnTimeline + clip.duration + 0.5 };
+      newClips[newId] = {
+        ...clip,
+        id: newId,
+        startOnTimeline: clip.startOnTimeline + clip.duration + 0.2,
+        filters: clip.filters.map((f) => ({ ...f, id: genId(), params: { ...f.params } })),
+      };
       newSelection.push(newId);
     }
     set((st) => ({ clips: { ...st.clips, ...newClips }, selection: newSelection }));
@@ -278,10 +898,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   deleteSelected: () => {
     const s = get();
     if (s.selection.length === 0) return;
+    if (s.rippleMode && s.selection.length === 1) {
+      s.rippleDeleteClip(s.selection[0]);
+      return;
+    }
     s.pushHistory('Delete clips');
     set((st) => {
       const remaining = { ...st.clips };
-      for (const id of st.selection) delete remaining[id];
+      for (const id of st.selection) {
+        const clip = remaining[id];
+        if (!clip) continue;
+        const track = st.tracks.find((t) => t.id === clip.trackId);
+        if (!track?.locked) delete remaining[id];
+      }
       return { clips: remaining, selection: [] };
     });
   },
@@ -289,13 +918,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   selectAll: () => set((s) => ({ selection: Object.keys(s.clips) })),
 
   addFilterToClip: (clipId, filter) => {
-    get().pushHistory('Add filter');
+    const clip = get().clips[clipId];
+    if (!clip) return;
+    get().pushHistory(`Add ${filter.type} filter`);
+    set((s) => ({
+      clips: { ...s.clips, [clipId]: { ...s.clips[clipId], filters: [...s.clips[clipId].filters, filter] } },
+    }));
+  },
+
+  updateFilterOnClip: (clipId, filterId, params) => {
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, filters: [...clip.filters, filter] } } };
+      return {
+        clips: {
+          ...s.clips,
+          [clipId]: {
+            ...clip,
+            filters: clip.filters.map((f) => (f.id === filterId ? { ...f, params: { ...f.params, ...params } } : f)),
+          },
+        },
+      };
     });
   },
+
   removeFilterFromClip: (clipId, filterId) => {
     get().pushHistory('Remove filter');
     set((s) => {
@@ -304,7 +950,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return { clips: { ...s.clips, [clipId]: { ...clip, filters: clip.filters.filter((f) => f.id !== filterId) } } };
     });
   },
+
   reorderFilters: (clipId, fromIdx, toIdx) => {
+    get().pushHistory('Reorder filters');
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
@@ -314,32 +962,41 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return { clips: { ...s.clips, [clipId]: { ...clip, filters } } };
     });
   },
+
   setClipOpacity: (clipId, opacity) => {
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, opacity } } };
+      return { clips: { ...s.clips, [clipId]: { ...clip, opacity: Math.max(0, Math.min(1, opacity)) } } };
     });
   },
+
   setClipVolume: (clipId, volume) => {
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, volume } } };
+      return { clips: { ...s.clips, [clipId]: { ...clip, volume: Math.max(0, Math.min(2, volume)) } } };
     });
   },
+
   setClipSpeed: (clipId, speed) => {
+    const safeSpeed = clampClipSpeed(speed);
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, speed } } };
+      return { clips: { ...s.clips, [clipId]: { ...clip, speed: safeSpeed } } };
     });
   },
 
   setPlayhead: (time) => set({ playhead: Math.max(0, time) }),
+  stepFrame: (frames) => {
+    const s = get();
+    const step = frames / (s.fps || 30);
+    set({ playhead: Math.max(0, s.playhead + step), isPlaying: false });
+  },
   setPlaying: (v) => set({ isPlaying: v }),
   setZoom: (z) => set({ zoom: Math.max(10, Math.min(500, z)) }),
-  setDuration: (d) => set({ duration: d }),
+  setDuration: (d) => set({ duration: Math.max(10, d) }),
   setPlaybackRate: (r) => set({ playbackRate: r }),
 
   selectClip: (id, multi) => set((s) => ({
@@ -348,43 +1005,201 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   clearSelection: () => set({ selection: [] }),
 
   pushHistory: (desc) => set((s) => {
-    const entry: HistoryEntry = { tracks: [...s.tracks], clips: { ...s.clips }, description: desc };
-    const newHistory = s.history.slice(0, s.historyIndex + 1);
-    newHistory.push(entry);
-    if (newHistory.length > 50) newHistory.shift();
-    return { history: newHistory, historyIndex: newHistory.length - 1 };
+    if (s.activeHistoryTransaction) return s;
+    const snapshot: HistorySnapshot = {
+      tracks: cloneTracks(s.tracks),
+      clips: cloneClips(s.clips),
+      description: desc,
+    };
+    const nextHistory = [...s.past, snapshot];
+    if (nextHistory.length > MAX_HISTORY_ENTRIES) {
+      nextHistory.splice(0, nextHistory.length - MAX_HISTORY_ENTRIES);
+    }
+    return {
+      history: nextHistory,
+      past: nextHistory,
+      future: [],
+      historyIndex: nextHistory.length - 1,
+    };
   }),
+
+  beginHistoryTransaction: (desc) => set((s) => {
+    if (s.activeHistoryTransaction) return s;
+    return {
+      activeHistoryTransaction: {
+        tracks: cloneTracks(s.tracks),
+        clips: cloneClips(s.clips),
+        description: desc,
+      },
+    };
+  }),
+
+  commitHistoryTransaction: () => set((s) => {
+    const tx = s.activeHistoryTransaction;
+    if (!tx) return s;
+    if (
+      JSON.stringify(tx.tracks) === JSON.stringify(s.tracks) &&
+      JSON.stringify(tx.clips) === JSON.stringify(s.clips)
+    ) {
+      return { activeHistoryTransaction: null };
+    }
+    const nextPast = [...s.past, tx];
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+    return {
+      history: nextPast,
+      past: nextPast,
+      future: [],
+      historyIndex: nextPast.length - 1,
+      activeHistoryTransaction: null,
+    };
+  }),
+
   undo: () => set((s) => {
-    if (s.historyIndex < 0) return s;
-    const entry = s.history[s.historyIndex];
-    return { tracks: entry.tracks, clips: entry.clips, historyIndex: s.historyIndex - 1 };
+    const stack = s.past.length > 0 ? s.past : s.history;
+    if (stack.length === 0) return s;
+    const previous = stack[stack.length - 1];
+    const currentSnapshot: HistorySnapshot = {
+      tracks: cloneTracks(s.tracks),
+      clips: cloneClips(s.clips),
+      description: previous.description,
+    };
+    const nextPast = stack.slice(0, -1);
+    const nextFuture = [...s.future, currentSnapshot];
+    if (nextFuture.length > MAX_HISTORY_ENTRIES) {
+      nextFuture.splice(0, nextFuture.length - MAX_HISTORY_ENTRIES);
+    }
+    const restoredTracks = cloneTracks(previous.tracks);
+    const restoredClips = cloneClips(previous.clips);
+    return {
+      tracks: restoredTracks,
+      clips: restoredClips,
+      history: nextPast,
+      past: nextPast,
+      future: nextFuture,
+      historyIndex: nextPast.length - 1,
+      activeHistoryTransaction: null,
+      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+    };
   }),
+
   redo: () => set((s) => {
-    if (s.historyIndex >= s.history.length - 1) return s;
-    const entry = s.history[s.historyIndex + 1];
-    return { tracks: entry.tracks, clips: entry.clips, historyIndex: s.historyIndex + 1 };
+    if (s.future.length === 0) return s;
+    const next = s.future[s.future.length - 1];
+    const restFuture = s.future.slice(0, -1);
+    const currentSnapshot: HistorySnapshot = {
+      tracks: cloneTracks(s.tracks),
+      clips: cloneClips(s.clips),
+      description: next.description,
+    };
+    const basePast = s.past.length > 0 ? s.past : s.history;
+    const nextPast = [...basePast, currentSnapshot];
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+    const restoredTracks = cloneTracks(next.tracks);
+    const restoredClips = cloneClips(next.clips);
+    return {
+      tracks: restoredTracks,
+      clips: restoredClips,
+      history: nextPast,
+      past: nextPast,
+      future: restFuture,
+      historyIndex: nextPast.length - 1,
+      activeHistoryTransaction: null,
+      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+    };
   }),
+
+  setSaveStatus: (status) => set({ saveStatus: status }),
+  setHasUnsavedChanges: (dirty) => set({ hasUnsavedChanges: dirty }),
+  hydrateDraft: (draft) => {
+    if (typeof URL.revokeObjectURL === 'function') {
+      for (const file of get().mediaFiles) {
+        if (file.url.startsWith('blob:')) {
+          URL.revokeObjectURL(file.url);
+        }
+      }
+    }
+    set({
+      projectName: draft.projectName,
+      mediaFiles: draft.mediaFiles,
+      tracks: draft.tracks,
+      clips: draft.clips,
+      playhead: draft.playhead,
+      zoom: draft.zoom,
+      duration: draft.duration,
+      beatMarkers: draft.beatMarkers,
+      bpm: draft.bpm,
+      rippleMode: draft.rippleMode,
+      selection: [],
+      isPlaying: false,
+      history: [],
+      past: [],
+      future: [],
+      historyIndex: -1,
+      activeHistoryTransaction: null,
+      saveStatus: 'saved',
+      hasUnsavedChanges: false,
+    });
+  },
 
   toggleSnap: () => set((s) => ({ snapEnabled: !s.snapEnabled })),
 
-  // Trigger the hidden file input for import
   triggerImport: () => {
     const input = document.getElementById('editor-file-import') as HTMLInputElement | null;
     input?.click();
   },
 
-  // Beat sync
   setBeatMarkers: (markers, bpm) => set({ beatMarkers: markers, bpm }),
   clearBeatMarkers: () => set({ beatMarkers: [], bpm: 0 }),
   snapToNearestBeat: () => {
     const s = get();
     if (s.beatMarkers.length === 0) return;
-    const nearest = s.beatMarkers.reduce((prev, curr) => 
+    const nearest = s.beatMarkers.reduce((prev, curr) =>
       Math.abs(curr.time - s.playhead) < Math.abs(prev.time - s.playhead) ? curr : prev
     );
     set({ playhead: nearest.time });
   },
   toggleRippleMode: () => set((s) => ({ rippleMode: !s.rippleMode })),
+
+  setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
+  hydrateProject: (data, mediaFiles) => set({
+    projectName: data.projectName || 'Untitled Project',
+    aspectRatio: data.aspectRatio || '16:9',
+    fps: data.fps || 30,
+    tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
+    clips: data.clips || {},
+    duration: data.duration || 60,
+    mediaFiles,
+    selection: [],
+    playhead: 0,
+    isPlaying: false,
+    history: [],
+    future: [],
+    historyIndex: -1,
+    lastSavedAt: data.updatedAt || Date.now(),
+  }),
+  resetProject: () => set({
+    projectName: 'Untitled Project',
+    aspectRatio: '16:9',
+    fps: 30,
+    mediaFiles: [],
+    tracks: defaultTracks(),
+    clips: {},
+    playhead: 0,
+    zoom: 80,
+    duration: 60,
+    selection: [],
+    isPlaying: false,
+    history: [],
+    future: [],
+    historyIndex: -1,
+    beatMarkers: [],
+    bpm: 0,
+    lastSavedAt: null,
+  }),
 }));
 
 export function getNextClipColor() {
