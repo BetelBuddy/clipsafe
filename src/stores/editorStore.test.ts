@@ -168,6 +168,84 @@ describe('editorStore transactional undo/redo history', () => {
     expect(useEditorStore.getState().past).toHaveLength(1);
   });
 
+  it('emits at most 1 notification per updateClip/moveClip call and supports { recordHistory } option', () => {
+    useEditorStore.getState().addClip(makeClip({ id: 'c1', startOnTimeline: 2, duration: 10 }));
+    expect(useEditorStore.getState().past).toHaveLength(1);
+
+    let notifications = 0;
+    const unsub = useEditorStore.subscribe(() => {
+      notifications++;
+    });
+
+    try {
+      // Atomic updateClip with default recordHistory=true -> 1 notification, +1 history
+      useEditorStore.getState().updateClip('c1', { label: 'Renamed' });
+      expect(notifications).toBe(1);
+      expect(useEditorStore.getState().past).toHaveLength(2);
+
+      // updateClip with { recordHistory: false } -> 1 notification, 0 history added
+      notifications = 0;
+      useEditorStore.getState().updateClip('c1', { label: 'Renamed Again' }, { recordHistory: false });
+      expect(notifications).toBe(1);
+      expect(useEditorStore.getState().past).toHaveLength(2);
+
+      // Atomic moveClip with { recordHistory: true } -> 1 notification, +1 history
+      notifications = 0;
+      useEditorStore.getState().moveClip('c1', 5, undefined, { recordHistory: true });
+      expect(notifications).toBe(1);
+      expect(useEditorStore.getState().past).toHaveLength(3);
+
+      // moveClip with { recordHistory: false } -> 1 notification, 0 history added
+      notifications = 0;
+      useEditorStore.getState().moveClip('c1', 6, undefined, { recordHistory: false });
+      expect(notifications).toBe(1);
+      expect(useEditorStore.getState().past).toHaveLength(3);
+
+      // Missing clip ID -> 0 notifications, 0 history added
+      notifications = 0;
+      useEditorStore.getState().updateClip('nonexistent', { label: 'Ghost' });
+      useEditorStore.getState().moveClip('nonexistent', 10);
+      expect(notifications).toBe(0);
+      expect(useEditorStore.getState().past).toHaveLength(3);
+
+      // No-op moveClip (same position & track, or clamped at 0) -> 0 notifications, 0 history
+      useEditorStore.getState().moveClip('c1', 0, undefined, { recordHistory: false });
+      notifications = 0;
+      useEditorStore.getState().moveClip('c1', -5, undefined, { recordHistory: true });
+      expect(notifications).toBe(0);
+      expect(useEditorStore.getState().past).toHaveLength(3);
+    } finally {
+      unsub();
+    }
+  });
+
+  it('batches 60 moves into 1 history entry, preserves prior undo entries, and emits at most 60 notifications', () => {
+    useEditorStore.getState().addClip(makeClip({ id: 'c1', startOnTimeline: 2, duration: 5 }));
+    expect(useEditorStore.getState().past).toHaveLength(1);
+
+    let notifications = 0;
+    const unsub = useEditorStore.subscribe(() => {
+      notifications++;
+    });
+
+    try {
+      for (let i = 1; i <= 60; i++) {
+        useEditorStore.getState().moveClip('c1', 2 + i * 0.1, undefined, { recordHistory: i === 1 });
+      }
+      expect(notifications).toBeLessThanOrEqual(60);
+      expect(useEditorStore.getState().past).toHaveLength(2);
+      expect(useEditorStore.getState().past[0].description).toBe('Add clip');
+      expect(useEditorStore.getState().clips.c1.startOnTimeline).toBeCloseTo(8, 5);
+
+      // Single undo restores exact pre-drag position
+      useEditorStore.getState().undo();
+      expect(useEditorStore.getState().clips.c1.startOnTimeline).toBe(2);
+      expect(useEditorStore.getState().past).toHaveLength(1);
+    } finally {
+      unsub();
+    }
+  });
+
   it('revokes blob URL on removeMediaFile', () => {
     const originalRevoke = URL.revokeObjectURL;
     const revokeMock = vi.fn();
