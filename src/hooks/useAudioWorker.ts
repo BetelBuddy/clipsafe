@@ -56,7 +56,7 @@ export function useAudioWorker() {
     const buffer = await file.arrayBuffer();
     
     return new Promise((resolve, reject) => {
-      pendingRef.current.set(id, { resolve, reject });
+      pendingRef.current.set(id, { resolve: resolve as (value: unknown) => void, reject });
       workerRef.current!.postMessage(
         { type: 'generateWaveform', id, buffer, numPeaks },
         [buffer]
@@ -71,7 +71,7 @@ export function useAudioWorker() {
     const buffer = await file.arrayBuffer();
     
     return new Promise((resolve, reject) => {
-      pendingRef.current.set(id, { resolve, reject });
+      pendingRef.current.set(id, { resolve: resolve as (value: unknown) => void, reject });
       workerRef.current!.postMessage(
         { type: 'detectBeats', id, buffer, sensitivity },
         [buffer]

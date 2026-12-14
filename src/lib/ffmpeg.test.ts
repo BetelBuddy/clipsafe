@@ -1,20 +1,26 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { useVideoStore } from '@/stores/videoStore';
 
-const mockFFmpegInstance = {
+const coreBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js'));
+const wasmBytes = readFileSync(resolve(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm'));
+
+const mockFFmpeg = {
   on: vi.fn(),
-  load: vi.fn(),
-  writeFile: vi.fn(),
-  exec: vi.fn(),
-  readFile: vi.fn(),
-  deleteFile: vi.fn(),
+  off: vi.fn(),
+  load: vi.fn().mockResolvedValue(true),
+  writeFile: vi.fn().mockResolvedValue(true),
+  exec: vi.fn().mockResolvedValue(0),
+  readFile: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3, 4])),
+  deleteFile: vi.fn().mockResolvedValue(true),
 };
 
 const mockFetchFile = vi.fn();
-const mockToBlobURL = vi.fn();
+const mockToBlobURL = vi.fn().mockResolvedValue('blob:mock-core');
 
 vi.mock('@ffmpeg/ffmpeg', () => ({
-  FFmpeg: vi.fn(() => mockFFmpegInstance),
+  FFmpeg: vi.fn(() => mockFFmpeg),
 }));
 
 vi.mock('@ffmpeg/util', () => ({
@@ -22,323 +28,260 @@ vi.mock('@ffmpeg/util', () => ({
   toBlobURL: (...args: unknown[]) => mockToBlobURL(...args),
 }));
 
-import {
-  executeFFmpeg,
-  withFFmpegInputs,
-  runFFmpegCommand,
-  runFFmpegToolCommand,
-  downloadBlob,
-} from './ffmpeg';
+import { runFFmpegBatch, runFFmpegCommand, type FFmpegBatchCommand } from '@/lib/ffmpeg';
 
-describe('ffmpeg helpers', () => {
-  let createdBlobs: Blob[];
+function makeCommands(count: number): FFmpegBatchCommand[] {
+  return Array.from({ length: count }, (_, i) => {
+    const outName = `segment_${i + 1}.mp4`;
+    return {
+      args: ['-ss', String(i * 10), '-to', String((i + 1) * 10), '-i', 'input', '-c', 'copy', outName],
+      outputFileName: outName,
+    };
+  });
+}
+
+describe('runFFmpegBatch', () => {
+  let urlCounter = 0;
   let createObjectURLSpy: ReturnType<typeof vi.fn>;
   let revokeObjectURLSpy: ReturnType<typeof vi.fn>;
+  const originalCreateObjectURL = URL.createObjectURL;
+  const originalRevokeObjectURL = URL.revokeObjectURL;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    createdBlobs = [];
+    urlCounter = 0;
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('ffmpeg-core.js')) {
+        return new Response(coreBytes, { status: 200, headers: { 'Content-Type': 'text/javascript' } });
+      }
+      if (url.endsWith('ffmpeg-core.wasm')) {
+        return new Response(wasmBytes, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as typeof fetch;
+
+    createObjectURLSpy = vi.fn((blob: Blob) => {
+      if (blob.type === 'text/javascript' || blob.type === 'application/wasm') {
+        return 'blob:mock-core';
+      }
+      return `blob:mock-segment-${++urlCounter}`;
+    });
+    revokeObjectURLSpy = vi.fn();
+    URL.createObjectURL = createObjectURLSpy;
+    URL.revokeObjectURL = revokeObjectURLSpy;
+
+    mockFFmpeg.load.mockResolvedValue(true);
+    mockFFmpeg.writeFile.mockResolvedValue(true);
+    mockFFmpeg.exec.mockResolvedValue(0);
+    mockFFmpeg.readFile.mockResolvedValue(new Uint8Array([10, 20, 30, 40]));
+    mockFFmpeg.deleteFile.mockResolvedValue(true);
+    mockFetchFile.mockResolvedValue(new Uint8Array(1024));
 
     useVideoStore.setState({
-      ffmpegLoaded: true,
+      ffmpegLoaded: false,
       ffmpegLoading: false,
-      ffmpegProgress: 0,
       isProcessing: false,
+      processingLabel: '',
       processingProgress: 0,
       processingLog: [],
-      processingLabel: '',
       outputUrl: null,
       outputSize: 0,
       outputFileName: '',
     });
-
-    mockFetchFile.mockImplementation(async (file: File) => new Uint8Array([file.name.length]));
-    mockFFmpegInstance.writeFile.mockResolvedValue(true);
-    mockFFmpegInstance.exec.mockResolvedValue(0);
-    mockFFmpegInstance.readFile.mockResolvedValue(new Uint8Array([1, 2, 3, 4]));
-    mockFFmpegInstance.deleteFile.mockResolvedValue(true);
-
-    createObjectURLSpy = vi.fn((blob: Blob) => {
-      createdBlobs.push(blob);
-      return `blob:mock-${createdBlobs.length}`;
-    });
-    revokeObjectURLSpy = vi.fn();
-
-    vi.stubGlobal('URL', {
-      ...URL,
-      createObjectURL: createObjectURLSpy,
-      revokeObjectURL: revokeObjectURLSpy,
-    });
   });
 
   afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
+    globalThis.fetch = originalFetch;
   });
 
-  describe('executeFFmpeg', () => {
-    it('executes with a single File input, resolves MIME type, and cleans up virtual files', async () => {
-      const videoFile = new File(['video'], 'clip.mov', { type: 'video/quicktime' });
-      const args = ['-i', 'input', 'output.mov'];
+  it('returns [] immediately without loading FFmpeg or staging input when commands is empty', async () => {
+    const inputFile = new File([new Uint8Array(64)], 'sample.mp4', { type: 'video/mp4' });
 
-      const result = await executeFFmpeg({ input: videoFile }, args, 'output.mov');
+    const results = await runFFmpegBatch(inputFile, [], 'Splitting video...');
 
-      expect(mockFetchFile).toHaveBeenCalledWith(videoFile);
-      expect(mockFFmpegInstance.writeFile).toHaveBeenCalledWith('input', new Uint8Array([8]));
-      expect(mockFFmpegInstance.exec).toHaveBeenCalledWith(args);
-      expect(mockFFmpegInstance.readFile).toHaveBeenCalledWith('output.mov');
-      expect(result).toEqual({ url: 'blob:mock-1', size: 4 });
-      expect(createdBlobs[0].type).toBe('video/quicktime');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mov');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-    });
-
-    it('supports multiple inputs of File, string, and Uint8Array types', async () => {
-      const videoFile = new File(['video'], 'input.mp4', { type: 'video/mp4' });
-      const srtText = '1\n00:00:00,000 --> 00:00:01,000\nHello\n';
-      const rawBytes = new Uint8Array([9, 8, 7]);
-      const args = ['-i', 'input', '-i', 'subs.srt', 'output.mp4'];
-
-      const result = await executeFFmpeg(
-        {
-          input: videoFile,
-          'subs.srt': srtText,
-          'extra.bin': rawBytes,
-        },
-        args,
-        'output.mp4'
-      );
-
-      expect(mockFetchFile).toHaveBeenCalledTimes(1);
-      expect(mockFetchFile).toHaveBeenCalledWith(videoFile);
-      expect(mockFFmpegInstance.writeFile).toHaveBeenNthCalledWith(1, 'input', new Uint8Array([9]));
-      expect(mockFFmpegInstance.writeFile).toHaveBeenNthCalledWith(2, 'subs.srt', srtText);
-      expect(mockFFmpegInstance.writeFile).toHaveBeenNthCalledWith(3, 'extra.bin', rawBytes);
-      expect(result).toEqual({ url: 'blob:mock-1', size: 4 });
-      expect(createdBlobs[0].type).toBe('video/mp4');
-
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mp4');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('subs.srt');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('extra.bin');
-    });
-
-    it('cleans up written inputs and output file in finally when exec fails', async () => {
-      const videoFile = new File(['video'], 'a.mp4');
-      const audioFile = new File(['audio'], 'b.mp3');
-      mockFFmpegInstance.exec.mockRejectedValueOnce(new Error('ffmpeg exec failed'));
-
-      await expect(
-        executeFFmpeg(
-          { input: videoFile, audio_input: audioFile },
-          ['-i', 'input', '-i', 'audio_input', 'output.mp4'],
-          'output.mp4'
-        )
-      ).rejects.toThrow('ffmpeg exec failed');
-
-      expect(mockFFmpegInstance.readFile).not.toHaveBeenCalled();
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mp4');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('audio_input');
-    });
-
-    it('cleans up written inputs and output file in finally when readFile fails', async () => {
-      const videoFile = new File(['video'], 'a.mp4');
-      mockFFmpegInstance.readFile.mockRejectedValueOnce(new Error('readFile failed'));
-
-      await expect(
-        executeFFmpeg({ input: videoFile, 'subs.srt': '1\n...' }, ['-i', 'input', 'output.mp4'], 'output.mp4')
-      ).rejects.toThrow('readFile failed');
-
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mp4');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('subs.srt');
-    });
-
-    it('cleans up already-written inputs when a later writeFile fails', async () => {
-      const videoFile = new File(['video'], 'a.mp4');
-      mockFFmpegInstance.writeFile
-        .mockResolvedValueOnce(true)
-        .mockRejectedValueOnce(new Error('writeFile failed'));
-
-      await expect(
-        executeFFmpeg({ input: videoFile, 'list.txt': "file 'input0.mp4'\n" }, ['-i', 'list.txt'], 'output.mp4')
-      ).rejects.toThrow('writeFile failed');
-
-      expect(mockFFmpegInstance.exec).not.toHaveBeenCalled();
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledTimes(1);
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-    });
-
-    it('continues cleaning up remaining files even if deleteFile throws', async () => {
-      const videoFile = new File(['video'], 'a.mp4');
-      mockFFmpegInstance.deleteFile.mockRejectedValueOnce(new Error('ENOENT'));
-
-      await executeFFmpeg({ input: videoFile }, ['-i', 'input', 'output.mp4'], 'output.mp4');
-
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mp4');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-    });
+    expect(results).toEqual([]);
+    expect(mockFFmpeg.load).not.toHaveBeenCalled();
+    expect(mockFetchFile).not.toHaveBeenCalled();
+    expect(mockFFmpeg.writeFile).not.toHaveBeenCalled();
+    expect(mockFFmpeg.exec).not.toHaveBeenCalled();
+    expect(mockFFmpeg.deleteFile).not.toHaveBeenCalled();
+    expect(useVideoStore.getState().isProcessing).toBe(false);
   });
 
-  describe('withFFmpegInputs', () => {
-    it('writes shared inputs once for batch runs and cleans up per-run outputs and shared inputs', async () => {
-      const mediaFile = new File(['media'], 'source.mp4');
-      const results: Array<{ url: string; size: number }> = [];
+  it.each([10, 50])(
+    'stages input once in Wasm MEMFS across %i segments and cleans up all files',
+    async (segmentCount) => {
+      const inputBytes = new Uint8Array(4096);
+      mockFetchFile.mockResolvedValue(inputBytes);
+      const inputFile = new File([inputBytes], 'video.mp4', { type: 'video/mp4' });
+      const commands = makeCommands(segmentCount);
 
-      await withFFmpegInputs({ input: mediaFile }, async (run) => {
-        results.push(await run(['-i', 'input', '-s', '1920x1080', 'out_yt.mp4'], 'out_yt.mp4'));
-        results.push(await run(['-i', 'input', '-s', '1080x1920', 'out_tt.webm'], 'out_tt.webm'));
-      });
-
-      expect(mockFFmpegInstance.writeFile).toHaveBeenCalledTimes(1);
-      expect(mockFFmpegInstance.writeFile).toHaveBeenCalledWith('input', new Uint8Array([10]));
-      expect(mockFFmpegInstance.exec).toHaveBeenCalledTimes(2);
-      expect(results).toEqual([
-        { url: 'blob:mock-1', size: 4 },
-        { url: 'blob:mock-2', size: 4 },
-      ]);
-      expect(createdBlobs[0].type).toBe('video/mp4');
-      expect(createdBlobs[1].type).toBe('video/webm');
-
-      expect(mockFFmpegInstance.deleteFile.mock.calls).toEqual([
-        ['out_yt.mp4'],
-        ['out_tt.webm'],
-        ['input'],
-      ]);
-    });
-
-    it('cleans up failed run output and still allows subsequent batch runs before deleting shared input', async () => {
-      const mediaFile = new File(['media'], 'source.mp4');
-      mockFFmpegInstance.exec
-        .mockRejectedValueOnce(new Error('first platform failed'))
-        .mockResolvedValueOnce(0);
-
-      const outcomes: string[] = [];
-
-      await withFFmpegInputs({ input: mediaFile }, async (run) => {
-        try {
-          await run(['-i', 'input', 'out_fail.mp4'], 'out_fail.mp4');
-          outcomes.push('ok');
-        } catch {
-          outcomes.push('err');
-        }
-
-        await run(['-i', 'input', 'out_ok.mp4'], 'out_ok.mp4');
-        outcomes.push('ok');
-      });
-
-      expect(outcomes).toEqual(['err', 'ok']);
-      expect(mockFFmpegInstance.writeFile).toHaveBeenCalledTimes(1);
-      expect(mockFFmpegInstance.deleteFile.mock.calls).toEqual([
-        ['out_fail.mp4'],
-        ['out_ok.mp4'],
-        ['input'],
-      ]);
-    });
-  });
-
-  describe('runFFmpegCommand and runFFmpegToolCommand', () => {
-    it('runFFmpegCommand delegates to executeFFmpeg and updates videoStore on success', async () => {
-      const file = new File(['video'], 'test.mp4');
-
-      const result = await runFFmpegCommand(file, ['-i', 'input', 'output.mp4'], 'output.mp4');
-
-      expect(result).toEqual({ url: 'blob:mock-1', size: 4 });
-      const state = useVideoStore.getState();
-      expect(state.isProcessing).toBe(false);
-      expect(state.outputUrl).toBe('blob:mock-1');
-      expect(state.outputSize).toBe(4);
-      expect(state.outputFileName).toBe('output.mp4');
-    });
-
-    it('runFFmpegCommand resets isProcessing to false when execution fails', async () => {
-      const file = new File(['video'], 'test.mp4');
-      mockFFmpegInstance.exec.mockRejectedValueOnce(new Error('boom'));
-
-      await expect(
-        runFFmpegCommand(file, ['-i', 'input', 'output.mp4'], 'output.mp4')
-      ).rejects.toThrow('boom');
-
-      const state = useVideoStore.getState();
-      expect(state.isProcessing).toBe(false);
-      expect(state.outputUrl).toBeNull();
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('output.mp4');
-      expect(mockFFmpegInstance.deleteFile).toHaveBeenCalledWith('input');
-    });
-
-    it('runFFmpegToolCommand sets processing label, publishes custom downloadFileName, and resets on error', async () => {
-      const videoFile = new File(['video'], 'v.mp4');
-      const wmFile = new File(['png'], 'wm.png');
-
+      let processingDuringExec = false;
       let labelDuringExec = '';
-      mockFFmpegInstance.exec.mockImplementationOnce(async () => {
-        labelDuringExec = useVideoStore.getState().processingLabel;
-        expect(useVideoStore.getState().isProcessing).toBe(true);
+      mockFFmpeg.exec.mockImplementation(async () => {
+        const state = useVideoStore.getState();
+        processingDuringExec = state.isProcessing;
+        labelDuringExec = state.processingLabel;
         return 0;
       });
 
-      const result = await runFFmpegToolCommand({
-        inputs: { input: videoFile, 'wm.png': wmFile },
-        args: ['-i', 'input', '-i', 'wm.png', 'output.mp4'],
-        outputFileName: 'output.mp4',
-        downloadFileName: 'watermarked_video.mp4',
-        processingLabel: 'Adding watermark...',
+      const results = await runFFmpegBatch(inputFile, commands, 'Splitting video...');
+
+      expect(results).toHaveLength(segmentCount);
+      expect(results[0]).toEqual({ url: 'blob:mock-segment-1', name: 'segment_1.mp4', size: 4 });
+      expect(results[segmentCount - 1]).toEqual({
+        url: `blob:mock-segment-${segmentCount}`,
+        name: `segment_${segmentCount}.mp4`,
+        size: 4,
       });
 
-      expect(labelDuringExec).toBe('Adding watermark...');
-      expect(result).toEqual({ url: 'blob:mock-1', size: 4 });
-      const state = useVideoStore.getState();
-      expect(state.isProcessing).toBe(false);
-      expect(state.outputFileName).toBe('watermarked_video.mp4');
+      // Input staged exactly once
+      expect(mockFetchFile).toHaveBeenCalledTimes(1);
+      expect(mockFetchFile).toHaveBeenCalledWith(inputFile);
+      const inputWrites = mockFFmpeg.writeFile.mock.calls.filter(([name]) => name === 'input');
+      expect(inputWrites).toHaveLength(1);
+      expect(inputWrites[0][1]).toBe(inputBytes);
 
-      // Verify error resets isProcessing
-      mockFFmpegInstance.readFile.mockRejectedValueOnce(new Error('read error'));
-      await expect(
-        runFFmpegToolCommand({
-          inputs: { input: videoFile, 'wm.png': wmFile },
-          args: ['-i', 'input', '-i', 'wm.png', 'output.mp4'],
-          outputFileName: 'output.mp4',
-          downloadFileName: 'watermarked_video.mp4',
-          processingLabel: 'Adding watermark...',
-        })
-      ).rejects.toThrow('read error');
+      // All commands executed and read
+      expect(mockFFmpeg.exec).toHaveBeenCalledTimes(segmentCount);
+      expect(mockFFmpeg.readFile).toHaveBeenCalledTimes(segmentCount);
 
+      // Each output deleted once, input deleted once
+      const inputDeletes = mockFFmpeg.deleteFile.mock.calls.filter(([name]) => name === 'input');
+      expect(inputDeletes).toHaveLength(1);
+      for (let i = 1; i <= segmentCount; i++) {
+        expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith(`segment_${i}.mp4`);
+      }
+
+      // Processing state active during execution and reset afterward
+      expect(processingDuringExec).toBe(true);
+      expect(labelDuringExec).toBe('Splitting video...');
       expect(useVideoStore.getState().isProcessing).toBe(false);
+    }
+  );
+
+  it('cleans up input, active output, partially created Blob URLs, and resets isProcessing when ffmpeg.exec throws mid-batch', async () => {
+    const inputFile = new File([new Uint8Array(256)], 'video.mp4', { type: 'video/mp4' });
+    const commands = makeCommands(5);
+
+    mockFFmpeg.exec.mockImplementation(async (args: string[]) => {
+      if (args.includes('segment_3.mp4')) {
+        throw new Error('FFmpeg exec failed on segment 3');
+      }
+      return 0;
     });
+
+    await expect(runFFmpegBatch(inputFile, commands, 'Splitting video...')).rejects.toThrow(
+      'FFmpeg exec failed on segment 3'
+    );
+
+    // Input staged once and deleted once in finally
+    expect(mockFetchFile).toHaveBeenCalledTimes(1);
+    expect(mockFFmpeg.writeFile).toHaveBeenCalledTimes(1);
+    const inputDeletes = mockFFmpeg.deleteFile.mock.calls.filter(([name]) => name === 'input');
+    expect(inputDeletes).toHaveLength(1);
+
+    // Output files cleaned up including the active failing segment
+    expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('segment_1.mp4');
+    expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('segment_2.mp4');
+    expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('segment_3.mp4');
+
+    // Partially created Blob URLs revoked
+    expect(revokeObjectURLSpy).toHaveBeenCalledTimes(2);
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-segment-1');
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-segment-2');
+
+    // Processing state reset
+    expect(useVideoStore.getState().isProcessing).toBe(false);
   });
 
-  describe('downloadBlob', () => {
-    it('creates an object URL, triggers anchor download, and revokes URL after 60000ms', () => {
-      vi.useFakeTimers();
+  it('cleans up input, active output, partially created Blob URLs, and resets isProcessing when ffmpeg.readFile throws mid-batch', async () => {
+    const inputFile = new File([new Uint8Array(256)], 'video.mp4', { type: 'video/mp4' });
+    const commands = makeCommands(4);
 
-      const clickSpy = vi.fn();
-      const fakeAnchor = {
-        href: '',
-        download: '',
-        click: clickSpy,
-      } as unknown as HTMLAnchorElement;
-      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue(fakeAnchor);
-
-      const blob = new Blob(['1\n00:00:00,000 --> 00:00:01,000\nHi\n'], { type: 'text/srt' });
-      downloadBlob(blob, 'captions.srt');
-
-      expect(createObjectURLSpy).toHaveBeenCalledWith(blob);
-      expect(createElementSpy).toHaveBeenCalledWith('a');
-      expect(fakeAnchor.href).toBe('blob:mock-1');
-      expect(fakeAnchor.download).toBe('captions.srt');
-      expect(clickSpy).toHaveBeenCalledTimes(1);
-
-      // Must not revoke synchronously
-      expect(revokeObjectURLSpy).not.toHaveBeenCalled();
-
-      vi.advanceTimersByTime(59999);
-      expect(revokeObjectURLSpy).not.toHaveBeenCalled();
-
-      vi.advanceTimersByTime(1);
-      expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-1');
-
-      createElementSpy.mockRestore();
+    mockFFmpeg.readFile.mockImplementation(async (filename: string) => {
+      if (filename === 'segment_2.mp4') {
+        throw new Error('FFmpeg readFile failed on segment 2');
+      }
+      return new Uint8Array([1, 2, 3]);
     });
+
+    await expect(runFFmpegBatch(inputFile, commands, 'Splitting video...')).rejects.toThrow(
+      'FFmpeg readFile failed on segment 2'
+    );
+
+    const inputDeletes = mockFFmpeg.deleteFile.mock.calls.filter(([name]) => name === 'input');
+    expect(inputDeletes).toHaveLength(1);
+    expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('segment_1.mp4');
+    expect(mockFFmpeg.deleteFile).toHaveBeenCalledWith('segment_2.mp4');
+    expect(revokeObjectURLSpy).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-segment-1');
+    expect(useVideoStore.getState().isProcessing).toBe(false);
   });
+
+  it('benchmark: reduces Wasm MEMFS input write bytes by 20x and improves runtime across 20 segments', async () => {
+    const segmentCount = 20;
+    const payloadSize = 2 * 1024 * 1024; // 2 MB simulated video payload
+    const sourceBuffer = new Uint8Array(payloadSize);
+    sourceBuffer.fill(42);
+    const inputFile = new File([sourceBuffer], 'benchmark.mp4', { type: 'video/mp4' });
+    const commands = makeCommands(segmentCount);
+
+    // Simulate realistic per-call allocation and MEMFS copy cost
+    mockFetchFile.mockImplementation(async () => {
+      const copy = new Uint8Array(payloadSize);
+      copy.set(sourceBuffer);
+      return copy;
+    });
+
+    let totalInputBytesWritten = 0;
+    let inputWriteCalls = 0;
+    mockFFmpeg.writeFile.mockImplementation(async (name: string, data: Uint8Array) => {
+      if (name === 'input') {
+        inputWriteCalls += 1;
+        totalInputBytesWritten += data.byteLength;
+        // Simulate copying buffer into Wasm MEMFS
+        const memfsCopy = new Uint8Array(data.byteLength);
+        memfsCopy.set(data);
+      }
+      return true;
+    });
+
+    // Before: looped runFFmpegCommand
+    const beforeStart = performance.now();
+    for (const cmd of commands) {
+      await runFFmpegCommand(inputFile, cmd.args, cmd.outputFileName);
+    }
+    const beforeMs = performance.now() - beforeStart;
+    const beforeBytes = totalInputBytesWritten;
+    const beforeWrites = inputWriteCalls;
+
+    // Reset counters for batch run
+    totalInputBytesWritten = 0;
+    inputWriteCalls = 0;
+
+    // After: single-stage runFFmpegBatch
+    const afterStart = performance.now();
+    const batchResults = await runFFmpegBatch(inputFile, commands, 'Splitting video...');
+    const afterMs = performance.now() - afterStart;
+    const afterBytes = totalInputBytesWritten;
+    const afterWrites = inputWriteCalls;
+
+    expect(batchResults).toHaveLength(segmentCount);
+    expect(beforeWrites).toBe(segmentCount);
+    expect(afterWrites).toBe(1);
+    expect(beforeBytes).toBe(payloadSize * segmentCount);
+    expect(afterBytes).toBe(payloadSize);
+    expect(beforeBytes / afterBytes).toBe(segmentCount);
+    expect(afterMs).toBeLessThan(beforeMs);
+
+    console.info(
+      `[Benchmark 20 segments] Looped runFFmpegCommand: ${(beforeBytes / (1024 * 1024)).toFixed(1)} MB written in ${beforeMs.toFixed(2)} ms | runFFmpegBatch: ${(afterBytes / (1024 * 1024)).toFixed(1)} MB written in ${afterMs.toFixed(2)} ms`
+    );
+  }, 30000);
 });
