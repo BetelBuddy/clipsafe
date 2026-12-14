@@ -4,24 +4,24 @@ import {
   Scissors, Minimize2, RefreshCw, Merge, Volume2, Maximize2, MessageSquare,
   Wrench, FileImage, Undo2, Repeat, Paintbrush, Timer, Split,
   Crop, RotateCw, FlipHorizontal2, Square, RatioIcon,
-  Gauge, FastForward, Rewind, IterationCw,
+  Gauge, FastForward, IterationCw,
   CircleDot, Sparkles, SunDim, Eclipse, SunMedium, Film,
   FlipVertical2, Scan, Grid3x3, Droplets,
   VolumeX, AudioLines, Headphones, Music,
-  Type, Clock, Image, Layers,
-  PictureInPicture2, LayoutGrid, AlignVerticalSpaceAround,
-  Camera, TableProperties, FileAudio, Hash, Activity,
-  Zap, Globe, ImagePlus, ArrowDownUp, Info,
-  Moon, Aperture, ZoomIn, Frame, Pause, Footprints,
+  Type, Clock, Layers,
+  PictureInPicture2, LayoutGrid,
+  Camera, TableProperties, Hash, Activity,
+  Globe, ImagePlus, ArrowDownUp, Info,
+  Moon, ZoomIn, Frame, Pause, Footprints,
   Palette, CircleOff, Sliders, Rainbow, Spline, Crosshair,
-  Sparkles as Grain, Stamp, Thermometer, Sun, PenTool, Dice1,
-  Music2, Mic, GitBranch, Radio, Rewind as RewindIcon,
+  Stamp, Thermometer, Sun, PenTool, Dice1,
+  Music2, Mic, Radio,
   ShieldAlert, FileVideo, Clapperboard, Download, FileDown,
   TimerOff, ScrollText, Box,
-  Grid2x2 as Grid2x2Icon, SplitSquareHorizontal, Layers2,
+  SplitSquareHorizontal, Layers2,
   ImageDown, ImageMinus, Clock4,
   BarChart3, PieChart, MicOff,
-  Captions, AlignCenter, Bold, Highlighter, LetterText, Rows3,
+  Captions, Bold, Highlighter, LetterText, Rows3,
   PaintBucket, MoveHorizontal, RectangleHorizontal, Subtitles, Wand2,
   // Phase 15 icons
   Contrast, Eye, CircleDashed, Brush, Pencil, Focus,
@@ -56,7 +56,8 @@ export interface ToolDef {
   category: ToolCategory;
   icon: LucideIcon;
   keywords: string[];
-  component: React.LazyExoticComponent<React.ComponentType<unknown>>;
+  route?: string;
+  component: React.LazyExoticComponent<React.ComponentType<object>>;
 }
 
 export interface CategoryDef {
@@ -299,6 +300,7 @@ const FaceTrackZoomTool = lazy(() => import('@/components/tools/configs/FaceTrac
 const AutoReframeTool = lazy(() => import('@/components/tools/configs/AutoReframeTool'));
 const BackgroundRemoveTool = lazy(() => import('@/components/tools/configs/BackgroundRemoveTool'));
 const UpscaleAiTool = lazy(() => import('@/components/tools/configs/UpscaleAiTool'));
+const VideoLinkTranscriptTool = lazy(() => import('@/pages/VideoLinkTranscriptPage'));
 
 export const TOOLS: ToolDef[] = [
   // ==================== Cut & Trim ====================
@@ -537,6 +539,16 @@ export const TOOLS: ToolDef[] = [
   { id: 'auto-reframe', title: 'Auto Reframe', description: 'Automatic reframing for socials', category: 'ai-smart', icon: Sparkles, keywords: ['auto', 'reframe', 'social'], component: AutoReframeTool },
   { id: 'background-remove', title: 'Background Remove', description: 'Background removal by keying', category: 'ai-smart', icon: Sparkles, keywords: ['background', 'remove', 'key'], component: BackgroundRemoveTool },
   { id: 'upscale-ai', title: 'Upscale AI', description: 'AI-style detail upscaling', category: 'ai-smart', icon: Sparkles, keywords: ['upscale', 'ai', 'resolution'], component: UpscaleAiTool },
+  {
+    id: 'video-link-transcript',
+    title: 'Video Link & Transcript Studio',
+    description: '100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)',
+    category: 'ai-smart',
+    icon: Captions,
+    keywords: ['youtube', 'video', 'link', 'url', 'transcript', 'whisper', 'captions', 'srt', 'vtt', 'piped', 'invidious', 'cobalt', 'audio'],
+    route: '/tools/video-link-transcript',
+    component: VideoLinkTranscriptTool,
+  },
 ];
 
 export function searchTools(query: string): ToolDef[] {

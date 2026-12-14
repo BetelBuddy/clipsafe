@@ -104,7 +104,10 @@ describe('Cloud transcription consent gate & failover blocking', () => {
           type: 'video',
           url: 'blob:interview',
           duration: 10,
+          width: 1920,
+          height: 1080,
           size: 1024,
+          addedAt: 0,
           file: new File([''], 'interview.mp4', { type: 'video/mp4' }),
         },
       ],
@@ -113,6 +116,7 @@ describe('Cloud transcription consent gate & failover blocking', () => {
           id: 'clip-1',
           trackId: 'track-1',
           sourceFileId: 'media-1',
+          sourceFileName: 'interview.mp4',
           label: 'interview.mp4',
           startOnTimeline: 0,
           duration: 10,
@@ -318,9 +322,11 @@ describe('ToolBar privacy mode indicator & Privacy/Landing pages', () => {
 
   it('displays Local Only by default and switches to Cloud AI Active when consent is active', () => {
     render(
-      <TooltipProvider>
-        <ToolBar />
-      </TooltipProvider>,
+      <MemoryRouter>
+        <TooltipProvider>
+          <ToolBar />
+        </TooltipProvider>
+      </MemoryRouter>,
     );
 
     expect(screen.getByTestId('privacy-mode-indicator')).toHaveTextContent('Local Only');
