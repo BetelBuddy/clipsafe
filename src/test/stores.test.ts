@@ -132,8 +132,11 @@ describe('keyframeStore', () => {
 describe('aiStore', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     useAiStore.setState({
-      keys: { openai: '', gemini: '', anthropic: '' },
+      keys: { openai: '', gemini: '', anthropic: '', openrouter: '', custom: '' },
+      persistKeys: false,
+      storageMode: 'session',
       selectedModel: 'gemini-3-flash-preview',
       messages: [],
       isStreaming: false,
@@ -147,7 +150,7 @@ describe('aiStore', () => {
 
     store.setKey('openai', 'sk-test-123');
     expect(useAiStore.getState().getKey('openai')).toBe('sk-test-123');
-    expect(JSON.parse(localStorage.getItem('clipsafe_ai_keys') || '{}')).toMatchObject({
+    expect(JSON.parse(sessionStorage.getItem('clipsafe_ai_keys_session') || '{}')).toMatchObject({
       openai: 'sk-test-123',
     });
 
