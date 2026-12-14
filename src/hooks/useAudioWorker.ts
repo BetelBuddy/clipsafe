@@ -7,22 +7,10 @@
 import { useRef, useCallback, useEffect } from 'react';
 import type { WaveformData, Beat, WorkerResponse } from '@/workers/audioAnalysis.worker';
 
-type PendingRequest =
-  | {
-      type: 'waveform';
-      resolve: (value: WaveformData) => void;
-      reject: (error: Error) => void;
-    }
-  | {
-      type: 'beats';
-      resolve: (value: { beats: Beat[]; bpm: number }) => void;
-      reject: (error: Error) => void;
-    }
-  | {
-      type: 'bpm';
-      resolve: (value: number) => void;
-      reject: (error: Error) => void;
-    };
+interface PendingRequest {
+  resolve: (value: unknown) => void;
+  reject: (error: Error) => void;
+}
 
 export function useAudioWorker() {
   const workerRef = useRef<Worker | null>(null);
@@ -45,11 +33,11 @@ export function useAudioWorker() {
 
       if (e.data.type === 'error') {
         pending.reject(new Error(e.data.error));
-      } else if (e.data.type === 'waveform' && pending.type === 'waveform') {
+      } else if (e.data.type === 'waveform') {
         pending.resolve(e.data.data);
-      } else if (e.data.type === 'beats' && pending.type === 'beats') {
+      } else if (e.data.type === 'beats') {
         pending.resolve({ beats: e.data.data, bpm: e.data.bpm });
-      } else if (e.data.type === 'bpm' && pending.type === 'bpm') {
+      } else if (e.data.type === 'bpm') {
         pending.resolve(e.data.bpm);
       }
     };
@@ -68,7 +56,7 @@ export function useAudioWorker() {
     const buffer = await file.arrayBuffer();
     
     return new Promise((resolve, reject) => {
-      pendingRef.current.set(id, { type: 'waveform', resolve, reject });
+      pendingRef.current.set(id, { resolve: resolve as (value: unknown) => void, reject });
       workerRef.current!.postMessage(
         { type: 'generateWaveform', id, buffer, numPeaks },
         [buffer]
@@ -83,7 +71,7 @@ export function useAudioWorker() {
     const buffer = await file.arrayBuffer();
     
     return new Promise((resolve, reject) => {
-      pendingRef.current.set(id, { type: 'beats', resolve, reject });
+      pendingRef.current.set(id, { resolve: resolve as (value: unknown) => void, reject });
       workerRef.current!.postMessage(
         { type: 'detectBeats', id, buffer, sensitivity },
         [buffer]

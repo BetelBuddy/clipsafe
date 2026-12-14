@@ -1,0 +1,632 @@
+import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import {
+  buildDrawtextFilter,
+  ensureEven,
+  parseFFmpegMetadataLogs,
+  parseSilenceDetectLogs,
+} from '@/lib/ffmpegHelpers';
+import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+
+export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
+  // ==================== COMBINE & LAYOUT ====================
+  PipTool: {
+    id: 'pip',
+    title: 'Picture in Picture (PiP)',
+    description: 'Overlay a second video clip in any corner of your main video with size, margin, and border controls.',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Overlay / Inset Video Clip',
+      description: 'Add a 2nd video to place inside the main video (or leave empty to preview PiP with the same clip).',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 1,
+    },
+    params: [
+      { id: 'position', label: 'Inset Corner', type: 'select', defaultValue: 'bottom-right', options: [
+        { label: 'Bottom Right', value: 'bottom-right' },
+        { label: 'Bottom Left', value: 'bottom-left' },
+        { label: 'Top Right', value: 'top-right' },
+        { label: 'Top Left', value: 'top-left' },
+      ] },
+      { id: 'scale', label: 'Inset Size (% of Main Width)', type: 'slider', defaultValue: 30, min: 15, max: 55, step: 5, unit: '%' },
+      { id: 'margin', label: 'Edge Margin', type: 'slider', defaultValue: 24, min: 0, max: 100, step: 4, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const m = Number(p.margin) || 24;
+      const frac = (Number(p.scale) || 30) / 100;
+      const pipW = ensureEven(Math.round((ctx?.width || 1280) * frac), 120);
+      const posMap: Record<string, string> = {
+        'top-left': `${m}:${m}`,
+        'top-right': `W-w-${m}:${m}`,
+        'bottom-left': `${m}:H-h-${m}`,
+        'bottom-right': `W-w-${m}:H-h-${m}`,
+      };
+      const xy = posMap[String(p.position)] || posMap['bottom-right'];
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
+      const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
+      const srcIdx = hasSecond ? '[1:v]' : '[0:v]';
+      const fc = `${srcIdx}scale=${pipW}:-2[pip];[0:v][pip]overlay=${xy}:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'pip' });
+    },
+  },
+
+  SideBySideTool: {
+    id: 'side-by-side',
+    title: 'Side by Side Comparison',
+    description: 'Place two videos side-by-side horizontally with matched height and aspect ratio.',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Right-Side Video Clip',
+      description: 'Add a 2nd video for the right pane (or leave empty to compare the primary clip against itself).',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 1,
+    },
+    params: [
+      { id: 'height', label: 'Row Height', type: 'select', defaultValue: '720', options: [
+        { label: '480p (Fast)', value: '480' },
+        { label: '720p HD', value: '720' },
+        { label: '1080p Full HD', value: '1080' },
+      ] },
+      { id: 'mirrorRight', label: 'Flip Right Clip Horizontally', type: 'toggle', defaultValue: false },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const h = ensureEven(Number(p.height) || 720, 240);
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
+      const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
+      const rightSrc = hasSecond ? '[1:v]' : '[0:v]';
+      const flip = p.mirrorRight ? ',hflip' : '';
+      const fc = `[0:v]scale=-2:${h},setsar=1[left];${rightSrc}scale=-2:${h}${flip},setsar=1[right];[left][right]hstack=inputs=2:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'side_by_side' });
+    },
+  },
+
+  StackVerticalTool: {
+    id: 'stack-vertical',
+    title: 'Stack Vertical (Top / Bottom)',
+    description: 'Stack two videos vertically (great for split-screen reaction & TikTok vertical layouts).',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Bottom Video Clip',
+      description: 'Add a 2nd video for the bottom half (or leave empty to stack the primary clip).',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 1,
+    },
+    params: [
+      { id: 'width', label: 'Column Width', type: 'select', defaultValue: '720', options: [
+        { label: '720px (Fast Vertical)', value: '720' },
+        { label: '1080px (Full HD Vertical)', value: '1080' },
+        { label: '1280px (Widescreen)', value: '1280' },
+      ] },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const w = ensureEven(Number(p.width) || 720, 240);
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
+      const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
+      const botSrc = hasSecond ? '[1:v]' : '[0:v]';
+      const fc = `[0:v]scale=${w}:-2,setsar=1[top];${botSrc}scale=${w}:-2,setsar=1[bottom];[top][bottom]vstack=inputs=2:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'stacked_vertical' });
+    },
+  },
+
+  Grid2x2Tool: {
+    id: 'grid-2x2',
+    title: '2×2 Video Grid',
+    description: 'Compose up to 4 separate videos into a synchronized 2×2 mosaic grid.',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Additional Grid Clips (up to 3 more)',
+      description: 'Add up to 3 additional videos to fill all 4 quadrants. Any unfilled quadrant repeats Clip 1.',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 3,
+    },
+    params: [
+      { id: 'cellWidth', label: 'Cell Width', type: 'number', defaultValue: 640, min: 160, max: 1920, step: 2, unit: 'px' },
+      { id: 'cellHeight', label: 'Cell Height', type: 'number', defaultValue: 360, min: 120, max: 1080, step: 2, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const cw = ensureEven(Number(p.cellWidth) || 640, 160);
+      const ch = ensureEven(Number(p.cellHeight) || 360, 120);
+      const extras = ctx?.extraVideoNames || [];
+      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`;
+      const s0 = '[0:v]';
+      const s1 = extras[0] ? '[1:v]' : '[0:v]';
+      const s2 = extras[1] ? '[2:v]' : '[0:v]';
+      const s3 = extras[2] ? '[3:v]' : '[0:v]';
+      const fc = `${s0}${scale}[v0];${s1}${scale}[v1];${s2}${scale}[v2];${s3}${scale}[v3];[v0][v1]hstack=inputs=2:shortest=1[top];[v2][v3]hstack=inputs=2:shortest=1[bot];[top][bot]vstack=inputs=2:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, {
+        extraInputs: extras.length > 0 ? extras : undefined,
+        filterComplex: true,
+        prefix: 'grid_2x2',
+      });
+    },
+  },
+
+  Grid3x3Tool: {
+    id: 'grid-3x3',
+    title: '3×3 Video Grid',
+    description: 'Compose up to 9 video clips into a 3×3 Brady-Bunch / video-wall mosaic.',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Additional Grid Clips (up to 8 more)',
+      description: 'Add up to 8 additional clips to populate the 3×3 grid. Unfilled tiles cycle through uploaded clips.',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 8,
+    },
+    params: [
+      { id: 'cellWidth', label: 'Tile Width', type: 'number', defaultValue: 426, min: 120, max: 960, step: 2, unit: 'px' },
+      { id: 'cellHeight', label: 'Tile Height', type: 'number', defaultValue: 240, min: 90, max: 540, step: 2, unit: 'px' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const cw = ensureEven(Number(p.cellWidth) || 426, 120);
+      const ch = ensureEven(Number(p.cellHeight) || 240, 90);
+      const extras = ctx?.extraVideoNames || [];
+      const totalInputs = 1 + extras.length;
+      const scale = `scale=${cw}:${ch}:force_original_aspect_ratio=decrease,pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`;
+      const parts: string[] = [];
+      for (let i = 0; i < 9; i++) {
+        const idx = i % totalInputs;
+        parts.push(`[${idx}:v]${scale}[v${i}]`);
+      }
+      parts.push('[v0][v1][v2]hstack=inputs=3:shortest=1[r0]');
+      parts.push('[v3][v4][v5]hstack=inputs=3:shortest=1[r1]');
+      parts.push('[v6][v7][v8]hstack=inputs=3:shortest=1[r2]');
+      parts.push('[r0][r1][r2]vstack=inputs=3:shortest=1');
+      return buildVideoFilterArgs(parts.join(';'), p, ext, {
+        extraInputs: extras.length > 0 ? extras : undefined,
+        filterComplex: true,
+        prefix: 'grid_3x3',
+      });
+    },
+  },
+
+  SplitScreenTool: {
+    id: 'split-screen',
+    title: 'Before / After Split Screen',
+    description: 'Compare original video on the left against a filtered version on the right side-by-side.',
+    params: [
+      { id: 'filter', label: 'Right-Side Filter', type: 'select', defaultValue: 'eq=saturation=0:contrast=1.2', options: [
+        { label: 'Black & White', value: 'eq=saturation=0:contrast=1.2' },
+        { label: 'Cinema Warm Grade', value: 'colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12' },
+        { label: 'Negative / Invert', value: 'negate' },
+        { label: 'Gaussian Blur', value: 'gblur=sigma=8' },
+        { label: 'Edge Detect', value: 'edgedetect=mode=colormix' },
+      ] },
+      { id: 'divider', label: 'Include White Center Divider', type: 'toggle', defaultValue: true },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => {
+      const div = p.divider ? ',drawbox=x=iw/2-2:y=0:w=4:h=ih:color=white:t=fill' : '';
+      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,split[l][r];[l]crop=iw/2:ih:0:0[left];[r]crop=iw/2:ih:iw/2:0,${p.filter}[right];[left][right]hstack${div}`;
+      return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'split_screen' });
+    },
+  },
+
+  OverlayBlendTool: {
+    id: 'overlay-blend',
+    title: 'Overlay Blend Modes',
+    description: 'Composite two videos together using Multiply, Screen, Overlay, Addition, or Difference blend modes.',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Top Blend Layer Video',
+      description: 'Add a 2nd video (e.g., light leaks, bokeh, smoke) to blend over Clip 1.',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 1,
+    },
+    params: [
+      { id: 'mode', label: 'Blend Mode', type: 'select', defaultValue: 'screen', options: [
+        { label: 'Screen (Light Leaks / Glow)', value: 'screen' },
+        { label: 'Multiply (Darken / Texture)', value: 'multiply' },
+        { label: 'Overlay (Contrast Blend)', value: 'overlay' },
+        { label: 'Addition (Brighten)', value: 'addition' },
+        { label: 'Difference (Abstract)', value: 'difference' },
+      ] },
+      { id: 'opacity', label: 'Blend Opacity', type: 'slider', defaultValue: 0.65, min: 0.1, max: 1, step: 0.05 },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const w = ensureEven(ctx?.width || 1280, 64);
+      const h = ensureEven(ctx?.height || 720, 64);
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
+      const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
+      const topSrc = hasSecond ? '[1:v]' : '[0:v]';
+      const fc = `[0:v]scale=${w}:${h},setsar=1,format=gbrp[a];${topSrc}scale=${w}:${h},setsar=1,format=gbrp[b];[a][b]blend=all_mode=${p.mode}:all_opacity=${p.opacity}:shortest=1,format=yuv420p`;
+      return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'blended' });
+    },
+  },
+
+  CrossDissolveTool: {
+    id: 'cross-dissolve',
+    title: 'Cross Dissolve',
+    description: 'Smoothly dissolve between two video clips using FFmpeg xfade (or create a soft dissolve intro on 1 clip).',
+    badge: 'Multi-Video',
+    multiInput: {
+      label: 'Second Video Clip',
+      description: 'Add a 2nd clip to cross-dissolve seamlessly from Clip 1 into Clip 2.',
+      accept: 'video/*',
+      minExtra: 0,
+      maxExtra: 1,
+    },
+    params: [
+      { id: 'duration', label: 'Dissolve Duration', type: 'slider', defaultValue: 1.5, min: 0.3, max: 5, step: 0.1, unit: 's' },
+      { id: 'offset', label: 'Dissolve Start (Clip 1)', type: 'number', defaultValue: 3, min: 0.2, max: 3600, step: 0.1, unit: 's' },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext, ctx) => {
+      const d = Math.max(0.2, Number(p.duration) || 1.5);
+      const w = ensureEven(ctx?.width || 1280, 320);
+      const h = ensureEven(ctx?.height || 720, 240);
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
+      const scale = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
+      if (hasSecond) {
+        const offset = Math.max(0.1, Number(p.offset) || 3);
+        const fc = `[0:v]${scale}[v0];[1:v]${scale}[v1];[v0][v1]xfade=transition=dissolve:duration=${d}:offset=${offset}[v]`;
+        const res = buildVideoFilterArgs(fc, { ...p, keepAudio: false }, ext, {
+          extraInputs: [ctx!.extraVideoNames![0]],
+          filterComplex: true,
+          prefix: 'cross_dissolve',
+        });
+        const idx = res.args.indexOf('-c:v');
+        if (idx !== -1) res.args.splice(idx, 0, '-map', '[v]');
+        return res;
+      }
+      const fc = `color=c=black:s=${w}x${h}:r=30:d=${(d + 0.1).toFixed(2)},format=yuv420p[bg];[0:v]${scale}[v0];[bg][v0]xfade=transition=dissolve:duration=${d}:offset=0.05[v]`;
+      const res = buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'cross_dissolve' });
+      const idx = res.args.indexOf('-c:v');
+      if (idx !== -1) res.args.splice(idx, 0, '-map', '[v]', '-map', '0:a?');
+      return res;
+    },
+  },
+
+  // ==================== EXTRACT & ANALYZE ====================
+  ThumbnailGridTool: {
+    id: 'thumbnail-grid',
+    title: 'Thumbnail Contact Sheet',
+    description: 'Generate an evenly-spaced contact sheet PNG grid of frames across your entire video.',
+    params: [
+      { id: 'cols', label: 'Columns', type: 'slider', defaultValue: 4, min: 2, max: 8, step: 1 },
+      { id: 'rows', label: 'Rows', type: 'slider', defaultValue: 3, min: 2, max: 8, step: 1 },
+      { id: 'tileWidth', label: 'Tile Width', type: 'slider', defaultValue: 320, min: 160, max: 640, step: 32, unit: 'px' },
+      { id: 'padding', label: 'Tile Gap', type: 'slider', defaultValue: 4, min: 0, max: 16, step: 2, unit: 'px' },
+    ],
+    buildArgs: (p, _ext, ctx) => {
+      const cols = Math.max(2, Math.round(Number(p.cols) || 4));
+      const rows = Math.max(2, Math.round(Number(p.rows) || 3));
+      const total = cols * rows;
+      const dur = Math.max(1, ctx?.duration || 10);
+      const fpsVal = Math.max(0.05, total / dur).toFixed(4);
+      const tw = ensureEven(Number(p.tileWidth) || 320, 120);
+      const pad = Math.max(0, Math.round(Number(p.padding) || 4));
+      return {
+        args: ['-i', 'input', '-vf', `fps=${fpsVal},scale=${tw}:-2,tile=${cols}x${rows}:padding=${pad}:margin=${pad}`, '-frames:v', '1', '-y', 'contact_sheet.png'],
+        outputFileName: 'contact_sheet.png',
+      };
+    },
+  },
+
+  FrameCountTool: {
+    id: 'frame-count',
+    title: 'Frame Count & Counter',
+    description: 'Analyze exact FPS & estimated frame count, or burn a live frame-number counter overlay onto the video.',
+    badge: 'Analyzer',
+    params: [
+      { id: 'mode', label: 'Mode', type: 'select', defaultValue: 'analyze', options: [
+        { label: 'Analyze Frame Count & FPS (Instant)', value: 'analyze' },
+        { label: 'Burn Frame Counter Overlay onto Video', value: 'burn' },
+      ] },
+      { id: 'fontSize', label: 'Counter Font Size', type: 'slider', defaultValue: 32, min: 16, max: 96, step: 2, unit: 'px' },
+      { id: 'color', label: 'Counter Color', type: 'color', defaultValue: '#ffffff' },
+    ],
+    buildArgs: (p, ext) => {
+      if (p.mode === 'burn') {
+        const dt = buildDrawtextFilter({
+          rawText: 'Frame\\: %{frame_num}',
+          startNumber: 1,
+          fontSize: Number(p.fontSize),
+          fontColor: String(p.color),
+          box: true,
+          boxColor: 'black@0.65',
+          boxBorderW: 6,
+          x: '20',
+          y: '20',
+        });
+        return buildVideoFilterArgs(dt, p, ext, { prefix: 'frame_counter' });
+      }
+      return {
+        args: ['-i', 'input', '-f', 'null', '-'],
+        outputFileName: 'frame_count.json',
+        analyzeOnly: true,
+      };
+    },
+    parseAnalysis: (logs, _p, ctx) => {
+      const probe = parseFFmpegMetadataLogs(logs);
+      const frameMatch = [...logs].reverse().map((l) => l.match(/frame=\s*(\d+)/)).find(Boolean);
+      const exactFrames = frameMatch ? parseInt(frameMatch[1], 10) : probe.estimatedFrames;
+      return {
+        headline: 'Frame Count & Stream Analysis',
+        metrics: [
+          { label: 'Total Frames', value: exactFrames ? String(exactFrames) : 'Unknown' },
+          { label: 'Frame Rate', value: probe.fps ? `${probe.fps} fps` : 'Unknown' },
+          { label: 'Duration', value: probe.duration || `${ctx.duration.toFixed(2)}s` },
+          { label: 'Resolution', value: probe.resolution || `${ctx.width}×${ctx.height}` },
+        ],
+        rawJson: { exactFrames, ...probe },
+      };
+    },
+  },
+
+  FirstFrameTool: {
+    id: 'first-frame',
+    title: 'Extract First Frame',
+    description: 'Extract the very first frame of your video as a crisp lossless PNG or JPEG image.',
+    params: [
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'png', options: [
+        { label: 'PNG (Lossless)', value: 'png' },
+        { label: 'JPEG (Compact)', value: 'jpg' },
+      ] },
+      { id: 'width', label: 'Resize Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
+    ],
+    buildArgs: (p) => {
+      const ext = p.format === 'jpg' ? 'jpg' : 'png';
+      const args = ['-i', 'input', '-vframes', '1'];
+      if (Number(p.width) > 0) args.push('-vf', `scale=${ensureEven(Number(p.width), 64)}:-2`);
+      if (ext === 'jpg') args.push('-q:v', '2');
+      args.push('-y', `first_frame.${ext}`);
+      return { args, outputFileName: `first_frame.${ext}` };
+    },
+  },
+
+  LastFrameTool: {
+    id: 'last-frame',
+    title: 'Extract Last Frame',
+    description: 'Extract the final frame of your video cleanly as a PNG or JPEG image.',
+    params: [
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'png', options: [
+        { label: 'PNG (Lossless)', value: 'png' },
+        { label: 'JPEG (Compact)', value: 'jpg' },
+      ] },
+      { id: 'offset', label: 'Seek Before End', type: 'slider', defaultValue: 0.2, min: 0.05, max: 2, step: 0.05, unit: 's' },
+    ],
+    buildArgs: (p) => {
+      const ext = p.format === 'jpg' ? 'jpg' : 'png';
+      const args = ['-sseof', `-${Number(p.offset) || 0.2}`, '-i', 'input', '-vframes', '1'];
+      if (ext === 'jpg') args.push('-q:v', '2');
+      args.push('-y', `last_frame.${ext}`);
+      return { args, outputFileName: `last_frame.${ext}` };
+    },
+  },
+
+  FrameAtTimeTool: {
+    id: 'frame-at-time',
+    title: 'Extract Frame at Timestamp',
+    description: 'Capture an exact frame at any timestamp (in seconds) as a PNG or JPEG.',
+    params: [
+      { id: 'time', label: 'Timestamp', type: 'number', defaultValue: 1, min: 0, max: 36000, step: 0.1, unit: 's' },
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'png', options: [
+        { label: 'PNG (Lossless)', value: 'png' },
+        { label: 'JPEG (Compact)', value: 'jpg' },
+      ] },
+    ],
+    validate: (p, ctx) => {
+      if (Number(p.time) < 0) return 'Timestamp cannot be negative.';
+      if (ctx.duration > 0 && Number(p.time) > ctx.duration) return `Timestamp exceeds video duration (${ctx.duration.toFixed(1)}s).`;
+      return null;
+    },
+    buildArgs: (p) => {
+      const ext = p.format === 'jpg' ? 'jpg' : 'png';
+      const args = ['-ss', String(Math.max(0, Number(p.time))), '-i', 'input', '-vframes', '1'];
+      if (ext === 'jpg') args.push('-q:v', '2');
+      args.push('-y', `frame_at_${Math.round(Number(p.time) * 10)}.${ext}`);
+      return { args, outputFileName: `frame_at_${Math.round(Number(p.time) * 10)}.${ext}` };
+    },
+  },
+
+  EveryNthFrameTool: {
+    id: 'every-nth-frame',
+    title: 'Every Nth Frame (ZIP)',
+    description: 'Sample every Nth frame from your video and export all captured frames in a downloadable ZIP archive.',
+    badge: 'ZIP Export',
+    actionLabel: 'Extract Every Nth Frame',
+    params: [
+      { id: 'n', label: 'Sample Interval (Every N Frames)', type: 'slider', defaultValue: 15, min: 2, max: 120, step: 1, unit: 'frames' },
+      { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'png', options: [
+        { label: 'PNG (Lossless)', value: 'png' },
+        { label: 'JPEG (Compact)', value: 'jpg' },
+      ] },
+      { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
+    ],
+    buildArgs: (p) => {
+      const n = Math.max(2, Math.round(Number(p.n) || 15));
+      const imgExt = p.format === 'jpg' ? 'jpg' : 'png';
+      const scale = Number(p.width) > 0 ? `,scale=${ensureEven(Number(p.width), 64)}:-2` : '';
+      const args = ['-i', 'input', '-vf', `select='not(mod(n\\,${n}))'${scale}`, '-vsync', 'vfr'];
+      if (imgExt === 'jpg') args.push('-q:v', '2');
+      args.push(`nth_%04d.${imgExt}`);
+      return {
+        args,
+        outputFileName: `every_${n}th_frames.zip`,
+        outputPattern: { prefix: 'nth_', ext: imgExt, maxPreviews: 12 },
+      };
+    },
+  },
+
+  DurationInfoTool: {
+    id: 'duration-info',
+    title: 'Duration & Stream Info',
+    description: 'Inspect exact duration, bitrate, video/audio codecs, FPS, and resolution—with optional timecode burn-in.',
+    badge: 'Analyzer',
+    actionLabel: 'Inspect Duration & Streams',
+    params: [
+      { id: 'mode', label: 'Mode', type: 'select', defaultValue: 'analyze', options: [
+        { label: 'Inspect Structured Stream Report (Instant)', value: 'analyze' },
+        { label: 'Burn Timecode Overlay onto Video', value: 'burn' },
+      ] },
+      { id: 'fontSize', label: 'Overlay Font Size', type: 'slider', defaultValue: 26, min: 14, max: 72, step: 2, unit: 'px' },
+    ],
+    buildArgs: (p, ext) => {
+      if (p.mode === 'burn') {
+        const dt = buildDrawtextFilter({
+          rawText: 'Time\\: %{pts\\:hms}',
+          fontSize: Number(p.fontSize),
+          fontColor: 'white',
+          box: true,
+          boxColor: 'black@0.6',
+          boxBorderW: 6,
+          x: '20',
+          y: '20',
+        });
+        return buildVideoFilterArgs(dt, p, ext, { prefix: 'duration_overlay' });
+      }
+      return { args: ['-i', 'input', '-f', 'null', '-'], outputFileName: 'duration_info.json', analyzeOnly: true };
+    },
+    parseAnalysis: (logs, _p, ctx) => {
+      const probe = parseFFmpegMetadataLogs(logs);
+      return {
+        headline: 'Media Duration & Stream Details',
+        metrics: [
+          { label: 'Duration', value: probe.duration || `${ctx.duration.toFixed(2)}s` },
+          { label: 'Resolution', value: probe.resolution || `${ctx.width}×${ctx.height}` },
+          { label: 'Video Codec', value: probe.videoCodec || 'Unknown' },
+          { label: 'Audio Codec', value: probe.hasAudio ? (probe.audioCodec || 'Present') : 'None (Silent)' },
+          { label: 'Frame Rate', value: probe.fps ? `${probe.fps} fps` : 'Unknown' },
+          { label: 'Bitrate', value: probe.bitrate || 'Unknown' },
+          { label: 'Pixel Format', value: probe.pixelFormat || 'Unknown' },
+          { label: 'Audio Sample Rate', value: probe.sampleRate || 'N/A' },
+        ],
+        rawJson: probe,
+      };
+    },
+  },
+
+  BitrateGraphTool: {
+    id: 'bitrate-graph',
+    title: 'Bitrate & Encoding Analyzer',
+    description: 'Analyze overall bitrate, codec profile, estimated size-per-minute, and stream characteristics.',
+    badge: 'Analyzer',
+    actionLabel: 'Analyze Bitrate',
+    params: [
+      { id: 'targetPlatform', label: 'Compare Against Platform', type: 'select', defaultValue: 'youtube-1080', options: [
+        { label: 'YouTube 1080p (8,000 kbps)', value: 'youtube-1080' },
+        { label: 'TikTok / Reels (5,000 kbps)', value: 'tiktok' },
+        { label: 'Web Streaming (2,500 kbps)', value: 'web' },
+      ] },
+      { id: 'unit', label: 'Display Unit', type: 'select', defaultValue: 'kbps', options: [
+        { label: 'kbps (Kilobits/sec)', value: 'kbps' },
+        { label: 'Mbps (Megabits/sec)', value: 'mbps' },
+      ] },
+    ],
+    buildArgs: () => ({
+      args: ['-i', 'input', '-f', 'null', '-'],
+      outputFileName: 'bitrate_report.json',
+      analyzeOnly: true,
+    }),
+    parseAnalysis: (logs, p, ctx) => {
+      const probe = parseFFmpegMetadataLogs(logs);
+      const brMatch = probe.bitrate?.match(/(\d+)/);
+      const kbps = brMatch ? parseInt(brMatch[1], 10) : 0;
+      const targetMap: Record<string, number> = { 'youtube-1080': 8000, tiktok: 5000, web: 2500 };
+      const target = targetMap[String(p.targetPlatform)] || 8000;
+      const displayBr = p.unit === 'mbps' ? `${(kbps / 1000).toFixed(2)} Mbps` : `${kbps} kbps`;
+      const mbPerMin = kbps > 0 ? `${((kbps * 60) / 8000).toFixed(1)} MB/min` : 'N/A';
+      return {
+        headline: 'Bitrate & Compression Profile',
+        metrics: [
+          { label: 'Measured Bitrate', value: kbps > 0 ? displayBr : 'Unknown' },
+          { label: 'Target Reference', value: `${target} kbps` },
+          { label: 'Est. Size / Minute', value: mbPerMin },
+          { label: 'Video Codec', value: probe.videoCodec || 'Unknown' },
+        ],
+        columns: ['Metric', 'Measured Value'],
+        rows: [
+          ['Duration', probe.duration || `${ctx.duration.toFixed(2)}s`],
+          ['Resolution', probe.resolution || `${ctx.width}×${ctx.height}`],
+          ['Frame Rate', probe.fps ? `${probe.fps} fps` : 'Unknown'],
+          ['Bitrate Ratio vs Target', kbps > 0 ? `${Math.round((kbps / target) * 100)}%` : 'N/A'],
+        ],
+        rawJson: { kbps, targetKbps: target, mbPerMin, ...probe },
+      };
+    },
+  },
+
+  ColorHistogramTool: {
+    id: 'color-histogram',
+    title: 'Color Histogram Overlay',
+    description: 'Overlay a live RGB/Luma color histogram scope onto your video or render it full-screen.',
+    badge: 'Scope',
+    params: [
+      { id: 'mode', label: 'Histogram Mode', type: 'select', defaultValue: 'stack', options: [
+        { label: 'Stacked RGB Channels', value: 'stack' },
+        { label: 'Parade Side-by-Side', value: 'parade' },
+        { label: 'Overlaid RGB', value: 'overlay' },
+      ] },
+      { id: 'layout', label: 'Display Layout', type: 'select', defaultValue: 'overlay', options: [
+        { label: 'Corner Overlay on Video', value: 'overlay' },
+        { label: 'Full-Screen Histogram', value: 'fullscreen' },
+      ] },
+      QUALITY_CRF_PARAM,
+      OUTPUT_FORMAT_PARAM,
+    ],
+    buildArgs: (p, ext) => {
+      if (p.layout === 'fullscreen') {
+        return buildVideoFilterArgs(`histogram=display_mode=${p.mode},scale=trunc(iw/2)*2:trunc(ih/2)*2`, p, ext, { prefix: 'histogram' });
+      }
+      const fc = `[0:v]split[main][hist];[hist]histogram=display_mode=${p.mode},scale=320:200[hv];[main][hv]overlay=W-w-16:H-h-16`;
+      return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'histogram' });
+    },
+  },
+
+  SilenceDetectTool: {
+    id: 'silence-detect',
+    title: 'Silence Detector',
+    description: 'Scan audio tracks to detect and list every silent interval with exact start, end, and duration timestamps.',
+    badge: 'Analyzer',
+    actionLabel: 'Detect Silent Intervals',
+    params: [
+      { id: 'threshold', label: 'Silence Threshold', type: 'slider', defaultValue: -35, min: -60, max: -10, step: 1, unit: 'dB' },
+      { id: 'duration', label: 'Minimum Silence Length', type: 'slider', defaultValue: 0.8, min: 0.1, max: 5, step: 0.1, unit: 's' },
+    ],
+    presets: [
+      { label: 'Strict Podcast (-30 dB, 0.5s)', values: { threshold: -30, duration: 0.5 } },
+      { label: 'Standard Speech (-35 dB, 0.8s)', values: { threshold: -35, duration: 0.8 } },
+      { label: 'Dead Air Only (-48 dB, 2s)', values: { threshold: -48, duration: 2.0 } },
+    ],
+    buildArgs: (p) => ({
+      args: ['-i', 'input', '-af', `silencedetect=noise=${p.threshold}dB:d=${p.duration}`, '-f', 'null', '-'],
+      outputFileName: 'silence_report.json',
+      analyzeOnly: true,
+    }),
+    parseAnalysis: (logs, p, ctx) => {
+      const intervals = parseSilenceDetectLogs(logs);
+      const totalSilence = intervals.reduce((acc, i) => acc + i.duration, 0);
+      return {
+        headline: `Found ${intervals.length} Silent Interval${intervals.length === 1 ? '' : 's'}`,
+        metrics: [
+          { label: 'Silent Segments', value: String(intervals.length) },
+          { label: 'Total Silence', value: `${totalSilence.toFixed(2)}s` },
+          { label: '% of Video', value: ctx.duration > 0 ? `${Math.min(100, Math.round((totalSilence / ctx.duration) * 100))}%` : '0%' },
+          { label: 'Threshold', value: `${p.threshold} dB` },
+        ],
+        columns: ['#', 'Start (s)', 'End (s)', 'Duration (s)'],
+        rows: intervals.map((i) => [i.index, `${i.start.toFixed(2)}s`, `${i.end.toFixed(2)}s`, `${i.duration.toFixed(2)}s`]),
+        rawJson: { thresholdDb: p.threshold, minDurationSec: p.duration, totalSilenceSec: Number(totalSilence.toFixed(3)), intervals },
+      };
+    },
+  },
+};
