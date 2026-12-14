@@ -22,12 +22,25 @@ ClipSafe is a **Browser-side AI Media Platform**. It avoids server-side processi
 2.  **Maintain High Performance**: Be mindful of Wasm memory and bundle sizes.
 3.  **Privacy First**: No telemetry or data collection in any generated code.
 
-## Static Checks & Pre-Commit Hooks
-Before committing changes, validate the entire repository with the strict static analysis checks:
+## Local Verification
+Run the following commands locally to mirror CI checks and dependency security audits before pushing a branch:
 
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run audit:prod
+```
+
+- **Build**: `npm run build` — generates SEO assets, builds the Vite bundle, and prerenders static SEO pages.
 - **Lint**: `npm run lint` — runs `eslint . --max-warnings=0` with `@typescript-eslint/no-unused-vars` enforced as an error (and fails on any warnings).
-- **Typecheck**: `npx tsc -p tsconfig.app.json --noEmit` — validates TypeScript under `strict`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, and `noUnusedParameters`.
-- **Tests & Build**: `npm run test` and `npm run build`.
+- **Tests**: `npm test` — runs the Vitest test suite once (`vitest run`).
+- **Typecheck**: `npm run typecheck` — validates TypeScript across `tsconfig.app.json` and `tsconfig.node.json`.
+- **Security Audit**: `npm run audit:prod` — mirrors the CI `npm-audit` job by auditing production dependencies at `--audit-level=high` (`npm run audit` checks both dev and production dependencies).
+
+## Static Checks & Pre-Commit Hooks
+Before committing changes, validate the entire repository with the strict static analysis checks above.
 
 ### Automated Pre-Commit Hook (`husky` + `lint-staged`)
 - Running `npm install` automatically initializes git hooks via the `"prepare": "husky"` script in `package.json`, activating `.husky/pre-commit` on fresh clones.
