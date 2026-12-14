@@ -23,6 +23,7 @@ const toolsPageSEO: PageSEO = {
 };
 import { Input } from '@/components/ui/input';
 import { Button, IconButton } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Search, Star, Clock, ChevronRight, Film, Sun, Moon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -225,16 +226,19 @@ export default function ToolsBrowserPage() {
         </div>
 
         {/* Category Filter Pills */}
-        <div
-          role="tablist"
+        <ToggleGroup
+          type="single"
+          variant="unstyled"
+          size="none"
+          value={activeCategory}
+          onValueChange={(v) => {
+            if (v) setActiveCategory(v as FilterOption);
+          }}
           aria-label="Filter tools by category"
-          className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 -mx-1 px-1"
+          className="flex items-center justify-start gap-2 overflow-x-auto pb-3 mb-8 -mx-1 px-1"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCategory === 'all'}
-            onClick={() => setActiveCategory('all')}
+          <ToggleGroupItem
+            value="all"
             className={cn(
               'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
               activeCategory === 'all'
@@ -243,13 +247,10 @@ export default function ToolsBrowserPage() {
             )}
           >
             All ({TOOLS.length})
-          </button>
+          </ToggleGroupItem>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCategory === 'favorites'}
-            onClick={() => setActiveCategory('favorites')}
+          <ToggleGroupItem
+            value="favorites"
             className={cn(
               'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
               activeCategory === 'favorites'
@@ -259,13 +260,10 @@ export default function ToolsBrowserPage() {
           >
             <Star className="w-3.5 h-3.5" />
             Favorites{favorites.length > 0 ? ` (${favorites.length})` : ''}
-          </button>
+          </ToggleGroupItem>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCategory === 'recent'}
-            onClick={() => setActiveCategory('recent')}
+          <ToggleGroupItem
+            value="recent"
             className={cn(
               'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
               activeCategory === 'recent'
@@ -275,15 +273,12 @@ export default function ToolsBrowserPage() {
           >
             <Clock className="w-3.5 h-3.5" />
             Recent
-          </button>
+          </ToggleGroupItem>
 
           {CATEGORIES.map((cat) => (
-            <button
+            <ToggleGroupItem
               key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === cat.id}
-              onClick={() => setActiveCategory(cat.id)}
+              value={cat.id}
               className={cn(
                 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border',
                 activeCategory === cat.id
@@ -292,9 +287,9 @@ export default function ToolsBrowserPage() {
               )}
             >
               {cat.title}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
 
         {/* Tools Grid */}
         {groupedByCategory && !query.trim() ? (

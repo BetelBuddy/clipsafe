@@ -28,6 +28,8 @@ const CaptionWordButton = memo(function CaptionWordButton({
 
   return (
     <button
+      type="button"
+      aria-pressed={isSelected}
       onClick={(e) => onWordClick(word, e)}
       className={cn(
         'px-1 py-0.5 rounded text-xs transition-all cursor-pointer hover:ring-1 hover:ring-primary/30',

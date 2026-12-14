@@ -17,6 +17,7 @@ import {
   ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -468,16 +469,17 @@ export const TrackRow = memo(function TrackRow({
         <TrackTypeIcon type={track.type} />
         <span className="text-[10px] font-semibold text-foreground/80 w-7 truncate">{track.label}</span>
 
-        <button
-          type="button"
-          onClick={() => toggleTrackMute(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.muted ? 'text-destructive' : 'text-muted-foreground')}
+        <Toggle
+          variant="unstyled"
+          size="none"
+          pressed={track.muted}
+          onPressedChange={() => toggleTrackMute(track.id)}
+          className={cn('p-0.5 rounded hover:bg-muted', track.muted ? 'text-destructive' : 'text-muted-foreground')}
           title={track.muted ? 'Unmute track' : 'Mute track'}
           aria-label={track.muted ? `Unmute track ${track.label}` : `Mute track ${track.label}`}
-          aria-pressed={track.muted}
         >
           {track.muted ? <VolumeX className="w-3 h-3" aria-hidden="true" /> : <Volume2 className="w-3 h-3" aria-hidden="true" />}
-        </button>
+        </Toggle>
 
         <button
           type="button"
@@ -493,16 +495,17 @@ export const TrackRow = memo(function TrackRow({
           S
         </button>
 
-        <button
-          type="button"
-          onClick={() => toggleTrackLock(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
+        <Toggle
+          variant="unstyled"
+          size="none"
+          pressed={track.locked}
+          onPressedChange={() => toggleTrackLock(track.id)}
+          className={cn('p-0.5 rounded hover:bg-muted', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
           title={track.locked ? 'Unlock track' : 'Lock track'}
           aria-label={track.locked ? `Unlock track ${track.label}` : `Lock track ${track.label}`}
-          aria-pressed={track.locked}
         >
           {track.locked ? <Lock className="w-3 h-3" aria-hidden="true" /> : <Unlock className="w-3 h-3" aria-hidden="true" />}
-        </button>
+        </Toggle>
 
         {track.type !== 'audio' && (
           <button

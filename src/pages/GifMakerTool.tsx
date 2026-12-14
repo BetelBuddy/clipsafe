@@ -6,6 +6,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 const resolutions = [
@@ -73,16 +74,30 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
 
           <div>
             <label className="text-sm font-medium mb-3 block">Max Width</label>
-            <div className="flex gap-2">
-              {resolutions.map(r => (
-                <button key={r.value} onClick={() => setMaxWidth(r.value)}
-                  className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
+            <ToggleGroup
+              type="single"
+              variant="unstyled"
+              size="none"
+              value={String(maxWidth)}
+              onValueChange={(v) => {
+                if (v) setMaxWidth(Number(v));
+              }}
+              aria-label="Max width"
+              className="justify-start gap-2"
+            >
+              {resolutions.map((r) => (
+                <ToggleGroupItem
+                  key={r.value}
+                  value={String(r.value)}
+                  className={cn(
+                    'px-4 py-2 rounded-md text-sm border transition-colors',
                     maxWidth === r.value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-                  )}>
+                  )}
+                >
                   {r.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
           <Button onClick={handleConvert} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
