@@ -53,6 +53,7 @@ export interface ToolDef {
   id: string;
   title: string;
   description: string;
+  badge?: string;
   category: ToolCategory;
   icon: LucideIcon;
   keywords: string[];
@@ -532,13 +533,13 @@ export const TOOLS: ToolDef[] = [
 
   // ==================== AI Smart ====================
   { id: 'auto-enhance', title: 'Auto Enhance', description: 'Automatic visual enhancement', category: 'ai-smart', icon: Sparkles, keywords: ['auto', 'enhance', 'ai'], component: AutoEnhanceTool },
-  { id: 'smart-crop-ai', title: 'Smart Crop', description: 'AI-style smart crop and framing', category: 'ai-smart', icon: Sparkles, keywords: ['smart', 'crop', 'ai'], component: SmartCropAiTool },
+  { id: 'smart-crop-ai', title: 'Center Aspect Crop', description: 'Crop video to vertical, square, or portrait aspect ratios with horizontal offset', category: 'ai-smart', icon: Sparkles, keywords: ['smart', 'crop', 'center', 'aspect', 'ratio', 'vertical', 'filter'], component: SmartCropAiTool, badge: 'Filter Preset' },
   { id: 'auto-color-correct-ai', title: 'Auto Color Correct', description: 'Automatic color correction', category: 'ai-smart', icon: Sparkles, keywords: ['auto', 'color', 'correct'], component: AutoColorCorrectAiTool },
   { id: 'object-blur', title: 'Object Blur', description: 'Blur object regions', category: 'ai-smart', icon: Sparkles, keywords: ['object', 'blur', 'privacy'], component: ObjectBlurTool },
   { id: 'face-track-zoom', title: 'Face Track Zoom', description: 'Face-follow zoom style effect', category: 'ai-smart', icon: Sparkles, keywords: ['face', 'track', 'zoom'], component: FaceTrackZoomTool },
   { id: 'auto-reframe', title: 'Auto Reframe', description: 'Automatic reframing for socials', category: 'ai-smart', icon: Sparkles, keywords: ['auto', 'reframe', 'social'], component: AutoReframeTool },
-  { id: 'background-remove', title: 'Background Remove', description: 'Background removal by keying', category: 'ai-smart', icon: Sparkles, keywords: ['background', 'remove', 'key'], component: BackgroundRemoveTool },
-  { id: 'upscale-ai', title: 'Upscale AI', description: 'AI-style detail upscaling', category: 'ai-smart', icon: Sparkles, keywords: ['upscale', 'ai', 'resolution'], component: UpscaleAiTool },
+  { id: 'background-remove', title: 'Chroma Key Removal', description: 'Remove solid color backgrounds with FFmpeg chromakey and replace with a custom color', category: 'ai-smart', icon: Sparkles, keywords: ['background', 'remove', 'chroma', 'key', 'green', 'screen'], component: BackgroundRemoveTool, badge: 'Chroma Key' },
+  { id: 'upscale-ai', title: 'Sharpened Upscale', description: 'Upscale resolution using Lanczos interpolation, denoise, and unsharp mask', category: 'ai-smart', icon: Sparkles, keywords: ['upscale', 'sharpen', 'lanczos', 'resolution', 'filter'], component: UpscaleAiTool, badge: 'Filter Preset' },
   {
     id: 'video-link-transcript',
     title: 'Video Link & Transcript Studio',

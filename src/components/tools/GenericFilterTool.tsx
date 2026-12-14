@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef, useId } from 'react';
+import { useState, useCallback, useMemo, useRef, useId, useEffect } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
 import { FileDropZone } from '@/components/FileDropZone';
@@ -15,7 +15,7 @@ import {
   Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles,
 } from 'lucide-react';
 
-export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'textarea' | 'color' | 'toggle';
+export type ParamType = 'slider' | 'select' | 'number' | 'text' | 'textarea' | 'color' | 'toggle' | 'file';
 export type ParamValue = number | string | boolean;
 export type ParamRecord = Record<string, ParamValue>;
 
@@ -31,6 +31,9 @@ export interface ToolParam {
   step?: number;
   options?: { label: string; value: string }[];
   placeholder?: string;
+  accept?: string;
+  required?: boolean;
+  mountName?: string;
 }
 
 export interface ToolPreset {
@@ -65,6 +68,7 @@ export interface BuildArgsContext {
   extraVideoNames: string[];
   hasExtraFile: boolean;
   extraFileName?: string;
+  extraFileText?: string;
   hasAudio: boolean;
 }
 
@@ -119,6 +123,25 @@ function createInitialValues(params: ToolParam[]): ParamRecord {
   return init;
 }
 
+function isTextSecondaryFile(file: File): boolean {
+  return (
+    file.type.startsWith('text/') ||
+    /\.(srt|vtt|txt|cube|3dl)$/i.test(file.name)
+  );
+}
+
+async function readFileAsText(file: File): Promise<string> {
+  if (typeof file.text === 'function') {
+    return file.text();
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
+    reader.readAsText(file);
+  });
+}
+
 export default function GenericFilterTool({ config }: Props) {
   const baseId = useId();
   const {
@@ -135,12 +158,38 @@ export default function GenericFilterTool({ config }: Props) {
   const [values, setValues] = useState<ParamRecord>(() => createInitialValues(config.params));
   const [extraVideos, setExtraVideos] = useState<File[]>([]);
   const [extraFile, setExtraFile] = useState<File | null>(null);
+  const [extraFileText, setExtraFileText] = useState<string | undefined>(undefined);
+  const [extraFilePreviewUrl, setExtraFilePreviewUrl] = useState<string | null>(null);
+  const [paramFiles, setParamFiles] = useState<Record<string, File | null>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisSummary | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
 
   const extraVideoInputRef = useRef<HTMLInputElement>(null);
   const extraFileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!extraFile || !extraFile.type.startsWith('image/') || typeof URL.createObjectURL !== 'function') {
+      setExtraFilePreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(extraFile);
+    setExtraFilePreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [extraFile]);
+
+  const handleSelectExtraFile = useCallback((f: File | null) => {
+    setExtraFile(f);
+    setExtraFileText(undefined);
+    setErrorMsg(null);
+    if (f && isTextSecondaryFile(f)) {
+      void readFileAsText(f)
+        .then((text) => setExtraFileText(text))
+        .catch(() => setExtraFileText(''));
+    }
+  }, []);
 
   const setValue = useCallback((id: string, val: ParamValue) => {
     setValues((prev) => ({ ...prev, [id]: val }));
@@ -167,9 +216,10 @@ export default function GenericFilterTool({ config }: Props) {
       extraVideoNames: extraVideos.map((_, i) => `${prefix}${i + 1}`),
       hasExtraFile: Boolean(extraFile),
       extraFileName: extraFile ? config.extraFile?.mountName : undefined,
+      extraFileText,
       hasAudio: true,
     };
-  }, [fileDuration, fileWidth, fileHeight, extraVideos, extraFile, config.multiInput, config.extraFile]);
+  }, [fileDuration, fileWidth, fileHeight, extraVideos, extraFile, extraFileText, config.multiInput, config.extraFile]);
 
   const previewStyle = useMemo<React.CSSProperties>(() => {
     try {
@@ -210,8 +260,30 @@ export default function GenericFilterTool({ config }: Props) {
       return;
     }
 
+    for (const param of config.params) {
+      if (param.type === 'file' && param.required && !paramFiles[param.id]) {
+        setErrorMsg(`Please upload a ${param.label} first.`);
+        return;
+      }
+    }
+
+    let resolvedExtraText = extraFileText;
+    if (extraFile && resolvedExtraText === undefined && isTextSecondaryFile(extraFile)) {
+      try {
+        resolvedExtraText = await readFileAsText(extraFile);
+        setExtraFileText(resolvedExtraText);
+      } catch {
+        resolvedExtraText = '';
+      }
+    }
+
+    const effectiveCtx: BuildArgsContext = {
+      ...buildCtx,
+      extraFileText: resolvedExtraText,
+    };
+
     if (config.validate) {
-      const validationError = config.validate(values, buildCtx);
+      const validationError = config.validate(values, effectiveCtx);
       if (validationError) {
         setErrorMsg(validationError);
         return;
@@ -219,7 +291,7 @@ export default function GenericFilterTool({ config }: Props) {
     }
 
     const ext = fileName.split('.').pop()?.toLowerCase() || 'mp4';
-    const built = config.buildArgs(values, ext, buildCtx);
+    const built = config.buildArgs(values, ext, effectiveCtx);
 
     const extraInputs: ExtraInputFile[] = [];
     const prefix = config.multiInput?.filePrefix || 'input_';
@@ -228,6 +300,14 @@ export default function GenericFilterTool({ config }: Props) {
     });
     if (extraFile && config.extraFile) {
       extraInputs.push({ name: config.extraFile.mountName, file: extraFile });
+    }
+    for (const param of config.params) {
+      if (param.type === 'file' && paramFiles[param.id]) {
+        extraInputs.push({
+          name: param.mountName || param.id,
+          file: paramFiles[param.id]!,
+        });
+      }
     }
 
     try {
@@ -300,6 +380,26 @@ export default function GenericFilterTool({ config }: Props) {
                 style={previewStyle}
                 className="w-full aspect-video object-contain bg-background transition-all duration-150"
               />
+              {config.id === 'image-overlay' && extraFilePreviewUrl && (
+                <img
+                  src={extraFilePreviewUrl}
+                  alt="Overlay preview"
+                  className="pointer-events-none absolute max-w-[40%] max-h-[40%] object-contain transition-all duration-150"
+                  style={{
+                    opacity: Number(values.opacity ?? 0.9),
+                    width: `${Math.max(10, Math.min(45, Math.round((Number(values.width ?? 180) / 1280) * 100)))}%`,
+                    ...(values.position === 'top-left'
+                      ? { top: `${Math.min(48, Number(values.margin ?? 24))}px`, left: `${Math.min(48, Number(values.margin ?? 24))}px` }
+                      : values.position === 'bottom-left'
+                      ? { bottom: '48px', left: `${Math.min(48, Number(values.margin ?? 24))}px` }
+                      : values.position === 'bottom-right'
+                      ? { bottom: '48px', right: `${Math.min(48, Number(values.margin ?? 24))}px` }
+                      : values.position === 'center'
+                      ? { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }
+                      : { top: `${Math.min(48, Number(values.margin ?? 24))}px`, right: `${Math.min(48, Number(values.margin ?? 24))}px` }),
+                  }}
+                />
+              )}
               {previewOverlay && previewOverlay.text && (
                 <div
                   className={`pointer-events-none absolute inset-x-4 flex justify-center ${
@@ -331,13 +431,92 @@ export default function GenericFilterTool({ config }: Props) {
                 {fileWidth > 0 ? `${fileWidth}×${fileHeight}` : ''}{fileDuration > 0 ? ` · ${formatTime(fileDuration)}` : ''}
               </span>
             </div>
+          </div>
+
+          {/* Controls Column */}
+          <div className="space-y-4 bg-card border border-border rounded-lg p-5">
+            {/* Secondary file input (Image overlay, .cube LUT, .srt) */}
+            {config.extraFile && (
+              <div className="space-y-2 pb-3 border-b border-border/60">
+                <Label className="text-sm font-medium block">
+                  {config.extraFile.label}
+                  {config.extraFile.required && (
+                    <span className="text-primary ml-1 font-normal">(Required)</span>
+                  )}
+                </Label>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 p-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {extraFilePreviewUrl && (
+                      <img
+                        src={extraFilePreviewUrl}
+                        alt=""
+                        className="w-9 h-9 rounded-md object-cover border border-border shrink-0 bg-muted"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      {extraFile ? (
+                        <p className="text-xs font-medium text-foreground truncate font-mono">
+                          {extraFile.name}{' '}
+                          <span className="text-muted-foreground font-normal">· {formatBytes(extraFile.size)}</span>
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">No file selected yet</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => extraFileInputRef.current?.click()}
+                    >
+                      <Upload className="w-3.5 h-3.5 mr-1.5" />
+                      {extraFile ? 'Replace' : 'Upload File'}
+                    </Button>
+                    {extraFile && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Remove secondary file"
+                        className="h-8 w-8"
+                        onClick={() => handleSelectExtraFile(null)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={extraFileInputRef}
+                    type="file"
+                    aria-label={config.extraFile.label}
+                    accept={config.extraFile.accept}
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      handleSelectExtraFile(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+                {config.extraFile.description && (
+                  <p className="text-xs text-muted-foreground">{config.extraFile.description}</p>
+                )}
+              </div>
+            )}
 
             {/* Multi-video clip selector */}
             {config.multiInput && (
-              <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="space-y-2.5 pb-3 border-b border-border/60">
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <Label className="text-sm font-medium">{config.multiInput.label}</Label>
+                    <Label className="text-sm font-medium">
+                      {config.multiInput.label}
+                      {(config.multiInput.minExtra ?? 0) > 0 && (
+                        <span className="text-primary ml-1 font-normal">(Required)</span>
+                      )}
+                    </Label>
                     {config.multiInput.description && (
                       <p className="text-xs text-muted-foreground mt-0.5">{config.multiInput.description}</p>
                     )}
@@ -355,6 +534,7 @@ export default function GenericFilterTool({ config }: Props) {
                   <input
                     ref={extraVideoInputRef}
                     type="file"
+                    aria-label={config.multiInput.label}
                     accept={config.multiInput.accept || 'video/*'}
                     multiple={config.multiInput.maxExtra > 1}
                     className="hidden"
@@ -394,60 +574,6 @@ export default function GenericFilterTool({ config }: Props) {
                 )}
               </div>
             )}
-
-            {/* Secondary file input (Image overlay, .cube LUT, .srt) */}
-            {config.extraFile && (
-              <div className="rounded-lg border border-border bg-card p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label className="text-sm font-medium">{config.extraFile.label}</Label>
-                    {config.extraFile.description && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{config.extraFile.description}</p>
-                    )}
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => extraFileInputRef.current?.click()}
-                  >
-                    <Upload className="w-3.5 h-3.5 mr-1.5" />
-                    {extraFile ? 'Change File' : 'Upload File'}
-                  </Button>
-                  <input
-                    ref={extraFileInputRef}
-                    type="file"
-                    accept={config.extraFile.accept}
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0] || null;
-                      setExtraFile(f);
-                      setErrorMsg(null);
-                      e.target.value = '';
-                    }}
-                  />
-                </div>
-                {extraFile && (
-                  <div className="flex items-center justify-between text-xs bg-muted/40 rounded px-2.5 py-1.5">
-                    <span className="truncate font-mono">{extraFile.name} ({formatBytes(extraFile.size)})</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Remove secondary file"
-                      className="h-6 w-6"
-                      onClick={() => setExtraFile(null)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Controls Column */}
-          <div className="space-y-4 bg-card border border-border rounded-lg p-5">
             {config.presets && config.presets.length > 0 && (
               <div className="space-y-2 pb-3 border-b border-border/60">
                 <Label className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
@@ -588,6 +714,21 @@ export default function GenericFilterTool({ config }: Props) {
                     <span className="text-xs text-muted-foreground">
                       {values[param.id] ? 'Enabled' : 'Disabled'}
                     </span>
+                  </div>
+                )}
+
+                {param.type === 'file' && (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id={fieldId}
+                      type="file"
+                      accept={param.accept}
+                      onChange={(e) => {
+                        const selected = e.target.files?.[0] || null;
+                        setParamFiles((prev) => ({ ...prev, [param.id]: selected }));
+                        setValue(param.id, selected ? selected.name : '');
+                      }}
+                    />
                   </div>
                 )}
               </div>
