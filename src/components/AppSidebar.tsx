@@ -68,7 +68,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         >
           <BrandLogo className="w-7 h-7 object-contain flex-shrink-0" alt="ClipSafe" />
           {!collapsed && (
-            <span className="font-semibold text-[15px] tracking-tight text-foreground">ClipSafe</span>
+            <span className="font-semibold text-[0.9375rem] tracking-tight text-foreground">ClipSafe</span>
           )}
         </Link>
 
@@ -89,7 +89,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                   type="button"
                   onClick={onSearchClick}
                   aria-label="Open command search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
                 >
                   ⌘K
                 </button>
@@ -140,7 +140,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                   {!collapsed && (
                     <>
                       <span className="flex-1 text-left truncate">{cat.title}</span>
-                      <span className="text-[11px] tabular-nums text-muted-foreground/70">
+                      <span className="text-2xs tabular-nums text-muted-foreground/70">
                         {catTools.length}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 transition-transform group-data-[state=open]/collapsible:rotate-180" />
@@ -161,7 +161,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                             aria-label={collapsed ? tool.title : undefined}
                             aria-current={isActive ? 'page' : undefined}
                             className={cn(
-                              'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors',
+                              'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.8125rem] transition-colors',
                               isActive
                                 ? 'bg-primary/10 text-primary font-medium'
                                 : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
@@ -207,7 +207,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         </button>
 
         {!collapsed && (
-          <div className="mt-1 pt-2 px-2.5 border-t border-sidebar-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="mt-1 pt-2 px-2.5 border-t border-sidebar-border/60 flex items-center justify-between text-2xs text-muted-foreground">
             <span>100% Local</span>
             <a
               href="https://github.com/BetelBuddy/clipsafe"

@@ -157,7 +157,7 @@ function ToolRunnerModal({
           <div className="flex items-center gap-2">
             <tool.icon className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">ClipSafe Tool: {tool.title}</span>
-            <Badge variant="secondary" className="text-[10px]">Round-Trip Mode</Badge>
+            <Badge variant="secondary" className="text-3xs">Round-Trip Mode</Badge>
           </div>
           <div className="flex items-center gap-2">
             {outputUrl && (
@@ -282,7 +282,7 @@ export function ToolsEffectsPanel() {
           <Wand2 className="w-3.5 h-3.5 text-primary" />
           Effects & Tools
         </span>
-        <Badge variant="secondary" className="text-[9px] px-1.5 h-4">
+        <Badge variant="secondary" className="text-3xs px-1.5 h-4">
           {filteredTools.length}
         </Badge>
       </div>
@@ -305,7 +305,7 @@ export function ToolsEffectsPanel() {
             type="button"
             onClick={() => setActiveCategory('all')}
             className={cn(
-              'px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap border transition-colors',
+              'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',
               activeCategory === 'all'
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'border-border text-muted-foreground hover:text-foreground',
@@ -319,7 +319,7 @@ export function ToolsEffectsPanel() {
               type="button"
               onClick={() => setActiveCategory(cat.id)}
               className={cn(
-                'px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap border transition-colors',
+                'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',
                 activeCategory === cat.id
                   ? 'bg-primary text-primary-foreground border-primary'
                   : 'border-border text-muted-foreground hover:text-foreground',
@@ -332,7 +332,7 @@ export function ToolsEffectsPanel() {
       </div>
 
       {/* Active clip target banner */}
-      <div className="px-2.5 py-1.5 bg-muted/30 border-b border-border text-[10px] text-muted-foreground flex items-center justify-between">
+      <div className="px-2.5 py-1.5 bg-muted/30 border-b border-border text-3xs text-muted-foreground flex items-center justify-between">
         <span className="truncate">
           Target: <strong className="text-foreground">{selectedClip ? selectedClip.label : 'No clip selected'}</strong>
         </span>
@@ -354,7 +354,7 @@ export function ToolsEffectsPanel() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium truncate">{tool.title}</div>
-                    <p className="text-[10px] text-muted-foreground line-clamp-1">{tool.description}</p>
+                    <p className="text-3xs text-muted-foreground line-clamp-1">{tool.description}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -363,7 +363,7 @@ export function ToolsEffectsPanel() {
                       type="button"
                       size="sm"
                       variant="secondary"
-                      className="h-6 text-[10px] flex-1 gap-1"
+                      className="h-6 text-3xs flex-1 gap-1"
                       onClick={() => handleApplyDirect(tool)}
                     >
                       <Sparkles className="w-2.5 h-2.5" /> Apply to Clip
@@ -373,7 +373,7 @@ export function ToolsEffectsPanel() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className={cn('h-6 text-[10px] gap-1', hasDirect ? 'px-2' : 'flex-1')}
+                    className={cn('h-6 text-3xs gap-1', hasDirect ? 'px-2' : 'flex-1')}
                     onClick={() => handleRunInToolModal(tool)}
                     title="Process clip in full ClipSafe tool and bring result back to timeline"
                   >

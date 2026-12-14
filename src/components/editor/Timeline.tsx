@@ -45,14 +45,14 @@ export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: num
 
   return (
     <div className="flex border-b border-border bg-muted/30 flex-shrink-0">
-      <div className="flex-shrink-0 border-r border-border px-2 flex items-center text-[10px] font-mono text-muted-foreground" style={{ width: TRACK_HEADER_WIDTH }}>
+      <div className="flex-shrink-0 border-r border-border px-2 flex items-center text-3xs font-mono text-muted-foreground" style={{ width: TRACK_HEADER_WIDTH }}>
         TIMELINE
       </div>
       <div className="h-6 relative flex-shrink-0" style={{ width: duration * zoom }}>
         {marks.map((t) => (
           <div key={t} className="absolute top-0 h-full flex flex-col items-start" style={{ left: t * zoom }}>
             <div className="w-px h-2 bg-border" />
-            <span className="text-[9px] text-muted-foreground font-mono pl-1">
+            <span className="text-3xs text-muted-foreground font-mono pl-1">
               {t >= 60 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : `${t}s`}
             </span>
           </div>
@@ -115,7 +115,7 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
           >
             {a.icon}
             <span className="flex-1 text-left">{a.label}</span>
-            <span className="text-muted-foreground text-[10px]">{a.key}</span>
+            <span className="text-muted-foreground text-3xs">{a.key}</span>
           </button>
         ))}
       </div>
@@ -190,7 +190,7 @@ const TimelineClip = memo(function TimelineClip({
   return (
     <div
       className={cn(
-        'absolute top-1 bottom-1 rounded-md text-[10px] font-medium overflow-visible select-none group border transition-shadow',
+        'absolute top-1 bottom-1 rounded-md text-3xs font-medium overflow-visible select-none group border transition-shadow',
         locked ? 'cursor-not-allowed opacity-70 border-border' : 'border-white/15',
         isSelected ? 'ring-2 ring-amber-400 shadow-lg z-10' : 'hover:ring-1 hover:ring-primary/60',
       )}
@@ -242,12 +242,12 @@ const TimelineClip = memo(function TimelineClip({
 
         <div className="relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none">
           <span className="truncate font-semibold">{clip.label}</span>
-          {clip.speed !== 1 && <span className="text-[9px] bg-black/40 px-1 rounded">{clip.speed}×</span>}
+          {clip.speed !== 1 && <span className="text-3xs bg-black/40 px-1 rounded">{clip.speed}×</span>}
           {clip.filters.length > 0 && (
-            <span className="text-[9px] bg-black/40 px-1 rounded">{clip.filters.length}fx</span>
+            <span className="text-3xs bg-black/40 px-1 rounded">{clip.filters.length}fx</span>
           )}
           {width > 72 && (
-            <span className="text-[9px] font-mono opacity-80 ml-auto flex-shrink-0">{clip.duration.toFixed(1)}s</span>
+            <span className="text-3xs font-mono opacity-80 ml-auto flex-shrink-0">{clip.duration.toFixed(1)}s</span>
           )}
         </div>
 
@@ -466,7 +466,7 @@ export const TrackRow = memo(function TrackRow({
         style={{ width: TRACK_HEADER_WIDTH }}
       >
         <TrackTypeIcon type={track.type} />
-        <span className="text-[10px] font-semibold text-foreground/80 w-7 truncate">{track.label}</span>
+        <span className="text-3xs font-semibold text-foreground/80 w-7 truncate">{track.label}</span>
 
         <button
           type="button"
@@ -483,7 +483,7 @@ export const TrackRow = memo(function TrackRow({
           type="button"
           onClick={() => toggleTrackSolo(track.id)}
           className={cn(
-            'px-1 rounded text-[9px] font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'px-1 rounded text-3xs font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             track.solo ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground',
           )}
           title="Solo track"
@@ -575,7 +575,7 @@ const CaptionTrackBlock = memo(function CaptionTrackBlock({
       type="button"
       onClick={() => setPlayhead(block.start)}
       className={cn(
-        'absolute top-1 bottom-1 rounded text-[9px] font-medium overflow-hidden select-none px-1.5 flex items-center text-left',
+        'absolute top-1 bottom-1 rounded text-3xs font-medium overflow-hidden select-none px-1.5 flex items-center text-left',
         isActive
           ? 'bg-cyan-500/35 ring-1 ring-cyan-400 text-foreground'
           : 'bg-cyan-500/15 text-foreground/80 hover:bg-cyan-500/25',
@@ -616,7 +616,7 @@ export const CaptionTrackRow = memo(function CaptionTrackRow({ zoom }: { zoom: n
     <div className="flex border-b border-border" style={{ height: 34 }}>
       <div className="flex-shrink-0 border-r border-border flex items-center gap-1.5 px-2 bg-card/90" style={{ width: TRACK_HEADER_WIDTH }}>
         <Captions className="w-3 h-3 text-cyan-400" aria-hidden="true" />
-        <span className="text-[10px] font-semibold text-muted-foreground">Captions</span>
+        <span className="text-3xs font-semibold text-muted-foreground">Captions</span>
       </div>
       <div className="flex-1 relative bg-muted/10">
         {captionBlocks.map((block, i) => (
@@ -636,7 +636,7 @@ function BeatMarkers({ zoom }: { zoom: number }) {
 
   return (
     <>
-      <div className="absolute top-7 left-2 z-30 flex items-center gap-1 bg-accent/80 px-1.5 py-0.5 rounded text-[9px] font-mono text-accent-foreground">
+      <div className="absolute top-7 left-2 z-30 flex items-center gap-1 bg-accent/80 px-1.5 py-0.5 rounded text-3xs font-mono text-accent-foreground">
         <Music className="w-3 h-3" aria-hidden="true" />
         {bpm} BPM
       </div>
@@ -888,7 +888,7 @@ export function Timeline() {
       <div className="flex items-center gap-1 px-2 py-1 border-b border-border flex-shrink-0 overflow-x-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1">
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1">
               <Plus className="w-3 h-3" aria-hidden="true" /> Add Track
             </Button>
           </DropdownMenuTrigger>
@@ -908,16 +908,16 @@ export function Timeline() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={() => addTextClip('New Title')}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={() => addTextClip('New Title')}>
           <Type className="w-3 h-3" aria-hidden="true" /> + Text
         </Button>
 
         <div className="w-px h-4 bg-border mx-0.5" />
 
-        <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-[10px] gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
+        <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
           <Magnet className="w-3 h-3" aria-hidden="true" /> Snap
         </Button>
-        <Button type="button" variant={rippleMode ? 'secondary' : 'ghost'} size="sm" className="h-6 text-[10px] gap-1" onClick={toggleRippleMode} aria-pressed={rippleMode}>
+        <Button type="button" variant={rippleMode ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleRippleMode} aria-pressed={rippleMode}>
           Ripple
         </Button>
 
@@ -988,13 +988,13 @@ export function Timeline() {
           </div>
         )}
 
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={splitClipAtPlayhead}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={splitClipAtPlayhead}>
           <Scissors className="w-3 h-3" aria-hidden="true" /> Split (S)
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={duplicateSelected}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={duplicateSelected}>
           <Copy className="w-3 h-3" aria-hidden="true" /> Dup
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1 text-destructive" onClick={deleteSelected}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1 text-destructive" onClick={deleteSelected}>
           <Trash2 className="w-3 h-3" aria-hidden="true" /> Del
         </Button>
 
@@ -1002,7 +1002,7 @@ export function Timeline() {
         <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)} aria-label="Zoom out timeline">
           <ZoomOut className="w-3 h-3" aria-hidden="true" />
         </IconButton>
-        <span className="text-[10px] text-muted-foreground font-mono w-9 text-center">{Math.round(zoom)}%</span>
+        <span className="text-3xs text-muted-foreground font-mono w-9 text-center">{Math.round(zoom)}%</span>
         <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 1.33)} aria-label="Zoom in timeline">
           <ZoomIn className="w-3 h-3" aria-hidden="true" />
         </IconButton>

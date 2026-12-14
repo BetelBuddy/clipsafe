@@ -21,7 +21,7 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
             <img src="/logo.png" className="w-10 h-10 object-contain dark:hidden" alt="ClipSafe Logo" />
             <img src="/logo-white.png" className="w-10 h-10 object-contain hidden dark:block" alt="ClipSafe Logo" />
             <span>ClipSafe</span>
-            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-wider">
+            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-3xs font-bold uppercase tracking-wider">
               0.0.1 Beta
             </Badge>
           </Link>
@@ -147,7 +147,7 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-border/60 py-4 text-center text-[11px] text-muted-foreground">
+        <div className="border-t border-border/60 py-4 text-center text-2xs text-muted-foreground">
           Built by BetelBuddy · MIT Open Source · Runs 100% locally via FFmpeg.wasm ·{' '}
           <a href="/llms.txt" className="underline hover:text-foreground">llms.txt</a> ·{' '}
           <a href="/sitemap.xml" className="underline hover:text-foreground">sitemap.xml</a>

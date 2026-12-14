@@ -32,7 +32,7 @@ const CaptionWordButton = memo(function CaptionWordButton({
       className={cn(
         'px-1 py-0.5 rounded text-xs transition-all cursor-pointer hover:ring-1 hover:ring-primary/30',
         word.type === 'filler' && !word.deleted && 'bg-orange-500/20 text-orange-300',
-        word.type === 'silence' && !word.deleted && 'bg-muted/50 text-muted-foreground italic text-[10px]',
+        word.type === 'silence' && !word.deleted && 'bg-muted/50 text-muted-foreground italic text-3xs',
         word.type === 'punctuation' && 'text-muted-foreground',
         word.deleted && 'line-through opacity-40 bg-destructive/10 text-destructive',
         isActive && !word.deleted && 'bg-primary/30 text-primary-foreground ring-1 ring-primary',
@@ -306,7 +306,7 @@ export function CaptionsPanel() {
                 <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                 Cloud Transcription Consent
               </div>
-              <dl className="space-y-1 text-[11px] text-muted-foreground">
+              <dl className="space-y-1 text-2xs text-muted-foreground">
                 <div className="flex justify-between gap-2">
                   <dt className="font-medium text-foreground/80">Destination:</dt>
                   <dd className="text-right">{resolvedProvider.providerApiName}</dd>
@@ -334,7 +334,7 @@ export function CaptionsPanel() {
                 <Button
                   type="button"
                   size="sm"
-                  className="flex-1 h-7 text-[11px]"
+                  className="flex-1 h-7 text-2xs"
                   onClick={handleApproveAndTranscribe}
                 >
                   Approve &amp; Transcribe
@@ -343,7 +343,7 @@ export function CaptionsPanel() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-7 text-[11px]"
+                  className="h-7 text-2xs"
                   onClick={() => setShowConsentCard(false)}
                 >
                   Cancel
@@ -389,7 +389,7 @@ export function CaptionsPanel() {
         <span className="text-xs font-medium">Captions</span>
         <div className="flex-1" />
         {hasSegments && (
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-3xs text-muted-foreground">
             {totalWords - deletedWords}/{totalWords} words
           </span>
         )}
@@ -422,26 +422,26 @@ export function CaptionsPanel() {
         <>
           {/* Action bar */}
           <div className="border-b border-border px-2 py-1.5 flex flex-wrap gap-1">
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={removeAllFillers} title={`Remove ${fillerCount} fillers`}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={removeAllFillers} title={`Remove ${fillerCount} fillers`}>
               <VolumeX className="w-3 h-3" /> Fillers ({fillerCount})
             </Button>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={removeAllSilences} title={`Remove ${silenceCount} silences`}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={removeAllSilences} title={`Remove ${silenceCount} silences`}>
               <Volume2 className="w-3 h-3" /> Silences ({silenceCount})
             </Button>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={autoClean}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={autoClean}>
               <Wand2 className="w-3 h-3" /> Auto-Clean
             </Button>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={restoreAll}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={restoreAll}>
               <RotateCcw className="w-3 h-3" /> Restore
             </Button>
             <div className="flex-1" />
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={handleExportSRT}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={handleExportSRT}>
               <Download className="w-3 h-3" /> SRT
             </Button>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1" onClick={handleExportVTT}>
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1" onClick={handleExportVTT}>
               <Download className="w-3 h-3" /> VTT
             </Button>
-            <Button variant="default" size="sm" className="h-6 text-[10px] gap-1" onClick={handleApplyToTimeline} disabled={deletedWords === 0}>
+            <Button variant="default" size="sm" className="h-6 text-3xs gap-1" onClick={handleApplyToTimeline} disabled={deletedWords === 0}>
               <Scissors className="w-3 h-3" /> Apply Cuts ({deletedWords})
             </Button>
           </div>
@@ -449,14 +449,14 @@ export function CaptionsPanel() {
           {/* Selected words actions */}
           {selectedWords.size > 0 && (
             <div className="border-b border-border px-2 py-1 flex items-center gap-1 bg-accent/30">
-              <span className="text-[10px] text-muted-foreground">{selectedWords.size} selected</span>
-              <Button variant="ghost" size="sm" className="h-5 text-[10px] gap-1" onClick={handleDeleteSelected}>
+              <span className="text-3xs text-muted-foreground">{selectedWords.size} selected</span>
+              <Button variant="ghost" size="sm" className="h-5 text-3xs gap-1" onClick={handleDeleteSelected}>
                 <Trash2 className="w-3 h-3" /> Delete
               </Button>
-              <Button variant="ghost" size="sm" className="h-5 text-[10px] gap-1" onClick={handleRestoreSelected}>
+              <Button variant="ghost" size="sm" className="h-5 text-3xs gap-1" onClick={handleRestoreSelected}>
                 <RotateCcw className="w-3 h-3" /> Restore
               </Button>
-              <Button variant="ghost" size="sm" className="h-5 text-[10px]" onClick={() => setSelectedWords(new Set())}>
+              <Button variant="ghost" size="sm" className="h-5 text-3xs" onClick={() => setSelectedWords(new Set())}>
                 Clear
               </Button>
             </div>
@@ -468,10 +468,10 @@ export function CaptionsPanel() {
               {segments.map((segment) => (
                 <div key={segment.id}>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Badge variant="secondary" className="text-[10px] h-4 px-1.5">
+                    <Badge variant="secondary" className="text-3xs h-4 px-1.5">
                       {segment.speaker}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-3xs text-muted-foreground">
                       {segment.start.toFixed(1)}s – {segment.end.toFixed(1)}s
                     </span>
                   </div>
@@ -492,11 +492,11 @@ export function CaptionsPanel() {
 
           {/* Footer */}
           <div className="border-t border-border px-3 py-1.5 flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={handleTranscribe}>
+            <Button variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={handleTranscribe}>
               <RotateCcw className="w-3 h-3" /> Re-transcribe
             </Button>
             <div className="flex-1" />
-            <Button variant="ghost" size="sm" className="h-6 text-[10px] text-destructive gap-1" onClick={clear}>
+            <Button variant="ghost" size="sm" className="h-6 text-3xs text-destructive gap-1" onClick={clear}>
               <Trash2 className="w-3 h-3" /> Clear
             </Button>
           </div>

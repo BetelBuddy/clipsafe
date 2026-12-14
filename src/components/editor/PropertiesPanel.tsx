@@ -79,7 +79,7 @@ export function PropertiesPanel() {
     <div className="h-full flex flex-col bg-card">
       <div className="px-3 py-2 border-b border-border flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Inspector</span>
-        <span className="text-[10px] font-mono text-muted-foreground uppercase">{selectedClip.type || 'clip'}</span>
+        <span className="text-3xs font-mono text-muted-foreground uppercase">{selectedClip.type || 'clip'}</span>
       </div>
 
       <div className="flex-1 p-3 overflow-y-auto space-y-4 text-xs">
@@ -97,7 +97,7 @@ export function PropertiesPanel() {
         {/* Text Clip Editor */}
         {selectedClip.type === 'text' && selectedClip.textContent && (
           <div className="space-y-2 p-2.5 rounded-md border border-border bg-muted/20">
-            <Label htmlFor={`${baseId}-text`} className="text-[10px] font-semibold uppercase text-muted-foreground block">Text Content</Label>
+            <Label htmlFor={`${baseId}-text`} className="text-3xs font-semibold uppercase text-muted-foreground block">Text Content</Label>
             <Input
               id={`${baseId}-text`}
               value={selectedClip.textContent.text}
@@ -115,7 +115,7 @@ export function PropertiesPanel() {
             />
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label htmlFor={`${baseId}-fontsize`} className="text-[10px] font-normal text-muted-foreground block mb-1">Font Size</Label>
+                <Label htmlFor={`${baseId}-fontsize`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Size</Label>
                 <Input
                   id={`${baseId}-fontsize`}
                   type="number"
@@ -131,7 +131,7 @@ export function PropertiesPanel() {
                 />
               </div>
               <div>
-                <Label htmlFor={`${baseId}-textcolor`} className="text-[10px] font-normal text-muted-foreground block mb-1">Color</Label>
+                <Label htmlFor={`${baseId}-textcolor`} className="text-3xs font-normal text-muted-foreground block mb-1">Color</Label>
                 <Input
                   id={`${baseId}-textcolor`}
                   type="color"
@@ -154,7 +154,7 @@ export function PropertiesPanel() {
         {selectedClip.type !== 'audio' && (
           <div className="space-y-2.5 pt-2 border-t border-border/60">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase text-muted-foreground">Transform</span>
+              <span className="text-3xs font-semibold uppercase text-muted-foreground">Transform</span>
               <div className="flex items-center gap-1">
                 <IconButton
                   variant={transform.flipH ? 'secondary' : 'ghost'}
@@ -190,27 +190,27 @@ export function PropertiesPanel() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label id={`${baseId}-posx`} className="text-[10px] font-normal text-muted-foreground block mb-1">Pos X (%): {transform.x}</Label>
+                <Label id={`${baseId}-posx`} className="text-3xs font-normal text-muted-foreground block mb-1">Pos X (%): {transform.x}</Label>
                 <Slider aria-labelledby={`${baseId}-posx`} aria-valuetext={`${transform.x}%`} value={[transform.x]} onValueChange={([v]) => updateClipTransform(clipId, { x: v })} min={-100} max={100} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-posy`} className="text-[10px] font-normal text-muted-foreground block mb-1">Pos Y (%): {transform.y}</Label>
+                <Label id={`${baseId}-posy`} className="text-3xs font-normal text-muted-foreground block mb-1">Pos Y (%): {transform.y}</Label>
                 <Slider aria-labelledby={`${baseId}-posy`} aria-valuetext={`${transform.y}%`} value={[transform.y]} onValueChange={([v]) => updateClipTransform(clipId, { y: v })} min={-100} max={100} step={1} />
               </div>
             </div>
 
             <div>
-              <Label id={`${baseId}-scale`} className="text-[10px] font-normal text-muted-foreground block mb-1">Scale: {Math.round(transform.scale * 100)}%</Label>
+              <Label id={`${baseId}-scale`} className="text-3xs font-normal text-muted-foreground block mb-1">Scale: {Math.round(transform.scale * 100)}%</Label>
               <Slider aria-labelledby={`${baseId}-scale`} aria-valuetext={`${Math.round(transform.scale * 100)}%`} value={[transform.scale * 100]} onValueChange={([v]) => updateClipTransform(clipId, { scale: v / 100 })} min={10} max={300} step={1} />
             </div>
 
             <div>
-              <Label id={`${baseId}-rotation`} className="text-[10px] font-normal text-muted-foreground block mb-1">Rotation: {transform.rotation}°</Label>
+              <Label id={`${baseId}-rotation`} className="text-3xs font-normal text-muted-foreground block mb-1">Rotation: {transform.rotation}°</Label>
               <Slider aria-labelledby={`${baseId}-rotation`} aria-valuetext={`${transform.rotation} degrees`} value={[transform.rotation]} onValueChange={([v]) => updateClipTransform(clipId, { rotation: v })} min={-180} max={180} step={1} />
             </div>
 
             <div>
-              <Label id={`${baseId}-opacity`} className="text-[10px] font-normal text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</Label>
+              <Label id={`${baseId}-opacity`} className="text-3xs font-normal text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</Label>
               <Slider aria-labelledby={`${baseId}-opacity`} aria-valuetext={`${Math.round((selectedClip.opacity ?? 1) * 100)}%`} value={[(selectedClip.opacity ?? 1) * 100]} onValueChange={([v]) => setClipOpacity(clipId, v / 100)} min={0} max={100} step={1} />
             </div>
           </div>
@@ -218,10 +218,10 @@ export function PropertiesPanel() {
 
         {/* Timing & Speed */}
         <div className="space-y-2.5 pt-2 border-t border-border/60">
-          <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Timing & Speed</span>
+          <span className="text-3xs font-semibold uppercase text-muted-foreground block">Timing & Speed</span>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label htmlFor={`${baseId}-start`} className="text-[10px] font-normal text-muted-foreground block mb-1">Start (s)</Label>
+              <Label htmlFor={`${baseId}-start`} className="text-3xs font-normal text-muted-foreground block mb-1">Start (s)</Label>
               <Input
                 id={`${baseId}-start`}
                 type="number"
@@ -232,7 +232,7 @@ export function PropertiesPanel() {
               />
             </div>
             <div>
-              <Label htmlFor={`${baseId}-duration`} className="text-[10px] font-normal text-muted-foreground block mb-1">Duration (s)</Label>
+              <Label htmlFor={`${baseId}-duration`} className="text-3xs font-normal text-muted-foreground block mb-1">Duration (s)</Label>
               <Input
                 id={`${baseId}-duration`}
                 type="number"
@@ -244,7 +244,7 @@ export function PropertiesPanel() {
             </div>
           </div>
           <div>
-            <Label id={`${baseId}-speed`} className="text-[10px] font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
+            <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
             <Slider aria-labelledby={`${baseId}-speed`} aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`} value={[(selectedClip.speed ?? 1) * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />
           </div>
         </div>
@@ -252,18 +252,18 @@ export function PropertiesPanel() {
         {/* Audio & Fades */}
         {selectedClip.type !== 'text' && selectedClip.type !== 'image' && (
           <div className="space-y-2.5 pt-2 border-t border-border/60">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Audio & Fades</span>
+            <span className="text-3xs font-semibold uppercase text-muted-foreground block">Audio & Fades</span>
             <div>
-              <Label id={`${baseId}-volume`} className="text-[10px] font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
+              <Label id={`${baseId}-volume`} className="text-3xs font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
               <Slider aria-labelledby={`${baseId}-volume`} aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`} value={[(selectedClip.volume ?? 1) * 100]} onValueChange={([v]) => setClipVolume(clipId, v / 100)} min={0} max={200} step={1} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label id={`${baseId}-fadein`} className="text-[10px] font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(1)}s</Label>
+                <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(1)}s</Label>
                 <Slider aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeIn ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeIn: v }, false)} min={0} max={5} step={0.1} />
               </div>
               <div>
-                <Label id={`${baseId}-fadeout`} className="text-[10px] font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(1)}s</Label>
+                <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(1)}s</Label>
                 <Slider aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeOut ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeOut: v }, false)} min={0} max={5} step={0.1} />
               </div>
             </div>
@@ -273,7 +273,7 @@ export function PropertiesPanel() {
         {/* Filter stack */}
         <div className="space-y-2 pt-2 border-t border-border/60">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground">
               Effects ({selectedClip.filters.length})
             </span>
             <IconButton
@@ -293,7 +293,7 @@ export function PropertiesPanel() {
                 <button
                   key={f.type}
                   type="button"
-                  className="text-left px-2 py-1 text-[10px] hover:bg-accent rounded transition-colors truncate"
+                  className="text-left px-2 py-1 text-3xs hover:bg-accent rounded transition-colors truncate"
                   onClick={() => {
                     addFilterToClip(clipId, { id: crypto.randomUUID(), type: f.type, label: f.label, params: { ...f.defaults } });
                     setShowFilterPicker(false);
@@ -306,12 +306,12 @@ export function PropertiesPanel() {
           )}
 
           {selectedClip.filters.length === 0 ? (
-            <div className="text-muted-foreground text-[10px] text-center py-1">No effects applied</div>
+            <div className="text-muted-foreground text-3xs text-center py-1">No effects applied</div>
           ) : (
             <div className="space-y-1">
               {selectedClip.filters.map((f) => (
                 <div key={f.id} className="flex items-center gap-1.5 bg-muted/40 rounded px-2 py-1">
-                  <span className="flex-1 text-[10px] font-medium truncate">{f.label || f.type}</span>
+                  <span className="flex-1 text-3xs font-medium truncate">{f.label || f.type}</span>
                   <button
                     type="button"
                     aria-label={`Remove ${f.label || f.type} filter`}
@@ -333,7 +333,7 @@ export function PropertiesPanel() {
 
         {/* Clip color */}
         <div className="pt-2 border-t border-border/60">
-          <span id={`${baseId}-color`} className="text-[10px] font-semibold uppercase text-muted-foreground block mb-1.5">Clip Color</span>
+          <span id={`${baseId}-color`} className="text-3xs font-semibold uppercase text-muted-foreground block mb-1.5">Clip Color</span>
           <div className="flex gap-1.5" role="group" aria-labelledby={`${baseId}-color`}>
             {CLIP_COLORS.map((c) => (
               <button

@@ -29,7 +29,7 @@ interface PlatformConfig {
 
 const PLATFORMS: PlatformConfig[] = [
   { id: 'youtube', label: 'YouTube', icon: <Youtube className="w-4 h-4" />, width: 1920, height: 1080, aspect: '16:9', format: 'mp4', color: 'bg-red-500/20 text-red-400 border-red-500/30' },
-  { id: 'tiktok', label: 'TikTok', icon: <span className="text-[10px] font-bold">TT</span>, width: 1080, height: 1920, aspect: '9:16', format: 'mp4', color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
+  { id: 'tiktok', label: 'TikTok', icon: <span className="text-3xs font-bold">TT</span>, width: 1080, height: 1920, aspect: '9:16', format: 'mp4', color: 'bg-pink-500/20 text-pink-400 border-pink-500/30' },
   { id: 'instagram', label: 'Instagram', icon: <Instagram className="w-4 h-4" />, width: 1080, height: 1080, aspect: '1:1', format: 'mp4', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
   { id: 'twitter', label: 'Twitter / X', icon: <Twitter className="w-4 h-4" />, width: 1280, height: 720, aspect: '16:9', format: 'mp4', color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
   { id: 'reels', label: 'IG Reels', icon: <Instagram className="w-4 h-4" />, width: 1080, height: 1920, aspect: '9:16', format: 'mp4', color: 'bg-orange-500/20 text-orange-400 border-orange-500/30' },
@@ -267,7 +267,7 @@ export function BatchExportModal({ onClose }: Props) {
               {p.icon}
               <div className="flex-1">
                 <div className="text-xs font-medium">{p.label}</div>
-                <div className="text-[10px] opacity-60">{p.width}×{p.height} ({p.aspect})</div>
+                <div className="text-3xs opacity-60">{p.width}×{p.height} ({p.aspect})</div>
               </div>
               {statuses[p.id] === 'done' && <Check className="w-4 h-4 text-green-400" />}
               {statuses[p.id] === 'exporting' && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -285,7 +285,7 @@ export function BatchExportModal({ onClose }: Props) {
         {/* Progress */}
         {exporting && currentPlatform && (
           <div className="space-y-1">
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-3xs text-muted-foreground">
               Exporting {PLATFORMS.find((p) => p.id === currentPlatform)?.label}...
             </div>
             <Progress value={processingProgress} className="h-2" />

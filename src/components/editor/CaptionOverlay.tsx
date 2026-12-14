@@ -270,7 +270,7 @@ export function CaptionOverlay({ captionStyle, onStyleChange, onCaptionClick, co
             type="button"
             variant="secondary"
             size="sm"
-            className="h-6 px-2 text-[11px] font-medium"
+            className="h-6 px-2 text-2xs font-medium"
             aria-label="Open caption style properties"
             onClick={() => onCaptionClick()}
           >

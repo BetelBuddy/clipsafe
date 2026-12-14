@@ -35,7 +35,7 @@ export function ErrorRecoveryBanner({
           <h3 className="text-xs font-semibold text-red-700 dark:text-red-200 leading-snug">
             {heading}
           </h3>
-          <p className="text-[11px] text-red-700/80 dark:text-red-200/70 mt-0.5 leading-relaxed">
+          <p className="text-2xs text-red-700/80 dark:text-red-200/70 mt-0.5 leading-relaxed">
             {error.suggestion}
           </p>
         </div>
@@ -47,7 +47,7 @@ export function ErrorRecoveryBanner({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
-            className="flex items-center justify-between w-full text-[11px] font-medium text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors py-0.5"
+            className="flex items-center justify-between w-full text-2xs font-medium text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors py-0.5"
           >
             <span>Technical log</span>
             <ChevronDown
@@ -59,7 +59,7 @@ export function ErrorRecoveryBanner({
           </button>
 
           {expanded && (
-            <div className="mt-1.5 bg-black/5 dark:bg-black/35 border border-red-500/15 rounded px-2.5 py-2 font-mono text-[11px] text-red-800/85 dark:text-red-200/80 leading-relaxed max-h-32 overflow-y-auto space-y-0.5 select-text">
+            <div className="mt-1.5 bg-black/5 dark:bg-black/35 border border-red-500/15 rounded px-2.5 py-2 font-mono text-2xs text-red-800/85 dark:text-red-200/80 leading-relaxed max-h-32 overflow-y-auto space-y-0.5 select-text">
               {logLines.map((line, idx) => (
                 <div key={idx} className="break-words">
                   {line}

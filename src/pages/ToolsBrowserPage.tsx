@@ -162,9 +162,9 @@ export default function ToolsBrowserPage() {
       <SEOHead seo={toolsPageSEO} />
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight">
+            <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight shrink-0">
               <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
               <span>ClipSafe</span>
             </Link>
@@ -172,7 +172,7 @@ export default function ToolsBrowserPage() {
             <span className="text-sm font-medium text-muted-foreground truncate">Tools</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <IconButton
               variant="ghost"
               aria-label="Toggle theme"
@@ -298,14 +298,14 @@ export default function ToolsBrowserPage() {
 
         {/* Tools Grid */}
         {groupedByCategory && !query.trim() ? (
-          <div className="space-y-10">
+          <div className="space-y-10 min-w-0">
             {CATEGORIES.map((cat) => {
               const tools = groupedByCategory[cat.id];
               if (!tools || tools.length === 0) return null;
               return (
-                <section key={cat.id} aria-labelledby={`cat-${cat.id}`}>
+                <section key={cat.id} aria-labelledby={`cat-${cat.id}`} className="min-w-0">
                   <div className="flex items-center gap-2 mb-4">
-                    <cat.icon className="w-4 h-4 text-primary" />
+                    <cat.icon className="w-4 h-4 text-primary shrink-0" />
                     <h2 id={`cat-${cat.id}`} className="font-semibold text-base text-foreground">
                       {cat.title}
                     </h2>
@@ -313,7 +313,7 @@ export default function ToolsBrowserPage() {
                       {tools.length}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 min-w-0">
                     {tools.map((tool) => (
                       <ToolCard
                         key={tool.id}
@@ -328,12 +328,12 @@ export default function ToolsBrowserPage() {
             })}
           </div>
         ) : (
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground mb-4">
               {filtered.length} {filtered.length === 1 ? 'tool' : 'tools'} found
             </p>
             {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 min-w-0">
                 {filtered.map((tool) => (
                   <ToolCard
                     key={tool.id}

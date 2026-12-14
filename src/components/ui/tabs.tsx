@@ -5,14 +5,21 @@ import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
+interface TabsListProps extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> {
+  scrollable?: boolean;
+}
+
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
+  TabsListProps
+>(({ className, scrollable = false, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+      "items-center rounded-lg bg-muted p-1 text-muted-foreground",
+      scrollable
+        ? "flex w-full max-w-full justify-start overflow-x-auto no-scrollbar gap-1"
+        : "inline-flex h-10 justify-center",
       className,
     )}
     {...props}
@@ -20,14 +27,25 @@ const TabsList = React.forwardRef<
 ));
 TabsList.displayName = TabsPrimitive.List.displayName;
 
+interface TabsTriggerProps extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> {
+  scrollable?: boolean;
+}
+
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
+  TabsTriggerProps
+>(({ className, scrollable = false, onFocus, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    onFocus={(e) => {
+      if (scrollable && typeof e.currentTarget.scrollIntoView === "function") {
+        e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      }
+      onFocus?.(e);
+    }}
     className={cn(
       "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all duration-150 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      scrollable && "shrink-0",
       className,
     )}
     {...props}

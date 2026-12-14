@@ -76,7 +76,7 @@ function AiToolCallCard({
 
   return (
     <div className="w-full rounded-md border border-border bg-background/60 overflow-hidden">
-      <div className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-mono">
+      <div className="flex items-center gap-1.5 px-2 py-1.5 text-3xs font-mono">
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
@@ -96,21 +96,21 @@ function AiToolCallCard({
             type="button"
             size="sm"
             variant="default"
-            className="h-5 px-2 text-[10px] gap-1 flex-shrink-0"
+            className="h-5 px-2 text-3xs gap-1 flex-shrink-0"
             onClick={() => onApply(tc)}
           >
             <Play className="w-2.5 h-2.5" /> Apply to Timeline
           </Button>
         )}
         {tc.status === 'done' && (
-          <Badge variant="outline" className="text-[9px] h-4 px-1.5 border-emerald-500/40 text-emerald-400">
+          <Badge variant="outline" className="text-3xs h-4 px-1.5 border-emerald-500/40 text-emerald-400">
             Applied
           </Badge>
         )}
       </div>
 
       {expanded && (
-        <div className="px-2 pb-2 pt-1 border-t border-border/60 text-[10px] font-mono space-y-1 max-h-36 overflow-auto">
+        <div className="px-2 pb-2 pt-1 border-t border-border/60 text-3xs font-mono space-y-1 max-h-36 overflow-auto">
           <div>
             <span className="text-muted-foreground">Args: </span>
             <pre className="whitespace-pre-wrap break-all text-foreground/80">
@@ -548,7 +548,7 @@ export function AiChat() {
         <div className="flex items-center gap-1.5 min-w-0">
           <Sparkles className="w-3.5 h-3.5 text-primary flex-shrink-0" aria-hidden="true" />
           <span className="text-xs font-semibold truncate">AI Copilot</span>
-          <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">
+          <Badge variant="secondary" className="text-3xs px-1.5 py-0 h-4">
             {PROVIDER_META[selectedProvider].label}
           </Badge>
         </div>
@@ -574,7 +574,7 @@ export function AiChat() {
         <div className="border-b border-border p-3 space-y-3 bg-muted/20 max-h-[65%] overflow-y-auto text-xs">
           {/* Provider selector pills */}
           <div>
-            <Label className="text-[10px] text-muted-foreground uppercase font-semibold mb-1.5 block">
+            <Label className="text-3xs text-muted-foreground uppercase font-semibold mb-1.5 block">
               AI Provider
             </Label>
             <div className="grid grid-cols-2 gap-1">
@@ -584,7 +584,7 @@ export function AiChat() {
                   type="button"
                   onClick={() => setSelectedProvider(p)}
                   className={cn(
-                    'px-2 py-1.5 rounded text-[10px] font-medium border text-left transition-colors flex items-center justify-between',
+                    'px-2 py-1.5 rounded text-3xs font-medium border text-left transition-colors flex items-center justify-between',
                     selectedProvider === p
                       ? 'border-primary bg-primary/15 text-foreground'
                       : 'border-border bg-background/50 text-muted-foreground hover:text-foreground',
@@ -597,7 +597,7 @@ export function AiChat() {
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1.5">
+            <p className="text-3xs text-muted-foreground mt-1.5">
               {PROVIDER_META[selectedProvider].description}
             </p>
           </div>
@@ -605,7 +605,7 @@ export function AiChat() {
           {/* Model picker (for non-custom providers) */}
           {!isCustomLocal && (
             <div>
-              <Label htmlFor={`${baseId}-model`} className="text-[10px] text-muted-foreground uppercase font-semibold mb-1 block">
+              <Label htmlFor={`${baseId}-model`} className="text-3xs text-muted-foreground uppercase font-semibold mb-1 block">
                 Model
               </Label>
               <Select value={selectedModel} onValueChange={setSelectedModel}>
@@ -627,11 +627,11 @@ export function AiChat() {
           {selectedProvider === 'openrouter' && (
             <div className="space-y-2 p-2 rounded-md border border-primary/30 bg-primary/5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium flex items-center gap-1">
+                <span className="text-2xs font-medium flex items-center gap-1">
                   <LogIn className="w-3.5 h-3.5 text-primary" /> 1-Click Safe OAuth PKCE
                 </span>
                 {keys.openrouter && (
-                  <Badge variant="outline" className="text-[9px] text-emerald-400 border-emerald-500/40">
+                  <Badge variant="outline" className="text-3xs text-emerald-400 border-emerald-500/40">
                     Connected
                   </Badge>
                 )}
@@ -661,7 +661,7 @@ export function AiChat() {
           {/* BYOK input for Gemini / OpenAI / Anthropic */}
           {(selectedProvider === 'gemini' || selectedProvider === 'openai' || selectedProvider === 'anthropic') && (
             <div>
-              <Label htmlFor={`${baseId}-key-${selectedProvider}`} className="text-[10px] text-muted-foreground uppercase font-semibold mb-1 block">
+              <Label htmlFor={`${baseId}-key-${selectedProvider}`} className="text-3xs text-muted-foreground uppercase font-semibold mb-1 block">
                 {PROVIDER_META[selectedProvider].label} API Key
               </Label>
               <Input
@@ -683,7 +683,7 @@ export function AiChat() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-6 text-[10px] flex-1 gap-1"
+                  className="h-6 text-3xs flex-1 gap-1"
                   onClick={() =>
                     setCustomEndpoint({
                       baseUrl: 'http://localhost:11434/v1/chat/completions',
@@ -697,7 +697,7 @@ export function AiChat() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-6 text-[10px] flex-1 gap-1"
+                  className="h-6 text-3xs flex-1 gap-1"
                   onClick={() =>
                     setCustomEndpoint({
                       baseUrl: 'http://localhost:1234/v1/chat/completions',
@@ -709,7 +709,7 @@ export function AiChat() {
                 </Button>
               </div>
               <div>
-                <label className="text-[10px] text-muted-foreground block mb-1">Endpoint URL</label>
+                <label className="text-3xs text-muted-foreground block mb-1">Endpoint URL</label>
                 <Input
                   value={customEndpoint.baseUrl}
                   onChange={(e) => setCustomEndpoint({ baseUrl: e.target.value })}
@@ -718,7 +718,7 @@ export function AiChat() {
                 />
               </div>
               <div>
-                <label className="text-[10px] text-muted-foreground block mb-1">Model Name</label>
+                <label className="text-3xs text-muted-foreground block mb-1">Model Name</label>
                 <Input
                   value={customEndpoint.modelName}
                   onChange={(e) => setCustomEndpoint({ modelName: e.target.value })}
@@ -727,7 +727,7 @@ export function AiChat() {
                 />
               </div>
               <div>
-                <label className="text-[10px] text-muted-foreground block mb-1">API Key (Optional)</label>
+                <label className="text-3xs text-muted-foreground block mb-1">API Key (Optional)</label>
                 <Input
                   type="password"
                   value={keys.custom}
@@ -742,26 +742,26 @@ export function AiChat() {
           {/* Auto-apply toggle, Context sharing & Storage preference */}
           <div className="space-y-2 pt-1 border-t border-border/60">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Auto-apply timeline actions</span>
+              <span className="text-2xs text-muted-foreground">Auto-apply timeline actions</span>
               <Switch checked={autoApplyTools} onCheckedChange={setAutoApplyTools} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Share timeline metadata</span>
+              <span className="text-2xs text-muted-foreground">Share timeline metadata</span>
               <Switch checked={shareTimelineContext} onCheckedChange={setShareTimelineContext} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Share transcript preview</span>
+              <span className="text-2xs text-muted-foreground">Share transcript preview</span>
               <Switch checked={shareCaptionsContext} onCheckedChange={setShareCaptionsContext} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Remember keys across sessions</span>
+              <span className="text-2xs text-muted-foreground">Remember keys across sessions</span>
               <Switch
                 checked={persistKeys}
                 onCheckedChange={(checked) => setPersistKeys(checked)}
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Session-only key storage</span>
+              <span className="text-2xs text-muted-foreground">Session-only key storage</span>
               <Switch
                 checked={storageMode === 'session'}
                 onCheckedChange={(checked) => setStorageMode(checked ? 'session' : 'local')}
@@ -770,7 +770,7 @@ export function AiChat() {
           </div>
 
           {/* Transparent privacy & safety notice */}
-          <div className="p-2 rounded bg-background/60 border border-border/60 text-[10px] text-muted-foreground space-y-1">
+          <div className="p-2 rounded bg-background/60 border border-border/60 text-3xs text-muted-foreground space-y-1">
             <div className="flex items-center gap-1 font-medium text-foreground">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
               100% Browser-Direct & Account-Safe
@@ -786,7 +786,7 @@ export function AiChat() {
               type="button"
               variant="destructive"
               size="sm"
-              className="flex-1 text-[10px] h-7"
+              className="flex-1 text-3xs h-7"
               onClick={() => {
                 clearAllKeys();
                 toast.success('All AI keys cleared and cloud consent revoked');
@@ -798,7 +798,7 @@ export function AiChat() {
               type="button"
               variant="outline"
               size="sm"
-              className="text-[10px] h-7"
+              className="text-3xs h-7"
               onClick={() => {
                 clearAllCredentials();
                 toast.success('All AI credentials cleared from browser storage');
@@ -810,7 +810,7 @@ export function AiChat() {
               type="button"
               variant="outline"
               size="sm"
-              className="text-[10px] h-7"
+              className="text-3xs h-7"
               onClick={() => setShowSettings(false)}
             >
               <X className="w-3 h-3 mr-1" aria-hidden="true" /> Done
@@ -829,7 +829,7 @@ export function AiChat() {
             <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             Cloud AI Disclosure
           </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             Sending a message connects directly from your browser to{' '}
             <strong className="text-foreground">{activeProviderMeta.apiName}</strong> using your own API key.
             Video frames never leave your device.
@@ -837,7 +837,7 @@ export function AiChat() {
           <Button
             type="button"
             size="sm"
-            className="w-full h-7 text-[11px]"
+            className="w-full h-7 text-2xs"
             onClick={() => setChatConsent(activeProvider, true)}
           >
             Approve Cloud AI ({activeProviderMeta.shortName})
@@ -853,7 +853,7 @@ export function AiChat() {
               <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
             </div>
             <span className="font-semibold text-foreground">ClipSafe Multi-AI Copilot</span>
-            <p className="text-[11px] leading-relaxed max-w-[230px]">
+            <p className="text-2xs leading-relaxed max-w-[230px]">
               Connect OpenRouter (1-click PKCE), Gemini, OpenAI/Codex, Claude, or local Ollama to suggest & apply timeline edits.
             </p>
             {!hasCredentials ? (
@@ -872,7 +872,7 @@ export function AiChat() {
                     key={qp.label}
                     type="button"
                     onClick={() => handleSend(qp.prompt)}
-                    className="px-2 py-1 rounded-full border border-border bg-muted/40 hover:bg-accent text-[10px] text-foreground transition-colors"
+                    className="px-2 py-1 rounded-full border border-border bg-muted/40 hover:bg-accent text-3xs text-foreground transition-colors"
                   >
                     {qp.label}
                   </button>
