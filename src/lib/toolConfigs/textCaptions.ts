@@ -5,6 +5,7 @@ import {
   sanitizeColor,
   validateTimeRange,
 } from '@/lib/ffmpegHelpers';
+import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
   buildVideoFilterArgs,
   COLOR_SELECT_OPTIONS,
@@ -14,6 +15,26 @@ import {
   positionToXY,
   QUALITY_CRF_PARAM,
 } from './shared';
+
+const BLUR_BG_PRESETS: Record<string, [number, number]> = {
+  '1920x1080': [1920, 1080],
+  '1280x720': [1280, 720],
+  '1080x1920': [1080, 1920],
+  '1080x1080': [1080, 1080],
+};
+
+function colorWithAlpha(color: unknown, fallback: string, alpha: number): string {
+  const base = sanitizeColor(String(color ?? ''), fallback).split('@')[0];
+  const safeAlpha = sanitizeNumber(alpha, 0.7, 0.05, 1);
+  return `${base}@${safeAlpha}`;
+}
+
+function previewPos(pos: unknown): 'top' | 'center' | 'bottom' {
+  const s = String(pos ?? 'bottom-center');
+  if (s.startsWith('top')) return 'top';
+  if (s === 'center') return 'center';
+  return 'bottom';
+}
 
 export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== TEXT & OVERLAY ====================
@@ -28,6 +49,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'borderW', label: 'Outline Thickness', type: 'slider', defaultValue: 2, min: 0, max: 12, step: 1, unit: 'px' },
       { id: 'box', label: 'Background Pill Box', type: 'toggle', defaultValue: false },
+      { id: 'boxOpacity', label: 'Box Opacity', type: 'slider', defaultValue: 0.6, min: 0.2, max: 1, step: 0.05 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
@@ -36,16 +58,17 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       text: String(p.text || ''),
       color: hexToCss(String(p.color)),
       fontSize: Number(p.size),
-      position: String(p.position).startsWith('top') ? 'top' : p.position === 'center' ? 'center' : 'bottom',
+      position: previewPos(p.position),
     }),
     buildArgs: (p, ext) => {
       const { x, y } = positionToXY(String(p.position));
       const dt = buildDrawtextFilter({
         text: String(p.text),
-        fontSize: Number(p.size),
+        fontSize: sanitizeNumber(p.size, 48, 14, 140),
         fontColor: String(p.color),
-        borderW: Number(p.borderW),
+        borderW: sanitizeNumber(p.borderW, 2, 0, 12),
         box: Boolean(p.box),
+        boxColor: colorWithAlpha('black', 'black', sanitizeNumber(p.boxOpacity, 0.6, 0.2, 1)),
         x,
         y,
       });
@@ -61,7 +84,9 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 32, min: 14, max: 96, step: 2, unit: 'px' },
       { id: 'position', label: 'Position', type: 'select', defaultValue: 'top-left', options: POSITION_SELECT_OPTIONS },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'borderW', label: 'Outline Thickness', type: 'slider', defaultValue: 1, min: 0, max: 8, step: 1, unit: 'px' },
       { id: 'box', label: 'Dark Backing Box', type: 'toggle', defaultValue: true },
+      { id: 'boxOpacity', label: 'Box Opacity', type: 'slider', defaultValue: 0.55, min: 0.2, max: 1, step: 0.05 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
@@ -69,10 +94,11 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       const { x, y } = positionToXY(String(p.position), 24);
       const dt = buildDrawtextFilter({
         rawText: '%{pts\\:hms}',
-        fontSize: Number(p.size),
+        fontSize: sanitizeNumber(p.size, 32, 14, 96),
         fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderW, 1, 0, 8),
         box: Boolean(p.box),
-        boxColor: 'black@0.55',
+        boxColor: colorWithAlpha('black', 'black', sanitizeNumber(p.boxOpacity, 0.55, 0.2, 1)),
         boxBorderW: 6,
         x,
         y,
@@ -108,8 +134,9 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const m = Number(p.margin) || 24;
-      const w = ensureEven(Number(p.width), 40);
+      const m = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
+      const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
+      const opacity = sanitizeNumber(p.opacity, 0.9, 0.1, 1);
       const posMap: Record<string, string> = {
         'top-left': `${m}:${m}`,
         'top-right': `W-w-${m}:${m}`,
@@ -119,7 +146,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       };
       const xy = posMap[String(p.position)] || posMap['top-right'];
       const imgName = ctx?.extraFileName || 'overlay_img';
-      const fc = `[1:v]scale=${w}:-1,format=rgba,colorchannelmixer=aa=${p.opacity}[logo];[0:v][logo]overlay=${xy}`;
+      const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,setpts=PTS-STARTPTS[base];[1:v]scale=${w}:-1,setsar=1,format=rgba,colorchannelmixer=aa=${opacity}[logo];[base][logo]overlay=${xy}:format=auto`;
       return buildVideoFilterArgs(fc, p, ext, {
         extraInputs: [imgName],
         filterComplex: true,
@@ -137,19 +164,21 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'fontSize', label: 'Font Size', type: 'slider', defaultValue: 72, min: 20, max: 160, step: 4, unit: 'px' },
       { id: 'color', label: 'Timer Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'position', label: 'Position', type: 'select', defaultValue: 'center', options: POSITION_SELECT_OPTIONS },
+      { id: 'borderW', label: 'Outline Thickness', type: 'slider', defaultValue: 3, min: 0, max: 10, step: 1, unit: 'px' },
+      { id: 'boxOpacity', label: 'Box Opacity', type: 'slider', defaultValue: 0.45, min: 0.1, max: 1, step: 0.05 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const start = Math.max(1, Math.round(Number(p.start) || 10));
+      const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
       const { x, y } = positionToXY(String(p.position), 32);
       const dt = buildDrawtextFilter({
         rawText: `%{eif\\:max(0\\,${start}-t)\\:d}`,
-        fontSize: Number(p.fontSize),
+        fontSize: sanitizeNumber(p.fontSize, 72, 20, 160),
         fontColor: String(p.color),
-        borderW: 3,
+        borderW: sanitizeNumber(p.borderW, 3, 0, 10),
         box: true,
-        boxColor: 'black@0.45',
+        boxColor: colorWithAlpha('black', 'black', sanitizeNumber(p.boxOpacity, 0.45, 0.1, 1)),
         boxBorderW: 12,
         x,
         y,
@@ -171,19 +200,23 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'speed', label: 'Scroll Speed', type: 'slider', defaultValue: 80, min: 20, max: 300, step: 10, unit: 'px/s' },
       { id: 'fontSize', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 100, step: 2, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'borderW', label: 'Outline Thickness', type: 'slider', defaultValue: 2, min: 0, max: 10, step: 1, unit: 'px' },
+      { id: 'box', label: 'Backing Pill Box', type: 'toggle', defaultValue: false },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter scrolling text.' : null),
     buildArgs: (p, ext) => {
-      const speed = Number(p.speed) || 80;
+      const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
       const x = p.direction === 'left' ? `w-${speed}*t` : '(w-text_w)/2';
       const y = p.direction === 'left' ? 'h-text_h-36' : `h-${speed}*t`;
       const dt = buildDrawtextFilter({
         text: String(p.text),
-        fontSize: Number(p.fontSize),
+        fontSize: sanitizeNumber(p.fontSize, 40, 16, 100),
         fontColor: String(p.color),
-        borderW: 2,
+        borderW: sanitizeNumber(p.borderW, 2, 0, 10),
+        box: Boolean(p.box),
+        boxColor: 'black@0.55',
         x,
         y,
       });
@@ -207,7 +240,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Accent Gold (16px)', values: { size: 16, color: '#f59e0b' } },
     ],
     buildArgs: (p, ext) => {
-      const s = ensureEven(Number(p.size), 4);
+      const s = ensureEven(sanitizeNumber(p.size, 24, 4, 160), 4);
       const col = sanitizeColor(String(p.color), 'white');
       const vf = `scale=trunc(iw/2)*2:trunc(ih/2)*2,pad=iw+${s * 2}:ih+${s * 2}:${s}:${s}:color=${col}`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'framed' });
@@ -231,9 +264,10 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const [w, h] = String(p.preset || '1920x1080').split('x').map((n) => ensureEven(Number(n), 320));
-      const b = Math.max(2, Math.round(Number(p.blur) || 20));
-      const fc = `[0:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},boxblur=${b}:2,eq=brightness=${p.darken}[bg];[0:v]scale=${w}:${h}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;
+      const [w, h] = BLUR_BG_PRESETS[String(p.preset)] || [1920, 1080];
+      const b = Math.round(sanitizeNumber(p.blur, 20, 5, 45));
+      const darken = sanitizeNumber(p.darken, -0.1, -0.4, 0);
+      const fc = `[0:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,boxblur=${b}:2,eq=brightness=${darken}[bg];[0:v]scale=${w}:${h}:force_original_aspect_ratio=decrease,setsar=1[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'blur_bg' });
     },
   },
@@ -246,6 +280,8 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'name', label: 'Speaker / Main Title', type: 'text', defaultValue: 'Alex Rivera', placeholder: 'Name or headline' },
       { id: 'subtitle', label: 'Role / Subtitle', type: 'text', defaultValue: 'Creative Director', placeholder: 'Role or subtitle' },
       { id: 'accentColor', label: 'Banner Color', type: 'color', defaultValue: '#2563eb' },
+      { id: 'boxOpacity', label: 'Banner Opacity', type: 'slider', defaultValue: 0.88, min: 0.3, max: 1, step: 0.04 },
+      { id: 'fontSize', label: 'Title Font Size', type: 'slider', defaultValue: 30, min: 20, max: 48, step: 2, unit: 'px' },
       { id: 'startTime', label: 'Appear At', type: 'number', defaultValue: 0, min: 0, max: 3600, step: 0.5, unit: 's' },
       { id: 'duration', label: 'Display Duration (0 = Always)', type: 'number', defaultValue: 6, min: 0, max: 3600, step: 0.5, unit: 's' },
       QUALITY_CRF_PARAM,
@@ -257,18 +293,20 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       position: 'bottom',
       color: '#ffffff',
       bgColor: hexToCss(String(p.accentColor)),
-      fontSize: 32,
+      fontSize: Number(p.fontSize) || 32,
     }),
     buildArgs: (p, ext) => {
-      const bg = `${sanitizeColor(String(p.accentColor), '0x2563eb')}@0.88`;
-      const st = Math.max(0, Number(p.startTime) || 0);
-      const dur = Number(p.duration) || 0;
-      const enable = dur > 0 ? `between(t,${st},${st + dur})` : undefined;
+      const bg = colorWithAlpha(p.accentColor, '0x2563eb', sanitizeNumber(p.boxOpacity, 0.88, 0.3, 1));
+      const titleSize = Math.round(sanitizeNumber(p.fontSize, 30, 20, 48));
+      const subSize = Math.max(14, Math.round(titleSize * 0.67));
+      const st = sanitizeNumber(p.startTime, 0, 0, 3600);
+      const dur = sanitizeNumber(p.duration, 6, 0, 3600);
+      const enable = dur > 0 ? `between(t,${st},${Number((st + dur).toFixed(2))})` : undefined;
       const enableBox = enable ? `:enable='${enable}'` : '';
       const box = `drawbox=x=32:y=ih-130:w=min(iw*0.55\\,580):h=92:color=${bg}:t=fill${enableBox}`;
       const titleDt = buildDrawtextFilter({
         text: String(p.name),
-        fontSize: 30,
+        fontSize: titleSize,
         fontColor: 'white',
         x: '52',
         y: 'h-116',
@@ -276,7 +314,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       });
       const subDt = buildDrawtextFilter({
         text: String(p.subtitle || ''),
-        fontSize: 20,
+        fontSize: subSize,
         fontColor: '0xE5E7EB',
         x: '52',
         y: 'h-76',
@@ -304,11 +342,11 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     buildArgs: (p, ext, ctx) => {
       // Real animated progress bar using color source + animated overlay x='-W+(t/dur)*W'
       const w = ensureEven(ctx?.width || 1280, 64);
-      const h = ensureEven(Number(p.height) || 10, 4);
+      const h = ensureEven(sanitizeNumber(p.height, 10, 4, 32), 4);
       const dur = Math.max(0.5, ctx?.duration || 10);
-      const col = sanitizeColor(String(p.color), '0xef4444');
+      const col = sanitizeColor(String(p.color), '0xef4444').split('@')[0];
       const y = p.position === 'top' ? '0' : `H-${h}`;
-      const fc = `color=c=${col}:s=${w}x${h}:d=${dur.toFixed(2)}[bar];[0:v]scale=${w}:-2[base];[base][bar]overlay=x='-W+min(W\\,(t/${dur.toFixed(2)})*W)':y=${y}:shortest=1`;
+      const fc = `color=c=${col}:s=${w}x${h}:d=${dur.toFixed(2)},setsar=1[bar];[0:v]scale=${w}:-2,setsar=1[base];[base][bar]overlay=x='-W+min(W\\,(t/${dur.toFixed(2)})*W)':y=${y}:shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'progress_bar' });
     },
   },
@@ -321,6 +359,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Welcome to ClipSafe' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'startTime', label: 'Fade Start', type: 'number', defaultValue: 0.5, min: 0, max: 3600, step: 0.1, unit: 's' },
       { id: 'fadeDur', label: 'Fade Duration', type: 'slider', defaultValue: 1.0, min: 0.2, max: 5, step: 0.1, unit: 's' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
@@ -328,16 +367,24 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
     buildArgs: (p, ext) => {
-      const st = Math.max(0, Number(p.startTime) || 0);
-      const fd = Math.max(0.1, Number(p.fadeDur) || 1);
-      const alpha = `if(lt(t,${st}),0,if(lt(t,${st + fd}),(t-${st})/${fd},1))`;
+      const st = sanitizeNumber(p.startTime, 0.5, 0, 3600);
+      const fd = sanitizeNumber(p.fadeDur, 1, 0.2, 5);
+      const { x, y } = positionToXY(String(p.position));
+      const alpha = `if(lt(t,${st}),0,if(lt(t,${Number((st + fd).toFixed(2))}),(t-${st})/${fd},1))`;
       const dt = buildDrawtextFilter({
         text: String(p.text),
-        fontSize: Number(p.size),
+        fontSize: sanitizeNumber(p.size, 48, 18, 120),
         fontColor: String(p.color),
         borderW: 2,
+        x,
+        y,
         alpha,
       });
       return buildVideoFilterArgs(dt, p, ext, { prefix: 'caption_fade' });
@@ -351,6 +398,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'BOLD OUTLINED CAPTION' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 52, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 4, min: 1, max: 16, step: 1, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'bordercolor', label: 'Outline Color', type: 'color', defaultValue: '#000000' },
@@ -358,11 +406,24 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
-      borderW: Number(p.borderw), borderColor: String(p.bordercolor),
-    }), p, ext, { prefix: 'caption_outline' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 52, 18, 120),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderw, 4, 1, 16),
+        borderColor: String(p.bordercolor),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_outline' });
+    },
   },
 
   CaptionShadowTool: {
@@ -372,6 +433,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Cinematic Drop Shadow' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'shadowx', label: 'Shadow Offset X', type: 'slider', defaultValue: 4, min: -16, max: 16, step: 1, unit: 'px' },
       { id: 'shadowy', label: 'Shadow Offset Y', type: 'slider', defaultValue: 4, min: -16, max: 16, step: 1, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
@@ -380,11 +442,25 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
-      shadowX: Number(p.shadowx), shadowY: Number(p.shadowy), shadowColor: `${sanitizeColor(String(p.shadowcolor), 'black')}@0.8`,
-    }), p, ext, { prefix: 'caption_shadow' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 48, 18, 120),
+        fontColor: String(p.color),
+        shadowX: sanitizeNumber(p.shadowx, 4, -16, 16),
+        shadowY: sanitizeNumber(p.shadowy, 4, -16, 16),
+        shadowColor: colorWithAlpha(p.shadowcolor, 'black', 0.8),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_shadow' });
+    },
   },
 
   CaptionBoxTool: {
@@ -394,18 +470,35 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Highlighted Caption Box' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 44, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'boxcolor', label: 'Box Color', type: 'color', defaultValue: '#000000' },
+      { id: 'boxOpacity', label: 'Box Opacity', type: 'slider', defaultValue: 0.75, min: 0.2, max: 1, step: 0.05 },
       { id: 'boxborderw', label: 'Box Padding', type: 'slider', defaultValue: 14, min: 4, max: 40, step: 2, unit: 'px' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), bgColor: hexToCss(String(p.boxcolor)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
-      box: true, boxColor: `${sanitizeColor(String(p.boxcolor), 'black')}@0.75`, boxBorderW: Number(p.boxborderw),
-    }), p, ext, { prefix: 'caption_box' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      bgColor: hexToCss(String(p.boxcolor)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 44, 18, 120),
+        fontColor: String(p.color),
+        box: true,
+        boxColor: colorWithAlpha(p.boxcolor, 'black', sanitizeNumber(p.boxOpacity, 0.75, 0.2, 1)),
+        boxBorderW: sanitizeNumber(p.boxborderw, 14, 4, 40),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_box' });
+    },
   },
 
   CaptionPositionTool: {
@@ -417,19 +510,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'position', label: 'Anchor Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'margin', label: 'Edge Margin', type: 'slider', defaultValue: 40, min: 10, max: 200, step: 5, unit: 'px' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 46, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'borderW', label: 'Outline Width', type: 'slider', defaultValue: 2, min: 0, max: 10, step: 1, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
-      text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size),
-      position: String(p.position).startsWith('top') ? 'top' : p.position === 'center' ? 'center' : 'bottom',
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
     }),
     buildArgs: (p, ext) => {
-      const { x, y } = positionToXY(String(p.position), Number(p.margin) || 40);
+      const margin = Math.round(sanitizeNumber(p.margin, 40, 10, 200));
+      const { x, y } = positionToXY(String(p.position), margin);
       return buildVideoFilterArgs(buildDrawtextFilter({
-        text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: 2, x, y,
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 46, 18, 120),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderW, 2, 0, 10),
+        x,
+        y,
       }), p, ext, { prefix: 'caption_pos' });
     },
   },
@@ -441,16 +543,30 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Vibrant Colored Caption' },
       { id: 'color', label: 'Color Preset', type: 'select', defaultValue: 'yellow', options: COLOR_SELECT_OPTIONS },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
       { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 3, min: 0, max: 10, step: 1, unit: 'px' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
-    }), p, ext, { prefix: 'caption_color' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 48, 18, 120),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderw, 3, 0, 10),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_color' });
+    },
   },
 
   CaptionSizeTool: {
@@ -460,16 +576,30 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Big Impact Headline' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 64, min: 16, max: 160, step: 4, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 3, min: 0, max: 12, step: 1, unit: 'px' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
-    }), p, ext, { prefix: 'caption_size' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 64, 16, 160),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderw, 3, 0, 12),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_size' });
+    },
   },
 
   UppercaseCaptionsTool: {
@@ -479,16 +609,31 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'stop scrolling and watch this' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 54, min: 20, max: 130, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#facc15' },
       { id: 'borderw', label: 'Outline Width', type: 'slider', defaultValue: 4, min: 0, max: 12, step: 1, unit: 'px' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size), uppercase: true }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text).toUpperCase(), fontSize: Number(p.size), fontColor: String(p.color), borderW: Number(p.borderw),
-    }), p, ext, { prefix: 'uppercase_caption' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+      uppercase: true,
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text).toUpperCase(),
+        fontSize: sanitizeNumber(p.size, 54, 20, 130),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderw, 4, 0, 12),
+        x,
+        y,
+      }), p, ext, { prefix: 'uppercase_caption' });
+    },
   },
 
   KaraokeCaptionsTool: {
@@ -499,26 +644,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'text', label: 'Caption Sentence', type: 'text', defaultValue: 'Privacy first browser video editing' },
       { id: 'wordDur', label: 'Seconds per Word', type: 'slider', defaultValue: 0.6, min: 0.2, max: 2.5, step: 0.1, unit: 's' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 56, min: 24, max: 120, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'activeColor', label: 'Active Word Color', type: 'color', defaultValue: '#facc15' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter at least one word.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.activeColor)), fontSize: Number(p.size) }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.activeColor)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
     buildArgs: (p, ext) => {
-      const words = String(p.text).trim().split(/\s+/).filter(Boolean);
-      const wd = Math.max(0.2, Number(p.wordDur) || 0.6);
+      const rawWords = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
+      const words = rawWords.length > 0 ? rawWords : ['CAPTION'];
+      const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
+      const { x, y } = positionToXY(String(p.position));
       const filters = words.map((word, idx) => {
         const st = (idx * wd).toFixed(2);
         const en = ((idx + 1) * wd).toFixed(2);
         return buildDrawtextFilter({
           text: word.toUpperCase(),
-          fontSize: Number(p.size),
+          fontSize: sanitizeNumber(p.size, 56, 24, 120),
           fontColor: String(p.activeColor),
           borderW: 4,
           box: true,
           boxColor: 'black@0.55',
           boxBorderW: 10,
+          x,
+          y,
           enable: `between(t,${st},${en})`,
         });
       });
@@ -547,9 +702,10 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       fontSize: Number(p.size),
     }),
     buildArgs: (p, ext) => {
-      const lines = [p.line1, p.line2, p.line3].map((l) => String(l || '').trim()).filter(Boolean);
-      const sz = Number(p.size) || 40;
-      const sp = Number(p.spacing) || 14;
+      const rawLines = [p.line1, p.line2, p.line3].map((l) => String(l || '').trim()).filter(Boolean);
+      const lines = rawLines.length > 0 ? rawLines : ['Caption'];
+      const sz = Math.round(sanitizeNumber(p.size, 40, 16, 96));
+      const sp = Math.round(sanitizeNumber(p.spacing, 14, 4, 40));
       const filters = lines.map((line, idx) => {
         const fromBottom = (lines.length - idx) * (sz + sp) + 28;
         return buildDrawtextFilter({
@@ -571,6 +727,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     params: [
       { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'THICK STROKE TEXT' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 56, min: 20, max: 130, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'borderw', label: 'Stroke Thickness', type: 'slider', defaultValue: 7, min: 2, max: 20, step: 1, unit: 'px' },
       { id: 'color', label: 'Fill Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'bordercolor', label: 'Stroke Color', type: 'color', defaultValue: '#111827' },
@@ -578,11 +735,24 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(buildDrawtextFilter({
-      text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color),
-      borderW: Number(p.borderw), borderColor: String(p.bordercolor),
-    }), p, ext, { prefix: 'caption_stroke' }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
+    buildArgs: (p, ext) => {
+      const { x, y } = positionToXY(String(p.position));
+      return buildVideoFilterArgs(buildDrawtextFilter({
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 56, 20, 130),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderw, 7, 2, 20),
+        borderColor: String(p.bordercolor),
+        x,
+        y,
+      }), p, ext, { prefix: 'caption_stroke' });
+    },
   },
 
   AnimatedCaptionSlideTool: {
@@ -598,6 +768,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'speed', label: 'Entrance Speed', type: 'slider', defaultValue: 600, min: 150, max: 1800, step: 50, unit: 'px/s' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 48, min: 18, max: 120, step: 2, unit: 'px' },
+      { id: 'borderW', label: 'Outline Width', type: 'slider', defaultValue: 2, min: 0, max: 10, step: 1, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
@@ -605,14 +776,19 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
     buildArgs: (p, ext) => {
-      const spd = Number(p.speed) || 600;
+      const spd = Math.round(sanitizeNumber(p.speed, 600, 150, 1800));
       let x = '(w-text_w)/2';
       let y = 'h-text_h-48';
       if (p.direction === 'left') x = `min((w-text_w)/2,-text_w+${spd}*t)`;
       else if (p.direction === 'right') x = `max((w-text_w)/2,w-${spd}*t)`;
       else y = `max(h-text_h-48,h-${spd}*t)`;
       return buildVideoFilterArgs(buildDrawtextFilter({
-        text: String(p.text), fontSize: Number(p.size), fontColor: String(p.color), borderW: 2, x, y,
+        text: String(p.text),
+        fontSize: sanitizeNumber(p.size, 48, 18, 120),
+        fontColor: String(p.color),
+        borderW: sanitizeNumber(p.borderW, 2, 0, 10),
+        x,
+        y,
       }), p, ext, { prefix: 'caption_slide' });
     },
   },
@@ -633,11 +809,12 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
     buildArgs: (p, ext) => {
-      const bh = Math.round(Number(p.barHeight) || 96);
-      const box = `drawbox=x=0:y=ih-${bh}:w=iw:h=${bh}:color=black@${p.opacity}:t=fill`;
+      const bh = Math.round(sanitizeNumber(p.barHeight, 96, 48, 220));
+      const opacity = sanitizeNumber(p.opacity, 0.72, 0.2, 1);
+      const box = `drawbox=x=0:y=ih-${bh}:w=iw:h=${bh}:color=black@${opacity}:t=fill`;
       const dt = buildDrawtextFilter({
         text: String(p.text),
-        fontSize: Number(p.size),
+        fontSize: sanitizeNumber(p.size, 42, 18, 100),
         fontColor: String(p.color),
         y: `h-${Math.round(bh / 2)}-text_h/2`,
       });
@@ -654,8 +831,10 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'startTime', label: 'Start Time', type: 'number', defaultValue: 0, min: 0, max: 3600, step: 0.1, unit: 's' },
       { id: 'endTime', label: 'End Time', type: 'number', defaultValue: 5, min: 0.1, max: 3600, step: 0.1, unit: 's' },
       { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 100, step: 2, unit: 'px' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom-center', options: POSITION_SELECT_OPTIONS },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
       { id: 'box', label: 'Subtitle Background Box', type: 'toggle', defaultValue: true },
+      { id: 'boxOpacity', label: 'Box Opacity', type: 'slider', defaultValue: 0.65, min: 0.2, max: 1, step: 0.05 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
@@ -663,17 +842,27 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       if (!String(p.text || '').trim()) return 'Subtitle text cannot be empty.';
       return validateTimeRange(Number(p.startTime), Number(p.endTime), ctx.duration);
     },
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
+    getPreviewOverlay: (p) => ({
+      text: String(p.text),
+      color: hexToCss(String(p.color)),
+      fontSize: Number(p.size),
+      position: previewPos(p.position),
+    }),
     buildArgs: (p, ext) => {
+      const startTime = sanitizeNumber(p.startTime, 0, 0, 3600);
+      const endTime = Math.max(Number((startTime + 0.1).toFixed(2)), sanitizeNumber(p.endTime, 5, 0.1, 3600));
+      const { x, y } = positionToXY(String(p.position));
       const dt = buildDrawtextFilter({
         text: String(p.text),
-        fontSize: Number(p.size),
+        fontSize: sanitizeNumber(p.size, 40, 16, 100),
         fontColor: String(p.color),
         borderW: 2,
         box: Boolean(p.box),
-        boxColor: 'black@0.65',
+        boxColor: colorWithAlpha('black', 'black', sanitizeNumber(p.boxOpacity, 0.65, 0.2, 1)),
         boxBorderW: 8,
-        enable: `between(t,${p.startTime},${p.endTime})`,
+        x,
+        y,
+        enable: `between(t,${startTime},${endTime})`,
       });
       return buildVideoFilterArgs(dt, p, ext, { prefix: 'timed_subtitle' });
     },
@@ -702,7 +891,7 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       fontSize: Number(p.size),
     }),
     buildArgs: (p, ext) => {
-      const sz = Number(p.size) || 48;
+      const sz = Math.round(sanitizeNumber(p.size, 48, 20, 110));
       let vf = '';
       if (p.style === 'tiktok') {
         vf = buildDrawtextFilter({ text: String(p.text).toUpperCase(), fontSize: sz, fontColor: 'yellow', borderW: 5, borderColor: 'black', y: 'h-text_h-90' });
