@@ -1,14 +1,60 @@
 import { Link } from 'react-router-dom';
-import { Shield, Film, ArrowLeft } from 'lucide-react';
+import { Shield, Film, ArrowLeft, Cpu, Cloud, CheckCircle2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { SEOHead } from '@/components/seo/SEOHead';
+import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+
+const privacyFAQs = [
+  {
+    question: 'Can ClipSafe see my videos?',
+    answer:
+      'No. ClipSafe has no backend server that receives or stores your files. All core video editing runs locally in your browser using FFmpeg.wasm. If you opt in to Cloud AI features, requests go directly from your browser to the provider you select (OpenAI, Google Gemini, Anthropic, or OpenRouter) using your own API key.',
+  },
+  {
+    question: 'What leaves my browser if I use optional Cloud AI?',
+    answer:
+      'Video frames never leave your browser. Cloud Transcription sends only extracted 16 kHz mono WAV audio after you click Approve & Transcribe. AI Assistant chat sends your prompt plus optional timeline metadata or transcript previews only when those toggles are enabled.',
+  },
+  {
+    question: 'Does ClipSafe work offline?',
+    answer:
+      'Yes for all core video editing. After your first visit, the service worker caches the app shell, self-hosted fonts, and bundled FFmpeg.wasm binaries so you can trim, compress, convert, and export completely offline. Optional Cloud AI features require an internet connection.',
+  },
+  {
+    question: 'How are my AI API keys stored?',
+    answer:
+      'By default, API keys are stored in session-only browser memory (sessionStorage) and automatically cleared when you close the tab. You can optionally enable "Remember keys" in AI Settings to persist them in localStorage, or wipe all keys and revoke consent anytime with "Clear All Keys".',
+  },
+  {
+    question: 'Is this GDPR compliant?',
+    answer:
+      'Core video editing processes all media strictly on your device with no server-side data collection. When using optional Cloud AI features, you control which provider receives data under your own API account and approve each transfer explicitly.',
+  },
+];
+
+const privacySEO: PageSEO = {
+  path: CORE_PAGES.privacy.path,
+  title: CORE_PAGES.privacy.title,
+  description: CORE_PAGES.privacy.description,
+  ogType: 'article',
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Privacy', path: '/privacy' },
+  ],
+  faqs: privacyFAQs,
+};
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead seo={privacySEO} />
       <nav className="border-b border-border">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
           <Link to="/">
-            <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4 mr-2" /> Back</Button>
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-2" /> Back
+            </Button>
           </Link>
           <div className="flex items-center gap-2 font-bold">
             <Film className="w-5 h-5 text-primary" />
@@ -19,32 +65,97 @@ export default function PrivacyPage() {
       <div className="max-w-3xl mx-auto px-6 py-16 space-y-12">
         <div className="text-center">
           <Shield className="w-16 h-16 text-primary mx-auto mb-6" />
-          <h1 className="text-4xl font-bold">Zero Server Architecture</h1>
-          <p className="text-muted-foreground mt-4 text-lg">Your files never leave your browser. Period.</p>
+          <h1 className="text-4xl font-bold">Local-First Privacy Architecture</h1>
+          <p className="text-muted-foreground mt-4 text-lg">
+            Core video editing runs 100% inside your browser with zero uploads. Optional Cloud AI
+            features are strictly opt-in and connect directly from your browser to your chosen provider.
+          </p>
         </div>
 
-        <div className="rounded-xl bg-card border border-border p-8 text-center">
-          <div className="flex items-center justify-center gap-4 text-sm font-mono flex-wrap">
-            <span className="px-4 py-2 bg-surface-elevated rounded-md">Your Computer</span>
-            <span className="text-primary">→</span>
-            <span className="px-4 py-2 bg-surface-elevated rounded-md">Browser (FFmpeg.wasm)</span>
-            <span className="text-primary">→</span>
-            <span className="px-4 py-2 bg-surface-elevated rounded-md">Output File</span>
+        {/* Two-path architecture diagram */}
+        <section aria-label="Two-path privacy architecture" className="space-y-4">
+          <h2 className="text-xl font-bold text-center">Two-Path Data Flow</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Path 1: Local Processing */}
+            <div
+              data-testid="architecture-path-local"
+              className="rounded-xl bg-card border border-emerald-500/30 p-6 flex flex-col gap-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold text-base">
+                  <Cpu className="w-5 h-5 text-emerald-400" />
+                  <span>Path 1: Local Processing</span>
+                </div>
+                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[10px]">
+                  Default · Offline
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Used by all core video tools (trim, compress, convert, merge, resize, filters, timeline export).
+              </p>
+              <div className="rounded-lg bg-surface p-4 border border-border flex flex-col items-center gap-2 text-xs font-mono">
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
+                  Your Device (Video / Audio Files)
+                </span>
+                <span className="text-emerald-400 font-bold">↓</span>
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-emerald-500/30">
+                  Browser Sandbox (Local FFmpeg.wasm)
+                </span>
+                <span className="text-emerald-400 font-bold">↓</span>
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
+                  Local Output File Download
+                </span>
+              </div>
+              <div className="flex items-start gap-2 text-xs text-muted-foreground mt-auto">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <span>Zero network requests leave your browser after initial load. Video frames never leave your device.</span>
+              </div>
+            </div>
+
+            {/* Path 2: Optional Cloud AI */}
+            <div
+              data-testid="architecture-path-cloud-ai"
+              className="rounded-xl bg-card border border-amber-500/30 p-6 flex flex-col gap-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold text-base">
+                  <Cloud className="w-5 h-5 text-amber-400" />
+                  <span>Path 2: Optional Cloud AI</span>
+                </div>
+                <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-[10px]">
+                  Opt-In · BYOK
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Only active if you enter your own API key and explicitly approve the inline consent prompt.
+              </p>
+              <div className="rounded-lg bg-surface p-4 border border-border flex flex-col items-center gap-2 text-xs font-mono">
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
+                  Explicit User Consent + Your API Key
+                </span>
+                <span className="text-amber-400 font-bold">↓</span>
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-amber-500/30">
+                  Direct Browser Request (16 kHz WAV / Selected Text Context)
+                </span>
+                <span className="text-amber-400 font-bold">↓</span>
+                <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
+                  Your Chosen Endpoint (OpenAI · Gemini · Anthropic · OpenRouter)
+                </span>
+              </div>
+              <div className="flex items-start gap-2 text-xs text-muted-foreground mt-auto">
+                <Lock className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                <span>No ClipSafe proxy server. Silent cross-provider failover is blocked unless you consent to the fallback provider.</span>
+              </div>
+            </div>
           </div>
-          <p className="text-muted-foreground mt-4 text-sm">No arrows go to any server. Because there is no server.</p>
-        </div>
+        </section>
 
         <div className="space-y-6">
           <h2 className="text-2xl font-bold">FAQ</h2>
-          {[
-            { q: 'Can you see my videos?', a: 'Technically impossible. We have no server that receives your files.' },
-            { q: 'Does it work offline?', a: 'Yes, after the first load, all processing works with no internet connection.' },
-            { q: 'What data do you collect?', a: 'Page view analytics only (no personal data). Zero video/file data ever.' },
-            { q: 'Is this GDPR compliant?', a: 'Yes, because we never process your personal data.' },
-          ].map((faq) => (
-            <div key={faq.q} className="rounded-lg bg-card border border-border p-6">
-              <h3 className="font-semibold">{faq.q}</h3>
-              <p className="text-sm text-muted-foreground mt-2">{faq.a}</p>
+          {privacyFAQs.map((faq) => (
+            <div key={faq.question} className="rounded-lg bg-card border border-border p-6">
+              <h3 className="font-semibold">{faq.question}</h3>
+              <p className="text-sm text-muted-foreground mt-2">{faq.answer}</p>
             </div>
           ))}
         </div>
