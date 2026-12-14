@@ -5,7 +5,22 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, runFFmpegSession, formatBytes, formatTime, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { RotateCw, Gauge, Camera, FileText, Upload } from 'lucide-react';
+
+const SPEED_PRESETS = [0.5, 1, 1.5, 2, 3, 4];
+
+const WATERMARK_POSITIONS: { id: string; label: string }[] = [
+  { id: 'tl', label: 'Top left' },
+  { id: 'tc', label: 'Top center' },
+  { id: 'tr', label: 'Top right' },
+  { id: 'ml', label: 'Middle left' },
+  { id: 'mc', label: 'Center' },
+  { id: 'mr', label: 'Middle right' },
+  { id: 'bl', label: 'Bottom left' },
+  { id: 'bc', label: 'Bottom center' },
+  { id: 'br', label: 'Bottom right' },
+];
 
 export default function UtilitiesTool() {
   const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, isProcessing } = useVideoStore();
@@ -123,11 +138,27 @@ export default function UtilitiesTool() {
                 <input type="range" min={0.25} max={4} step={0.25} value={speed} onChange={(e) => setSpeed(parseFloat(e.target.value))} className="flex-1" style={{ accentColor: 'hsl(0 100% 62%)' }} />
                 <span className="font-mono text-sm w-12 text-right">{speed}x</span>
               </div>
-              <div className="flex gap-1 flex-wrap">
-                {[0.5, 1, 1.5, 2, 3, 4].map((s) => (
-                  <button key={s} onClick={() => setSpeed(s)} className={`px-2 py-1 rounded text-xs border ${speed === s ? 'border-primary bg-primary/5' : 'border-border'}`}>{s}x</button>
+              <ToggleGroup
+                type="single"
+                variant="unstyled"
+                size="none"
+                value={SPEED_PRESETS.includes(speed) ? String(speed) : ''}
+                onValueChange={(v) => {
+                  if (v) setSpeed(Number(v));
+                }}
+                aria-label="Speed presets"
+                className="flex-wrap justify-start gap-1"
+              >
+                {SPEED_PRESETS.map((s) => (
+                  <ToggleGroupItem
+                    key={s}
+                    value={String(s)}
+                    className={`px-2 py-1 rounded text-xs border ${speed === s ? 'border-primary bg-primary/5' : 'border-border'}`}
+                  >
+                    {s}x
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
               <Button onClick={changeSpeed} disabled={isProcessing || speed === 1} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" size="sm">
                 Apply {speed}x Speed
               </Button>
@@ -171,15 +202,26 @@ export default function UtilitiesTool() {
                   />
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">Position</label>
-                    <div className="grid grid-cols-3 gap-1 w-24">
-                      {['tl','tc','tr','ml','mc','mr','bl','bc','br'].map((pos) => (
-                        <button
-                          key={pos}
-                          onClick={() => setWatermarkPos(pos)}
-                          className={`w-7 h-7 rounded text-xs border ${watermarkPos === pos ? 'border-primary bg-primary/10' : 'border-border bg-surface-elevated'}`}
+                    <ToggleGroup
+                      type="single"
+                      variant="unstyled"
+                      size="none"
+                      value={watermarkPos}
+                      onValueChange={(v) => {
+                        if (v) setWatermarkPos(v);
+                      }}
+                      aria-label="Watermark position"
+                      className="grid grid-cols-3 gap-1 w-24 items-stretch justify-start"
+                    >
+                      {WATERMARK_POSITIONS.map((pos) => (
+                        <ToggleGroupItem
+                          key={pos.id}
+                          value={pos.id}
+                          aria-label={pos.label}
+                          className={`w-7 h-7 rounded text-xs border ${watermarkPos === pos.id ? 'border-primary bg-primary/10' : 'border-border bg-surface-elevated'}`}
                         />
                       ))}
-                    </div>
+                    </ToggleGroup>
                   </div>
                 </div>
                 <Button onClick={addWatermark} disabled={isProcessing || !watermarkFile} className="bg-primary hover:bg-primary/90 text-primary-foreground mt-6">

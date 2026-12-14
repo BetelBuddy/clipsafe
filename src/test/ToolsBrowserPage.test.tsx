@@ -25,10 +25,10 @@ describe("ToolsBrowserPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: /all video tools/i })).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: /search tools/i })).toBeInTheDocument();
-    expect(screen.getByRole("tablist", { name: /filter tools by category/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /filter tools by category/i })).toBeInTheDocument();
 
-    const allTab = screen.getByRole("tab", { name: /^all/i });
-    expect(allTab).toHaveAttribute("aria-selected", "true");
+    const allOption = screen.getByRole("radio", { name: /^all/i });
+    expect(allOption).toHaveAttribute("aria-checked", "true");
   });
 
   it("filters tools by search query and supports clearing", () => {
@@ -48,9 +48,9 @@ describe("ToolsBrowserPage", () => {
   it("filters by category pill and handles empty search states", () => {
     renderToolsBrowser();
 
-    const audioTab = screen.getByRole("tab", { name: /^audio$/i });
-    fireEvent.click(audioTab);
-    expect(audioTab).toHaveAttribute("aria-selected", "true");
+    const audioOption = screen.getByRole("radio", { name: /^audio$/i });
+    fireEvent.click(audioOption);
+    expect(audioOption).toHaveAttribute("aria-checked", "true");
 
     const searchInput = screen.getByRole("searchbox", { name: /search tools/i });
     fireEvent.change(searchInput, { target: { value: "zzzznotarealt00l" } });

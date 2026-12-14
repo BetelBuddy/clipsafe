@@ -5,6 +5,7 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 const fpsPresets = [15, 24, 25, 30, 48, 60];
@@ -37,14 +38,30 @@ export default function FrameRateTool() {
           <div>
             <label className="text-sm font-medium mb-3 block">Target Frame Rate: {targetFps} FPS</label>
             <div className="flex flex-wrap gap-2">
-              {fpsPresets.map(f => (
-                <button key={f} onClick={() => setTargetFps(f)}
-                  className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
-                    targetFps === f ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-                  )}>
-                  {f} FPS
-                </button>
-              ))}
+              <ToggleGroup
+                type="single"
+                variant="unstyled"
+                size="none"
+                value={fpsPresets.includes(targetFps) ? String(targetFps) : ''}
+                onValueChange={(v) => {
+                  if (v) setTargetFps(Number(v));
+                }}
+                aria-label="Target frame rate"
+                className="flex-wrap justify-start gap-2"
+              >
+                {fpsPresets.map((f) => (
+                  <ToggleGroupItem
+                    key={f}
+                    value={String(f)}
+                    className={cn(
+                      'px-4 py-2 rounded-md text-sm border transition-colors',
+                      targetFps === f ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {f} FPS
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
               <input type="number" min={1} max={120} value={targetFps}
                 onChange={e => setTargetFps(Math.max(1, Number(e.target.value)))}
                 className="w-20 bg-muted border border-border rounded px-2 py-1 text-sm font-mono-tech" />

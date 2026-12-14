@@ -6,6 +6,8 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Toggle } from '@/components/ui/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Lock, Unlock } from 'lucide-react';
 
 const resizePresets = [
@@ -32,16 +34,23 @@ export default function ResizeTool() {
   const { file, fileUrl, fileWidth, fileHeight, isProcessing } = useVideoStore();
   const [width, setWidth] = useState(1280);
   const [height, setHeight] = useState(720);
+  const [selectedPreset, setSelectedPreset] = useState<string>('720p');
   const [lockAspect, setLockAspect] = useState(true);
   const [cropW, setCropW] = useState(0);
   const [cropH, setCropH] = useState(0);
   const [cropX, setCropX] = useState(0);
   const [cropY, setCropY] = useState(0);
 
-  const applyPreset = (w: number, h: number) => {
+  const applyPreset = (label: string, w: number, h: number) => {
+    setSelectedPreset(label);
     setWidth(w);
     setHeight(h);
   };
+
+  const activePresetValue =
+    resizePresets.find((p) => p.label === selectedPreset && p.w === width && p.h === height)?.label ??
+    resizePresets.find((p) => p.w === width && p.h === height)?.label ??
+    '';
 
   const handleResize = async () => {
     if (!file) return;
@@ -77,21 +86,33 @@ export default function ResizeTool() {
               <p className="font-mono font-medium">{fileWidth} × {fileHeight}</p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <ToggleGroup
+              type="single"
+              variant="unstyled"
+              size="none"
+              value={activePresetValue}
+              onValueChange={(v) => {
+                if (!v) return;
+                const preset = resizePresets.find((p) => p.label === v);
+                if (preset) applyPreset(preset.label, preset.w, preset.h);
+              }}
+              aria-label="Resolution presets"
+              className="flex flex-wrap justify-start gap-2"
+            >
               {resizePresets.map((p) => (
-                <button
+                <ToggleGroupItem
                   key={p.label}
-                  onClick={() => applyPreset(p.w, p.h)}
+                  value={p.label}
                   className={`px-3 py-2 rounded-md text-sm border transition-all ${
-                    width === p.w && height === p.h
+                    activePresetValue === p.label
                       ? 'border-primary bg-primary/5 text-foreground'
                       : 'border-border bg-card text-muted-foreground hover:border-muted-foreground'
                   }`}
                 >
                   {p.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
 
             <div className="flex items-center gap-3">
               <div className="flex-1">
@@ -107,9 +128,16 @@ export default function ResizeTool() {
                   className="w-full bg-surface-elevated border border-border rounded-md px-3 py-2 font-mono text-sm"
                 />
               </div>
-              <button onClick={() => setLockAspect(!lockAspect)} className="mt-5 p-2 rounded-md hover:bg-surface-hover text-muted-foreground">
-                {lockAspect ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
-              </button>
+              <Toggle
+                variant="unstyled"
+                size="none"
+                pressed={lockAspect}
+                onPressedChange={setLockAspect}
+                aria-label={lockAspect ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
+                className="mt-5 p-2 rounded-md hover:bg-surface-hover text-muted-foreground"
+              >
+                {lockAspect ? <Lock className="w-4 h-4" aria-hidden="true" /> : <Unlock className="w-4 h-4" aria-hidden="true" />}
+              </Toggle>
               <div className="flex-1">
                 <label className="text-xs text-muted-foreground">Height</label>
                 <input
