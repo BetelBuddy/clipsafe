@@ -71,12 +71,12 @@ export default function LandingPage() {
       <SEOHead seo={homeSEO} />
       {/* Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight shrink-0">
             <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
             <span>ClipSafe</span>
           </Link>
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+          <nav aria-label="Primary" className="hidden md:flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
             <Link to="/tools" className="hover:text-foreground transition-colors">
               Tools
             </Link>
@@ -97,7 +97,7 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <IconButton
               variant="ghost"
               aria-label="Toggle theme"
@@ -163,7 +163,7 @@ export default function LandingPage() {
         {/* Clean Trust Strip */}
         <section aria-label="Privacy and reliability highlights" className="border-y border-border bg-surface">
           <div className="max-w-6xl mx-auto px-5 sm:px-6 py-7">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-6">
               {trustItems.map((item) => (
                 <div key={item.label} className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl border border-border bg-background flex items-center justify-center flex-shrink-0 shadow-subtle">
@@ -198,7 +198,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
             {popularTools.map((tool) => (
               <Link
                 key={tool.title}
@@ -220,7 +220,7 @@ export default function LandingPage() {
 
         {/* Privacy Section */}
         <section id="privacy" className="max-w-4xl mx-auto px-5 sm:px-6 pb-20 md:pb-28">
-          <div className="rounded-3xl bg-surface border border-border p-8 sm:p-12 text-center">
+          <div className="rounded-3xl bg-surface border border-border p-6 sm:p-12 text-center">
             <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-subtle flex items-center justify-center mx-auto mb-5">
               <ShieldCheck className="w-6 h-6 text-primary" />
             </div>
@@ -231,8 +231,10 @@ export default function LandingPage() {
               ClipSafe runs FFmpeg directly inside your browser via WebAssembly. There are no upload servers, no cloud storage, and no accounts required.
             </p>
             <div className="mt-6">
-              <Link to="/privacy">
-                <Button variant="outline">Learn how local processing works</Button>
+              <Link to="/privacy" className="inline-block max-w-full">
+                <Button variant="outline" className="whitespace-normal h-auto py-2.5 max-w-full">
+                  Learn how local processing works
+                </Button>
               </Link>
             </div>
           </div>

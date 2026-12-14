@@ -125,7 +125,7 @@ function MobileNavSheet() {
                   >
                     <cat.icon className={cn('w-4 h-4 flex-shrink-0', isActiveCategory && 'text-primary')} />
                     <span className="flex-1 text-left truncate">{cat.title}</span>
-                    <span className="text-[11px] tabular-nums text-muted-foreground/70">
+                    <span className="text-2xs tabular-nums text-muted-foreground/70">
                       {catTools.length}
                     </span>
                     <ChevronDown className="w-3.5 h-3.5 transition-transform group-data-[state=open]/collapsible:rotate-180" />
@@ -251,7 +251,7 @@ export default function AppLayout() {
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Search tools...</span>
-                <kbd className="ml-2 px-1.5 py-0.5 text-[10px] font-medium bg-background border border-border rounded text-muted-foreground">
+                <kbd className="ml-2 px-1.5 py-0.5 text-3xs font-medium bg-background border border-border rounded text-muted-foreground">
                   ⌘K
                 </kbd>
               </button>

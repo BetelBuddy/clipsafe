@@ -76,14 +76,14 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
 
       {/* Presets */}
       <div className="border-b border-border px-2 py-1.5">
-        <div className="text-[10px] text-muted-foreground mb-1">Presets</div>
+        <div className="text-3xs text-muted-foreground mb-1">Presets</div>
         <div className="flex flex-wrap gap-1">
           {STYLE_PRESETS.map((p) => (
             <Button
               key={p.label}
               variant="outline"
               size="sm"
-              className="h-5 text-[10px] px-2"
+              className="h-5 text-3xs px-2"
               onClick={() => update(p.style as Partial<CaptionStyle>)}
             >
               {p.label}
@@ -98,7 +98,7 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
           <button
             key={s.id}
             className={cn(
-              'flex items-center gap-1 px-2 py-1.5 text-[10px] border-b-2 transition-colors',
+              'flex items-center gap-1 px-2 py-1.5 text-3xs border-b-2 transition-colors',
               activeSection === s.id
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -116,7 +116,7 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
           {activeSection === 'typography' && (
             <>
               <div>
-                <Label htmlFor={`${baseId}-font-family`} className="text-[10px] font-normal text-muted-foreground block mb-1">Font Family</Label>
+                <Label htmlFor={`${baseId}-font-family`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Family</Label>
                 <Select value={style.fontFamily} onValueChange={(v) => update({ fontFamily: v })}>
                   <SelectTrigger id={`${baseId}-font-family`} className="h-7 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -129,27 +129,27 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                 </Select>
               </div>
               <div>
-                <Label id={`${baseId}-font-size`} className="text-[10px] font-normal text-muted-foreground block mb-1">Font Size: {style.fontSize}px</Label>
+                <Label id={`${baseId}-font-size`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Size: {style.fontSize}px</Label>
                 <Slider aria-labelledby={`${baseId}-font-size`} aria-valuetext={`${style.fontSize}px`} value={[style.fontSize]} onValueChange={([v]) => update({ fontSize: v })} min={12} max={120} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-font-weight`} className="text-[10px] font-normal text-muted-foreground block mb-1">Font Weight: {style.fontWeight}</Label>
+                <Label id={`${baseId}-font-weight`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Weight: {style.fontWeight}</Label>
                 <Slider aria-labelledby={`${baseId}-font-weight`} aria-valuetext={`${style.fontWeight}`} value={[style.fontWeight]} onValueChange={([v]) => update({ fontWeight: v })} min={100} max={900} step={100} />
               </div>
               <div>
-                <Label id={`${baseId}-letter-spacing`} className="text-[10px] font-normal text-muted-foreground block mb-1">Letter Spacing: {style.letterSpacing}px</Label>
+                <Label id={`${baseId}-letter-spacing`} className="text-3xs font-normal text-muted-foreground block mb-1">Letter Spacing: {style.letterSpacing}px</Label>
                 <Slider aria-labelledby={`${baseId}-letter-spacing`} aria-valuetext={`${style.letterSpacing}px`} value={[style.letterSpacing]} onValueChange={([v]) => update({ letterSpacing: v })} min={-2} max={10} step={0.5} />
               </div>
               <div>
-                <Label id={`${baseId}-line-height`} className="text-[10px] font-normal text-muted-foreground block mb-1">Line Height: {style.lineHeight}</Label>
+                <Label id={`${baseId}-line-height`} className="text-3xs font-normal text-muted-foreground block mb-1">Line Height: {style.lineHeight}</Label>
                 <Slider aria-labelledby={`${baseId}-line-height`} aria-valuetext={`${style.lineHeight}`} value={[style.lineHeight * 10]} onValueChange={([v]) => update({ lineHeight: v / 10 })} min={8} max={25} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-max-words`} className="text-[10px] font-normal text-muted-foreground block mb-1">Max Words Visible: {style.maxWords}</Label>
+                <Label id={`${baseId}-max-words`} className="text-3xs font-normal text-muted-foreground block mb-1">Max Words Visible: {style.maxWords}</Label>
                 <Slider aria-labelledby={`${baseId}-max-words`} aria-valuetext={`${style.maxWords}`} value={[style.maxWords]} onValueChange={([v]) => update({ maxWords: v })} min={3} max={20} step={1} />
               </div>
               <div className="flex items-center justify-between">
-                <Label htmlFor={`${baseId}-uppercase`} className="text-[10px] font-normal text-muted-foreground">Uppercase</Label>
+                <Label htmlFor={`${baseId}-uppercase`} className="text-3xs font-normal text-muted-foreground">Uppercase</Label>
                 <Switch id={`${baseId}-uppercase`} checked={style.uppercase} onCheckedChange={(v) => update({ uppercase: v })} />
               </div>
             </>
@@ -158,46 +158,46 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
           {activeSection === 'colors' && (
             <>
               <div>
-                <Label htmlFor={`${baseId}-active-word-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Active Word Color (spoken now)</Label>
+                <Label htmlFor={`${baseId}-active-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Active Word Color (spoken now)</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Active word color picker" value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-active-word-color`} value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-active-word-color`} value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label htmlFor={`${baseId}-spoken-word-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Spoken Words Color</Label>
+                <Label htmlFor={`${baseId}-spoken-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Spoken Words Color</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Spoken words color picker" value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-spoken-word-color`} value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-spoken-word-color`} value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label htmlFor={`${baseId}-upcoming-word-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Upcoming Words Color</Label>
+                <Label htmlFor={`${baseId}-upcoming-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Upcoming Words Color</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Upcoming words color picker" value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-upcoming-word-color`} value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-upcoming-word-color`} value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label htmlFor={`${baseId}-bg-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Background Color</Label>
+                <Label htmlFor={`${baseId}-bg-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Background Color</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Background color picker" value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-bg-color`} value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-bg-color`} value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label id={`${baseId}-bg-opacity`} className="text-[10px] font-normal text-muted-foreground block mb-1">Background Opacity: {Math.round(style.bgOpacity * 100)}%</Label>
+                <Label id={`${baseId}-bg-opacity`} className="text-3xs font-normal text-muted-foreground block mb-1">Background Opacity: {Math.round(style.bgOpacity * 100)}%</Label>
                 <Slider aria-labelledby={`${baseId}-bg-opacity`} aria-valuetext={`${Math.round(style.bgOpacity * 100)}%`} value={[style.bgOpacity * 100]} onValueChange={([v]) => update({ bgOpacity: v / 100 })} min={0} max={100} step={1} />
               </div>
               <div>
-                <Label htmlFor={`${baseId}-outline-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Outline Color</Label>
+                <Label htmlFor={`${baseId}-outline-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Outline Color</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Outline color picker" value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-outline-color`} value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-outline-color`} value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label id={`${baseId}-outline-width`} className="text-[10px] font-normal text-muted-foreground block mb-1">Outline Width: {style.outlineWidth}px</Label>
+                <Label id={`${baseId}-outline-width`} className="text-3xs font-normal text-muted-foreground block mb-1">Outline Width: {style.outlineWidth}px</Label>
                 <Slider aria-labelledby={`${baseId}-outline-width`} aria-valuetext={`${style.outlineWidth}px`} value={[style.outlineWidth]} onValueChange={([v]) => update({ outlineWidth: v })} min={0} max={8} step={0.5} />
               </div>
             </>
@@ -206,14 +206,14 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
           {activeSection === 'position' && (
             <>
               <div>
-                <span className="text-[10px] text-muted-foreground block mb-1">Position Presets</span>
+                <span className="text-3xs text-muted-foreground block mb-1">Position Presets</span>
                 <div className="grid grid-cols-3 gap-1">
                   {POSITION_PRESETS.map((p) => (
                     <Button
                       key={p.label}
                       variant="outline"
                       size="sm"
-                      className="h-6 text-[10px]"
+                      className="h-6 text-3xs"
                       onClick={() => update({ x: p.x, y: p.y })}
                     >
                       {p.label}
@@ -222,19 +222,19 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                 </div>
               </div>
               <div>
-                <Label id={`${baseId}-x-pos`} className="text-[10px] font-normal text-muted-foreground block mb-1">X Position: {style.x.toFixed(0)}%</Label>
+                <Label id={`${baseId}-x-pos`} className="text-3xs font-normal text-muted-foreground block mb-1">X Position: {style.x.toFixed(0)}%</Label>
                 <Slider aria-labelledby={`${baseId}-x-pos`} aria-valuetext={`${style.x.toFixed(0)}%`} value={[style.x]} onValueChange={([v]) => update({ x: v })} min={5} max={95} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-y-pos`} className="text-[10px] font-normal text-muted-foreground block mb-1">Y Position: {style.y.toFixed(0)}%</Label>
+                <Label id={`${baseId}-y-pos`} className="text-3xs font-normal text-muted-foreground block mb-1">Y Position: {style.y.toFixed(0)}%</Label>
                 <Slider aria-labelledby={`${baseId}-y-pos`} aria-valuetext={`${style.y.toFixed(0)}%`} value={[style.y]} onValueChange={([v]) => update({ y: v })} min={5} max={95} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-padding`} className="text-[10px] font-normal text-muted-foreground block mb-1">Padding: {style.padding}px</Label>
+                <Label id={`${baseId}-padding`} className="text-3xs font-normal text-muted-foreground block mb-1">Padding: {style.padding}px</Label>
                 <Slider aria-labelledby={`${baseId}-padding`} aria-valuetext={`${style.padding}px`} value={[style.padding]} onValueChange={([v]) => update({ padding: v })} min={0} max={24} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-border-radius`} className="text-[10px] font-normal text-muted-foreground block mb-1">Border Radius: {style.borderRadius}px</Label>
+                <Label id={`${baseId}-border-radius`} className="text-3xs font-normal text-muted-foreground block mb-1">Border Radius: {style.borderRadius}px</Label>
                 <Slider aria-labelledby={`${baseId}-border-radius`} aria-valuetext={`${style.borderRadius}px`} value={[style.borderRadius]} onValueChange={([v]) => update({ borderRadius: v })} min={0} max={20} step={1} />
               </div>
             </>
@@ -243,26 +243,26 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
           {activeSection === 'effects' && (
             <>
               <div>
-                <Label htmlFor={`${baseId}-shadow-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Shadow Color</Label>
+                <Label htmlFor={`${baseId}-shadow-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Shadow Color</Label>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label="Shadow color picker" value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
-                  <Input id={`${baseId}-shadow-color`} value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="h-6 text-[10px] font-mono flex-1" />
+                  <Input id={`${baseId}-shadow-color`} value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
-                <Label id={`${baseId}-shadow-blur`} className="text-[10px] font-normal text-muted-foreground block mb-1">Shadow Blur: {style.shadowBlur}px</Label>
+                <Label id={`${baseId}-shadow-blur`} className="text-3xs font-normal text-muted-foreground block mb-1">Shadow Blur: {style.shadowBlur}px</Label>
                 <Slider aria-labelledby={`${baseId}-shadow-blur`} aria-valuetext={`${style.shadowBlur}px`} value={[style.shadowBlur]} onValueChange={([v]) => update({ shadowBlur: v })} min={0} max={30} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-shadow-x`} className="text-[10px] font-normal text-muted-foreground block mb-1">Shadow X: {style.shadowX}px</Label>
+                <Label id={`${baseId}-shadow-x`} className="text-3xs font-normal text-muted-foreground block mb-1">Shadow X: {style.shadowX}px</Label>
                 <Slider aria-labelledby={`${baseId}-shadow-x`} aria-valuetext={`${style.shadowX}px`} value={[style.shadowX]} onValueChange={([v]) => update({ shadowX: v })} min={-10} max={10} step={1} />
               </div>
               <div>
-                <Label id={`${baseId}-shadow-y`} className="text-[10px] font-normal text-muted-foreground block mb-1">Shadow Y: {style.shadowY}px</Label>
+                <Label id={`${baseId}-shadow-y`} className="text-3xs font-normal text-muted-foreground block mb-1">Shadow Y: {style.shadowY}px</Label>
                 <Slider aria-labelledby={`${baseId}-shadow-y`} aria-valuetext={`${style.shadowY}px`} value={[style.shadowY]} onValueChange={([v]) => update({ shadowY: v })} min={-10} max={10} step={1} />
               </div>
               <div>
-                <Label htmlFor={`${baseId}-animation`} className="text-[10px] font-normal text-muted-foreground block mb-1">Animation</Label>
+                <Label htmlFor={`${baseId}-animation`} className="text-3xs font-normal text-muted-foreground block mb-1">Animation</Label>
                 <Select value={style.animation} onValueChange={(v: CaptionStyle['animation']) => update({ animation: v })}>
                   <SelectTrigger id={`${baseId}-animation`} className="h-7 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>

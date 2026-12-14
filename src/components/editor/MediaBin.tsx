@@ -108,13 +108,13 @@ export function MediaBin() {
         <div className="px-2 py-1.5 flex gap-1 border-b border-border">
           <div className="relative flex-1">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" aria-hidden="true" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." aria-label="Search media" className="h-6 text-[10px] pl-6" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." aria-label="Search media" className="h-6 text-3xs pl-6" />
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortMode)}
             aria-label="Sort media by"
-            className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground"
+            className="h-6 text-3xs bg-transparent border border-border rounded px-1 text-muted-foreground"
           >
             <option value="date">Recent</option>
             <option value="name">Name</option>
@@ -136,7 +136,7 @@ export function MediaBin() {
             </div>
             <span className="font-medium">{search ? 'No results' : 'Import Media & Captions'}</span>
             {!search && (
-              <span className="text-[10px] opacity-70 text-center">
+              <span className="text-3xs opacity-70 text-center">
                 Video, Audio, Images, SRT/VTT
               </span>
             )}
@@ -163,7 +163,7 @@ export function MediaBin() {
                     <TypeIcon type={f.type} />
                   )}
                   {f.duration > 0 && (
-                    <span className="absolute bottom-1 right-1 bg-background/85 backdrop-blur-sm text-[9px] font-mono text-muted-foreground px-1 rounded">
+                    <span className="absolute bottom-1 right-1 bg-background/85 backdrop-blur-sm text-3xs font-mono text-muted-foreground px-1 rounded">
                       {formatTime(f.duration)}
                     </span>
                   )}
@@ -178,7 +178,7 @@ export function MediaBin() {
                   </button>
                 </div>
                 <div className="px-1.5 py-1 flex items-center gap-1">
-                  <span className="text-[10px] truncate flex-1" title={f.name}>{f.name}</span>
+                  <span className="text-3xs truncate flex-1" title={f.name}>{f.name}</span>
                   <IconButton
                     variant="secondary"
                     className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
@@ -203,8 +203,8 @@ export function MediaBin() {
               >
                 <TypeIcon type={f.type} />
                 <span className="truncate flex-1" title={f.name}>{f.name}</span>
-                {f.duration > 0 && <span className="text-muted-foreground font-mono text-[10px]">{formatTime(f.duration)}</span>}
-                <span className="text-muted-foreground text-[10px]">{formatBytes(f.size)}</span>
+                {f.duration > 0 && <span className="text-muted-foreground font-mono text-3xs">{formatTime(f.duration)}</span>}
+                <span className="text-muted-foreground text-3xs">{formatBytes(f.size)}</span>
                 <IconButton
                   variant="secondary"
                   className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
@@ -229,7 +229,7 @@ export function MediaBin() {
         )}
       </ScrollArea>
       <div className="p-2 border-t border-border flex gap-1.5">
-        <Button variant="outline" size="sm" className="h-6 text-[10px] flex-1 gap-1" onClick={() => inputRef.current?.click()}>
+        <Button variant="outline" size="sm" className="h-6 text-3xs flex-1 gap-1" onClick={() => inputRef.current?.click()}>
           <Subtitles className="w-3 h-3" aria-hidden="true" /> Import Media / SRT
         </Button>
       </div>

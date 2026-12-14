@@ -130,7 +130,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Import Media & Transcripts
-            <Badge variant="secondary" className="text-[10px] font-normal gap-1">
+            <Badge variant="secondary" className="text-3xs font-normal gap-1">
               <ShieldCheck className="w-3 h-3 text-emerald-500" />
               100% Browser-Side
             </Badge>
@@ -203,7 +203,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
               {fetching && (
                 <div className="space-y-1">
                   <Progress value={fetchProgress} className="h-1.5" />
-                  <p className="text-[11px] text-muted-foreground">Fetching media directly in browser ({fetchProgress}%)...</p>
+                  <p className="text-2xs text-muted-foreground">Fetching media directly in browser ({fetchProgress}%)...</p>
                 </div>
               )}
               {urlError && (
@@ -219,7 +219,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
                 <Youtube className="w-4 h-4 text-primary" />
                 <span className="text-xs font-semibold">YouTube & Video Link Transcript Studio</span>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 Transcribe YouTube links or direct URLs 100% locally using in-browser Whisper AI (WebGPU/WASM), BYO Piped/Invidious/Cobalt instances, or 1-click Tab Audio Capture — then send media + timed captions straight back here.
               </p>
               <Button size="sm" variant="default" className="w-full gap-1.5 text-xs" onClick={openStudio}>

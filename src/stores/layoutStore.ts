@@ -7,15 +7,17 @@ export interface PanelSizes {
   timeline: number;
 }
 
+export type MobileEditorTab = 'preview' | 'timeline' | 'properties' | 'media' | 'captions' | 'ai';
+
 interface LayoutState {
   panelSizes: PanelSizes;
-  activeMobileTab: 'preview' | 'timeline' | 'ai' | 'media' | 'captions';
+  activeMobileTab: MobileEditorTab;
   showMediaBin: boolean;
   showProperties: boolean;
   showCaptions: boolean;
   theaterMode: boolean;
 
-  setActiveMobileTab: (t: 'preview' | 'timeline' | 'ai' | 'media' | 'captions') => void;
+  setActiveMobileTab: (t: MobileEditorTab) => void;
   toggleShowMediaBin: () => void;
   toggleShowProperties: () => void;
   toggleShowCaptions: () => void;

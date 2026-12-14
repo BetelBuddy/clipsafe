@@ -15,6 +15,7 @@ import { useDraftAutosave } from '@/hooks/useDraftAutosave';
 import { useEditorStore } from '@/stores/editorStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
+import { useLayoutStore, type MobileEditorTab } from '@/stores/layoutStore';
 import { saveProjectToIndexedDB, loadProjectFromIndexedDB } from '@/lib/projectPersistence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -223,28 +224,59 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
 }
 
 function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
-  const [tab, setTab] = useState('preview');
+  const activeMobileTab = useLayoutStore((s) => s.activeMobileTab);
+  const setActiveMobileTab = useLayoutStore((s) => s.setActiveMobileTab);
 
   return (
-    <div className="h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background w-full min-w-0">
       <ToolBar onShowShortcuts={onShowShortcuts} />
       {banner}
-      <div className="flex-1 overflow-hidden">
-        <Tabs value={tab} onValueChange={setTab} className="h-full flex flex-col">
-          <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0">
+        <Tabs
+          value={activeMobileTab}
+          onValueChange={(value) => setActiveMobileTab(value as MobileEditorTab)}
+          className="flex-1 flex flex-col min-h-0 min-w-0"
+        >
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
             <TabsContent value="preview" className="h-full m-0"><PreviewPlayer /></TabsContent>
             <TabsContent value="timeline" className="h-full m-0"><Timeline /></TabsContent>
+            <TabsContent value="properties" className="h-full m-0"><PropertiesPanel /></TabsContent>
             <TabsContent value="media" className="h-full m-0"><MediaBin /></TabsContent>
-            <TabsContent value="tools" className="h-full m-0"><ToolsEffectsPanel /></TabsContent>
+            <TabsContent value="captions" className="h-full m-0"><CaptionsPanel /></TabsContent>
             <TabsContent value="ai" className="h-full m-0"><AiChat /></TabsContent>
           </div>
-          <TabsList className="w-full rounded-none h-12 bg-card border-t border-border">
-            <TabsTrigger value="preview" className="flex-1 gap-1 text-[10px]"><Film className="w-3.5 h-3.5" /> Preview</TabsTrigger>
-            <TabsTrigger value="timeline" className="flex-1 gap-1 text-[10px]"><Layers className="w-3.5 h-3.5" /> Tracks</TabsTrigger>
-            <TabsTrigger value="media" className="flex-1 gap-1 text-[10px]"><FolderOpen className="w-3.5 h-3.5" /> Media</TabsTrigger>
-            <TabsTrigger value="tools" className="flex-1 gap-1 text-[10px]"><Wand2 className="w-3.5 h-3.5" /> Tools</TabsTrigger>
-            <TabsTrigger value="ai" className="flex-1 gap-1 text-[10px]"><Sparkles className="w-3.5 h-3.5" /> AI</TabsTrigger>
-          </TabsList>
+          <nav
+            aria-label="Editor panels"
+            className="sticky bottom-0 z-20 relative shrink-0 border-t border-border bg-card safe-bottom"
+          >
+            <TabsList
+              scrollable
+              className="rounded-none bg-transparent px-2 py-2 pr-8 h-auto"
+            >
+              <TabsTrigger scrollable value="preview" className="gap-1.5 text-xs px-3 py-1.5">
+                <Film className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Preview
+              </TabsTrigger>
+              <TabsTrigger scrollable value="timeline" className="gap-1.5 text-xs px-3 py-1.5">
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Timeline
+              </TabsTrigger>
+              <TabsTrigger scrollable value="properties" className="gap-1.5 text-xs px-3 py-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Properties
+              </TabsTrigger>
+              <TabsTrigger scrollable value="media" className="gap-1.5 text-xs px-3 py-1.5">
+                <FolderOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Media
+              </TabsTrigger>
+              <TabsTrigger scrollable value="captions" className="gap-1.5 text-xs px-3 py-1.5">
+                <Mic className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Captions
+              </TabsTrigger>
+              <TabsTrigger scrollable value="ai" className="gap-1.5 text-xs px-3 py-1.5">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> AI
+              </TabsTrigger>
+            </TabsList>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-card via-card/80 to-transparent"
+            />
+          </nav>
         </Tabs>
       </div>
     </div>
