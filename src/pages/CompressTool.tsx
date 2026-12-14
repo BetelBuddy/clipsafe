@@ -13,9 +13,14 @@ const presets = [
   { id: 'tiny', label: '💾 Max Compression', desc: '~85% smaller, some quality loss', crf: '38', scale: 'scale=-2:480,', abr: '64k' },
 ];
 
-export default function CompressTool() {
+export interface CompressToolProps {
+  defaultPreset?: string;
+  embedded?: boolean;
+}
+
+export default function CompressTool({ defaultPreset = 'balanced', embedded = false }: CompressToolProps = {}) {
   const { file, fileUrl, fileSize, isProcessing } = useVideoStore();
-  const [preset, setPreset] = useState('balanced');
+  const [preset, setPreset] = useState(defaultPreset);
 
   const handleCompress = async () => {
     if (!file) return;
@@ -28,10 +33,12 @@ export default function CompressTool() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Compress Video</h1>
-        <p className="text-sm text-muted-foreground mt-1">Shrink file size without losing quality</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-bold">Compress Video</h1>
+          <p className="text-sm text-muted-foreground mt-1">Shrink file size without losing quality</p>
+        </div>
+      )}
 
       <FileDropZone />
 
@@ -48,7 +55,7 @@ export default function CompressTool() {
                 onClick={() => setPreset(p.id)}
                 className={`text-left rounded-lg border p-4 transition-all ${
                   preset === p.id
-                    ? 'border-primary bg-primary/5 shadow-glow-primary'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
                 }`}
               >

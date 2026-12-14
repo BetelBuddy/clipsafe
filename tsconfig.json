@@ -1,8 +1,6 @@
 {
   "compilerOptions": {
     "allowJs": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
     "paths": {
       "@/*": [
         "./src/*"
