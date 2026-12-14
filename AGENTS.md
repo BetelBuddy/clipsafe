@@ -22,6 +22,16 @@ ClipSafe is a **Browser-side AI Media Platform**. It avoids server-side processi
 2.  **Maintain High Performance**: Be mindful of Wasm memory and bundle sizes.
 3.  **Privacy First**: No telemetry or data collection in any generated code.
 
+## Local Verification
+- **Runtime**: Use **Node.js 20** to match `.github/workflows/ci.yml`.
+- **Install dependencies**: `npm install` (or `npm ci` in clean environments) — installs dependencies, initializes git hooks, and syncs FFmpeg assets.
+- **Unified check**: `npm run check` — runs `npm run lint && npm test && npm run build` in strict sequence and exits non-zero on the first failure.
+- **Individual checks**:
+  - `npm run lint` — runs ESLint (`eslint . --max-warnings=0`).
+  - `npm test` — runs the Vitest unit test suite (`vitest run`).
+  - `npm run build` — validates the production bundle (`vite build` plus SEO generation/prerendering; does not run unit tests).
+  - `npm run typecheck` — runs TypeScript typechecking across `tsconfig.app.json` and `tsconfig.node.json` (also executed in CI).
+
 ## Static Checks & Pre-Commit Hooks
 Before committing changes, validate the entire repository with the strict static analysis checks:
 
