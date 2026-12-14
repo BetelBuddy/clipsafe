@@ -6,12 +6,14 @@
 
 import { useRef, useEffect, useCallback } from 'react';
 import { useEditorStore } from '@/stores/editorStore';
+import { getTimelineDuration } from '@/lib/previewEngine';
 
 interface PlayheadEngineOptions {
   cursorSelector?: string;
   timecodeSelector?: string;
   frameSelector?: string;
   fps?: number;
+  onFrame?: (playhead: number, timestamp: number, playbackRate: number) => void;
 }
 
 export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
@@ -20,31 +22,36 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
     timecodeSelector = '#timecode-display',
     frameSelector = '#timecode-frame',
     fps = 30,
+    onFrame,
   } = options;
 
-  // Internal refs that bypass React state
-  const playheadRef = useRef(useEditorStore.getState().playhead);
-  const isPlayingRef = useRef(useEditorStore.getState().isPlaying);
-  const playbackRateRef = useRef(useEditorStore.getState().playbackRate);
-  const durationRef = useRef(useEditorStore.getState().duration);
-  const zoomRef = useRef(useEditorStore.getState().zoom);
+  // Internal refs that bypass React state for 60fps cursor updates
+  const initial = useEditorStore.getState();
+  const playheadRef = useRef(initial.playhead);
+  const isPlayingRef = useRef(initial.isPlaying);
+  const playbackRateRef = useRef(initial.playbackRate);
+  const durationRef = useRef(getTimelineDuration(initial.clips, initial.duration));
+  const zoomRef = useRef(initial.zoom);
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastStoreSyncRef = useRef<number>(0);
+  const onFrameRef = useRef(onFrame);
+  onFrameRef.current = onFrame;
 
   // Format timecode without React re-renders
   const formatTimecode = useCallback((seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    const frames = Math.floor((seconds % 1) * fps);
+    const safe = Math.max(0, seconds);
+    const mins = Math.floor(safe / 60);
+    const secs = Math.floor(safe % 60);
+    const frames = Math.floor((safe % 1) * fps);
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}:${frames.toString().padStart(2, '0')}`;
   }, [fps]);
 
   // Direct DOM update - no React involved
   const updateDOM = useCallback(() => {
-    const cursor = document.querySelector(cursorSelector) as HTMLElement;
-    const timecode = document.querySelector(timecodeSelector) as HTMLElement;
-    const frame = document.querySelector(frameSelector) as HTMLElement;
+    const cursor = document.querySelector(cursorSelector) as HTMLElement | null;
+    const timecode = document.querySelector(timecodeSelector) as HTMLElement | null;
+    const frame = document.querySelector(frameSelector) as HTMLElement | null;
 
     if (cursor) {
       cursor.style.transform = `translateX(${playheadRef.current * zoomRef.current}px)`;
@@ -57,7 +64,7 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
     }
   }, [cursorSelector, timecodeSelector, frameSelector, formatTimecode, fps]);
 
-  // Animation loop - runs at 60fps when playing
+  // Animation loop - drives both forward playback and reverse shuttle
   const tick = useCallback((timestamp: number) => {
     if (!isPlayingRef.current) {
       rafRef.current = null;
@@ -68,27 +75,48 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
       lastTimeRef.current = timestamp;
     }
 
-    const delta = (timestamp - lastTimeRef.current) / 1000;
+    // Cap delta to prevent large jumps if the tab was backgrounded
+    const delta = Math.min(Math.max((timestamp - lastTimeRef.current) / 1000, 0), 0.1);
     lastTimeRef.current = timestamp;
 
-    // Sync with video element if available
-    if (videoRef.current && !videoRef.current.paused) {
-      playheadRef.current = videoRef.current.currentTime;
-    } else {
-      playheadRef.current += delta * playbackRateRef.current;
-    }
+    const rate = playbackRateRef.current;
+    const nextPlayhead = playheadRef.current + delta * rate;
 
-    // Clamp to duration
-    if (playheadRef.current >= durationRef.current) {
-      playheadRef.current = durationRef.current;
-      isPlayingRef.current = false;
-      useEditorStore.getState().setPlaying(false);
+    if (rate < 0) {
+      // Reverse shuttle: step backward and stop cleanly at 00:00:00
+      if (nextPlayhead <= 0) {
+        playheadRef.current = 0;
+        isPlayingRef.current = false;
+        playbackRateRef.current = 1;
+        updateDOM();
+        onFrameRef.current?.(0, timestamp, 1);
+        useEditorStore.setState({ playhead: 0, isPlaying: false, playbackRate: 1 });
+        rafRef.current = null;
+        return;
+      }
+      playheadRef.current = nextPlayhead;
+    } else if (rate > 0) {
+      // Forward playback: advance and stop cleanly at timeline end
+      const maxDur = durationRef.current;
+      if (maxDur > 0 && nextPlayhead >= maxDur) {
+        playheadRef.current = maxDur;
+        isPlayingRef.current = false;
+        updateDOM();
+        onFrameRef.current?.(maxDur, timestamp, rate);
+        useEditorStore.setState({ playhead: maxDur, isPlaying: false });
+        rafRef.current = null;
+        return;
+      }
+      playheadRef.current = Math.max(0, nextPlayhead);
     }
 
     updateDOM();
+    onFrameRef.current?.(playheadRef.current, timestamp, rate);
 
-    // Sync back to store occasionally (every ~250ms) for UI components that need it
-    if (Math.floor(timestamp / 250) !== Math.floor((timestamp - 16) / 250)) {
+    // Sync back to store at ~30fps so PreviewPlayer clip transitions, keyframes,
+    // scrubber, and timecode remain responsive without excessive re-renders.
+    if (timestamp - lastStoreSyncRef.current >= 33) {
+      lastStoreSyncRef.current = timestamp;
       useEditorStore.setState({ playhead: playheadRef.current });
     }
 
@@ -97,15 +125,16 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
 
   // Start/stop the animation loop
   const startPlayback = useCallback(() => {
-    if (rafRef.current) return;
+    if (rafRef.current !== null) return;
     lastTimeRef.current = 0;
+    lastStoreSyncRef.current = 0;
     isPlayingRef.current = true;
     rafRef.current = requestAnimationFrame(tick);
   }, [tick]);
 
   const stopPlayback = useCallback(() => {
     isPlayingRef.current = false;
-    if (rafRef.current) {
+    if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
@@ -115,12 +144,11 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
 
   // Seek to specific time (imperatively)
   const seek = useCallback((time: number) => {
-    playheadRef.current = Math.max(0, Math.min(time, durationRef.current));
+    const maxDur = durationRef.current;
+    const clamped = maxDur > 0 ? Math.max(0, Math.min(time, maxDur)) : Math.max(0, time);
+    playheadRef.current = clamped;
     updateDOM();
-    useEditorStore.setState({ playhead: playheadRef.current });
-    if (videoRef.current) {
-      videoRef.current.currentTime = playheadRef.current;
-    }
+    useEditorStore.setState({ playhead: clamped });
   }, [updateDOM]);
 
   // Scrub by delta
@@ -130,15 +158,14 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
 
   // Connect to store changes
   useEffect(() => {
-    const unsub = useEditorStore.subscribe((state) => {
-      // Only sync if significantly different (user clicked timeline, etc.)
-      if (Math.abs(state.playhead - playheadRef.current) > 0.1) {
+    const syncFromState = (state: ReturnType<typeof useEditorStore.getState>) => {
+      if (Math.abs(state.playhead - playheadRef.current) > 0.02) {
         playheadRef.current = state.playhead;
         updateDOM();
       }
-      
+
       playbackRateRef.current = state.playbackRate;
-      durationRef.current = state.duration;
+      durationRef.current = getTimelineDuration(state.clips, state.duration);
       zoomRef.current = state.zoom;
 
       if (state.isPlaying && !isPlayingRef.current) {
@@ -146,12 +173,16 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
       } else if (!state.isPlaying && isPlayingRef.current) {
         stopPlayback();
       }
-    });
+    };
+
+    syncFromState(useEditorStore.getState());
+    const unsub = useEditorStore.subscribe(syncFromState);
 
     return () => {
       unsub();
-      if (rafRef.current) {
+      if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
     };
   }, [startPlayback, stopPlayback, updateDOM]);
@@ -163,7 +194,6 @@ export function usePlayheadEngine(options: PlayheadEngineOptions = {}) {
 
   return {
     playheadRef,
-    videoRef,
     seek,
     scrubBy,
     startPlayback,

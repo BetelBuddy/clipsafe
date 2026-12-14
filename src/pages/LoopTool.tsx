@@ -15,8 +15,6 @@ export default function LoopTool() {
 
   const handleLoop = async () => {
     if (!file) return;
-    // Use concat filter to loop
-    const filterParts = Array.from({ length: loops }, (_, i) => `[0:v][0:a]`).join('');
     await runFFmpegCommand(
       file,
       ['-stream_loop', String(loops - 1), '-i', 'input', '-c', 'copy', 'output.mp4'],

@@ -14,9 +14,14 @@ const formats = [
   { id: 'gif', label: 'GIF', desc: 'Animated, no audio', ext: 'gif', args: ['-vf', 'fps=10,scale=480:-1:flags=lanczos', '-loop', '0'] },
 ];
 
-export default function ConvertTool() {
+export interface ConvertToolProps {
+  defaultFormat?: string;
+  embedded?: boolean;
+}
+
+export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }: ConvertToolProps = {}) {
   const { file, fileUrl, isProcessing } = useVideoStore();
-  const [format, setFormat] = useState('mp4');
+  const [format, setFormat] = useState(defaultFormat);
 
   const handleConvert = async () => {
     if (!file) return;
@@ -29,10 +34,12 @@ export default function ConvertTool() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Convert Video</h1>
-        <p className="text-sm text-muted-foreground mt-1">Change format to MP4, WebM, GIF and more</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-bold">Convert Video</h1>
+          <p className="text-sm text-muted-foreground mt-1">Change format to MP4, WebM, GIF and more</p>
+        </div>
+      )}
 
       <FileDropZone />
 
@@ -45,7 +52,7 @@ export default function ConvertTool() {
                 onClick={() => setFormat(f.id)}
                 className={`text-left rounded-lg border p-4 transition-all ${
                   format === f.id
-                    ? 'border-primary bg-primary/5 shadow-glow-primary'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
                 }`}
               >
@@ -56,8 +63,8 @@ export default function ConvertTool() {
           </div>
 
           {format === 'gif' && (
-            <div className="rounded-lg bg-secondary/10 border border-secondary/30 p-3 text-sm text-secondary">
-              ⚠️ GIFs can be large. Consider keeping it short or choosing WebM instead.
+            <div className="rounded-xl bg-surface border border-border p-3 text-sm text-muted-foreground">
+              GIFs can be large. Consider keeping it short or choosing WebM instead.
             </div>
           )}
 
