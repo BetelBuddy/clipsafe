@@ -38,8 +38,6 @@ export interface ExportOptions {
   burnCaptions: boolean;
   captions: CaptionSegment[];
   captionStyle: CaptionStyle;
-  trimStart?: number;
-  trimEnd?: number;
   mediaDuration?: number;
 }
 
