@@ -36,10 +36,12 @@ ClipSafe is built with **Vite**, **React**, and **TypeScript**.
 1.  **Fork** the repository and create your branch from `main`.
 2.  If you've added code that should be tested, add tests.
 3.  Run local verification checks before opening a PR:
+    - `npm run check` (runs `npm run lint`, `npm test`, and `npm run build` in strict sequence and stops on the first failure)
     - `npm run typecheck` (checks TypeScript errors across `tsconfig.app.json` and `tsconfig.node.json`)
-    - `npm test` (runs the Vitest test suite)
-    - `npm run lint` (runs ESLint)
-    - `npm run build` (verifies the production Vite build)
+    - Individual commands:
+      - `npm run lint` (runs ESLint with zero warnings allowed)
+      - `npm test` (runs the Vitest unit test suite)
+      - `npm run build` (validates the production bundle; does not run unit tests)
 4.  Submit your PR with a clear description of the changes.
 
 ## 🐛 Reporting Bugs
