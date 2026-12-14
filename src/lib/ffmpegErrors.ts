@@ -1,4 +1,4 @@
-export type FFmpegErrorCategory = 'network' | 'memory' | 'codec' | 'filter' | 'unknown';
+export type FFmpegErrorCategory = 'network' | 'memory' | 'codec' | 'filter' | 'audio' | 'params' | 'unknown';
 
 export interface ClassifiedFFmpegError {
   category: FFmpegErrorCategory;
@@ -95,6 +95,25 @@ const FILTER_PATTERNS = [
   /option not found/i,
 ];
 
+const AUDIO_PATTERNS = [
+  /has no audio track/i,
+  /no audio stream/i,
+  /stream specifier :a/i,
+  /stream map .*0:a.* matches no streams/i,
+  /matches no streams.*audio/i,
+  /audio stream not found/i,
+];
+
+const PARAMS_PATTERNS = [
+  /start time cannot be negative/i,
+  /end time must be greater than start time/i,
+  /start time .* must be less than/i,
+  /invalid audio speed multiplier/i,
+  /invalid parameter/i,
+  /value .* out of range/i,
+  /invalid duration/i,
+];
+
 const CODEC_PATTERNS = [
   /unknown encoder/i,
   /unknown decoder/i,
@@ -141,6 +160,10 @@ export function classifyFFmpegError(
     category = 'memory';
   } else if (context === 'load' || matchesAny(combined, NETWORK_PATTERNS)) {
     category = 'network';
+  } else if (matchesAny(combined, AUDIO_PATTERNS)) {
+    category = 'audio';
+  } else if (matchesAny(combined, PARAMS_PATTERNS)) {
+    category = 'params';
   } else if (matchesAny(combined, FILTER_PATTERNS)) {
     category = 'filter';
   } else if (matchesAny(combined, CODEC_PATTERNS)) {
@@ -151,12 +174,22 @@ export function classifyFFmpegError(
     network: {
       title: 'Video engine failed to load',
       message: 'Could not download or initialize the browser WebAssembly video engine.',
-      suggestion: 'Check your internet connection or disable content blockers for unpkg.com, then click Retry.',
+      suggestion: 'Check your internet connection or refresh the page, then click Retry.',
     },
     memory: {
       title: 'Browser memory limit reached',
       message: 'The browser ran out of WebAssembly memory while processing this video.',
       suggestion: 'Try lowering Resolution to 720p or choosing Medium quality, then retry.',
+    },
+    audio: {
+      title: 'Missing audio track',
+      message: 'This input file does not contain an audio stream required by the selected operation.',
+      suggestion: 'Upload a video or audio file with an audio track, or choose a video-only tool.',
+    },
+    params: {
+      title: 'Invalid tool parameters',
+      message: 'One or more parameter values are out of range or incompatible with this clip.',
+      suggestion: 'Review your time range, dimensions, or speed settings, or click Reset Defaults and retry.',
     },
     codec: {
       title: 'Unsupported codec or container format',

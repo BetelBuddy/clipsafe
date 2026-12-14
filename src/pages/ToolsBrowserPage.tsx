@@ -1,12 +1,14 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
   TOOLS,
   CATEGORIES,
   searchTools,
+  getToolCapabilities,
   type ToolDef,
   type ToolCategory,
+  type ToolCapability,
 } from '@/lib/toolRegistry';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
@@ -56,6 +58,17 @@ function addRecent(id: string) {
   localStorage.setItem(RECENTS_KEY, JSON.stringify(recents.slice(0, 10)));
 }
 
+const CAPABILITY_LABELS: Record<ToolCapability, string> = {
+  ai: 'AI',
+  audio: 'Audio',
+  'multi-input': 'Multi-clip',
+  analysis: 'Analysis',
+  lossless: 'Fast Copy',
+  captions: 'Captions',
+  social: 'Social',
+  batch: 'Batch',
+};
+
 function ToolCard({
   tool,
   isFav,
@@ -65,6 +78,13 @@ function ToolCard({
   isFav: boolean;
   onToggleFav: () => void;
 }) {
+  const badges = useMemo(() => {
+    const caps = getToolCapabilities(tool);
+    // Prioritize distinctive capabilities first, keeping cards clean (max 2 badges)
+    const priority: ToolCapability[] = ['ai', 'multi-input', 'analysis', 'lossless', 'audio', 'captions', 'social'];
+    return priority.filter((c) => caps.includes(c)).slice(0, 2);
+  }, [tool]);
+
   return (
     <div className="group relative rounded-2xl bg-card border border-border shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150">
       <Link
@@ -83,6 +103,18 @@ function ToolCard({
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
             {tool.description}
           </p>
+          {badges.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {badges.map((cap) => (
+                <span
+                  key={cap}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-surface-elevated text-muted-foreground border border-border/60"
+                >
+                  {CAPABILITY_LABELS[cap]}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </Link>
       <button
@@ -115,7 +147,22 @@ export default function ToolsBrowserPage() {
   const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [activeCategory, setActiveCategory] = useState<FilterOption>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const isDark = resolvedTheme === 'dark';
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement | null)?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const toggleFav = useCallback((id: string) => {
     setFavorites((prev) => {
@@ -205,10 +252,11 @@ export default function ToolsBrowserPage() {
         <div className="relative max-w-xl mb-6">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            ref={searchInputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools (e.g. trim, compress, gif, subtitles)..."
+            placeholder="Search tools (e.g. trim, compress, gif, subtitles)... Press /"
             aria-label="Search tools"
             className="pl-10 pr-10 h-11 bg-surface border-border rounded-xl"
           />
