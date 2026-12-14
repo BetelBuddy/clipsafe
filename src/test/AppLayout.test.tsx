@@ -56,4 +56,11 @@ describe("AppLayout", () => {
     fireEvent.click(toggleButtons[0]);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
+
+  it("applies scroll-padding-top offset to main so keyboard-focused controls clear sticky headers", () => {
+    renderAppLayout("/app/trim");
+
+    const main = screen.getByRole("main");
+    expect(main.className).toContain("scroll-pt-[calc(var(--app-header-height)+1rem)]");
+  });
 });

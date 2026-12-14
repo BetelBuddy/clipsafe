@@ -287,7 +287,7 @@ export default function AppLayout() {
           </header>
 
           {/* Main Area */}
-          <main className="flex-1 overflow-y-auto">
+          <main className="flex-1 overflow-y-auto scroll-pt-[calc(var(--app-header-height)+1rem)]">
             <FFmpegLoader>
               <div className="max-w-5xl mx-auto p-5 md:p-8">
                 <Outlet />
