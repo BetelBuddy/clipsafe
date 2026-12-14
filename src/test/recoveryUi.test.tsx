@@ -21,6 +21,7 @@ vi.mock('@/lib/ffmpeg', () => ({
   cancelActiveJob: mockCancelActiveJob,
   retryLastJob: mockRetryLastJob,
   runFFmpegSession: mockRunFFmpegSession,
+  ensureCaptionFont: vi.fn(async () => true),
   fetchFile: vi.fn(async () => new Uint8Array([1, 2, 3])),
   triggerDownload: mockTriggerDownload,
 }));
@@ -40,7 +41,6 @@ describe('FFmpeg cancel and recovery UI', () => {
     useVideoStore.setState({
       ffmpegLoaded: false,
       ffmpegLoading: false,
-      ffmpegProgress: 0,
       ffmpegError: null,
       isProcessing: false,
       processingProgress: 0,
@@ -57,7 +57,7 @@ describe('FFmpeg cancel and recovery UI', () => {
     const sampleFile = new File(['video-bytes'], 'demo.mp4', { type: 'video/mp4' });
     useEditorStore.setState({
       tracks: [
-        { id: 't1', name: 'Video 1', type: 'video', muted: false, locked: false, visible: true, volume: 1, height: 64 },
+        { id: 't1', label: 'Video 1', type: 'video', muted: false, locked: false, solo: false, height: 64 },
       ],
       mediaFiles: [
         {
@@ -70,6 +70,7 @@ describe('FFmpeg cancel and recovery UI', () => {
           width: 1920,
           height: 1080,
           size: 1024,
+          addedAt: 0,
         },
       ],
       clips: {
@@ -77,22 +78,21 @@ describe('FFmpeg cancel and recovery UI', () => {
           id: 'c1',
           trackId: 't1',
           sourceFileId: 'm1',
-          name: 'demo.mp4',
+          sourceFileName: 'demo.mp4',
+          label: 'demo.mp4',
           type: 'video',
-          startTime: 0,
+          startOnTimeline: 0,
           duration: 10,
-          inPoint: 0,
-          outPoint: 10,
+          trimStart: 0,
+          trimEnd: 10,
           volume: 1,
           opacity: 1,
           speed: 1,
+          color: '#3b82f6',
           filters: [],
-          transform: { x: 0, y: 0, scale: 1, rotation: 0 },
+          transform: { x: 0, y: 0, scale: 1, rotation: 0, flipH: false, flipV: false },
           transitionIn: 'none',
           transitionOut: 'none',
-          transitionDuration: 0.5,
-          fadeIn: 0,
-          fadeOut: 0,
         },
       },
     });
@@ -203,7 +203,7 @@ describe('FFmpeg cancel and recovery UI', () => {
     const onClose = vi.fn();
     render(<ExportModal onClose={onClose} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Export$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Export MP4$/i }));
 
     // Cancel button must remain enabled during export and call cancelActiveJob
     const cancelBtn = await screen.findByRole('button', { name: 'Cancel' });
@@ -226,7 +226,7 @@ describe('FFmpeg cancel and recovery UI', () => {
     );
     mockRunFFmpegSession.mockResolvedValueOnce({ status: 'error', error: memError });
 
-    fireEvent.click(screen.getByRole('button', { name: /^Export$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Export MP4$/i }));
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByText(/Export failed: Browser memory limit reached/i)).toBeInTheDocument();
@@ -252,13 +252,17 @@ describe('FFmpeg cancel and recovery UI', () => {
           throw new Error('Error allocating WebAssembly memory buffer');
         }
       });
-      await task({
-        ffmpeg: fakeFfmpeg,
-        signal: controller.signal,
-        trackFile: vi.fn(),
-        exec,
-      });
-      return { status: 'success', data: undefined };
+      try {
+        await task({
+          ffmpeg: fakeFfmpeg,
+          signal: controller.signal,
+          trackFile: vi.fn(),
+          exec,
+        });
+        return { status: 'success', data: undefined };
+      } catch (err) {
+        return { status: 'error', error: classifyFFmpegError(err, [], 'job') };
+      }
     });
 
     render(<BatchExportModal onClose={vi.fn()} />);

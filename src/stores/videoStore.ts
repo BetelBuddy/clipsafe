@@ -8,11 +8,16 @@ export interface LastJobDescriptor {
   retry: () => Promise<unknown>;
 }
 
+export interface OutputExtra {
+  duration?: number | null;
+  framePreviews?: string[];
+  frameCount?: number;
+}
+
 interface VideoState {
   // FFmpeg
   ffmpegLoaded: boolean;
   ffmpegLoading: boolean;
-  ffmpegProgress: number;
   ffmpegError: ClassifiedFFmpegError | null;
 
   // Current file
@@ -37,10 +42,12 @@ interface VideoState {
   outputUrl: string | null;
   outputSize: number;
   outputFileName: string;
+  outputDuration: number | null;
+  outputFramePreviews: string[];
+  outputFrameCount: number;
 
   // Actions
   setFFmpegState: (loaded: boolean, loading: boolean) => void;
-  setFFmpegProgress: (p: number) => void;
   setFFmpegError: (error: ClassifiedFFmpegError | null) => void;
   setFile: (file: File, meta: { url: string; duration: number; width: number; height: number; size: number; name: string }) => void;
   clearFile: () => void;
@@ -50,7 +57,7 @@ interface VideoState {
   setJobError: (error: ClassifiedFFmpegError | null) => void;
   setLastJob: (job: LastJobDescriptor | null) => void;
   clearJobError: () => void;
-  setOutput: (url: string, size: number, name: string) => void;
+  setOutput: (url: string, size: number, name: string, extra?: OutputExtra) => void;
   resetOutput: () => void;
   appendLog: (log: string) => void;
   clearLogs: () => void;
@@ -59,7 +66,6 @@ interface VideoState {
 export const useVideoStore = create<VideoState>((set) => ({
   ffmpegLoaded: false,
   ffmpegLoading: false,
-  ffmpegProgress: 0,
   ffmpegError: null,
   file: null,
   fileUrl: null,
@@ -78,13 +84,15 @@ export const useVideoStore = create<VideoState>((set) => ({
   outputUrl: null,
   outputSize: 0,
   outputFileName: '',
+  outputDuration: null,
+  outputFramePreviews: [],
+  outputFrameCount: 0,
 
   setFFmpegState: (loaded, loading) => set((s) => ({
     ffmpegLoaded: loaded,
     ffmpegLoading: loading,
     ffmpegError: loaded || loading ? null : s.ffmpegError,
   })),
-  setFFmpegProgress: (p) => set({ ffmpegProgress: p }),
   setFFmpegError: (error) => set({ ffmpegError: error }),
   setFile: (file, meta) => set({
     file,
@@ -97,12 +105,15 @@ export const useVideoStore = create<VideoState>((set) => ({
     outputUrl: null,
     outputSize: 0,
     outputFileName: '',
+    outputDuration: null,
+    outputFramePreviews: [],
+    outputFrameCount: 0,
     jobError: null,
     jobStatus: 'idle',
   }),
   clearFile: () => set({
     file: null, fileUrl: null, fileDuration: 0, fileWidth: 0, fileHeight: 0, fileSize: 0, fileName: '',
-    outputUrl: null, outputSize: 0, outputFileName: '',
+    outputUrl: null, outputSize: 0, outputFileName: '', outputDuration: null, outputFramePreviews: [], outputFrameCount: 0,
     jobError: null, jobStatus: 'idle', lastJob: null,
   }),
   setProcessing: (v, label) => set((s) => ({
@@ -121,15 +132,25 @@ export const useVideoStore = create<VideoState>((set) => ({
   }),
   setLastJob: (job) => set({ lastJob: job }),
   clearJobError: () => set({ jobError: null, jobStatus: 'idle' }),
-  setOutput: (url, size, name) => set({
+  setOutput: (url, size, name, extra) => set({
     outputUrl: url,
     outputSize: size,
     outputFileName: name,
+    outputDuration: extra?.duration ?? null,
+    outputFramePreviews: extra?.framePreviews ?? [],
+    outputFrameCount: extra?.frameCount ?? 0,
     isProcessing: false,
     jobStatus: 'idle',
     jobError: null,
   }),
-  resetOutput: () => set({ outputUrl: null, outputSize: 0, outputFileName: '' }),
-  appendLog: (log) => set((s) => ({ processingLog: [...s.processingLog.slice(-50), log] })),
+  resetOutput: () => set({
+    outputUrl: null,
+    outputSize: 0,
+    outputFileName: '',
+    outputDuration: null,
+    outputFramePreviews: [],
+    outputFrameCount: 0,
+  }),
+  appendLog: (log) => set((s) => ({ processingLog: [...s.processingLog.slice(-100), log] })),
   clearLogs: () => set({ processingLog: [] }),
 }));

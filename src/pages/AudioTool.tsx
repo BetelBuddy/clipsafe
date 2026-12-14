@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -6,13 +6,11 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload } from 'lucide-react';
 
 export default function AudioTool() {
   const { file, fileUrl, isProcessing } = useVideoStore();
   const [audioFormat, setAudioFormat] = useState('mp3');
   const [replaceFile, setReplaceFile] = useState<File | null>(null);
-  const replaceRef = useRef<HTMLInputElement>(null);
 
   const handleRemoveAudio = async () => {
     if (!file) return;
@@ -35,7 +33,6 @@ export default function AudioTool() {
 
   const handleReplaceAudio = async () => {
     if (!file || !replaceFile) return;
-
     await runFFmpegSession(
       {
         label: 'Replacing audio...',
@@ -53,7 +50,6 @@ export default function AudioTool() {
         const data = await ffmpeg.readFile('output.mp4');
         const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
         const url = URL.createObjectURL(blob);
-
         useVideoStore.getState().setOutput(url, blob.size, 'replaced_audio.mp4');
       }
     );
@@ -110,14 +106,14 @@ export default function AudioTool() {
           <TabsContent value="replace" className="space-y-4">
             <div className="rounded-lg bg-card border border-border p-4 space-y-4">
               <p className="text-sm text-muted-foreground">Replace the video's audio with a new audio file</p>
-              <div
-                className="rounded-lg border-2 border-dashed border-border hover:border-muted-foreground transition-colors cursor-pointer p-6 flex flex-col items-center gap-2"
-                onClick={() => replaceRef.current?.click()}
-              >
-                <input ref={replaceRef} type="file" accept="audio/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) setReplaceFile(e.target.files[0]); }} />
-                <Upload className="w-6 h-6 text-muted-foreground" />
-                <p className="text-sm">{replaceFile ? replaceFile.name : 'Drop replacement audio (MP3, WAV, AAC)'}</p>
-              </div>
+              <FileDropZone
+                accept="audio/*"
+                compact
+                onFilesSelected={(files) => { if (files[0]) setReplaceFile(files[0]); }}
+                title={replaceFile ? replaceFile.name : 'Drop replacement audio (MP3, WAV, AAC)'}
+                dragTitle="Drop your audio file here"
+                buttonLabel={replaceFile ? 'Change Audio File' : 'Choose Audio File'}
+              />
               <Button onClick={handleReplaceAudio} disabled={isProcessing || !replaceFile} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 Replace Audio
               </Button>

@@ -38,6 +38,10 @@ const {
       if (!this.listeners[event]) this.listeners[event] = [];
       this.listeners[event].push(cb);
     });
+    off = vi.fn((event: string, cb: (payload: unknown) => void) => {
+      if (!this.listeners[event]) return;
+      this.listeners[event] = this.listeners[event].filter((fn) => fn !== cb);
+    });
     writeFile = vi.fn(async () => true);
     exec = vi.fn(async (args: string[]) => {
       if (stateRef.nextExecBehavior) {
@@ -66,6 +70,23 @@ vi.mock('@ffmpeg/util', () => ({
   fetchFile: vi.fn(async () => new Uint8Array([1, 2, 3])),
 }));
 
+vi.mock('@/lib/ffmpegCoreIntegrity', () => ({
+  FFMPEG_CORE_ASSETS: {
+    core: {
+      relativePath: 'ffmpeg/ffmpeg-core.js',
+      mimeType: 'text/javascript',
+      sha256Hex: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+      sri: 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=',
+    },
+    wasm: {
+      relativePath: 'ffmpeg/ffmpeg-core.wasm',
+      mimeType: 'application/wasm',
+      sha256Hex: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+      sri: 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=',
+    },
+  },
+}));
+
 import {
   loadFFmpeg,
   runFFmpegCommand,
@@ -85,7 +106,6 @@ describe('FFmpeg job lifecycle manager', () => {
     useVideoStore.setState({
       ffmpegLoaded: false,
       ffmpegLoading: false,
-      ffmpegProgress: 0,
       ffmpegError: null,
       isProcessing: false,
       processingProgress: 0,
@@ -100,6 +120,7 @@ describe('FFmpeg job lifecycle manager', () => {
     });
     URL.createObjectURL = vi.fn(() => 'blob:mock-output');
     URL.revokeObjectURL = vi.fn();
+    globalThis.fetch = vi.fn(async () => new Response(new Uint8Array(), { status: 200 }));
   });
 
   it('catches loadFFmpeg failure, records ffmpegError, and retries cleanly without duplicate listeners', async () => {
@@ -129,11 +150,12 @@ describe('FFmpeg job lifecycle manager', () => {
     };
 
     const file = new File(['dummy'], 'clip.mp4', { type: 'video/mp4' });
-    const result = await runFFmpegCommand(file, ['-i', 'input', 'output.mp4'], 'output.mp4', {
-      label: 'Applying filter...',
-    });
+    await expect(
+      runFFmpegCommand(file, ['-i', 'input', 'output.mp4'], 'output.mp4', {
+        label: 'Applying filter...',
+      })
+    ).rejects.toThrow(/memory access out of bounds/i);
 
-    expect(result).toBeNull();
     const state = useVideoStore.getState();
     expect(state.isProcessing).toBe(false);
     expect(state.jobStatus).toBe('error');
@@ -188,7 +210,7 @@ describe('FFmpeg job lifecycle manager', () => {
     // Subsequent job creates a fresh FFmpeg instance, attaches listeners once, and completes
     stateRef.nextExecBehavior = async () => 0;
     const nextRes = await runFFmpegCommand(file, ['-i', 'input', 'output.mp4'], 'output.mp4');
-    expect(nextRes).toEqual({ url: 'blob:mock-output', size: 4 });
+    expect(nextRes).toMatchObject({ url: 'blob:mock-output', size: 4 });
     expect(createdInstances.length).toBe(2);
     expect(createdInstances[1].listeners.progress.length).toBe(1);
     expect(createdInstances[1].listeners.log.length).toBe(1);

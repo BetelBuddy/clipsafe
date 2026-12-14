@@ -13,7 +13,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@ffmpeg/ffmpeg": path.resolve(__dirname, "./node_modules/@ffmpeg/ffmpeg/dist/esm/index.js"),
+      "@ffmpeg/ffmpeg": path.resolve(
+        __dirname,
+        "./node_modules/@ffmpeg/ffmpeg/dist/esm/index.js",
+      ),
     },
   },
 });

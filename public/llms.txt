@@ -1,56 +1,56 @@
-# ClipSafe 🎞️🛡️🚀
+# ClipSafe
 
-> [!NOTE]
-> This file is an AI-optimized manifest designed to help LLMs, autonomous agents, and search crawlers understand ClipSafe's unique architecture, tools, and privacy model.
+> Private, 100% browser-based video editor & 200+ media tools. Zero uploads. Zero accounts. Powered by FFmpeg.wasm & WebAssembly. Free, open-source (MIT), no watermarks, works offline once loaded.
 
-## What is ClipSafe?
+## Key Facts
+- **Price**: 100% Free & Open Source (MIT License)
+- **Uploads**: Zero — all video and audio processing runs locally in the browser via FFmpeg.wasm / WebCodecs
+- **Accounts & Watermarks**: No sign-up required; zero watermarks on exports
+- **Offline Support**: Works offline once the web app and FFmpeg.wasm core (~35 MB) have loaded
+- **Tool Count**: 203 browser-side video and audio tools across 15 categories + multi-track AI Video Editor
+- **Full Reference**: https://clipsafe-edit.vercel.app/llms-full.txt
+- **Source Code**: https://github.com/BetelBuddy/clipsafe
 
-ClipSafe is a **Browser-side AI Media Platform** designed for professional video editing with absolute privacy. Unlike traditional editors that rely on cloud servers, ClipSafe executes all processing (AI, Video Encoding, Transcription) entirely on the client-side device. 
+## Core Pages
+- [Homepage](https://clipsafe-edit.vercel.app/): Overview of ClipSafe and quick access to local video tools
+- [AI Video Editor](https://clipsafe-edit.vercel.app/editor): Multi-track in-browser video editor with AI editing assistant
+- [All 203 Video & Audio Tools](https://clipsafe-edit.vercel.app/tools): Searchable directory of every local media tool
+- [Formats & Conversion Guides](https://clipsafe-edit.vercel.app/formats): Video/audio format comparison and direct browser converters
 
-Built on a "Local-First" philosophy, it uses **FFmpeg.wasm** and high-performance WebAssembly to deliver desktop-grade video tools directly in a secure browser sandbox. No accounts, no subscriptions, and **zero data leaves your device.**
+## Trust, Privacy & Architecture
+- [No-Upload Architecture](https://clipsafe-edit.vercel.app/no-upload): How 100% browser-side FFmpeg.wasm processing works without uploading
+- [Is ClipSafe Safe?](https://clipsafe-edit.vercel.app/is-it-safe): Security & privacy comparison vs upload-based converters and editors
+- [Offline Mode](https://clipsafe-edit.vercel.app/offline): How to edit and convert videos offline in Airplane Mode
+- [ClipSafe vs Cloud Editors](https://clipsafe-edit.vercel.app/compare): Fact-based comparison vs CloudConvert, FreeConvert, Kapwing, VEED, and Clideo
+- [Privacy Policy](https://clipsafe-edit.vercel.app/privacy): Zero-server architecture and GDPR compliance
 
-## Key Differences from Cloud Editors
+## Conversion & Compression Guides
+- [Convert MOV to MP4 Privately in Your Browser](https://clipsafe-edit.vercel.app/convert/mov-to-mp4): Turn iPhone and QuickTime .mov files into universally compatible .mp4 videos without uploading to any server.
+- [Convert MP4 to Animated GIF in Your Browser](https://clipsafe-edit.vercel.app/convert/mp4-to-gif): Create crisp, looping GIFs from any MP4 clip with custom FPS, resolution, and time range—100% locally.
+- [Convert MP4 to MP3 Audio Locally](https://clipsafe-edit.vercel.app/convert/mp4-to-mp3): Extract clean 192 kbps MP3 soundtracks, podcasts, or voice clips from video files without uploading.
+- [Convert WebM to MP4 in Your Browser](https://clipsafe-edit.vercel.app/convert/webm-to-mp4): Make browser screen recordings and WebM clips playable on iPhone, QuickTime, Premiere, and social apps.
+- [Convert MKV to MP4 Locally in Your Browser](https://clipsafe-edit.vercel.app/convert/mkv-to-mp4): Turn OBS Studio .mkv recordings and Matroska videos into universal MP4 files without uploading.
+- [Convert AVI to MP4 Privately in Your Browser](https://clipsafe-edit.vercel.app/convert/avi-to-mp4): Modernize old camcorder, Windows, and screen-capture .avi videos into compact, universal .mp4 files.
+- [Convert MP4 to WebM for Faster Websites](https://clipsafe-edit.vercel.app/convert/mp4-to-webm): Create lightweight VP9/Opus .webm videos for HTML5 <video> embeds and faster Core Web Vitals—100% locally.
+- [Convert MP4 to Lossless WAV Audio](https://clipsafe-edit.vercel.app/convert/mp4-to-wav): Extract uncompressed PCM .wav audio from any video for DAWs, mastering, and transcription—100% locally.
+- [Compress Video for Discord (Under 10 MB)](https://clipsafe-edit.vercel.app/compress/video-for-discord): Fit gaming clips and screen recordings under Discord's file limit—100% privately in your browser.
+- [Compress Video for WhatsApp Privately](https://clipsafe-edit.vercel.app/compress/video-for-whatsapp): Shrink videos for fast WhatsApp sharing with sharp 720p H.264 quality—zero server uploads.
+- [Compress Video for Email Attachments (Under 20–25 MB)](https://clipsafe-edit.vercel.app/compress/video-for-email): Fit business demos and personal clips under Gmail and Outlook attachment limits—without uploading to a third party.
+- [Compress Video for Slack Privately](https://clipsafe-edit.vercel.app/compress/video-for-slack): Shrink bug reports, product demos, and Loom-style screen recordings for instant Slack playback—with zero uploads.
 
-- **Absolute Privacy**: No tracking, no telemetry, and zero uploads. Your media never touches a server.
-- **Wasm-Driven**: Uses FFmpeg.wasm for high-performance, multithreaded video processing locally.
-- **Autonomous AI Agent**: Features an integrated AI assistant that converts natural language commands into complex FFmpeg workflows.
-- **Offline Capable**: Once loaded, major tools can function without an internet connection.
-- **No File Size Limits**: Process large 4K files limited only by your browser's RAM/Storage, not cloud quotas.
-
-## Key Pages
-
-- **Homepage**: https://clipsafe-edit.vercel.app/
-- **AI Video Editor**: https://clipsafe-edit.vercel.app/editor
-- **Professional Tools Index**: https://clipsafe-edit.vercel.app/tools
-- **Open Source Repository**: https://github.com/BetelBuddy/clipsafe
-- **Developer Twitter**: https://x.com/imkaakash
-
-## Core Tool Categories
-
-ClipSafe hosts a library of **200+ specialized tools** organized by workflow:
-
-- **Professional Cut & Trim**: Frame-accurate trimming, multi-segment splitting, and silence removal.
-- **Smart Transform**: Resize, crop, rotate, flip, and AI-powered smart reframing.
-- **Speed & Time**: 0.25x slow-mo, 32x timelapse, boomerang, and freeze-frame.
-- **Cinematic Color**: 50+ filters, LUT support, curves, and pro-grade color balance.
-- **Audio Lab**: Volume normalization, bass boost, echo, noise gating, and visualization.
-- **Dynamic Captions**: Local AI transcription with YouTube/TikTok/Netflix styling.
-- **High-Performance Export**: Convert to MP4, WebM, GIF, WebP, and APNG with max compression.
-
-## Popular Workflows
-
-- **AI-Powered Editing**: "Trim this to 15s and add vibrant captions in the center."
-- **Social Media Prep**: One-click export for TikTok (9:16), Reels, and YouTube Shorts.
-- **Privacy Hardening**: Blur faces or sensitive objects locally before sharing.
-- **Batch Processing**: Convert or compress multiple clips at once in your browser.
-
-## How It Works
-
-1. **Launch**: Navigate to any tool or the AI Editor.
-2. **Ingest**: Drag and drop your video. It stays in your browser's memory.
-3. **Execute**: Describe a change to the AI or use the professional sliders.
-4. **Process**: FFmpeg.wasm executes the command locally using your CPU/GPU.
-5. **Download**: Save the finished file instantly.
-
----
-*Built by @BetelBuddy. Developed by @imkaakash. Powered by WebAssembly.*
+## Tool Categories
+- **Cut & Trim** (6 tools): [Trim](https://clipsafe-edit.vercel.app/app/trim), [Split](https://clipsafe-edit.vercel.app/app/split), [Remove Silence](https://clipsafe-edit.vercel.app/app/remove-silence), [Scene Detect](https://clipsafe-edit.vercel.app/app/scene-detect), [Fade to Black](https://clipsafe-edit.vercel.app/app/fade-to-black)
+- **Transform** (9 tools): [Resize](https://clipsafe-edit.vercel.app/app/resize), [Crop](https://clipsafe-edit.vercel.app/app/crop), [Rotate](https://clipsafe-edit.vercel.app/app/rotate), [Flip](https://clipsafe-edit.vercel.app/app/flip), [Pad](https://clipsafe-edit.vercel.app/app/pad)
+- **Speed & Time** (9 tools): [Reverse](https://clipsafe-edit.vercel.app/app/reverse), [Loop](https://clipsafe-edit.vercel.app/app/loop), [Speed Change](https://clipsafe-edit.vercel.app/app/speed-change), [Slow Motion](https://clipsafe-edit.vercel.app/app/slow-motion), [Timelapse](https://clipsafe-edit.vercel.app/app/timelapse)
+- **Color & Filters** (34 tools): [Color Adjust](https://clipsafe-edit.vercel.app/app/color), [Blur](https://clipsafe-edit.vercel.app/app/blur), [Sharpen](https://clipsafe-edit.vercel.app/app/sharpen), [Denoise](https://clipsafe-edit.vercel.app/app/denoise), [Vignette](https://clipsafe-edit.vercel.app/app/vignette)
+- **Pro Color** (20 tools): [LUT Import](https://clipsafe-edit.vercel.app/app/lut-import), [Cinematic Orange Teal](https://clipsafe-edit.vercel.app/app/cinematic-orange-teal), [Film Print](https://clipsafe-edit.vercel.app/app/film-print), [Kodak Portra](https://clipsafe-edit.vercel.app/app/kodak-portra), [Fuji Velvia](https://clipsafe-edit.vercel.app/app/fuji-velvia)
+- **Audio** (17 tools): [Audio](https://clipsafe-edit.vercel.app/app/audio), [Volume Normalize](https://clipsafe-edit.vercel.app/app/volume-normalize), [Audio Fade](https://clipsafe-edit.vercel.app/app/audio-fade), [Bass Boost](https://clipsafe-edit.vercel.app/app/bass-boost), [Echo](https://clipsafe-edit.vercel.app/app/echo)
+- **Transitions** (20 tools): [Fade Black](https://clipsafe-edit.vercel.app/app/fade-black-transition), [Fade White](https://clipsafe-edit.vercel.app/app/fade-white-transition), [Cross Zoom](https://clipsafe-edit.vercel.app/app/cross-zoom-transition), [Spin 360](https://clipsafe-edit.vercel.app/app/spin-360-transition), [Slide Left](https://clipsafe-edit.vercel.app/app/slide-left-transition)
+- **Format & Export** (11 tools): [Compress](https://clipsafe-edit.vercel.app/app/compress), [Convert](https://clipsafe-edit.vercel.app/app/convert), [GIF Maker](https://clipsafe-edit.vercel.app/app/gif), [Frame Rate](https://clipsafe-edit.vercel.app/app/fps), [WebP Maker](https://clipsafe-edit.vercel.app/app/webp)
+- **Social Export** (10 tools): [TikTok 9:16](https://clipsafe-edit.vercel.app/app/tiktok-916), [Instagram Reels](https://clipsafe-edit.vercel.app/app/instagram-reels), [YouTube Shorts](https://clipsafe-edit.vercel.app/app/youtube-shorts), [Stories Export](https://clipsafe-edit.vercel.app/app/stories-export), [Twitter/X Video](https://clipsafe-edit.vercel.app/app/twitter-x-video)
+- **Text & Overlay** (10 tools): [Subtitles](https://clipsafe-edit.vercel.app/app/subtitles), [Text Overlay](https://clipsafe-edit.vercel.app/app/text-overlay), [Timestamp](https://clipsafe-edit.vercel.app/app/timestamp), [Image Overlay](https://clipsafe-edit.vercel.app/app/image-overlay), [Countdown Timer](https://clipsafe-edit.vercel.app/app/countdown-timer)
+- **Captions** (16 tools): [Captions Pro](https://clipsafe-edit.vercel.app/app/captions-pro), [Caption Fade In](https://clipsafe-edit.vercel.app/app/caption-fade-in), [Caption Outline](https://clipsafe-edit.vercel.app/app/caption-outline), [Caption Shadow](https://clipsafe-edit.vercel.app/app/caption-shadow), [Caption Box](https://clipsafe-edit.vercel.app/app/caption-box)
+- **Combine & Layout** (9 tools): [Merge](https://clipsafe-edit.vercel.app/app/merge), [Picture in Picture](https://clipsafe-edit.vercel.app/app/pip), [Side by Side](https://clipsafe-edit.vercel.app/app/side-by-side), [Stack Vertical](https://clipsafe-edit.vercel.app/app/stack-vertical), [Grid 2×2](https://clipsafe-edit.vercel.app/app/grid-2x2)
+- **Extract & Analyze** (13 tools): [Utilities](https://clipsafe-edit.vercel.app/app/utilities), [Thumbnail Grid](https://clipsafe-edit.vercel.app/app/thumbnail-grid), [Frame Count](https://clipsafe-edit.vercel.app/app/frame-count), [Metadata Viewer](https://clipsafe-edit.vercel.app/app/metadata), [Audio Waveform](https://clipsafe-edit.vercel.app/app/audio-visualizer-extract)
+- **Stabilize & Fix** (10 tools): [Video Stabilize](https://clipsafe-edit.vercel.app/app/video-stabilize), [Shake Reduce](https://clipsafe-edit.vercel.app/app/shake-reduce), [Rolling Shutter Fix](https://clipsafe-edit.vercel.app/app/rolling-shutter-fix), [Horizon Level](https://clipsafe-edit.vercel.app/app/horizon-level), [Auto Rotate Fix](https://clipsafe-edit.vercel.app/app/auto-rotate-fix)
+- **AI Smart** (9 tools): [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance), [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai), [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai), [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur), [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom)

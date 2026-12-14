@@ -1,21 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { X, Download, Loader2, Check, Youtube, Instagram, Twitter, RotateCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
-import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload } from '@/lib/ffmpeg';
-import {
-  classifyFFmpegError,
-  isJobCancelledError,
-  JobCancelledError,
-  type ClassifiedFFmpegError,
-} from '@/lib/ffmpegErrors';
+import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
+import { classifyFFmpegError, isJobCancelledError, type ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
+import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { buildExportArgs } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
-import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { cn } from '@/lib/utils';
 
 interface Props { onClose: () => void; }
@@ -39,10 +35,15 @@ const PLATFORMS: PlatformConfig[] = [
   { id: 'reels', label: 'IG Reels', icon: <Instagram className="w-4 h-4" />, width: 1080, height: 1920, aspect: '9:16', format: 'mp4', color: 'bg-orange-500/20 text-orange-400 border-orange-500/30' },
 ];
 
-type ExportStatus = 'pending' | 'exporting' | 'done' | 'error';
+type ExportStatus = 'pending' | 'exporting' | 'done' | 'error' | 'cancelled';
 
 export function BatchExportModal({ onClose }: Props) {
-  const { clips, mediaFiles } = useEditorStore();
+  const { clips, mediaFiles } = useEditorStore(
+    useShallow((s) => ({
+      clips: s.clips,
+      mediaFiles: s.mediaFiles,
+    }))
+  );
   const { segments: captions } = useCaptionsStore();
   const { processingProgress } = useVideoStore();
 
@@ -51,15 +52,15 @@ export function BatchExportModal({ onClose }: Props) {
   const [exporting, setExporting] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, ExportStatus>>({});
   const [platformErrors, setPlatformErrors] = useState<Record<string, ClassifiedFFmpegError>>({});
-  const [sessionError, setSessionError] = useState<ClassifiedFFmpegError | null>(null);
   const [currentPlatform, setCurrentPlatform] = useState('');
+  const cancelledRef = useRef(false);
 
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList[0];
   const media = firstClip ? mediaFiles.find((m) => m.id === firstClip.sourceFileId) : null;
 
   const togglePlatform = (id: string) => {
-    setSelected(prev => {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -69,13 +70,16 @@ export function BatchExportModal({ onClose }: Props) {
 
   const handleCancel = () => {
     if (exporting) {
+      cancelledRef.current = true;
       cancelActiveJob();
       setExporting(false);
       setCurrentPlatform('');
       setStatuses((prev) => {
-        const next: Record<string, ExportStatus> = {};
-        for (const [id, st] of Object.entries(prev)) {
-          if (st === 'done' || st === 'error') next[id] = st;
+        const next: Record<string, ExportStatus> = { ...prev };
+        for (const key of Object.keys(next)) {
+          if (next[key] === 'exporting' || next[key] === 'pending') {
+            next[key] = 'cancelled';
+          }
         }
         return next;
       });
@@ -86,160 +90,161 @@ export function BatchExportModal({ onClose }: Props) {
 
   const handleClose = () => {
     if (exporting) {
+      cancelledRef.current = true;
       cancelActiveJob();
       setExporting(false);
-      setCurrentPlatform('');
     }
     onClose();
   };
 
-  const handleBatchExport = async (targetPlatformIds?: string[]) => {
-    const platforms = targetPlatformIds
-      ? PLATFORMS.filter((p) => targetPlatformIds.includes(p.id))
-      : PLATFORMS.filter((p) => selected.has(p.id));
-
+  const runBatchForPlatforms = async (platforms: PlatformConfig[]) => {
     if (!media || clipList.length === 0 || platforms.length === 0) return;
-
+    cancelledRef.current = false;
     setExporting(true);
-    setSessionError(null);
 
-    if (targetPlatformIds) {
-      setStatuses((prev) => {
-        const next = { ...prev };
-        platforms.forEach((p) => { next[p.id] = 'pending'; });
-        return next;
+    setStatuses((prev) => {
+      const next = { ...prev };
+      platforms.forEach((p) => {
+        next[p.id] = 'pending';
       });
-      setPlatformErrors((prev) => {
-        const next = { ...prev };
-        platforms.forEach((p) => { delete next[p.id]; });
-        return next;
+      return next;
+    });
+    setPlatformErrors((prev) => {
+      const next = { ...prev };
+      platforms.forEach((p) => {
+        delete next[p.id];
       });
-    } else {
-      const initialStatuses: Record<string, ExportStatus> = {};
-      platforms.forEach((p) => { initialStatuses[p.id] = 'pending'; });
-      setStatuses(initialStatuses);
-      setPlatformErrors({});
-    }
+      return next;
+    });
 
-    const result = await runFFmpegSession(
-      { label: 'Exporting batch formats...', showOverlay: false },
-      async ({ ffmpeg, signal, trackFile, exec }) => {
+    const sessionResult = await runFFmpegSession(
+      { label: `Exporting ${platforms.length} format(s)...`, showOverlay: false },
+      async ({ ffmpeg, trackFile, exec }) => {
         trackFile('input');
         await ffmpeg.writeFile('input', await fetchFile(media.file));
 
+        const stagedVirtualFiles = new Set<string>();
+        let fontStaged = false;
+
         for (const platform of platforms) {
-          if (signal.aborted) {
-            throw new JobCancelledError();
+          if (cancelledRef.current) {
+            setStatuses((prev) => ({ ...prev, [platform.id]: 'cancelled' }));
+            continue;
           }
 
           setCurrentPlatform(platform.id);
           setStatuses((prev) => ({ ...prev, [platform.id]: 'exporting' }));
-          const logStart = useVideoStore.getState().processingLog.length;
-          let outputFileName = '';
+
+          const resolution = `${platform.width}x${platform.height}`;
+          const { args, outputFileName, virtualFiles } = buildExportArgs({
+            clips: clipList,
+            format: platform.format,
+            quality: 'high',
+            resolution,
+            burnCaptions,
+            captions,
+            captionStyle: DEFAULT_CAPTION_STYLE,
+            mediaDuration: media.duration,
+          });
+
+          trackFile(outputFileName);
 
           try {
-            const resolution = `${platform.width}x${platform.height}`;
-            const built = buildExportArgs({
-              clips: clipList,
-              format: platform.format,
-              quality: 'high',
-              resolution,
-              burnCaptions,
-              captions,
-              captionStyle: DEFAULT_CAPTION_STYLE,
-              mediaDuration: media.duration,
-            });
-            outputFileName = built.outputFileName;
-            trackFile(outputFileName);
+            if (virtualFiles.length > 0) {
+              if (!fontStaged) {
+                await ensureCaptionFont(ffmpeg);
+                fontStaged = true;
+              }
+              for (const vf of virtualFiles) {
+                if (!stagedVirtualFiles.has(vf.name)) {
+                  trackFile(vf.name);
+                  await ffmpeg.writeFile(vf.name, vf.content);
+                  stagedVirtualFiles.add(vf.name);
+                }
+              }
+            }
 
-            await exec(built.args);
+            await exec(args);
+
             const data = await ffmpeg.readFile(outputFileName);
             const blob = new Blob([data as unknown as BlobPart], { type: `video/${platform.format}` });
             const url = URL.createObjectURL(blob);
             triggerDownload(url, `export-${platform.id}.${platform.format}`);
-
             setStatuses((prev) => ({ ...prev, [platform.id]: 'done' }));
-            setPlatformErrors((prev) => {
-              const next = { ...prev };
-              delete next[platform.id];
-              return next;
-            });
           } catch (err) {
-            if (signal.aborted || isJobCancelledError(err)) {
-              throw new JobCancelledError();
+            if (cancelledRef.current || isJobCancelledError(err)) {
+              cancelledRef.current = true;
+              setStatuses((prev) => ({ ...prev, [platform.id]: 'cancelled' }));
+            } else {
+              const classified = classifyFFmpegError(err, useVideoStore.getState().processingLog, 'job');
+              setStatuses((prev) => ({ ...prev, [platform.id]: 'error' }));
+              setPlatformErrors((prev) => ({ ...prev, [platform.id]: classified }));
             }
-            const platformLogs = useVideoStore.getState().processingLog.slice(logStart);
-            const classified = classifyFFmpegError(err, platformLogs, 'job');
-            setStatuses((prev) => ({ ...prev, [platform.id]: 'error' }));
-            setPlatformErrors((prev) => ({ ...prev, [platform.id]: classified }));
           } finally {
-            if (!signal.aborted && outputFileName) {
-              try {
-                await ffmpeg.deleteFile(outputFileName);
-              } catch {
-                // Ignore cleanup failure if output was not created
-              }
+            try {
+              await ffmpeg.deleteFile(outputFileName);
+            } catch {
+              // ignore if output wasn't created
             }
           }
         }
       }
     );
 
-    setExporting(false);
-    setCurrentPlatform('');
-
-    if (result.status === 'cancelled') {
-      setStatuses((prev) => {
-        const next: Record<string, ExportStatus> = {};
-        for (const [id, st] of Object.entries(prev)) {
-          if (st === 'done' || st === 'error') next[id] = st;
-        }
-        return next;
-      });
-    } else if (result.status === 'error') {
-      setSessionError(result.error);
+    if (sessionResult.status === 'error') {
+      const classified = sessionResult.error;
       setStatuses((prev) => {
         const next = { ...prev };
-        platforms.forEach((p) => {
+        for (const p of platforms) {
           if (next[p.id] === 'pending' || next[p.id] === 'exporting') {
             next[p.id] = 'error';
           }
-        });
+        }
         return next;
       });
       setPlatformErrors((prev) => {
         const next = { ...prev };
-        platforms.forEach((p) => {
-          if (!next[p.id]) {
-            next[p.id] = result.error;
+        for (const p of platforms) {
+          if (!next[p.id]) next[p.id] = classified;
+        }
+        return next;
+      });
+    } else if (sessionResult.status === 'cancelled') {
+      cancelledRef.current = true;
+      setStatuses((prev) => {
+        const next = { ...prev };
+        for (const p of platforms) {
+          if (next[p.id] === 'pending' || next[p.id] === 'exporting') {
+            next[p.id] = 'cancelled';
           }
-        });
+        }
         return next;
       });
     }
+
+    setExporting(false);
+    setCurrentPlatform('');
   };
 
-  const failedPlatformIds = Object.entries(statuses)
-    .filter(([, st]) => st === 'error')
-    .map(([id]) => id);
-  const statusValues = Object.values(statuses);
-  const allDone = statusValues.length > 0 && statusValues.every((s) => s === 'done' || s === 'error');
-  const firstFailedId = failedPlatformIds[0];
-  const primaryBannerError = sessionError || (firstFailedId ? platformErrors[firstFailedId] : null);
-  const primaryBannerPrefix = sessionError
-    ? 'Batch export failed'
-    : firstFailedId
-      ? `${PLATFORMS.find((p) => p.id === firstFailedId)?.label || firstFailedId} failed`
-      : undefined;
+  const handleBatchExport = () => {
+    const platforms = PLATFORMS.filter((p) => selected.has(p.id));
+    void runBatchForPlatforms(platforms);
+  };
+
+  const failedPlatforms = PLATFORMS.filter((p) => statuses[p.id] === 'error');
+  const firstErrorEntry = Object.entries(platformErrors)[0];
+  const allDone =
+    Object.values(statuses).length > 0 &&
+    Object.values(statuses).every((s) => s === 'done' || s === 'error' || s === 'cancelled');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-      <div className="bg-card border border-border rounded-xl shadow-cinematic w-full max-w-lg p-6 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="bg-card border border-border rounded-2xl shadow-elevated w-full max-w-lg p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Multi-Platform Export</h2>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleClose} aria-label="Close modal">
-            <X className="w-4 h-4" />
-          </Button>
+          <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close multi-platform export">
+            <X className="w-4 h-4" aria-hidden="true" />
+          </IconButton>
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -248,38 +253,27 @@ export function BatchExportModal({ onClose }: Props) {
 
         {/* Platform selection */}
         <div className="grid grid-cols-2 gap-2">
-          {PLATFORMS.map((p) => {
-            const pError = platformErrors[p.id];
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => !exporting && togglePlatform(p.id)}
-                className={cn(
-                  'flex flex-col gap-1 p-3 rounded-lg border transition-all text-left',
-                  selected.has(p.id) ? p.color + ' border' : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/50',
-                  statuses[p.id] === 'error' && 'border-red-500/50',
-                  exporting && 'pointer-events-none',
-                )}
-              >
-                <div className="flex items-center gap-2 w-full">
-                  {p.icon}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium">{p.label}</div>
-                    <div className="text-[10px] opacity-60">{p.width}×{p.height} ({p.aspect})</div>
-                  </div>
-                  {statuses[p.id] === 'done' && <Check className="w-4 h-4 text-green-400 shrink-0" />}
-                  {statuses[p.id] === 'exporting' && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-                  {statuses[p.id] === 'error' && <X className="w-4 h-4 text-destructive shrink-0" />}
-                </div>
-                {statuses[p.id] === 'error' && pError && (
-                  <p className="text-[10px] text-red-400 leading-snug line-clamp-2">
-                    {pError.title}
-                  </p>
-                )}
-              </button>
-            );
-          })}
+          {PLATFORMS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => !exporting && togglePlatform(p.id)}
+              className={cn(
+                'flex items-center gap-2 p-3 rounded-lg border transition-all text-left',
+                selected.has(p.id) ? p.color + ' border' : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/50',
+                exporting && 'pointer-events-none',
+              )}
+            >
+              {p.icon}
+              <div className="flex-1">
+                <div className="text-xs font-medium">{p.label}</div>
+                <div className="text-[10px] opacity-60">{p.width}×{p.height} ({p.aspect})</div>
+              </div>
+              {statuses[p.id] === 'done' && <Check className="w-4 h-4 text-green-400" />}
+              {statuses[p.id] === 'exporting' && <Loader2 className="w-4 h-4 animate-spin" />}
+              {statuses[p.id] === 'error' && <X className="w-4 h-4 text-destructive" />}
+            </button>
+          ))}
         </div>
 
         {/* Burn captions */}
@@ -292,42 +286,38 @@ export function BatchExportModal({ onClose }: Props) {
         {exporting && currentPlatform && (
           <div className="space-y-1">
             <div className="text-[10px] text-muted-foreground">
-              Exporting {PLATFORMS.find(p => p.id === currentPlatform)?.label}... {processingProgress}%
+              Exporting {PLATFORMS.find((p) => p.id === currentPlatform)?.label}...
             </div>
             <Progress value={processingProgress} className="h-2" />
           </div>
         )}
 
-        {/* Inline recovery banner for failed platforms */}
-        {!exporting && primaryBannerError && (
+        {/* Error recovery */}
+        {!exporting && firstErrorEntry && (
           <ErrorRecoveryBanner
-            error={primaryBannerError}
-            titlePrefix={primaryBannerPrefix}
+            error={firstErrorEntry[1]}
+            titlePrefix={`${PLATFORMS.find((p) => p.id === firstErrorEntry[0])?.label || 'Export'} failed`}
           />
         )}
 
-        <div className="flex gap-2 justify-end pt-1">
+        <div className="flex gap-2 justify-end">
           <Button variant="outline" size="sm" onClick={handleCancel}>
-            {!exporting && allDone && failedPlatformIds.length === 0 ? 'Done' : 'Cancel'}
+            {exporting ? 'Cancel' : allDone ? 'Done' : 'Cancel'}
           </Button>
-          {!exporting && failedPlatformIds.length > 0 && (
+          {!exporting && failedPlatforms.length > 0 && (
             <Button
               size="sm"
-              onClick={() => handleBatchExport(failedPlatformIds)}
-              disabled={clipList.length === 0}
+              onClick={() => {
+                void runBatchForPlatforms(failedPlatforms);
+              }}
               className="gap-1.5"
             >
               <RotateCw className="w-3.5 h-3.5" />
-              Retry Failed ({failedPlatformIds.length})
+              Retry Failed ({failedPlatforms.length})
             </Button>
           )}
-          {!allDone && failedPlatformIds.length === 0 && (
-            <Button
-              size="sm"
-              onClick={() => handleBatchExport()}
-              disabled={exporting || selected.size === 0 || clipList.length === 0}
-              className="gap-1"
-            >
+          {(!allDone || failedPlatforms.length === 0) && !(allDone && failedPlatforms.length === 0) && (
+            <Button size="sm" onClick={handleBatchExport} disabled={exporting || selected.size === 0 || clipList.length === 0} className="gap-1">
               {exporting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
               Export {selected.size} Format{selected.size > 1 ? 's' : ''}
             </Button>

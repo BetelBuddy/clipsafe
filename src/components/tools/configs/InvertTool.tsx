@@ -1,14 +1,8 @@
 import GenericFilterTool from '../GenericFilterTool';
-import type { FilterToolConfig } from '../GenericFilterTool';
+import { getToolConfig } from '@/lib/toolConfigs';
 
-const config: FilterToolConfig = {
-  title: 'Invert / Negative',
-  description: 'Invert all colors for a negative effect.',
-  params: [],
-  buildArgs: (_p, ext) => ({
-    args: ['-i', 'input', '-vf', 'negate', '-c:a', 'copy', `output.${ext}`],
-    outputFileName: `output.${ext}`,
-  }),
-};
+const config = getToolConfig('InvertTool');
 
-export default function InvertTool() { return <GenericFilterTool config={config} />; }
+export default function InvertTool() {
+  return <GenericFilterTool config={config} />;
+}

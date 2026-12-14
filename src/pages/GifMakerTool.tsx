@@ -15,7 +15,11 @@ const resolutions = [
   { label: '160p', value: 160 },
 ];
 
-export default function GifMakerTool() {
+export interface GifMakerToolProps {
+  embedded?: boolean;
+}
+
+export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {}) {
   const { file, fileDuration, outputUrl, isProcessing } = useVideoStore();
   const [fps, setFps] = useState(10);
   const [maxWidth, setMaxWidth] = useState(480);
@@ -37,10 +41,12 @@ export default function GifMakerTool() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 relative">
       <ProcessingOverlay />
-      <div>
-        <h1 className="text-2xl font-bold">GIF Maker</h1>
-        <p className="text-muted-foreground mt-1">Convert any video clip to an animated GIF</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-bold">GIF Maker</h1>
+          <p className="text-muted-foreground mt-1">Convert any video clip to an animated GIF</p>
+        </div>
+      )}
 
       <FileDropZone />
 
