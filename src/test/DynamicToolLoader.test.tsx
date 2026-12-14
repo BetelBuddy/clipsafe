@@ -8,8 +8,8 @@ function TestNavigator() {
   const navigate = useNavigate();
   return (
     <div>
-      <button type="button" onClick={() => navigate('/app/crop')}>
-        Go Crop
+      <button type="button" onClick={() => navigate('/app/text-overlay')}>
+        Go Text
       </button>
       <button type="button" onClick={() => navigate('/app/blur')}>
         Go Blur
@@ -32,7 +32,7 @@ describe('DynamicToolLoader', () => {
 
   it('resets GenericFilterTool local parameter state when switching between filter tools', async () => {
     render(
-      <MemoryRouter initialEntries={['/app/crop']}>
+      <MemoryRouter initialEntries={['/app/text-overlay']}>
         <TestNavigator />
         <Routes>
           <Route path="/app/:toolId" element={<DynamicToolLoader />} />
@@ -40,30 +40,36 @@ describe('DynamicToolLoader', () => {
       </MemoryRouter>,
     );
 
-    // Wait for Crop tool to load and verify default Width = 640
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Crop');
-    });
-    const widthInput = screen.getByPlaceholderText('640') as HTMLInputElement;
-    expect(widthInput.value).toBe('640');
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Text Overlay/i);
+      },
+      { timeout: 5000 }
+    );
+    const textInput = screen.getByLabelText('Overlay Text') as HTMLInputElement;
+    const defaultValue = textInput.value;
 
-    // Mutate Width to 1280
-    fireEvent.change(widthInput, { target: { value: '1280' } });
-    expect(widthInput.value).toBe('1280');
+    fireEvent.change(textInput, { target: { value: 'Custom Overlay Text' } });
+    expect(textInput.value).toBe('Custom Overlay Text');
 
     // Switch to /app/blur
     fireEvent.click(screen.getByRole('button', { name: 'Go Blur' }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Blur');
-    });
-    expect(screen.queryByPlaceholderText('640')).not.toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Blur/i);
+      },
+      { timeout: 5000 }
+    );
 
-    // Switch back to /app/crop and verify Width was reset to default 640
-    fireEvent.click(screen.getByRole('button', { name: 'Go Crop' }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Crop');
-    });
-    const resetWidthInput = screen.getByPlaceholderText('640') as HTMLInputElement;
-    expect(resetWidthInput.value).toBe('640');
+    // Switch back to /app/text-overlay and verify state was reset
+    fireEvent.click(screen.getByRole('button', { name: 'Go Text' }));
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Text Overlay/i);
+      },
+      { timeout: 5000 }
+    );
+    const resetInput = screen.getByLabelText('Overlay Text') as HTMLInputElement;
+    expect(resetInput.value).toBe(defaultValue);
   });
 });

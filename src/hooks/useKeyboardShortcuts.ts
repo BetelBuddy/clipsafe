@@ -23,6 +23,8 @@ export const SHORTCUTS = [
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
+  { keys: ['Alt', '← / →'], action: 'Nudge focused clip left / right' },
+  { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
   { keys: ['-'], action: 'Zoom out timeline' },
   { keys: ['Home'], action: 'Go to start' },
@@ -45,10 +47,30 @@ export function useKeyboardShortcuts() {
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.defaultPrevented) return;
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    const elTarget = e.target instanceof Element ? e.target : null;
+    const tag = elTarget?.tagName;
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      target?.isContentEditable ||
+      elTarget?.getAttribute('contenteditable') === 'true' ||
+      elTarget?.getAttribute('contenteditable') === '' ||
+      Boolean(elTarget?.closest('[contenteditable="true"], [contenteditable=""]'))
+    ) {
+      return;
+    }
+    if (elTarget?.closest('button, a, [role="button"]') && (e.code === 'Space' || e.key === 'Enter')) return;
+
+    const isInteractiveButton = tag === 'BUTTON' || elTarget?.getAttribute('role') === 'button';
+    const isSliderOrOverlay =
+      elTarget?.getAttribute('role') === 'slider' ||
+      Boolean(elTarget?.closest('[role="slider"], [data-caption-overlay="true"]'));
 
     const ctrl = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
 
     // ? — help
     if (e.key === '?' || (e.shiftKey && e.key === '/')) {
@@ -67,9 +89,13 @@ export function useKeyboardShortcuts() {
     if (isEditor) {
       const store = useEditorStore.getState();
 
-      // Space — play/pause
-      if (e.code === 'Space') {
+      // Space — play/pause (do not hijack native/ARIA button activation)
+      if (e.code === 'Space' || e.key === ' ') {
+        if (isInteractiveButton) return;
         e.preventDefault();
+        if (store.playbackRate < 0) {
+          store.setPlaybackRate(1);
+        }
         store.setPlaying(!store.isPlaying);
         setJklDirection('stopped');
         setJklSpeedIndex(0);
@@ -77,15 +103,13 @@ export function useKeyboardShortcuts() {
       }
 
       // J — reverse playback (NLE shuttle)
-      if (e.key === 'j' && !ctrl) {
+      if (key === 'j' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'reverse') {
-          // Increase reverse speed
+        if (jklDirection === 'reverse' && store.isPlaying && store.playbackRate < 0) {
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
           setJklSpeedIndex(newIndex);
           store.setPlaybackRate(-JKL_SPEEDS[newIndex]);
         } else {
-          // Start reverse
           setJklDirection('reverse');
           setJklSpeedIndex(2);
           store.setPlaybackRate(-1);
@@ -95,7 +119,7 @@ export function useKeyboardShortcuts() {
       }
 
       // K — stop/pause (NLE shuttle)
-      if (e.key === 'k' && !ctrl) {
+      if (key === 'k' && !ctrl) {
         e.preventDefault();
         store.setPlaying(false);
         store.setPlaybackRate(1);
@@ -105,15 +129,13 @@ export function useKeyboardShortcuts() {
       }
 
       // L — forward playback (NLE shuttle)
-      if (e.key === 'l' && !ctrl) {
+      if (key === 'l' && !ctrl) {
         e.preventDefault();
-        if (jklDirection === 'forward') {
-          // Increase forward speed
+        if (jklDirection === 'forward' && store.isPlaying && store.playbackRate > 0) {
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
           setJklSpeedIndex(newIndex);
           store.setPlaybackRate(JKL_SPEEDS[newIndex]);
         } else {
-          // Start forward
           setJklDirection('forward');
           setJklSpeedIndex(2);
           store.setPlaybackRate(1);
@@ -123,7 +145,7 @@ export function useKeyboardShortcuts() {
       }
 
       // S — split
-      if (e.key === 's' && !ctrl) {
+      if (key === 's' && !ctrl) {
         e.preventDefault();
         store.splitClipAtPlayhead();
         return;
@@ -137,28 +159,28 @@ export function useKeyboardShortcuts() {
       }
 
       // Ctrl+D — duplicate
-      if (ctrl && e.key === 'd') {
+      if (ctrl && key === 'd') {
         e.preventDefault();
         store.duplicateSelected();
         return;
       }
 
       // Ctrl+Z — undo
-      if (ctrl && e.key === 'z' && !e.shiftKey) {
+      if (ctrl && key === 'z' && !e.shiftKey) {
         e.preventDefault();
         store.undo();
         return;
       }
 
       // Ctrl+Y or Ctrl+Shift+Z — redo
-      if ((ctrl && e.key === 'y') || (ctrl && e.shiftKey && e.key === 'z')) {
+      if ((ctrl && key === 'y') || (ctrl && e.shiftKey && key === 'z')) {
         e.preventDefault();
         store.redo();
         return;
       }
 
       // Ctrl+A — select all
-      if (ctrl && e.key === 'a') {
+      if (ctrl && key === 'a') {
         e.preventDefault();
         store.selectAll();
         return;
@@ -176,25 +198,29 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Home/End
+      // Home/End (skip when a slider or overlay handles its own navigation)
       if (e.key === 'Home') {
+        if (isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(0);
         return;
       }
       if (e.key === 'End') {
+        if (isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.duration);
         return;
       }
 
-      // Arrow keys — seek
+      // Arrow keys — seek (preserve Alt+Arrow for clip nudging and arrows for sliders/overlays)
       if (e.key === 'ArrowLeft') {
+        if (e.altKey || isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.playhead - (e.shiftKey ? 1 / 30 : 5));
         return;
       }
       if (e.key === 'ArrowRight') {
+        if (e.altKey || isSliderOrOverlay) return;
         e.preventDefault();
         store.setPlayhead(store.playhead + (e.shiftKey ? 1 / 30 : 5));
         return;
@@ -223,8 +249,9 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Space — play/pause video element
+      // Space — play/pause video element (do not hijack button activation)
       if (e.code === 'Space') {
+        if (isInteractiveButton) return;
         e.preventDefault();
         const video = document.querySelector<HTMLVideoElement>('video');
         if (video) {

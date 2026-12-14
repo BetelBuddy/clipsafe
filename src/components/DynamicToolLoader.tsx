@@ -26,3 +26,5 @@ export function DynamicToolLoader() {
     </Suspense>
   );
 }
+
+export default DynamicToolLoader;
