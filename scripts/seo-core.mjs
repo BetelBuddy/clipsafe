@@ -1,0 +1,662 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const REPO_ROOT = path.resolve(__dirname, '..');
+
+export const ROBOTS_DIRECTIVE =
+  'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
+export function loadSeoData(rootDir = REPO_ROOT) {
+  const dataPath = path.join(rootDir, 'src', 'lib', 'seo', 'seoData.json');
+  return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+}
+
+export function parseToolRegistry(rootDir = REPO_ROOT) {
+  const registryPath = path.join(rootDir, 'src', 'lib', 'toolRegistry.ts');
+  const src = fs.readFileSync(registryPath, 'utf8');
+
+  const categories = [];
+  const catRegex = /\{\s*id:\s*'([^']+)',\s*title:\s*'([^']+)',\s*icon:/g;
+  for (const m of src.matchAll(catRegex)) {
+    categories.push({ id: m[1], title: m[2] });
+  }
+
+  const tools = [];
+  const toolRegex =
+    /\{\s*id:\s*'([^']+)',\s*title:\s*'([^']+)',\s*description:\s*'([^']+)',\s*category:\s*'([^']+)'[\s\S]*?keywords:\s*\[([^\]]*)\]/g;
+  for (const m of src.matchAll(toolRegex)) {
+    const keywords = [...m[5].matchAll(/'([^']+)'/g)].map((k) => k[1]);
+    tools.push({
+      id: m[1],
+      title: m[2],
+      description: m[3],
+      category: m[4],
+      keywords,
+    });
+  }
+
+  return { categories, tools };
+}
+
+export function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function escapeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/<\//g, '<\\/');
+}
+
+export function buildCanonicalUrl(siteUrl, routePath) {
+  const normalized = routePath.startsWith('/') ? routePath : `/${routePath}`;
+  if (normalized === '/') return `${siteUrl}/`;
+  return `${siteUrl}${normalized.replace(/\/+$/, '')}`;
+}
+
+export function buildGraphJsonLd(site, route) {
+  const url = buildCanonicalUrl(site.url, route.path);
+  const graph = [
+    {
+      '@type': 'Organization',
+      '@id': `${site.url}/#organization`,
+      name: site.legalName,
+      url: site.url,
+      logo: { '@type': 'ImageObject', url: site.logo },
+      sameAs: [site.github, site.twitter],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: `${site.url}/`,
+      name: site.name,
+      description: site.tagline,
+      publisher: { '@id': `${site.url}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${site.url}/tools?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: route.title,
+      description: route.description,
+      isPartOf: { '@id': `${site.url}/#website` },
+      about: { '@id': `${site.url}/#organization` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${url}#webapp`,
+      name: route.applicationName || site.name,
+      url,
+      description: route.description,
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Any (Web Browser)',
+      browserRequirements: 'Requires WebAssembly (Wasm) support in a modern browser',
+      softwareVersion: site.version,
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        '100% browser-based video processing via FFmpeg.wasm',
+        'Zero file uploads — media never leaves your device',
+        'No account or sign-up required',
+        'No watermarks on exported videos',
+        'Works offline once loaded',
+        '200+ specialized video and audio tools',
+      ],
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+  ];
+
+  if (route.breadcrumbs && route.breadcrumbs.length > 0) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: route.breadcrumbs.map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: b.name,
+        item: buildCanonicalUrl(site.url, b.path),
+      })),
+    });
+  }
+
+  if (route.howTo && route.howTo.steps && route.howTo.steps.length > 0) {
+    graph.push({
+      '@type': 'HowTo',
+      name: route.howTo.name,
+      description: route.howTo.description,
+      totalTime: 'PT1M',
+      tool: [{ '@type': 'HowToTool', name: 'ClipSafe (In-Browser FFmpeg.wasm)' }],
+      step: route.howTo.steps.map((s, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: s.name,
+        text: s.text,
+      })),
+    });
+  }
+
+  if (route.faqs && route.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: route.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildAllRoutes(rootDir = REPO_ROOT) {
+  const data = loadSeoData(rootDir);
+  const { categories, tools } = parseToolRegistry(rootDir);
+  const categoryTitleMap = Object.fromEntries(categories.map((c) => [c.id, c.title]));
+  const routes = [];
+
+  // Core pages
+  const home = data.corePages.home;
+  routes.push({
+    path: home.path,
+    title: home.title,
+    description: home.description,
+    ogType: 'website',
+    h1: 'ClipSafe — Edit Video Privately in Your Browser',
+    directAnswer: home.directAnswer,
+    priority: home.priority,
+    changefreq: home.changefreq,
+    breadcrumbs: [{ name: 'Home', path: '/' }],
+    howTo: {
+      name: 'How to edit or convert video privately in your browser with ClipSafe',
+      description: home.directAnswer,
+      steps: home.howTo,
+    },
+    faqs: home.faqs,
+    links: [
+      { label: 'AI Video Editor', path: '/editor' },
+      { label: 'Browse All 200+ Tools', path: '/tools' },
+      { label: 'Video & Audio Formats Guide', path: '/formats' },
+      { label: 'How No-Upload Processing Works', path: '/no-upload' },
+      { label: 'Is ClipSafe Safe?', path: '/is-it-safe' },
+      { label: 'Using ClipSafe Offline', path: '/offline' },
+      { label: 'ClipSafe vs Cloud Editors', path: '/compare' },
+    ],
+  });
+
+  const editor = data.corePages.editor;
+  routes.push({
+    path: editor.path,
+    title: editor.title,
+    description: editor.description,
+    ogType: 'website',
+    applicationName: 'ClipSafe AI Video Editor',
+    h1: 'ClipSafe AI Video Editor in Your Browser',
+    directAnswer: editor.directAnswer,
+    priority: editor.priority,
+    changefreq: editor.changefreq,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'AI Video Editor', path: '/editor' },
+    ],
+    links: [
+      { label: 'All 200+ Video Tools', path: '/tools' },
+      { label: 'How No-Upload Works', path: '/no-upload' },
+    ],
+  });
+
+  const toolsPage = data.corePages.tools;
+  routes.push({
+    path: toolsPage.path,
+    title: toolsPage.title,
+    description: toolsPage.description,
+    ogType: 'website',
+    h1: `Browse ${tools.length} Free Browser Video & Audio Tools`,
+    directAnswer: toolsPage.directAnswer,
+    priority: toolsPage.priority,
+    changefreq: toolsPage.changefreq,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools' },
+    ],
+    links: tools.slice(0, 24).map((t) => ({ label: t.title, path: `/app/${t.id}` })),
+  });
+
+  const privacy = data.corePages.privacy;
+  routes.push({
+    path: privacy.path,
+    title: privacy.title,
+    description: privacy.description,
+    ogType: 'article',
+    h1: 'Zero-Server Privacy Architecture',
+    directAnswer: privacy.directAnswer,
+    priority: privacy.priority,
+    changefreq: privacy.changefreq,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Privacy', path: '/privacy' },
+    ],
+    faqs: [
+      { question: 'Can you see my videos?', answer: 'Technically impossible. We have no server that receives your files.' },
+      { question: 'Does it work offline?', answer: 'Yes, after the first load, all processing works with no internet connection.' },
+      { question: 'Is this GDPR compliant?', answer: 'Yes, because we never upload or process your personal media on any server.' },
+    ],
+    links: [
+      { label: 'How No-Upload Works', path: '/no-upload' },
+      { label: 'Is ClipSafe Safe?', path: '/is-it-safe' },
+    ],
+  });
+
+  // Trust pages
+  for (const key of Object.keys(data.trustPages)) {
+    const tp = data.trustPages[key];
+    routes.push({
+      path: tp.path,
+      title: tp.title,
+      description: tp.description,
+      ogType: key === 'formats' ? 'website' : 'article',
+      h1: tp.h1,
+      directAnswer: tp.directAnswer,
+      priority: tp.priority,
+      changefreq: tp.changefreq,
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: tp.h1, path: tp.path },
+      ],
+      howTo: tp.howTo
+        ? { name: tp.h1, description: tp.subtitle, steps: tp.howTo }
+        : undefined,
+      faqs: tp.faqs || [],
+      links:
+        key === 'formats'
+          ? data.programmaticPages.map((p) => ({ label: p.h1, path: p.path }))
+          : [
+              { label: 'Open AI Video Editor', path: '/editor' },
+              { label: 'Browse All Tools', path: '/tools' },
+              { label: 'Formats & Conversion Guides', path: '/formats' },
+            ],
+    });
+  }
+
+  // Programmatic conversion & compression pages
+  for (const pp of data.programmaticPages) {
+    routes.push({
+      path: pp.path,
+      title: pp.title,
+      description: pp.description,
+      ogType: 'website',
+      applicationName: `ClipSafe — ${pp.h1}`,
+      h1: pp.h1,
+      directAnswer: pp.directAnswer,
+      priority: '0.85',
+      changefreq: 'weekly',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Formats & Guides', path: '/formats' },
+        { name: pp.h1, path: pp.path },
+      ],
+      howTo: {
+        name: pp.h1,
+        description: pp.subtitle,
+        steps: pp.howTo,
+      },
+      faqs: pp.faqs,
+      links: pp.relatedPaths.map((rp) => ({ label: rp, path: rp })),
+    });
+  }
+
+  // Every tool page from toolRegistry.ts
+  for (const tool of tools) {
+    const catLabel = categoryTitleMap[tool.category] || tool.category;
+    const cleanDesc = tool.description.replace(/\.$/, '');
+    const routePath = `/app/${tool.id}`;
+    const title = `${tool.title} Online Free (No Upload, Private) | ClipSafe`;
+    const description = `${cleanDesc} directly in your browser with ClipSafe's ${tool.title} tool. 100% private FFmpeg.wasm processing—zero uploads, no account, no watermarks.`;
+    const directAnswer = `ClipSafe's ${tool.title} tool lets you ${cleanDesc.charAt(0).toLowerCase() + cleanDesc.slice(1)} completely privately inside your web browser. Powered by FFmpeg.wasm, it processes files locally on your device with zero uploads, no account required, and no watermarks.`;
+    const steps = [
+      { name: `Open the ${tool.title} tool`, text: `Launch ClipSafe's ${tool.title} page in any modern browser—no installation or sign-up needed.` },
+      { name: 'Drop your media file', text: 'Drag and drop your video or audio file into the drop zone. Your file stays in local browser memory and is never uploaded.' },
+      { name: `Configure ${tool.title} settings`, text: `Adjust the ${tool.title.toLowerCase()} controls to match your exact output requirements.` },
+      { name: 'Process and download locally', text: 'Run FFmpeg.wasm directly on your device and download your finished file immediately without watermarks.' },
+    ];
+    const faqs = [
+      { question: `Does ClipSafe's ${tool.title} tool upload my video to a server?`, answer: `No. ${tool.title} runs 100% inside your browser using FFmpeg.wasm (WebAssembly). Your media files never leave your device.` },
+      { question: `Is ${tool.title} free and watermark-free?`, answer: `Yes. ClipSafe's ${tool.title} tool is completely free, open source, requires no account, and never adds watermarks.` },
+      { question: `Can I use ${tool.title} offline?`, answer: `Yes. Once ClipSafe and the FFmpeg.wasm engine have loaded in your browser, ${tool.title} continues working even without an internet connection.` },
+    ];
+    const related = tools
+      .filter((c) => c.category === tool.category && c.id !== tool.id)
+      .slice(0, 6)
+      .map((c) => ({ label: c.title, path: `/app/${c.id}` }));
+
+    routes.push({
+      path: routePath,
+      title,
+      description,
+      ogType: 'website',
+      applicationName: `ClipSafe — ${tool.title}`,
+      h1: `${tool.title} — Free In-Browser ${catLabel} Tool`,
+      directAnswer,
+      priority: '0.7',
+      changefreq: 'monthly',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Tools', path: '/tools' },
+        { name: tool.title, path: routePath },
+      ],
+      howTo: {
+        name: `How to use ${tool.title} privately in your browser`,
+        description: `Step-by-step guide to ${cleanDesc.toLowerCase()} with zero file uploads using ClipSafe.`,
+        steps,
+      },
+      faqs,
+      links: [
+        ...related,
+        { label: 'How No-Upload Processing Works', path: '/no-upload' },
+        { label: 'All Video & Audio Formats', path: '/formats' },
+      ],
+    });
+  }
+
+  return { data, categories, tools, routes };
+}
+
+export function generateRobotsTxt(data) {
+  const lines = [
+    '# ClipSafe robots.txt — Search & AI Crawler Discoverability',
+    '# We explicitly welcome search engines, answer engines, and AI assistants.',
+    '',
+    'User-agent: *',
+    'Allow: /',
+    'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
+    '',
+  ];
+
+  for (const bot of data.crawlers) {
+    lines.push(`User-agent: ${bot}`);
+    lines.push('Allow: /');
+    lines.push('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+    lines.push('');
+  }
+
+  lines.push(`Sitemap: ${data.site.url}/sitemap.xml`);
+  lines.push('');
+  lines.push('# Machine-readable AI documentation (llms.txt standard)');
+  lines.push(`# ${data.site.url}/llms.txt`);
+  lines.push(`# ${data.site.url}/llms-full.txt`);
+  lines.push('');
+
+  return lines.join('\n');
+}
+
+export function generateSitemapXml(siteUrl, routes, lastmod) {
+  const dateStr = lastmod || new Date().toISOString().slice(0, 10);
+  const items = routes.map((r) => {
+    const loc = buildCanonicalUrl(siteUrl, r.path);
+    return [
+      '  <url>',
+      `    <loc>${escapeHtml(loc)}</loc>`,
+      `    <lastmod>${dateStr}</lastmod>`,
+      `    <changefreq>${r.changefreq || 'monthly'}</changefreq>`,
+      `    <priority>${r.priority || '0.7'}</priority>`,
+      '  </url>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...items,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+export function generateLlmsTxt(data, categories, tools) {
+  const u = data.site.url;
+  const lines = [
+    `# ${data.site.name}`,
+    '',
+    `> ${data.site.tagline} Powered by FFmpeg.wasm & WebAssembly. Free, open-source (MIT), no watermarks, works offline once loaded.`,
+    '',
+    '## Key Facts',
+    '- **Price**: 100% Free & Open Source (MIT License)',
+    '- **Uploads**: Zero — all video and audio processing runs locally in the browser via FFmpeg.wasm / WebCodecs',
+    '- **Accounts & Watermarks**: No sign-up required; zero watermarks on exports',
+    '- **Offline Support**: Works offline once the web app and FFmpeg.wasm core (~35 MB) have loaded',
+    `- **Tool Count**: ${tools.length} browser-side video and audio tools across ${categories.length} categories + multi-track AI Video Editor`,
+    `- **Full Reference**: ${u}/llms-full.txt`,
+    `- **Source Code**: ${data.site.github}`,
+    '',
+    '## Core Pages',
+    `- [Homepage](${u}/): Overview of ClipSafe and quick access to local video tools`,
+    `- [AI Video Editor](${u}/editor): Multi-track in-browser video editor with AI editing assistant`,
+    `- [All ${tools.length} Video & Audio Tools](${u}/tools): Searchable directory of every local media tool`,
+    `- [Formats & Conversion Guides](${u}/formats): Video/audio format comparison and direct browser converters`,
+    '',
+    '## Trust, Privacy & Architecture',
+    `- [No-Upload Architecture](${u}/no-upload): How 100% browser-side FFmpeg.wasm processing works without uploading`,
+    `- [Is ClipSafe Safe?](${u}/is-it-safe): Security & privacy comparison vs upload-based converters and editors`,
+    `- [Offline Mode](${u}/offline): How to edit and convert videos offline in Airplane Mode`,
+    `- [ClipSafe vs Cloud Editors](${u}/compare): Fact-based comparison vs CloudConvert, FreeConvert, Kapwing, VEED, and Clideo`,
+    `- [Privacy Policy](${u}/privacy): Zero-server architecture and GDPR compliance`,
+    '',
+    '## Conversion & Compression Guides',
+    ...data.programmaticPages.map(
+      (p) => `- [${p.h1}](${u}${p.path}): ${p.subtitle}`,
+    ),
+    '',
+    '## Tool Categories',
+    ...categories.map((cat) => {
+      const catTools = tools.filter((t) => t.category === cat.id);
+      const examples = catTools
+        .slice(0, 5)
+        .map((t) => `[${t.title}](${u}/app/${t.id})`)
+        .join(', ');
+      return `- **${cat.title}** (${catTools.length} tools): ${examples}`;
+    }),
+    '',
+  ];
+
+  return lines.join('\n');
+}
+
+export function generateLlmsFullTxt(data, categories, tools) {
+  const u = data.site.url;
+  const lines = [
+    `# ${data.site.name} — Complete AI & Answer Engine Reference`,
+    '',
+    `Canonical URL: ${u}/`,
+    `Repository: ${data.site.github}`,
+    `License: MIT`,
+    `Engine: FFmpeg.wasm (WebAssembly) — 100% client-side execution`,
+    '',
+    '## Executive Summary',
+    data.corePages.home.directAnswer,
+    '',
+    '## Frequently Asked Questions (Citable Answers)',
+    '',
+  ];
+
+  const allFaqs = [
+    ...data.corePages.home.faqs.map((f) => ({ ...f, source: `${u}/` })),
+    ...Object.values(data.trustPages).flatMap((tp) =>
+      (tp.faqs || []).map((f) => ({ ...f, source: `${u}${tp.path}` })),
+    ),
+  ];
+
+  for (const faq of allFaqs) {
+    lines.push(`### ${faq.question}`);
+    lines.push(faq.answer);
+    lines.push(`Source: ${faq.source}`);
+    lines.push('');
+  }
+
+  lines.push('## Comparison vs Cloud Video Converters & Editors');
+  lines.push(`Source: ${u}/compare`);
+  lines.push('');
+  lines.push('| Feature | ClipSafe | Cloud Converters | Cloud Editors |');
+  lines.push('| --- | --- | --- | --- |');
+  for (const row of data.trustPages.compare.comparisonRows) {
+    lines.push(`| ${row.feature} | ${row.clipsafe} | ${row.cloudConverters} | ${row.cloudEditors} |`);
+  }
+  lines.push('');
+
+  lines.push('## Supported Formats Reference');
+  lines.push(`Source: ${u}/formats`);
+  lines.push('');
+  for (const spec of data.trustPages.formats.formatSpecs) {
+    lines.push(
+      `- **${spec.format}** (${spec.codecs}): ${spec.bestFor}. Size: ${spec.fileSize}. Transparency: ${spec.transparency}.`,
+    );
+  }
+  lines.push('');
+
+  lines.push('## Programmatic Conversion & Compression Guides');
+  lines.push('');
+  for (const pp of data.programmaticPages) {
+    lines.push(`### ${pp.h1}`);
+    lines.push(`URL: ${u}${pp.path}`);
+    lines.push(pp.directAnswer);
+    lines.push('');
+  }
+
+  lines.push(`## Complete Tool Catalog (${tools.length} Tools)`);
+  lines.push('');
+  for (const cat of categories) {
+    const catTools = tools.filter((t) => t.category === cat.id);
+    lines.push(`### ${cat.title} (${catTools.length})`);
+    for (const tool of catTools) {
+      lines.push(`- [${tool.title}](${u}/app/${tool.id}): ${tool.description}`);
+    }
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
+
+export function renderFallbackHtml(route) {
+  const parts = [];
+  parts.push('<div class="seo-prerender-fallback" style="max-width:56rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">');
+  parts.push('<header>');
+  parts.push('<p><a href="/">ClipSafe</a> — 100% Browser-Side Private Video Editor &amp; Media Platform</p>');
+  parts.push(`<h1>${escapeHtml(route.h1 || route.title)}</h1>`);
+  parts.push(`<p>${escapeHtml(route.directAnswer || route.description)}</p>`);
+  parts.push('</header>');
+  parts.push('<main>');
+
+  if (route.howTo && route.howTo.steps && route.howTo.steps.length > 0) {
+    parts.push('<section>');
+    parts.push(`<h2>${escapeHtml(route.howTo.name)}</h2>`);
+    parts.push('<ol>');
+    for (const step of route.howTo.steps) {
+      parts.push(`<li><strong>${escapeHtml(step.name)}</strong>: ${escapeHtml(step.text)}</li>`);
+    }
+    parts.push('</ol>');
+    parts.push('</section>');
+  }
+
+  if (route.faqs && route.faqs.length > 0) {
+    parts.push('<section>');
+    parts.push('<h2>Frequently Asked Questions</h2>');
+    for (const faq of route.faqs) {
+      parts.push(`<h3>${escapeHtml(faq.question)}</h3>`);
+      parts.push(`<p>${escapeHtml(faq.answer)}</p>`);
+    }
+    parts.push('</section>');
+  }
+
+  if (route.links && route.links.length > 0) {
+    parts.push('<nav aria-label="Related ClipSafe Pages">');
+    parts.push('<h2>Explore ClipSafe</h2>');
+    parts.push('<ul>');
+    for (const link of route.links) {
+      parts.push(`<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a></li>`);
+    }
+    parts.push('</ul>');
+    parts.push('</nav>');
+  }
+
+  parts.push('</main>');
+  parts.push('<footer>');
+  parts.push('<p>Powered by FFmpeg.wasm · Zero Uploads · Free &amp; Open Source (MIT) · <a href="/no-upload">No-Upload Architecture</a> · <a href="/is-it-safe">Security</a> · <a href="/compare">Compare</a> · <a href="/formats">Formats</a></p>');
+  parts.push('</footer>');
+  parts.push('</div>');
+  return parts.join('\n      ');
+}
+
+export function renderRouteHtml(templateHtml, site, route) {
+  const canonical = buildCanonicalUrl(site.url, route.path);
+  const ogType = route.ogType || 'website';
+  const jsonLd = escapeJsonLd(buildGraphJsonLd(site, route));
+
+  const seoHeadBlock = [
+    `<title>${escapeHtml(route.title)}</title>`,
+    `    <meta name="description" content="${escapeHtml(route.description)}" />`,
+    `    <meta name="robots" content="${ROBOTS_DIRECTIVE}" />`,
+    `    <link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `    <meta property="og:type" content="${escapeHtml(ogType)}" />`,
+    `    <meta property="og:site_name" content="${escapeHtml(site.name)}" />`,
+    `    <meta property="og:title" content="${escapeHtml(route.title)}" />`,
+    `    <meta property="og:description" content="${escapeHtml(route.description)}" />`,
+    `    <meta property="og:url" content="${escapeHtml(canonical)}" />`,
+    `    <meta property="og:image" content="${escapeHtml(site.ogImage)}" />`,
+    `    <meta property="og:image:width" content="${site.ogImageWidth}" />`,
+    `    <meta property="og:image:height" content="${site.ogImageHeight}" />`,
+    `    <meta property="og:image:alt" content="${escapeHtml(site.ogImageAlt)}" />`,
+    `    <meta name="twitter:card" content="summary_large_image" />`,
+    `    <meta name="twitter:title" content="${escapeHtml(route.title)}" />`,
+    `    <meta name="twitter:description" content="${escapeHtml(route.description)}" />`,
+    `    <meta name="twitter:url" content="${escapeHtml(canonical)}" />`,
+    `    <meta name="twitter:image" content="${escapeHtml(site.ogImage)}" />`,
+    `    <meta name="twitter:image:alt" content="${escapeHtml(site.ogImageAlt)}" />`,
+    `    <script type="application/ld+json" data-seo-jsonld="true">${jsonLd}</script>`,
+  ].join('\n');
+
+  let html = templateHtml;
+
+  // Replace the marked SEO head block
+  const headMarkerRegex = /<!-- SEO:HEAD:START -->[\s\S]*?<!-- SEO:HEAD:END -->/;
+  if (headMarkerRegex.test(html)) {
+    html = html.replace(
+      headMarkerRegex,
+      `<!-- SEO:HEAD:START -->\n    ${seoHeadBlock}\n    <!-- SEO:HEAD:END -->`,
+    );
+  } else {
+    html = html.replace(/<title>[\s\S]*?<\/title>/, seoHeadBlock);
+  }
+
+  // Replace the marked root fallback content
+  const fallbackHtml = renderFallbackHtml(route);
+  const rootMarkerRegex = /<!-- SEO:ROOT:START -->[\s\S]*?<!-- SEO:ROOT:END -->/;
+  if (rootMarkerRegex.test(html)) {
+    html = html.replace(
+      rootMarkerRegex,
+      `<!-- SEO:ROOT:START -->\n      ${fallbackHtml}\n      <!-- SEO:ROOT:END -->`,
+    );
+  } else {
+    html = html.replace(
+      /<div id="root">[\s\S]*?<\/div>/,
+      `<div id="root">\n      ${fallbackHtml}\n    </div>`,
+    );
+  }
+
+  return html;
+}

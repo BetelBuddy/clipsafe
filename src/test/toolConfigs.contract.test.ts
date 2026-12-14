@@ -112,10 +112,17 @@ function validateArgsContract(
   toolFile: string,
   mode: string,
   ext: string,
-  result: { args: string[]; outputFileName: string; extraInputs?: { name: string }[] }
+  config: FilterToolConfig,
+  result: {
+    args: string[];
+    outputFileName: string;
+    extraInputs?: { name: string }[];
+    outputPattern?: { prefix: string; ext: string; maxPreviews?: number };
+    analyzeOnly?: boolean;
+  }
 ) {
   const label = `${toolFile} (${mode}, .${ext})`;
-  const { args, outputFileName, extraInputs = [] } = result;
+  const { args, outputFileName, extraInputs = [], outputPattern, analyzeOnly } = result;
 
   expect(args.length, `${label}: args should be non-empty`).toBeGreaterThan(0);
   expect(outputFileName, `${label}: outputFileName should be non-empty`).toBeTruthy();
@@ -129,6 +136,9 @@ function validateArgsContract(
 
   // Input filename checks
   const extraInputNames = new Set(extraInputs.map((e) => e.name));
+  if (config.extraFile?.mountName) {
+    extraInputNames.add(config.extraFile.mountName);
+  }
   const inputPaths: string[] = [];
   for (let i = 0; i < args.length - 1; i++) {
     if (args[i] === '-i') {
@@ -141,18 +151,35 @@ function validateArgsContract(
     const isValidExtra = inputPath === 'input' || extraInputNames.has(inputPath);
     expect(
       isValidExtra,
-      `${label}: extra -i input '${inputPath}' must be 'input' or declared in extraInputs`
+      `${label}: extra -i input '${inputPath}' must be 'input' or declared in extraInputs/extraFile`
     ).toBe(true);
   }
 
-  // Output filename match (expanding printf image sequence patterns like `%04d` -> `0001`)
+  // Output filename match
   const virtualOutput = args[args.length - 1];
-  const expectedVirtualOutput = virtualOutput.replace(/%0?(\d*)d/, (_m, width: string) =>
-    '1'.padStart(width ? Number.parseInt(width, 10) : 1, '0')
-  );
-  expect(expectedVirtualOutput, `${label}: virtual output filename must match outputFileName`).toBe(
-    outputFileName
-  );
+  if (analyzeOnly) {
+    expect(virtualOutput, `${label}: analyzeOnly tool should write to null sink '-'`).toBe('-');
+  } else if (outputPattern) {
+    expect(
+      virtualOutput.startsWith(outputPattern.prefix),
+      `${label}: outputPattern virtual output '${virtualOutput}' must start with '${outputPattern.prefix}'`
+    ).toBe(true);
+    expect(
+      virtualOutput.endsWith(`.${outputPattern.ext}`),
+      `${label}: outputPattern virtual output '${virtualOutput}' must end with '.${outputPattern.ext}'`
+    ).toBe(true);
+    expect(
+      outputFileName.endsWith('.zip'),
+      `${label}: outputPattern outputFileName '${outputFileName}' must be a .zip archive`
+    ).toBe(true);
+  } else {
+    const expectedVirtualOutput = virtualOutput.replace(/%0?(\d*)d/, (_m, width: string) =>
+      '1'.padStart(width ? Number.parseInt(width, 10) : 1, '0')
+    );
+    expect(expectedVirtualOutput, `${label}: virtual output filename must match outputFileName`).toBe(
+      outputFileName
+    );
+  }
 
   // Filter / stream-copy conflict checks
   const hasAudioFilter = args.includes('-af') || args.includes('-filter:a');
@@ -228,7 +255,7 @@ describe('Tool configs FFmpeg command contract', () => {
         const paramValues = buildParamSet(config.params, mode);
         for (const ext of ['mp4', 'mov']) {
           const result = config.buildArgs(paramValues, ext);
-          validateArgsContract(fileName, mode, ext, result);
+          validateArgsContract(fileName, mode, ext, config, result);
         }
       }
     });
