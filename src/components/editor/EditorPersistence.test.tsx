@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ToolBar } from './ToolBar';
 import { DraftRecoveryBanner } from './DraftRecoveryBanner';
@@ -41,17 +42,19 @@ function makeClip(id = 'c1'): Clip {
 function AutosaveHarness() {
   const { pendingDraft, isRestoring, restoreDraft, discardDraft } = useDraftAutosave();
   return (
-    <TooltipProvider>
-      <ToolBar />
-      {pendingDraft && (
-        <DraftRecoveryBanner
-          draft={pendingDraft}
-          isRestoring={isRestoring}
-          onRestore={restoreDraft}
-          onDiscard={discardDraft}
-        />
-      )}
-    </TooltipProvider>
+    <MemoryRouter>
+      <TooltipProvider>
+        <ToolBar />
+        {pendingDraft && (
+          <DraftRecoveryBanner
+            draft={pendingDraft}
+            isRestoring={isRestoring}
+            onRestore={restoreDraft}
+            onDiscard={discardDraft}
+          />
+        )}
+      </TooltipProvider>
+    </MemoryRouter>
   );
 }
 
@@ -104,9 +107,11 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
 
   it('binds ToolBar Undo/Redo disabled states to past and future stacks', () => {
     render(
-      <TooltipProvider>
-        <ToolBar />
-      </TooltipProvider>,
+      <MemoryRouter>
+        <TooltipProvider>
+          <ToolBar />
+        </TooltipProvider>
+      </MemoryRouter>,
     );
 
     const undoBtn = screen.getByRole('button', { name: 'Undo' });
