@@ -577,6 +577,10 @@ export default function VideoLinkTranscriptPage() {
       toast.error('Load a direct/captured media file and mark In/Out points on the transcript first.');
       return;
     }
+    if (!Number.isFinite(clipRange.start) || !Number.isFinite(clipRange.end) || clipRange.end <= clipRange.start) {
+      toast.error('Clip end time must be greater than start time.');
+      return;
+    }
     setTrimmingClip(true);
     setTrimProgress(5);
     try {
@@ -1340,10 +1344,21 @@ export default function VideoLinkTranscriptPage() {
             <div className="rounded-xl border border-border bg-card p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {clipRange ? (
-                  <Badge variant="secondary" className="font-mono text-[11px] gap-1">
-                    <Scissors className="w-3 h-3" />
-                    Clip: {formatDisplayTime(clipRange.start)} → {formatDisplayTime(clipRange.end)}
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="secondary" className="font-mono text-[11px] gap-1">
+                      <Scissors className="w-3 h-3" />
+                      Clip: {formatDisplayTime(clipRange.start)} → {formatDisplayTime(clipRange.end)}
+                    </Badge>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-[11px] text-muted-foreground"
+                      onClick={() => setClipRange(null)}
+                    >
+                      Clear
+                    </Button>
+                  </div>
                 ) : (
                   <span className="text-xs text-muted-foreground">
                     Click <strong>In / Out</strong> on any transcript line to select a clip range
@@ -1537,10 +1552,14 @@ export default function VideoLinkTranscriptPage() {
                       className="h-7 text-xs gap-1.5"
                       disabled={segments.length === 0}
                       onClick={async () => {
-                        await navigator.clipboard.writeText(
-                          serializeTXT(segments, { includeTimestamps: true }),
-                        );
-                        toast.success('Transcript copied to clipboard');
+                        try {
+                          await navigator.clipboard.writeText(
+                            serializeTXT(segments, { includeTimestamps: true }),
+                          );
+                          toast.success('Transcript copied to clipboard');
+                        } catch {
+                          toast.error('Could not copy to clipboard — check browser permissions');
+                        }
                       }}
                     >
                       <Copy className="w-3.5 h-3.5" /> Copy Timed Transcript

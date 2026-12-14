@@ -4,35 +4,89 @@ import { FileDropZone } from '@/components/FileDropZone';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
+import {
+  AUDIO_EXTRACT_FORMATS,
+  buildAudioEnhanceArgs,
+  buildAudioExtractArgs,
+  buildAudioRemoveArgs,
+  buildAudioReplaceArgs,
+  type AudioExtractFormat,
+} from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertCircle } from 'lucide-react';
+
+const ENHANCE_PRESETS = [
+  { id: 'podcast', label: 'Broadcast Loudnorm (-16 LUFS)', volumeDb: 0, loudnorm: true, fadeIn: 0, fadeOut: 0 },
+  { id: 'boost', label: 'Boost +6 dB', volumeDb: 6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
+  { id: 'smooth-fade', label: 'Smooth Fade In/Out (1.5s)', volumeDb: 0, loudnorm: false, fadeIn: 1.5, fadeOut: 1.5 },
+  { id: 'quiet', label: 'Reduce Volume (-6 dB)', volumeDb: -6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
+];
 
 export default function AudioTool() {
-  const { file, fileUrl, isProcessing } = useVideoStore();
-  const [audioFormat, setAudioFormat] = useState('mp3');
+  const { file, fileUrl, fileDuration, isProcessing } = useVideoStore();
+  const [audioFormat, setAudioFormat] = useState<AudioExtractFormat>('mp3');
+  const [extractBitrate, setExtractBitrate] = useState('192k');
   const [replaceFile, setReplaceFile] = useState<File | null>(null);
+
+  // Enhance & Mix state
+  const [volumeDb, setVolumeDb] = useState(0);
+  const [loudnorm, setLoudnorm] = useState(false);
+  const [fadeInSec, setFadeInSec] = useState(0);
+  const [fadeOutSec, setFadeOutSec] = useState(0);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleEnhanceAudio = async () => {
+    if (!file) return;
+    setErrorMsg(null);
+    const { args, outputFileName } = buildAudioEnhanceArgs({
+      volumeDb,
+      loudnorm,
+      fadeInSec,
+      fadeOutSec,
+      durationSec: fileDuration > 0 ? fileDuration : undefined,
+    });
+    try {
+      useVideoStore.getState().setProcessing(true, 'Enhancing audio...');
+      await runFFmpegCommand(file, args, outputFileName, {
+        label: loudnorm ? 'Normalizing loudness (EBU R128)...' : 'Processing audio...',
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to process audio.');
+    }
+  };
 
   const handleRemoveAudio = async () => {
     if (!file) return;
+    setErrorMsg(null);
+    const { args, outputFileName } = buildAudioRemoveArgs();
     useVideoStore.getState().setProcessing(true, 'Removing audio...');
-    await runFFmpegCommand(file, ['-i', 'input', '-c:v', 'copy', '-an', 'output.mp4'], 'output.mp4');
+    await runFFmpegCommand(file, args, outputFileName, {
+      label: 'Removing audio track...',
+    });
   };
 
   const handleExtractAudio = async () => {
     if (!file) return;
-    const ext = audioFormat;
-    const codecArgs: Record<string, string[]> = {
-      mp3: ['-vn', '-c:a', 'libmp3lame', '-b:a', '192k'],
-      aac: ['-vn', '-c:a', 'aac', '-b:a', '192k'],
-      wav: ['-vn'],
-      ogg: ['-vn', '-c:a', 'libvorbis'],
-    };
-    useVideoStore.getState().setProcessing(true, 'Extracting audio...');
-    await runFFmpegCommand(file, ['-i', 'input', ...codecArgs[ext], `output.${ext}`], `output.${ext}`);
+    setErrorMsg(null);
+    const { args, outputFileName } = buildAudioExtractArgs(audioFormat, extractBitrate);
+    try {
+      useVideoStore.getState().setProcessing(true, 'Extracting audio...');
+      await runFFmpegCommand(file, args, outputFileName, {
+        label: `Extracting ${audioFormat.toUpperCase()} audio...`,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not extract audio (does this clip contain an audio track?).');
+    }
   };
 
   const handleReplaceAudio = async () => {
     if (!file || !replaceFile) return;
+    setErrorMsg(null);
+    const { args, outputFileName } = buildAudioReplaceArgs();
     await runFFmpegSession(
       {
         label: 'Replacing audio...',
@@ -42,15 +96,15 @@ export default function AudioTool() {
       async ({ ffmpeg, trackFile, exec }) => {
         trackFile('input');
         trackFile('audio_input');
-        trackFile('output.mp4');
+        trackFile(outputFileName);
 
         await ffmpeg.writeFile('input', await fetchFile(file));
         await ffmpeg.writeFile('audio_input', await fetchFile(replaceFile));
-        await exec(['-i', 'input', '-i', 'audio_input', '-c:v', 'copy', '-map', '0:v:0', '-map', '1:a:0', '-shortest', 'output.mp4']);
-        const data = await ffmpeg.readFile('output.mp4');
+        await exec(args);
+        const data = await ffmpeg.readFile(outputFileName);
         const blob = new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
         const url = URL.createObjectURL(blob);
-        useVideoStore.getState().setOutput(url, blob.size, 'replaced_audio.mp4');
+        useVideoStore.getState().setOutput(url, blob.size, outputFileName);
       }
     );
   };
@@ -59,24 +113,115 @@ export default function AudioTool() {
     <div className="max-w-4xl mx-auto space-y-6 relative">
       <div>
         <h1 className="text-2xl font-bold">Audio Tools</h1>
-        <p className="text-sm text-muted-foreground mt-1">Remove, extract or replace audio</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Normalize loudness, adjust volume &amp; fades, extract, mute, or replace audio
+        </p>
       </div>
 
       <FileDropZone />
 
+      {errorMsg && (
+        <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {file && fileUrl && (
-        <Tabs defaultValue="remove" className="space-y-4">
-          <TabsList className="bg-surface-elevated border border-border">
-            <TabsTrigger value="remove">Remove Audio</TabsTrigger>
+        <Tabs defaultValue="enhance" className="space-y-4">
+          <TabsList className="bg-surface-elevated border border-border flex-wrap h-auto">
+            <TabsTrigger value="enhance">Enhance &amp; Mix</TabsTrigger>
             <TabsTrigger value="extract">Extract Audio</TabsTrigger>
+            <TabsTrigger value="remove">Remove Audio</TabsTrigger>
             <TabsTrigger value="replace">Replace Audio</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="remove" className="space-y-4">
-            <div className="rounded-lg bg-card border border-border p-6 text-center space-y-4">
-              <p className="text-muted-foreground">Remove the audio track entirely, keeping only the video.</p>
-              <Button onClick={handleRemoveAudio} disabled={isProcessing} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                Remove Audio Track
+          <TabsContent value="enhance" className="space-y-4">
+            <div className="rounded-lg bg-card border border-border p-5 space-y-5">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Quick Presets</p>
+                <div className="flex flex-wrap gap-2">
+                  {ENHANCE_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setVolumeDb(p.volumeDb);
+                        setLoudnorm(p.loudnorm);
+                        setFadeInSec(p.fadeIn);
+                        setFadeOutSec(p.fadeOut);
+                      }}
+                      className="px-3 py-1.5 rounded-md text-xs border border-border bg-surface-elevated hover:border-primary/60 transition-colors"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <Label>Volume / Gain</Label>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {volumeDb > 0 ? `+${volumeDb.toFixed(1)}` : volumeDb.toFixed(1)} dB
+                  </span>
+                </div>
+                <Slider
+                  min={-24}
+                  max={18}
+                  step={0.5}
+                  value={[volumeDb]}
+                  onValueChange={([v]) => setVolumeDb(v)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-border bg-surface-elevated p-3">
+                <div>
+                  <Label htmlFor="loudnorm-switch" className="text-sm font-medium cursor-pointer">
+                    EBU R128 Loudness Normalization
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Targets -16 LUFS broadcast/web standard (loudnorm)
+                  </p>
+                </div>
+                <Switch id="loudnorm-switch" checked={loudnorm} onCheckedChange={setLoudnorm} />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <Label>Fade In</Label>
+                    <span className="font-mono text-xs text-muted-foreground">{fadeInSec.toFixed(1)}s</span>
+                  </div>
+                  <Slider
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    value={[fadeInSec]}
+                    onValueChange={([v]) => setFadeInSec(v)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <Label>Fade Out</Label>
+                    <span className="font-mono text-xs text-muted-foreground">{fadeOutSec.toFixed(1)}s</span>
+                  </div>
+                  <Slider
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    value={[fadeOutSec]}
+                    onValueChange={([v]) => setFadeOutSec(v)}
+                  />
+                </div>
+              </div>
+
+              <Button
+                onClick={handleEnhanceAudio}
+                disabled={isProcessing}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                Apply Audio Adjustments
               </Button>
             </div>
           </TabsContent>
@@ -84,37 +229,89 @@ export default function AudioTool() {
           <TabsContent value="extract" className="space-y-4">
             <div className="rounded-lg bg-card border border-border p-4 space-y-4">
               <p className="text-sm text-muted-foreground">Extract audio to a separate file</p>
-              <div className="grid grid-cols-4 gap-2">
-                {['mp3', 'aac', 'wav', 'ogg'].map((fmt) => (
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {AUDIO_EXTRACT_FORMATS.map((fmt) => (
                   <button
-                    key={fmt}
-                    onClick={() => setAudioFormat(fmt)}
-                    className={`rounded-lg border p-3 text-center font-bold uppercase transition-all ${
-                      audioFormat === fmt ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-muted-foreground'
+                    key={fmt.id}
+                    type="button"
+                    onClick={() => setAudioFormat(fmt.id)}
+                    className={`rounded-lg border p-3 text-center transition-all ${
+                      audioFormat === fmt.id
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-card hover:border-muted-foreground'
                     }`}
                   >
-                    {fmt}
+                    <span className="block font-bold uppercase text-sm">{fmt.label}</span>
+                    <span className="block text-[11px] text-muted-foreground mt-0.5">{fmt.desc}</span>
                   </button>
                 ))}
               </div>
-              <Button onClick={handleExtractAudio} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+
+              {audioFormat !== 'wav' && audioFormat !== 'flac' && (
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-muted-foreground">Bitrate:</span>
+                  {['128k', '192k', '256k', '320k'].map((br) => (
+                    <button
+                      key={br}
+                      type="button"
+                      onClick={() => setExtractBitrate(br)}
+                      className={`px-2.5 py-1 rounded border font-mono ${
+                        extractBitrate === br
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border text-muted-foreground'
+                      }`}
+                    >
+                      {br}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <Button
+                onClick={handleExtractAudio}
+                disabled={isProcessing}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
                 Extract as {audioFormat.toUpperCase()}
+              </Button>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="remove" className="space-y-4">
+            <div className="rounded-lg bg-card border border-border p-6 text-center space-y-4">
+              <p className="text-muted-foreground">
+                Remove the audio track entirely using instant lossless video stream copy.
+              </p>
+              <Button
+                onClick={handleRemoveAudio}
+                disabled={isProcessing}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                Remove Audio Track
               </Button>
             </div>
           </TabsContent>
 
           <TabsContent value="replace" className="space-y-4">
             <div className="rounded-lg bg-card border border-border p-4 space-y-4">
-              <p className="text-sm text-muted-foreground">Replace the video's audio with a new audio file</p>
+              <p className="text-sm text-muted-foreground">
+                Replace the video's audio with a new audio file (auto-encoded to AAC for MP4 compatibility)
+              </p>
               <FileDropZone
                 accept="audio/*"
                 compact
-                onFilesSelected={(files) => { if (files[0]) setReplaceFile(files[0]); }}
+                onFilesSelected={(files) => {
+                  if (files[0]) setReplaceFile(files[0]);
+                }}
                 title={replaceFile ? replaceFile.name : 'Drop replacement audio (MP3, WAV, AAC)'}
                 dragTitle="Drop your audio file here"
                 buttonLabel={replaceFile ? 'Change Audio File' : 'Choose Audio File'}
               />
-              <Button onClick={handleReplaceAudio} disabled={isProcessing || !replaceFile} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Button
+                onClick={handleReplaceAudio}
+                disabled={isProcessing || !replaceFile}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
                 Replace Audio
               </Button>
             </div>
