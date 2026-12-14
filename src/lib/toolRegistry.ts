@@ -562,10 +562,6 @@ export function searchTools(query: string): ToolDef[] {
   );
 }
 
-export function getToolsByCategory(category: ToolCategory): ToolDef[] {
-  return TOOLS.filter((t) => t.category === category);
-}
-
 export function getToolById(id: string): ToolDef | undefined {
   return TOOLS.find((t) => t.id === id);
 }
