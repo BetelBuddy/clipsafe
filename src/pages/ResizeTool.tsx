@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -56,14 +54,7 @@ export default function ResizeTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Resize & Crop</h1>
-        <p className="text-sm text-muted-foreground mt-1">Change resolution or crop to any dimension</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell title="Resize & Crop" description="Change resolution or crop to any dimension">
       {file && fileUrl && (
         <Tabs defaultValue="resize" className="space-y-4">
           <TabsList className="bg-surface-elevated border border-border">
@@ -183,9 +174,6 @@ export default function ResizeTool() {
           </TabsContent>
         </Tabs>
       )}
-
-      <DownloadOutput />
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

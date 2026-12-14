@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
@@ -23,15 +21,12 @@ export default function FrameRateTool() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 relative">
-      <ProcessingOverlay />
-      <div>
-        <h1 className="text-2xl font-bold">Frame Rate Changer</h1>
-        <p className="text-muted-foreground mt-1">Change your video's FPS — smooth slow-mo or reduce for smaller files</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Frame Rate Changer"
+      description="Change your video's FPS — smooth slow-mo or reduce for smaller files"
+      maxWidth="3xl"
+      subtitleSize="base"
+    >
       {file && !outputUrl && (
         <div className="space-y-4 rounded-lg bg-card border border-border p-6">
           <div>
@@ -60,8 +55,6 @@ export default function FrameRateTool() {
           </Button>
         </div>
       )}
-
-      <DownloadOutput />
-    </div>
+    </ToolPageShell>
   );
 }

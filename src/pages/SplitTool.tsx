@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
@@ -77,15 +76,13 @@ export default function SplitTool() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 relative">
-      <ProcessingOverlay />
-      <div>
-        <h1 className="text-2xl font-bold">Video Splitter</h1>
-        <p className="text-muted-foreground mt-1">Split a video into equal parts or fixed-duration segments and export individually or as a ZIP.</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Video Splitter"
+      description="Split a video into equal parts or fixed-duration segments and export individually or as a ZIP."
+      maxWidth="3xl"
+      subtitleSize="base"
+      showDownloadOutput={false}
+    >
       {errorMsg && (
         <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -171,6 +168,6 @@ export default function SplitTool() {
           </Button>
         </div>
       )}
-    </div>
+    </ToolPageShell>
   );
 }
