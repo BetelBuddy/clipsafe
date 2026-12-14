@@ -4,23 +4,34 @@ import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
 import { formatBytes, formatTime, getMimeType, triggerDownload } from '@/lib/ffmpeg';
-import { Download, RotateCcw, CheckCircle2, Film, Loader2 } from 'lucide-react';
+import { Download, RotateCcw, CheckCircle2, Film, Loader2, Columns2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+type CompareMode = 'after' | 'split' | 'before';
+
+function formatProcessingDuration(ms: number): string {
+  if (ms < 1000) return `${ms} ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
 
 export function DownloadOutput() {
   const {
+    fileUrl,
     outputUrl,
     outputSize,
     outputFileName,
     outputDuration,
     outputFramePreviews,
     outputFrameCount,
+    outputProcessingMs,
     fileSize,
     fileDuration,
     resetOutput,
   } = useVideoStore();
   const navigate = useNavigate();
   const [openingEditor, setOpeningEditor] = useState(false);
+  const [compareMode, setCompareMode] = useState<CompareMode>('after');
 
   if (!outputUrl) return null;
 
@@ -30,6 +41,7 @@ export function DownloadOutput() {
   const isImage = mime.startsWith('image/');
   const isZip = mime === 'application/zip';
   const canOpenInEditor = isVideo || isAudio || isImage;
+  const canCompare = Boolean(fileUrl) && (isVideo || isImage);
 
   const sizeDeltaPct = fileSize > 0 ? Math.round(((outputSize - fileSize) / fileSize) * 100) : 0;
 
@@ -52,32 +64,114 @@ export function DownloadOutput() {
     <div className="rounded-2xl border border-border bg-card p-6 shadow-subtle space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
           <span className="font-semibold text-base">
             {isZip && outputFrameCount > 0
               ? `Done — extracted ${outputFrameCount} frames into ZIP`
               : 'Done — your file is ready'}
           </span>
         </div>
-        <span className="text-xs font-mono text-muted-foreground">{outputFileName}</span>
+        <div className="flex items-center gap-2 flex-wrap">
+          {canCompare && (
+            <div
+              role="group"
+              aria-label="Before and after comparison view"
+              className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
+            >
+              {(
+                [
+                  { id: 'after', label: 'Processed' },
+                  { id: 'split', label: 'Side-by-Side' },
+                  { id: 'before', label: 'Original' },
+                ] as const
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  aria-pressed={compareMode === mode.id}
+                  onClick={() => setCompareMode(mode.id)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-md font-medium transition-colors inline-flex items-center gap-1',
+                    compareMode === mode.id
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {mode.id === 'split' && <Columns2 className="w-3 h-3" aria-hidden="true" />}
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="text-xs font-mono text-muted-foreground">{outputFileName}</span>
+        </div>
       </div>
 
-      {/* Inline Output Preview */}
-      {isVideo && (
-        <div className="rounded-xl overflow-hidden border border-border bg-background">
-          <video src={outputUrl} controls className="w-full max-h-72 object-contain" />
+      {/* Inline Output Preview / Before-After Comparison */}
+      {isVideo && compareMode === 'split' && fileUrl ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl overflow-hidden border border-border bg-background">
+            <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground border-b border-border/60 bg-muted/30">
+              Original
+            </div>
+            <video src={fileUrl} controls className="w-full max-h-64 object-contain" aria-label="Original video preview" />
+          </div>
+          <div className="rounded-xl overflow-hidden border border-primary/40 bg-background">
+            <div className="px-3 py-1.5 text-[11px] font-medium text-primary border-b border-border/60 bg-primary/5">
+              Processed
+            </div>
+            <video src={outputUrl} controls className="w-full max-h-64 object-contain" aria-label="Processed video preview" />
+          </div>
         </div>
-      )}
+      ) : isVideo && compareMode === 'before' && fileUrl ? (
+        <div className="rounded-xl overflow-hidden border border-border bg-background">
+          <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground border-b border-border/60 bg-muted/30">
+            Original
+          </div>
+          <video src={fileUrl} controls className="w-full max-h-72 object-contain" aria-label="Original video preview" />
+        </div>
+      ) : isVideo ? (
+        <div className="rounded-xl overflow-hidden border border-border bg-background">
+          <video src={outputUrl} controls className="w-full max-h-72 object-contain" aria-label="Processed video preview" />
+        </div>
+      ) : null}
+
       {isAudio && (
         <div className="rounded-xl border border-border bg-background p-3">
           <audio src={outputUrl} controls className="w-full" />
         </div>
       )}
-      {isImage && (
+
+      {isImage && compareMode === 'split' && fileUrl ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl overflow-hidden border border-border bg-background flex flex-col">
+            <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground border-b border-border/60 bg-muted/30">
+              Original
+            </div>
+            <video src={fileUrl} controls className="w-full max-h-64 object-contain" aria-label="Original video preview" />
+          </div>
+          <div className="rounded-xl overflow-hidden border border-primary/40 bg-background flex flex-col">
+            <div className="px-3 py-1.5 text-[11px] font-medium text-primary border-b border-border/60 bg-primary/5">
+              Processed
+            </div>
+            <div className="flex justify-center p-2">
+              <img src={outputUrl} alt={outputFileName} className="max-h-64 object-contain rounded" />
+            </div>
+          </div>
+        </div>
+      ) : isImage && compareMode === 'before' && fileUrl ? (
+        <div className="rounded-xl overflow-hidden border border-border bg-background">
+          <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground border-b border-border/60 bg-muted/30">
+            Original
+          </div>
+          <video src={fileUrl} controls className="w-full max-h-72 object-contain" aria-label="Original video preview" />
+        </div>
+      ) : isImage ? (
         <div className="rounded-xl overflow-hidden border border-border bg-background flex justify-center p-2">
           <img src={outputUrl} alt={outputFileName} className="max-h-72 object-contain rounded" />
         </div>
-      )}
+      ) : null}
+
       {isZip && outputFramePreviews.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
@@ -93,8 +187,8 @@ export function DownloadOutput() {
         </div>
       )}
 
-      {/* Before / After Comparison */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-surface-elevated rounded-xl p-3 border border-border/60">
+      {/* Before / After Comparison Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm bg-surface-elevated rounded-xl p-3 border border-border/60">
         <div>
           <span className="text-xs text-muted-foreground block">Original Size</span>
           <span className="font-mono font-medium">{formatBytes(fileSize)}</span>
@@ -118,6 +212,12 @@ export function DownloadOutput() {
           <div>
             <span className="text-xs text-muted-foreground block">Output Duration</span>
             <span className="font-mono font-medium">{formatTime(outputDuration)}</span>
+          </div>
+        )}
+        {outputProcessingMs !== null && outputProcessingMs >= 0 && (
+          <div>
+            <span className="text-xs text-muted-foreground block">Processing Time</span>
+            <span className="font-mono font-medium">{formatProcessingDuration(outputProcessingMs)}</span>
           </div>
         )}
       </div>

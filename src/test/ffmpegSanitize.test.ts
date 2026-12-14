@@ -1,7 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { escapeDrawtext, sanitizeColor, sanitizeNumber, stripControlChars } from '@/lib/ffmpegSanitize';
+import {
+  escapeDrawtext,
+  sanitizeColor,
+  sanitizeNumber,
+  stripControlChars,
+  sanitizeFontPath,
+  sanitizeFilePath,
+  sanitizeExpression,
+  EVEN_DIMENSIONS_SCALE_FILTER,
+  buildEvenScaleFilter,
+} from '@/lib/ffmpegSanitize';
 import { buildExportArgs } from '@/lib/exportPipeline';
 import { executeToolCall } from '@/lib/ai';
 import { useEditorStore } from '@/stores/editorStore';
@@ -238,6 +248,38 @@ describe('ffmpegSanitize helpers', () => {
     expect(sanitizeNumber(true, 10, 0, 100)).toBe(10);
     expect(sanitizeNumber(null, 10, 0, 100)).toBe(10);
     expect(sanitizeNumber(undefined, 10, 0, 100)).toBe(10);
+  });
+
+  it('handles unicode, spaces, and empty strings cleanly in escapeDrawtext', () => {
+    expect(escapeDrawtext('')).toBe('');
+    expect(escapeDrawtext('   ')).toBe('');
+    expect(escapeDrawtext('Café 日本語 🎬')).toBe('Café 日本語 🎬');
+    expect(escapeDrawtext("It's 10:00 — café")).toBe("It\\\\\\'s 10\\\\:00 — café");
+  });
+
+  it('validates font paths, file paths, math expressions, and even-dimension scaling', () => {
+    expect(sanitizeFontPath('/font.ttf')).toBe('/font.ttf');
+    expect(sanitizeFontPath('/fonts/Poppins-Bold.ttf')).toBe('/fonts/Poppins-Bold.ttf');
+    expect(sanitizeFontPath('/fonts/../etc/passwd.ttf')).toBe('/font.ttf');
+    expect(sanitizeFontPath('/font.ttf:box=1,negate')).toBe('/font.ttf');
+    expect(sanitizeFontPath('relative.ttf')).toBe('/font.ttf');
+
+    expect(sanitizeFilePath('input_1')).toBe('input_1');
+    expect(sanitizeFilePath('overlay.png')).toBe('overlay.png');
+    expect(sanitizeFilePath('../secret.mp4')).toBe('input');
+    expect(sanitizeFilePath('a.mp4;negate')).toBe('input');
+
+    expect(sanitizeExpression('(w-text_w)/2')).toBe('(w-text_w)/2');
+    expect(sanitizeExpression('trunc(iw/2)*2')).toBe('trunc(iw/2)*2');
+    expect(sanitizeExpression('min(w,h)/2')).toBe('min(w,h)/2');
+    expect(sanitizeExpression('10:box=1,negate')).toBe('0');
+    expect(sanitizeExpression('((w-10)')).toBe('0');
+    expect(sanitizeExpression('system(1)')).toBe('0');
+
+    expect(EVEN_DIMENSIONS_SCALE_FILTER).toBe('scale=trunc(iw/2)*2:trunc(ih/2)*2');
+    expect(buildEvenScaleFilter()).toBe('scale=trunc(iw/2)*2:trunc(ih/2)*2');
+    expect(buildEvenScaleFilter(1279, 719)).toBe('scale=1280:720');
+    expect(buildEvenScaleFilter('trunc(iw/2)*2', 'bad;negate')).toBe('scale=trunc(iw/2)*2:trunc(ih/2)*2');
   });
 });
 

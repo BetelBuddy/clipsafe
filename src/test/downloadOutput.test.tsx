@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { useVideoStore } from '@/stores/videoStore';
@@ -11,12 +11,14 @@ describe('DownloadOutput', () => {
 
   it('renders before/after size and duration comparison plus Open Result in Editor button', () => {
     useVideoStore.setState({
+      fileUrl: 'blob:http://localhost/original-video',
       fileSize: 10 * 1024 * 1024,
       fileDuration: 20,
       outputUrl: 'blob:http://localhost/output-video',
       outputSize: 5 * 1024 * 1024,
       outputFileName: 'compressed.mp4',
       outputDuration: 20,
+      outputProcessingMs: 2400,
       outputFramePreviews: [],
       outputFrameCount: 0,
     });
@@ -29,8 +31,16 @@ describe('DownloadOutput', () => {
 
     expect(screen.getByText(/Done[!—\-\s]+your file is ready/i)).toBeInTheDocument();
     expect(screen.getByText(/50% smaller/i)).toBeInTheDocument();
+    expect(screen.getByText('2.4s')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download compressed\.mp4/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open Result in Editor/i })).toBeInTheDocument();
+
+    // Toggle Before / After Side-by-Side comparison
+    const sideBySideBtn = screen.getByRole('button', { name: /Side-by-Side/i });
+    fireEvent.click(sideBySideBtn);
+    expect(sideBySideBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Original video preview')).toBeInTheDocument();
+    expect(screen.getByLabelText('Processed video preview')).toBeInTheDocument();
   });
 
   it('renders frame preview gallery for ZIP frame exports without Open in Editor', () => {

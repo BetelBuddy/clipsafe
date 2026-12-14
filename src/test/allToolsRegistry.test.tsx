@@ -138,6 +138,113 @@ describe('Complete ClipSafe Tool Registry Audit', () => {
     }
   });
 
+  it('validates default parameter values, preset references, and secondary input declarations for ALL 185 tools', () => {
+    for (const [name, cfg] of configEntries) {
+      const paramIds = new Set(cfg.params.map((p) => p.id));
+
+      for (const p of cfg.params) {
+        expect(p.id.trim().length, `${name} has empty param id`).toBeGreaterThan(0);
+        expect(p.label.trim().length, `${name}.${p.id} has empty label`).toBeGreaterThan(0);
+
+        if (p.type === 'slider' || p.type === 'number') {
+          expect(typeof p.defaultValue, `${name}.${p.id} numeric param default must be number`).toBe('number');
+          const val = p.defaultValue as number;
+          expect(Number.isFinite(val), `${name}.${p.id} default must be finite`).toBe(true);
+          if (p.min !== undefined) {
+            expect(val, `${name}.${p.id} default ${val} < min ${p.min}`).toBeGreaterThanOrEqual(p.min);
+          }
+          if (p.max !== undefined) {
+            expect(val, `${name}.${p.id} default ${val} > max ${p.max}`).toBeLessThanOrEqual(p.max);
+          }
+        }
+
+        if (p.type === 'select') {
+          expect(p.options && p.options.length > 0, `${name}.${p.id} select missing options`).toBe(true);
+          const optionValues = new Set((p.options ?? []).map((o) => o.value));
+          expect(
+            optionValues.has(String(p.defaultValue)),
+            `${name}.${p.id} default "${p.defaultValue}" not in options`
+          ).toBe(true);
+        }
+
+        if (p.type === 'toggle') {
+          expect(typeof p.defaultValue, `${name}.${p.id} toggle default must be boolean`).toBe('boolean');
+        }
+      }
+
+      if (cfg.presets) {
+        for (const preset of cfg.presets) {
+          expect(preset.label.trim().length, `${name} preset missing label`).toBeGreaterThan(0);
+          for (const key of Object.keys(preset.values)) {
+            expect(paramIds.has(key), `${name} preset "${preset.label}" references unknown param "${key}"`).toBe(true);
+          }
+        }
+      }
+
+      // Verify secondary input declarations match multi-input -i usage
+      const defaults: ParamRecord = {};
+      cfg.params.forEach((p) => { defaults[p.id] = p.defaultValue; });
+      const res = cfg.buildArgs(defaults, 'mp4', {
+        duration: 15,
+        width: 1280,
+        height: 720,
+        extraVideoCount: cfg.multiInput ? 1 : 0,
+        extraVideoNames: cfg.multiInput ? ['input_1'] : [],
+        hasExtraFile: Boolean(cfg.extraFile),
+        extraFileName: cfg.extraFile?.mountName,
+        hasAudio: true,
+      });
+
+      const inputArgs: string[] = [];
+      for (let i = 0; i < res.args.length - 1; i++) {
+        if (res.args[i] === '-i') {
+          inputArgs.push(res.args[i + 1]);
+        }
+      }
+      const nonPrimaryInputs = inputArgs.filter((inp) => inp !== 'input' && !inp.startsWith('color='));
+      if (nonPrimaryInputs.length > 0) {
+        expect(
+          Boolean(cfg.multiInput || cfg.extraFile),
+          `${name} uses secondary -i (${nonPrimaryInputs.join(', ')}) without declaring multiInput or extraFile`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('handles escaping edge cases (quotes, colons, spaces, unicode, empty strings) across all text-accepting tools', () => {
+    const edgeInputs = [
+      '',
+      '   ',
+      "Hello: 'World' 100% [test]; café 日本語 🚀",
+    ];
+
+    for (const [name, cfg] of configEntries) {
+      const hasTextParam = cfg.params.some((p) => p.type === 'text' || p.type === 'textarea');
+      if (!hasTextParam) continue;
+
+      for (const sample of edgeInputs) {
+        const vals: ParamRecord = {};
+        for (const p of cfg.params) {
+          vals[p.id] = p.type === 'text' || p.type === 'textarea' ? sample : p.defaultValue;
+        }
+        const res = cfg.buildArgs(vals, 'mp4', {
+          duration: 10,
+          width: 1280,
+          height: 720,
+          extraVideoCount: 0,
+          extraVideoNames: [],
+          hasExtraFile: false,
+          hasAudio: true,
+        });
+        expect(Array.isArray(res.args), `${name} failed on edge input "${sample}"`).toBe(true);
+        expect(res.outputFileName, `${name} missing outputFileName on edge input`).toBeTruthy();
+        for (const arg of res.args) {
+          expect(arg.includes('\0'), `${name} emitted null byte`).toBe(false);
+        }
+      }
+    }
+  });
+
   it('renders EVERY GenericFilterTool config UI without crashing', () => {
     for (const [name, cfg] of configEntries) {
       const { getByText } = render(

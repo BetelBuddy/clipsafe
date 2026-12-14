@@ -6,6 +6,7 @@ import {
   commandRequiresAudioProbe,
   commandUsesDrawtext,
   injectDrawtextFont,
+  makeOptionalAudioMaps,
   resolveVirtualOutputFileName,
 } from '@/lib/ffmpegHelpers';
 import { useVideoStore } from '@/stores/videoStore';
@@ -156,6 +157,65 @@ describe('ffmpegHelpers', () => {
       ];
       expect(commandRequiresAudioProbe(args)).toBe(true);
       expect(() => adaptArgsForSilentClip(args)).toThrow(NO_AUDIO_STREAM_ERROR);
+    });
+
+    it('throws NO_AUDIO_STREAM_ERROR for -vn audio-only extraction on silent clips', () => {
+      const args = ['-i', 'input', '-vn', '-acodec', 'libmp3lame', 'output.mp3'];
+      expect(commandRequiresAudioProbe(args)).toBe(true);
+      expect(() => adaptArgsForSilentClip(args)).toThrow(NO_AUDIO_STREAM_ERROR);
+    });
+
+    it('strips explicit -map 0:a and audio flags for mixed video+audio commands', () => {
+      const args = [
+        '-i',
+        'input',
+        '-vf',
+        'scale=640:360',
+        '-map',
+        '0:v',
+        '-map',
+        '0:a',
+        '-c:a',
+        'aac',
+        'output.mp4',
+      ];
+      expect(commandRequiresAudioProbe(args)).toBe(true);
+      const adapted = adaptArgsForSilentClip(args);
+      expect(adapted).toContain('-an');
+      expect(adapted).not.toContain('0:a');
+      expect(adapted).not.toContain('-c:a');
+      expect(adapted).toContain('0:v');
+    });
+  });
+
+  describe('makeOptionalAudioMaps', () => {
+    it('appends ? to required audio stream maps and leaves optional/video maps unchanged', () => {
+      const args = [
+        '-i',
+        'input',
+        '-map',
+        '0:v',
+        '-map',
+        '0:a',
+        '-map',
+        '0:a:0',
+        '-map',
+        '0:a?',
+        'output.mp4',
+      ];
+      expect(makeOptionalAudioMaps(args)).toEqual([
+        '-i',
+        'input',
+        '-map',
+        '0:v',
+        '-map',
+        '0:a?',
+        '-map',
+        '0:a:0?',
+        '-map',
+        '0:a?',
+        'output.mp4',
+      ]);
     });
   });
 

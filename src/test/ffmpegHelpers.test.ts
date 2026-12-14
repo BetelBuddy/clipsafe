@@ -97,14 +97,24 @@ describe('ffmpegHelpers', () => {
     expect(getMimeType('clip.mp4')).toBe('video/mp4');
     expect(getMimeType('clip.webm')).toBe('video/webm');
     expect(getMimeType('clip.mov')).toBe('video/quicktime');
+    expect(getMimeType('clip.mkv')).toBe('video/x-matroska');
+    expect(getMimeType('anim.gif')).toBe('image/gif');
     expect(getMimeType('anim.webp')).toBe('image/webp');
     expect(getMimeType('anim.apng')).toBe('image/apng');
     expect(getMimeType('frame.png')).toBe('image/png');
     expect(getMimeType('frame.jpg')).toBe('image/jpeg');
     expect(getMimeType('track.mp3')).toBe('audio/mpeg');
+    expect(getMimeType('track.wav')).toBe('audio/wav');
+    expect(getMimeType('track.ogg')).toBe('audio/ogg');
     expect(getMimeType('track.flac')).toBe('audio/flac');
-    expect(getMimeType('frames.zip')).toBe('application/zip');
+    expect(getMimeType('track.aac')).toBe('audio/aac');
+    expect(getMimeType('track.m4a')).toBe('audio/mp4');
+    expect(getMimeType('subs.srt')).toBe('application/x-subrip');
+    expect(getMimeType('subs.vtt')).toBe('text/vtt');
     expect(getMimeType('report.json')).toBe('application/json');
+    expect(getMimeType('notes.txt')).toBe('text/plain');
+    expect(getMimeType('frames.zip')).toBe('application/zip');
+    expect(getMimeType('CLIP.MP4?download=1')).toBe('video/mp4');
     expect(getMimeType('unknown.xyz')).toBe('application/octet-stream');
   });
 

@@ -49,6 +49,16 @@ export type ToolCategory =
   | 'stabilize-fix'
   | 'ai-smart';
 
+export type ToolCapability =
+  | 'audio'
+  | 'ai'
+  | 'multi-input'
+  | 'analysis'
+  | 'lossless'
+  | 'captions'
+  | 'social'
+  | 'batch';
+
 export interface ToolDef {
   id: string;
   title: string;
@@ -57,6 +67,7 @@ export interface ToolDef {
   icon: LucideIcon;
   keywords: string[];
   route?: string;
+  capabilities?: ToolCapability[];
   component: React.LazyExoticComponent<React.ComponentType<object>>;
 }
 
@@ -551,15 +562,128 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
+const MULTI_INPUT_IDS = new Set([
+  'merge',
+  'pip',
+  'side-by-side',
+  'stack-vertical',
+  'grid-2x2',
+  'grid-3x3',
+  'overlay-blend',
+  'cross-dissolve',
+  'image-overlay',
+  'lut-import',
+]);
+
+const ANALYSIS_IDS = new Set([
+  'metadata',
+  'silence-detect',
+  'scene-detect',
+  'duration-info',
+  'bitrate-graph',
+  'color-histogram',
+  'rgb-parade',
+  'vectorscope',
+  'waveform-monitor',
+  'false-color',
+  'zebra-stripes',
+  'utilities',
+]);
+
+const LOSSLESS_IDS = new Set([
+  'extract-segment',
+  'trim',
+  'split',
+  'merge',
+  'audio-only-export',
+]);
+
+const CATEGORY_TITLE_MAP = new Map<ToolCategory, string>(
+  CATEGORIES.map((c) => [c.id, c.title.toLowerCase()])
+);
+
+/**
+ * Derives accurate capability badges for any registered tool.
+ */
+export function getToolCapabilities(tool: ToolDef): ToolCapability[] {
+  if (tool.capabilities && tool.capabilities.length > 0) {
+    return tool.capabilities;
+  }
+
+  const caps: ToolCapability[] = [];
+
+  if (tool.category === 'ai-smart') {
+    caps.push('ai');
+  }
+  if (tool.category === 'audio' || tool.id === 'audio-only-export' || tool.id.includes('audio')) {
+    caps.push('audio');
+  }
+  if (MULTI_INPUT_IDS.has(tool.id)) {
+    caps.push('multi-input');
+  }
+  if (ANALYSIS_IDS.has(tool.id)) {
+    caps.push('analysis');
+  }
+  if (LOSSLESS_IDS.has(tool.id)) {
+    caps.push('lossless');
+  }
+  if (tool.category === 'captions' || tool.id === 'subtitles') {
+    caps.push('captions');
+  }
+  if (tool.category === 'social-export') {
+    caps.push('social');
+  }
+
+  // Single-input non-analysis tools support batch processing
+  if (!MULTI_INPUT_IDS.has(tool.id) && !ANALYSIS_IDS.has(tool.id) && tool.id !== 'video-link-transcript') {
+    caps.push('batch');
+  }
+
+  return caps;
+}
+
 export function searchTools(query: string): ToolDef[] {
   const q = query.toLowerCase().trim();
   if (!q) return TOOLS;
-  return TOOLS.filter(
-    (t) =>
-      t.title.toLowerCase().includes(q) ||
-      t.description.toLowerCase().includes(q) ||
-      t.keywords.some((k) => k.includes(q))
-  );
+
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const scored: { tool: ToolDef; score: number }[] = [];
+
+  for (const tool of TOOLS) {
+    const title = tool.title.toLowerCase();
+    const desc = tool.description.toLowerCase();
+    const catTitle = CATEGORY_TITLE_MAP.get(tool.category) || '';
+    const keywords = tool.keywords;
+
+    const allTokensMatch = tokens.every(
+      (tok) =>
+        title.includes(tok) ||
+        desc.includes(tok) ||
+        catTitle.includes(tok) ||
+        tool.id.includes(tok) ||
+        keywords.some((k) => k.includes(tok))
+    );
+
+    if (!allTokensMatch) continue;
+
+    let score = 0;
+    if (title === q || tool.id === q) score += 100;
+    else if (title.startsWith(q)) score += 60;
+    else if (title.includes(q)) score += 40;
+
+    for (const tok of tokens) {
+      if (title.includes(tok)) score += 15;
+      if (keywords.some((k) => k === tok)) score += 12;
+      else if (keywords.some((k) => k.includes(tok))) score += 6;
+      if (desc.includes(tok)) score += 4;
+      if (catTitle.includes(tok)) score += 3;
+    }
+
+    scored.push({ tool, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((s) => s.tool);
 }
 
 export function getToolsByCategory(category: ToolCategory): ToolDef[] {
