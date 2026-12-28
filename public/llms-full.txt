@@ -396,11 +396,11 @@ Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller
 
 ### AI Smart (9)
 - [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance): Automatic visual enhancement
-- [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): AI-style smart crop and framing
+- [Center Aspect Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): Crop video to vertical, square, or portrait aspect ratios with horizontal offset
 - [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai): Automatic color correction
 - [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur): Blur object regions
 - [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom): Face-follow zoom style effect
 - [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): Automatic reframing for socials
-- [Background Remove](https://clipsafe-edit.vercel.app/app/background-remove): Background removal by keying
-- [Upscale AI](https://clipsafe-edit.vercel.app/app/upscale-ai): AI-style detail upscaling
+- [Chroma Key Removal](https://clipsafe-edit.vercel.app/app/background-remove): Remove solid color backgrounds with FFmpeg chromakey and replace with a custom color
+- [Sharpened Upscale](https://clipsafe-edit.vercel.app/app/upscale-ai): Upscale resolution using Lanczos interpolation, denoise, and unsharp mask
 - [Video Link & Transcript Studio](https://clipsafe-edit.vercel.app/app/video-link-transcript): 100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)

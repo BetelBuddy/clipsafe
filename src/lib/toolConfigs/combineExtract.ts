@@ -16,9 +16,9 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
     badge: 'Multi-Video',
     multiInput: {
       label: 'Overlay / Inset Video Clip',
-      description: 'Add a 2nd video to place inside the main video (or leave empty to preview PiP with the same clip).',
+      description: 'Upload a second video clip to place inside the main video.',
       accept: 'video/*',
-      minExtra: 0,
+      minExtra: 1,
       maxExtra: 1,
     },
     params: [
@@ -44,11 +44,9 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         'bottom-right': `W-w-${m}:H-h-${m}`,
       };
       const xy = posMap[String(p.position)] || posMap['bottom-right'];
-      const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
-      const extraInputs = hasSecond ? [ctx!.extraVideoNames![0]] : undefined;
-      const srcIdx = hasSecond ? '[1:v]' : '[0:v]';
-      const fc = `${srcIdx}scale=${pipW}:-2[pip];[0:v][pip]overlay=${xy}:shortest=1`;
-      return buildVideoFilterArgs(fc, p, ext, { extraInputs, filterComplex: true, prefix: 'pip' });
+      const secondInput = ctx?.extraVideoNames?.[0] || 'input_1';
+      const fc = `[1:v]scale=${pipW}:-2[pip];[0:v][pip]overlay=${xy}:shortest=1`;
+      return buildVideoFilterArgs(fc, p, ext, { extraInputs: [secondInput], filterComplex: true, prefix: 'pip' });
     },
   },
 

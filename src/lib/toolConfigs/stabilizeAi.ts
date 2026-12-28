@@ -235,8 +235,9 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
 
   SmartCropAiTool: {
     id: 'smart-crop-ai',
-    title: 'Smart Crop & Subject Framing',
-    description: 'Intelligently crop video to vertical, square, or portrait ratios with horizontal subject focus offset.',
+    title: 'Center Aspect Crop',
+    description: 'Crop video to vertical, square, or portrait aspect ratios with configurable horizontal focus offset using FFmpeg crop.',
+    badge: 'Filter Preset',
     params: [
       { id: 'ratio', label: 'Target Aspect Ratio', type: 'select', defaultValue: '9:16', options: [
         { label: '9:16 Vertical (TikTok / Reels)', value: '9:16' },
@@ -342,8 +343,9 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
 
   BackgroundRemoveTool: {
     id: 'background-remove',
-    title: 'Background Remove / Replace',
-    description: 'Key out solid studio backgrounds and replace with any custom solid color backdrop.',
+    title: 'Chroma Key Removal',
+    description: 'Key out green screen or solid color backgrounds using FFmpeg chromakey and composite over a custom color backdrop.',
+    badge: 'Chroma Key',
     params: [
       { id: 'keyColor', label: 'Background Color to Remove', type: 'color', defaultValue: '#00ff00' },
       { id: 'similarity', label: 'Color Tolerance', type: 'slider', defaultValue: 0.22, min: 0.04, max: 0.55, step: 0.02 },
@@ -366,12 +368,13 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
 
   UpscaleAiTool: {
     id: 'upscale-ai',
-    title: 'Detail-Preserving Upscaler',
-    description: 'Upscale low-res video with Lanczos interpolation, noise cleanup, and adaptive edge sharpening.',
+    title: 'Sharpened Upscale',
+    description: 'Upscale video resolution using FFmpeg Lanczos interpolation, optional hqdn3d denoise, and unsharp edge sharpening.',
+    badge: 'Filter Preset',
     params: [
       { id: 'scale', label: 'Upscale Factor', type: 'select', defaultValue: '2', options: [
-        { label: '1.5× Upscale', value: '1.5' },
-        { label: '2× Super Resolution', value: '2' },
+        { label: '1.5× Lanczos Upscale', value: '1.5' },
+        { label: '2× Lanczos Upscale', value: '2' },
       ] },
       { id: 'sharpen', label: 'Detail Recovery', type: 'slider', defaultValue: 0.9, min: 0, max: 2.2, step: 0.1 },
       { id: 'denoise', label: 'Pre-Upscale Denoise', type: 'slider', defaultValue: 2.5, min: 0, max: 8, step: 0.5 },

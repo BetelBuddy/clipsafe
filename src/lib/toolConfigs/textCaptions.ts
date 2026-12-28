@@ -2,8 +2,8 @@ import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import {
   buildDrawtextFilter,
   ensureEven,
+  parseSRT,
   sanitizeColor,
-  validateTimeRange,
 } from '@/lib/ffmpegHelpers';
 import {
   buildVideoFilterArgs,
@@ -83,12 +83,12 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
 
   ImageOverlayTool: {
     id: 'image-overlay',
-    title: 'Image / Logo Overlay',
-    description: 'Overlay a real PNG/JPG logo or watermark image onto your video with position, scale, and opacity controls.',
+    title: 'Image Overlay',
+    description: 'Overlay an image (watermark/logo) at a specified position on your video.',
     extraFile: {
       id: 'overlayImage',
-      label: 'Overlay Image / Logo (PNG, JPG, WebP)',
-      description: 'Upload a transparent PNG logo or image to composite over the video.',
+      label: 'Overlay Image',
+      description: 'Supports PNG, JPG, WebP',
       accept: 'image/png,image/jpeg,image/webp',
       mountName: 'overlay_img',
       required: true,
@@ -647,35 +647,67 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
 
   SrtBurnInTool: {
     id: 'srt-burn-in',
-    title: 'Timed Caption Burn-In',
-    description: 'Burn a timed subtitle cue into a specific start–end window with customizable typography.',
+    title: 'SRT Burn-In',
+    description: 'Upload an .srt or .vtt subtitle file and burn timed captions directly into your video.',
+    extraFile: {
+      id: 'subtitleFile',
+      label: 'Subtitle File (.srt / .vtt)',
+      description: 'Supports SubRip (.srt) and WebVTT (.vtt) subtitle files.',
+      accept: '.srt,.vtt,text/plain',
+      mountName: 'subtitles.srt',
+      required: true,
+    },
     params: [
-      { id: 'text', label: 'Subtitle Text', type: 'text', defaultValue: 'Timed subtitle line' },
-      { id: 'startTime', label: 'Start Time', type: 'number', defaultValue: 0, min: 0, max: 3600, step: 0.1, unit: 's' },
-      { id: 'endTime', label: 'End Time', type: 'number', defaultValue: 5, min: 0.1, max: 3600, step: 0.1, unit: 's' },
-      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 40, min: 16, max: 100, step: 2, unit: 'px' },
+      { id: 'size', label: 'Font Size', type: 'slider', defaultValue: 36, min: 16, max: 100, step: 2, unit: 'px' },
       { id: 'color', label: 'Text Color', type: 'color', defaultValue: '#ffffff' },
+      { id: 'position', label: 'Position', type: 'select', defaultValue: 'bottom', options: [
+        { label: 'Bottom', value: 'bottom' },
+        { label: 'Top', value: 'top' },
+      ] },
       { id: 'box', label: 'Subtitle Background Box', type: 'toggle', defaultValue: true },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    validate: (p, ctx) => {
-      if (!String(p.text || '').trim()) return 'Subtitle text cannot be empty.';
-      return validateTimeRange(Number(p.startTime), Number(p.endTime), ctx.duration);
+    validate: (_p, ctx) => {
+      if (!ctx.hasExtraFile) return 'Please upload an .srt or .vtt subtitle file first.';
+      const cues = parseSRT(ctx.extraFileText || '');
+      if (cues.length === 0) return 'No valid SRT/VTT subtitle cues found in the uploaded file.';
+      return null;
     },
-    getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
-    buildArgs: (p, ext) => {
-      const dt = buildDrawtextFilter({
-        text: String(p.text),
+    buildArgs: (p, ext, ctx) => {
+      const y = p.position === 'top' ? '36' : 'h-text_h-48';
+      const cues = ctx?.extraFileText ? parseSRT(ctx.extraFileText) : [];
+      if (cues.length > 0) {
+        const filters = cues.map((cue) =>
+          buildDrawtextFilter({
+            text: cue.text,
+            fontSize: Number(p.size),
+            fontColor: String(p.color),
+            borderW: 2,
+            borderColor: 'black',
+            box: Boolean(p.box),
+            boxColor: 'black@0.65',
+            boxBorderW: 8,
+            x: '(w-text_w)/2',
+            y,
+            enable: `between(t,${cue.start.toFixed(3)},${cue.end.toFixed(3)})`,
+          })
+        );
+        return buildVideoFilterArgs(filters.join(','), p, ext, { prefix: 'srt_burned' });
+      }
+      const fallback = buildDrawtextFilter({
+        text: 'Subtitle cue',
         fontSize: Number(p.size),
         fontColor: String(p.color),
         borderW: 2,
+        borderColor: 'black',
         box: Boolean(p.box),
         boxColor: 'black@0.65',
         boxBorderW: 8,
-        enable: `between(t,${p.startTime},${p.endTime})`,
+        x: '(w-text_w)/2',
+        y,
       });
-      return buildVideoFilterArgs(dt, p, ext, { prefix: 'timed_subtitle' });
+      return buildVideoFilterArgs(fallback, p, ext, { prefix: 'srt_burned' });
     },
   },
 
