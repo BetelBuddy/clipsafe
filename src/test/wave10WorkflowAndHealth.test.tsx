@@ -13,6 +13,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { generateSampleVideoFile } from '@/lib/sampleMedia';
+import { loadVideoFileIntoStore, toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   evaluateFileSizeGuard,
   evaluateFormatDecodeGuidance,
@@ -339,5 +340,70 @@ describe('Wave 10: Tool Chaining, Sample Onboarding, Large-File Guards & React 1
       const content = fs.readFileSync(path.join(uiDir, file), 'utf-8');
       expect(content, `${file} still uses React.ElementRef`).not.toContain('React.ElementRef');
     }
+  });
+
+  it('sanitizes blob URLs and rejects non-blob URLs in loadVideoFileIntoStore', async () => {
+    expect(toSafeBlobUrl('blob:https://clipsafe.example/abc-123')).toBe(
+      'blob:https://clipsafe.example/abc-123',
+    );
+    expect(toSafeBlobUrl('blob:https://clipsafe.example/abc<script>')).toBe(
+      'blob:https://clipsafe.example/abcscript',
+    );
+    expect(toSafeBlobUrl('javascript:alert(1)')).toBeNull();
+    expect(toSafeBlobUrl('https://clipsafe.example/video.mp4')).toBeNull();
+    expect(toSafeBlobUrl('not-a-valid-url')).toBeNull();
+
+    // 1) Valid blob: URL assigns sanitized src and probes video metadata
+    let assignedSrc: string | null = null;
+    const origCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(((tagName: string) => {
+      const el = origCreateElement(tagName);
+      if (tagName === 'video') {
+        Object.defineProperty(el, 'duration', { value: 12.5, configurable: true });
+        Object.defineProperty(el, 'videoWidth', { value: 1920, configurable: true });
+        Object.defineProperty(el, 'videoHeight', { value: 1080, configurable: true });
+        Object.defineProperty(el, 'src', {
+          set(val: string) {
+            assignedSrc = val;
+            queueMicrotask(() => {
+              el.onloadedmetadata?.(new Event('loadedmetadata'));
+            });
+          },
+          configurable: true,
+        });
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    const validFile = new File(['video-data'], 'valid.mp4', { type: 'video/mp4' });
+    const onLoadedValid = vi.fn();
+    await loadVideoFileIntoStore(validFile, { onFileLoaded: onLoadedValid });
+
+    expect(assignedSrc).toBe('blob:mock-object-url');
+    expect(onLoadedValid).toHaveBeenCalledWith(validFile);
+    expect(useVideoStore.getState().fileDuration).toBe(12.5);
+    expect(useVideoStore.getState().fileWidth).toBe(1920);
+    expect(useVideoStore.getState().fileHeight).toBe(1080);
+    expect(useVideoStore.getState().fileDecodeFailed).toBe(false);
+
+    // 2) Non-blob URL skips video.src assignment and resolves immediately with fallback metadata
+    assignedSrc = null;
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => 'javascript:alert(1)'),
+    });
+
+    const fallbackFile = new File(['video-data'], 'fallback.mp4', { type: 'video/mp4' });
+    const onLoadedFallback = vi.fn();
+    await loadVideoFileIntoStore(fallbackFile, { onFileLoaded: onLoadedFallback, timeoutMs: 5000 });
+
+    expect(assignedSrc).toBeNull();
+    expect(onLoadedFallback).toHaveBeenCalledWith(fallbackFile);
+    expect(useVideoStore.getState().fileName).toBe('fallback.mp4');
+    expect(useVideoStore.getState().fileDuration).toBe(0);
+    expect(useVideoStore.getState().fileWidth).toBe(0);
+    expect(useVideoStore.getState().fileHeight).toBe(0);
+    expect(useVideoStore.getState().fileDecodeFailed).toBe(false);
   });
 });
