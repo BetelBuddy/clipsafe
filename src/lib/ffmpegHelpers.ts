@@ -7,7 +7,20 @@ import {
   escapeDrawtext as sanitizeEscapeDrawtext,
   sanitizeColor as strictSanitizeColor,
   sanitizeNumber,
+  sanitizeFontPath,
+  sanitizeFilePath,
+  sanitizeExpression,
+  EVEN_DIMENSIONS_SCALE_FILTER,
+  buildEvenScaleFilter,
 } from './ffmpegSanitize';
+
+export {
+  sanitizeFontPath,
+  sanitizeFilePath,
+  sanitizeExpression,
+  EVEN_DIMENSIONS_SCALE_FILTER,
+  buildEvenScaleFilter,
+};
 
 export const FFMPEG_FONT_PATH = '/font.ttf';
 export const PUBLIC_FONT_URL = '/fonts/DejaVuSans-Bold.ttf';
@@ -34,6 +47,10 @@ export interface RunFFmpegOptions {
   analyzeOnly?: boolean;
   /** Retry automatically without audio args if input has no audio stream */
   allowZeroAudioFallback?: boolean;
+  /** When false, skips mutating global outputUrl/overlay state (useful for batch runs). Defaults to true. */
+  updateStoreOutput?: boolean;
+  /** When false, runs without showing the full-screen ProcessingOverlay. Defaults to true. */
+  showOverlay?: boolean;
 }
 
 /**
@@ -95,8 +112,9 @@ export interface DrawtextOptions {
  * so it renders reliably in FFmpeg.wasm without system fonts.
  */
 export function buildDrawtextFilter(opts: DrawtextOptions): string {
+  const safeFontFile = opts.fontFile ? sanitizeFontPath(opts.fontFile, FFMPEG_FONT_PATH) : FFMPEG_FONT_PATH;
   const parts: string[] = [
-    `fontfile=${opts.fontFile || FFMPEG_FONT_PATH}`,
+    `fontfile=${safeFontFile}`,
   ];
 
   if (opts.rawText !== undefined) {
@@ -251,7 +269,8 @@ export function getVideoEncodeArgs(
  * Complete MIME type lookup by filename or extension.
  */
 export function getMimeType(filename: string): string {
-  const ext = filename.split('.').pop()?.toLowerCase() || '';
+  const cleaned = String(filename ?? '').trim().split(/[?#]/)[0];
+  const ext = cleaned.split('.').pop()?.toLowerCase() || '';
   const map: Record<string, string> = {
     mp4: 'video/mp4',
     m4v: 'video/mp4',
@@ -727,22 +746,64 @@ function usesAudioOnlyComplexFilter(args: string[]): boolean {
   return false;
 }
 
+function usesExplicitAudioMap(args: string[]): boolean {
+  for (let i = 0; i < args.length - 1; i++) {
+    if (args[i] === '-map') {
+      const target = args[i + 1] || '';
+      if (/:a(?::\d+)?$/.test(target) && !target.endsWith('?')) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
- * Returns true if the command applies an audio filter or audio-only visualization
- * and therefore needs to know whether the input clip contains an audio stream.
+ * Converts required audio stream mappings (e.g. `-map 0:a`) into optional mappings
+ * (`-map 0:a?`) so commands don't fail on silent/video-only inputs.
+ */
+export function makeOptionalAudioMaps(args: string[]): string[] {
+  const next = [...args];
+  for (let i = 0; i < next.length - 1; i++) {
+    if (next[i] === '-map') {
+      const target = next[i + 1] || '';
+      if (/:a(?::\d+)?$/.test(target) && !target.endsWith('?')) {
+        next[i + 1] = `${target}?`;
+      }
+    }
+  }
+  return next;
+}
+
+/**
+ * Returns true if the command applies an audio filter, audio-only extraction (`-vn`),
+ * explicit non-optional audio stream mapping, or audio-only visualization and therefore
+ * needs to know whether the input clip contains an audio stream.
  */
 export function commandRequiresAudioProbe(args: string[]): boolean {
+  if (args.includes('-an')) {
+    return false;
+  }
+  if (args.includes('-vn')) {
+    return true;
+  }
   if (args.some((arg) => AUDIO_FILTER_FLAGS.has(arg))) {
+    return true;
+  }
+  if (usesExplicitAudioMap(args)) {
     return true;
   }
   return usesAudioOnlyComplexFilter(args);
 }
 
 /**
- * Returns true if the command is an audio-only processing tool (has an audio filter
- * without any video filter, or runs an audio-only visualizer).
+ * Returns true if the command is an audio-only processing tool (drops video via `-vn`,
+ * has an audio filter without any video filter, or runs an audio-only visualizer).
  */
 export function isAudioOnlyCommand(args: string[]): boolean {
+  if (args.includes('-vn')) {
+    return true;
+  }
   if (usesAudioOnlyComplexFilter(args)) {
     return true;
   }
@@ -754,7 +815,7 @@ export function isAudioOnlyCommand(args: string[]): boolean {
 /**
  * Adapts FFmpeg arguments for a silent input clip (no audio stream):
  * - For audio-only tools, throws a user-facing error explaining that the clip has no audio track.
- * - For mixed video + audio tools, strips audio filters/codec flags and inserts `-an`.
+ * - For mixed video + audio tools, strips audio filters/codec/map flags and inserts `-an`.
  */
 export function adaptArgsForSilentClip(args: string[]): string[] {
   if (!commandRequiresAudioProbe(args)) {
@@ -769,6 +830,10 @@ export function adaptArgsForSilentClip(args: string[]): string[] {
   for (let i = 0; i < args.length; i++) {
     const token = args[i];
     if (AUDIO_OPTION_FLAGS_WITH_VALUE.has(token)) {
+      i++;
+      continue;
+    }
+    if (token === '-map' && args[i + 1] && /:a/.test(args[i + 1])) {
       i++;
       continue;
     }

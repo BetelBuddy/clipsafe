@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 
 export type JobStatus = 'idle' | 'running' | 'cancelled' | 'error';
+export type ProcessingStage = 'idle' | 'loading' | 'staging' | 'encoding' | 'finalizing';
 
 export interface LastJobDescriptor {
   label: string;
@@ -12,6 +13,7 @@ export interface OutputExtra {
   duration?: number | null;
   framePreviews?: string[];
   frameCount?: number;
+  processingMs?: number | null;
 }
 
 interface VideoState {
@@ -34,6 +36,8 @@ interface VideoState {
   processingProgress: number;
   processingLog: string[];
   processingLabel: string;
+  processingStage: ProcessingStage;
+  processingStartedAt: number | null;
   jobStatus: JobStatus;
   jobError: ClassifiedFFmpegError | null;
   lastJob: LastJobDescriptor | null;
@@ -45,13 +49,15 @@ interface VideoState {
   outputDuration: number | null;
   outputFramePreviews: string[];
   outputFrameCount: number;
+  outputProcessingMs: number | null;
 
   // Actions
   setFFmpegState: (loaded: boolean, loading: boolean) => void;
   setFFmpegError: (error: ClassifiedFFmpegError | null) => void;
   setFile: (file: File, meta: { url: string; duration: number; width: number; height: number; size: number; name: string }) => void;
   clearFile: () => void;
-  setProcessing: (v: boolean, label?: string) => void;
+  setProcessing: (v: boolean, label?: string, stage?: ProcessingStage) => void;
+  setProcessingStage: (stage: ProcessingStage, label?: string) => void;
   setProgress: (p: number) => void;
   setJobStatus: (status: JobStatus) => void;
   setJobError: (error: ClassifiedFFmpegError | null) => void;
@@ -78,6 +84,8 @@ export const useVideoStore = create<VideoState>((set) => ({
   processingProgress: 0,
   processingLog: [],
   processingLabel: '',
+  processingStage: 'idle',
+  processingStartedAt: null,
   jobStatus: 'idle',
   jobError: null,
   lastJob: null,
@@ -87,6 +95,7 @@ export const useVideoStore = create<VideoState>((set) => ({
   outputDuration: null,
   outputFramePreviews: [],
   outputFrameCount: 0,
+  outputProcessingMs: null,
 
   setFFmpegState: (loaded, loading) => set((s) => ({
     ffmpegLoaded: loaded,
@@ -108,21 +117,29 @@ export const useVideoStore = create<VideoState>((set) => ({
     outputDuration: null,
     outputFramePreviews: [],
     outputFrameCount: 0,
+    outputProcessingMs: null,
     jobError: null,
     jobStatus: 'idle',
   }),
   clearFile: () => set({
     file: null, fileUrl: null, fileDuration: 0, fileWidth: 0, fileHeight: 0, fileSize: 0, fileName: '',
-    outputUrl: null, outputSize: 0, outputFileName: '', outputDuration: null, outputFramePreviews: [], outputFrameCount: 0,
+    outputUrl: null, outputSize: 0, outputFileName: '', outputDuration: null, outputFramePreviews: [], outputFrameCount: 0, outputProcessingMs: null,
+    processingStage: 'idle', processingStartedAt: null,
     jobError: null, jobStatus: 'idle', lastJob: null,
   }),
-  setProcessing: (v, label) => set((s) => ({
+  setProcessing: (v, label, stage) => set((s) => ({
     isProcessing: v,
     processingLabel: label !== undefined ? label : (v ? s.processingLabel : ''),
     processingProgress: v ? 0 : s.processingProgress,
     processingLog: v ? [] : s.processingLog,
+    processingStage: v ? (stage ?? (s.processingStage === 'idle' ? 'staging' : s.processingStage)) : 'idle',
+    processingStartedAt: v ? (s.processingStartedAt ?? Date.now()) : null,
     jobStatus: v ? 'running' : s.jobStatus,
     jobError: v ? null : s.jobError,
+  })),
+  setProcessingStage: (stage, label) => set((s) => ({
+    processingStage: stage,
+    processingLabel: label !== undefined ? label : s.processingLabel,
   })),
   setProgress: (p) => set({ processingProgress: p }),
   setJobStatus: (status) => set({ jobStatus: status }),
@@ -139,7 +156,10 @@ export const useVideoStore = create<VideoState>((set) => ({
     outputDuration: extra?.duration ?? null,
     outputFramePreviews: extra?.framePreviews ?? [],
     outputFrameCount: extra?.frameCount ?? 0,
+    outputProcessingMs: extra?.processingMs ?? null,
     isProcessing: false,
+    processingStage: 'idle',
+    processingStartedAt: null,
     jobStatus: 'idle',
     jobError: null,
   }),
@@ -150,6 +170,7 @@ export const useVideoStore = create<VideoState>((set) => ({
     outputDuration: null,
     outputFramePreviews: [],
     outputFrameCount: 0,
+    outputProcessingMs: null,
   }),
   appendLog: (log) => set((s) => ({ processingLog: [...s.processingLog.slice(-100), log] })),
   clearLogs: () => set({ processingLog: [] }),

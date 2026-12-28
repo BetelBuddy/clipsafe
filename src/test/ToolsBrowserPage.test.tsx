@@ -70,4 +70,16 @@ describe("ToolsBrowserPage", () => {
     const unfavButton = screen.getByRole("button", { name: /remove trim.*from favorites/i });
     expect(unfavButton).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("supports multi-word search, renders capability badges, and focuses search on '/' shortcut", () => {
+    renderToolsBrowser();
+
+    const searchInput = screen.getByRole("searchbox", { name: /search tools/i });
+    fireEvent.keyDown(window, { key: "/" });
+    expect(document.activeElement).toBe(searchInput);
+
+    fireEvent.change(searchInput, { target: { value: "audio fade" } });
+    expect(screen.getByRole("heading", { name: /audio fade/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Audio").length).toBeGreaterThan(0);
+  });
 });

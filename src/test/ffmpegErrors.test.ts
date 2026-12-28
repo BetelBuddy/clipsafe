@@ -52,6 +52,28 @@ describe('classifyFFmpegError', () => {
     expect(err.suggestion).toMatch(/filter|settings/i);
   });
 
+  it('classifies missing audio stream errors accurately', () => {
+    const err = classifyFFmpegError(
+      new Error('This clip has no audio track. Please upload a file that contains audio to use this tool.'),
+      [],
+      'job'
+    );
+    expect(err.category).toBe('audio');
+    expect(err.title).toBe('Missing audio track');
+    expect(err.suggestion).toMatch(/audio track/i);
+  });
+
+  it('classifies invalid parameter errors accurately', () => {
+    const err = classifyFFmpegError(
+      new Error('End time must be greater than start time.'),
+      [],
+      'job'
+    );
+    expect(err.category).toBe('params');
+    expect(err.title).toBe('Invalid tool parameters');
+    expect(err.suggestion).toMatch(/Reset Defaults/i);
+  });
+
   it('falls back to unknown category for unrecognized errors', () => {
     const err = classifyFFmpegError(new Error('Something unexpected happened'), ['raw line'], 'job');
     expect(err.category).toBe('unknown');
