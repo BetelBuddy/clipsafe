@@ -1,0 +1,83 @@
+{
+  "path": "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+  "routeType": "guides",
+  "slug": "auto-reframe-video-for-tiktok-reels-shorts",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open SmartCrop Auto-Reframe",
+  "secondaryCtaPath": "/app/tiktok-9-16",
+  "secondaryCtaLabel": "Open TikTok 9:16 Exporter",
+  "title": "Auto-Reframe Landscape Video to 9:16 for TikTok, Reels & Shorts | ClipSafe",
+  "description": "Convert 16:9 horizontal videos into 9:16 TikTok, Instagram Reels, YouTube Shorts, 1:1 square, or 4:5 feed clips locally with SmartCrop Auto-Reframe and post-crop ASS caption burn-in.",
+  "h1": "Auto-Reframe Landscape Video to 9:16 for TikTok, Reels & Shorts",
+  "subtitle": "Turn 16:9 widescreen footage into vertical 9:16, 1:1 square, and 4:5 social clips with local subject-aware SmartCrop and crisp post-crop ASS captions.",
+  "directAnswer": "ClipSafe's SmartCrop Auto-Reframe converts 16:9 landscape videos into 9:16 (TikTok, Instagram Reels, YouTube Shorts), 1:1 square, and 4:5 Instagram feed aspect ratios entirely in your browser. Choose between Auto-Reframe, Center Crop, or Letterbox framing in Batch Export, with even-dimension H.264 alignment and post-crop ASS caption burn-in so subtitles stay sharp and properly positioned.",
+  "sourceFormat": "16:9 Landscape Video",
+  "targetFormat": "9:16 / 1:1 / 4:5 SmartCrop Social Export",
+  "comparison": [
+    {
+      "aspect": "Framing Intelligence",
+      "from": "Blind center crop cuts off off-center speakers or action",
+      "to": "3-way framing: Auto-Reframe (SmartCrop), Center Crop, or Letterbox"
+    },
+    {
+      "aspect": "Caption Burn-In Quality",
+      "from": "Captions burned before cropping get clipped at the edges",
+      "to": "Post-crop ASS subtitle burn-in renders crisp text inside the final frame"
+    },
+    {
+      "aspect": "Multi-Platform Batch Export",
+      "from": "Re-export manually for each social network",
+      "to": "Batch export 9:16, 1:1, and 4:5 variants locally with cached SmartCrop regions"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Cloud AI reframing tools upload footage and charge per minute",
+      "to": "100% local in-browser FFmpeg.wasm processing—free and watermark-free"
+    }
+  ],
+  "pitfalls": [
+    "Always burn captions AFTER cropping so vertical 9:16 subtitles are never clipped by the horizontal-to-vertical crop box—ClipSafe handles this automatically.",
+    "H.264 (yuv420p) requires even pixel dimensions; ClipSafe's SmartCrop automatically snaps crop and output sizes to even dimensions for universal mobile playback.",
+    "Use Letterbox mode for slides or screen recordings with edge-to-edge UI text, and Auto-Reframe mode for talking-head or action clips."
+  ],
+  "howTo": [
+    {
+      "name": "Import your 16:9 video into ClipSafe Editor",
+      "text": "Open /editor and drop your landscape video onto the timeline. Add on-device Whisper auto-captions if desired."
+    },
+    {
+      "name": "Open Batch Export and select target aspect ratios",
+      "text": "Choose 9:16 (TikTok, Reels, YouTube Shorts), 1:1 (Square), or 4:5 (Instagram Feed)."
+    },
+    {
+      "name": "Choose Auto-Reframe (SmartCrop)",
+      "text": "Select Auto-Reframe (or Center Crop / Letterbox) to keep the main subject centered automatically."
+    },
+    {
+      "name": "Export locally with post-crop ASS captions",
+      "text": "Click Export to render H.264 MP4 files locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which social aspect ratios does ClipSafe SmartCrop support?",
+      "answer": "ClipSafe supports 9:16 vertical (TikTok, Instagram Reels, YouTube Shorts), 1:1 square, 4:5 Instagram feed, and 16:9 widescreen exports."
+    },
+    {
+      "question": "Will my subtitles get cut off when reframing from 16:9 to 9:16?",
+      "answer": "No. ClipSafe's export pipeline runs ASS caption burn-in after resolution scaling and cropping, so captions always fit cleanly inside the final 9:16 frame."
+    },
+    {
+      "question": "Does SmartCrop Auto-Reframe upload my video to a server?",
+      "answer": "No. Subject analysis, cropping, scaling, and H.264 encoding all execute locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/tiktok-9-16",
+    "/app/instagram-reels",
+    "/app/youtube-shorts",
+    "/guides/ai-auto-captions-without-api-key"
+  ]
+}

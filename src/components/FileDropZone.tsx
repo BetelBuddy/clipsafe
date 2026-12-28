@@ -2,7 +2,7 @@ import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { Upload, Film, X, AlertCircle } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
-import { formatBytes, formatTime } from '@/lib/ffmpeg';
+import { formatBytes, formatTime } from '@/lib/formatBytes';
 import {
   formatRejectedFilesMessage,
   isFileAccepted,

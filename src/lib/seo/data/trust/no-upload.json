@@ -5,7 +5,7 @@
   "description": "Discover how ClipSafe edits, converts, and compresses video directly in your browser using FFmpeg.wasm and WebAssembly—with zero file uploads to any cloud server.",
   "h1": "How 100% No-Upload Browser Video Processing Works",
   "subtitle": "Your files never cross the network. Every frame is decoded, filtered, and encoded locally inside your browser sandbox.",
-  "directAnswer": "ClipSafe uses FFmpeg compiled to WebAssembly (FFmpeg.wasm) and browser memory buffers so your video files are read directly from your disk into local RAM, processed by your own CPU, and saved back to your device without a single byte ever being uploaded.",
+  "directAnswer": "ClipSafe uses FFmpeg compiled to WebAssembly (FFmpeg.wasm), self-hosted on-device Whisper ONNX (WebAssembly + WebGPU q8), and local IndexedDB autosave so your video files, transcripts, and timeline projects stay strictly on your device without a single media byte ever being uploaded.",
   "priority": "0.85",
   "changefreq": "monthly",
   "howTo": [

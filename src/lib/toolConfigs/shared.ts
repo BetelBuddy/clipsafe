@@ -16,7 +16,7 @@ export const OUTPUT_FORMAT_PARAM: ToolParam = {
 
 export const QUALITY_CRF_PARAM: ToolParam = {
   id: 'crf',
-  label: 'Quality (CRF — lower is sharper)',
+  label: 'Quality (CRF — lower is sharper, 18–28 recommended)',
   type: 'slider',
   defaultValue: 22,
   min: 14,

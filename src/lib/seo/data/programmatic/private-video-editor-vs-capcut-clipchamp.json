@@ -1,0 +1,83 @@
+{
+  "path": "/guides/private-video-editor-vs-capcut-clipchamp",
+  "routeType": "guides",
+  "slug": "private-video-editor-vs-capcut-clipchamp",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Launch Private Browser Editor",
+  "secondaryCtaPath": "/compare",
+  "secondaryCtaLabel": "View Full Comparison Table",
+  "title": "ClipSafe vs CapCut & Clipchamp: 100% Private Browser Video Editor | ClipSafe",
+  "description": "Compare ClipSafe against CapCut Web and Microsoft Clipchamp on zero-upload privacy, zero-key on-device Whisper auto-captions, native xfade transitions, interactive canvas text, NLE track controls, and offline PWA support.",
+  "h1": "ClipSafe vs CapCut & Clipchamp: 100% Private Browser Video Editor",
+  "subtitle": "Get multi-track NLE editing, native transitions, on-canvas text, SmartCrop 9:16 reframing, and on-device Whisper captions—without cloud accounts, watermarks, or uploading footage.",
+  "directAnswer": "Unlike CapCut Web and Microsoft Clipchamp—which require user accounts, upload or sync media to cloud infrastructure, and gate auto-captions or exports behind subscriptions—ClipSafe is a 100% local, open-source (MIT), WCAG 2.2 AA accessible browser video editor. It runs FFmpeg.wasm and self-hosted Whisper ONNX directly on your device with zero uploads, native xfade transitions, interactive on-canvas text editing, full track lock/mute/solo/reorder controls, IndexedDB autosave, and offline PWA support.",
+  "sourceFormat": "CapCut Web & Clipchamp",
+  "targetFormat": "ClipSafe (100% Local Browser NLE)",
+  "comparison": [
+    {
+      "aspect": "Account & Cloud Sync",
+      "from": "Mandatory ByteDance or Microsoft account login to edit/export",
+      "to": "Zero account required; projects autosave locally in IndexedDB"
+    },
+    {
+      "aspect": "AI Auto-Captions",
+      "from": "Cloud-uploaded audio; increasingly paywalled on CapCut Pro tiers",
+      "to": "100% free, zero-key on-device Whisper ONNX (WebGPU & WASM q8)"
+    },
+    {
+      "aspect": "Timeline & NLE Controls",
+      "from": "Proprietary web timelines with cloud asset dependencies",
+      "to": "Multi-track NLE with native xfade transitions, on-canvas drag/resize text, track lock/mute/solo/visibility/reorder"
+    },
+    {
+      "aspect": "Offline & Accessibility",
+      "from": "Requires active internet connection; proprietary closed source",
+      "to": "Offline PWA (~446 KiB app-shell precache), WCAG 2.2 AA accessible, MIT open source"
+    }
+  ],
+  "pitfalls": [
+    "Confidential client recordings, medical/legal clips, and pre-launch product demos should never be uploaded to consumer cloud editors with broad content licenses.",
+    "Browser RAM limits very large multi-gigabyte 4K cinema timelines; for typical social, YouTube, podcast, and product videos, local FFmpeg.wasm runs immediately with zero upload wait.",
+    "ClipSafe's unified IndexedDB autosave protects your timeline across tab refreshes and cross-route handoffs without syncing a single byte to external servers."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Editor directly in your browser",
+      "text": "Navigate to /editor with no sign-up, download, or cloud workspace setup."
+    },
+    {
+      "name": "Import clips and arrange tracks locally",
+      "text": "Drop video, audio, or image files onto the multi-track timeline. Reorder, lock, mute, solo, or hide tracks with full undo/redo history."
+    },
+    {
+      "name": "Add transitions, on-canvas text, and auto-captions",
+      "text": "Click timeline seams to add native xfade transitions, drag/resize/double-click text directly on the preview canvas, and generate zero-key on-device Whisper captions."
+    },
+    {
+      "name": "Export watermark-free MP4/WebM",
+      "text": "Render locally via FFmpeg.wasm (including SmartCrop 9:16/1:1/4:5 batch exports) and save straight to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is ClipSafe a truly private alternative to CapCut Web and Clipchamp?",
+      "answer": "Yes. ClipSafe has no media upload server and no account system. Video decoding, transitions, caption transcription, and MP4 encoding happen strictly inside your browser sandbox."
+    },
+    {
+      "question": "Does ClipSafe support transitions and interactive text editing like CapCut?",
+      "answer": "Yes. ClipSafe includes native FFmpeg xfade clip transitions with live CSS preview and clickable timeline seam badges, plus interactive on-canvas text editing (drag, resize, keyboard nudge, double-click inline editing)."
+    },
+    {
+      "question": "Are there any watermarks or export resolution paywalls?",
+      "answer": "Never. ClipSafe is 100% free and MIT open source—every export is watermark-free at full resolution."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/compare",
+    "/is-it-safe",
+    "/guides/ai-auto-captions-without-api-key",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts"
+  ]
+}

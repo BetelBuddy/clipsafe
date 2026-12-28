@@ -22,9 +22,11 @@ export interface ComparisonRow {
   to: string;
 }
 
+export type ProgrammaticRouteType = 'convert' | 'compress' | 'guides';
+
 export interface ProgrammaticPageSummary {
   path: string;
-  routeType: 'convert' | 'compress';
+  routeType: ProgrammaticRouteType;
   slug: string;
   title: string;
   description: string;
@@ -35,9 +37,13 @@ export interface ProgrammaticPageSummary {
 }
 
 export interface ProgrammaticPageDef extends ProgrammaticPageSummary {
-  toolKind: 'convert' | 'compress' | 'gif';
+  toolKind: 'convert' | 'compress' | 'gif' | 'cta';
   defaultFormat?: string;
   defaultPreset?: string;
+  ctaPath?: string;
+  ctaLabel?: string;
+  secondaryCtaPath?: string;
+  secondaryCtaLabel?: string;
   directAnswer: string;
   comparison: ComparisonRow[];
   pitfalls: string[];
@@ -107,7 +113,7 @@ const programmaticPageLoaders = new Map<
 );
 
 export async function loadProgrammaticPage(
-  routeType: 'convert' | 'compress',
+  routeType: ProgrammaticRouteType,
   slug: string,
 ): Promise<ProgrammaticPageDef | undefined> {
   if (!PROGRAMMATIC_SLUG_PATTERN.test(slug)) return undefined;
@@ -211,11 +217,15 @@ export function buildWebApplicationSchema(
     },
     featureList: [
       '100% browser-based video processing via FFmpeg.wasm',
+      'Zero-key on-device Whisper auto-captions (self-hosted /onnx/ WebAssembly + WebGPU q8) + optional Cloud BYOK with explicit per-provider consent',
+      'Native FFmpeg xfade clip transitions with live CSS preview and clickable timeline seam badges',
+      'Interactive on-canvas text editing (drag, resize, keyboard nudge, double-click inline editing)',
+      'SmartCrop Auto-Reframe (9:16 TikTok/Reels/Shorts, 1:1 square, 4:5 Instagram feed) with post-crop ASS caption burn-in',
+      'Full NLE track controls (track lock guards, mute/solo/visibility in preview & export, track reordering, unified IndexedDB autosave)',
       'Zero file uploads — media never leaves your device',
-      'No account or sign-up required',
-      'No watermarks on exported videos',
-      'Works offline once loaded',
-      '200+ specialized video and audio tools',
+      'No account or sign-up required; zero watermarks on exports',
+      'WCAG 2.2 AA accessible & ultra-lightweight offline PWA (~446 KiB app-shell precache)',
+      '200+ specialized video and audio tools + Video Link Studio',
     ],
     publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
   };

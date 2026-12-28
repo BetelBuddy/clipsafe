@@ -18,7 +18,7 @@ function safeAudioArgs(af: string, p: ParamRecord, ext: string, prefix: string) 
 
 const AUDIO_BITRATE_PARAM = {
   id: 'bitrate',
-  label: 'Audio Bitrate',
+  label: 'Audio Bitrate (higher = cleaner sound, 192 kbps recommended)',
   type: 'select' as const,
   defaultValue: '192k',
   options: [
@@ -34,8 +34,8 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     title: 'Volume Normalize',
     description: 'Normalize audio loudness to streaming or broadcast LUFS standards without re-encoding video.',
     params: [
-      { id: 'target', label: 'Target Loudness', type: 'slider', defaultValue: -14, min: -24, max: -8, step: 1, unit: 'LUFS' },
-      { id: 'truePeak', label: 'True Peak Ceiling', type: 'slider', defaultValue: -1.5, min: -3, max: -0.5, step: 0.5, unit: 'dBTP' },
+      { id: 'target', label: 'Target Loudness (LUFS — -14 for YouTube/TikTok)', type: 'slider', defaultValue: -14, min: -24, max: -8, step: 1, unit: 'LUFS' },
+      { id: 'truePeak', label: 'True Peak Ceiling (dBTP — prevents clipping)', type: 'slider', defaultValue: -1.5, min: -3, max: -0.5, step: 0.5, unit: 'dBTP' },
       AUDIO_BITRATE_PARAM,
     ],
     presets: [
@@ -55,8 +55,8 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     title: 'Loudness Normalize (EBU R128)',
     description: 'Broadcast-compliant EBU R128 loudness normalization with configurable LUFS, True Peak, and LRA.',
     params: [
-      { id: 'target', label: 'Integrated Loudness (I)', type: 'slider', defaultValue: -16, min: -28, max: -9, step: 1, unit: 'LUFS' },
-      { id: 'tp', label: 'Max True Peak (TP)', type: 'slider', defaultValue: -1.5, min: -4, max: -0.5, step: 0.5, unit: 'dB' },
+      { id: 'target', label: 'Integrated Loudness (LUFS — -16 Podcast, -23 Broadcast)', type: 'slider', defaultValue: -16, min: -28, max: -9, step: 1, unit: 'LUFS' },
+      { id: 'tp', label: 'Max True Peak (dBTP — prevents clipping)', type: 'slider', defaultValue: -1.5, min: -4, max: -0.5, step: 0.5, unit: 'dB' },
       { id: 'lra', label: 'Loudness Range (LRA)', type: 'slider', defaultValue: 11, min: 4, max: 20, step: 1, unit: 'LU' },
       AUDIO_BITRATE_PARAM,
     ],

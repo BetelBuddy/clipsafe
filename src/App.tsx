@@ -49,6 +49,7 @@ const App = () => (
             <Route path="/formats" element={<FormatsPage />} />
             <Route path="/convert/:slug" element={<ProgrammaticToolPage routeType="convert" />} />
             <Route path="/compress/:slug" element={<ProgrammaticToolPage routeType="compress" />} />
+            <Route path="/guides/:slug" element={<ProgrammaticToolPage routeType="guides" />} />
             <Route path="/editor" element={<EditorLayout />} />
             <Route path="/tools" element={<ToolsBrowserPage />} />
             <Route path="/tools/video-link-transcript" element={<VideoLinkTranscriptPage />} />

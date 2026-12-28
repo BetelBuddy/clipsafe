@@ -97,7 +97,7 @@ import {
   type ByokInsightsProvider,
 } from '@/lib/videoLink/mediaProcessor';
 import { transcribeMedia } from '@/lib/transcribe';
-import { formatBytes } from '@/lib/ffmpeg';
+import { formatBytes } from '@/lib/formatBytes';
 import { useAiStore, AI_PROVIDER_META } from '@/stores/aiStore';
 
 const WHISPER_LANGUAGE_OPTIONS = [

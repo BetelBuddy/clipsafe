@@ -5,7 +5,7 @@
   "description": "Learn how to use ClipSafe offline in your browser once loaded. Trim, compress, and convert videos on flights, trains, or air-gapped networks with FFmpeg.wasm.",
   "h1": "Edit & Convert Videos Completely Offline",
   "subtitle": "Once loaded into your browser, ClipSafe runs 100% locally—even with Wi-Fi turned off.",
-  "directAnswer": "ClipSafe works offline after initial page and FFmpeg.wasm engine load (~35 MB). Because all video decoding, filtering, and encoding happen inside your browser's WebAssembly runtime, no internet connection is required to process or export files.",
+  "directAnswer": "ClipSafe works offline as an ultra-lightweight PWA (~446 KiB app-shell precache) with Workbox CacheFirst runtime caching for FFmpeg.wasm and self-hosted /onnx/ Whisper assets. Once loaded, all video editing, auto-captioning, filtering, and encoding run 100% locally with zero internet required.",
   "priority": "0.8",
   "changefreq": "monthly",
   "howTo": [

@@ -176,8 +176,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'H.264 High-Compression (MP4 — Fastest & Universal)', value: 'h264-max' },
         { label: 'VP8 WebM (Open Royalty-Free Web Codec)', value: 'vp8' },
       ] },
-      { id: 'crf', label: 'Compression Level (CRF)', type: 'slider', defaultValue: 28, min: 18, max: 40, step: 1, unit: 'CRF' },
-      { id: 'speed', label: 'Encoding Effort', type: 'select', defaultValue: 'medium', options: [
+      { id: 'crf', label: 'Compression Level (CRF — lower is sharper, 18–28 recommended)', type: 'slider', defaultValue: 28, min: 18, max: 40, step: 1, unit: 'CRF' },
+      { id: 'speed', label: 'Encoding Preset (slower = smaller file, same quality)', type: 'select', defaultValue: 'medium', options: [
         { label: 'Fast', value: 'fast' },
         { label: 'Balanced (Recommended)', value: 'medium' },
         { label: 'Smaller File (Slower)', value: 'slow' },
@@ -248,7 +248,7 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC / M4A (Apple & Web)', value: 'aac' },
         { label: 'OGG Vorbis (Open Format)', value: 'ogg' },
       ] },
-      { id: 'bitrate', label: 'Bitrate (Lossy Formats)', type: 'select', defaultValue: '192k', options: [
+      { id: 'bitrate', label: 'Audio Bitrate (higher = cleaner sound, 192 kbps recommended)', type: 'select', defaultValue: '192k', options: [
         { label: '128 kbps', value: '128k' },
         { label: '192 kbps (Recommended)', value: '192k' },
         { label: '320 kbps (Maximum)', value: '320k' },

@@ -214,9 +214,13 @@ export async function decodeAudioTo16kMono(
           outputName,
         ]);
         const raw = (await ffmpeg.readFile(outputName)) as Uint8Array;
-        const copy = new Uint8Array(raw.byteLength);
-        copy.set(raw);
-        const samples = new Float32Array(copy.buffer);
+        const samples =
+          raw.buffer instanceof ArrayBuffer &&
+          raw.byteOffset === 0 &&
+          raw.byteLength === raw.buffer.byteLength &&
+          raw.byteLength % Float32Array.BYTES_PER_ELEMENT === 0
+            ? new Float32Array(raw.buffer)
+            : new Float32Array(raw.slice().buffer);
         return { samples, duration: samples.length / 16000 };
       },
     );
@@ -373,17 +377,23 @@ export class LocalWhisperClient {
       worker.addEventListener('error', handleError as EventListener);
       signal?.addEventListener('abort', handleAbort, { once: true });
 
+      const transferAudio =
+        audio.buffer instanceof ArrayBuffer &&
+        audio.byteOffset === 0 &&
+        audio.byteLength === audio.buffer.byteLength
+          ? audio
+          : audio.slice();
+
       const payload: WhisperWorkerRequest = {
         type: 'transcribe',
         requestId,
         modelId,
         device,
-        audio,
+        audio: transferAudio,
         language,
       };
 
-      const transfer: Transferable[] | undefined =
-        audio.buffer instanceof ArrayBuffer ? [audio.buffer] : undefined;
+      const transfer: Transferable[] = [transferAudio.buffer];
       worker.postMessage(payload, transfer);
     });
   }

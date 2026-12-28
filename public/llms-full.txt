@@ -3,23 +3,34 @@
 Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
-Engine: FFmpeg.wasm (WebAssembly) — 100% client-side execution
+Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
 
 ## Executive Summary
-ClipSafe is a free, open-source browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm and WebAssembly. Every edit, conversion, and compression runs locally on your device—your files are never uploaded to any server.
+ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
+
+## Core Capabilities
+- **Zero-Key On-Device Whisper Auto-Captions**: Available by default in both the Video Editor (`/editor`) and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
+- **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
+- **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in.
+- **Full NLE Track Controls & Autosave**: Track lock guards, mute/solo/visibility in preview & export, track reordering, and unified IndexedDB autosave with cross-route handoff protection.
+- **Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI and ultra-lightweight offline PWA (~446 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
 ## Frequently Asked Questions (Citable Answers)
 
 ### Does ClipSafe upload my videos to a server?
-No. ClipSafe processes 100% of your video and audio locally inside your browser using FFmpeg.wasm (WebAssembly). Your media files never leave your device.
+No. ClipSafe processes 100% of your video, audio, and Whisper auto-captions locally inside your browser using FFmpeg.wasm and self-hosted /onnx/ WebAssembly/WebGPU. Your media files never leave your device (optional Cloud BYOK AI requires explicit per-provider consent).
+Source: https://clipsafe-edit.vercel.app/
+
+### Can ClipSafe generate AI auto-captions without an API key?
+Yes. Both the Video Editor and Video Link Studio default to zero-key on-device Whisper transcription running locally via self-hosted ONNX WebAssembly and WebGPU (q8). No API key, account, or cloud upload is required.
 Source: https://clipsafe-edit.vercel.app/
 
 ### Is ClipSafe really free with no watermarks or account required?
-Yes. ClipSafe is completely free, open-source (MIT license), requires no sign-up, and never adds watermarks to your exported videos.
+Yes. ClipSafe is completely free, open-source (MIT license), WCAG 2.2 AA accessible, requires no sign-up, and never adds watermarks to your exported videos.
 Source: https://clipsafe-edit.vercel.app/
 
 ### Does ClipSafe work offline?
-Yes. Once the app and FFmpeg.wasm engine (~35 MB) have loaded and cached in your browser, you can disconnect from the internet and keep editing, converting, and compressing videos offline.
+Yes. ClipSafe installs as an ultra-lightweight offline PWA (~446 KiB app-shell precache) with runtime caching for FFmpeg.wasm and ONNX WASM assets, so you can edit, caption, convert, and compress videos offline.
 Source: https://clipsafe-edit.vercel.app/
 
 ### What file size limits does ClipSafe have?
@@ -169,6 +180,22 @@ Drop your video into ClipSafe above, choose 'Social Media' (~75% smaller) or 'Ma
 ### Compress Video for Slack Privately
 URL: https://clipsafe-edit.vercel.app/compress/video-for-slack
 Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller) or 'Social Media' (~75% smaller) preset selected and click Compress. Your internal company video is compressed locally in your browser via FFmpeg.wasm without ever leaving your laptop.
+
+### Free AI Auto-Captions Without API Key or Account (On-Device Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/ai-auto-captions-without-api-key
+ClipSafe generates free, word-timed AI auto-captions in both the Video Editor and Video Link Studio using self-hosted on-device Whisper ONNX (WebAssembly and WebGPU q8). No OpenAI API key, sign-up, or cloud upload is required—audio is decoded locally to 16 kHz mono PCM, transcribed in a Web Worker, and burned into exports via post-crop ASS subtitles. Optional Cloud BYOK transcription remains available behind an explicit per-provider consent gate.
+
+### Auto-Reframe Landscape Video to 9:16 for TikTok, Reels & Shorts
+URL: https://clipsafe-edit.vercel.app/guides/auto-reframe-video-for-tiktok-reels-shorts
+ClipSafe's SmartCrop Auto-Reframe converts 16:9 landscape videos into 9:16 (TikTok, Instagram Reels, YouTube Shorts), 1:1 square, and 4:5 Instagram feed aspect ratios entirely in your browser. Choose between Auto-Reframe, Center Crop, or Letterbox framing in Batch Export, with even-dimension H.264 alignment and post-crop ASS caption burn-in so subtitles stay sharp and properly positioned.
+
+### ClipSafe vs CapCut & Clipchamp: 100% Private Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/private-video-editor-vs-capcut-clipchamp
+Unlike CapCut Web and Microsoft Clipchamp—which require user accounts, upload or sync media to cloud infrastructure, and gate auto-captions or exports behind subscriptions—ClipSafe is a 100% local, open-source (MIT), WCAG 2.2 AA accessible browser video editor. It runs FFmpeg.wasm and self-hosted Whisper ONNX directly on your device with zero uploads, native xfade transitions, interactive on-canvas text editing, full track lock/mute/solo/reorder controls, IndexedDB autosave, and offline PWA support.
+
+### Browser YouTube Transcript & Video Clip Extractor (Local Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/youtube-transcript-and-clip-extractor
+ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped transcripts and trims highlight clips directly in your browser. It supports local media files, direct CORS-enabled URLs, browser Tab Audio Capture, and zero-key on-device Whisper transcription (self-hosted /onnx/ WebAssembly + WebGPU q8) with streaming progress, SRT/VTT/TXT export, FFmpeg.wasm segment trimming, and one-click handoff into the ClipSafe Video Editor.
 
 ## Complete Tool Catalog (203 Tools)
 

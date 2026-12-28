@@ -1,30 +1,35 @@
 # ClipSafe
 
-> Private, 100% browser-based video editor & 200+ media tools. Zero uploads. Zero accounts. Powered by FFmpeg.wasm & WebAssembly. Free, open-source (MIT), no watermarks, works offline once loaded.
+> Private, 100% browser-based multi-track video editor, on-device Whisper auto-captions, SmartCrop 9:16 reframing & 200+ media tools. Zero uploads. Zero accounts. Powered by FFmpeg.wasm & WebAssembly. Free, open-source (MIT), no watermarks, works offline once loaded.
 
 ## Key Facts
 - **Price**: 100% Free & Open Source (MIT License)
-- **Uploads**: Zero — all video and audio processing runs locally in the browser via FFmpeg.wasm / WebCodecs
+- **Uploads**: Zero — all video, audio, and default Whisper caption processing runs locally in the browser via FFmpeg.wasm & self-hosted `/onnx/` WebAssembly/WebGPU (`q8`)
+- **On-Device Whisper Auto-Captions**: Zero-key, 100% private local transcription in both the Video Editor and Video Link Studio (plus optional Cloud BYOK with explicit per-provider consent)
+- **Native Transitions & On-Canvas Text**: FFmpeg `xfade` clip transitions (live CSS preview + clickable timeline seam badges) and interactive on-canvas text editing (drag, resize, keyboard nudge, double-click inline edit)
+- **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram feed) with post-crop ASS caption burn-in
+- **Full NLE Track Controls**: Track lock guards, mute/solo/visibility in preview & export, track reordering, and unified IndexedDB autosave with cross-route handoff protection
+- **Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI and ultra-lightweight offline PWA (~446 KiB app-shell precache + Workbox runtime caching for FFmpeg & ONNX WASM)
 - **Accounts & Watermarks**: No sign-up required; zero watermarks on exports
-- **Offline Support**: Works offline once the web app and FFmpeg.wasm core (~35 MB) have loaded
-- **Tool Count**: 203 browser-side video and audio tools across 15 categories + multi-track AI Video Editor
+- **Tool Count**: 203 browser-side video and audio tools across 15 categories + multi-track AI Video Editor + Video Link Studio
 - **Full Reference**: https://clipsafe-edit.vercel.app/llms-full.txt
 - **Source Code**: https://github.com/BetelBuddy/clipsafe
 
 ## Core Pages
 - [Homepage](https://clipsafe-edit.vercel.app/): Overview of ClipSafe and quick access to local video tools
-- [AI Video Editor](https://clipsafe-edit.vercel.app/editor): Multi-track in-browser video editor with AI editing assistant
+- [AI Video Editor](https://clipsafe-edit.vercel.app/editor): Multi-track in-browser NLE with zero-key on-device Whisper auto-captions, native xfade transitions, interactive canvas text, SmartCrop 9:16 Auto-Reframe, and AI editing assistant
+- [Video Link Studio](https://clipsafe-edit.vercel.app/tools/video-link-transcript): Extract timestamped transcripts and trim highlight clips locally with on-device Whisper & Tab Audio Capture
 - [All 203 Video & Audio Tools](https://clipsafe-edit.vercel.app/tools): Searchable directory of every local media tool
-- [Formats & Conversion Guides](https://clipsafe-edit.vercel.app/formats): Video/audio format comparison and direct browser converters
+- [Formats & Workflow Guides](https://clipsafe-edit.vercel.app/formats): Video/audio format comparison, direct browser converters, and workflow guides
 
 ## Trust, Privacy & Architecture
-- [No-Upload Architecture](https://clipsafe-edit.vercel.app/no-upload): How 100% browser-side FFmpeg.wasm processing works without uploading
+- [No-Upload Architecture](https://clipsafe-edit.vercel.app/no-upload): How 100% browser-side FFmpeg.wasm & ONNX processing works without uploading
 - [Is ClipSafe Safe?](https://clipsafe-edit.vercel.app/is-it-safe): Security & privacy comparison vs upload-based converters and editors
-- [Offline Mode](https://clipsafe-edit.vercel.app/offline): How to edit and convert videos offline in Airplane Mode
-- [ClipSafe vs Cloud Editors](https://clipsafe-edit.vercel.app/compare): Fact-based comparison vs CloudConvert, FreeConvert, Kapwing, VEED, and Clideo
+- [Offline Mode](https://clipsafe-edit.vercel.app/offline): How to edit and convert videos offline as an ultra-lightweight PWA (~446 KiB app-shell precache)
+- [ClipSafe vs Cloud Editors](https://clipsafe-edit.vercel.app/compare): Fact-based comparison vs CapCut, Clipchamp, CloudConvert, FreeConvert, Kapwing, VEED, and Clideo
 - [Privacy Policy](https://clipsafe-edit.vercel.app/privacy): Zero-server architecture and GDPR compliance
 
-## Conversion & Compression Guides
+## Conversion, Compression & Workflow Guides
 - [Convert MOV to MP4 Privately in Your Browser](https://clipsafe-edit.vercel.app/convert/mov-to-mp4): Turn iPhone and QuickTime .mov files into universally compatible .mp4 videos without uploading to any server.
 - [Convert MP4 to Animated GIF in Your Browser](https://clipsafe-edit.vercel.app/convert/mp4-to-gif): Create crisp, looping GIFs from any MP4 clip with custom FPS, resolution, and time range—100% locally.
 - [Convert MP4 to MP3 Audio Locally](https://clipsafe-edit.vercel.app/convert/mp4-to-mp3): Extract clean 192 kbps MP3 soundtracks, podcasts, or voice clips from video files without uploading.
@@ -37,6 +42,10 @@
 - [Compress Video for WhatsApp Privately](https://clipsafe-edit.vercel.app/compress/video-for-whatsapp): Shrink videos for fast WhatsApp sharing with sharp 720p H.264 quality—zero server uploads.
 - [Compress Video for Email Attachments (Under 20–25 MB)](https://clipsafe-edit.vercel.app/compress/video-for-email): Fit business demos and personal clips under Gmail and Outlook attachment limits—without uploading to a third party.
 - [Compress Video for Slack Privately](https://clipsafe-edit.vercel.app/compress/video-for-slack): Shrink bug reports, product demos, and Loom-style screen recordings for instant Slack playback—with zero uploads.
+- [Free AI Auto-Captions Without API Key or Account (On-Device Whisper)](https://clipsafe-edit.vercel.app/guides/ai-auto-captions-without-api-key): Transcribe videos and burn styled ASS subtitles directly in your browser using self-hosted Whisper ONNX (WebGPU/WASM q8)—with zero cloud uploads or API keys.
+- [Auto-Reframe Landscape Video to 9:16 for TikTok, Reels & Shorts](https://clipsafe-edit.vercel.app/guides/auto-reframe-video-for-tiktok-reels-shorts): Turn 16:9 widescreen footage into vertical 9:16, 1:1 square, and 4:5 social clips with local subject-aware SmartCrop and crisp post-crop ASS captions.
+- [ClipSafe vs CapCut & Clipchamp: 100% Private Browser Video Editor](https://clipsafe-edit.vercel.app/guides/private-video-editor-vs-capcut-clipchamp): Get multi-track NLE editing, native transitions, on-canvas text, SmartCrop 9:16 reframing, and on-device Whisper captions—without cloud accounts, watermarks, or uploading footage.
+- [Browser YouTube Transcript & Video Clip Extractor (Local Whisper)](https://clipsafe-edit.vercel.app/guides/youtube-transcript-and-clip-extractor): Generate searchable, timestamped transcripts and trim highlight clips directly in your browser using Video Link Studio and local Whisper—no API keys or cloud uploads.
 
 ## Tool Categories
 - **Cut & Trim** (6 tools): [Trim](https://clipsafe-edit.vercel.app/app/trim), [Split](https://clipsafe-edit.vercel.app/app/split), [Remove Silence](https://clipsafe-edit.vercel.app/app/remove-silence), [Scene Detect](https://clipsafe-edit.vercel.app/app/scene-detect), [Fade to Black](https://clipsafe-edit.vercel.app/app/fade-to-black)

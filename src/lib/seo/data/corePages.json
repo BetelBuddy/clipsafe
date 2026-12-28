@@ -2,40 +2,44 @@
   "home": {
     "path": "/",
     "title": "ClipSafe — Private In-Browser Video Editor & 200+ Free Media Tools (No Upload)",
-    "description": "Edit, compress, convert, trim, and enhance video 100% privately in your browser with FFmpeg.wasm. Free, no uploads, no accounts, no watermarks, works offline.",
-    "directAnswer": "ClipSafe is a free, open-source browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm and WebAssembly. Every edit, conversion, and compression runs locally on your device—your files are never uploaded to any server.",
+    "description": "Edit, auto-caption with on-device Whisper, auto-reframe to 9:16, compress, convert, and trim video 100% privately in your browser with FFmpeg.wasm. Free, no uploads, no accounts, no watermarks, works offline.",
+    "directAnswer": "ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.",
     "priority": "1.0",
     "changefreq": "weekly",
     "howTo": [
       {
         "name": "Open ClipSafe in your browser",
-        "text": "Visit ClipSafe on any modern desktop or mobile browser—no account, download, or installation required."
+        "text": "Visit ClipSafe on any modern desktop or mobile browser—no account, API key, download, or installation required."
       },
       {
         "name": "Drop your video or audio file",
-        "text": "Drag and drop a file from your device. It loads directly into local browser memory with zero network upload."
+        "text": "Drag and drop a file from your device. It loads directly into local browser memory with zero network upload and automatic IndexedDB autosave."
       },
       {
-        "name": "Edit, convert, or compress locally",
-        "text": "Use the multi-track AI Video Editor or any of 200+ specialized tools powered by FFmpeg.wasm."
+        "name": "Edit, auto-caption, or convert locally",
+        "text": "Use the multi-track NLE with native transitions, on-canvas text editing, SmartCrop Auto-Reframe, zero-key on-device Whisper auto-captions, or any of 200+ FFmpeg.wasm tools."
       },
       {
         "name": "Download your processed file instantly",
-        "text": "Export directly to your device with zero watermarks and zero server wait times."
+        "text": "Export directly to your device with post-crop ASS caption burn-in, zero watermarks, and zero server wait times."
       }
     ],
     "faqs": [
       {
         "question": "Does ClipSafe upload my videos to a server?",
-        "answer": "No. ClipSafe processes 100% of your video and audio locally inside your browser using FFmpeg.wasm (WebAssembly). Your media files never leave your device."
+        "answer": "No. ClipSafe processes 100% of your video, audio, and Whisper auto-captions locally inside your browser using FFmpeg.wasm and self-hosted /onnx/ WebAssembly/WebGPU. Your media files never leave your device (optional Cloud BYOK AI requires explicit per-provider consent)."
+      },
+      {
+        "question": "Can ClipSafe generate AI auto-captions without an API key?",
+        "answer": "Yes. Both the Video Editor and Video Link Studio default to zero-key on-device Whisper transcription running locally via self-hosted ONNX WebAssembly and WebGPU (q8). No API key, account, or cloud upload is required."
       },
       {
         "question": "Is ClipSafe really free with no watermarks or account required?",
-        "answer": "Yes. ClipSafe is completely free, open-source (MIT license), requires no sign-up, and never adds watermarks to your exported videos."
+        "answer": "Yes. ClipSafe is completely free, open-source (MIT license), WCAG 2.2 AA accessible, requires no sign-up, and never adds watermarks to your exported videos."
       },
       {
         "question": "Does ClipSafe work offline?",
-        "answer": "Yes. Once the app and FFmpeg.wasm engine (~35 MB) have loaded and cached in your browser, you can disconnect from the internet and keep editing, converting, and compressing videos offline."
+        "answer": "Yes. ClipSafe installs as an ultra-lightweight offline PWA (~446 KiB app-shell precache) with runtime caching for FFmpeg.wasm and ONNX WASM assets, so you can edit, caption, convert, and compress videos offline."
       },
       {
         "question": "What file size limits does ClipSafe have?",
@@ -46,8 +50,8 @@
   "editor": {
     "path": "/editor",
     "title": "AI Video Editor in Your Browser — Free, Local & No Upload | ClipSafe",
-    "description": "Multi-track browser video editor with an AI assistant, local FFmpeg.wasm rendering, captions, color grading, and zero uploads. Free with no account or watermarks.",
-    "directAnswer": "ClipSafe's AI Video Editor is a free multi-track timeline editor that runs entirely inside your web browser using FFmpeg.wasm. Cut clips, add captions, adjust color, and export MP4/WebM privately without uploading footage.",
+    "description": "Multi-track browser NLE with zero-key on-device Whisper auto-captions, native xfade transitions, interactive on-canvas text editing, SmartCrop 9:16 Auto-Reframe, track lock/mute/solo/reorder, and IndexedDB autosave.",
+    "directAnswer": "ClipSafe's AI Video Editor is a free multi-track browser NLE powered by FFmpeg.wasm and on-device Whisper. Cut clips, add native xfade transitions, drag and resize text directly on canvas, auto-reframe to 9:16/1:1/4:5 with post-crop ASS caption burn-in, lock/mute/solo/reorder tracks with IndexedDB autosave, and export MP4/WebM privately without uploading footage.",
     "priority": "0.9",
     "changefreq": "weekly"
   },

@@ -9,6 +9,9 @@ import {
   type AiToolCallInfo,
 } from '@/stores/aiStore';
 import { streamAiChat, executeToolCall } from '@/lib/ai';
+
+const AI_REQUEST_TIMEOUT_MS = 60_000;
+const AI_TIMEOUT_REASON = 'AI_REQUEST_TIMEOUT';
 import {
   startOpenRouterOAuth,
   exchangeOpenRouterCode,
@@ -253,6 +256,7 @@ export function AiChat() {
   const activeToolCalls = useAiStore((s) => s.activeToolCalls);
 
   const [input, setInput] = useState('');
+  const [chatError, setChatError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -410,6 +414,7 @@ export function AiChat() {
     if (aiState.isStreaming) {
       aiState.setStreaming(false);
     }
+    setChatError(null);
     aiState.clearMessages();
   }, [cancelScheduledFlush]);
 
@@ -432,6 +437,7 @@ export function AiChat() {
 
       if (!text || initialState.isStreaming || !credsOk) return;
       if (!promptOverride) setInput('');
+      setChatError(null);
 
       cancelScheduledFlush();
       pendingContentRef.current = null;
@@ -458,8 +464,8 @@ export function AiChat() {
       controller.signal.addEventListener('abort', handleAbort, { once: true });
 
       const timeoutId = setTimeout(() => {
-        controller.abort();
-      }, 60000);
+        controller.abort(AI_TIMEOUT_REASON);
+      }, AI_REQUEST_TIMEOUT_MS);
       timeoutRef.current = timeoutId;
 
       let assistantContent = '';
@@ -533,9 +539,11 @@ export function AiChat() {
               if (timeoutRef.current === timeoutId) timeoutRef.current = null;
               cancelScheduledFlush();
               pendingContentRef.current = null;
+              setChatError(err);
               const aiState = useAiStore.getState();
               if (aiState.messages.length > 0) {
-                aiState.updateLastAssistant(assistantContent + `\n\n⚠️ Error: ${err}`);
+                const prefix = assistantContent ? `${assistantContent}\n\n` : '';
+                aiState.updateLastAssistant(`${prefix}⚠️ Error: ${err}`);
               }
               aiState.setStreaming(false);
               const stale = aiState.activeToolCalls.filter((tc) => tc.status === 'calling');
@@ -957,6 +965,25 @@ export function AiChat() {
 
       {/* Input */}
       <div className="border-t border-border p-2 space-y-1.5">
+        {chatError && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-2xs text-destructive"
+          >
+            <div className="flex items-start gap-1.5 min-w-0">
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="break-words">{chatError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChatError(null)}
+              aria-label="Dismiss AI error"
+              className="text-destructive/80 hover:text-destructive flex-shrink-0"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
         <div className="flex gap-1.5">
           <Input
             value={input}

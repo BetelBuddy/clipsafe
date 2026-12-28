@@ -19,11 +19,13 @@ import {
   loadProgrammaticPage,
   type ProgrammaticPageDef,
   type ProgrammaticPageSummary,
+  type ProgrammaticRouteType,
 } from '@/lib/seo/seoUtils';
+import { Button } from '@/components/ui/button';
 import { getToolById } from '@/lib/toolRegistry';
 
 interface ProgrammaticToolPageProps {
-  routeType: 'convert' | 'compress';
+  routeType: ProgrammaticRouteType;
 }
 
 const programmaticSummaries = programmaticIndex as ProgrammaticPageSummary[];
@@ -36,6 +38,9 @@ function resolveRelatedLink(path: string): { path: string; label: string } {
     if (tool) return { path, label: `${tool.title} Tool` };
   }
   const labels: Record<string, string> = {
+    '/editor': 'ClipSafe AI Video Editor',
+    '/tools': 'All 200+ Browser Video & Audio Tools',
+    '/tools/video-link-transcript': 'Video Link Studio (Local Whisper)',
     '/no-upload': 'How No-Upload Processing Works',
     '/is-it-safe': 'Is ClipSafe Safe?',
     '/offline': 'Using ClipSafe Offline',
@@ -125,6 +130,33 @@ export default function ProgrammaticToolPage({ routeType }: ProgrammaticToolPage
             <CompressTool defaultPreset={page.defaultPreset || 'balanced'} embedded />
           )}
           {page.toolKind === 'gif' && <GifMakerTool embedded />}
+          {page.toolKind === 'cta' && (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">
+                  Ready to run this workflow 100% locally in your browser?
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Zero uploads · Zero API keys required · No account or watermark.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button asChild>
+                  <Link to={page.ctaPath || '/editor'}>
+                    {page.ctaLabel || 'Open ClipSafe Editor'}
+                    <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+                {page.secondaryCtaPath && (
+                  <Button asChild variant="outline">
+                    <Link to={page.secondaryCtaPath}>
+                      {page.secondaryCtaLabel || 'Explore Tools'}
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Direct Answer AEO Summary */}

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/ai-auto-captions-without-api-key",
+  "routeType": "guides",
+  "slug": "ai-auto-captions-without-api-key",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Video Editor Captions",
+  "secondaryCtaPath": "/tools/video-link-transcript",
+  "secondaryCtaLabel": "Open Video Link Studio",
+  "title": "Free AI Auto-Captions Without API Key or Account (On-Device Whisper) | ClipSafe",
+  "description": "Generate word-timed AI auto-captions 100% locally in your browser with self-hosted on-device Whisper ONNX (WebGPU & WebAssembly q8). Zero API keys, zero uploads, no account, and ASS caption burn-in.",
+  "h1": "Free AI Auto-Captions Without API Key or Account (On-Device Whisper)",
+  "subtitle": "Transcribe videos and burn styled ASS subtitles directly in your browser using self-hosted Whisper ONNX (WebGPU/WASM q8)—with zero cloud uploads or API keys.",
+  "directAnswer": "ClipSafe generates free, word-timed AI auto-captions in both the Video Editor and Video Link Studio using self-hosted on-device Whisper ONNX (WebAssembly and WebGPU q8). No OpenAI API key, sign-up, or cloud upload is required—audio is decoded locally to 16 kHz mono PCM, transcribed in a Web Worker, and burned into exports via post-crop ASS subtitles. Optional Cloud BYOK transcription remains available behind an explicit per-provider consent gate.",
+  "sourceFormat": "Cloud Auto-Caption Tools",
+  "targetFormat": "ClipSafe On-Device Whisper",
+  "comparison": [
+    {
+      "aspect": "API Key & Account",
+      "from": "Requires sign-up, credit card, or paid transcription API key",
+      "to": "Zero API key and zero account required out of the box"
+    },
+    {
+      "aspect": "Audio Privacy",
+      "from": "Uploads full video/audio to remote cloud inference servers",
+      "to": "100% on-device via self-hosted /onnx/ WebAssembly + WebGPU (q8)"
+    },
+    {
+      "aspect": "Caption Styling & Export",
+      "from": "Watermarked or paywalled SRT/burn-in exports on free tiers",
+      "to": "Word-level timestamps, TikTok/YouTube styles, SRT/VTT export & ASS burn-in free"
+    },
+    {
+      "aspect": "Optional Cloud BYOK",
+      "from": "Opaque third-party data retention policies",
+      "to": "Opt-in only with explicit per-provider consent before any upload"
+    }
+  ],
+  "pitfalls": [
+    "Choose Whisper Tiny (English or Multilingual) for fastest CPU/WASM transcription, or Whisper Base/Small when WebGPU acceleration is available.",
+    "Use the Captions tab in the Video Editor to edit word timings, remove filler words, and apply caption cuts directly to the timeline.",
+    "Export burned-in captions with post-crop ASS rendering so text stays crisp and centered even when reframing to 9:16 vertical video."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Video Editor or Video Link Studio",
+      "text": "Launch /editor or /tools/video-link-transcript in any modern browser—no login or API key needed."
+    },
+    {
+      "name": "Load your video or audio clip locally",
+      "text": "Drop a local media file into the timeline or Video Link Studio. Audio is decoded to 16 kHz mono PCM directly in browser memory."
+    },
+    {
+      "name": "Run On-Device Whisper auto-captions",
+      "text": "Select a quantized (q8) Whisper model and click Transcribe. The self-hosted ONNX runtime executes privately in a Web Worker with live streaming progress."
+    },
+    {
+      "name": "Style and export SRT, VTT, or burned-in MP4",
+      "text": "Customize caption style presets (YouTube, TikTok, Minimal, News), export SRT/VTT files, or render burned-in ASS captions directly into your MP4."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need an OpenAI or Gemini API key for ClipSafe auto-captions?",
+      "answer": "No. On-Device Whisper is the default transcription engine in both the Video Editor and Video Link Studio. It runs locally via self-hosted ONNX WebAssembly and WebGPU with zero API keys."
+    },
+    {
+      "question": "Does on-device Whisper upload my audio to any server?",
+      "answer": "No. Once the quantized Whisper model weights are cached in your browser, all audio decoding and speech-to-text inference happen locally on your CPU or GPU."
+    },
+    {
+      "question": "Can I still use Cloud BYOK transcription if I prefer?",
+      "answer": "Yes. You can optionally switch to Cloud API (BYOK) in the Captions panel, which requires explicit per-provider consent before sending audio to an external API."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/tools/video-link-transcript",
+    "/guides/youtube-transcript-and-clip-extractor",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+    "/no-upload"
+  ]
+}

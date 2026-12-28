@@ -13,6 +13,22 @@ import { clampClipSpeed, MAX_CLIP_SPEED, MIN_CLIP_SPEED } from '@/lib/clipSpeed'
 import { sanitizeColor, sanitizeNumber, stripControlChars } from '@/lib/ffmpegSanitize';
 import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
 
+export const AI_REQUEST_TIMEOUT_MS = 60_000;
+export const AI_TIMEOUT_REASON = 'AI_REQUEST_TIMEOUT';
+export const AI_TIMEOUT_ERROR_MESSAGE =
+  'AI request timed out after 60 seconds. Try again or shorten your prompt.';
+
+export function isAiTimeoutError(err: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) {
+    const reason = signal.reason;
+    if (reason === AI_TIMEOUT_REASON) return true;
+    if (reason instanceof Error && reason.name === 'TimeoutError') return true;
+  }
+  if (err === AI_TIMEOUT_REASON) return true;
+  if (err instanceof Error && err.name === 'TimeoutError') return true;
+  return false;
+}
+
 export interface ToolExecutionResult {
   ok: boolean;
   message: string;
@@ -1066,7 +1082,11 @@ export async function streamAiChat(
       callbacks.onDone();
     }
   } catch (err) {
-    if ((err as Error).name === 'AbortError') return;
+    if (isAiTimeoutError(err, abortSignal)) {
+      callbacks.onError(AI_TIMEOUT_ERROR_MESSAGE);
+      return;
+    }
+    if ((err as Error)?.name === 'AbortError' || abortSignal?.aborted) return;
     callbacks.onError(err instanceof Error ? err.message : String(err));
   }
 }

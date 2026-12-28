@@ -5,7 +5,7 @@
   "description": "Is it safe to use online video converters? See how ClipSafe eliminates data breaches, cloud retention, and tracking by processing 100% locally in your browser.",
   "h1": "Is ClipSafe Safe? Security & Privacy Architecture",
   "subtitle": "Upload-based video converters require trusting a stranger's server with confidential footage. ClipSafe removes the server from the equation.",
-  "directAnswer": "Yes—ClipSafe is safe for sensitive, confidential, NDA-covered, and personal videos because files are never uploaded to external servers. Processing happens inside your browser's isolated WebAssembly sandbox, the codebase is open-source (MIT), and no account or telemetry is required.",
+  "directAnswer": "Yes—ClipSafe is safe for sensitive, confidential, NDA-covered, and personal videos because media files and default on-device Whisper auto-captions never leave your device. Processing runs inside your browser's isolated WebAssembly sandbox with strict CSP/COOP/COEP headers, self-hosted /ffmpeg/ and /onnx/ runtimes, optional Cloud BYOK AI gated by explicit per-provider consent, and an auditable open-source (MIT) codebase.",
   "priority": "0.85",
   "changefreq": "monthly",
   "faqs": [
