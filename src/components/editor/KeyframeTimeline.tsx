@@ -48,7 +48,7 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
           <Diamond className="w-3 h-3 text-primary" />
           Keyframes
         </h3>
-        <span className="text-[10px] text-muted-foreground">{clipKeyframes.length} total</span>
+        <span className="text-3xs text-muted-foreground">{clipKeyframes.length} total</span>
       </div>
 
       <div className="flex gap-2">
@@ -73,7 +73,7 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
       {/* List of keyframes for selected property */}
       <div className="space-y-1 max-h-40 overflow-y-auto">
         {propKeyframes.length === 0 ? (
-          <p className="text-[10px] text-muted-foreground text-center py-2">
+          <p className="text-3xs text-muted-foreground text-center py-2">
             No keyframes. Click + to add at playhead.
           </p>
         ) : (
@@ -111,7 +111,7 @@ function KeyframeRow({
       role="group"
       aria-labelledby={labelId}
       className={cn(
-        'flex items-center gap-2 px-2 py-1.5 rounded text-[10px] transition-colors',
+        'flex items-center gap-2 px-2 py-1.5 rounded text-3xs transition-colors',
         isSelected ? 'bg-primary/10 border border-primary/30' : 'bg-muted/30 hover:bg-muted/50 border border-transparent',
       )}
     >
@@ -146,7 +146,7 @@ function KeyframeRow({
         value={kf.easing}
         onChange={(e) => onUpdate({ easing: e.target.value as Keyframe['easing'] })}
         aria-label={`Easing for ${propDef.label} keyframe at ${kf.time.toFixed(2)}s`}
-        className="h-5 text-[9px] bg-transparent border border-border rounded px-0.5"
+        className="h-5 text-3xs bg-transparent border border-border rounded px-0.5"
       >
         <option value="linear">Lin</option>
         <option value="ease-in">In</option>

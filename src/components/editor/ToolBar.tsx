@@ -1,32 +1,49 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useAiStore, getActiveCloudProviders } from '@/stores/aiStore';
+import { useLayoutStore } from '@/stores/layoutStore';
 import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, HardDrive, RotateCcw,
-  Check, Loader2, AlertTriangle, Shield, Cloud,
+  Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
+  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ExportModal } from './ExportModal';
 import { MediaImportModal } from './MediaImportModal';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
 import { clearProjectFromIndexedDB } from '@/lib/projectPersistence';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+
+const COMPACT_TOOLBAR_REM_THRESHOLD = 68;
 
 export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
   const {
     undo, redo, past, future, snapEnabled, toggleSnap,
     isPlaying, setPlaying, setPlayhead, playbackRate, setPlaybackRate,
     projectId, projectName, setProjectName, splitClipAtPlayhead,
     importMediaBatchToTimeline, lastSavedAt, saveStatus, resetProject,
+    zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -48,6 +65,27 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       lastSavedAt: s.lastSavedAt,
       saveStatus: s.saveStatus,
       resetProject: s.resetProject,
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+    }))
+  );
+  const {
+    showMediaBin,
+    showProperties,
+    showCaptions,
+    toggleShowMediaBin,
+    toggleShowProperties,
+    toggleShowCaptions,
+    setActiveMobileTab,
+  } = useLayoutStore(
+    useShallow((s) => ({
+      showMediaBin: s.showMediaBin,
+      showProperties: s.showProperties,
+      showCaptions: s.showCaptions,
+      toggleShowMediaBin: s.toggleShowMediaBin,
+      toggleShowProperties: s.toggleShowProperties,
+      toggleShowCaptions: s.toggleShowCaptions,
+      setActiveMobileTab: s.setActiveMobileTab,
     }))
   );
   const { chatConsent, transcriptionConsent } = useAiStore(
@@ -61,7 +99,36 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+
+    const updateCompact = () => {
+      if (el.clientWidth === 0) return;
+      const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const effectiveRemWidth = el.clientWidth / rootPx;
+      setIsCompact(effectiveRemWidth < COMPACT_TOOLBAR_REM_THRESHOLD);
+    };
+
+    updateCompact();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateCompact) : null;
+    ro?.observe(el);
+
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(updateCompact) : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+
+    window.addEventListener('resize', updateCompact);
+    return () => {
+      ro?.disconnect();
+      mo?.disconnect();
+      window.removeEventListener('resize', updateCompact);
+    };
+  }, []);
 
   const handleImport = useCallback(
     async (files: FileList | null) => {
@@ -93,214 +160,395 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
     toast.success('Started a fresh project');
   };
 
+  const handleTogglePlay = () => {
+    if (playbackRate < 0) setPlaybackRate(1);
+    setPlaying(!isPlaying);
+  };
+
+  const desktopOnly = isCompact ? 'hidden' : 'hidden xl:inline-flex';
+  const desktopFlexOnly = isCompact ? 'hidden' : 'hidden xl:flex';
+  const desktopBlockOnly = isCompact ? 'hidden' : 'hidden xl:block';
+
   return (
     <>
-      <div className="h-11 border-b border-border flex items-center px-2.5 gap-1.5 bg-card flex-shrink-0">
-        {/* Brand & Project Name */}
-        <Link to="/" className="flex items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity" title="Back to Home">
-          <Home className="w-3.5 h-3.5 text-primary" />
-          <span className="text-xs font-bold tracking-tight hidden sm:inline">ClipSafe</span>
-        </Link>
+      <div
+        ref={toolbarRef}
+        className="min-h-11 py-1 border-b border-border flex items-center justify-between px-2 sm:px-2.5 gap-1 sm:gap-1.5 bg-card flex-shrink-0 w-full min-w-0"
+      >
+        {/* Left: Brand, Project Name & Save Status */}
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 xl:flex-initial">
+          <Link
+            to="/"
+            className={cn(
+              'items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity shrink-0',
+              desktopFlexOnly,
+            )}
+            title="Back to Home"
+          >
+            <Home className="w-3.5 h-3.5 text-primary" />
+            <span className="text-xs font-bold tracking-tight">ClipSafe</span>
+          </Link>
 
-        <div className="w-px h-4 bg-border" />
+          <div className={cn('w-px h-4 bg-border shrink-0', desktopBlockOnly)} />
 
-        {editingName ? (
-          <Input
-            value={projectName}
-            onChange={(e) => setProjectName(e.target.value)}
-            onBlur={() => setEditingName(false)}
-            onKeyDown={(e) => e.key === 'Enter' && setEditingName(false)}
-            aria-label="Project name"
-            className="h-6 w-36 text-xs"
-            autoFocus
+          {editingName ? (
+            <Input
+              value={projectName}
+              onChange={(e) => setProjectName(e.target.value)}
+              onBlur={() => setEditingName(false)}
+              onKeyDown={(e) => e.key === 'Enter' && setEditingName(false)}
+              aria-label="Project name"
+              className="h-7 w-28 sm:w-36 text-xs min-w-0"
+              autoFocus
+            />
+          ) : (
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 text-xs font-medium text-foreground/90 hover:text-foreground hover:bg-muted/60 rounded-md px-1.5 py-1 transition-colors min-w-0 max-w-full xl:max-w-[140px]"
+              onClick={() => setEditingName(true)}
+              title="Click to rename project"
+            >
+              <span className="truncate">{projectName}</span>
+              <ChevronDown className="w-3 h-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+          )}
+
+          {saveStatus === 'saved' && (
+            <span
+              data-testid="save-status-label"
+              className={cn(
+                'items-center gap-1 text-2xs text-muted-foreground whitespace-nowrap ml-1 shrink-0',
+                desktopOnly,
+              )}
+            >
+              <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+              Saved locally
+            </span>
+          )}
+          {saveStatus === 'saving' && (
+            <span
+              data-testid="save-status-label"
+              className={cn(
+                'items-center gap-1 text-2xs text-muted-foreground whitespace-nowrap ml-1 shrink-0',
+                desktopOnly,
+              )}
+            >
+              <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/80" aria-hidden="true" />
+              Saving...
+            </span>
+          )}
+          {(saveStatus === 'quota-exceeded' || saveStatus === 'error') && (
+            <span
+              data-testid="save-status-label"
+              className={cn(
+                'items-center gap-1 text-2xs text-amber-500 whitespace-nowrap ml-1 shrink-0',
+                desktopOnly,
+              )}
+              title="Browser storage quota reached. Export your project before closing this tab."
+            >
+              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+              Storage full
+            </span>
+          )}
+          {saveStatus === 'idle' && lastSavedAt && (
+            <Badge
+              variant="outline"
+              className={cn('h-5 px-1.5 text-3xs gap-1 text-muted-foreground shrink-0', desktopOnly)}
+            >
+              <HardDrive className="w-2.5 h-2.5 text-emerald-400" /> Saved
+            </Badge>
+          )}
+        </div>
+
+        {/* Desktop Secondary Editing Controls */}
+        <div className={cn('items-center gap-1 shrink-0', desktopFlexOnly)}>
+          <div className="w-px h-4 bg-border mx-0.5" />
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={past.length === 0} aria-label="Undo">
+                <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Undo (Cmd+Z)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton variant="ghost" className="h-7 w-7" onClick={redo} disabled={future.length === 0} aria-label="Redo">
+                <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Redo (Cmd+Shift+Z)</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton variant={snapEnabled ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleSnap} aria-label="Snap to edges" aria-pressed={snapEnabled}>
+                <Magnet className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Snap to edges</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton variant="ghost" className="h-7 w-7" onClick={splitClipAtPlayhead} aria-label="Split at playhead">
+                <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Split at playhead (S)</TooltipContent>
+          </Tooltip>
+        </div>
+
+        {/* Pinned Primary Actions + Desktop Transport/Utilities */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Import (Pinned) */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1 shrink-0"
+                onClick={() => setShowImportModal(true)}
+              >
+                <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Import</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Import media, links, SRT/VTT &amp; transcripts (I for quick file)</TooltipContent>
+          </Tooltip>
+          <input
+            id="editor-file-import"
+            ref={importRef}
+            type="file"
+            multiple
+            accept="video/*,audio/*,image/*,.srt,.vtt"
+            className="hidden"
+            onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }}
           />
-        ) : (
-          <button
-            type="button"
-            className="text-xs font-medium text-foreground/90 hover:text-foreground transition-colors truncate max-w-[140px]"
-            onClick={() => setEditingName(true)}
-            title="Click to rename project"
+
+          {/* Transport Controls (Play/Pause Pinned, Skip Back/Forward Desktop) */}
+          <IconButton
+            variant="ghost"
+            className={cn('h-7 w-7 shrink-0', desktopOnly)}
+            onClick={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}
+            aria-label="Skip back 5 seconds"
           >
-            {projectName}
-          </button>
-        )}
-
-        {saveStatus === 'saved' && (
-          <span
-            data-testid="save-status-label"
-            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
-          >
-            <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-            Saved locally
-          </span>
-        )}
-        {saveStatus === 'saving' && (
-          <span
-            data-testid="save-status-label"
-            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap ml-1"
-          >
-            <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/80" aria-hidden="true" />
-            Saving...
-          </span>
-        )}
-        {(saveStatus === 'quota-exceeded' || saveStatus === 'error') && (
-          <span
-            data-testid="save-status-label"
-            className="inline-flex items-center gap-1 text-[11px] text-amber-500 whitespace-nowrap ml-1"
-            title="Browser storage quota reached. Export your project before closing this tab."
-          >
-            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-            Storage full
-          </span>
-        )}
-        {saveStatus === 'idle' && lastSavedAt && (
-          <Badge variant="outline" className="h-5 px-1.5 text-[9px] gap-1 text-muted-foreground hidden md:inline-flex">
-            <HardDrive className="w-2.5 h-2.5 text-emerald-400" /> Saved
-          </Badge>
-        )}
-
-        <div className="w-px h-4 bg-border mx-0.5" />
-
-        {/* Import */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setShowImportModal(true)}>
-              <Upload className="w-3.5 h-3.5" aria-hidden="true" /> <span className="hidden sm:inline">Import</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Import media, links, SRT/VTT &amp; transcripts (I for quick file)</TooltipContent>
-        </Tooltip>
-        <input
-          id="editor-file-import"
-          ref={importRef}
-          type="file"
-          multiple
-          accept="video/*,audio/*,image/*,.srt,.vtt"
-          className="hidden"
-          onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }}
-        />
-
-        {/* Undo / Redo */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={past.length === 0} aria-label="Undo">
-              <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Undo (Cmd+Z)</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={redo} disabled={future.length === 0} aria-label="Redo">
-              <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Redo (Cmd+Shift+Z)</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton variant={snapEnabled ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleSnap} aria-label="Snap to edges" aria-pressed={snapEnabled}>
-              <Magnet className="w-3.5 h-3.5" aria-hidden="true" />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Snap to edges</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton variant="ghost" className="h-7 w-7" onClick={splitClipAtPlayhead} aria-label="Split at playhead">
-              <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Split at playhead (S)</TooltipContent>
-        </Tooltip>
-
-        {/* Center transport quick buttons */}
-        <div className="flex-1 flex items-center justify-center gap-0.5">
-          <IconButton variant="ghost" className="h-7 w-7" onClick={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))} aria-label="Skip back 5 seconds">
             <SkipBack className="w-3 h-3" aria-hidden="true" />
           </IconButton>
           <IconButton
             variant="ghost"
-            className="h-8 w-8"
-            onClick={() => {
-              if (playbackRate < 0) setPlaybackRate(1);
-              setPlaying(!isPlaying);
-            }}
+            className="h-7 w-7 shrink-0"
+            onClick={handleTogglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
           </IconButton>
-          <IconButton variant="ghost" className="h-7 w-7" onClick={() => setPlayhead(useEditorStore.getState().playhead + 5)} aria-label="Skip forward 5 seconds">
-            <SkipForward className="w-3 h-3" aria-hidden="true" />
-          </IconButton>
-        </div>
-
-        {/* Right actions */}
-        <div className="flex items-center gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                data-testid="privacy-mode-indicator"
-                className={
-                  isCloudAiActive
-                    ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-amber-500/40 bg-amber-500/10 text-amber-500 whitespace-nowrap'
-                    : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 whitespace-nowrap'
-                }
-              >
-                {isCloudAiActive ? (
-                  <>
-                    <Cloud className="w-3 h-3" aria-hidden="true" />
-                    Cloud AI Active
-                  </>
-                ) : (
-                  <>
-                    <Shield className="w-3 h-3" aria-hidden="true" />
-                    Local Only
-                  </>
-                )}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              {isCloudAiActive
-                ? `Opt-in Cloud AI consent active for: ${activeCloudProviders.join(', ')}`
-                : '100% browser-local mode — no media or text sent to cloud AI'}
-            </TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton variant="ghost" className="h-7 w-7" onClick={handleResetProject} aria-label="New project">
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent>New blank project</TooltipContent>
-          </Tooltip>
-
-          {onShowShortcuts && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton variant="ghost" className="h-7 w-7" onClick={onShowShortcuts} aria-label="Keyboard shortcuts">
-                  <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
-            </Tooltip>
-          )}
-
           <IconButton
             variant="ghost"
-            className="h-7 w-7"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle theme"
+            className={cn('h-7 w-7 shrink-0', desktopOnly)}
+            onClick={() => setPlayhead(useEditorStore.getState().playhead + 5)}
+            aria-label="Skip forward 5 seconds"
           >
-            <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-            <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+            <SkipForward className="w-3 h-3" aria-hidden="true" />
           </IconButton>
 
-          <Button variant="default" size="sm" className="h-7 text-xs gap-1.5 ml-1" onClick={() => setShowExport(true)}>
-            <Download className="w-3.5 h-3.5" aria-hidden="true" /> Export
+          {/* Desktop Right Utilities */}
+          <div className={cn('items-center gap-1 shrink-0', desktopFlexOnly)}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  data-testid="privacy-mode-indicator"
+                  className={
+                    isCloudAiActive
+                      ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-medium border border-amber-500/40 bg-amber-500/10 text-amber-500 whitespace-nowrap'
+                      : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 whitespace-nowrap'
+                  }
+                >
+                  {isCloudAiActive ? (
+                    <>
+                      <Cloud className="w-3 h-3" aria-hidden="true" />
+                      Cloud AI Active
+                    </>
+                  ) : (
+                    <>
+                      <Shield className="w-3 h-3" aria-hidden="true" />
+                      Local Only
+                    </>
+                  )}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isCloudAiActive
+                  ? `Opt-in Cloud AI consent active for: ${activeCloudProviders.join(', ')}`
+                  : '100% browser-local mode — no media or text sent to cloud AI'}
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton variant="ghost" className="h-7 w-7" onClick={handleResetProject} aria-label="New project">
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent>New blank project</TooltipContent>
+            </Tooltip>
+
+            {onShowShortcuts && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton variant="ghost" className="h-7 w-7" onClick={onShowShortcuts} aria-label="Keyboard shortcuts">
+                    <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
+              </Tooltip>
+            )}
+
+            <IconButton
+              variant="ghost"
+              className="h-7 w-7"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label="Toggle theme"
+            >
+              <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+              <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+            </IconButton>
+          </div>
+
+          {/* Overflow More Menu (Visible on narrow or zoomed viewports) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                variant="ghost"
+                className={cn('h-7 w-7 shrink-0', isCompact ? 'inline-flex' : 'inline-flex xl:hidden')}
+                aria-label="More editor tools"
+              >
+                <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="flex items-center justify-between text-xs">
+                <span>Editor Tools</span>
+                <span className="text-3xs font-normal text-muted-foreground">
+                  {isCloudAiActive ? 'Cloud AI Active' : 'Local Only'}
+                </span>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem onSelect={undo} disabled={past.length === 0}>
+                <Undo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Undo
+                <DropdownMenuShortcut>⌘Z</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={redo} disabled={future.length === 0}>
+                <Redo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Redo
+                <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuCheckboxItem checked={snapEnabled} onCheckedChange={toggleSnap}>
+                <Magnet className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Snap to edges
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuItem onSelect={splitClipAtPlayhead}>
+                <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Split at playhead
+                <DropdownMenuShortcut>S</DropdownMenuShortcut>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem onSelect={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}>
+                <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Skip back 5s
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setPlayhead(useEditorStore.getState().playhead + 5)}>
+                <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Skip forward 5s
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem onSelect={() => setZoom(Math.min(200, zoom + 20))}>
+                <ZoomIn className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Zoom in timeline
+                <DropdownMenuShortcut>{Math.round(zoom)}%</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setZoom(Math.max(20, zoom - 20))}>
+                <ZoomOut className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Zoom out timeline
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuCheckboxItem
+                checked={showProperties}
+                onCheckedChange={() => {
+                  toggleShowProperties();
+                  setActiveMobileTab('properties');
+                }}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Properties panel
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={showMediaBin}
+                onCheckedChange={() => {
+                  toggleShowMediaBin();
+                  setActiveMobileTab('media');
+                }}
+              >
+                <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Media bin
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={showCaptions}
+                onCheckedChange={() => {
+                  toggleShowCaptions();
+                  setActiveMobileTab('captions');
+                }}
+              >
+                <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Captions panel
+              </DropdownMenuCheckboxItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem onSelect={() => { void handleResetProject(); }}>
+                <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                New blank project
+              </DropdownMenuItem>
+              {onShowShortcuts && (
+                <DropdownMenuItem onSelect={onShowShortcuts}>
+                  <Keyboard className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                  Keyboard shortcuts
+                  <DropdownMenuShortcut>?</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+                {theme === 'dark' ? (
+                  <Sun className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                )}
+                Switch to {theme === 'dark' ? 'light' : 'dark'} theme
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/')}>
+                <Home className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Back to Home
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Export (Pinned right edge) */}
+          <Button
+            variant="default"
+            size="sm"
+            className="h-7 px-2.5 text-xs gap-1 shrink-0"
+            onClick={() => setShowExport(true)}
+          >
+            <Download className="w-3.5 h-3.5 hidden sm:inline shrink-0" aria-hidden="true" />
+            <span>Export</span>
           </Button>
         </div>
       </div>

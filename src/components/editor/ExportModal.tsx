@@ -159,7 +159,7 @@ export function ExportModal({ onClose }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold">Export Project</h2>
-            <Badge variant="secondary" className="text-[9px]">
+            <Badge variant="secondary" className="text-3xs">
               {isWebCodecsSupported() ? 'FFmpeg.wasm + WebCodecs Ready' : 'FFmpeg.wasm Local'}
             </Badge>
           </div>
@@ -170,7 +170,7 @@ export function ExportModal({ onClose }: Props) {
 
         {/* Social Presets */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-semibold uppercase text-muted-foreground flex items-center gap-1">
+          <label className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-primary" /> Social Presets
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -180,14 +180,14 @@ export function ExportModal({ onClose }: Props) {
                 type="button"
                 onClick={() => applySocialPreset(preset)}
                 className={cn(
-                  'px-2 py-1.5 rounded-md border text-[10px] font-medium transition-colors text-center',
+                  'px-2 py-1.5 rounded-md border text-3xs font-medium transition-colors text-center',
                   activePresetId === preset.id
                     ? 'border-primary bg-primary/15 text-foreground'
                     : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
                 )}
               >
                 <div className="truncate">{preset.platform}</div>
-                <div className="text-[9px] opacity-70">{preset.aspectRatio}</div>
+                <div className="text-3xs opacity-70">{preset.aspectRatio}</div>
               </button>
             ))}
           </div>
@@ -196,7 +196,7 @@ export function ExportModal({ onClose }: Props) {
         {/* Format, Resolution, FPS */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Format</label>
+            <label className="text-2xs text-muted-foreground block mb-1">Format</label>
             <Select value={format} onValueChange={(v) => { setFormat(v); setActivePresetId(null); }}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -209,7 +209,7 @@ export function ExportModal({ onClose }: Props) {
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Resolution</label>
+            <label className="text-2xs text-muted-foreground block mb-1">Resolution</label>
             <Select value={resolution} onValueChange={(v) => { setResolution(v); setActivePresetId(null); }} disabled={format === 'mp3'}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -224,7 +224,7 @@ export function ExportModal({ onClose }: Props) {
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Frame Rate</label>
+            <label className="text-2xs text-muted-foreground block mb-1">Frame Rate</label>
             <Select value={String(fps)} onValueChange={(v) => { setFps(Number(v)); setActivePresetId(null); }} disabled={format === 'mp3'}>
               <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -239,7 +239,7 @@ export function ExportModal({ onClose }: Props) {
         {/* Quality / CRF */}
         {format !== 'mp3' && format !== 'gif' && (
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-2xs">
               <span className="text-muted-foreground">Quality (CRF: {crf} — lower is higher quality)</span>
               <span className="font-mono text-foreground">{crf <= 18 ? 'High' : crf <= 24 ? 'Balanced' : 'Compact'}</span>
             </div>
@@ -264,7 +264,7 @@ export function ExportModal({ onClose }: Props) {
               <div>
                 <span className="text-xs font-medium">Burn-in Captions</span>
                 {captions.length > 0 && (
-                  <span className="text-[10px] text-muted-foreground ml-2">
+                  <span className="text-3xs text-muted-foreground ml-2">
                     {captions.reduce((n, s) => n + s.words.filter((w) => !w.deleted).length, 0)} words
                   </span>
                 )}
@@ -275,7 +275,7 @@ export function ExportModal({ onClose }: Props) {
         )}
 
         {/* Summary */}
-        <div className="text-[10px] text-muted-foreground space-y-1 bg-muted/20 p-2 rounded-md">
+        <div className="text-3xs text-muted-foreground space-y-1 bg-muted/20 p-2 rounded-md">
           <div>{clipList.length} clip(s) · {tracks.length} track(s) · 100% browser-local rendering</div>
           <div className="flex flex-wrap gap-1">
             {summary.map((item, i) => (
@@ -289,7 +289,7 @@ export function ExportModal({ onClose }: Props) {
         {exporting && (
           <div className="space-y-1">
             <Progress value={progress} className="h-2" />
-            <span className="text-[10px] text-muted-foreground">Rendering locally in browser... {progress}%</span>
+            <span className="text-3xs text-muted-foreground">Rendering locally in browser... {progress}%</span>
           </div>
         )}
 

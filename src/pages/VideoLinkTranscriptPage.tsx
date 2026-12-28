@@ -684,7 +684,7 @@ export default function VideoLinkTranscriptPage() {
             </h1>
             <Badge
               variant="secondary"
-              className="hidden md:inline-flex items-center gap-1 text-[10px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+              className="hidden md:inline-flex items-center gap-1 text-3xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
             >
               <ShieldCheck className="w-3 h-3" />
               100% Browser-Side • Zero Server
@@ -787,7 +787,7 @@ export default function VideoLinkTranscriptPage() {
           {fetchingDirect && (
             <div className="space-y-1">
               <Progress value={directProgress} className="h-1.5" />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 Streaming media directly into browser memory ({directProgress}%)...
               </p>
             </div>
@@ -816,7 +816,7 @@ export default function VideoLinkTranscriptPage() {
                   {oembed.authorName} • YouTube ID: <code className="font-mono">{parsedLink?.youtubeId}</code>
                 </p>
               </div>
-              <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+              <Badge variant="outline" className="text-3xs hidden sm:inline-flex">
                 oEmbed Verified
               </Badge>
             </div>
@@ -834,7 +834,7 @@ export default function VideoLinkTranscriptPage() {
                   <Play className="w-3.5 h-3.5 text-primary" />
                   Synced Preview
                 </span>
-                <span className="text-[11px] font-mono text-muted-foreground">
+                <span className="text-2xs font-mono text-muted-foreground">
                   {formatDisplayTime(currentTime)}
                 </span>
               </div>
@@ -890,7 +890,7 @@ export default function VideoLinkTranscriptPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   100% Browser-Side Pipelines
                 </h3>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-3xs">
                   4 Strategies
                 </Badge>
               </div>
@@ -900,19 +900,19 @@ export default function VideoLinkTranscriptPage() {
                 onValueChange={(v) => setActiveStrategy(v as typeof activeStrategy)}
               >
                 <TabsList className="grid grid-cols-4 w-full h-auto p-1">
-                  <TabsTrigger value="whisper" className="text-[11px] py-1.5 flex flex-col gap-0.5">
+                  <TabsTrigger value="whisper" className="text-2xs py-1.5 flex flex-col gap-0.5">
                     <Cpu className="w-3.5 h-3.5" />
                     <span>Whisper AI</span>
                   </TabsTrigger>
-                  <TabsTrigger value="byo" className="text-[11px] py-1.5 flex flex-col gap-0.5">
+                  <TabsTrigger value="byo" className="text-2xs py-1.5 flex flex-col gap-0.5">
                     <Globe className="w-3.5 h-3.5" />
                     <span>YouTube BYO</span>
                   </TabsTrigger>
-                  <TabsTrigger value="capture" className="text-[11px] py-1.5 flex flex-col gap-0.5">
+                  <TabsTrigger value="capture" className="text-2xs py-1.5 flex flex-col gap-0.5">
                     <Radio className="w-3.5 h-3.5" />
                     <span>Tab Capture</span>
                   </TabsTrigger>
-                  <TabsTrigger value="paste" className="text-[11px] py-1.5 flex flex-col gap-0.5">
+                  <TabsTrigger value="paste" className="text-2xs py-1.5 flex flex-col gap-0.5">
                     <FileText className="w-3.5 h-3.5" />
                     <span>Paste / SRT</span>
                   </TabsTrigger>
@@ -922,12 +922,12 @@ export default function VideoLinkTranscriptPage() {
                 <TabsContent value="whisper" className="pt-3 space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium">Strategy A: Local Browser Whisper</span>
-                    <Badge variant="secondary" className="text-[10px] font-mono">
+                    <Badge variant="secondary" className="text-3xs font-mono">
                       {preferredDevice === 'webgpu' ? 'WebGPU Ready' : 'WASM Mode'}
                     </Badge>
                   </div>
 
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-2xs text-muted-foreground leading-relaxed">
                     Runs ONNX Whisper directly inside a browser Web Worker via <code className="font-mono">@huggingface/transformers</code>. Cached in your browser for offline reuse after first download.
                   </p>
 
@@ -953,7 +953,7 @@ export default function VideoLinkTranscriptPage() {
                       <Label htmlFor="byok-cloud-toggle" className="text-xs font-medium cursor-pointer">
                         Use BYOK Cloud (Gemini / OpenAI)
                       </Label>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-3xs text-muted-foreground">
                         {hasCloudTranscribeKey
                           ? 'API key detected in ClipSafe AI settings'
                           : 'Optional — configure key in Editor AI panel'}
@@ -975,20 +975,20 @@ export default function VideoLinkTranscriptPage() {
                       </span>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-border p-3 text-center text-[11px] text-muted-foreground">
+                    <div className="rounded-lg border border-dashed border-border p-3 text-center text-2xs text-muted-foreground">
                       Load a CORS-enabled direct media URL above, choose a local file, or record via Tab Capture.
                     </div>
                   )}
 
                   {whisperBusy && whisperProgress && (
                     <div className="space-y-1.5 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-2xs">
                         <span className="font-medium truncate">{whisperProgress.status}</span>
                         <span className="font-mono">{whisperProgress.progress}%</span>
                       </div>
                       <Progress value={whisperProgress.progress} className="h-1.5" />
                       {whisperProgress.file && (
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-3xs text-muted-foreground truncate">
                           <HardDrive className="w-3 h-3 inline mr-1" />
                           Caching: {whisperProgress.file}
                         </p>
@@ -1040,7 +1040,7 @@ export default function VideoLinkTranscriptPage() {
                     <span className="text-xs font-medium">
                       Strategy B: BYO Open-Source Endpoint (Piped / Invidious / Cobalt)
                     </span>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-2xs text-muted-foreground leading-relaxed">
                       Called directly from your browser to a public or self-hosted open-source instance you choose. Zero ClipSafe proxy.
                     </p>
                   </div>
@@ -1118,7 +1118,7 @@ export default function VideoLinkTranscriptPage() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-7 text-[11px]"
+                        className="h-7 text-2xs"
                         onClick={() => setActiveStrategy('capture')}
                       >
                         Switch to Strategy C (Tab Audio Capture)
@@ -1130,7 +1130,7 @@ export default function VideoLinkTranscriptPage() {
                     <div className="space-y-3 pt-1">
                       {byoResult.captions.length > 0 && (
                         <div className="space-y-1.5">
-                          <p className="text-[11px] font-semibold text-muted-foreground uppercase">
+                          <p className="text-2xs font-semibold text-muted-foreground uppercase">
                             Available Caption Tracks ({byoResult.captions.length})
                           </p>
                           <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
@@ -1140,7 +1140,7 @@ export default function VideoLinkTranscriptPage() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="h-7 text-[11px] gap-1"
+                                className="h-7 text-2xs gap-1"
                                 disabled={loadingCaptionId === track.id}
                                 onClick={() => handleLoadCaptionTrack(track)}
                               >
@@ -1149,7 +1149,7 @@ export default function VideoLinkTranscriptPage() {
                                 )}
                                 {track.label}
                                 {track.autoGenerated && (
-                                  <span className="text-[9px] opacity-60">(auto)</span>
+                                  <span className="text-3xs opacity-60">(auto)</span>
                                 )}
                               </Button>
                             ))}
@@ -1159,7 +1159,7 @@ export default function VideoLinkTranscriptPage() {
 
                       {byoResult.streams.length > 0 && (
                         <div className="space-y-1.5">
-                          <p className="text-[11px] font-semibold text-muted-foreground uppercase">
+                          <p className="text-2xs font-semibold text-muted-foreground uppercase">
                             Playable Streams ({byoResult.streams.length})
                           </p>
                           <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
@@ -1169,7 +1169,7 @@ export default function VideoLinkTranscriptPage() {
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                className="h-7 text-[11px]"
+                                className="h-7 text-2xs"
                                 onClick={() => handleLoadStreamToWhisper(st)}
                               >
                                 Load {st.label}
@@ -1188,7 +1188,7 @@ export default function VideoLinkTranscriptPage() {
                     <span className="text-xs font-medium">
                       Strategy C: 1-Click Tab Audio Capture + Local Whisper
                     </span>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-2xs text-muted-foreground leading-relaxed">
                       Works on <strong>any</strong> YouTube or web video even when CORS or public instances fail. Play the video in the embed above or another tab, select the tab with <em>Share tab audio</em>, and transcribe locally.
                     </p>
                   </div>
@@ -1284,7 +1284,7 @@ export default function VideoLinkTranscriptPage() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 text-[11px] gap-1"
+                      className="h-7 text-2xs gap-1"
                       onClick={() => subtitleFileInputRef.current?.click()}
                     >
                       <Upload className="w-3 h-3" /> Import .SRT / .VTT
@@ -1328,7 +1328,7 @@ export default function VideoLinkTranscriptPage() {
                 <ShieldCheck className="w-4 h-4" />
                 Zero-Server Privacy Guarantee (&ldquo;Nothing On Our Head&rdquo;)
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 All media fetching, tab audio capture, FFmpeg.wasm trimming, and Whisper ONNX AI transcription run 100% inside your browser. ClipSafe operates zero backend downloaders or proxies. BYO endpoints (Piped, Invidious, Cobalt) and optional BYOK AI keys are configured and called directly from your device.
               </p>
             </div>
@@ -1340,7 +1340,7 @@ export default function VideoLinkTranscriptPage() {
             <div className="rounded-xl border border-border bg-card p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {clipRange ? (
-                  <Badge variant="secondary" className="font-mono text-[11px] gap-1">
+                  <Badge variant="secondary" className="font-mono text-2xs gap-1">
                     <Scissors className="w-3 h-3" />
                     Clip: {formatDisplayTime(clipRange.start)} → {formatDisplayTime(clipRange.end)}
                   </Badge>
@@ -1570,7 +1570,7 @@ export default function VideoLinkTranscriptPage() {
                               className="w-full text-left rounded-lg border border-border bg-surface/50 hover:border-primary/40 p-2 transition-colors"
                             >
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-[10px] text-primary">
+                                <span className="font-mono text-3xs text-primary">
                                   {formatDisplayTime(ch.start)}
                                 </span>
                                 <span className="text-xs font-medium truncate">{ch.title}</span>
@@ -1597,12 +1597,12 @@ export default function VideoLinkTranscriptPage() {
                                 className="rounded-lg border border-border bg-surface/50 p-2 space-y-1"
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <Badge variant="outline" className="text-[9px]">
+                                  <Badge variant="outline" className="text-3xs">
                                     {q.reason}
                                   </Badge>
                                   <button
                                     type="button"
-                                    className="text-[10px] text-primary hover:underline font-mono"
+                                    className="text-3xs text-primary hover:underline font-mono"
                                     onClick={() => {
                                       setClipRange({ start: q.start, end: q.end });
                                       handleSeek(q.start);
@@ -1611,7 +1611,7 @@ export default function VideoLinkTranscriptPage() {
                                     Select {formatDisplayTime(q.start)}–{formatDisplayTime(q.end)}
                                   </button>
                                 </div>
-                                <p className="text-[11px] text-foreground/90 line-clamp-2">
+                                <p className="text-2xs text-foreground/90 line-clamp-2">
                                   &ldquo;{q.text}&rdquo;
                                 </p>
                               </div>

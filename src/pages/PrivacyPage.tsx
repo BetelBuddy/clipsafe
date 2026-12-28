@@ -86,7 +86,7 @@ export default function PrivacyPage() {
                   <Cpu className="w-5 h-5 text-emerald-400" />
                   <span>Path 1: Local Processing</span>
                 </div>
-                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[10px]">
+                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-3xs">
                   Default · Offline
                 </Badge>
               </div>
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
                   <Cloud className="w-5 h-5 text-amber-400" />
                   <span>Path 2: Optional Cloud AI</span>
                 </div>
-                <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-[10px]">
+                <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-3xs">
                   Opt-In · BYOK
                 </Badge>
               </div>

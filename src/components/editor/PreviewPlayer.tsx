@@ -180,10 +180,10 @@ const PreviewTimecode = memo(function PreviewTimecode({
   const playhead = useEditorStore((s) => s.playhead);
   return (
     <>
-      <span id="timecode-display" data-testid="preview-timecode" className="font-mono text-[10px] text-muted-foreground ml-1">
+      <span id="timecode-display" data-testid="preview-timecode" className="font-mono text-3xs text-muted-foreground ml-1">
         {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
       </span>
-      <span id="timecode-frame" className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">
+      <span id="timecode-frame" className="font-mono text-3xs text-muted-foreground/70 hidden sm:inline">
         · F{Math.floor(playhead * fps)}
       </span>
     </>
@@ -628,7 +628,7 @@ export function PreviewPlayer() {
                   type="button"
                   onClick={() => setAspectRatio(ratio)}
                   className={cn(
-                    'px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors',
+                    'px-1.5 py-0.5 rounded text-3xs font-mono transition-colors',
                     aspectRatio === ratio
                       ? 'bg-primary text-primary-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -642,21 +642,21 @@ export function PreviewPlayer() {
               <span
                 data-testid="export-only-filter-badge"
                 title={`Export-only filters (${exportOnlyFilters.join(', ')}) apply during export`}
-                className="px-2 py-0.5 rounded bg-muted/70 border border-border text-[10px] text-muted-foreground whitespace-nowrap"
+                className="px-2 py-0.5 rounded bg-muted/70 border border-border text-3xs text-muted-foreground whitespace-nowrap"
               >
                 {exportOnlyFilters.length} export-only {exportOnlyFilters.length === 1 ? 'filter' : 'filters'}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-3xs font-mono text-muted-foreground">
             <span>{dims.width}×{dims.height} · {fps}fps</span>
             {primaryVisualClip && (
               <>
                 <Button
                   variant={transformMode ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-5 px-1.5 text-[10px] gap-1"
+                  className="h-5 px-1.5 text-3xs gap-1"
                   onClick={() => setTransformMode((v) => !v)}
                   title="Toggle interactive on-canvas transform"
                 >
@@ -942,8 +942,8 @@ export function PreviewPlayer() {
                 data-testid="shuttle-speed-badge"
                 className={
                   shuttleIndicator.direction === 'reverse'
-                    ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-400 text-[10px] font-semibold font-mono whitespace-nowrap'
-                    : 'px-2 py-0.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-semibold font-mono whitespace-nowrap'
+                    ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-400 text-3xs font-semibold font-mono whitespace-nowrap'
+                    : 'px-2 py-0.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-3xs font-semibold font-mono whitespace-nowrap'
                 }
               >
                 {shuttleIndicator.label}
@@ -953,7 +953,7 @@ export function PreviewPlayer() {
             <select
               value={selectRate}
               onChange={(e) => setPlaybackRate(parseFloat(e.target.value))}
-              className="h-6 text-[10px] bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
+              className="h-6 text-3xs bg-transparent border border-border rounded px-1 text-muted-foreground cursor-pointer"
               aria-label="Playback rate"
             >
               {PLAYBACK_RATES.map((r) => (

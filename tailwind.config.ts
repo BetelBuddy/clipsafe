@@ -15,6 +15,10 @@ export default {
       },
     },
     extend: {
+      fontSize: {
+        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        "3xs": ["0.625rem", { lineHeight: "0.875rem" }],
+      },
       fontFamily: {
         sans: [
           '-apple-system',
