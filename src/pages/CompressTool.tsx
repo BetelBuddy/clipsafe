@@ -1,16 +1,15 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
-import { runFFmpegCommand, formatBytes } from '@/lib/ffmpeg';
+import { runFFmpegCommand, formatBytes, formatTime } from '@/lib/ffmpeg';
+import {
+  COMPRESS_PRESETS,
+  buildCompressArgs,
+  calculateTargetBitrate,
+  estimateCompressedSizeBytes,
+} from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-
-const presets = [
-  { id: 'max', label: '🏆 Maximum Quality', desc: '~40% smaller, barely noticeable loss', crf: '22', scale: '', abr: '192k' },
-  { id: 'balanced', label: '⚖️ Balanced', desc: '~60% smaller, good quality', crf: '28', scale: '', abr: '128k' },
-  { id: 'social', label: '📱 Social Media', desc: '~75% smaller, perfect for sharing', crf: '32', scale: 'scale=-2:720,', abr: '96k' },
-  { id: 'tiny', label: '💾 Max Compression', desc: '~85% smaller, some quality loss', crf: '38', scale: 'scale=-2:480,', abr: '64k' },
-];
 
 export interface CompressToolProps {
   defaultPreset?: string;
@@ -18,56 +17,191 @@ export interface CompressToolProps {
 }
 
 export default function CompressTool({ defaultPreset = 'balanced', embedded = false }: CompressToolProps = {}) {
-  const { file, fileUrl, fileSize, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileSize, fileDuration, outputUrl, outputSize, isProcessing } = useVideoStore();
   const [preset, setPreset] = useState(defaultPreset);
+  const [customTargetMB, setCustomTargetMB] = useState(10);
+  const [removeAudio, setRemoveAudio] = useState(false);
+
+  const selectedPreset = useMemo(
+    () => COMPRESS_PRESETS.find((p) => p.id === preset),
+    [preset]
+  );
+
+  const targetMB = preset === 'custom' ? customTargetMB : selectedPreset?.targetMB;
+
+  const bitratePreview = useMemo(() => {
+    if (!targetMB || !fileDuration || fileDuration <= 0.1) return null;
+    return calculateTargetBitrate(targetMB, fileDuration, removeAudio);
+  }, [targetMB, fileDuration, removeAudio]);
+
+  const estimatedBytes = useMemo(
+    () =>
+      estimateCompressedSizeBytes({
+        presetId: preset,
+        durationSec: fileDuration,
+        originalSizeBytes: fileSize,
+        customTargetMB,
+        removeAudio,
+      }),
+    [preset, fileDuration, fileSize, customTargetMB, removeAudio]
+  );
+
+  const estimatedSavingsPct =
+    fileSize > 0 ? Math.max(0, Math.round(((fileSize - estimatedBytes) / fileSize) * 100)) : 0;
+
+  const actualSavingsPct =
+    fileSize > 0 && outputSize > 0 ? Math.round(((fileSize - outputSize) / fileSize) * 100) : null;
+
+  const alreadyUnderTarget =
+    targetMB !== undefined && fileSize > 0 && fileSize <= targetMB * 1024 * 1024;
 
   const handleCompress = async () => {
     if (!file) return;
-    const p = presets.find((x) => x.id === preset)!;
-    const vf = p.scale ? ['-vf', p.scale.replace(/,$/, '')] : [];
-    const args = ['-i', 'input', '-c:v', 'libx264', '-crf', p.crf, '-preset', 'medium', ...vf, '-c:a', 'aac', '-b:a', p.abr, 'output.mp4'];
+    const { args, outputFileName } = buildCompressArgs({
+      presetId: preset,
+      durationSec: fileDuration,
+      originalSizeBytes: fileSize,
+      customTargetMB,
+      removeAudio,
+    });
     useVideoStore.getState().setProcessing(true, 'Compressing video...');
-    await runFFmpegCommand(file, args, 'output.mp4');
+    await runFFmpegCommand(file, args, outputFileName, {
+      label: 'Compressing video...',
+    });
   };
 
   return (
     <ToolPageShell
       title="Compress Video"
-      description="Shrink file size without losing quality"
+      description="Hit exact target file sizes for Discord, WhatsApp & Email or compress by quality"
       hideHeader={embedded}
     >
       {file && fileUrl && (
         <>
-          <div className="rounded-lg bg-card border border-border p-4">
-            <p className="text-sm text-muted-foreground">Original size: <span className="font-mono text-foreground">{formatBytes(fileSize)}</span></p>
+          <div className="rounded-lg bg-card border border-border p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div>
+              <span className="text-xs text-muted-foreground block">Original Size</span>
+              <span className="font-mono font-medium text-foreground">{formatBytes(fileSize)}</span>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground block">Duration</span>
+              <span className="font-mono font-medium text-foreground">
+                {fileDuration > 0 ? formatTime(fileDuration) : '—'}
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground block">Est. Output</span>
+              <span className="font-mono font-medium text-foreground">{formatBytes(estimatedBytes)}</span>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground block">Est. Savings</span>
+              <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                {estimatedSavingsPct > 0 ? `~${estimatedSavingsPct}% smaller` : 'Minimal'}
+              </span>
+            </div>
           </div>
 
-          <ToggleGroup
-            type="single"
-            variant="unstyled"
-            size="none"
-            value={preset}
-            onValueChange={(v) => {
-              if (v) setPreset(v);
-            }}
-            aria-label="Compression preset"
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch justify-start"
-          >
-            {presets.map((p) => (
+          <div className="space-y-3">
+            <ToggleGroup
+              type="single"
+              variant="unstyled"
+              size="none"
+              value={preset}
+              onValueChange={(v) => {
+                if (v) setPreset(v);
+              }}
+              aria-label="Compression preset"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch justify-start"
+            >
+              {COMPRESS_PRESETS.map((p) => (
+                <ToggleGroupItem
+                  key={p.id}
+                  value={p.id}
+                  className={`flex flex-col items-start justify-start text-left rounded-lg border p-3.5 transition-all ${
+                    preset === p.id
+                      ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                      : 'border-border bg-card hover:border-muted-foreground'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <p className="font-medium text-sm">{p.label}</p>
+                    {p.badge && (
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-muted-foreground">
+                        {p.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{p.desc}</p>
+                </ToggleGroupItem>
+              ))}
+
               <ToggleGroupItem
-                key={p.id}
-                value={p.id}
-                className={`flex flex-col items-start justify-start text-left rounded-lg border p-4 transition-all ${
-                  preset === p.id
+                value="custom"
+                className={`flex flex-col items-start justify-start text-left rounded-lg border p-3.5 transition-all ${
+                  preset === 'custom'
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
                 }`}
               >
-                <p className="font-medium">{p.label}</p>
-                <p className="text-sm text-muted-foreground mt-1">{p.desc}</p>
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <p className="font-medium text-sm">Custom Target Size</p>
+                  <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-muted-foreground">
+                    {customTargetMB} MB
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Pick any exact MB cap using calculated bitrate
+                </p>
               </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            </ToggleGroup>
+
+            {preset === 'custom' && (
+              <div className="rounded-lg bg-card border border-border p-4 flex flex-wrap items-center gap-4">
+                <label htmlFor="compress-target-mb" className="text-sm font-medium">
+                  Target Size (MB)
+                </label>
+                <input
+                  id="compress-target-mb"
+                  type="number"
+                  min={1}
+                  max={2048}
+                  step={1}
+                  value={customTargetMB}
+                  onChange={(e) => setCustomTargetMB(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-28 bg-surface-elevated border border-border rounded-md px-3 py-1.5 font-mono text-sm"
+                />
+                <span className="text-xs text-muted-foreground">
+                  Includes 6% MP4 container margin so uploads stay under limit
+                </span>
+              </div>
+            )}
+
+            <div className="rounded-lg bg-card border border-border p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={removeAudio}
+                  onChange={(e) => setRemoveAudio(e.target.checked)}
+                  className="rounded accent-primary"
+                />
+                <span>Remove audio track (saves extra space)</span>
+              </label>
+
+              {bitratePreview && (
+                <span className="text-xs font-mono text-muted-foreground">
+                  Target: {bitratePreview.videoBitrateKbps} kbps video
+                  {bitratePreview.audioBitrateKbps > 0 ? ` + ${bitratePreview.audioBitrateKbps} kbps audio` : ' (muted)'}
+                  {bitratePreview.maxHeight ? ` · auto-scale ≤${bitratePreview.maxHeight}p` : ''}
+                </span>
+              )}
+            </div>
+
+            {alreadyUnderTarget && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+                Your video ({formatBytes(fileSize)}) is already smaller than the {targetMB} MB target. You can still compress to shrink it further.
+              </div>
+            )}
+          </div>
 
           <Button
             onClick={handleCompress}
@@ -76,6 +210,18 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
           >
             Compress Video
           </Button>
+          {outputUrl && actualSavingsPct !== null && (
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                {formatBytes(fileSize)} → {formatBytes(outputSize)}
+              </span>
+              <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                {actualSavingsPct >= 0
+                  ? `${actualSavingsPct}% smaller (${formatBytes(Math.max(0, fileSize - outputSize))} saved)`
+                  : `${Math.abs(actualSavingsPct)}% larger than source`}
+              </span>
+            </div>
+          )}
         </>
       )}
     </ToolPageShell>

@@ -87,4 +87,33 @@ describe('VideoLinkTranscriptPage UI', () => {
     expect(screen.queryByText('Hello ClipSafe Studio')).not.toBeInTheDocument();
     expect(screen.getByText('searchable', { selector: 'mark' })).toBeInTheDocument();
   });
+
+  it('allows setting and clearing a clip range from transcript segments', async () => {
+    render(
+      <MemoryRouter>
+        <VideoLinkTranscriptPage />
+      </MemoryRouter>,
+    );
+
+    const pasteTab = screen.getByRole('tab', { name: /Paste \/ SRT/i });
+    fireEvent.mouseDown(pasteTab);
+    fireEvent.click(pasteTab);
+
+    const textarea = await screen.findByLabelText(/Paste transcript, SRT, or VTT/i);
+    fireEvent.change(textarea, {
+      target: {
+        value: `1\n00:00:02,000 --> 00:00:08,000\nClip range test segment`,
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Parse into Interactive Transcript/i }));
+
+    expect(await screen.findByText('Clip range test segment')).toBeInTheDocument();
+    const inBtn = screen.getByRole('button', { name: /^In$/i });
+    fireEvent.click(inBtn);
+
+    expect(await screen.findByText(/Clip:/i)).toBeInTheDocument();
+    const clearBtn = screen.getByRole('button', { name: /^Clear$/i });
+    fireEvent.click(clearBtn);
+    expect(screen.queryByText(/Clip:/i)).not.toBeInTheDocument();
+  });
 });
