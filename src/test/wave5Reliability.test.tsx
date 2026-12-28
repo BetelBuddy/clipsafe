@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -267,5 +271,96 @@ describe('Wave 5: runFFmpegSession AbortSignal support', () => {
     const res = await runFFmpegSession({ showOverlay: false, signal: controller.signal }, task);
     expect(res.status).toBe('cancelled');
     expect(task).not.toHaveBeenCalled();
+  });
+});
+
+describe('Wave 5: sync-onnx-runtime script & pnpm non-hoisted resolution', () => {
+  const repoRoot = path.resolve(__dirname, '../..');
+
+  it('runs tools/sync-onnx-runtime.mjs and populates public/onnx/ with expected runtime files', () => {
+    const scriptPath = path.join(repoRoot, 'tools/sync-onnx-runtime.mjs');
+    const output = execFileSync(process.execPath, [scriptPath], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    });
+
+    expect(output).toContain('[sync-onnx-runtime] Copied');
+
+    const onnxDir = path.join(repoRoot, 'public/onnx');
+    expect(fs.existsSync(onnxDir)).toBe(true);
+
+    const files = fs.readdirSync(onnxDir);
+    const pattern = /^ort-wasm-simd-threaded(?:\.(?:jsep|jspi|asyncify))?\.(?:mjs|wasm)$/;
+    const matching = files.filter((f) => pattern.test(f));
+
+    expect(matching.length).toBeGreaterThanOrEqual(2);
+    expect(matching.some((f) => f.endsWith('.mjs'))).toBe(true);
+    expect(matching.some((f) => f.endsWith('.wasm'))).toBe(true);
+  });
+
+  it('resolves transitive onnxruntime-web in a strict non-hoisted pnpm symlink layout', () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'clipsafe-pnpm-onnx-'));
+    try {
+      fs.writeFileSync(path.join(tmpRoot, 'package.json'), JSON.stringify({ name: 'test-pnpm' }));
+
+      const pnpmNodeModules = path.join(
+        tmpRoot,
+        'node_modules/.pnpm/@huggingface+transformers@4.3.2/node_modules',
+      );
+      const transformersRealDir = path.join(pnpmNodeModules, '@huggingface/transformers');
+      const onnxRealDir = path.join(
+        tmpRoot,
+        'node_modules/.pnpm/onnxruntime-web@1.31.0/node_modules/onnxruntime-web',
+      );
+
+      fs.mkdirSync(path.join(transformersRealDir, 'dist'), { recursive: true });
+      fs.writeFileSync(
+        path.join(transformersRealDir, 'package.json'),
+        JSON.stringify({
+          name: '@huggingface/transformers',
+          exports: { node: { require: { default: './dist/transformers.node.cjs' } } },
+        }),
+      );
+      fs.writeFileSync(path.join(transformersRealDir, 'dist/transformers.node.cjs'), '');
+
+      fs.mkdirSync(path.join(onnxRealDir, 'dist'), { recursive: true });
+      fs.writeFileSync(
+        path.join(onnxRealDir, 'package.json'),
+        JSON.stringify({
+          name: 'onnxruntime-web',
+          exports: { '.': { node: { require: './dist/ort.node.min.js' } } },
+        }),
+      );
+      fs.writeFileSync(path.join(onnxRealDir, 'dist/ort.node.min.js'), '');
+      fs.writeFileSync(path.join(onnxRealDir, 'dist/ort-wasm-simd-threaded.mjs'), '');
+      fs.writeFileSync(path.join(onnxRealDir, 'dist/ort-wasm-simd-threaded.wasm'), '');
+
+      // Symlink onnxruntime-web ONLY inside .pnpm/@huggingface+transformers.../node_modules (NOT hoisted!)
+      fs.symlinkSync(onnxRealDir, path.join(pnpmNodeModules, 'onnxruntime-web'), 'dir');
+
+      // Symlink direct dependency @huggingface/transformers at root node_modules
+      fs.mkdirSync(path.join(tmpRoot, 'node_modules/@huggingface'), { recursive: true });
+      fs.symlinkSync(
+        transformersRealDir,
+        path.join(tmpRoot, 'node_modules/@huggingface/transformers'),
+        'dir',
+      );
+
+      expect(fs.existsSync(path.join(tmpRoot, 'node_modules/onnxruntime-web'))).toBe(false);
+
+      const scriptPath = path.join(repoRoot, 'tools/sync-onnx-runtime.mjs');
+      const resolved = execFileSync(
+        process.execPath,
+        [
+          '-e',
+          `import(${JSON.stringify(`file://${scriptPath}`)}).then(({ resolveOnnxDistDir }) => console.log(resolveOnnxDistDir(${JSON.stringify(tmpRoot)})))`,
+        ],
+        { cwd: repoRoot, encoding: 'utf8' },
+      ).trim();
+
+      expect(fs.realpathSync(resolved)).toBe(fs.realpathSync(path.join(onnxRealDir, 'dist')));
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });
