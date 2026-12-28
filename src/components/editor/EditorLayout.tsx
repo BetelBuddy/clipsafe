@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
 import { PreviewPlayer } from './PreviewPlayer';
@@ -19,10 +19,7 @@ import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useDraftAutosave } from '@/hooks/useDraftAutosave';
 import { useEditorStore } from '@/stores/editorStore';
-import { useKeyframeStore } from '@/stores/keyframeStore';
-import { useCaptionsStore } from '@/stores/captionsStore';
 import { useLayoutStore, type MobileEditorTab } from '@/stores/layoutStore';
-import { saveProjectToIndexedDB, loadProjectFromIndexedDB } from '@/lib/projectPersistence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic, Wand2, SlidersHorizontal } from 'lucide-react';
@@ -45,73 +42,6 @@ const editorSEO: PageSEO = {
 
 type LeftTab = 'media' | 'tools' | 'captions';
 type RightTab = 'inspector' | 'ai';
-
-function useProjectAutoSave() {
-  const hydratedRef = useRef(false);
-
-  // Restore saved project from IndexedDB on mount
-  useEffect(() => {
-    let cancelled = false;
-    const projectId = useEditorStore.getState().projectId;
-    loadProjectFromIndexedDB(projectId).then((saved) => {
-      if (cancelled) return;
-      hydratedRef.current = true;
-      if (saved && (Object.keys(saved.state.clips).length > 0 || saved.mediaFiles.length > 0)) {
-        useEditorStore.getState().hydrateProject(saved.state, saved.mediaFiles);
-        if (saved.keyframes.length > 0) {
-          useKeyframeStore.setState({ keyframes: saved.keyframes });
-        }
-        if (saved.captions.length > 0) {
-          useCaptionsStore.getState().setSegments(saved.captions, saved.captionSourceClipId || 'restored');
-        }
-      }
-    });
-    return () => { cancelled = true; };
-  }, []);
-
-  // Debounced auto-save whenever project state changes
-  useEffect(() => {
-    let timer: number | undefined;
-    const scheduleSave = () => {
-      if (!hydratedRef.current) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(async () => {
-        const s = useEditorStore.getState();
-        const kfs = useKeyframeStore.getState().keyframes;
-        const cap = useCaptionsStore.getState();
-        const now = Date.now();
-        const ok = await saveProjectToIndexedDB(
-          s.projectId,
-          {
-            projectName: s.projectName,
-            aspectRatio: s.aspectRatio,
-            fps: s.fps,
-            tracks: s.tracks,
-            clips: s.clips,
-            duration: s.duration,
-            updatedAt: now,
-          },
-          s.mediaFiles,
-          kfs,
-          cap.segments,
-          cap.sourceClipId,
-        );
-        if (ok) s.setLastSavedAt(now);
-      }, 900);
-    };
-
-    const unsubEditor = useEditorStore.subscribe(scheduleSave);
-    const unsubKf = useKeyframeStore.subscribe(scheduleSave);
-    const unsubCap = useCaptionsStore.subscribe(scheduleSave);
-
-    return () => {
-      window.clearTimeout(timer);
-      unsubEditor();
-      unsubKf();
-      unsubCap();
-    };
-  }, []);
-}
 
 function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
   const [leftTab, setLeftTab] = useState<LeftTab>('media');
@@ -333,16 +263,17 @@ export default function EditorLayout() {
   const isMobile = useIsMobile();
   const liveAnnouncement = useEditorStore((s) => s.liveAnnouncement);
   const { showHelp, setShowHelp } = useKeyboardShortcuts();
-  const { pendingDraft, isRestoring, restoreDraft, discardDraft } = useDraftAutosave();
-  useProjectAutoSave();
+  const { pendingDraft, hasLiveHandoff, isRestoring, restoreDraft, discardDraft, keepCurrentHandoff } = useDraftAutosave();
 
   const banner = pendingDraft ? (
     <Suspense fallback={null}>
       <LazyDraftRecoveryBanner
         draft={pendingDraft}
+        hasLiveHandoff={hasLiveHandoff}
         isRestoring={isRestoring}
         onRestore={restoreDraft}
         onDiscard={discardDraft}
+        onKeepHandoff={keepCurrentHandoff}
       />
     </Suspense>
   ) : null;

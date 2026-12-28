@@ -8,7 +8,7 @@ import { buildMediaFile } from '@/lib/mediaImport';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useLayoutStore } from '@/stores/layoutStore';
-import { useAiStore, AI_MODELS } from '@/stores/aiStore';
+import { useAiStore, AI_MODELS, AI_PROVIDER_META } from '@/stores/aiStore';
 import { sanitizeHttpUrl } from './urlParser';
 import {
   toEditorCaptionSegments,
@@ -24,8 +24,11 @@ export async function fetchDirectMediaFile(
   suggestedName = 'remote-media.mp4',
   onProgress?: (percent: number, loadedBytes: number, totalBytes?: number) => void,
   signal?: AbortSignal,
+  options: { allowPrivateHosts?: boolean } = {},
 ): Promise<File> {
-  const valid = sanitizeHttpUrl(rawUrl, { allowPrivateHosts: true });
+  const valid = sanitizeHttpUrl(rawUrl, {
+    allowPrivateHosts: Boolean(options.allowPrivateHosts),
+  });
   if (!valid) {
     throw new Error('Invalid media URL.');
   }
@@ -180,48 +183,67 @@ export async function sendMediaAndTranscriptToEditor(
   return { importedMedia, importedCaptions };
 }
 
+export type ByokInsightsProvider = 'openai' | 'gemini' | 'anthropic';
+
+export interface ResolvedByokInsightsTarget {
+  provider: ByokInsightsProvider;
+  modelId: string;
+  apiKey: string;
+}
+
+/**
+ * Resolve the single target cloud provider for BYOK insights without silent
+ * cross-provider failover to unconsented providers.
+ */
+export function resolveByokInsightsTarget(): ResolvedByokInsightsTarget | null {
+  const aiState = useAiStore.getState();
+  const selectedModel = aiState.selectedModel;
+  const modelMeta = AI_MODELS.find((m) => m.id === selectedModel);
+  const rawProvider = modelMeta?.provider ?? aiState.selectedProvider;
+
+  if (rawProvider === 'openai' || rawProvider === 'gemini' || rawProvider === 'anthropic') {
+    return {
+      provider: rawProvider,
+      modelId: modelMeta?.id || AI_MODELS.find((m) => m.provider === rawProvider)?.id || selectedModel,
+      apiKey: aiState.getKey(rawProvider),
+    };
+  }
+
+  for (const candidate of ['gemini', 'openai', 'anthropic'] as const) {
+    const key = aiState.getKey(candidate);
+    if (key) {
+      return {
+        provider: candidate,
+        modelId: AI_MODELS.find((m) => m.provider === candidate)?.id || selectedModel,
+        apiKey: key,
+      };
+    }
+  }
+
+  return null;
+}
+
 /**
  * Generate AI Summary, Viral Hooks, and Chapters using ClipSafe's BYOK AI settings (useAiStore).
- * Calls the user's configured provider directly from the browser.
+ * Calls the user's configured provider directly from the browser after verifying explicit consent.
  */
 export async function generateByokAiInsights(
   segments: TranscriptSegment[],
   title?: string,
 ): Promise<string> {
-  const aiState = useAiStore.getState();
-  const selectedModel = aiState.selectedModel;
-  const modelMeta = AI_MODELS.find((m) => m.id === selectedModel);
-  const rawProvider = modelMeta?.provider;
-  const primaryProvider: 'openai' | 'gemini' | 'anthropic' =
-    rawProvider === 'openai' || rawProvider === 'gemini' || rawProvider === 'anthropic'
-      ? rawProvider
-      : 'gemini';
-
-  const providerOrder: ReadonlyArray<'openai' | 'gemini' | 'anthropic'> = [
-    primaryProvider,
-    'gemini',
-    'openai',
-    'anthropic',
-  ];
-  let chosenProvider: 'openai' | 'gemini' | 'anthropic' | null = null;
-  let apiKey = '';
-  let modelId = selectedModel;
-
-  for (const p of providerOrder) {
-    const key = aiState.getKey(p);
-    if (key) {
-      chosenProvider = p;
-      apiKey = key;
-      if (p !== primaryProvider) {
-        modelId = AI_MODELS.find((m) => m.provider === p)?.id || modelId;
-      }
-      break;
-    }
-  }
-
-  if (!chosenProvider || !apiKey) {
+  const target = resolveByokInsightsTarget();
+  if (!target || !target.apiKey) {
     throw new Error(
       'No BYOK AI API key configured. Configure an OpenAI, Gemini, or Anthropic key in ClipSafe AI settings to generate AI summaries & hooks.',
+    );
+  }
+
+  const aiState = useAiStore.getState();
+  const { provider: chosenProvider, modelId, apiKey } = target;
+  if (!aiState.chatConsent[chosenProvider]) {
+    const apiName = AI_PROVIDER_META[chosenProvider]?.apiName || chosenProvider;
+    throw new Error(
+      `Cloud AI consent required before sending transcript text to ${apiName}.`,
     );
   }
 

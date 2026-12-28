@@ -7,6 +7,7 @@
  */
 
 import {
+  isPrivateOrLocalHost,
   isValidYouTubeId,
   sanitizeHttpUrl,
   sanitizeOEmbedMetadata,
@@ -313,12 +314,24 @@ export function parseCobaltResponse(
   };
 }
 
+export function isPrivateByoInstanceUrl(instanceUrl: string): boolean {
+  try {
+    const parsed = new URL(instanceUrl);
+    return isPrivateOrLocalHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function resolveSafeEndpointUrl(rawUrl: string, baseUrl: string): string | null {
   if (!rawUrl) return null;
   try {
+    const parsedBase = new URL(baseUrl);
+    const allowPrivateHosts = isPrivateOrLocalHost(parsedBase.hostname);
     const resolved = new URL(rawUrl, baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
-    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
-    return resolved.toString();
+    if (resolved.username || resolved.password) return null;
+    const sanitized = sanitizeHttpUrl(resolved.toString(), { allowPrivateHosts });
+    return sanitized ? sanitized.toString() : null;
   } catch {
     return null;
   }
@@ -403,8 +416,11 @@ export async function fetchFromByoInstance(
 export async function fetchAndParseCaptionTrack(
   trackUrl: string,
   fetchFn: typeof fetch = fetch,
+  options: { allowPrivateHosts?: boolean } = {},
 ): Promise<TranscriptSegment[]> {
-  const valid = sanitizeHttpUrl(trackUrl, { allowPrivateHosts: true });
+  const valid = sanitizeHttpUrl(trackUrl, {
+    allowPrivateHosts: Boolean(options.allowPrivateHosts),
+  });
   if (!valid) {
     throw new Error('Invalid caption track URL.');
   }

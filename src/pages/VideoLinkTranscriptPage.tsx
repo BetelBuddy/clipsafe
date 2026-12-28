@@ -69,6 +69,7 @@ import {
   fetchYouTubeOEmbed,
   fetchFromByoInstance,
   fetchAndParseCaptionTrack,
+  isPrivateByoInstanceUrl,
   type ByoProviderType,
   type ProviderFetchResult,
   type CaptionTrackOption,
@@ -92,10 +93,12 @@ import {
   trimMediaSegmentInBrowser,
   sendMediaAndTranscriptToEditor,
   generateByokAiInsights,
+  resolveByokInsightsTarget,
+  type ByokInsightsProvider,
 } from '@/lib/videoLink/mediaProcessor';
 import { transcribeMedia } from '@/lib/transcribe';
 import { formatBytes } from '@/lib/ffmpeg';
-import { useAiStore } from '@/stores/aiStore';
+import { useAiStore, AI_PROVIDER_META } from '@/stores/aiStore';
 
 function downloadTextFile(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -112,6 +115,7 @@ export default function VideoLinkTranscriptPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const aiKeys = useAiStore((s) => s.keys);
+  const setChatConsent = useAiStore((s) => s.setChatConsent);
   const hasAnyByokKey = Boolean(aiKeys.openai || aiKeys.gemini || aiKeys.anthropic);
   const hasCloudTranscribeKey = Boolean(aiKeys.openai || aiKeys.gemini);
 
@@ -184,6 +188,7 @@ export default function VideoLinkTranscriptPage() {
   const [aiInsights, setAiInsights] = useState<string>('');
   const [aiInsightsLoading, setAiInsightsLoading] = useState(false);
   const [aiInsightsError, setAiInsightsError] = useState<string | null>(null);
+  const [pendingAiConsentProvider, setPendingAiConsentProvider] = useState<ByokInsightsProvider | null>(null);
 
   // Detect WebGPU availability on mount
   useEffect(() => {
@@ -278,14 +283,7 @@ export default function VideoLinkTranscriptPage() {
     [urlInput, setLoadedLocalMedia],
   );
 
-  // Auto-analyze if ?url=... was passed in query string
-  useEffect(() => {
-    const initialUrl = searchParams.get('url');
-    if (initialUrl) {
-      handleAnalyzeUrl(initialUrl);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Note: ?url=... only pre-fills urlInput; explicit user action (Load Link) is required before fetching.
 
   // Seek player (supports both YouTube iframe postMessage & native video/audio)
   const handleSeek = useCallback((seconds: number) => {
@@ -423,7 +421,8 @@ export default function VideoLinkTranscriptPage() {
     setLoadingCaptionId(track.id);
     setByoError(null);
     try {
-      const parsed = await fetchAndParseCaptionTrack(track.url);
+      const allowPrivateHosts = byoResult ? isPrivateByoInstanceUrl(byoResult.instanceUrl) : false;
+      const parsed = await fetchAndParseCaptionTrack(track.url, fetch, { allowPrivateHosts });
       setSegments(parsed);
       setStrategyLabel(`BYO Instance (${track.label})`);
       toast.success(`Loaded ${parsed.length} caption cues (${track.label})`);
@@ -434,7 +433,7 @@ export default function VideoLinkTranscriptPage() {
     } finally {
       setLoadingCaptionId(null);
     }
-  }, []);
+  }, [byoResult]);
 
   const handleLoadStreamToWhisper = useCallback(
     async (stream: PlayableStreamOption) => {
@@ -444,10 +443,13 @@ export default function VideoLinkTranscriptPage() {
       setDirectProgress(10);
       try {
         const ext = stream.kind === 'audio' ? 'm4a' : 'mp4';
+        const allowPrivateHosts = byoResult ? isPrivateByoInstanceUrl(byoResult.instanceUrl) : false;
         const file = await fetchDirectMediaFile(
           stream.url,
           `${oembed?.title?.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'youtube_stream'}.${ext}`,
           (pct) => setDirectProgress(pct),
+          undefined,
+          { allowPrivateHosts },
         );
         setLoadedLocalMedia(file);
         toast.success(`Stream loaded (${formatBytes(file.size)}) — ready for Local Whisper!`);
@@ -459,7 +461,7 @@ export default function VideoLinkTranscriptPage() {
         setFetchingDirect(false);
       }
     },
-    [oembed, setLoadedLocalMedia],
+    [byoResult, oembed, setLoadedLocalMedia],
   );
 
   // Strategy C: Start / Stop Tab Audio Capture
@@ -633,7 +635,7 @@ export default function VideoLinkTranscriptPage() {
   const localChapters = useMemo(() => generateLocalChapters(segments, 5), [segments]);
   const localQuotes = useMemo(() => extractLocalQuoteClips(segments, 5), [segments]);
 
-  const handleGenerateAiInsights = useCallback(async () => {
+  const runByokAiInsights = useCallback(async () => {
     if (segments.length === 0) return;
     setAiInsightsError(null);
     setAiInsightsLoading(true);
@@ -647,6 +649,31 @@ export default function VideoLinkTranscriptPage() {
       setAiInsightsLoading(false);
     }
   }, [segments, oembed, mediaFile]);
+
+  const handleGenerateAiInsights = useCallback(async () => {
+    if (segments.length === 0) return;
+    setAiInsightsError(null);
+    const target = resolveByokInsightsTarget();
+    if (!target || !target.apiKey) {
+      setAiInsightsError(
+        'No BYOK AI API key configured. Configure an OpenAI, Gemini, or Anthropic key in ClipSafe AI settings to generate AI summaries & hooks.',
+      );
+      return;
+    }
+    if (!useAiStore.getState().chatConsent[target.provider]) {
+      setPendingAiConsentProvider(target.provider);
+      return;
+    }
+    setPendingAiConsentProvider(null);
+    await runByokAiInsights();
+  }, [segments, runByokAiInsights]);
+
+  const handleApproveAiConsent = useCallback(async () => {
+    if (!pendingAiConsentProvider) return;
+    setChatConsent(pendingAiConsentProvider, true);
+    setPendingAiConsentProvider(null);
+    await runByokAiInsights();
+  }, [pendingAiConsentProvider, setChatConsent, runByokAiInsights]);
 
   const metadata = useMemo(
     () => ({
@@ -1665,6 +1692,41 @@ export default function VideoLinkTranscriptPage() {
                       Generate Summary &amp; Hooks
                     </Button>
                   </div>
+
+                  {pendingAiConsentProvider && (
+                    <div
+                      data-testid="video-link-ai-consent-card"
+                      className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-500">
+                        <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                        Cloud AI Consent Required
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Sending up to <strong>18,000 characters</strong> of your transcript text and video title directly from your browser to{' '}
+                        <strong>{AI_PROVIDER_META[pendingAiConsentProvider].apiName}</strong>. No ClipSafe server is involved.
+                      </p>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() => setPendingAiConsentProvider(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="h-7 px-3 text-xs"
+                          onClick={() => { void handleApproveAiConsent(); }}
+                        >
+                          Approve &amp; Send to {AI_PROVIDER_META[pendingAiConsentProvider].shortName}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
 
                   {aiInsightsError && (
                     <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive">

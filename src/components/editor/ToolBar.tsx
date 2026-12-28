@@ -4,16 +4,27 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAiStore, getActiveCloudProviders } from '@/stores/aiStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
-  Scissors, Upload, Sun, Moon, Keyboard, Home, HardDrive, RotateCcw,
+  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
   ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -25,7 +36,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   LazyExportModal,
   LazyMediaImportModal,
@@ -48,7 +58,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
     undo, redo, past, future, snapEnabled, toggleSnap,
     isPlaying, setPlaying, setPlayhead, playbackRate, setPlaybackRate,
     projectId, projectName, setProjectName, splitClipAtPlayhead,
-    importMediaBatchToTimeline, lastSavedAt, saveStatus, resetProject,
+    importMediaBatchToTimeline, saveStatus, resetProject,
     zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
@@ -68,7 +78,6 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       setProjectName: s.setProjectName,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
-      lastSavedAt: s.lastSavedAt,
       saveStatus: s.saveStatus,
       resetProject: s.resetProject,
       zoom: s.zoom,
@@ -105,6 +114,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -159,9 +169,11 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
     [importMediaBatchToTimeline],
   );
 
-  const handleResetProject = async () => {
+  const handleConfirmResetProject = async () => {
+    setShowResetConfirm(false);
     await clearProjectFromIndexedDB(projectId);
     useCaptionsStore.getState().clear();
+    useKeyframeStore.setState({ keyframes: [] });
     resetProject();
     toast.success('Started a fresh project');
   };
@@ -255,14 +267,6 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               Storage full
             </span>
-          )}
-          {saveStatus === 'idle' && lastSavedAt && (
-            <Badge
-              variant="outline"
-              className={cn('h-5 px-1.5 text-3xs gap-1 text-muted-foreground shrink-0', desktopOnly)}
-            >
-              <HardDrive className="w-2.5 h-2.5 text-emerald-400" /> Saved
-            </Badge>
           )}
         </div>
 
@@ -395,7 +399,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton variant="ghost" className="h-7 w-7" onClick={handleResetProject} aria-label="New project">
+                <IconButton variant="ghost" className="h-7 w-7" onClick={() => setShowResetConfirm(true)} aria-label="New project">
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 </IconButton>
               </TooltipTrigger>
@@ -529,7 +533,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onSelect={() => { void handleResetProject(); }}>
+              <DropdownMenuItem onSelect={() => setShowResetConfirm(true)}>
                 <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
                 New blank project
               </DropdownMenuItem>
@@ -584,6 +588,22 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           <LazyMediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
         </LazyPanelBoundary>
       )}
+      <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start a new blank project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently clear the current timeline, media bin, captions, keyframes, and locally saved draft.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { void handleConfirmResetProject(); }}>
+              Start Blank Project
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

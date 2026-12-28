@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { clampClipSpeed } from '@/lib/clipSpeed';
-import { deleteMediaBlob, type HydratedDraft } from '@/lib/draftStorage';
+import type { HydratedDraft } from '@/lib/draftStorage';
+import { deleteProjectMediaBlob } from '@/lib/projectPersistence';
 
 export const MAX_HISTORY_ENTRIES = 50;
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
@@ -123,6 +124,11 @@ export interface SerializableProjectState {
   tracks: Track[];
   clips: Record<string, Clip>;
   duration: number;
+  playhead?: number;
+  zoom?: number;
+  beatMarkers?: BeatMarker[];
+  bpm?: number;
+  rippleMode?: boolean;
   updatedAt: number;
 }
 
@@ -346,7 +352,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(existing.url);
     }
-    void deleteMediaBlob(id);
+    void deleteProjectMediaBlob(id);
     set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
   },
 
@@ -1207,41 +1213,72 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   toggleRippleMode: () => set((s) => ({ rippleMode: !s.rippleMode })),
 
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
-  hydrateProject: (data, mediaFiles) => set({
-    projectName: data.projectName || 'Untitled Project',
-    aspectRatio: data.aspectRatio || '16:9',
-    fps: data.fps || 30,
-    tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
-    clips: data.clips || {},
-    duration: data.duration || 60,
-    mediaFiles,
-    selection: [],
-    playhead: 0,
-    isPlaying: false,
-    history: [],
-    future: [],
-    historyIndex: -1,
-    lastSavedAt: data.updatedAt || Date.now(),
-  }),
-  resetProject: () => set({
-    projectName: 'Untitled Project',
-    aspectRatio: '16:9',
-    fps: 30,
-    mediaFiles: [],
-    tracks: defaultTracks(),
-    clips: {},
-    playhead: 0,
-    zoom: 80,
-    duration: 60,
-    selection: [],
-    isPlaying: false,
-    history: [],
-    future: [],
-    historyIndex: -1,
-    beatMarkers: [],
-    bpm: 0,
-    lastSavedAt: null,
-  }),
+  hydrateProject: (data, mediaFiles) => {
+    if (typeof URL.revokeObjectURL === 'function') {
+      for (const file of get().mediaFiles) {
+        if (file.url.startsWith('blob:')) {
+          URL.revokeObjectURL(file.url);
+        }
+      }
+    }
+    set({
+      projectName: data.projectName || 'Untitled Project',
+      aspectRatio: data.aspectRatio || '16:9',
+      fps: data.fps || 30,
+      tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
+      clips: data.clips || {},
+      duration: data.duration || 60,
+      playhead: typeof data.playhead === 'number' ? data.playhead : 0,
+      zoom: typeof data.zoom === 'number' ? data.zoom : 80,
+      beatMarkers: Array.isArray(data.beatMarkers) ? data.beatMarkers : [],
+      bpm: typeof data.bpm === 'number' ? data.bpm : 0,
+      rippleMode: Boolean(data.rippleMode),
+      mediaFiles,
+      selection: [],
+      isPlaying: false,
+      history: [],
+      past: [],
+      future: [],
+      historyIndex: -1,
+      activeHistoryTransaction: null,
+      saveStatus: 'saved',
+      hasUnsavedChanges: false,
+      lastSavedAt: data.updatedAt || Date.now(),
+    });
+  },
+  resetProject: () => {
+    if (typeof URL.revokeObjectURL === 'function') {
+      for (const file of get().mediaFiles) {
+        if (file.url.startsWith('blob:')) {
+          URL.revokeObjectURL(file.url);
+        }
+      }
+    }
+    set({
+      projectName: 'Untitled Project',
+      aspectRatio: '16:9',
+      fps: 30,
+      mediaFiles: [],
+      tracks: defaultTracks(),
+      clips: {},
+      playhead: 0,
+      zoom: 80,
+      duration: 60,
+      selection: [],
+      isPlaying: false,
+      history: [],
+      past: [],
+      future: [],
+      historyIndex: -1,
+      activeHistoryTransaction: null,
+      beatMarkers: [],
+      bpm: 0,
+      rippleMode: false,
+      saveStatus: 'idle',
+      hasUnsavedChanges: false,
+      lastSavedAt: null,
+    });
+  },
 }));
 
 export function getNextClipColor() {

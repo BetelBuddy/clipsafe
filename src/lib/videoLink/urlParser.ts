@@ -71,38 +71,142 @@ export function sanitizeText(input: unknown, maxLength = 500): string {
     .slice(0, maxLength);
 }
 
+function parseIPv4Octets(input: string): [number, number, number, number] | null {
+  const match = input.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!match) return null;
+  const octets = [
+    Number(match[1]),
+    Number(match[2]),
+    Number(match[3]),
+    Number(match[4]),
+  ] as [number, number, number, number];
+  if (octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+  return octets;
+}
+
+function isPrivateIPv4(a: number, b: number): boolean {
+  if (a === 127) return true; // 127.0.0.0/8 loopback
+  if (a === 10) return true; // 10.0.0.0/8 RFC1918
+  if (a === 0) return true; // 0.0.0.0/8 "this" network
+  if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 RFC1918
+  if (a === 192 && b === 168) return true; // 192.168.0.0/16 RFC1918
+  if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+  return false;
+}
+
+function parseIPv6Groups(raw: string): number[] | null {
+  // Strip IPv6 zone identifier (e.g. fe80::1%eth0)
+  const withoutZone = raw.split('%')[0];
+  let normalized = withoutZone;
+
+  // Convert embedded IPv4 dotted-quad suffix (e.g. ::ffff:127.0.0.1) into two 16-bit hex groups
+  if (normalized.includes('.')) {
+    const lastColon = normalized.lastIndexOf(':');
+    if (lastColon === -1) return null;
+    const ipv4Part = normalized.slice(lastColon + 1);
+    const octets = parseIPv4Octets(ipv4Part);
+    if (!octets) return null;
+    const hi = ((octets[0] << 8) | octets[1]).toString(16);
+    const lo = ((octets[2] << 8) | octets[3]).toString(16);
+    normalized = `${normalized.slice(0, lastColon + 1)}${hi}:${lo}`;
+  }
+
+  const doubleColonParts = normalized.split('::');
+  if (doubleColonParts.length > 2) return null;
+
+  const parsePart = (part: string): number[] | null => {
+    if (!part) return [];
+    const tokens = part.split(':');
+    const result: number[] = [];
+    for (const token of tokens) {
+      if (!/^[0-9a-f]{1,4}$/i.test(token)) return null;
+      result.push(parseInt(token, 16));
+    }
+    return result;
+  };
+
+  if (doubleColonParts.length === 2) {
+    const left = parsePart(doubleColonParts[0]);
+    const right = parsePart(doubleColonParts[1]);
+    if (!left || !right) return null;
+    const missing = 8 - (left.length + right.length);
+    if (missing < 1) return null;
+    return [...left, ...new Array<number>(missing).fill(0), ...right];
+  }
+
+  const groups = parsePart(normalized);
+  if (!groups || groups.length !== 8) return null;
+  return groups;
+}
+
 /**
  * Check if a hostname points to loopback, link-local, or RFC1918 private networks.
  */
 export function isPrivateOrLocalHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (!host) return true;
+
   if (
     host === 'localhost' ||
+    host.endsWith('.localhost') ||
     host === '0.0.0.0' ||
-    host === '::1' ||
-    host === '::' ||
     host.endsWith('.local') ||
     host.endsWith('.internal')
   ) {
     return true;
   }
 
-  // IPv4 private / loopback / link-local ranges
-  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4Match) {
-    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
-    if (a === 127) return true; // 127.0.0.0/8 loopback
-    if (a === 10) return true; // 10.0.0.0/8
-    if (a === 0) return true; // 0.0.0.0/8
-    if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
-    if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
-    if (a === 192 && b === 168) return true; // 192.168.0.0/16
-    if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+  // IPv4 private / loopback / link-local / CGNAT ranges
+  const ipv4 = parseIPv4Octets(host);
+  if (ipv4) {
+    return isPrivateIPv4(ipv4[0], ipv4[1]);
   }
 
-  // IPv6 unique local / link-local
-  if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
-    return true;
+  // IPv6 loopback, unspecified, link-local, unique-local, and IPv4-mapped ranges
+  if (host.includes(':')) {
+    const groups = parseIPv6Groups(host);
+    if (!groups) return true; // fail closed on malformed IPv6 literals
+
+    const allZero = groups.every((g) => g === 0);
+    if (allZero) return true; // :: / 0:0:0:0:0:0:0:0 unspecified
+
+    const isLoopback = groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1;
+    if (isLoopback) return true; // ::1 and expanded loopback forms
+
+    // fc00::/7 unique local addresses (fc00:: – fdff::)
+    if ((groups[0] & 0xfe00) === 0xfc00) return true;
+
+    // fe80::/10 link-local addresses (fe80:: – febf::)
+    if ((groups[0] & 0xffc0) === 0xfe80) return true;
+
+    // IPv4-mapped IPv6 ::ffff:0:0/96 (both ::ffff:a.b.c.d and WHATWG hex ::ffff:XXXX:YYYY)
+    const isIpv4Mapped =
+      groups[0] === 0 &&
+      groups[1] === 0 &&
+      groups[2] === 0 &&
+      groups[3] === 0 &&
+      groups[4] === 0 &&
+      groups[5] === 0xffff;
+    if (isIpv4Mapped) {
+      const a = (groups[6] >> 8) & 0xff;
+      const b = groups[6] & 0xff;
+      return isPrivateIPv4(a, b);
+    }
+
+    // IPv4-compatible IPv6 ::a.b.c.d
+    const isIpv4Compatible =
+      groups[0] === 0 &&
+      groups[1] === 0 &&
+      groups[2] === 0 &&
+      groups[3] === 0 &&
+      groups[4] === 0 &&
+      groups[5] === 0;
+    if (isIpv4Compatible) {
+      const a = (groups[6] >> 8) & 0xff;
+      const b = groups[6] & 0xff;
+      return isPrivateIPv4(a, b);
+    }
   }
 
   return false;

@@ -96,16 +96,47 @@ describe('urlParser — YouTube & Direct Media URL parsing & sanitization', () =
 
   it('blocks loopback and RFC1918 private network hosts for media links (SSRF protection)', () => {
     expect(isPrivateOrLocalHost('localhost')).toBe(true);
+    expect(isPrivateOrLocalHost('localhost.')).toBe(true);
+    expect(isPrivateOrLocalHost('sub.localhost')).toBe(true);
+    expect(isPrivateOrLocalHost('sub.localhost.')).toBe(true);
     expect(isPrivateOrLocalHost('127.0.0.1')).toBe(true);
     expect(isPrivateOrLocalHost('169.254.169.254')).toBe(true);
     expect(isPrivateOrLocalHost('192.168.1.50')).toBe(true);
     expect(isPrivateOrLocalHost('10.0.0.5')).toBe(true);
     expect(isPrivateOrLocalHost('172.16.0.1')).toBe(true);
+    expect(isPrivateOrLocalHost('100.64.0.1')).toBe(true);
     expect(isPrivateOrLocalHost('cdn.example.com')).toBe(false);
+
+    // Expanded IPv6 loopback / unspecified / link-local fe80::/10 / unique-local fc00::/7
+    expect(isPrivateOrLocalHost('::1')).toBe(true);
+    expect(isPrivateOrLocalHost('0:0:0:0:0:0:0:1')).toBe(true);
+    expect(isPrivateOrLocalHost('0000:0000:0000:0000:0000:0000:0000:0000')).toBe(true);
+    expect(isPrivateOrLocalHost('fe80::1')).toBe(true);
+    expect(isPrivateOrLocalHost('fe90::1')).toBe(true);
+    expect(isPrivateOrLocalHost('febf::1')).toBe(true);
+    expect(isPrivateOrLocalHost('fc00::1')).toBe(true);
+    expect(isPrivateOrLocalHost('fd12:3456::1')).toBe(true);
+    expect(isPrivateOrLocalHost('2606:4700:4700::1111')).toBe(false);
+
+    // IPv4-mapped IPv6 (both dotted-quad and WHATWG hex forms)
+    expect(isPrivateOrLocalHost('::ffff:127.0.0.1')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:7f00:1')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:169.254.169.254')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:a9fe:a9fe')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:192.168.1.1')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:10.0.0.1')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:100.64.0.1')).toBe(true);
+    expect(isPrivateOrLocalHost('::ffff:8.8.8.8')).toBe(false);
+    expect(isPrivateOrLocalHost('::ffff:0808:0808')).toBe(false);
 
     const localRes = parseMediaLink('http://127.0.0.1:8080/secret.mp4');
     expect(localRes.kind).toBe('unknown');
     expect(localRes.error).toMatch(/restricted|invalid/i);
+
+    expect(parseMediaLink('http://[::ffff:127.0.0.1]/secret.mp4').kind).toBe('unknown');
+    expect(parseMediaLink('http://sub.localhost/secret.mp4').kind).toBe('unknown');
+    expect(parseMediaLink('http://localhost./secret.mp4').kind).toBe('unknown');
+    expect(parseMediaLink('http://[fe90::1]/secret.mp4').kind).toBe('unknown');
   });
 
   it('builds privacy-enhanced youtube-nocookie embed URLs safely', () => {
