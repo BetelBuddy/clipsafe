@@ -70,14 +70,14 @@ export default function ComparePage() {
         <SEOFaqSection faqs={pageData.faqs} />
 
         <SEOBottomCta heading="Switch to Private, Instant Local Video Tools">
-          <Link to="/editor">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Link to="/editor">
               Open AI Video Editor <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </Link>
-          <Link to="/formats">
-            <Button variant="outline">Browse Conversion Guides</Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/formats">Browse Conversion Guides</Link>
+          </Button>
         </SEOBottomCta>
       </article>
     </SEOPageLayout>

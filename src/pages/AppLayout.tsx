@@ -256,12 +256,12 @@ export default function AppLayout() {
                 </kbd>
               </button>
 
-              <Link to="/editor">
-                <Button variant="outline" size="sm" className="h-8 gap-1.5">
+              <Button asChild variant="outline" size="sm" className="h-8 gap-1.5">
+                <Link to="/editor">
                   <Film className="w-3.5 h-3.5 text-primary" />
                   <span>Video Editor</span>
-                </Button>
-              </Link>
+                </Link>
+              </Button>
 
               <Button
                 variant="ghost"

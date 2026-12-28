@@ -52,11 +52,11 @@ export default function PrivacyPage() {
       <SEOHead seo={privacySEO} />
       <nav className="border-b border-border">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
-          <Link to="/">
-            <Button variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/">
               <ArrowLeft className="w-4 h-4 mr-2" /> Back
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <div className="flex items-center gap-2 font-bold">
             <Film className="w-5 h-5 text-primary" />
             ClipSafe

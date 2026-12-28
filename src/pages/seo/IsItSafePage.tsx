@@ -120,21 +120,23 @@ export default function IsItSafePage() {
         <SEOFaqSection faqs={pageData.faqs} />
 
         <SEOBottomCta heading="Edit Confidential Footage With Confidence">
-          <Link to="/tools">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Link to="/tools">
               Explore 200+ Local Tools <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </Link>
-          <Link to="/no-upload">
-            <Button variant="outline">How No-Upload Works</Button>
-          </Link>
-          <a
-            href="https://github.com/BetelBuddy/clipsafe"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button variant="ghost">Audit Source on GitHub</Button>
-          </a>
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/no-upload">How No-Upload Works</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <a
+              href="https://github.com/BetelBuddy/clipsafe"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Audit Source on GitHub
+            </a>
+          </Button>
         </SEOBottomCta>
       </article>
     </SEOPageLayout>

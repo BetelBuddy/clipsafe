@@ -1,22 +1,35 @@
-import { useMemo } from 'react';
-import { useKeyframeStore, ANIMATABLE_PROPERTIES, type Keyframe } from '@/stores/keyframeStore';
+import { memo, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  useKeyframeStore,
+  selectClipKeyframes,
+  ANIMATABLE_PROPERTIES,
+  type Keyframe,
+} from '@/stores/keyframeStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Diamond, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
 
 /** Keyframe property editor for the properties panel */
 export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
-  const { keyframes, addKeyframe, removeKeyframe, updateKeyframe, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-  const [selectedProp, setSelectedProp] = useState<string>('opacity');
-
-  const clipKeyframes = useMemo(() => 
-    keyframes.filter(k => k.clipId === clipId),
-    [keyframes, clipId]
+  const clipKeyframes = useKeyframeStore((s) => selectClipKeyframes(s, clipId));
+  const selectedKeyframeId = useKeyframeStore((s) =>
+    s.selectedKeyframeId && selectClipKeyframes(s, clipId).some((k) => k.id === s.selectedKeyframeId)
+      ? s.selectedKeyframeId
+      : null,
   );
+  const { addKeyframe, removeKeyframe, updateKeyframe, selectKeyframe } = useKeyframeStore(
+    useShallow((s) => ({
+      addKeyframe: s.addKeyframe,
+      removeKeyframe: s.removeKeyframe,
+      updateKeyframe: s.updateKeyframe,
+      selectKeyframe: s.selectKeyframe,
+    })),
+  );
+  const [selectedProp, setSelectedProp] = useState<string>('opacity');
 
   const propKeyframes = useMemo(() => 
     clipKeyframes.filter(k => k.property === selectedProp).sort((a, b) => a.time - b.time),
@@ -166,12 +179,19 @@ function KeyframeRow({
 }
 
 /** Diamond markers rendered on timeline clips */
-export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: number }) {
-  const { keyframes, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-
-  const clipKfs = useMemo(() =>
-    keyframes.filter(k => k.clipId === clipId),
-    [keyframes, clipId]
+export const ClipKeyframeDiamonds = memo(function ClipKeyframeDiamonds({
+  clipId,
+  zoom,
+}: {
+  clipId: string;
+  zoom: number;
+}) {
+  const clipKfs = useKeyframeStore((s) => selectClipKeyframes(s, clipId));
+  const selectKeyframe = useKeyframeStore((s) => s.selectKeyframe);
+  const selectedKeyframeId = useKeyframeStore((s) =>
+    s.selectedKeyframeId && selectClipKeyframes(s, clipId).some((k) => k.id === s.selectedKeyframeId)
+      ? s.selectedKeyframeId
+      : null,
   );
 
   if (clipKfs.length === 0) return null;
@@ -211,4 +231,4 @@ export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: n
       })}
     </>
   );
-}
+});

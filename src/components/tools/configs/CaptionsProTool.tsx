@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useId } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
@@ -69,6 +69,7 @@ const STYLE_PRESETS = [
 ];
 
 export default function CaptionsProTool() {
+  const baseId = useId();
   const { file, fileUrl, fileName, isProcessing } = useVideoStore();
   const srtInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
@@ -462,9 +463,9 @@ export default function CaptionsProTool() {
                 ))}
 
                 <div className="space-y-2">
-                  <Label>Text Transform</Label>
+                  <Label htmlFor={`${baseId}-text-transform`}>Text Transform</Label>
                   <Select value={textTransform} onValueChange={setTextTransform}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-text-transform`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">None</SelectItem>
                       <SelectItem value="uppercase">UPPERCASE</SelectItem>
@@ -503,9 +504,9 @@ export default function CaptionsProTool() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Text Color</Label>
+                  <Label htmlFor={`${baseId}-text-color`}>Text Color</Label>
                   <Select value={textColor} onValueChange={setTextColor}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-text-color`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {COLOR_PRESETS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                     </SelectContent>
@@ -518,9 +519,9 @@ export default function CaptionsProTool() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Outline Color</Label>
+                  <Label htmlFor={`${baseId}-outline-color`}>Outline Color</Label>
                   <Select value={outlineColor} onValueChange={setOutlineColor}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-outline-color`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="black">Black</SelectItem>
                       <SelectItem value="white">White</SelectItem>
@@ -537,9 +538,9 @@ export default function CaptionsProTool() {
                 {bgEnabled && (
                   <div className="grid grid-cols-2 gap-3 pl-4">
                     <div className="space-y-1">
-                      <Label className="text-xs">Box Color</Label>
+                      <Label htmlFor={`${baseId}-box-color`} className="text-xs">Box Color</Label>
                       <Select value={bgColor} onValueChange={setBgColor}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${baseId}-box-color`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="black@0.6">Black 60%</SelectItem>
                           <SelectItem value="black@0.8">Black 80%</SelectItem>
@@ -570,9 +571,9 @@ export default function CaptionsProTool() {
                       <Slider value={[shadowY]} onValueChange={([v]) => setShadowY(v)} min={0} max={10} step={1} />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Shadow Color</Label>
+                      <Label htmlFor={`${baseId}-shadow-color`} className="text-xs">Shadow Color</Label>
                       <Select value={shadowColor} onValueChange={setShadowColor}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${baseId}-shadow-color`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="black@0.6">Black 60%</SelectItem>
                           <SelectItem value="black">Black 100%</SelectItem>
@@ -586,9 +587,9 @@ export default function CaptionsProTool() {
               {/* === POSITION TAB === */}
               <TabsContent value="position" className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Position Preset</Label>
+                  <Label htmlFor={`${baseId}-position-preset`}>Position Preset</Label>
                   <Select value={position} onValueChange={setPosition}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-position-preset`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {POSITIONS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
                     </SelectContent>
@@ -609,9 +610,9 @@ export default function CaptionsProTool() {
                 )}
 
                 <div className="space-y-2">
-                  <Label>Alignment</Label>
+                  <Label htmlFor={`${baseId}-alignment`}>Alignment</Label>
                   <Select value={alignment} onValueChange={setAlignment}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-alignment`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="left">Left</SelectItem>
                       <SelectItem value="center">Center</SelectItem>
@@ -624,9 +625,9 @@ export default function CaptionsProTool() {
               {/* === ANIMATION TAB === */}
               <TabsContent value="animation" className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Entry Animation</Label>
+                  <Label htmlFor={`${baseId}-entry-anim`}>Entry Animation</Label>
                   <Select value={entryAnim} onValueChange={setEntryAnim}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-entry-anim`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {ANIMATIONS.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}
                     </SelectContent>
@@ -634,9 +635,9 @@ export default function CaptionsProTool() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Exit Animation</Label>
+                  <Label htmlFor={`${baseId}-exit-anim`}>Exit Animation</Label>
                   <Select value={exitAnim} onValueChange={setExitAnim}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id={`${baseId}-exit-anim`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">None</SelectItem>
                       <SelectItem value="fade-out">Fade Out</SelectItem>
@@ -656,9 +657,9 @@ export default function CaptionsProTool() {
                 {karaokeEnabled && (
                   <>
                     <div className="space-y-2">
-                      <Label>Active Word Color</Label>
+                      <Label htmlFor={`${baseId}-active-word-color`}>Active Word Color</Label>
                       <Select value={activeWordColor} onValueChange={setActiveWordColor}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${baseId}-active-word-color`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {COLOR_PRESETS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                         </SelectContent>
@@ -666,9 +667,9 @@ export default function CaptionsProTool() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Already-Spoken Color</Label>
+                      <Label htmlFor={`${baseId}-spoken-color`}>Already-Spoken Color</Label>
                       <Select value={spokenColor} onValueChange={setSpokenColor}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${baseId}-spoken-color`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="0x888888">Gray</SelectItem>
                           <SelectItem value="white@0.5">White 50%</SelectItem>

@@ -156,28 +156,28 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
               <div>
                 <Label htmlFor={`${baseId}-active-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Active Word Color (spoken now)</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Active word color picker" value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Active word color picker" value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-active-word-color`} value={style.activeWordColor} onChange={(e) => update({ activeWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
                 <Label htmlFor={`${baseId}-spoken-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Spoken Words Color</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Spoken words color picker" value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Spoken words color picker" value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-spoken-word-color`} value={style.spokenWordColor} onChange={(e) => update({ spokenWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
                 <Label htmlFor={`${baseId}-upcoming-word-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Upcoming Words Color</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Upcoming words color picker" value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Upcoming words color picker" value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-upcoming-word-color`} value={style.upcomingWordColor} onChange={(e) => update({ upcomingWordColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
               <div>
                 <Label htmlFor={`${baseId}-bg-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Background Color</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Background color picker" value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Background color picker" value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-bg-color`} value={style.bgColor} onChange={(e) => update({ bgColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
@@ -188,7 +188,7 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
               <div>
                 <Label htmlFor={`${baseId}-outline-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Outline Color</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Outline color picker" value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Outline color picker" value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-outline-color`} value={style.outlineColor} onChange={(e) => update({ outlineColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>
@@ -237,7 +237,7 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
               <div>
                 <Label htmlFor={`${baseId}-shadow-color`} className="text-3xs font-normal text-muted-foreground block mb-1">Shadow Color</Label>
                 <div className="flex items-center gap-2">
-                  <input type="color" aria-label="Shadow color picker" value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="w-8 h-6 rounded border border-border cursor-pointer" />
+                  <input type="color" aria-label="Shadow color picker" value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="w-8 h-6 rounded border border-control-border cursor-pointer" />
                   <Input id={`${baseId}-shadow-color`} value={style.shadowColor} onChange={(e) => update({ shadowColor: e.target.value })} className="h-6 text-3xs font-mono flex-1" />
                 </div>
               </div>

@@ -12,7 +12,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { ReorderButtons } from '@/components/ui/ReorderButtons';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
-import { X, GripVertical, AlertTriangle, CheckCircle } from 'lucide-react';
+import {
+  formatRejectedFilesMessage,
+  getSafeMediaExtension,
+  partitionAcceptedFiles,
+} from '@/lib/fileAccept';
+import { X, GripVertical, AlertTriangle, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface MergeFile {
   id: string;
@@ -113,6 +118,7 @@ function MergeFileRow({
 export default function MergeTool() {
   const { isProcessing } = useVideoStore();
   const [files, setFiles] = useState<MergeFile[]>([]);
+  const [rejectedError, setRejectedError] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [pendingFocus, setPendingFocus] = useState<FocusTarget | null>(null);
@@ -149,8 +155,14 @@ export default function MergeTool() {
   }, [files, pendingFocus]);
 
   const addFiles = useCallback((fileList: FileList) => {
-    Array.from(fileList).forEach((f) => {
-      if (!f.type.startsWith('video/')) return;
+    const { accepted, rejected } = partitionAcceptedFiles(fileList, 'video/*');
+    if (rejected.length > 0) {
+      setRejectedError(formatRejectedFilesMessage(rejected, 'video/*'));
+    } else {
+      setRejectedError(null);
+    }
+
+    accepted.forEach((f) => {
       const url = URL.createObjectURL(f);
       const video = document.createElement('video');
       video.preload = 'metadata';
@@ -158,6 +170,12 @@ export default function MergeTool() {
         setFiles((prev) => [
           ...prev,
           { id: crypto.randomUUID(), file: f, url, duration: video.duration, width: video.videoWidth, height: video.videoHeight },
+        ]);
+      };
+      video.onerror = () => {
+        setFiles((prev) => [
+          ...prev,
+          { id: crypto.randomUUID(), file: f, url, duration: 0, width: 0, height: 0 },
         ]);
       };
       video.src = url;
@@ -193,7 +211,15 @@ export default function MergeTool() {
     setDragIdx(idx);
   };
 
-  const allSameRes = files.length > 1 && files.every((f) => f.width === files[0].width && f.height === files[0].height);
+  const allSameRes =
+    files.length > 1 &&
+    files[0].width > 0 &&
+    files[0].height > 0 &&
+    files.every((f) => f.width === files[0].width && f.height === files[0].height);
+  const allSameContainer =
+    files.length > 1 &&
+    files.every((f) => getSafeMediaExtension(f.file.name) === getSafeMediaExtension(files[0].file.name));
+  const canFastCopy = allSameRes && allSameContainer;
   const totalDuration = files.reduce((a, f) => a + f.duration, 0);
   const totalSize = files.reduce((a, f) => a + f.file.size, 0);
 
@@ -207,12 +233,12 @@ export default function MergeTool() {
         retry: () => handleMerge(),
       },
       async ({ ffmpeg, trackFile, exec }) => {
-        const useFastCopy = allSameRes && !forceNormalize && resPreset === 'match-first';
+        const useFastCopy = canFastCopy && !forceNormalize && resPreset === 'match-first';
 
         if (useFastCopy) {
           let concatList = '';
           for (let i = 0; i < files.length; i++) {
-            const name = `input${i}.mp4`;
+            const name = `input${i}.${getSafeMediaExtension(files[i].file.name)}`;
             trackFile(name);
             await ffmpeg.writeFile(name, await fetchFile(files[i].file));
             concatList += `file '${name}'\n`;
@@ -225,7 +251,7 @@ export default function MergeTool() {
           // Probe each clip for audio and normalize resolution/fps/SAR/audio cleanly
           const clipMetas: MergeClipMeta[] = [];
           for (let i = 0; i < files.length; i++) {
-            const name = `input${i}.mp4`;
+            const name = `input${i}.${getSafeMediaExtension(files[i].file.name)}`;
             trackFile(name);
             await ffmpeg.writeFile(name, await fetchFile(files[i].file));
 
@@ -297,6 +323,16 @@ export default function MergeTool() {
         className="min-h-[200px]"
       />
 
+      {rejectedError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{rejectedError}</span>
+        </div>
+      )}
+
       {/* File list */}
       {files.length > 0 && (
         <div className="space-y-3">
@@ -321,11 +357,11 @@ export default function MergeTool() {
 
           {/* Compatibility badge */}
           {files.length >= 2 && (
-            <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${allSameRes ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}>
-              {allSameRes ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-              {allSameRes
-                ? 'All clips share the same resolution'
-                : 'Mixed resolutions detected — clips will be automatically scaled, padded, and normalized for seamless concat'}
+            <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${canFastCopy ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}>
+              {canFastCopy ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+              {canFastCopy
+                ? 'All clips share the same resolution and container'
+                : 'Mixed resolutions or container formats detected — clips will be automatically normalized for seamless concat'}
             </div>
           )}
 
@@ -381,7 +417,7 @@ export default function MergeTool() {
                 </div>
               </div>
 
-              {allSameRes && resPreset === 'match-first' && (
+              {canFastCopy && resPreset === 'match-first' && (
                 <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                   <input
                     type="checkbox"

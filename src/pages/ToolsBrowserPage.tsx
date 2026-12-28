@@ -235,12 +235,12 @@ export default function ToolsBrowserPage() {
             >
               {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </IconButton>
-            <Link to="/editor">
-              <Button size="sm" className="h-9 px-4 gap-1.5">
+            <Button asChild size="sm" className="h-9 px-4 gap-1.5">
+              <Link to="/editor">
                 <Film className="w-3.5 h-3.5" />
                 <span>Open Video Editor</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </header>
@@ -265,7 +265,7 @@ export default function ToolsBrowserPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tools (e.g. trim, compress, gif, subtitles)... Press /"
             aria-label="Search tools"
-            className="pl-10 pr-10 h-11 bg-surface border-border rounded-xl"
+            className="pl-10 pr-10 h-11 bg-surface rounded-xl"
           />
           {query && (
             <button

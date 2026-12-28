@@ -1,19 +1,33 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Upload, Film, X } from 'lucide-react';
+import { Upload, Film, X, AlertCircle } from 'lucide-react';
 import { useVideoStore } from '@/stores/videoStore';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
+import {
+  formatRejectedFilesMessage,
+  isFileAccepted,
+  partitionAcceptedFiles,
+} from '@/lib/fileAccept';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const ACCEPTED = [
-  'video/mp4',
-  'video/webm',
-  'video/quicktime',
-  'video/x-matroska',
-  'video/x-msvideo',
-  'video/x-flv',
-  'video/3gpp',
-];
+function toFileList(files: File[]): FileList {
+  if (typeof DataTransfer !== 'undefined') {
+    const dt = new DataTransfer();
+    for (const f of files) {
+      dt.items.add(f);
+    }
+    return dt.files;
+  }
+  const list: Record<number | string, unknown> = {
+    length: files.length,
+    item: (index: number) => files[index] ?? null,
+    [Symbol.iterator]: () => files[Symbol.iterator](),
+  };
+  files.forEach((f, i) => {
+    list[i] = f;
+  });
+  return list as unknown as FileList;
+}
 
 export interface FileDropZoneProps {
   accept?: string;
@@ -44,12 +58,17 @@ export function FileDropZone({
 }: FileDropZoneProps = {}) {
   const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, setFile, clearFile } = useVideoStore();
   const [dragging, setDragging] = useState(false);
+  const [rejectedError, setRejectedError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isCustomMode = Boolean(onFilesSelected);
 
   const handleVideoFile = useCallback((f: File) => {
-    if (!f.type.startsWith('video/') && !ACCEPTED.some(t => f.type === t)) return;
+    if (!isFileAccepted(f, accept)) {
+      setRejectedError(formatRejectedFilesMessage([f], accept));
+      return;
+    }
+    setRejectedError(null);
     const url = URL.createObjectURL(f);
     const video = document.createElement('video');
     video.preload = 'metadata';
@@ -76,17 +95,25 @@ export function FileDropZone({
       onFileLoaded?.(f);
     };
     video.src = url;
-  }, [setFile, onFileLoaded]);
+  }, [accept, setFile, onFileLoaded]);
 
   const handleFileList = useCallback((fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     if (onFilesSelected) {
-      onFilesSelected(fileList);
+      const { accepted, rejected } = partitionAcceptedFiles(fileList, accept);
+      if (rejected.length > 0) {
+        setRejectedError(formatRejectedFilesMessage(rejected, accept));
+      } else {
+        setRejectedError(null);
+      }
+      if (accepted.length > 0) {
+        onFilesSelected(rejected.length === 0 ? fileList : toFileList(accepted));
+      }
       return;
     }
     const f = fileList[0];
     if (f) handleVideoFile(f);
-  }, [onFilesSelected, handleVideoFile]);
+  }, [accept, onFilesSelected, handleVideoFile]);
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -204,6 +231,16 @@ export function FileDropZone({
         {buttonIcon}
         <span>{resolvedButtonLabel}</span>
       </Button>
+      {rejectedError && (
+        <div
+          role="alert"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-1 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive max-w-md"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{rejectedError}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -82,16 +82,17 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                 aria-label="Filter tools in sidebar"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 pr-12 h-8 text-xs bg-background border-border"
+                className="pl-8 pr-12 h-8 text-xs bg-background"
               />
               {onSearchClick && (
                 <button
                   type="button"
                   onClick={onSearchClick}
-                  aria-label="Open command search"
+                  aria-label="⌘K Open command search"
+                  aria-keyshortcuts="Meta+K Control+K"
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
                 >
-                  ⌘K
+                  <kbd className="font-sans">⌘K</kbd>
                 </button>
               )}
             </div>

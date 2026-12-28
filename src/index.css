@@ -30,7 +30,9 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 240 12% 90%;             /* #E5E5EA */
-    --input: 240 8% 83%;               /* #D2D2D7 */
+    --control-border: 240 4% 48%;      /* #76767F (>=4.13:1 on light surfaces) */
+    --control-track: 240 4% 48%;       /* #76767F */
+    --input: var(--control-border);
     --ring: 210 100% 45%;              /* #0071E3 */
 
     --radius: 0.75rem;
@@ -77,7 +79,9 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 240 2% 22%;              /* #38383A */
-    --input: 240 2% 26%;               /* #424245 */
+    --control-border: 240 4% 52%;      /* #808089 (>=3.51:1 on dark surfaces) */
+    --control-track: 240 4% 52%;       /* #808089 */
+    --input: var(--control-border);
     --ring: 211 100% 52%;              /* #0A84FF */
 
     --surface: 240 3% 11%;             /* #1C1C1E */

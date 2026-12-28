@@ -107,16 +107,12 @@ export default function LandingPage() {
             >
               {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </IconButton>
-            <Link to="/tools" className="hidden sm:inline-flex">
-              <Button variant="outline" size="sm" className="h-9 px-3.5">
-                Browse Tools
-              </Button>
-            </Link>
-            <Link to="/editor">
-              <Button size="sm" className="h-9 px-4">
-                Open Editor
-              </Button>
-            </Link>
+            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex h-9 px-3.5">
+              <Link to="/tools">Browse Tools</Link>
+            </Button>
+            <Button asChild size="sm" className="h-9 px-4">
+              <Link to="/editor">Open Editor</Link>
+            </Button>
           </div>
         </div>
       </header>
@@ -138,18 +134,18 @@ export default function LandingPage() {
 
           {/* Quick-Start Action Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-            <Link to="/editor" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto px-7 gap-2">
+            <Button asChild size="lg" className="w-full sm:w-auto px-7 gap-2">
+              <Link to="/editor">
                 <Film className="w-4 h-4" />
                 Open Video Editor
-              </Button>
-            </Link>
-            <Link to="/tools" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto px-7 gap-2">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto px-7 gap-2">
+              <Link to="/tools">
                 <Grid2x2 className="w-4 h-4" />
                 Browse Tools
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           {/* Instant File Dropzone */}
@@ -191,12 +187,12 @@ export default function LandingPage() {
                 Pick a focused utility and process your video locally in seconds.
               </p>
             </div>
-            <Link to="/tools">
-              <Button variant="ghost" className="gap-1 text-primary hover:text-primary">
+            <Button asChild variant="ghost" className="gap-1 text-primary hover:text-primary">
+              <Link to="/tools">
                 View all tools
                 <ChevronRight className="w-4 h-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
@@ -232,11 +228,9 @@ export default function LandingPage() {
               ClipSafe runs FFmpeg directly inside your browser via WebAssembly. There are no upload servers, no cloud storage, and no accounts required.
             </p>
             <div className="mt-6">
-              <Link to="/privacy" className="inline-block max-w-full">
-                <Button variant="outline" className="whitespace-normal h-auto py-2.5 max-w-full">
-                  Learn how local processing works
-                </Button>
-              </Link>
+              <Button asChild variant="outline" className="whitespace-normal h-auto py-2.5 max-w-full">
+                <Link to="/privacy">Learn how local processing works</Link>
+              </Button>
             </div>
           </div>
         </section>

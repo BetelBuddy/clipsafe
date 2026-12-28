@@ -40,6 +40,8 @@ export default {
       },
       colors: {
         border: "hsl(var(--border))",
+        "control-border": "hsl(var(--control-border))",
+        "control-track": "hsl(var(--control-track))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",

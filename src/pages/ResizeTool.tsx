@@ -284,12 +284,14 @@ export default function ResizeTool() {
                       setCropError(null);
                       if (r.value && fileWidth > 0 && fileHeight > 0) {
                         const maxByH = Math.round(fileHeight * r.value);
-                        const cw = ensureEven(Math.min(fileWidth, maxByH), 16);
-                        const ch = ensureEven(Math.min(fileHeight, Math.round(cw / r.value)), 16);
+                        const rawCw = Math.min(fileWidth, maxByH);
+                        const cw = Math.max(2, Math.floor(rawCw / 2) * 2);
+                        const rawCh = Math.min(fileHeight, Math.round(cw / r.value));
+                        const ch = Math.max(2, Math.floor(rawCh / 2) * 2);
                         setCropW(cw);
                         setCropH(ch);
-                        setCropX(Math.max(0, Math.round((fileWidth - cw) / 2)));
-                        setCropY(Math.max(0, Math.round((fileHeight - ch) / 2)));
+                        setCropX(Math.max(0, Math.floor((fileWidth - cw) / 2)));
+                        setCropY(Math.max(0, Math.floor((fileHeight - ch) / 2)));
                       }
                     }}
                     className="px-3 py-1.5 rounded-md text-sm border border-border bg-card hover:border-muted-foreground"

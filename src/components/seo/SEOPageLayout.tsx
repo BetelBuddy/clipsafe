@@ -46,11 +46,9 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
               <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             </Button>
-            <Link to="/editor">
-              <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                Open Editor
-              </Button>
-            </Link>
+            <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Link to="/editor">Open Editor</Link>
+            </Button>
           </div>
         </div>
       </header>

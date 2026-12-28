@@ -68,14 +68,14 @@ export default function OfflinePage() {
         <SEOFaqSection faqs={pageData.faqs} />
 
         <SEOBottomCta heading="Pre-Load the Local Video Engine Now">
-          <Link to="/app/trim">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Link to="/app/trim">
               Open Trim Tool <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </Link>
-          <Link to="/compare">
-            <Button variant="outline">Compare vs Cloud Editors</Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/compare">Compare vs Cloud Editors</Link>
+          </Button>
         </SEOBottomCta>
       </article>
     </SEOPageLayout>

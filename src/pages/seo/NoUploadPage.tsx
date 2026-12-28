@@ -119,14 +119,14 @@ export default function NoUploadPage() {
           heading="Try Zero-Upload Video Processing Now"
           description="Open the AI Video Editor or pick from 200+ local tools—no sign-up, no upload, no watermarks."
         >
-          <Link to="/app/convert">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Link to="/app/convert">
               Convert a Video Privately <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </Link>
-          <Link to="/is-it-safe">
-            <Button variant="outline">Read Security &amp; Safety Guide</Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/is-it-safe">Read Security &amp; Safety Guide</Link>
+          </Button>
         </SEOBottomCta>
       </article>
     </SEOPageLayout>

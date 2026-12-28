@@ -75,9 +75,19 @@ function getKeyframeIndex(keyframes: Keyframe[]): KeyframeIndex {
     propList.push(kf);
   }
 
+  const prevByClip = cachedIndex?.byClip;
   const byClip = new Map<string, readonly Keyframe[]>();
   for (const [clipId, list] of mutableByClip) {
-    byClip.set(clipId, Object.freeze(list));
+    const prevList = prevByClip?.get(clipId);
+    if (
+      prevList &&
+      prevList.length === list.length &&
+      list.every((kf, idx) => prevList[idx] === kf)
+    ) {
+      byClip.set(clipId, prevList);
+    } else {
+      byClip.set(clipId, Object.freeze(list));
+    }
   }
 
   const byClipProperty = new Map<string, Map<string, readonly Keyframe[]>>();
@@ -128,7 +138,7 @@ function cubicBezier(t: number, p: BezierPoints): number {
   return 3*(1-s)*(1-s)*s*y1 + 3*(1-s)*s*s*y2 + s*s*s;
 }
 
-interface KeyframeState {
+export interface KeyframeState {
   keyframes: Keyframe[];
   selectedKeyframeId: string | null;
   
@@ -145,6 +155,11 @@ interface KeyframeState {
   /** Returns keyframes for a clip property sorted by time in O(1) time. Returned array is frozen and read-only. */
   getPropertyKeyframes: (clipId: string, property: string) => readonly Keyframe[];
   getInterpolatedValue: (clipId: string, property: string, time: number) => number;
+}
+
+/** Stable O(1) clip-scoped keyframe selector that preserves array identity for unaffected clips */
+export function selectClipKeyframes(state: KeyframeState, clipId: string): readonly Keyframe[] {
+  return getKeyframeIndex(state.keyframes).byClip.get(clipId) ?? EMPTY_KEYFRAMES;
 }
 
 export const useKeyframeStore = create<KeyframeState>((set, get) => ({

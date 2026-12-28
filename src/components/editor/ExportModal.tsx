@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export function ExportModal({ onClose }: Props) {
+  const baseId = useId();
   const [showBatch, setShowBatch] = useState(false);
   const { clips, mediaFiles, tracks, projectName, projectFps } = useEditorStore(
     useShallow((s) => ({
@@ -203,9 +205,9 @@ export function ExportModal({ onClose }: Props) {
         {/* Format, Resolution, FPS */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className="text-2xs text-muted-foreground block mb-1">Format</label>
+            <Label htmlFor={`${baseId}-format`} className="text-2xs font-normal text-muted-foreground block mb-1">Format</Label>
             <Select value={format} onValueChange={(v) => { setFormat(v); setActivePresetId(null); }}>
-              <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`${baseId}-format`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="mp4">MP4 (H.264)</SelectItem>
                 <SelectItem value="webm">WebM (VP9)</SelectItem>
@@ -216,9 +218,9 @@ export function ExportModal({ onClose }: Props) {
           </div>
 
           <div>
-            <label className="text-2xs text-muted-foreground block mb-1">Resolution</label>
+            <Label htmlFor={`${baseId}-resolution`} className="text-2xs font-normal text-muted-foreground block mb-1">Resolution</Label>
             <Select value={resolution} onValueChange={(v) => { setResolution(v); setActivePresetId(null); }} disabled={format === 'mp3'}>
-              <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`${baseId}-resolution`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="original">Original</SelectItem>
                 <SelectItem value="3840x2160">4K (2160p)</SelectItem>
@@ -231,9 +233,9 @@ export function ExportModal({ onClose }: Props) {
           </div>
 
           <div>
-            <label className="text-2xs text-muted-foreground block mb-1">Frame Rate</label>
+            <Label htmlFor={`${baseId}-fps`} className="text-2xs font-normal text-muted-foreground block mb-1">Frame Rate</Label>
             <Select value={String(fps)} onValueChange={(v) => { setFps(Number(v)); setActivePresetId(null); }} disabled={format === 'mp3'}>
-              <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`${baseId}-fps`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="24">24 fps</SelectItem>
                 <SelectItem value="30">30 fps</SelectItem>

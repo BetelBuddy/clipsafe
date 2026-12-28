@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
@@ -111,6 +111,7 @@ function downloadTextFile(content: string, filename: string, mimeType: string) {
 }
 
 export default function VideoLinkTranscriptPage() {
+  const baseId = useId();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -723,16 +724,16 @@ export default function VideoLinkTranscriptPage() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Link to="/tools">
-              <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
+            <Button asChild variant="ghost" size="sm" className="h-8 text-xs gap-1">
+              <Link to="/tools">
                 <ArrowLeft className="w-3.5 h-3.5" /> Tools
-              </Button>
-            </Link>
-            <Link to="/editor">
-              <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+              <Link to="/editor">
                 <Film className="w-3.5 h-3.5" /> Editor
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -963,9 +964,9 @@ export default function VideoLinkTranscriptPage() {
                   </p>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Whisper Model</Label>
+                    <Label htmlFor={`${baseId}-whisper-model`} className="text-xs">Whisper Model</Label>
                     <Select value={selectedModel} onValueChange={setSelectedModel} disabled={whisperBusy || useByokCloud}>
-                      <SelectTrigger className="h-9 text-xs">
+                      <SelectTrigger id={`${baseId}-whisper-model`} className="h-9 text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1077,7 +1078,7 @@ export default function VideoLinkTranscriptPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs">Instance Preset</Label>
+                    <Label htmlFor={`${baseId}-byo-preset`} className="text-xs">Instance Preset</Label>
                     <Select
                       value={selectedPresetId}
                       onValueChange={(id) => {
@@ -1089,7 +1090,7 @@ export default function VideoLinkTranscriptPage() {
                         }
                       }}
                     >
-                      <SelectTrigger className="h-9 text-xs">
+                      <SelectTrigger id={`${baseId}-byo-preset`} className="h-9 text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1106,7 +1107,7 @@ export default function VideoLinkTranscriptPage() {
                         value={byoProvider}
                         onValueChange={(v) => setByoProvider(v as ByoProviderType)}
                       >
-                        <SelectTrigger className="h-9 text-xs">
+                        <SelectTrigger aria-label="BYO API provider" className="h-9 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

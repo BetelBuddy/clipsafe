@@ -124,30 +124,37 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
   );
 }
 
-const TimelineClip = memo(function TimelineClip({
-  clip, trackLabel, zoom, duration, isSelected, thumbnailUrl, waveform, locked,
+export const TimelineClip = memo(function TimelineClip({
+  clipId, trackLabel, zoom, duration, locked,
   onSelect, onOpenContextMenu, onDragStart,
 }: {
-  clip: Clip;
+  clipId: string;
   trackLabel: string;
   zoom: number;
   duration: number;
-  isSelected: boolean;
-  thumbnailUrl?: string;
-  waveform?: number[];
   locked: boolean;
   onSelect: (clipId: string, multi: boolean) => void;
   onOpenContextMenu: (x: number, y: number, clipId: string) => void;
   onDragStart: (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => void;
 }) {
-  const width = Math.max(clip.duration * zoom, 12);
-  const showHandles = (width > 24 || isSelected) && !locked;
+  const clip = useEditorStore((s) => s.clips[clipId]);
+  const isSelected = useEditorStore((s) => s.selection.includes(clipId));
+  const { thumbnailUrl, waveform } = useEditorStore(
+    useShallow((s) => {
+      const sourceId = s.clips[clipId]?.sourceFileId;
+      const media = sourceId ? s.mediaFiles.find((m) => m.id === sourceId) : undefined;
+      return {
+        thumbnailUrl: media?.thumbnailUrl,
+        waveform: media?.waveform,
+      };
+    }),
+  );
 
   const { onKeyDown: handleNudgeKeyDown } = useAccessibleNudge({
-    onLeft: (fine) => useEditorStore.getState().nudgeClip(clip.id, fine ? -0.1 : -0.5),
-    onRight: (fine) => useEditorStore.getState().nudgeClip(clip.id, fine ? 0.1 : 0.5),
-    onUp: () => useEditorStore.getState().moveClipToAdjacentTrack(clip.id, 'up'),
-    onDown: () => useEditorStore.getState().moveClipToAdjacentTrack(clip.id, 'down'),
+    onLeft: (fine) => useEditorStore.getState().nudgeClip(clipId, fine ? -0.1 : -0.5),
+    onRight: (fine) => useEditorStore.getState().nudgeClip(clipId, fine ? 0.1 : 0.5),
+    onUp: () => useEditorStore.getState().moveClipToAdjacentTrack(clipId, 'up'),
+    onDown: () => useEditorStore.getState().moveClipToAdjacentTrack(clipId, 'down'),
     requireAlt: true,
   });
 
@@ -156,19 +163,19 @@ const TimelineClip = memo(function TimelineClip({
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        onSelect(clip.id, e.shiftKey);
+        onSelect(clipId, e.shiftKey);
         return;
       }
       if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
         e.preventDefault();
         e.stopPropagation();
         const rect = e.currentTarget.getBoundingClientRect();
-        onOpenContextMenu(rect.left + 12, rect.bottom + 4, clip.id);
+        onOpenContextMenu(rect.left + 12, rect.bottom + 4, clipId);
         return;
       }
       handleNudgeKeyDown(e);
     },
-    [clip.id, onSelect, onOpenContextMenu, handleNudgeKeyDown],
+    [clipId, onSelect, onOpenContextMenu, handleNudgeKeyDown],
   );
 
   const handleTrimKeyDown = useCallback(
@@ -178,11 +185,15 @@ const TimelineClip = memo(function TimelineClip({
       e.stopPropagation();
       const step = e.shiftKey ? 0.1 : 0.5;
       const delta = e.key === 'ArrowLeft' ? -step : step;
-      useEditorStore.getState().trimClipEdge(clip.id, edge, delta);
+      useEditorStore.getState().trimClipEdge(clipId, edge, delta);
     },
-    [clip.id],
+    [clipId],
   );
 
+  if (!clip) return null;
+
+  const width = Math.max(clip.duration * zoom, 12);
+  const showHandles = (width > 24 || isSelected) && !locked;
   const clipEnd = Number((clip.startOnTimeline + clip.duration).toFixed(2));
   const leftMax = Number(Math.max(0, clip.startOnTimeline + clip.duration - 0.1).toFixed(2));
   const rightMin = Number((clip.startOnTimeline + 0.1).toFixed(2));
@@ -303,28 +314,38 @@ const TimelineClip = memo(function TimelineClip({
       )}
     </div>
   );
-}, (prev, next) => {
-  return (
-    prev.clip.id === next.clip.id &&
-    prev.clip.trackId === next.clip.trackId &&
-    prev.clip.startOnTimeline === next.clip.startOnTimeline &&
-    prev.clip.duration === next.clip.duration &&
-    prev.clip.trimStart === next.clip.trimStart &&
-    prev.clip.trimEnd === next.clip.trimEnd &&
-    prev.clip.label === next.clip.label &&
-    prev.clip.color === next.clip.color &&
-    prev.clip.opacity === next.clip.opacity &&
-    prev.clip.speed === next.clip.speed &&
-    prev.clip.filters.length === next.clip.filters.length &&
-    prev.trackLabel === next.trackLabel &&
-    prev.zoom === next.zoom &&
-    prev.duration === next.duration &&
-    prev.isSelected === next.isSelected &&
-    prev.thumbnailUrl === next.thumbnailUrl &&
-    prev.waveform === next.waveform &&
-    prev.locked === next.locked
-  );
 });
+
+function findNearestSnapEdge(edges: readonly number[], target: number, threshold: number): number | null {
+  const len = edges.length;
+  if (len === 0) return null;
+  let lo = 0;
+  let hi = len;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (edges[mid] < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  let best: number | null = null;
+  let bestDist = threshold;
+  if (lo < len) {
+    const d = Math.abs(edges[lo] - target);
+    if (d < bestDist) {
+      bestDist = d;
+      best = edges[lo];
+    }
+  }
+  if (lo > 0) {
+    const d = Math.abs(edges[lo - 1] - target);
+    if (d < bestDist) {
+      best = edges[lo - 1];
+    }
+  }
+  return best;
+}
 
 const TrackTypeIcon = ({ type }: { type: TrackType }) => {
   switch (type) {
@@ -337,10 +358,10 @@ const TrackTypeIcon = ({ type }: { type: TrackType }) => {
 
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
-  track, clips, zoom, duration, trackIndex, allTracks, onSnapLine,
+  track, zoom, duration, trackIndex, allTracks, onSnapLine,
 }: {
   track: Track;
-  clips: Clip[];
+  clips?: Clip[];
   zoom: number;
   duration: number;
   trackIndex: number;
@@ -349,8 +370,8 @@ export const TrackRow = memo(function TrackRow({
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
-    removeTrack, selectClip, selection, moveClip, trimClipLeft, trimClipRight,
-    snapEnabled, mediaFiles,
+    removeTrack, selectClip, moveClip, trimClipLeft, trimClipRight,
+    snapEnabled,
   } = useEditorStore(
     useShallow((s) => ({
       toggleTrackMute: s.toggleTrackMute,
@@ -359,13 +380,20 @@ export const TrackRow = memo(function TrackRow({
       toggleTrackVisibility: s.toggleTrackVisibility,
       removeTrack: s.removeTrack,
       selectClip: s.selectClip,
-      selection: s.selection,
       moveClip: s.moveClip,
       trimClipLeft: s.trimClipLeft,
       trimClipRight: s.trimClipRight,
       snapEnabled: s.snapEnabled,
-      mediaFiles: s.mediaFiles,
     }))
+  );
+  const clipIds = useEditorStore(
+    useShallow((s) => {
+      const ids: string[] = [];
+      for (const c of Object.values(s.clips)) {
+        if (c.trackId === track.id) ids.push(c.id);
+      }
+      return ids;
+    }),
   );
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
 
@@ -377,11 +405,6 @@ export const TrackRow = memo(function TrackRow({
     selectClip(clipId);
     setContextMenu({ x, y, clipId });
   }, [selectClip]);
-
-  const mediaById = useMemo(() => {
-    const map = new Map(mediaFiles.map((m) => [m.id, m]));
-    return map;
-  }, [mediaFiles]);
 
   const handleDragStart = useCallback(
     (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
@@ -400,14 +423,21 @@ export const TrackRow = memo(function TrackRow({
       let lastAppliedTrackId = originalTrackId;
       let lastSnapLine: number | null = null;
 
-      // Precompute snap edges once per drag gesture to avoid per-move allocations
+      // Precompute, sort, and deduplicate snap edges once per drag gesture for O(log N) lookup
       let snapEdges: number[] | null = null;
       if (!edge && snapEnabled) {
         const state = useEditorStore.getState();
-        snapEdges = [0, state.playhead];
+        const rawEdges: number[] = [0, state.playhead];
         for (const c of Object.values(state.clips)) {
           if (c.id === clip.id) continue;
-          snapEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
+          rawEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
+        }
+        rawEdges.sort((a, b) => a - b);
+        snapEdges = [];
+        for (let i = 0; i < rawEdges.length; i++) {
+          if (i === 0 || rawEdges[i] !== rawEdges[i - 1]) {
+            snapEdges.push(rawEdges[i]);
+          }
         }
       }
 
@@ -446,17 +476,22 @@ export const TrackRow = memo(function TrackRow({
           let snappedTo: number | null = null;
 
           if (snapEdges) {
-            for (const snapEdge of snapEdges) {
-              if (Math.abs(newStart - snapEdge) < snapThreshold) {
-                newStart = snapEdge;
-                snappedTo = snapEdge;
-                break;
+            const startSnap = findNearestSnapEdge(snapEdges, newStart, snapThreshold);
+            const endSnap = findNearestSnapEdge(snapEdges, newStart + clip.duration, snapThreshold);
+            if (startSnap !== null && endSnap !== null) {
+              if (Math.abs(newStart - startSnap) <= Math.abs(newStart + clip.duration - endSnap)) {
+                newStart = startSnap;
+                snappedTo = startSnap;
+              } else {
+                newStart = endSnap - clip.duration;
+                snappedTo = endSnap;
               }
-              if (Math.abs(newStart + clip.duration - snapEdge) < snapThreshold) {
-                newStart = snapEdge - clip.duration;
-                snappedTo = snapEdge;
-                break;
-              }
+            } else if (startSnap !== null) {
+              newStart = startSnap;
+              snappedTo = startSnap;
+            } else if (endSnap !== null) {
+              newStart = endSnap - clip.duration;
+              snappedTo = endSnap;
             }
           }
           newStart = Math.max(0, newStart);
@@ -509,6 +544,7 @@ export const TrackRow = memo(function TrackRow({
           cancelAnimationFrame(rafId);
           flush();
         }
+        useEditorStore.getState().commitHistoryTransaction();
         if (lastSnapLine !== null) {
           lastSnapLine = null;
           onSnapLine?.(null);
@@ -597,25 +633,19 @@ export const TrackRow = memo(function TrackRow({
 
       {/* Track lane */}
       <div className={cn('flex-1 relative', track.locked ? 'bg-muted/20' : 'bg-muted/5')}>
-        {clips.map((clip) => {
-          const media = mediaById.get(clip.sourceFileId);
-          return (
-            <TimelineClip
-              key={clip.id}
-              clip={clip}
-              trackLabel={track.label}
-              zoom={zoom}
-              duration={duration}
-              isSelected={selection.includes(clip.id)}
-              thumbnailUrl={media?.thumbnailUrl}
-              waveform={media?.waveform}
-              locked={track.locked}
-              onSelect={handleSelectClip}
-              onOpenContextMenu={handleOpenContextMenu}
-              onDragStart={handleDragStart}
-            />
-          );
-        })}
+        {clipIds.map((clipId) => (
+          <TimelineClip
+            key={clipId}
+            clipId={clipId}
+            trackLabel={track.label}
+            zoom={zoom}
+            duration={duration}
+            locked={track.locked}
+            onSelect={handleSelectClip}
+            onOpenContextMenu={handleOpenContextMenu}
+            onDragStart={handleDragStart}
+          />
+        ))}
         {contextMenu && (
           <ClipContextMenu x={contextMenu.x} y={contextMenu.y} clipId={contextMenu.clipId} onClose={() => setContextMenu(null)} />
         )}
@@ -818,17 +848,38 @@ export const PlayheadCursor = memo(function PlayheadCursor({
   );
 });
 
+/* ───── Snap Guide Leaf (isolated from Timeline re-renders) ───── */
+const SnapGuideLine = memo(function SnapGuideLine({
+  zoom,
+  subscribe,
+}: {
+  zoom: number;
+  subscribe: (listener: (time: number | null) => void) => () => void;
+}) {
+  const [snapLineTime, setSnapLineTime] = useState<number | null>(null);
+
+  useEffect(() => subscribe(setSnapLineTime), [subscribe]);
+
+  if (snapLineTime === null) return null;
+
+  return (
+    <div
+      className="absolute top-6 bottom-0 w-px bg-amber-400 z-20 pointer-events-none"
+      style={{ left: TRACK_HEADER_WIDTH + snapLineTime * zoom }}
+    />
+  );
+});
+
 /* ───── Main Timeline ───── */
 export function Timeline() {
   const {
-    tracks, clips, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
-    mediaFiles, selection, clearSelection, splitClipAtPlayhead, duplicateSelected,
+    tracks, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
+    selectedClipId, clearSelection, splitClipAtPlayhead, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
   } = useEditorStore(
     useShallow((s) => ({
       tracks: s.tracks,
-      clips: s.clips,
       setPlayhead: s.setPlayhead,
       zoom: s.zoom,
       setZoom: s.setZoom,
@@ -836,8 +887,7 @@ export function Timeline() {
       addTrack: s.addTrack,
       addClip: s.addClip,
       addTextClip: s.addTextClip,
-      mediaFiles: s.mediaFiles,
-      selection: s.selection,
+      selectedClipId: s.selection.length === 1 && s.clips[s.selection[0]] ? s.selection[0] : null,
       clearSelection: s.clearSelection,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       duplicateSelected: s.duplicateSelected,
@@ -854,17 +904,20 @@ export function Timeline() {
     }))
   );
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [snapLineTime, setSnapLineTime] = useState<number | null>(null);
-  const selectedClipId = selection.length === 1 && clips[selection[0]] ? selection[0] : null;
+  const snapListenerRef = useRef<((time: number | null) => void) | null>(null);
 
-  const clipsByTrack = useMemo(() => {
-    const map: Record<string, Clip[]> = {};
-    tracks.forEach((t) => { map[t.id] = []; });
-    Object.values(clips).forEach((c) => {
-      if (map[c.trackId]) map[c.trackId].push(c);
-    });
-    return map;
-  }, [tracks, clips]);
+  const subscribeSnapLine = useCallback((listener: (time: number | null) => void) => {
+    snapListenerRef.current = listener;
+    return () => {
+      if (snapListenerRef.current === listener) {
+        snapListenerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleSnapLine = useCallback((time: number | null) => {
+    snapListenerRef.current?.(time);
+  }, []);
 
   const handleRulerClick = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
@@ -884,7 +937,7 @@ export function Timeline() {
       e.preventDefault();
       const mediaId = e.dataTransfer.getData('media-id');
       if (mediaId) {
-        const media = mediaFiles.find((f) => f.id === mediaId);
+        const media = useEditorStore.getState().mediaFiles.find((f) => f.id === mediaId);
         if (!media) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rect.left + (scrollRef.current?.scrollLeft || 0) - TRACK_HEADER_WIDTH;
@@ -936,7 +989,7 @@ export function Timeline() {
         }
       }
     },
-    [mediaFiles, zoom, tracks, addTrack, addClip, importMediaBatchToTimeline],
+    [zoom, tracks, addTrack, addClip, importMediaBatchToTimeline],
   );
 
   const handleWheel = useCallback(
@@ -1092,12 +1145,11 @@ export function Timeline() {
             <TrackRow
               key={track.id}
               track={track}
-              clips={clipsByTrack[track.id] || []}
               zoom={zoom}
               duration={duration}
               trackIndex={idx}
               allTracks={tracks}
-              onSnapLine={setSnapLineTime}
+              onSnapLine={handleSnapLine}
             />
           ))}
 
@@ -1106,13 +1158,8 @@ export function Timeline() {
           {/* Beat Markers */}
           <BeatMarkers zoom={zoom} />
 
-          {/* Snap guide line */}
-          {snapLineTime !== null && (
-            <div
-              className="absolute top-6 bottom-0 w-px bg-amber-400 z-20 pointer-events-none"
-              style={{ left: TRACK_HEADER_WIDTH + snapLineTime * zoom }}
-            />
-          )}
+          {/* Snap guide line (isolated leaf) */}
+          <SnapGuideLine zoom={zoom} subscribe={subscribeSnapLine} />
 
           {/* Playhead - isolated leaf component with keyboard slider accessibility */}
           <PlayheadCursor scrollRef={scrollRef} />
