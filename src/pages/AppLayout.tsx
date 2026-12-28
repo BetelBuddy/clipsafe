@@ -198,7 +198,7 @@ export default function AppLayout() {
         {/* Main Content */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Mobile Header */}
-          <header className="md:hidden flex items-center gap-2 h-14 px-3 border-b border-border bg-background sticky top-0 w-full z-20">
+          <header className="md:hidden flex items-center gap-2 min-h-14 py-1.5 px-3 border-b border-border bg-background sticky top-0 w-full z-20">
             <MobileNavSheet />
             <Link to="/" className="flex items-center gap-2 min-w-0">
               <BrandLogo className="w-7 h-7 object-contain flex-shrink-0" alt="ClipSafe" />
@@ -227,7 +227,7 @@ export default function AppLayout() {
           </header>
 
           {/* Desktop Header */}
-          <header className="hidden md:flex items-center justify-between h-14 px-5 border-b border-border bg-background sticky top-0 z-20">
+          <header className="hidden md:flex items-center justify-between min-h-14 py-1.5 px-5 border-b border-border bg-background sticky top-0 z-20 gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <SidebarTrigger className="h-8 w-8 text-muted-foreground hover:text-foreground" />
               <div className="w-px h-4 bg-border" />
@@ -290,7 +290,7 @@ export default function AppLayout() {
           {/* Main Area */}
           <main className="flex-1 overflow-y-auto scroll-pt-[calc(var(--app-header-height)+1rem)]">
             <FFmpegLoader>
-              <div className="max-w-5xl mx-auto p-5 md:p-8">
+              <div className="max-w-5xl mx-auto p-4 sm:p-5 md:p-8 w-full min-w-0">
                 <Outlet />
               </div>
             </FFmpegLoader>

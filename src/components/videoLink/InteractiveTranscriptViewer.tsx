@@ -228,22 +228,22 @@ export function InteractiveTranscriptViewer({
 
                     {/* Row Actions */}
                     {!isEditing && (
-                      <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+                      <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-within:opacity-100 transition-opacity flex-shrink-0">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-1.5 text-3xs"
+                          className="h-6 px-1.5 text-3xs focus:opacity-100"
                           title="Set as clip start"
                           onClick={() => onSetClipStart(seg.start)}
                         >
-                          <Scissors className="w-3 h-3 mr-0.5" /> In
+                          <Scissors className="w-3 h-3 mr-0.5" aria-hidden="true" /> In
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-1.5 text-3xs"
+                          className="h-6 px-1.5 text-3xs focus:opacity-100"
                           title="Set as clip end"
                           onClick={() => onSetClipEnd(seg.end)}
                         >
@@ -253,7 +253,7 @@ export function InteractiveTranscriptViewer({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6"
+                          className="h-6 w-6 focus:opacity-100"
                           title="Edit segment"
                           aria-label={`Edit segment at ${formatDisplayTime(seg.start)}`}
                           onClick={() => startEdit(seg)}

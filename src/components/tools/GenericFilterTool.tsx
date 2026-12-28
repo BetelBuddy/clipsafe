@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useRef, useId, useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
+import { parseSubtitlesRobust, serializeSrtCues } from '@/lib/standaloneToolBuilders';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { BatchQueuePanel } from '@/components/tools/BatchQueuePanel';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
-  Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles, Layers, FileVideo, RotateCw, X,
+  Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles, Layers, FileVideo, RotateCw, X, Cpu, Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -247,9 +248,70 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
   const [analysis, setAnalysis] = useState<AnalysisSummary | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
   const [batchMode, setBatchMode] = useState(false);
+  const [whisperGenerating, setWhisperGenerating] = useState(false);
+  const [whisperStatus, setWhisperStatus] = useState('');
 
   const extraVideoInputRef = useRef<HTMLInputElement>(null);
   const extraFileInputRef = useRef<HTMLInputElement>(null);
+
+  const isSubtitleExtraFile = Boolean(
+    config.extraFile?.accept &&
+      (config.extraFile.accept.includes('.srt') || config.extraFile.accept.includes('.vtt')),
+  );
+
+  const parsedSubtitlePreview = useMemo(() => {
+    if (!isSubtitleExtraFile || !extraFileText) return null;
+    return parseSubtitlesRobust(extraFileText);
+  }, [isSubtitleExtraFile, extraFileText]);
+
+  const handleGenerateLocalSrt = useCallback(async () => {
+    if (!file || whisperGenerating) return;
+    setWhisperGenerating(true);
+    setErrorMsg(null);
+    setWhisperStatus('Decoding audio locally (16 kHz mono)...');
+    try {
+      const { LocalWhisperClient, decodeAudioTo16kMono, WHISPER_MODELS } = await import(
+        '@/lib/videoLink/localWhisper'
+      );
+      const decoded = await decodeAudioTo16kMono(file, (msg) => setWhisperStatus(msg));
+      const client = new LocalWhisperClient();
+      try {
+        const result = await client.transcribeAudio({
+          audio: decoded.samples,
+          duration: decoded.duration,
+          modelId: WHISPER_MODELS[0].id,
+          onProgress: (p) => {
+            if (p.status) setWhisperStatus(p.status);
+          },
+        });
+        const cues = result.segments
+          .filter((seg) => seg.text.trim().length > 0)
+          .map((seg, idx) => ({
+            id: idx + 1,
+            start: seg.start,
+            end: seg.end,
+            text: seg.text.trim(),
+          }));
+        if (cues.length === 0) {
+          setErrorMsg('No speech detected in this video.');
+          setWhisperStatus('');
+        } else {
+          const srt = serializeSrtCues(cues);
+          const generatedFile = new File([srt], 'whisper-auto-captions.srt', { type: 'text/plain' });
+          setExtraFile(generatedFile);
+          setExtraFileText(srt);
+          setWhisperStatus(`Generated ${cues.length} timed subtitle cue(s) on-device.`);
+        }
+      } finally {
+        client.terminate();
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'On-device Whisper transcription failed.');
+      setWhisperStatus('');
+    } finally {
+      setWhisperGenerating(false);
+    }
+  }, [file, whisperGenerating]);
 
   useEffect(() => {
     if (!extraFile || !extraFile.type.startsWith('image/') || typeof URL.createObjectURL !== 'function') {
@@ -960,15 +1022,35 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
                           <p className="text-xs text-muted-foreground mt-0.5">{config.extraFile.description}</p>
                         )}
                       </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => extraFileInputRef.current?.click()}
-                      >
-                        <Upload className="w-3.5 h-3.5 mr-1.5" />
-                        {extraFile ? 'Change File' : 'Upload File'}
-                      </Button>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {isSubtitleExtraFile && file && (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            disabled={whisperGenerating || isProcessing}
+                            onClick={() => {
+                              void handleGenerateLocalSrt();
+                            }}
+                          >
+                            {whisperGenerating ? (
+                              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Cpu className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                            )}
+                            {whisperGenerating ? 'Transcribing...' : 'Auto-Generate SRT (Whisper)'}
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => extraFileInputRef.current?.click()}
+                        >
+                          <Upload className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                          {extraFile ? 'Change File' : 'Upload File'}
+                        </Button>
+                      </div>
                       <input
                         ref={extraFileInputRef}
                         type="file"
@@ -1004,6 +1086,36 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
                         >
                           <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
                         </Button>
+                      </div>
+                    )}
+                    {isSubtitleExtraFile && whisperStatus && (
+                      <div role="status" className="text-xs text-primary bg-primary/5 border border-primary/20 rounded px-2.5 py-1.5">
+                        {whisperStatus}
+                      </div>
+                    )}
+                    {isSubtitleExtraFile && parsedSubtitlePreview && (
+                      <div className="rounded border border-border/60 bg-muted/30 p-2.5 space-y-1 text-xs">
+                        {parsedSubtitlePreview.cues.length > 0 ? (
+                          <>
+                            <p className="font-medium text-foreground">
+                              {parsedSubtitlePreview.cues.length} timed subtitle cue{parsedSubtitlePreview.cues.length === 1 ? '' : 's'} validated
+                            </p>
+                            <div className="space-y-0.5 font-mono text-[11px] text-muted-foreground max-h-24 overflow-y-auto">
+                              {parsedSubtitlePreview.cues.slice(0, 3).map((cue) => (
+                                <div key={cue.id} className="truncate">
+                                  {formatTime(cue.start)}–{formatTime(cue.end)} · {cue.text}
+                                </div>
+                              ))}
+                              {parsedSubtitlePreview.cues.length > 3 && (
+                                <div>…and {parsedSubtitlePreview.cues.length - 3} more cue(s)</div>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-destructive">
+                            No valid SRT/VTT subtitle cues detected in this file.
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>

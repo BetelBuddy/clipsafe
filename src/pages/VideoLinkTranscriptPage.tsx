@@ -31,6 +31,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -777,7 +778,7 @@ export default function VideoLinkTranscriptPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Studio Top Bar */}
       <header className="border-b border-border bg-card/85 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link to="/" className="flex items-center gap-1.5 flex-shrink-0">
               <img src="/logo.png" className="w-8 h-8 object-contain dark:hidden" alt="ClipSafe Logo" />
@@ -785,27 +786,27 @@ export default function VideoLinkTranscriptPage() {
               <span className="font-bold text-sm sm:text-base">ClipSafe</span>
             </Link>
             <span className="text-muted-foreground/40 hidden sm:inline">/</span>
-            <h1 className="text-xs sm:text-sm font-semibold truncate hidden sm:block">
+            <span className="text-xs sm:text-sm font-semibold truncate hidden sm:block">
               Video Link &amp; Transcript Studio
-            </h1>
+            </span>
             <Badge
               variant="secondary"
               className="hidden md:inline-flex items-center gap-1 text-3xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
             >
-              <ShieldCheck className="w-3 h-3" />
+              <ShieldCheck className="w-3 h-3" aria-hidden="true" />
               100% Browser-Side • Zero Server
             </Badge>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <Button asChild variant="ghost" size="sm" className="h-8 text-xs gap-1">
               <Link to="/tools">
-                <ArrowLeft className="w-3.5 h-3.5" /> Tools
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Tools
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5">
               <Link to="/editor">
-                <Film className="w-3.5 h-3.5" /> Editor
+                <Film className="w-3.5 h-3.5" aria-hidden="true" /> Editor
               </Link>
             </Button>
             <Button
@@ -815,26 +816,23 @@ export default function VideoLinkTranscriptPage() {
               aria-label="Toggle theme"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             >
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 py-5 space-y-5">
-        {/* Hero + URL / File Input Bar */}
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
-                <Youtube className="w-5 h-5 text-primary" />
-                YouTube &amp; Video Link Transcript Studio
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                Transcribe, search, edit, clip, and export any YouTube link, direct media URL, or local file — completely on your device.
-              </p>
-            </div>
+      <main className="flex-1 w-full px-4 md:px-6 py-5 min-w-0">
+        <ToolPageShell
+          title="YouTube & Video Link Transcript Studio"
+          description="Transcribe, search, edit, clip, and export any YouTube link, direct media URL, or local file — completely on your device."
+          badge="100% Browser-Side"
+          maxWidth="7xl"
+          dropZone="none"
+          showProcessingOverlay={false}
+          showDownloadOutput={false}
+          headerAction={
             <div className="flex items-center gap-2 flex-shrink-0">
               <Button
                 type="button"
@@ -843,7 +841,7 @@ export default function VideoLinkTranscriptPage() {
                 className="h-8 text-xs gap-1.5"
                 onClick={() => localMediaInputRef.current?.click()}
               >
-                <Upload className="w-3.5 h-3.5" /> Local Video/Audio
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" /> Local Video/Audio
               </Button>
               <input
                 ref={localMediaInputRef}
@@ -861,6 +859,13 @@ export default function VideoLinkTranscriptPage() {
                 }}
               />
             </div>
+          }
+        >
+        {/* Hero + URL / File Input Bar */}
+        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <Youtube className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span>Paste a video link or load a local media file to start</span>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
@@ -1961,6 +1966,7 @@ export default function VideoLinkTranscriptPage() {
             </div>
           </div>
         </div>
+        </ToolPageShell>
       </main>
     </div>
   );

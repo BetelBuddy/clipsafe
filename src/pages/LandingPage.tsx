@@ -107,25 +107,25 @@ export default function LandingPage() {
             >
               {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </IconButton>
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex h-9 px-3.5">
+            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex min-h-9 h-auto py-1.5 px-3.5">
               <Link to="/tools">Browse Tools</Link>
             </Button>
-            <Button asChild size="sm" className="h-9 px-4">
+            <Button asChild size="sm" className="min-h-9 h-auto py-1.5 px-4">
               <Link to="/editor">Open Editor</Link>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         {/* Hero */}
         <section className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-surface text-xs font-medium text-muted-foreground mb-6">
-            <Lock className="w-3.5 h-3.5 text-primary" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full border border-border bg-surface text-xs font-medium text-muted-foreground mb-6 max-w-full">
+            <Lock className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
             <span>100% in your browser · Zero uploads</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-foreground">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-foreground break-words">
             Private video editing &amp; tools.
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground mt-5 max-w-2xl mx-auto leading-relaxed">
@@ -177,7 +177,7 @@ export default function LandingPage() {
         </section>
 
         {/* Popular Tools Grid */}
-        <section id="tools" className="max-w-6xl mx-auto px-5 sm:px-6 py-16 md:py-24">
+        <section id="tools" className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-6 py-16 md:py-24">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
@@ -216,7 +216,7 @@ export default function LandingPage() {
         </section>
 
         {/* Privacy Section */}
-        <section id="privacy" className="max-w-4xl mx-auto px-5 sm:px-6 pb-20 md:pb-28">
+        <section id="privacy" className="scroll-mt-20 max-w-4xl mx-auto px-5 sm:px-6 pb-20 md:pb-28">
           <div className="rounded-3xl bg-surface border border-border p-6 sm:p-12 text-center">
             <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-subtle flex items-center justify-center mx-auto mb-5">
               <ShieldCheck className="w-6 h-6 text-primary" />

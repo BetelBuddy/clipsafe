@@ -299,7 +299,7 @@ export const TimelineClip = memo(function TimelineClip({
           onKeyDown={handleTrimKeyDown('left')}
           title="Trim start"
         >
-          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60')} aria-hidden="true" />
+          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60 group-focus-within:bg-background/60')} aria-hidden="true" />
         </div>
       )}
 
@@ -322,7 +322,7 @@ export const TimelineClip = memo(function TimelineClip({
           onKeyDown={handleTrimKeyDown('right')}
           title="Trim end"
         >
-          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60')} aria-hidden="true" />
+          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60 group-focus-within:bg-background/60')} aria-hidden="true" />
         </div>
       )}
     </div>

@@ -917,9 +917,18 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
   AutoCaptionStyleTool: {
     id: 'auto-caption-style',
     title: 'Auto Caption Style Presets',
-    description: 'One-click viral creator caption templates: YouTube, TikTok, Broadcast News, Cinema, and Minimal.',
+    description: 'Apply viral creator caption styles (TikTok, YouTube, News, Minimal) to uploaded or on-device Whisper-generated .SRT/.VTT subtitles, or single-line text.',
+    badge: 'On-Device Whisper + SRT',
+    extraFile: {
+      id: 'subtitleFile',
+      label: 'Timed Subtitles (.srt / .vtt — optional)',
+      description: 'Upload .srt/.vtt or auto-generate timed captions on-device with Whisper; leave empty to style single-line text below.',
+      accept: '.srt,.vtt,text/plain',
+      mountName: 'subtitles.srt',
+      required: false,
+    },
     params: [
-      { id: 'text', label: 'Caption Text', type: 'text', defaultValue: 'Subscribe for more tips!' },
+      { id: 'text', label: 'Single-Line Caption Text (used when no .SRT is loaded)', type: 'text', defaultValue: 'Subscribe for more tips!' },
       { id: 'style', label: 'Style Preset', type: 'select', defaultValue: 'tiktok', options: [
         { label: 'TikTok Bold Yellow', value: 'tiktok' },
         { label: 'YouTube Clean White', value: 'youtube' },
@@ -930,14 +939,51 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
+    validate: (p, ctx) => {
+      if (ctx.hasExtraFile) {
+        const cues = parseSRT(ctx.extraFileText || '');
+        if (cues.length === 0) return 'No valid SRT/VTT subtitle cues found in the uploaded file.';
+        return null;
+      }
+      return !String(p.text || '').trim() ? 'Caption text cannot be empty (or upload/generate an .srt file).' : null;
+    },
     getPreviewOverlay: (p) => ({
       text: p.style === 'tiktok' ? String(p.text).toUpperCase() : String(p.text),
       color: p.style === 'tiktok' ? '#facc15' : '#ffffff',
       fontSize: Number(p.size),
     }),
-    buildArgs: (p, ext) => {
+    buildArgs: (p, ext, ctx) => {
       const sz = Math.round(sanitizeNumber(p.size, 48, 20, 110));
+      const cues = ctx?.extraFileText ? parseSRT(ctx.extraFileText) : [];
+      if (cues.length > 0) {
+        const isTiktok = p.style === 'tiktok';
+        const isNews = p.style === 'news';
+        const isMinimal = p.style === 'minimal';
+        const assContent = buildAssScript(
+          {
+            fontSize: isMinimal ? Math.max(20, sz - 10) : isNews ? Math.max(24, sz - 8) : sz,
+            primaryColor: isTiktok ? '#facc15' : '#ffffff',
+            outlineWidth: isTiktok ? 5 : isMinimal ? 1 : 3,
+            outlineColor: '#000000',
+            bgEnabled: isNews || p.style === 'youtube',
+            bgColor: isNews ? '#1e3a8a' : '#000000',
+            bgOpacity: isNews ? 0.9 : 0.55,
+            bgPadding: 10,
+            bold: isTiktok || isNews,
+            alignment: 2,
+            marginV: isTiktok ? 90 : 48,
+          },
+          cues.map((cue) => ({
+            start: cue.start,
+            end: cue.end,
+            text: isTiktok || isNews ? cue.text.toUpperCase() : cue.text,
+          })),
+        );
+        return {
+          ...buildVideoFilterArgs(buildAssFilter(), p, ext, { prefix: 'styled_caption' }),
+          extraInputs: [{ name: CAPTIONS_ASS_FILE, data: assContent }],
+        };
+      }
       let vf = '';
       if (p.style === 'tiktok') {
         vf = buildDrawtextFilter({ text: String(p.text).toUpperCase(), fontSize: sz, fontColor: 'yellow', borderW: 5, borderColor: 'black', y: 'h-text_h-90' });

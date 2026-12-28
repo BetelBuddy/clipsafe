@@ -380,8 +380,8 @@ ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped
 - [Caption Stroke](https://clipsafe-edit.vercel.app/app/caption-stroke): Thick stroke/outline for readability
 - [Animated Caption Slide](https://clipsafe-edit.vercel.app/app/animated-caption-slide): Captions that slide in from sides
 - [Caption Gradient BG](https://clipsafe-edit.vercel.app/app/caption-gradient-bg): Gradient bar background behind text
-- [SRT Burn-In](https://clipsafe-edit.vercel.app/app/srt-burn-in): Burn timed subtitle text into video
-- [Auto Caption Style](https://clipsafe-edit.vercel.app/app/auto-caption-style): Pre-built styles: YouTube, TikTok, News, Minimal
+- [SRT Burn-In](https://clipsafe-edit.vercel.app/app/srt-burn-in): Upload or auto-generate .SRT/.VTT subtitles on-device and burn timed captions into video
+- [Auto Caption Style](https://clipsafe-edit.vercel.app/app/auto-caption-style): Apply YouTube, TikTok, News, or Minimal styles to uploaded or on-device Whisper SRT captions
 
 ### Combine & Layout (9)
 - [Merge](https://clipsafe-edit.vercel.app/app/merge): Join videos
@@ -425,9 +425,9 @@ ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped
 - [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance): Automatic visual enhancement
 - [Center Aspect Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): Crop video to vertical, square, or portrait aspect ratios with horizontal offset
 - [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai): Automatic color correction
-- [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur): Blur object regions
-- [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom): Face-follow zoom style effect
-- [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): Automatic reframing for socials
+- [Region / Privacy Blur](https://clipsafe-edit.vercel.app/app/object-blur): Blur or pixelate a configurable rectangular region (face, plate, watermark) with FFmpeg
+- [Dynamic Subject Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom): Punch-in crop and Lanczos rescale centered on a configurable subject anchor
+- [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): On-device canvas subject tracking and manual pan reframing for vertical, square, or portrait socials
 - [Chroma Key Removal](https://clipsafe-edit.vercel.app/app/background-remove): Remove solid color backgrounds with FFmpeg chromakey and replace with a custom color
 - [Sharpened Upscale](https://clipsafe-edit.vercel.app/app/upscale-ai): Upscale resolution using Lanczos interpolation, denoise, and unsharp mask
 - [Video Link & Transcript Studio](https://clipsafe-edit.vercel.app/app/video-link-transcript): 100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)

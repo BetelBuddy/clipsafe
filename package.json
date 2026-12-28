@@ -34,7 +34,8 @@
     "seo:prerender": "node scripts/prerender-seo.mjs",
     "build": "node scripts/generate-seo-assets.mjs && vite build && node scripts/prerender-seo.mjs",
     "build:dev": "vite build --mode development",
-    "check": "npm run lint && npm test && npm run build",
+    "check:scripts": "node --check scripts/generate-seo-assets.mjs && node --check scripts/prerender-seo.mjs && node --check scripts/seo-core.mjs && node --check tools/sync-ffmpeg-core.mjs && node --check tools/sync-onnx-runtime.mjs",
+    "check": "npm run typecheck && npm run check:scripts && npm run lint && NODE_ENV=production npm run build && npm test",
     "lint": "eslint . --max-warnings=0",
     "prepare": "husky",
     "preview": "vite preview",
@@ -130,6 +131,6 @@
     "vitest": "^3.2.4"
   },
   "lint-staged": {
-    "*.{ts,tsx}": "eslint --max-warnings=0"
+    "*.{ts,tsx,mjs}": "eslint --max-warnings=0"
   }
 }

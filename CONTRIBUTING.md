@@ -33,16 +33,19 @@ ClipSafe is built with **Vite**, **React**, and **TypeScript**.
 
 ## 🚀 Pull Request Process
 
-1.  **Fork** the repository and create your branch from `main`.
+1.  **Fork** the repository and create your branch from `main`. Use **Node.js 22** (matching `.nvmrc` and `.github/workflows/ci.yml`).
 2.  If you've added code that should be tested, add tests.
-3.  Run local verification checks before opening a PR:
-    - `npm run check` (runs `npm run lint`, `npm test`, and `npm run build` in strict sequence and stops on the first failure)
-    - `npm run typecheck` (checks TypeScript errors across `tsconfig.app.json` and `tsconfig.node.json`)
+3.  If you modify `package.json` dependencies, keep all three lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `bun.lock`) synchronized (`pnpm install --lockfile-only --no-frozen-lockfile && bun install --lockfile-only`).
+4.  Run local verification checks matching CI before opening a PR:
+    - `npm run check` (runs `typecheck`, `check:scripts`, `lint`, `NODE_ENV=production npm run build`, and `test` in CI order)
     - Individual commands:
-      - `npm run lint` (runs ESLint with zero warnings allowed)
-      - `npm test` (runs the Vitest unit test suite)
-      - `npm run build` (validates the production bundle; does not run unit tests)
-4.  Submit your PR with a clear description of the changes.
+      - `npm run typecheck` (checks TypeScript errors across `tsconfig.app.json` and `tsconfig.node.json`)
+      - `npm run check:scripts` (syntax-checks `scripts/*.mjs` and `tools/*.mjs` with `node --check`)
+      - `npm run lint` (runs ESLint with `--max-warnings=0`, including Node build scripts)
+      - `NODE_ENV=production npm run build` (validates the production bundle and prerenders SEO pages)
+      - `npm test` (runs the Vitest unit test suite against the fresh build)
+      - `npm run audit:prod` (audits production dependencies at `--audit-level=high`)
+5.  Submit your PR with a clear description of the changes.
 
 ## 🐛 Reporting Bugs
 

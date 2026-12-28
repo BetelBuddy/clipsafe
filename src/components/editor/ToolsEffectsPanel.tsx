@@ -339,9 +339,14 @@ export function ToolsEffectsPanel() {
         </div>
 
         {/* Category filter chips */}
-        <div className="flex gap-1 overflow-x-auto pb-1 no-scrollbar">
+        <div
+          role="group"
+          aria-label="Filter effects by category"
+          className="flex gap-1 overflow-x-auto pb-1 no-scrollbar"
+        >
           <button
             type="button"
+            aria-pressed={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
             className={cn(
               'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',
@@ -356,6 +361,7 @@ export function ToolsEffectsPanel() {
             <button
               key={cat.id}
               type="button"
+              aria-pressed={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
               className={cn(
                 'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',

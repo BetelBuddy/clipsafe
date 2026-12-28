@@ -184,12 +184,12 @@ describe('EditorLayout & ToolBar lazy panel integration', () => {
     expect(screen.getByText('Media Bin')).toBeInTheDocument();
     expect(screen.queryByText('Export Project')).not.toBeInTheDocument();
 
-    // Hover & focus triggers on Captions, AI Copilot, Export buttons
-    const captionsBtn = screen.getByRole('button', { name: 'Captions' });
+    // Hover & focus triggers on Captions, AI Copilot, Export controls
+    const captionsBtn = screen.getByRole('tab', { name: 'Captions' });
     fireEvent.pointerEnter(captionsBtn);
     fireEvent.focus(captionsBtn);
 
-    const aiBtn = screen.getByRole('button', { name: /AI Copilot/i });
+    const aiBtn = screen.getByRole('tab', { name: /AI Copilot/i });
     fireEvent.pointerEnter(aiBtn);
     fireEvent.focus(aiBtn);
 

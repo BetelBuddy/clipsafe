@@ -50,7 +50,7 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
 
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden">
+    <div className="h-screen flex flex-col bg-background overflow-hidden min-w-0">
       <ToolBar onShowShortcuts={onShowShortcuts} />
       {banner}
 
@@ -61,9 +61,18 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
             {/* Left Docked Rail + Panel (Media / ClipSafe Effects & Tools / Captions) */}
             <ResizablePanel defaultSize={22} minSize={15} maxSize={36}>
               <div className="h-full flex bg-card border-r border-border">
-                <div className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5">
+                <div
+                  role="tablist"
+                  aria-label="Workspace panels"
+                  aria-orientation="vertical"
+                  className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5"
+                >
                   <button
+                    id="desktop-left-tab-media"
                     type="button"
+                    role="tab"
+                    aria-selected={leftTab === 'media'}
+                    aria-controls="desktop-left-panel-media"
                     onClick={() => setLeftTab('media')}
                     className={cn(
                       'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
@@ -72,10 +81,14 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                     title="Media Bin"
                     aria-label="Media Bin"
                   >
-                    <FolderOpen className="w-3.5 h-3.5" />
+                    <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <button
+                    id="desktop-left-tab-tools"
                     type="button"
+                    role="tab"
+                    aria-selected={leftTab === 'tools'}
+                    aria-controls="desktop-left-panel-tools"
                     onClick={() => setLeftTab('tools')}
                     onPointerEnter={prefetchToolsEffectsPanel}
                     onFocus={prefetchToolsEffectsPanel}
@@ -86,10 +99,14 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                     title="ClipSafe Effects & Tools"
                     aria-label="Effects & Tools"
                   >
-                    <Wand2 className="w-3.5 h-3.5" />
+                    <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <button
+                    id="desktop-left-tab-captions"
                     type="button"
+                    role="tab"
+                    aria-selected={leftTab === 'captions'}
+                    aria-controls="desktop-left-panel-captions"
                     onClick={() => setLeftTab('captions')}
                     onPointerEnter={prefetchCaptionsPanel}
                     onFocus={prefetchCaptionsPanel}
@@ -100,11 +117,16 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                     title="Captions & Subtitles"
                     aria-label="Captions"
                   >
-                    <Mic className="w-3.5 h-3.5" />
+                    <Mic className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="flex-1 min-w-0 h-full overflow-hidden">
+                <div
+                  id={`desktop-left-panel-${leftTab}`}
+                  role="tabpanel"
+                  aria-labelledby={`desktop-left-tab-${leftTab}`}
+                  className="flex-1 min-w-0 h-full overflow-hidden"
+                >
                   {leftTab === 'media' && <MediaBin />}
                   {leftTab === 'tools' && (
                     <LazyPanelBoundary panelName="Effects & Tools">
@@ -132,19 +154,31 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
             {/* Right Docked Inspector & Multi-AI Copilot */}
             <ResizablePanel defaultSize={26} minSize={18} maxSize={42}>
               <div className="h-full flex flex-col bg-card border-l border-border">
-                <div className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0">
+                <div
+                  role="tablist"
+                  aria-label="Inspector and AI panels"
+                  className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0"
+                >
                   <button
+                    id="desktop-right-tab-inspector"
                     type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'inspector'}
+                    aria-controls="desktop-right-panel-inspector"
                     onClick={() => setRightTab('inspector')}
                     className={cn(
                       'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
                       rightTab === 'inspector' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5" /> Inspector
+                    <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" /> Inspector
                   </button>
                   <button
+                    id="desktop-right-tab-ai"
                     type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'ai'}
+                    aria-controls="desktop-right-panel-ai"
                     onClick={() => setRightTab('ai')}
                     onPointerEnter={prefetchAiChat}
                     onFocus={prefetchAiChat}
@@ -153,10 +187,15 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                       rightTab === 'ai' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-primary" /> AI Copilot
+                    <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> AI Copilot
                   </button>
                 </div>
-                <div className="flex-1 min-h-0 overflow-hidden">
+                <div
+                  id={`desktop-right-panel-${rightTab}`}
+                  role="tabpanel"
+                  aria-labelledby={`desktop-right-tab-${rightTab}`}
+                  className="flex-1 min-h-0 overflow-hidden"
+                >
                   {rightTab === 'inspector' ? (
                     <LazyPanelBoundary panelName="Inspector">
                       <LazyPropertiesPanel />

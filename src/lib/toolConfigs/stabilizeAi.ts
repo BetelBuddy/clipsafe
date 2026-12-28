@@ -300,6 +300,7 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
     id: 'object-blur',
     title: 'Region / Privacy Blur',
     description: 'Blur or pixelate a specific rectangular region (face, license plate, watermark) with X, Y, Width, Height, and intensity controls.',
+    badge: 'Filter Preset',
     params: [
       { id: 'style', label: 'Censor Style', type: 'select', defaultValue: 'blur', options: [
         { label: 'Smooth Gaussian Blur', value: 'blur' },
@@ -338,6 +339,7 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
     id: 'face-track-zoom',
     title: 'Dynamic Subject Zoom',
     description: 'Punch-in crop and Lanczos rescale centered on a configurable subject anchor point.',
+    badge: 'Filter Preset',
     params: [
       { id: 'zoom', label: 'Zoom Level', type: 'slider', defaultValue: 1.35, min: 1.05, max: 2.2, step: 0.05, unit: '×' },
       { id: 'focusX', label: 'Horizontal Focus', type: 'slider', defaultValue: 50, min: 15, max: 85, step: 5, unit: '%' },
@@ -357,7 +359,8 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   AutoReframeTool: {
     id: 'auto-reframe',
     title: 'Auto Reframe for Socials',
-    description: 'Reframe widescreen footage into vertical, square, or portrait deliverables with exact output resolution.',
+    description: 'Reframe widescreen footage into vertical, square, or portrait deliverables using on-device subject tracking or manual pan offset.',
+    badge: 'On-Device Tracking',
     params: [
       { id: 'preset', label: 'Social Aspect Preset', type: 'select', defaultValue: '1080x1920', options: [
         { label: '9:16 Vertical (1080×1920)', value: '1080x1920' },

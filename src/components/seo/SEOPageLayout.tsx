@@ -16,7 +16,7 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link to="/" className="flex items-center gap-1.5 font-bold text-lg flex-shrink-0">
             <img src="/logo.png" className="w-10 h-10 object-contain dark:hidden" alt="ClipSafe Logo" />
             <img src="/logo-white.png" className="w-10 h-10 object-contain hidden dark:block" alt="ClipSafe Logo" />

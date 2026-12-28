@@ -13,7 +13,7 @@ import {
   buildSubtitlesSoftMuxArgs,
 } from '@/lib/standaloneToolBuilders';
 import { Button } from '@/components/ui/button';
-import { Download, AlertCircle, Film } from 'lucide-react';
+import { Download, AlertCircle, Film, Cpu, Loader2 } from 'lucide-react';
 
 const SUB_COLORS = [
   { label: 'White', value: 'white', css: '#ffffff' },
@@ -41,7 +41,55 @@ export default function SubtitlesTool() {
   const [boxEnabled, setBoxEnabled] = useState(true);
   const [boxColor, setBoxColor] = useState('black@0.65');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [whisperRunning, setWhisperRunning] = useState(false);
+  const [whisperStatus, setWhisperStatus] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleWhisperGenerate = async () => {
+    if (!file || whisperRunning) return;
+    setWhisperRunning(true);
+    setErrorMsg(null);
+    setWhisperStatus('Decoding audio track locally (16 kHz mono)...');
+    try {
+      const { LocalWhisperClient, decodeAudioTo16kMono, WHISPER_MODELS } = await import(
+        '@/lib/videoLink/localWhisper'
+      );
+      const decoded = await decodeAudioTo16kMono(file, (msg) => setWhisperStatus(msg));
+      const client = new LocalWhisperClient();
+      try {
+        const result = await client.transcribeAudio({
+          audio: decoded.samples,
+          duration: decoded.duration,
+          modelId: WHISPER_MODELS[0].id,
+          onProgress: (p) => {
+            if (p.status) setWhisperStatus(p.status);
+          },
+        });
+        const cues: SubtitleCue[] = result.segments
+          .filter((seg) => seg.text.trim().length > 0)
+          .map((seg, idx) => ({
+            id: idx + 1,
+            start: seg.start,
+            end: seg.end,
+            text: seg.text.trim(),
+          }));
+        if (cues.length === 0) {
+          setErrorMsg('No speech detected in this media file.');
+        } else {
+          const generatedSrt = serializeSrtCues(cues);
+          loadSubtitleText(generatedSrt);
+          setWhisperStatus(`Generated ${cues.length} timed subtitle cues on-device.`);
+        }
+      } finally {
+        client.terminate();
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'On-device Whisper transcription failed.');
+      setWhisperStatus('');
+    } finally {
+      setWhisperRunning(false);
+    }
+  };
 
   const loadSubtitleText = (text: string) => {
     setSrtText(text);
@@ -121,7 +169,8 @@ export default function SubtitlesTool() {
   return (
     <ToolPageShell
       title="Subtitles & Captions"
-      description="Upload or paste .SRT / .VTT subtitles, customize style, preview live, and burn-in or export soft-sub MKV."
+      description="Upload .SRT/.VTT or auto-transcribe on-device with Whisper (zero API keys), customize style, preview live, and burn-in or export soft-sub MKV."
+      badge="On-Device Whisper"
     >
       {file && fileUrl && (
         <div className="space-y-4">
@@ -154,7 +203,41 @@ export default function SubtitlesTool() {
             </div>
           </div>
 
-          {/* Upload SRT/VTT */}
+          {/* On-device Whisper auto-transcribe + Upload SRT/VTT */}
+          <div className="rounded-lg bg-card border border-border p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-foreground">
+                No subtitle file yet? Generate timed captions locally in your browser.
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Runs on-device Whisper WASM/WebGPU — zero uploads, zero API keys.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={whisperRunning || isProcessing}
+              onClick={() => {
+                void handleWhisperGenerate();
+              }}
+              className="gap-1.5 shrink-0"
+            >
+              {whisperRunning ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              {whisperRunning ? 'Transcribing On-Device...' : 'Auto-Transcribe On-Device (Whisper)'}
+            </Button>
+          </div>
+
+          {whisperStatus && (
+            <div role="status" className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-foreground">
+              {whisperStatus}
+            </div>
+          )}
+
           <FileDropZone
             accept=".srt,.vtt"
             compact
@@ -280,6 +363,7 @@ export default function SubtitlesTool() {
                         <button
                           key={opt.value}
                           type="button"
+                          aria-pressed={boxColor === opt.value}
                           onClick={() => setBoxColor(opt.value)}
                           className={`px-2 py-0.5 rounded border ${
                             boxColor === opt.value

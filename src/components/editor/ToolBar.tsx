@@ -192,7 +192,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
     <>
       <div
         ref={toolbarRef}
-        className="min-h-11 py-1 border-b border-border flex items-center justify-between px-2 sm:px-2.5 gap-1 sm:gap-1.5 bg-card flex-shrink-0 w-full min-w-0"
+        className="min-h-11 py-1 border-b border-border flex flex-wrap items-center justify-between px-2 sm:px-2.5 gap-x-1 gap-y-1 sm:gap-x-1.5 bg-card flex-shrink-0 w-full min-w-0"
       >
         {/* Left: Home (Pinned), Project Name (Pinned) & Save Status */}
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 xl:flex-initial">
