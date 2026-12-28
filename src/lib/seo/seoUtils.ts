@@ -94,12 +94,25 @@ const programmaticPageModules = import.meta.glob<{ default: ProgrammaticPageDef 
   './data/programmatic/*.json',
 );
 
+const PROGRAMMATIC_SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+const programmaticPageLoaders = new Map<
+  string,
+  () => Promise<{ default: ProgrammaticPageDef }>
+>(
+  Object.entries(programmaticPageModules).flatMap(([filePath, loader]) => {
+    const match = filePath.match(/^\.\/data\/programmatic\/([a-z0-9-]+)\.json$/);
+    return match && typeof loader === 'function' ? [[match[1], loader]] : [];
+  }),
+);
+
 export async function loadProgrammaticPage(
   routeType: 'convert' | 'compress',
   slug: string,
 ): Promise<ProgrammaticPageDef | undefined> {
-  const loader = programmaticPageModules[`./data/programmatic/${slug}.json`];
-  if (!loader) return undefined;
+  if (!PROGRAMMATIC_SLUG_PATTERN.test(slug)) return undefined;
+  const loader = programmaticPageLoaders.get(slug);
+  if (typeof loader !== 'function') return undefined;
   const mod = await loader();
   const page = mod.default;
   if (!page || page.routeType !== routeType) return undefined;

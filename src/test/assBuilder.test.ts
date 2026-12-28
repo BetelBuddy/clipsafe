@@ -59,6 +59,7 @@ describe('assBuilder shared module', () => {
     expect(buildAssFilter()).toBe('ass=captions.ass:fontsdir=/fonts');
     expect(formatAssTimestamp(61.25)).toBe('0:01:01.25');
     expect(escapeAssText('a\\b{c}')).toBe('a\\\u200Bb\\{c\\}');
+    expect(escapeAssText('\\{\\b1\\}\\N\r\nnext')).toBe('\\\u200B\\{\\\u200Bb1\\\u200B\\}\\\u200BN\\Nnext');
   });
 
   it('detects ass= filters via commandUsesAss without false positives', () => {

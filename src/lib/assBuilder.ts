@@ -111,10 +111,20 @@ export function formatAssTimestamp(seconds: number): string {
 export function escapeAssText(text: string): string {
   return String(text ?? '')
     .replace(/\r\n|\r|\n/g, '\n')
-    .replace(/\\/g, '\\\u200B')
-    .replace(/\{/g, '\\{')
-    .replace(/\}/g, '\\}')
-    .replace(/\n/g, '\\N');
+    .replace(/[\\{}\n]/g, (ch) => {
+      switch (ch) {
+        case '\\':
+          return '\\\u200B';
+        case '{':
+          return '\\{';
+        case '}':
+          return '\\}';
+        case '\n':
+          return '\\N';
+        default:
+          return ch;
+      }
+    });
 }
 
 /** Build the single FFmpeg `ass=` video filter expression pointing to `/fonts`. */

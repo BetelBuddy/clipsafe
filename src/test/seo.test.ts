@@ -139,6 +139,10 @@ describe('SEO Metadata & JSON-LD Utilities', () => {
 
     const missing = await loadProgrammaticPage('convert', 'does-not-exist');
     expect(missing).toBeUndefined();
+
+    for (const unsafeSlug of ['__proto__', 'constructor', 'toString', '../site', 'mov-to-mp4/..']) {
+      expect(await loadProgrammaticPage('convert', unsafeSlug)).toBeUndefined();
+    }
   });
 
   it('keeps SEOHead and seoUtils free of monolithic seoData, trust, and programmatic page copy', () => {
