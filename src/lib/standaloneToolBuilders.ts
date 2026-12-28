@@ -7,15 +7,21 @@
 
 import {
   buildAtempoChain,
-  buildDrawtextFilter,
   buildFitScaleFilter,
   ensureEven,
   parseFFmpegMetadataLogs,
   sanitizeColor,
   validateTimeRange,
+  type ExtraInputFile,
   type ParsedMediaProbe,
   type SubtitleCue,
 } from './ffmpegHelpers';
+import {
+  CAPTIONS_ASS_FILE,
+  buildAssFilter,
+  buildAssScript,
+  parseColorWithAlpha,
+} from './assBuilder';
 import { sanitizeNumber } from './ffmpegSanitize';
 
 // ============================================================================
@@ -1379,37 +1385,51 @@ export interface SubtitleBurnStyle {
 export function buildSubtitlesBurnInArgs(
   cues: SubtitleCue[],
   style: SubtitleBurnStyle
-): { args: string[]; outputFileName: string } {
-  const yMap: Record<SubtitleBurnStyle['position'], string> = {
-    top: '36',
-    center: '(h-text_h)/2',
-    bottom: 'h-text_h-48',
+): { args: string[]; outputFileName: string; extraInputs: ExtraInputFile[] } {
+  const alignmentMap: Record<SubtitleBurnStyle['position'], number> = {
+    top: 8,
+    center: 5,
+    bottom: 2,
   };
-  const y = yMap[style.position] ?? 'h-text_h-48';
+  const marginVMap: Record<SubtitleBurnStyle['position'], number> = {
+    top: 36,
+    center: 0,
+    bottom: 48,
+  };
 
-  const filters = cues.map((sub) =>
-    buildDrawtextFilter({
-      text: sub.text,
+  const alignment = alignmentMap[style.position] ?? 2;
+  const marginV = marginVMap[style.position] ?? 48;
+  const parsedBox = parseColorWithAlpha(sanitizeColor(style.boxColor, 'black@0.65'), '#000000', 0.65);
+
+  const assContent = buildAssScript(
+    {
       fontSize: sanitizeNumber(style.fontSize, 28, 12, 120),
-      fontColor: sanitizeColor(style.fontColor, 'white'),
-      borderW: sanitizeNumber(style.outlineWidth, 2, 0, 12),
-      borderColor: sanitizeColor(style.outlineColor, 'black'),
-      box: style.boxEnabled,
-      boxColor: sanitizeColor(style.boxColor, 'black@0.65'),
-      boxBorderW: 8,
-      x: '(w-text_w)/2',
-      y,
-      enable: `between(t,${sub.start.toFixed(3)},${sub.end.toFixed(3)})`,
-    })
+      primaryColor: sanitizeColor(style.fontColor, 'white'),
+      outlineWidth: sanitizeNumber(style.outlineWidth, 2, 0, 12),
+      outlineColor: sanitizeColor(style.outlineColor, 'black'),
+      bgEnabled: style.boxEnabled,
+      bgColor: parsedBox.color,
+      bgOpacity: style.boxEnabled ? parsedBox.opacity : 0,
+      bgPadding: 8,
+      bold: true,
+      alignment,
+      marginV,
+    },
+    cues.map((sub) => ({
+      start: sub.start,
+      end: sub.end,
+      text: sub.text,
+    })),
   );
 
   const outputFileName = 'subtitled_video.mp4';
   return {
     outputFileName,
+    extraInputs: [{ name: CAPTIONS_ASS_FILE, data: assContent }],
     args: [
       '-i', 'input',
       '-map', '0:v:0', '-map', '0:a:0?',
-      '-vf', filters.join(','),
+      '-vf', buildAssFilter(),
       '-c:v', 'libx264', '-crf', '22', '-preset', 'fast',
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k',

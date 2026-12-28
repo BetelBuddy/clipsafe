@@ -1,4 +1,4 @@
-import seoData from './seoData.json';
+import siteConfig from './data/site.json';
 import type { ToolCategory } from '@/lib/toolRegistry';
 
 export interface FAQItem {
@@ -22,25 +22,45 @@ export interface ComparisonRow {
   to: string;
 }
 
-export interface ProgrammaticPageDef {
+export interface ProgrammaticPageSummary {
   path: string;
   routeType: 'convert' | 'compress';
   slug: string;
-  toolKind: 'convert' | 'compress' | 'gif';
-  defaultFormat?: string;
-  defaultPreset?: string;
   title: string;
   description: string;
   h1: string;
   subtitle: string;
-  directAnswer: string;
   sourceFormat: string;
   targetFormat: string;
+}
+
+export interface ProgrammaticPageDef extends ProgrammaticPageSummary {
+  toolKind: 'convert' | 'compress' | 'gif';
+  defaultFormat?: string;
+  defaultPreset?: string;
+  directAnswer: string;
   comparison: ComparisonRow[];
   pitfalls: string[];
   howTo: HowToStep[];
   faqs: FAQItem[];
   relatedPaths: string[];
+}
+
+export interface TrustPageSEOInput {
+  path: string;
+  title: string;
+  description: string;
+  h1?: string;
+  subtitle?: string;
+  howTo?: HowToStep[];
+  faqs?: FAQItem[];
+}
+
+export interface BuildTrustPageSEOOptions {
+  breadcrumbs: BreadcrumbItem[];
+  ogType?: 'website' | 'article';
+  howToName?: string;
+  howToDescription?: string;
 }
 
 export interface PageSEO {
@@ -68,10 +88,50 @@ export interface ToolMetadataInput {
   keywords: string[];
 }
 
-export const SITE_CONFIG = seoData.site;
-export const CORE_PAGES = seoData.corePages;
-export const TRUST_PAGES = seoData.trustPages;
-export const PROGRAMMATIC_PAGES = seoData.programmaticPages as ProgrammaticPageDef[];
+export const SITE_CONFIG = siteConfig;
+
+const programmaticPageModules = import.meta.glob<{ default: ProgrammaticPageDef }>(
+  './data/programmatic/*.json',
+);
+
+export async function loadProgrammaticPage(
+  routeType: 'convert' | 'compress',
+  slug: string,
+): Promise<ProgrammaticPageDef | undefined> {
+  const loader = programmaticPageModules[`./data/programmatic/${slug}.json`];
+  if (!loader) return undefined;
+  const mod = await loader();
+  const page = mod.default;
+  if (!page || page.routeType !== routeType) return undefined;
+  return page;
+}
+
+export function buildTrustPageSEO(
+  pageData: TrustPageSEOInput,
+  options: BuildTrustPageSEOOptions,
+): PageSEO {
+  const seo: PageSEO = {
+    path: pageData.path,
+    title: pageData.title,
+    description: pageData.description,
+    ogType: options.ogType ?? 'article',
+    breadcrumbs: options.breadcrumbs,
+  };
+
+  if (pageData.howTo && pageData.howTo.length > 0) {
+    seo.howTo = {
+      name: options.howToName ?? pageData.h1 ?? pageData.title,
+      description: options.howToDescription ?? pageData.subtitle ?? pageData.description,
+      steps: pageData.howTo,
+    };
+  }
+
+  if (pageData.faqs && pageData.faqs.length > 0) {
+    seo.faqs = pageData.faqs;
+  }
+
+  return seo;
+}
 
 export const ROBOTS_DIRECTIVE =
   'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -117,7 +177,7 @@ export function buildWebSiteSchema(): Record<string, unknown> {
 
 export function buildWebApplicationSchema(
   name = SITE_CONFIG.name,
-  description = CORE_PAGES.home.description,
+  description = SITE_CONFIG.tagline,
   url = `${SITE_CONFIG.url}/`,
 ): Record<string, unknown> {
   return {
@@ -348,13 +408,6 @@ export function getToolAEOContent(tool: ToolMetadataInput): ToolAEOContent {
     faqs,
     categoryLabel,
   };
-}
-
-export function getProgrammaticPageBySlug(
-  routeType: 'convert' | 'compress',
-  slug: string,
-): ProgrammaticPageDef | undefined {
-  return PROGRAMMATIC_PAGES.find((p) => p.routeType === routeType && p.slug === slug);
 }
 
 export function getProgrammaticPageSEO(page: ProgrammaticPageDef): PageSEO {

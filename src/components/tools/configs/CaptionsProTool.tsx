@@ -1,7 +1,17 @@
 import { useState, useCallback, useRef } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
-import { buildDrawtextFilter, getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
+import { getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
+import {
+  ASS_PLAY_RES_X,
+  ASS_PLAY_RES_Y,
+  CAPTIONS_ASS_FILE,
+  buildAssFilter,
+  buildAssScript,
+  colorToAssInline,
+  parseColorWithAlpha,
+  type AssDialogueEvent,
+} from '@/lib/assBuilder';
 import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { parseSubtitlesRobust, serializeSrtCues } from '@/lib/standaloneToolBuilders';
@@ -149,20 +159,39 @@ export default function CaptionsProTool() {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
-  const getPositionXY = () => {
-    const safeCustomX = sanitizeNumber(customX, 50, 0, 10000);
-    const safeCustomY = sanitizeNumber(customY, 50, 0, 10000);
-    const alignedX =
-      alignment === 'left' ? '24' : alignment === 'right' ? 'w-text_w-24' : '(w-text_w)/2';
-    const posMap: Record<string, { x: string; y: string }> = {
-      'top-center': { x: alignedX, y: '40' },
-      'center': { x: alignedX, y: '(h-text_h)/2' },
-      'bottom-center': { x: alignedX, y: 'h-text_h-40' },
-      'top-left': { x: '20', y: '40' },
-      'bottom-right': { x: 'w-text_w-20', y: 'h-text_h-40' },
-      'custom': { x: String(safeCustomX), y: String(safeCustomY) },
-    };
-    return posMap[position] || posMap['bottom-center'];
+  const resolveAssAlignment = (): number => {
+    if (position === 'top-left') return 7;
+    if (position === 'bottom-right') return 3;
+    if (position === 'custom') return 7;
+    const colOffset = alignment === 'left' ? 0 : alignment === 'right' ? 2 : 1;
+    if (position === 'top-center') return 7 + colOffset;
+    if (position === 'center') return 4 + colOffset;
+    return 1 + colOffset;
+  };
+
+  const resolveAssAnchorXY = (): { x: number; y: number } => {
+    const safeCustomX = sanitizeNumber(customX, 50, 0, ASS_PLAY_RES_X);
+    const safeCustomY = sanitizeNumber(customY, 50, 0, ASS_PLAY_RES_Y);
+    if (position === 'custom') {
+      return { x: Math.round(safeCustomX), y: Math.round(safeCustomY) };
+    }
+    const x =
+      position === 'top-left'
+        ? 40
+        : position === 'bottom-right'
+          ? ASS_PLAY_RES_X - 40
+          : alignment === 'left'
+            ? 40
+            : alignment === 'right'
+              ? ASS_PLAY_RES_X - 40
+              : Math.round(ASS_PLAY_RES_X / 2);
+    const y =
+      position.startsWith('top')
+        ? 60
+        : position === 'center'
+          ? Math.round(ASS_PLAY_RES_Y / 2)
+          : ASS_PLAY_RES_Y - 60;
+    return { x, y };
   };
 
   const transformText = (raw: string) => {
@@ -172,8 +201,7 @@ export default function CaptionsProTool() {
     return raw;
   };
 
-  const buildFilter = () => {
-    const filters: string[] = [];
+  const buildAssCaptions = (): string => {
     const safeFontSize = sanitizeNumber(fontSize, 48, 8, 200);
     const safeTextColor = sanitizeColor(textColor, 'white');
     const safeActiveWordColor = sanitizeColor(activeWordColor, 'yellow');
@@ -185,7 +213,16 @@ export default function CaptionsProTool() {
     const safeShadowColor = sanitizeColor(shadowColor, 'black@0.6');
     const safeShadowX = sanitizeNumber(shadowX, 3, -50, 50);
     const safeShadowY = sanitizeNumber(shadowY, 3, -50, 50);
-    const basePos = getPositionXY();
+
+    const parsedBg = parseColorWithAlpha(safeBgColor, '#000000', 0.6);
+    const assAlignment = resolveAssAlignment();
+    const anchor = resolveAssAnchorXY();
+    const primaryInline = colorToAssInline(safeTextColor);
+    const activeInline = colorToAssInline(safeActiveWordColor);
+    const spokenInline = colorToAssInline(safeSpokenColor);
+    const posTag = position === 'custom' ? `\\pos(${anchor.x},${anchor.y})` : '';
+
+    const events: AssDialogueEvent[] = [];
 
     for (const block of blocks) {
       const text = transformText(block.text);
@@ -196,41 +233,23 @@ export default function CaptionsProTool() {
       if (karaokeEnabled) {
         const words = text.trim().split(/\s+/).filter(Boolean);
         const step = dur / Math.max(1, words.length);
-        words.forEach((word, idx) => {
-          const st = (safeStart + idx * step).toFixed(2);
-          const en = (safeStart + (idx + 1) * step).toFixed(2);
-          filters.push(
-            buildDrawtextFilter({
-              text: word,
-              fontSize: safeFontSize,
-              fontColor: safeActiveWordColor,
-              borderW: safeOutlineWidth,
-              borderColor: safeOutlineColor,
-              box: bgEnabled,
-              boxColor: safeBgColor,
-              boxBorderW: safeBgPadding,
-              shadowX: shadowEnabled ? safeShadowX : undefined,
-              shadowY: shadowEnabled ? safeShadowY : undefined,
-              shadowColor: shadowEnabled ? safeShadowColor : undefined,
-              x: basePos.x,
-              y: basePos.y,
-              enable: `between(t,${st},${en})`,
-            })
-          );
-          if (idx < words.length - 1) {
-            filters.push(
-              buildDrawtextFilter({
-                text: word,
-                fontSize: safeFontSize,
-                fontColor: safeSpokenColor,
-                borderW: safeOutlineWidth,
-                borderColor: safeOutlineColor,
-                x: basePos.x,
-                y: `${basePos.y}-${Math.round(safeFontSize * 1.15)}`,
-                enable: `between(t,${en},${safeEnd.toFixed(2)})`,
-              })
-            );
-          }
+        words.forEach((_, idx) => {
+          const st = safeStart + idx * step;
+          const en = safeStart + (idx + 1) * step;
+          events.push({
+            start: st,
+            end: en,
+            overrideTags: posTag || undefined,
+            segments: words.map((w, wIdx) => ({
+              text: wIdx < words.length - 1 ? `${w} ` : w,
+              tags:
+                wIdx === idx
+                  ? `\\c${activeInline}`
+                  : wIdx < idx
+                    ? `\\c${spokenInline}`
+                    : `\\c${primaryInline}`,
+            })),
+          });
         });
         continue;
       }
@@ -240,84 +259,74 @@ export default function CaptionsProTool() {
         const step = Math.min(0.08, dur / Math.max(1, chars.length));
         chars.forEach((_, idx) => {
           const prefix = chars.slice(0, idx + 1).join('');
-          const st = (safeStart + idx * step).toFixed(2);
-          const en = idx === chars.length - 1 ? safeEnd.toFixed(2) : (safeStart + (idx + 1) * step).toFixed(2);
-          filters.push(
-            buildDrawtextFilter({
-              text: prefix,
-              fontSize: safeFontSize,
-              fontColor: safeTextColor,
-              borderW: safeOutlineWidth,
-              borderColor: safeOutlineColor,
-              box: bgEnabled,
-              boxColor: safeBgColor,
-              boxBorderW: safeBgPadding,
-              shadowX: shadowEnabled ? safeShadowX : undefined,
-              shadowY: shadowEnabled ? safeShadowY : undefined,
-              shadowColor: shadowEnabled ? safeShadowColor : undefined,
-              x: basePos.x,
-              y: basePos.y,
-              enable: `between(t,${st},${en})`,
-            })
-          );
+          const st = safeStart + idx * step;
+          const en = idx === chars.length - 1 ? safeEnd : safeStart + (idx + 1) * step;
+          events.push({
+            start: st,
+            end: en,
+            text: prefix,
+            overrideTags: posTag || undefined,
+          });
         });
         continue;
       }
 
-      let x = basePos.x;
-      let y = basePos.y;
-      let alpha: string | undefined;
-
-      if (entryAnim === 'fade-in' && exitAnim === 'fade-out') {
-        const fadeOutStart = Math.max(safeStart, safeEnd - 0.4);
-        alpha = `if(lt(t,${safeStart + 0.4}),(t-${safeStart})/0.4,if(gt(t,${fadeOutStart}),(${safeEnd}-t)/0.4,1))`;
-      } else if (entryAnim === 'fade-in') {
-        alpha = `if(lt(t,${safeStart}),0,if(lt(t,${safeStart + 0.5}),(t-${safeStart})/0.5,1))`;
-      } else if (exitAnim === 'fade-out') {
-        const fadeOutStart = Math.max(safeStart, safeEnd - 0.5);
-        alpha = `if(gt(t,${fadeOutStart}),max(0,(${safeEnd}-t)/0.5),1)`;
+      const tags: string[] = [];
+      if (entryAnim === 'fade-in' || exitAnim === 'fade-out') {
+        const fadeInMs = entryAnim === 'fade-in' ? 400 : 0;
+        const fadeOutMs = exitAnim === 'fade-out' ? 400 : 0;
+        tags.push(`\\fad(${fadeInMs},${fadeOutMs})`);
       }
 
       if (entryAnim === 'slide-up') {
-        y = `max(${basePos.y},h-(t-${safeStart})*400)`;
+        tags.push(`\\move(${anchor.x},${ASS_PLAY_RES_Y + 40},${anchor.x},${anchor.y},0,350)`);
       } else if (entryAnim === 'slide-left') {
-        x = `max(${basePos.x},w-(t-${safeStart})*600)`;
-      } else if (entryAnim === 'pop') {
-        y = `if(lt(t,${safeStart + 0.15}),${basePos.y}-12,${basePos.y})`;
+        tags.push(`\\move(${ASS_PLAY_RES_X + 80},${anchor.y},${anchor.x},${anchor.y},0,350)`);
+      } else if (exitAnim === 'slide-down') {
+        const exitStartMs = Math.max(0, Math.round((dur - 0.4) * 1000));
+        const durMs = Math.round(dur * 1000);
+        tags.push(`\\move(${anchor.x},${anchor.y},${anchor.x},${ASS_PLAY_RES_Y + 40},${exitStartMs},${durMs})`);
+      } else if (posTag) {
+        tags.push(posTag);
       }
 
-      if (exitAnim === 'slide-down') {
-        const slideStart = Math.max(safeStart, safeEnd - 0.4);
-        y = `if(gt(t,${slideStart}),${basePos.y}+(t-${slideStart})*400,${y})`;
+      if (entryAnim === 'pop') {
+        tags.push('\\fscx85\\fscy85\\t(0,150,\\fscx100\\fscy100)');
       }
 
-      filters.push(
-        buildDrawtextFilter({
-          text,
-          fontSize: safeFontSize,
-          fontColor: safeTextColor,
-          borderW: safeOutlineWidth,
-          borderColor: safeOutlineColor,
-          box: bgEnabled,
-          boxColor: safeBgColor,
-          boxBorderW: safeBgPadding,
-          shadowX: shadowEnabled ? safeShadowX : undefined,
-          shadowY: shadowEnabled ? safeShadowY : undefined,
-          shadowColor: shadowEnabled ? safeShadowColor : undefined,
-          x,
-          y,
-          alpha,
-          enable: `between(t,${safeStart},${safeEnd})`,
-        })
-      );
+      events.push({
+        start: safeStart,
+        end: safeEnd,
+        text,
+        overrideTags: tags.length > 0 ? tags.join('') : undefined,
+      });
     }
 
-    return filters.join(',');
+    return buildAssScript(
+      {
+        fontSize: safeFontSize,
+        primaryColor: safeTextColor,
+        outlineWidth: safeOutlineWidth,
+        outlineColor: safeOutlineColor,
+        bgEnabled,
+        bgColor: parsedBg.color,
+        bgOpacity: bgEnabled ? parsedBg.opacity : 0,
+        bgPadding: safeBgPadding,
+        shadowColor: safeShadowColor,
+        shadowDistance: shadowEnabled ? Math.round(Math.hypot(safeShadowX, safeShadowY)) : 0,
+        bold: true,
+        alignment: assAlignment,
+        marginL: 24,
+        marginR: 24,
+        marginV: 40,
+      },
+      events,
+    );
   };
 
   const handleProcess = async () => {
     if (!file || blocks.length === 0) return;
-    const vf = buildFilter();
+    const assContent = buildAssCaptions();
     const ext = (fileName || file.name || 'video.mp4').split('.').pop()?.toLowerCase() || 'mp4';
     const enc = getVideoEncodeArgs(ext, 22, 'fast', true);
     const outName = `captions_pro.${enc.ext}`;
@@ -326,12 +335,15 @@ export default function CaptionsProTool() {
       [
         '-i', 'input',
         '-map', '0:v:0', '-map', '0:a:0?',
-        '-vf', vf,
+        '-vf', buildAssFilter(),
         ...enc.args,
         '-y', outName,
       ],
       outName,
-      { label: 'Rendering Captions Pro...' }
+      {
+        label: 'Rendering Captions Pro...',
+        extraInputs: [{ name: CAPTIONS_ASS_FILE, data: assContent }],
+      }
     );
   };
 

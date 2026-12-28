@@ -1,0 +1,83 @@
+{
+  "path": "/formats",
+  "slug": "formats",
+  "title": "Video & Audio Formats Guide + Free Local Converters | ClipSafe",
+  "description": "Compare MP4, WebM, MOV, MKV, AVI, GIF, MP3, and WAV formats—and convert or compress any video privately in your browser with zero uploads.",
+  "h1": "Video & Audio Formats Guide & Converters",
+  "subtitle": "Understand container formats, codecs, and compression targets—then convert or shrink files locally in your browser.",
+  "directAnswer": "ClipSafe supports converting and compressing all major video and audio formats—including MP4 (H.264/AAC), WebM (VP9/Opus), MOV, MKV, AVI, animated GIF, MP3, and WAV—100% in-browser using FFmpeg.wasm with zero uploads.",
+  "priority": "0.9",
+  "changefreq": "weekly",
+  "formatSpecs": [
+    {
+      "format": "MP4",
+      "codecs": "H.264 / H.265 + AAC",
+      "bestFor": "Universal playback on iOS, Android, Windows, macOS, web, and social media",
+      "fileSize": "Small to Medium",
+      "transparency": "No"
+    },
+    {
+      "format": "WebM",
+      "codecs": "VP9 / AV1 + Opus",
+      "bestFor": "Fast web embeds, HTML5 video, and high compression efficiency",
+      "fileSize": "Very Small",
+      "transparency": "Yes (VP9 alpha)"
+    },
+    {
+      "format": "MOV",
+      "codecs": "H.264 / ProRes + AAC/PCM",
+      "bestFor": "Apple QuickTime, iPhone recordings, and macOS editing workflows",
+      "fileSize": "Medium to Large",
+      "transparency": "Yes (ProRes 4444)"
+    },
+    {
+      "format": "MKV",
+      "codecs": "H.264 / H.265 / VP9 + multi-track audio",
+      "bestFor": "Archiving, multiple subtitle/audio tracks, OBS recordings",
+      "fileSize": "Medium to Large",
+      "transparency": "Varies"
+    },
+    {
+      "format": "AVI",
+      "codecs": "Xvid / MJPEG / MPEG-4",
+      "bestFor": "Legacy Windows apps and older cameras (convert to MP4 for sharing)",
+      "fileSize": "Large",
+      "transparency": "No"
+    },
+    {
+      "format": "GIF",
+      "codecs": "8-bit indexed LZW palette",
+      "bestFor": "Short silent looping reactions, docs, and embeds where video isn't supported",
+      "fileSize": "Large for length",
+      "transparency": "1-bit"
+    },
+    {
+      "format": "MP3",
+      "codecs": "MPEG-1 Layer III audio",
+      "bestFor": "Podcasts, music clips, voice notes, universal audio sharing",
+      "fileSize": "Very Small",
+      "transparency": "N/A (audio)"
+    },
+    {
+      "format": "WAV",
+      "codecs": "Uncompressed PCM audio",
+      "bestFor": "Master audio editing, DAWs, and lossless sound extraction",
+      "fileSize": "Large",
+      "transparency": "N/A (audio)"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the best universal video format for sharing?",
+      "answer": "MP4 with H.264 video and AAC audio is the most universally compatible format across iPhones, Android devices, Windows, macOS, browsers, Discord, WhatsApp, and social platforms."
+    },
+    {
+      "question": "Should I convert video to WebM or MP4 for websites?",
+      "answer": "MP4 (H.264) guarantees 100% browser compatibility including Safari, while WebM (VP9) typically achieves 20–35% smaller file sizes for Chrome, Firefox, and Edge."
+    },
+    {
+      "question": "Does converting formats in ClipSafe upload my file?",
+      "answer": "Never. All format conversions run locally inside your browser using FFmpeg.wasm."
+    }
+  ]
+}

@@ -234,6 +234,7 @@ describe('buildExportArgs caption ASS regression tests', () => {
       const expectedGroups = groupCaptionWords(captions);
       const result = buildExportArgs(
         makeBaseOptions({
+          clips: [makeClip({ trimEnd: minutes * 60, duration: minutes * 60 })],
           captions,
           burnCaptions: true,
           mediaDuration: minutes * 60,
@@ -360,10 +361,15 @@ describe('buildExportArgs caption ASS regression tests', () => {
 
     const { args, outputFileName } = buildExportArgs(options);
     expect(outputFileName).toBe('output.webm');
-    expect(args).toContain('-ss');
-    expect(args).toContain('2.500');
-    expect(args).toContain('-to');
-    expect(args).toContain('20.000');
+    const ssIdx = args.indexOf('-ss');
+    const tIdx = args.indexOf('-t');
+    const inputIdx = args.indexOf('-i');
+    expect(ssIdx).toBeGreaterThanOrEqual(0);
+    expect(tIdx).toBeGreaterThan(ssIdx);
+    expect(inputIdx).toBeGreaterThan(tIdx);
+    expect(args[ssIdx + 1]).toBe('2.500');
+    expect(args[tIdx + 1]).toBe('17.500');
+    expect(args).not.toContain('-to');
     expect(args).toContain('-af');
     expect(args[args.indexOf('-af') + 1]).toBe('atempo=2.0000,volume=0.75');
     expect(args).toContain('libvpx-vp9');
@@ -378,5 +384,96 @@ describe('buildExportArgs caption ASS regression tests', () => {
       '1920x1080',
       'WEBM',
     ]);
+  });
+
+  it('places -ss and -t before -i for trimmed exports and handles untrimmed / zero-start edge cases', () => {
+    // Untrimmed: neither -ss nor -t
+    const untrimmed = buildExportArgs(
+      makeBaseOptions({
+        clips: [makeClip({ trimStart: 0, trimEnd: 60 })],
+        mediaDuration: 60,
+      }),
+    );
+    expect(untrimmed.args.slice(0, 2)).toEqual(['-i', 'input']);
+    expect(untrimmed.args).not.toContain('-ss');
+    expect(untrimmed.args).not.toContain('-t');
+
+    // trimStart === 0, trimEnd < mediaDuration: only -t before -i
+    const endOnly = buildExportArgs(
+      makeBaseOptions({
+        clips: [makeClip({ trimStart: 0, trimEnd: 12.5 })],
+        mediaDuration: 60,
+      }),
+    );
+    expect(endOnly.args.slice(0, 4)).toEqual(['-t', '12.500', '-i', 'input']);
+    expect(endOnly.args).not.toContain('-ss');
+
+    // trimStart > 0, trimEnd === mediaDuration: only -ss before -i
+    const startOnly = buildExportArgs(
+      makeBaseOptions({
+        clips: [makeClip({ trimStart: 10, trimEnd: 60 })],
+        mediaDuration: 60,
+      }),
+    );
+    expect(startOnly.args.slice(0, 4)).toEqual(['-ss', '10.000', '-i', 'input']);
+    expect(startOnly.args).not.toContain('-t');
+
+    // Both trimStart > 0 and trimEnd < mediaDuration: -ss and -t before -i
+    const both = buildExportArgs(
+      makeBaseOptions({
+        clips: [makeClip({ trimStart: 5, trimEnd: 20 })],
+        mediaDuration: 60,
+      }),
+    );
+    expect(both.args.slice(0, 6)).toEqual(['-ss', '5.000', '-t', '15.000', '-i', 'input']);
+  });
+
+  it('shifts ASS caption timestamps by -trimStart and clamps/filters to [0, trimDuration]', () => {
+    const groups = [
+      [{ text: 'Before trim', start: 1, end: 4 }],
+      [{ text: 'Overlap start', start: 4, end: 7 }],
+      [{ text: 'Inside trim', start: 8, end: 12 }],
+      [{ text: 'Overlap end', start: 14, end: 18 }],
+      [{ text: 'After trim', start: 16, end: 20 }],
+    ];
+
+    const ass = buildCaptionsAss(groups, DEFAULT_CAPTION_STYLE, {
+      trimStart: 5,
+      trimDuration: 10, // [5, 15] -> [0, 10]
+    });
+
+    const dialogues = ass.split('\n').filter((line) => line.startsWith('Dialogue:'));
+    expect(dialogues).toHaveLength(3);
+    expect(dialogues[0]).toContain('Dialogue: 0,0:00:00.00,0:00:02.00,Default,,0,0,0,,Overlap start');
+    expect(dialogues[1]).toContain('Dialogue: 0,0:00:03.00,0:00:07.00,Default,,0,0,0,,Inside trim');
+    expect(dialogues[2]).toContain('Dialogue: 0,0:00:09.00,0:00:10.00,Default,,0,0,0,,Overlap end');
+    expect(ass).not.toContain('Before trim');
+    expect(ass).not.toContain('After trim');
+  });
+
+  it('omits ass filter and captions.ass when all captions fall outside the trimmed window', () => {
+    const captions: CaptionSegment[] = [
+      {
+        id: 'seg-1',
+        speaker: 'S1',
+        start: 0,
+        end: 3,
+        words: [
+          { id: 'w1', text: 'early', start: 0.5, end: 2.5, confidence: 1, type: 'word', deleted: false },
+        ],
+      },
+    ];
+
+    const result = buildExportArgs(
+      makeBaseOptions({
+        clips: [makeClip({ trimStart: 10, trimEnd: 20 })],
+        captions,
+        burnCaptions: true,
+        mediaDuration: 60,
+      }),
+    );
+
+    expect(getVfArg(result.args)).toBeUndefined();
+    expect(result.virtualFiles).toEqual([]);
   });
 });

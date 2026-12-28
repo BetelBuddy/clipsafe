@@ -11,12 +11,13 @@ import {
   type ToolCapability,
 } from '@/lib/toolRegistry';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+import corePages from '@/lib/seo/data/corePages.json';
+import type { PageSEO } from '@/lib/seo/seoUtils';
 
 const toolsPageSEO: PageSEO = {
-  path: CORE_PAGES.tools.path,
-  title: CORE_PAGES.tools.title,
-  description: CORE_PAGES.tools.description,
+  path: corePages.tools.path,
+  title: corePages.tools.title,
+  description: corePages.tools.description,
   ogType: 'website',
   breadcrumbs: [
     { name: 'Home', path: '/' },

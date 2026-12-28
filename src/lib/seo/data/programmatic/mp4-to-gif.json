@@ -1,0 +1,74 @@
+{
+  "path": "/convert/mp4-to-gif",
+  "routeType": "convert",
+  "slug": "mp4-to-gif",
+  "toolKind": "gif",
+  "defaultFormat": "gif",
+  "title": "Convert MP4 to GIF Online Free (No Upload, High Quality) | ClipSafe",
+  "description": "Convert MP4 video clips to smooth, high-quality animated GIFs directly in your browser using FFmpeg palette optimization. Zero uploads, no watermarks.",
+  "h1": "Convert MP4 to Animated GIF in Your Browser",
+  "subtitle": "Create crisp, looping GIFs from any MP4 clip with custom FPS, resolution, and time range—100% locally.",
+  "directAnswer": "Drop your MP4 clip into ClipSafe's GIF Maker above, choose your start/end timestamps, FPS (10–15 fps), and width (e.g., 480p), then export. ClipSafe uses FFmpeg's two-pass palettegen/paletteuse filter locally in your browser for sharp colors without uploading.",
+  "sourceFormat": "MP4",
+  "targetFormat": "GIF",
+  "comparison": [
+    {
+      "aspect": "Audio Support",
+      "from": "Full stereo/surround audio",
+      "to": "Silent (no audio track)"
+    },
+    {
+      "aspect": "Looping & Autoplay",
+      "from": "Requires video player controls",
+      "to": "Loops automatically inline in docs, emails, Slack, GitHub"
+    },
+    {
+      "aspect": "File Size",
+      "from": "Very efficient inter-frame compression",
+      "to": "Larger per second—best kept under 10–15 seconds at 10–15 FPS"
+    }
+  ],
+  "pitfalls": [
+    "Long high-resolution GIFs (1080p, 30 fps) explode in file size—keep GIFs to 3–10 seconds, 10–15 FPS, and 480px width.",
+    "Standard single-pass GIF encoders produce banding; ClipSafe uses FFmpeg two-pass custom palette generation for clean gradients.",
+    "If you need smaller looping web animations with better quality, consider WebP or WebM instead."
+  ],
+  "howTo": [
+    {
+      "name": "Select your MP4 clip",
+      "text": "Drop any MP4 video into the GIF Maker above."
+    },
+    {
+      "name": "Trim to the best moment",
+      "text": "Set your start and end time (3–8 seconds works best for small, snappy GIFs)."
+    },
+    {
+      "name": "Pick FPS and resolution",
+      "text": "Choose 10–15 FPS and 480p or 360p for an ideal balance of smoothness and size."
+    },
+    {
+      "name": "Generate and download GIF",
+      "text": "FFmpeg.wasm builds an optimized color palette locally and saves your looping .gif."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I keep my MP4-to-GIF file size small?",
+      "answer": "Trim the clip to under 8 seconds, set FPS to 10–12, and lower the width to 480px or 360px."
+    },
+    {
+      "question": "Does ClipSafe add a watermark to GIFs?",
+      "answer": "Never. All GIFs exported by ClipSafe are 100% watermark-free and free to use anywhere."
+    },
+    {
+      "question": "Are my videos uploaded when making a GIF?",
+      "answer": "No. Your MP4 stays in browser memory and is converted locally with FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mp4-to-webm",
+    "/app/gif",
+    "/app/webp-maker",
+    "/app/trim"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "ClipSafe",
+  "legalName": "BetelBuddy",
+  "url": "https://clipsafe-edit.vercel.app",
+  "ogImage": "https://clipsafe-edit.vercel.app/og-image.png",
+  "ogImageWidth": 1200,
+  "ogImageHeight": 630,
+  "ogImageAlt": "ClipSafe — Free Private In-Browser Video Editor & 200+ Local Media Tools Powered by FFmpeg.wasm",
+  "logo": "https://clipsafe-edit.vercel.app/logo.png",
+  "version": "0.0.1 Beta",
+  "github": "https://github.com/BetelBuddy/clipsafe",
+  "twitter": "https://x.com/imkaakash",
+  "twitterHandle": "@imkaakash",
+  "tagline": "Private, 100% browser-based video editor & 200+ media tools. Zero uploads. Zero accounts."
+}

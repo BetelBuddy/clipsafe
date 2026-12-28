@@ -4,15 +4,17 @@ import path from 'node:path';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
 import {
   SITE_CONFIG,
-  CORE_PAGES,
-  TRUST_PAGES,
-  PROGRAMMATIC_PAGES,
   ROBOTS_DIRECTIVE,
   buildCanonicalUrl,
   buildGraphJsonLd,
+  buildTrustPageSEO,
   getToolAEOContent,
   getProgrammaticPageSEO,
+  loadProgrammaticPage,
+  type ProgrammaticPageDef,
 } from '@/lib/seo/seoUtils';
+import programmaticIndex from '@/lib/seo/data/programmaticIndex.json';
+import noUploadData from '@/lib/seo/data/trust/no-upload.json';
 import {
   REPO_ROOT,
   loadSeoData,
@@ -96,7 +98,8 @@ describe('SEO Metadata & JSON-LD Utilities', () => {
       canonicals.add(canonical);
     }
 
-    for (const page of PROGRAMMATIC_PAGES) {
+    const seoData = loadSeoData(REPO_ROOT);
+    for (const page of seoData.programmaticPages as ProgrammaticPageDef[]) {
       const seo = getProgrammaticPageSEO(page);
       expect(titles.has(seo.title)).toBe(false);
       titles.add(seo.title);
@@ -105,9 +108,75 @@ describe('SEO Metadata & JSON-LD Utilities', () => {
       canonicals.add(canonical);
     }
   });
+
+  it('builds trust page SEO metadata with breadcrumbs, howTo, and FAQs via buildTrustPageSEO', () => {
+    const seo = buildTrustPageSEO(noUploadData, {
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'No-Upload Processing', path: '/no-upload' },
+      ],
+      ogType: 'article',
+      howToName: 'Verify zero uploads',
+      howToDescription: 'Check the Network tab.',
+    });
+
+    expect(seo.path).toBe('/no-upload');
+    expect(seo.ogType).toBe('article');
+    expect(seo.breadcrumbs).toHaveLength(2);
+    expect(seo.howTo?.name).toBe('Verify zero uploads');
+    expect(seo.howTo?.steps.length).toBeGreaterThan(0);
+    expect(seo.faqs?.length).toBeGreaterThan(0);
+  });
+
+  it('lazy-loads individual programmatic pages via loadProgrammaticPage and rejects mismatched routeType', async () => {
+    const mov = await loadProgrammaticPage('convert', 'mov-to-mp4');
+    expect(mov).toBeDefined();
+    expect(mov?.path).toBe('/convert/mov-to-mp4');
+    expect(mov?.faqs.length).toBeGreaterThan(0);
+
+    const mismatched = await loadProgrammaticPage('compress', 'mov-to-mp4');
+    expect(mismatched).toBeUndefined();
+
+    const missing = await loadProgrammaticPage('convert', 'does-not-exist');
+    expect(missing).toBeUndefined();
+  });
+
+  it('keeps SEOHead and seoUtils free of monolithic seoData, trust, and programmatic page copy', () => {
+    const seoUtilsSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/lib/seo/seoUtils.ts'), 'utf8');
+    const seoHeadSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/seo/SEOHead.tsx'), 'utf8');
+
+    expect(fs.existsSync(path.join(REPO_ROOT, 'src/lib/seo/seoData.json'))).toBe(false);
+    expect(seoUtilsSrc).not.toContain('seoData.json');
+    expect(seoUtilsSrc).not.toContain('corePages.json');
+    expect(seoUtilsSrc).not.toContain('programmaticIndex.json');
+    expect(seoUtilsSrc).not.toMatch(/import\s+[^;]*data\/trust\//);
+    expect(seoUtilsSrc).not.toMatch(/import\s+[^;]*data\/programmatic\//);
+    expect(seoHeadSrc).not.toContain('seoData.json');
+  });
 });
 
 describe('Build-Time SEO Asset Generation & Tool Registry Parity', () => {
+  it('reassembles all partitioned JSON files in loadSeoData with full index parity', () => {
+    const data = loadSeoData(REPO_ROOT);
+
+    expect(data.site.url).toBe(SITE_CONFIG.url);
+    expect(data.crawlers.length).toBeGreaterThanOrEqual(REQUIRED_CRAWLERS.length);
+    expect(Object.keys(data.corePages).sort()).toEqual(['editor', 'home', 'privacy', 'tools']);
+    expect(Object.keys(data.trustPages)).toEqual([
+      'no-upload',
+      'is-it-safe',
+      'offline',
+      'compare',
+      'formats',
+    ]);
+    expect(data.programmaticPages).toHaveLength(programmaticIndex.length);
+    for (let i = 0; i < programmaticIndex.length; i++) {
+      expect(data.programmaticPages[i].slug).toBe(programmaticIndex[i].slug);
+      expect(data.programmaticPages[i].path).toBe(programmaticIndex[i].path);
+      expect(data.programmaticPages[i].h1).toBe(programmaticIndex[i].h1);
+      expect(data.programmaticPages[i].title).toBe(programmaticIndex[i].title);
+    }
+  });
   it('parses every single tool and category from src/lib/toolRegistry.ts with 100% parity', () => {
     const parsed = parseToolRegistry(REPO_ROOT);
     expect(parsed.categories.length).toBe(CATEGORIES.length);
@@ -148,7 +217,12 @@ describe('Build-Time SEO Asset Generation & Tool Registry Parity', () => {
 
     const urlCount = (xml.match(/<url>/g) || []).length;
     expect(urlCount).toBe(routes.length);
-    expect(urlCount).toBeGreaterThanOrEqual(TOOLS.length + Object.keys(TRUST_PAGES).length + PROGRAMMATIC_PAGES.length + Object.keys(CORE_PAGES).length);
+    expect(urlCount).toBeGreaterThanOrEqual(
+      TOOLS.length +
+        Object.keys(data.trustPages).length +
+        data.programmaticPages.length +
+        Object.keys(data.corePages).length,
+    );
   });
 
   it('generates llms.txt and llms-full.txt with canonical URLs, Q&A, formats, and full tool catalog', () => {

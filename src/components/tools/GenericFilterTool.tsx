@@ -76,6 +76,7 @@ export interface BuildArgsContext {
 export interface BuildArgsResult {
   args: string[];
   outputFileName: string;
+  extraInputs?: ExtraInputFile[];
   outputPattern?: { prefix: string; ext: string; maxPreviews?: number };
   analyzeOnly?: boolean;
 }
@@ -351,6 +352,9 @@ export default function GenericFilterTool({ config }: Props) {
           file: paramFiles[param.id]!,
         });
       }
+    }
+    if (built.extraInputs && built.extraInputs.length > 0) {
+      extraInputs.push(...built.extraInputs);
     }
 
     try {

@@ -1,0 +1,64 @@
+{
+  "path": "/compress/video-for-email",
+  "routeType": "compress",
+  "slug": "video-for-email",
+  "toolKind": "compress",
+  "defaultPreset": "tiny",
+  "title": "Compress Video for Email (Under 25MB Gmail/Outlook, No Upload) | ClipSafe",
+  "description": "Shrink video files to fit Gmail (25MB) and Outlook (20MB) attachment limits privately in your browser. Zero uploads, ideal for confidential work videos.",
+  "h1": "Compress Video for Email Attachments (Under 20–25 MB)",
+  "subtitle": "Fit business demos and personal clips under Gmail and Outlook attachment limits—without uploading to a third party.",
+  "directAnswer": "Drop your video into ClipSafe above, choose 'Social Media' (~75% smaller) or 'Max Compression' (~85% smaller) to stay safely under Gmail's 25 MB and Outlook's 20 MB attachment limits, and click Compress. Everything runs locally in your browser with zero uploads.",
+  "sourceFormat": "Large Video (>25 MB)",
+  "targetFormat": "Email-Ready MP4 (<20 MB)",
+  "comparison": [
+    {
+      "aspect": "Gmail / Outlook Limits",
+      "from": "Blocked at 25 MB (Gmail) / 20 MB (Outlook)",
+      "to": "Compact H.264 MP4 that attaches cleanly"
+    },
+    {
+      "aspect": "Confidentiality",
+      "from": "Risky to upload work videos to unknown web converters",
+      "to": "Zero uploads—safe for client and internal emails"
+    }
+  ],
+  "pitfalls": [
+    "Email MIME base64 encoding adds ~33% overhead, so aim for a file size under 18 MB for Gmail (25 MB cap) and under 14 MB for Outlook (20 MB cap).",
+    "If a video is over 2 minutes long, combine trimming with 'Max Compression' for reliable email delivery."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video",
+      "text": "Drag your video file into the compressor above."
+    },
+    {
+      "name": "Select email-safe compression",
+      "text": "'Max Compression' (~85% smaller) is pre-selected to beat strict email caps."
+    },
+    {
+      "name": "Compress locally",
+      "text": "Click 'Compress Video'—processed 100% on your machine."
+    },
+    {
+      "name": "Attach to your email",
+      "text": "Download the compact .mp4 and attach it directly in Gmail or Outlook."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why did Gmail reject my 22 MB video?",
+      "answer": "Email attachments are base64-encoded, which increases transmission size by about 33%. Target under 18 MB to stay reliably below Gmail's 25 MB limit."
+    },
+    {
+      "question": "Is ClipSafe safe for confidential client videos?",
+      "answer": "Yes. Zero bytes are uploaded to any server—compression runs strictly inside your local browser."
+    }
+  ],
+  "relatedPaths": [
+    "/compress/video-for-slack",
+    "/compress/video-for-discord",
+    "/no-upload",
+    "/is-it-safe"
+  ]
+}

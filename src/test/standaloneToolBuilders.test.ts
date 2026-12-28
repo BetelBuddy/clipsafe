@@ -336,8 +336,13 @@ describe('standaloneToolBuilders — SubtitlesTool', () => {
       boxColor: 'black@0.65',
     });
     const vf = burn.args[burn.args.indexOf('-vf') + 1];
-    expect(vf).toContain('fontfile=/font.ttf');
-    expect(vf).toContain('100%% safe');
+    expect(vf).toBe('ass=captions.ass:fontsdir=/fonts');
+    expect(burn.extraInputs).toHaveLength(1);
+    expect(burn.extraInputs[0].name).toBe('captions.ass');
+    const assData = String(burn.extraInputs[0].data);
+    expect(assData).toContain('[Events]');
+    expect(assData).toContain('Dialogue: 0,0:00:01.50,0:00:04.25,Default,,0,0,0,,Hello world!');
+    expect(assData).toContain('Second cue: 100% safe');
 
     const soft = buildSubtitlesSoftMuxArgs();
     expect(soft.outputFileName).toBe('subtitled_soft.mkv');

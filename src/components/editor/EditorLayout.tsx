@@ -25,15 +25,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic, Wand2, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+import corePages from '@/lib/seo/data/corePages.json';
+import type { PageSEO } from '@/lib/seo/seoUtils';
 
 const editorSEO: PageSEO = {
-  path: CORE_PAGES.editor.path,
-  title: CORE_PAGES.editor.title,
-  description: CORE_PAGES.editor.description,
+  path: corePages.editor.path,
+  title: corePages.editor.title,
+  description: corePages.editor.description,
   ogType: 'website',
   applicationName: 'ClipSafe AI Video Editor',
-  applicationDescription: CORE_PAGES.editor.description,
+  applicationDescription: corePages.editor.description,
   breadcrumbs: [
     { name: 'Home', path: '/' },
     { name: 'AI Video Editor', path: '/editor' },

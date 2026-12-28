@@ -435,7 +435,7 @@ describe('All 22 GenericFilterTool configs prevent filtergraph injection', () =>
     { name: 'SrtBurnInTool', Component: SrtBurnInTool, expectedMaxFilters: 1 },
     { name: 'ScrollingTextTool', Component: ScrollingTextTool, expectedMaxFilters: 1 },
     { name: 'AnimatedCaptionSlideTool', Component: AnimatedCaptionSlideTool, expectedMaxFilters: 2 },
-    { name: 'KaraokeCaptionsTool', Component: KaraokeCaptionsTool, expectedMaxFilters: 6 },
+    { name: 'KaraokeCaptionsTool', Component: KaraokeCaptionsTool, expectedMaxFilters: 1 },
     { name: 'LowerThirdTool', Component: LowerThirdTool, expectedMaxFilters: 3 },
     { name: 'MultiLineCaptionsTool', Component: MultiLineCaptionsTool, expectedMaxFilters: 3 },
     { name: 'CaptionBoxTool', Component: CaptionBoxTool, expectedMaxFilters: 1 },
@@ -510,27 +510,31 @@ describe('CaptionsProTool prevents filtergraph injection', () => {
     });
   });
 
-  it('escapes adversarial caption text before passing -vf to runFFmpegCommand', async () => {
+  it('escapes adversarial caption text in captions.ass and emits a single ass= filter', async () => {
     const { getByPlaceholderText, getByRole } = render(React.createElement(CaptionsProTool));
     const textarea = getByPlaceholderText('Caption text...');
-    fireEvent.change(textarea, { target: { value: ADVERSARIAL_TEXT } });
+    fireEvent.change(textarea, { target: { value: `${ADVERSARIAL_TEXT} {\\b1}override{\\b0}` } });
 
     const applyBtn = getByRole('button', { name: /Apply Captions Pro/i });
     fireEvent.click(applyBtn);
 
     expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1);
     const args = mockRunFFmpegCommand.mock.calls[0][1] as string[];
+    const opts = mockRunFFmpegCommand.mock.calls[0][3] as { extraInputs?: Array<{ name: string; data?: string }> };
     const vf = args[args.indexOf('-vf') + 1];
 
     const filters = splitTopLevelFilters(vf);
     expect(filters).toHaveLength(1);
-    expect(filters[0].name).toBe('drawtext');
+    expect(filters[0].name).toBe('ass');
+    expect(vf).toBe('ass=captions.ass:fontsdir=/fonts');
     expect(filters.map((f) => f.name)).not.toContain('negate');
 
-    const opts = parseFilterOptions(filters[0].rawArgs);
-    expect(opts.box).toBeUndefined();
-    expect(opts.boxcolor).toBeUndefined();
-    expect(simulateDrawtextExpand(opts.text).hasExpansion).toBe(false);
-    expect(simulateDrawtextExpand(opts.text).rendered).toBe(stripControlChars(ADVERSARIAL_TEXT));
+    expect(opts.extraInputs).toHaveLength(1);
+    expect(opts.extraInputs?.[0].name).toBe('captions.ass');
+    const assContent = String(opts.extraInputs?.[0].data ?? '');
+    expect(assContent).toContain('[Events]');
+    expect(assContent).not.toContain('{\\b1}');
+    expect(assContent).toContain('\\{');
+    expect(assContent).toContain('\\}');
   });
 });

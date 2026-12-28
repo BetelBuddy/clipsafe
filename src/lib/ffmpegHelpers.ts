@@ -29,6 +29,11 @@ export const DEFAULT_FONT_URL = '/fonts/default.ttf';
 export const NO_AUDIO_STREAM_ERROR =
   'This clip has no audio track. Please upload a file that contains audio to use this tool.';
 
+/** Returns true if any filter argument in `args` uses the libass `ass=` filter. */
+export function commandUsesAss(args: string[]): boolean {
+  return args.some((a) => /(?:^|[,;\s\]])ass=/.test(a));
+}
+
 export interface ExtraInputFile {
   name: string;
   file?: File | Blob | Uint8Array | string;

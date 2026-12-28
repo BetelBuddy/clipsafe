@@ -68,7 +68,7 @@ export default function SubtitlesTool() {
     if (!file || subtitles.length === 0) return;
     setErrorMsg(null);
     try {
-      const { args, outputFileName } = buildSubtitlesBurnInArgs(subtitles, {
+      const { args, outputFileName, extraInputs } = buildSubtitlesBurnInArgs(subtitles, {
         fontSize: Number(fontSize) || 28,
         position,
         fontColor,
@@ -79,6 +79,7 @@ export default function SubtitlesTool() {
       });
       await runFFmpegCommand(file, args, outputFileName, {
         label: 'Burning subtitles with bundled font...',
+        extraInputs,
       });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to burn subtitles.');

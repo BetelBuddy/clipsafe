@@ -5,6 +5,11 @@ import {
   parseSRT,
   sanitizeColor,
 } from '@/lib/ffmpegHelpers';
+import {
+  CAPTIONS_ASS_FILE,
+  buildAssFilter,
+  buildAssScript,
+} from '@/lib/assBuilder';
 import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
   buildVideoFilterArgs,
@@ -660,24 +665,42 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       const rawWords = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
       const words = rawWords.length > 0 ? rawWords : ['CAPTION'];
       const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
-      const { x, y } = positionToXY(String(p.position));
-      const filters = words.map((word, idx) => {
-        const st = (idx * wd).toFixed(2);
-        const en = ((idx + 1) * wd).toFixed(2);
-        return buildDrawtextFilter({
-          text: word.toUpperCase(),
+      const posAlignmentMap: Record<string, { alignment: number; marginV: number }> = {
+        'top-left': { alignment: 7, marginV: 40 },
+        'top-center': { alignment: 8, marginV: 40 },
+        'top-right': { alignment: 9, marginV: 40 },
+        'center-left': { alignment: 4, marginV: 0 },
+        center: { alignment: 5, marginV: 0 },
+        'center-right': { alignment: 6, marginV: 0 },
+        'bottom-left': { alignment: 1, marginV: 48 },
+        'bottom-center': { alignment: 2, marginV: 48 },
+        'bottom-right': { alignment: 3, marginV: 48 },
+      };
+      const pos = posAlignmentMap[String(p.position)] ?? posAlignmentMap['bottom-center'];
+      const assContent = buildAssScript(
+        {
           fontSize: sanitizeNumber(p.size, 56, 24, 120),
-          fontColor: String(p.activeColor),
-          borderW: 4,
-          box: true,
-          boxColor: 'black@0.55',
-          boxBorderW: 10,
-          x,
-          y,
-          enable: `between(t,${st},${en})`,
-        });
-      });
-      return buildVideoFilterArgs(filters.join(','), p, ext, { prefix: 'karaoke' });
+          primaryColor: sanitizeColor(String(p.activeColor), '#facc15'),
+          outlineWidth: 4,
+          outlineColor: '#000000',
+          bgEnabled: true,
+          bgColor: '#000000',
+          bgOpacity: 0.55,
+          bgPadding: 10,
+          bold: true,
+          alignment: pos.alignment,
+          marginV: pos.marginV,
+        },
+        words.map((word, idx) => ({
+          start: idx * wd,
+          end: (idx + 1) * wd,
+          text: word.toUpperCase(),
+        })),
+      );
+      return {
+        ...buildVideoFilterArgs(buildAssFilter(), p, ext, { prefix: 'karaoke' }),
+        extraInputs: [{ name: CAPTIONS_ASS_FILE, data: assContent }],
+      };
     },
   },
 

@@ -1,0 +1,47 @@
+{
+  "path": "/no-upload",
+  "slug": "no-upload",
+  "title": "No-Upload Video Processing: How 100% In-Browser FFmpeg.wasm Works | ClipSafe",
+  "description": "Discover how ClipSafe edits, converts, and compresses video directly in your browser using FFmpeg.wasm and WebAssembly—with zero file uploads to any cloud server.",
+  "h1": "How 100% No-Upload Browser Video Processing Works",
+  "subtitle": "Your files never cross the network. Every frame is decoded, filtered, and encoded locally inside your browser sandbox.",
+  "directAnswer": "ClipSafe uses FFmpeg compiled to WebAssembly (FFmpeg.wasm) and browser memory buffers so your video files are read directly from your disk into local RAM, processed by your own CPU, and saved back to your device without a single byte ever being uploaded.",
+  "priority": "0.85",
+  "changefreq": "monthly",
+  "howTo": [
+    {
+      "name": "Open Browser DevTools Network Tab",
+      "text": "Press F12 (or Cmd+Option+I on macOS) and switch to the Network tab before selecting a file."
+    },
+    {
+      "name": "Drop any video into a ClipSafe tool",
+      "text": "Select a video file in ClipSafe. Notice zero POST/PUT upload requests containing your media."
+    },
+    {
+      "name": "Run a conversion or compression",
+      "text": "FFmpeg.wasm executes locally using WebAssembly linear memory on your CPU."
+    },
+    {
+      "name": "Download the local Blob output",
+      "text": "Your browser creates a local blob:// URL in memory and saves the result directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How can a website process video without uploading it?",
+      "answer": "Modern browsers support WebAssembly (Wasm), which runs compiled C/C++ code—including FFmpeg—at near-native speed inside a sandboxed tab. ClipSafe loads the FFmpeg.wasm engine into your browser so your own computer performs the encoding."
+    },
+    {
+      "question": "Can I verify that my video is not being uploaded?",
+      "answer": "Yes. Open your browser's Developer Tools → Network tab (or even turn on Airplane Mode after the page loads) and run any ClipSafe tool. You will see zero media bytes transmitted over the internet."
+    },
+    {
+      "question": "Why is local browser processing faster than cloud converters?",
+      "answer": "Cloud tools force you to upload a large file, wait in a server queue, encode, and download it back. ClipSafe eliminates upload and download wait times completely."
+    },
+    {
+      "question": "Are my videos stored anywhere after I close the tab?",
+      "answer": "No. Input files and output blobs exist only in temporary browser memory for your current session and are immediately discarded when you close or refresh the tab."
+    }
+  ]
+}

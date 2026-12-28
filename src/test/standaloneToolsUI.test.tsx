@@ -188,7 +188,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
     expect(mockRunFFmpegBatch.mock.calls[0][1]).toHaveLength(3);
   });
 
-  it('SubtitlesTool parses pasted WebVTT and burns subtitles with bundled font', async () => {
+  it('SubtitlesTool parses pasted WebVTT and burns subtitles with single ASS filter', async () => {
     render(<MemoryRouter><SubtitlesTool /></MemoryRouter>);
     const pasteBox = screen.getByLabelText(/Paste SRT or VTT subtitles/i);
     fireEvent.change(pasteBox, {
@@ -200,7 +200,11 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
     await waitFor(() => expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1));
     const args = mockRunFFmpegCommand.mock.calls[0][1] as string[];
-    expect(args[args.indexOf('-vf') + 1]).toContain('fontfile=/font.ttf');
+    const opts = mockRunFFmpegCommand.mock.calls[0][3] as { extraInputs?: Array<{ name: string; data?: string }> };
+    expect(args[args.indexOf('-vf') + 1]).toBe('ass=captions.ass:fontsdir=/fonts');
+    expect(opts.extraInputs).toHaveLength(1);
+    expect(opts.extraInputs?.[0].name).toBe('captions.ass');
+    expect(opts.extraInputs?.[0].data).toContain('Hello ClipSafe!');
   });
 
   it('FrameRateTool executes fps filter with preset selection', async () => {

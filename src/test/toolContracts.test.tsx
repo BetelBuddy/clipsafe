@@ -218,8 +218,9 @@ describe('187-Tool FFmpeg Pipeline & Contract Suite', () => {
   it('verifies CaptionsProTool and MetadataTool follow input, output, and font contracts', () => {
     const captionsSource = fs.readFileSync(path.join(CONFIGS_DIR, 'CaptionsProTool.tsx'), 'utf8');
     expect(captionsSource).toContain("'-i', 'input'");
-    expect(captionsSource).toContain('buildDrawtextFilter(');
-    expect(captionsSource).not.toMatch(/drawtext=(?!.*fontfile=)/);
+    expect(captionsSource).toContain('buildAssFilter(');
+    expect(captionsSource).toContain('CAPTIONS_ASS_FILE');
+    expect(captionsSource).not.toMatch(/drawtext=/);
 
     const metadataSource = fs.readFileSync(path.join(CONFIGS_DIR, 'MetadataTool.tsx'), 'utf8');
     expect(metadataSource).toContain("'-i', 'input'");

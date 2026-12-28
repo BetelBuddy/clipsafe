@@ -1,0 +1,64 @@
+{
+  "path": "/convert/mp4-to-wav",
+  "routeType": "convert",
+  "slug": "mp4-to-wav",
+  "toolKind": "convert",
+  "defaultFormat": "wav",
+  "title": "Convert MP4 to WAV Online Free (Lossless Audio, No Upload) | ClipSafe",
+  "description": "Extract uncompressed, lossless WAV (PCM) audio from MP4 videos directly in your browser. Zero uploads, no account, works offline.",
+  "h1": "Convert MP4 to Lossless WAV Audio",
+  "subtitle": "Extract uncompressed PCM .wav audio from any video for DAWs, mastering, and transcription—100% locally.",
+  "directAnswer": "Drop your MP4 video into ClipSafe above with WAV pre-selected and click Convert. ClipSafe strips the video track and writes uncompressed lossless PCM WAV audio locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "MP4 (Video + Audio)",
+  "targetFormat": "WAV (Lossless PCM Audio)",
+  "comparison": [
+    {
+      "aspect": "Audio Compression",
+      "from": "Typically lossy AAC inside MP4",
+      "to": "Uncompressed PCM (no additional lossy re-encoding)"
+    },
+    {
+      "aspect": "DAW Compatibility",
+      "from": "Video container—needs demuxing",
+      "to": "Native import in Audacity, Logic Pro, Ableton, Pro Tools"
+    }
+  ],
+  "pitfalls": [
+    "WAV files are uncompressed (~10 MB per minute of stereo 16-bit 44.1 kHz audio)—use MP3 if you need a small file for email or chat.",
+    "Converting AAC audio inside MP4 to WAV preserves the existing audio without further compression artifacts, though it cannot restore frequencies already discarded by AAC."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your MP4 file",
+      "text": "Drag your video into the converter above."
+    },
+    {
+      "name": "Confirm WAV output",
+      "text": "WAV (lossless audio) is pre-selected."
+    },
+    {
+      "name": "Extract locally",
+      "text": "Click 'Convert to WAV' to process in your browser."
+    },
+    {
+      "name": "Download WAV",
+      "text": "Save the uncompressed .wav file directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use WAV instead of MP3?",
+      "answer": "Use WAV when importing audio into editing software (Audacity, Premiere, Ableton, Logic) or speech-to-text pipelines to avoid adding another layer of lossy MP3 compression."
+    },
+    {
+      "question": "Does ClipSafe upload my audio?",
+      "answer": "No. Extraction runs 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mp4-to-mp3",
+    "/app/audio",
+    "/app/loudnorm",
+    "/app/noise-gate"
+  ]
+}

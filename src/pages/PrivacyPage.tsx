@@ -3,7 +3,8 @@ import { Shield, Film, ArrowLeft, Cpu, Cloud, CheckCircle2, Lock } from 'lucide-
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+import corePages from '@/lib/seo/data/corePages.json';
+import type { PageSEO } from '@/lib/seo/seoUtils';
 
 const privacyFAQs = [
   {
@@ -34,9 +35,9 @@ const privacyFAQs = [
 ];
 
 const privacySEO: PageSEO = {
-  path: CORE_PAGES.privacy.path,
-  title: CORE_PAGES.privacy.title,
-  description: CORE_PAGES.privacy.description,
+  path: corePages.privacy.path,
+  title: corePages.privacy.title,
+  description: corePages.privacy.description,
   ogType: 'article',
   breadcrumbs: [
     { name: 'Home', path: '/' },

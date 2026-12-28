@@ -9,9 +9,35 @@ export const REPO_ROOT = path.resolve(__dirname, '..');
 export const ROBOTS_DIRECTIVE =
   'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
+const TRUST_PAGE_KEYS = ['no-upload', 'is-it-safe', 'offline', 'compare', 'formats'];
+
+function readJsonFile(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
 export function loadSeoData(rootDir = REPO_ROOT) {
-  const dataPath = path.join(rootDir, 'src', 'lib', 'seo', 'seoData.json');
-  return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  const dataDir = path.join(rootDir, 'src', 'lib', 'seo', 'data');
+  const site = readJsonFile(path.join(dataDir, 'site.json'));
+  const crawlers = readJsonFile(path.join(dataDir, 'crawlers.json'));
+  const corePages = readJsonFile(path.join(dataDir, 'corePages.json'));
+  const programmaticIndex = readJsonFile(path.join(dataDir, 'programmaticIndex.json'));
+
+  const trustPages = {};
+  for (const key of TRUST_PAGE_KEYS) {
+    trustPages[key] = readJsonFile(path.join(dataDir, 'trust', `${key}.json`));
+  }
+
+  const programmaticPages = programmaticIndex.map((entry) =>
+    readJsonFile(path.join(dataDir, 'programmatic', `${entry.slug}.json`)),
+  );
+
+  return {
+    site,
+    crawlers,
+    corePages,
+    trustPages,
+    programmaticPages,
+  };
 }
 
 export function parseToolRegistry(rootDir = REPO_ROOT) {

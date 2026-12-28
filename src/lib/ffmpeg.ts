@@ -16,6 +16,7 @@ import {
   adaptArgsForSilentClip,
   buildAtempoFilter,
   commandRequiresAudioProbe,
+  commandUsesAss,
   commandUsesDrawtext,
   createZipBlob,
   getMimeType,
@@ -41,6 +42,7 @@ let activeJobId = 0;
 
 const listenersAttached = new WeakSet<FFmpeg>();
 const fontLoadedInstances = new WeakSet<FFmpeg>();
+let captionFontInstances = new WeakSet<FFmpeg>();
 const audioStreamCache = new WeakMap<File, boolean>();
 
 let fontMounted = false;
@@ -113,19 +115,27 @@ export function getFFmpeg(): FFmpeg {
  * cache it across exports so repeated exports avoid redundant fetches/writes.
  */
 export async function ensureCaptionFont(ffmpeg?: FFmpeg): Promise<boolean> {
-  if (fontProvisioned) return true;
+  if (ffmpeg && captionFontInstances.has(ffmpeg)) return true;
+  if (!ffmpeg && fontProvisioned) return true;
   if (fontProvisionPromise) return fontProvisionPromise;
 
   fontProvisionPromise = (async () => {
     const instance = ffmpeg ?? (await loadFFmpeg());
+    if (captionFontInstances.has(instance)) {
+      fontProvisioned = true;
+      return true;
+    }
     try {
-      try {
-        await instance.createDir(FFMPEG_FONTS_DIR);
-      } catch {
-        // Directory may already exist in MEMFS
+      if (typeof instance.createDir === 'function') {
+        try {
+          await instance.createDir(FFMPEG_FONTS_DIR);
+        } catch {
+          // Directory may already exist in MEMFS
+        }
       }
       const fontData = await fetchFile(FFMPEG_DEFAULT_FONT_URL);
       await instance.writeFile(`${FFMPEG_FONTS_DIR}/${FFMPEG_DEFAULT_FONT_FILE}`, fontData);
+      captionFontInstances.add(instance);
       fontProvisioned = true;
       return true;
     } catch (err) {
@@ -142,6 +152,7 @@ export async function ensureCaptionFont(ffmpeg?: FFmpeg): Promise<boolean> {
 export function resetCaptionFontCache(): void {
   fontProvisioned = false;
   fontProvisionPromise = null;
+  captionFontInstances = new WeakSet<FFmpeg>();
 }
 
 export function loadFFmpeg(): Promise<FFmpeg> {
@@ -232,6 +243,7 @@ export function cancelActiveJob(): void {
   fontMounted = false;
   fontProvisioned = false;
   fontProvisionPromise = null;
+  captionFontInstances = new WeakSet<FFmpeg>();
 
   if (instanceToTerminate) {
     try {
@@ -678,6 +690,10 @@ export async function runFFmpegCommand(
         }
 
         let finalArgs = [...args];
+
+        if (commandUsesAss(finalArgs)) {
+          await ensureCaptionFont(ffmpeg);
+        }
 
         if (commandUsesDrawtext(finalArgs)) {
           await ensureDrawtextFontLoaded(ffmpeg);

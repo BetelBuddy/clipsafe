@@ -1,0 +1,134 @@
+[
+  {
+    "path": "/convert/mov-to-mp4",
+    "routeType": "convert",
+    "slug": "mov-to-mp4",
+    "title": "Convert MOV to MP4 Online Free (No Upload, Private) | ClipSafe",
+    "description": "Convert Apple QuickTime MOV videos to universal MP4 (H.264/AAC) directly in your browser. 100% private, zero uploads, no watermarks, works offline.",
+    "h1": "Convert MOV to MP4 Privately in Your Browser",
+    "subtitle": "Turn iPhone and QuickTime .mov files into universally compatible .mp4 videos without uploading to any server.",
+    "sourceFormat": "MOV",
+    "targetFormat": "MP4"
+  },
+  {
+    "path": "/convert/mp4-to-gif",
+    "routeType": "convert",
+    "slug": "mp4-to-gif",
+    "title": "Convert MP4 to GIF Online Free (No Upload, High Quality) | ClipSafe",
+    "description": "Convert MP4 video clips to smooth, high-quality animated GIFs directly in your browser using FFmpeg palette optimization. Zero uploads, no watermarks.",
+    "h1": "Convert MP4 to Animated GIF in Your Browser",
+    "subtitle": "Create crisp, looping GIFs from any MP4 clip with custom FPS, resolution, and time range—100% locally.",
+    "sourceFormat": "MP4",
+    "targetFormat": "GIF"
+  },
+  {
+    "path": "/convert/mp4-to-mp3",
+    "routeType": "convert",
+    "slug": "mp4-to-mp3",
+    "title": "Convert MP4 to MP3 Online Free (Extract Audio, No Upload) | ClipSafe",
+    "description": "Extract crisp 192kbps MP3 audio from any MP4 video 100% locally in your browser. Zero uploads, no accounts, works offline with FFmpeg.wasm.",
+    "h1": "Convert MP4 to MP3 Audio Locally",
+    "subtitle": "Extract clean 192 kbps MP3 soundtracks, podcasts, or voice clips from video files without uploading.",
+    "sourceFormat": "MP4 (Video + Audio)",
+    "targetFormat": "MP3 (Audio Only)"
+  },
+  {
+    "path": "/convert/webm-to-mp4",
+    "routeType": "convert",
+    "slug": "webm-to-mp4",
+    "title": "Convert WebM to MP4 Online Free (No Upload, Private) | ClipSafe",
+    "description": "Convert WebM videos (VP8/VP9) to universal MP4 (H.264/AAC) directly in your browser. Zero uploads, no account, no watermarks.",
+    "h1": "Convert WebM to MP4 in Your Browser",
+    "subtitle": "Make browser screen recordings and WebM clips playable on iPhone, QuickTime, Premiere, and social apps.",
+    "sourceFormat": "WebM",
+    "targetFormat": "MP4"
+  },
+  {
+    "path": "/convert/mkv-to-mp4",
+    "routeType": "convert",
+    "slug": "mkv-to-mp4",
+    "title": "Convert MKV to MP4 Online Free (OBS & Matroska, No Upload) | ClipSafe",
+    "description": "Convert MKV (Matroska) and OBS recordings to MP4 locally in your browser. Zero uploads, no file limits beyond RAM, completely free.",
+    "h1": "Convert MKV to MP4 Locally in Your Browser",
+    "subtitle": "Turn OBS Studio .mkv recordings and Matroska videos into universal MP4 files without uploading.",
+    "sourceFormat": "MKV (Matroska)",
+    "targetFormat": "MP4"
+  },
+  {
+    "path": "/convert/avi-to-mp4",
+    "routeType": "convert",
+    "slug": "avi-to-mp4",
+    "title": "Convert AVI to MP4 Online Free (No Upload, Private) | ClipSafe",
+    "description": "Convert legacy AVI video files to modern, compact MP4 (H.264/AAC) directly in your browser. Zero uploads, no watermarks, works offline.",
+    "h1": "Convert AVI to MP4 Privately in Your Browser",
+    "subtitle": "Modernize old camcorder, Windows, and screen-capture .avi videos into compact, universal .mp4 files.",
+    "sourceFormat": "AVI",
+    "targetFormat": "MP4"
+  },
+  {
+    "path": "/convert/mp4-to-webm",
+    "routeType": "convert",
+    "slug": "mp4-to-webm",
+    "title": "Convert MP4 to WebM Online Free (VP9 Web Video, No Upload) | ClipSafe",
+    "description": "Convert MP4 videos to lightweight WebM (VP9 + Opus) for faster web page loads and HTML5 embeds. 100% local in-browser FFmpeg.wasm with zero uploads.",
+    "h1": "Convert MP4 to WebM for Faster Websites",
+    "subtitle": "Create lightweight VP9/Opus .webm videos for HTML5 <video> embeds and faster Core Web Vitals—100% locally.",
+    "sourceFormat": "MP4 (H.264/AAC)",
+    "targetFormat": "WebM (VP9/Opus)"
+  },
+  {
+    "path": "/convert/mp4-to-wav",
+    "routeType": "convert",
+    "slug": "mp4-to-wav",
+    "title": "Convert MP4 to WAV Online Free (Lossless Audio, No Upload) | ClipSafe",
+    "description": "Extract uncompressed, lossless WAV (PCM) audio from MP4 videos directly in your browser. Zero uploads, no account, works offline.",
+    "h1": "Convert MP4 to Lossless WAV Audio",
+    "subtitle": "Extract uncompressed PCM .wav audio from any video for DAWs, mastering, and transcription—100% locally.",
+    "sourceFormat": "MP4 (Video + Audio)",
+    "targetFormat": "WAV (Lossless PCM Audio)"
+  },
+  {
+    "path": "/compress/video-for-discord",
+    "routeType": "compress",
+    "slug": "video-for-discord",
+    "title": "Compress Video for Discord (Under 10MB Free, No Upload) | ClipSafe",
+    "description": "Shrink video files to fit Discord's 10MB free upload limit directly in your browser. Zero server uploads, no watermarks, instant H.264 MP4 compression.",
+    "h1": "Compress Video for Discord (Under 10 MB)",
+    "subtitle": "Fit gaming clips and screen recordings under Discord's file limit—100% privately in your browser.",
+    "sourceFormat": "Original Video (>10 MB)",
+    "targetFormat": "Discord-Ready MP4 (<10 MB)"
+  },
+  {
+    "path": "/compress/video-for-whatsapp",
+    "routeType": "compress",
+    "slug": "video-for-whatsapp",
+    "title": "Compress Video for WhatsApp Free (Under 16MB, No Upload) | ClipSafe",
+    "description": "Compress large videos for WhatsApp without losing clarity or uploading private clips to third-party servers. Free, local H.264 MP4 compression in your browser.",
+    "h1": "Compress Video for WhatsApp Privately",
+    "subtitle": "Shrink videos for fast WhatsApp sharing with sharp 720p H.264 quality—zero server uploads.",
+    "sourceFormat": "Large Camera Video",
+    "targetFormat": "WhatsApp-Ready MP4"
+  },
+  {
+    "path": "/compress/video-for-email",
+    "routeType": "compress",
+    "slug": "video-for-email",
+    "title": "Compress Video for Email (Under 25MB Gmail/Outlook, No Upload) | ClipSafe",
+    "description": "Shrink video files to fit Gmail (25MB) and Outlook (20MB) attachment limits privately in your browser. Zero uploads, ideal for confidential work videos.",
+    "h1": "Compress Video for Email Attachments (Under 20–25 MB)",
+    "subtitle": "Fit business demos and personal clips under Gmail and Outlook attachment limits—without uploading to a third party.",
+    "sourceFormat": "Large Video (>25 MB)",
+    "targetFormat": "Email-Ready MP4 (<20 MB)"
+  },
+  {
+    "path": "/compress/video-for-slack",
+    "routeType": "compress",
+    "slug": "video-for-slack",
+    "title": "Compress Video for Slack (Fast Local Compression, No Upload) | ClipSafe",
+    "description": "Compress screen recordings and product demos for fast Slack sharing without uploading confidential company footage to external servers. 100% in-browser.",
+    "h1": "Compress Video for Slack Privately",
+    "subtitle": "Shrink bug reports, product demos, and Loom-style screen recordings for instant Slack playback—with zero uploads.",
+    "sourceFormat": "Raw Screen Recording",
+    "targetFormat": "Slack-Ready H.264 MP4"
+  }
+]

@@ -2,45 +2,39 @@ import { Link } from 'react-router-dom';
 import { FileVideo, ArrowRight, RefreshCw, Minimize2 } from 'lucide-react';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
-import { TRUST_PAGES, PROGRAMMATIC_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
-
-const pageData = TRUST_PAGES.formats;
+import { SEOFaqSection, SEOHero, SEOQuickAnswer } from '@/components/seo/SEOSections';
+import pageData from '@/lib/seo/data/trust/formats.json';
+import programmaticIndex from '@/lib/seo/data/programmaticIndex.json';
+import { buildTrustPageSEO, type ProgrammaticPageSummary } from '@/lib/seo/seoUtils';
 
 const breadcrumbs = [
   { name: 'Home', path: '/' },
   { name: 'Formats & Guides', path: '/formats' },
 ];
 
-const seo: PageSEO = {
-  path: pageData.path,
-  title: pageData.title,
-  description: pageData.description,
-  ogType: 'website',
+const seo = buildTrustPageSEO(pageData, {
   breadcrumbs,
-  faqs: pageData.faqs,
-};
+  ogType: 'website',
+});
+
+const guides = programmaticIndex as ProgrammaticPageSummary[];
 
 export default function FormatsPage() {
-  const convertGuides = PROGRAMMATIC_PAGES.filter((p) => p.routeType === 'convert');
-  const compressGuides = PROGRAMMATIC_PAGES.filter((p) => p.routeType === 'compress');
+  const convertGuides = guides.filter((p) => p.routeType === 'convert');
+  const compressGuides = guides.filter((p) => p.routeType === 'compress');
 
   return (
     <SEOPageLayout breadcrumbs={breadcrumbs}>
       <SEOHead seo={seo} />
       <article className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        <header className="space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
-            <FileVideo className="w-3.5 h-3.5" />
-            <span>Format Reference &amp; Converters</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">{pageData.h1}</h1>
-          <p className="text-lg text-muted-foreground leading-relaxed">{pageData.subtitle}</p>
-        </header>
+        <SEOHero
+          badgeIcon={<FileVideo className="w-3.5 h-3.5" />}
+          badgeText="Format Reference & Converters"
+          title={pageData.h1}
+          subtitle={pageData.subtitle}
+        />
 
-        <section className="rounded-xl bg-card border border-primary/30 p-6 space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-primary">Direct Answer</h2>
-          <p className="text-sm sm:text-base text-foreground leading-relaxed">{pageData.directAnswer}</p>
-        </section>
+        <SEOQuickAnswer answer={pageData.directAnswer} />
 
         {/* Conversion Guides */}
         <section className="space-y-4">
@@ -129,17 +123,7 @@ export default function FormatsPage() {
           </div>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {pageData.faqs.map((faq) => (
-              <div key={faq.question} className="rounded-lg bg-card border border-border p-5">
-                <h3 className="font-semibold text-sm sm:text-base">{faq.question}</h3>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <SEOFaqSection faqs={pageData.faqs} />
       </article>
     </SEOPageLayout>
   );

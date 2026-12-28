@@ -26,20 +26,21 @@ import { Button, IconButton } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
 import { FileDropZone } from '@/components/FileDropZone';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+import corePages from '@/lib/seo/data/corePages.json';
+import type { PageSEO } from '@/lib/seo/seoUtils';
 
 const homeSEO: PageSEO = {
-  path: CORE_PAGES.home.path,
-  title: CORE_PAGES.home.title,
-  description: CORE_PAGES.home.description,
+  path: corePages.home.path,
+  title: corePages.home.title,
+  description: corePages.home.description,
   ogType: 'website',
   breadcrumbs: [{ name: 'Home', path: '/' }],
   howTo: {
     name: 'How to edit or convert video privately in your browser with ClipSafe',
-    description: CORE_PAGES.home.directAnswer,
-    steps: CORE_PAGES.home.howTo,
+    description: corePages.home.directAnswer,
+    steps: corePages.home.howTo,
   },
-  faqs: CORE_PAGES.home.faqs,
+  faqs: corePages.home.faqs,
 };
 
 const popularTools = [

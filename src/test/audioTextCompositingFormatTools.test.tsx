@@ -189,6 +189,18 @@ describe('Deep Audit: Audio, Text/Captions, Compositing/Extract, and Format Tool
       const res = cfg.buildArgs(params, 'mp4', makeCtx(cfg));
       const vfIdx = res.args.indexOf('-vf');
       const filterStr = vfIdx !== -1 ? res.args[vfIdx + 1] : '';
+      if (filterStr.includes('ass=')) {
+        // Migrated ASS caption tools (e.g. KaraokeCaptionsTool) emit a single ass= filter
+        // with fontsdir=/fonts and escape text inside captions.ass extraInput.
+        expect(filterStr, `${name} must reference fontsdir=/fonts`).toContain('fontsdir=/fonts');
+        expect(filterStr, `${name} should not leak literal newline`).not.toMatch(/[\r\n]/);
+        const assInput = res.extraInputs?.find((f) => f.name.endsWith('.ass'));
+        expect(assInput, `${name} must attach captions.ass extraInput`).toBeDefined();
+        const assContent = typeof assInput!.data === 'string' ? assInput!.data : '';
+        expect(assContent).toContain('[Events]');
+        expect(assContent).toContain('Dialogue:');
+        continue;
+      }
       expect(filterStr, `${name} should emit drawtext filter`).toContain('drawtext=');
       expect(filterStr, `${name} must use bundled font`).toContain(`fontfile=${FFMPEG_FONT_PATH}`);
       // No literal newlines
@@ -325,7 +337,11 @@ describe('CaptionsProTool container codec matching', () => {
     expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1);
     const args = mockRunFFmpegCommand.mock.calls[0][1] as string[];
     const outputFile = mockRunFFmpegCommand.mock.calls[0][2] as string;
+    const opts = mockRunFFmpegCommand.mock.calls[0][3] as { extraInputs?: Array<{ name: string; data?: string }> };
     expect(outputFile).toBe('captions_pro.webm');
+    expect(args[args.indexOf('-vf') + 1]).toBe('ass=captions.ass:fontsdir=/fonts');
+    expect(opts.extraInputs?.[0].name).toBe('captions.ass');
+    expect(opts.extraInputs?.[0].data).toContain('Your Caption Here');
     expect(args).toContain('libvpx');
     expect(args).toContain('libvorbis');
     expect(args).not.toContain('libx264');
