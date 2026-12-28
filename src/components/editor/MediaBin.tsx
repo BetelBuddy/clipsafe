@@ -167,15 +167,17 @@ export function MediaBin() {
                       {formatTime(f.duration)}
                     </span>
                   )}
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
                     aria-label={`Remove ${f.name}`}
                     title={`Remove ${f.name}`}
-                    className="absolute top-1 right-1 p-1 rounded bg-background/80 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-destructive transition-opacity"
+                    className="absolute top-1.5 right-1.5 h-5 w-5 rounded bg-background/80 hover:bg-background/95 text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-2.5"
                   >
-                    <Trash2 className="w-2.5 h-2.5" aria-hidden="true" />
-                  </button>
+                    <Trash2 aria-hidden="true" />
+                  </Button>
                 </div>
                 <div className="px-1.5 py-1 flex items-center gap-1">
                   <span className="text-[10px] truncate flex-1" title={f.name}>{f.name}</span>
@@ -197,14 +199,14 @@ export function MediaBin() {
             {filtered.map((f) => (
               <div
                 key={f.id}
-                className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-muted/50 transition-colors group cursor-grab"
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs hover:bg-muted/50 transition-colors group cursor-grab min-w-0"
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData('media-id', f.id)}
               >
-                <TypeIcon type={f.type} />
-                <span className="truncate flex-1" title={f.name}>{f.name}</span>
-                {f.duration > 0 && <span className="text-muted-foreground font-mono text-[10px]">{formatTime(f.duration)}</span>}
-                <span className="text-muted-foreground text-[10px]">{formatBytes(f.size)}</span>
+                <span className="flex-shrink-0"><TypeIcon type={f.type} /></span>
+                <span className="truncate flex-1 min-w-0 w-0" title={f.name}>{f.name}</span>
+                {f.duration > 0 && <span className="text-muted-foreground font-mono text-[10px] flex-shrink-0 whitespace-nowrap">{formatTime(f.duration)}</span>}
+                <span className="text-muted-foreground text-[10px] flex-shrink-0 whitespace-nowrap">{formatBytes(f.size)}</span>
                 <IconButton
                   variant="secondary"
                   className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
@@ -214,15 +216,17 @@ export function MediaBin() {
                 >
                   <Plus className="w-3 h-3" aria-hidden="true" />
                 </IconButton>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
                   aria-label={`Remove ${f.name}`}
                   title={`Remove ${f.name}`}
-                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded text-destructive transition-opacity"
+                  className="h-5 w-5 flex-shrink-0 rounded text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-3"
                 >
-                  <Trash2 className="w-3 h-3" aria-hidden="true" />
-                </button>
+                  <Trash2 aria-hidden="true" />
+                </Button>
               </div>
             ))}
           </div>

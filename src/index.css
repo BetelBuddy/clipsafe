@@ -34,6 +34,7 @@
     --ring: 210 100% 45%;              /* #0071E3 */
 
     --radius: 0.75rem;
+    --app-header-height: 3.5rem;
 
     --surface: 210 17% 98%;            /* #F8F9FA */
     --surface-elevated: 240 14% 96.5%; /* #F5F5F7 */
@@ -100,6 +101,7 @@
   }
 
   html {
+    scroll-padding-top: calc(var(--app-header-height) + 1rem);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
