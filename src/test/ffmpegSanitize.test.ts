@@ -174,6 +174,11 @@ const ADVERSARIAL_COLOR = 'white:box=1,negate';
 const ADVERSARIAL_NUM = '48:box=1,negate';
 
 describe('ffmpegSanitize helpers', () => {
+  it('escapes backslashes and metacharacters in a single pass', () => {
+    expect(escapeDrawtext('a\\b')).toBe('a\\\\\\\\b');
+    expect(escapeDrawtext("a\\'b:c,d;e[f]g%h")).toBe("a\\\\\\\\\\\\\\'b\\\\:c\\,d\\;e\\[f\\]g%%h");
+  });
+
   it('round-trips punctuation safely through FFmpeg two-pass av_get_token + drawtext expansion', () => {
     const samples = [
       "It's 10:30, ready; [yes] 100% \\ done!",

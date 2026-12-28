@@ -53,6 +53,86 @@ const ALLOWED_YT_THUMB_HOSTS = new Set([
   'img.youtube.com',
 ]);
 
+function findClosingTagEnd(lower: string, tagName: string, fromIndex: number): number {
+  const needle = `</${tagName}`;
+  let searchFrom = fromIndex;
+  while (searchFrom < lower.length) {
+    const idx = lower.indexOf(needle, searchFrom);
+    if (idx === -1) return -1;
+    let cursor = idx + needle.length;
+    while (
+      cursor < lower.length &&
+      (lower[cursor] === ' ' ||
+        lower[cursor] === '\t' ||
+        lower[cursor] === '\n' ||
+        lower[cursor] === '\r')
+    ) {
+      cursor++;
+    }
+    if (cursor < lower.length && lower[cursor] === '>') {
+      return cursor + 1;
+    }
+    searchFrom = idx + needle.length;
+  }
+  return -1;
+}
+
+function stripHtmlOnce(source: string): string {
+  const lower = source.toLowerCase();
+  let out = '';
+  let i = 0;
+
+  while (i < source.length) {
+    if (source[i] !== '<') {
+      const nextOpen = source.indexOf('<', i);
+      if (nextOpen === -1) {
+        out += source.slice(i);
+        break;
+      }
+      out += source.slice(i, nextOpen);
+      i = nextOpen;
+      continue;
+    }
+
+    const closeIdx = source.indexOf('>', i + 1);
+    if (closeIdx === -1) {
+      out += source.slice(i);
+      break;
+    }
+
+    const nestedOpen = source.indexOf('<', i + 1);
+    if (nestedOpen !== -1 && nestedOpen < closeIdx) {
+      out += source.slice(i, nestedOpen);
+      i = nestedOpen;
+      continue;
+    }
+
+    let nameStart = i + 1;
+    while (nameStart < closeIdx && /\s/.test(source[nameStart])) {
+      nameStart++;
+    }
+    let nameEnd = nameStart;
+    while (nameEnd < closeIdx && /[a-z]/i.test(source[nameEnd])) {
+      nameEnd++;
+    }
+    const tagName = lower.slice(nameStart, nameEnd);
+    const hasTagBoundary =
+      nameEnd === closeIdx || /[\s/>]/.test(source[nameEnd]);
+
+    if (hasTagBoundary && (tagName === 'script' || tagName === 'style')) {
+      const blockEnd = findClosingTagEnd(lower, tagName, closeIdx + 1);
+      if (blockEnd !== -1) {
+        i = blockEnd;
+        continue;
+      }
+    }
+
+    i = closeIdx + 1;
+  }
+
+  return out;
+}
+
 /**
  * Strip HTML tags, script payloads, and unsafe control characters from untrusted text.
  */
@@ -60,12 +140,10 @@ export function sanitizeText(input: unknown, maxLength = 500): string {
   if (typeof input !== 'string') return '';
   let cleaned = input;
   let previous: string;
-  // Iteratively remove script/style blocks and HTML tags until fixed point
+  // Iteratively strip script/style blocks and HTML tags using a non-regex scanner until fixed point
   do {
     previous = cleaned;
-    cleaned = cleaned
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-      .replace(/<[^>]*>/g, '');
+    cleaned = stripHtmlOnce(cleaned);
   } while (cleaned !== previous);
   return cleaned
     // Strip any residual angle brackets so no HTML tags can remain

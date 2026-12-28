@@ -156,6 +156,8 @@ describe('urlParser — YouTube & Direct Media URL parsing & sanitization', () =
 
   it('sanitizes HTML/XSS payloads in text and oEmbed metadata', () => {
     expect(sanitizeText('<script>alert(1)</script><b>Hello</b> World')).toBe('Hello World');
+    expect(sanitizeText('<script type="text/javascript">alert(1)</script   >Clean')).toBe('Clean');
+    expect(sanitizeText('<style>body{display:none}</style>Visible')).toBe('Visible');
     expect(sanitizeText('<scr<script>ipt>alert(1)</scr</script>ipt>Safe')).toBe('Safe');
     expect(sanitizeText('<script alert(1) Text')).toBe('script alert(1) Text');
     const meta = sanitizeOEmbedMetadata(
