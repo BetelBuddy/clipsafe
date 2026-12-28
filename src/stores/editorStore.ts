@@ -114,6 +114,7 @@ export interface HistorySnapshot {
 }
 
 export type HistoryEntry = HistorySnapshot;
+export type HistoryOption = boolean | { recordHistory?: boolean };
 
 export interface SerializableProjectState {
   projectName: string;
@@ -172,13 +173,13 @@ interface EditorState {
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
   addTextClip: (text?: string, startTime?: number) => string;
-  updateClip: (id: string, updates: Partial<Clip>, recordHistory?: boolean) => void;
+  updateClip: (id: string, updates: Partial<Clip>, recordHistory?: HistoryOption) => void;
   updateClipTransform: (id: string, transform: Partial<ClipTransform>) => void;
   removeClip: (id: string) => void;
   rippleDeleteClip: (id: string) => void;
-  moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: boolean) => void;
-  trimClipLeft: (id: string, newStart: number) => void;
-  trimClipRight: (id: string, newDuration: number) => void;
+  moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: HistoryOption) => void;
+  trimClipLeft: (id: string, newStart: number, recordHistory?: HistoryOption) => void;
+  trimClipRight: (id: string, newDuration: number, recordHistory?: HistoryOption) => void;
   nudgeClip: (id: string, deltaSeconds: number) => void;
   trimClipEdge: (id: string, edge: 'left' | 'right', deltaSeconds: number) => void;
   moveClipToAdjacentTrack: (id: string, direction: 'up' | 'down') => void;
@@ -251,6 +252,33 @@ function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
     };
   }
   return out;
+}
+
+function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = true): boolean {
+  if (option === undefined) return defaultValue;
+  return typeof option === 'boolean' ? option : (option.recordHistory ?? defaultValue);
+}
+
+function buildHistoryState(
+  s: Pick<EditorState, 'tracks' | 'clips' | 'past' | 'activeHistoryTransaction'>,
+  desc: string,
+): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
+  if (s.activeHistoryTransaction) return null;
+  const snapshot: HistorySnapshot = {
+    tracks: cloneTracks(s.tracks),
+    clips: cloneClips(s.clips),
+    description: desc,
+  };
+  const nextHistory = [...s.past, snapshot];
+  if (nextHistory.length > MAX_HISTORY_ENTRIES) {
+    nextHistory.splice(0, nextHistory.length - MAX_HISTORY_ENTRIES);
+  }
+  return {
+    history: nextHistory,
+    past: nextHistory,
+    future: [],
+    historyIndex: nextHistory.length - 1,
+  };
 }
 
 function defaultTracks(): Track[] {
@@ -578,18 +606,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   updateClip: (id, updates, recordHistory = true) => {
-    const existing = get().clips[id];
-    if (!existing) return;
-    const track = get().tracks.find((t) => t.id === existing.trackId);
-    if (track?.locked) return;
-    if (recordHistory) get().pushHistory('Edit clip');
     const sanitizedUpdates = 'speed' in updates
       ? { ...updates, speed: clampClipSpeed(updates.speed) }
       : updates;
+    const record = shouldRecordHistory(recordHistory, true);
     set((s) => {
-      const updated = { ...s.clips[id], ...sanitizedUpdates };
+      const existing = s.clips[id];
+      if (!existing) return s;
+      const track = s.tracks.find((t) => t.id === existing.trackId);
+      if (track?.locked) return s;
+      const historyPatch = record ? buildHistoryState(s, 'Edit clip') : null;
+      const updated = { ...existing, ...sanitizedUpdates };
       const newDuration = Math.max(s.duration, updated.startOnTimeline + updated.duration + 5);
       return {
+        ...historyPatch,
         clips: { ...s.clips, [id]: updated },
         duration: newDuration,
       };
@@ -648,72 +678,101 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   moveClip: (id, newStart, newTrackId, recordHistory = true) => {
-    const clip = get().clips[id];
-    if (!clip) return;
-    const sourceTrack = get().tracks.find((t) => t.id === clip.trackId);
-    if (sourceTrack?.locked) return;
-    if (newTrackId) {
-      const targetTrack = get().tracks.find((t) => t.id === newTrackId);
-      if (targetTrack?.locked) return;
-    }
-    if (recordHistory) get().pushHistory('Move clip');
     const clampedStart = Math.max(0, newStart);
+    const record = shouldRecordHistory(recordHistory, true);
     set((s) => {
+      const clip = s.clips[id];
+      if (!clip) return s;
+      const sourceTrack = s.tracks.find((t) => t.id === clip.trackId);
+      if (sourceTrack?.locked) return s;
+      if (newTrackId) {
+        const targetTrack = s.tracks.find((t) => t.id === newTrackId);
+        if (targetTrack?.locked) return s;
+      }
+      const targetTrackId = newTrackId ?? clip.trackId;
+      if (clip.startOnTimeline === clampedStart && clip.trackId === targetTrackId) {
+        return s;
+      }
+      const historyPatch = record ? buildHistoryState(s, 'Move clip') : null;
       const updated = {
-        ...s.clips[id],
+        ...clip,
         startOnTimeline: clampedStart,
-        ...(newTrackId ? { trackId: newTrackId } : {}),
+        trackId: targetTrackId,
       };
       const newDuration = Math.max(s.duration, updated.startOnTimeline + updated.duration + 10);
       return {
+        ...historyPatch,
         clips: { ...s.clips, [id]: updated },
         duration: newDuration,
       };
     });
   },
 
-  trimClipLeft: (id, newStart) => {
-    const clip = get().clips[id];
-    if (!clip) return;
-    const track = get().tracks.find((t) => t.id === clip.trackId);
-    if (track?.locked) return;
-    const clipEnd = clip.startOnTimeline + clip.duration;
-    const minStart = Math.max(0, clip.startOnTimeline - clip.trimStart);
-    const maxStart = clipEnd - 0.1;
-    const clampedStart = Math.max(minStart, Math.min(maxStart, newStart));
-    const delta = clampedStart - clip.startOnTimeline;
-    set((s) => ({
-      clips: {
-        ...s.clips,
-        [id]: {
-          ...s.clips[id],
-          startOnTimeline: clampedStart,
-          trimStart: Math.max(0, clip.trimStart + delta),
-          duration: Math.max(0.1, clip.duration - delta),
+  trimClipLeft: (id, newStart, recordHistory = false) => {
+    const record = shouldRecordHistory(recordHistory, false);
+    set((s) => {
+      const clip = s.clips[id];
+      if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
+      const clipEnd = clip.startOnTimeline + clip.duration;
+      const minStart = Math.max(0, clip.startOnTimeline - clip.trimStart);
+      const maxStart = clipEnd - 0.1;
+      const clampedStart = Math.max(minStart, Math.min(maxStart, newStart));
+      const delta = clampedStart - clip.startOnTimeline;
+      const nextTrimStart = Math.max(0, clip.trimStart + delta);
+      const nextDuration = Math.max(0.1, clip.duration - delta);
+      if (
+        clip.startOnTimeline === clampedStart &&
+        clip.trimStart === nextTrimStart &&
+        clip.duration === nextDuration
+      ) {
+        return s;
+      }
+      const historyPatch = record ? buildHistoryState(s, 'Trim clip') : null;
+      return {
+        ...historyPatch,
+        clips: {
+          ...s.clips,
+          [id]: {
+            ...clip,
+            startOnTimeline: clampedStart,
+            trimStart: nextTrimStart,
+            duration: nextDuration,
+          },
         },
-      },
-    }));
+      };
+    });
   },
 
-  trimClipRight: (id, newDuration) => {
-    const clip = get().clips[id];
-    if (!clip) return;
-    const track = get().tracks.find((t) => t.id === clip.trackId);
-    if (track?.locked) return;
-    const maxDur = clip.sourceDuration && clip.type !== 'image' && clip.type !== 'text'
-      ? Math.max(0.1, clip.sourceDuration - clip.trimStart)
-      : 3600;
-    const clampedDur = Math.max(0.1, Math.min(maxDur, newDuration));
-    set((s) => ({
-      clips: {
-        ...s.clips,
-        [id]: {
-          ...s.clips[id],
-          duration: clampedDur,
-          trimEnd: clip.trimStart + clampedDur,
+  trimClipRight: (id, newDuration, recordHistory = false) => {
+    const record = shouldRecordHistory(recordHistory, false);
+    set((s) => {
+      const clip = s.clips[id];
+      if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
+      const maxDur = clip.sourceDuration && clip.type !== 'image' && clip.type !== 'text'
+        ? Math.max(0.1, clip.sourceDuration - clip.trimStart)
+        : 3600;
+      const clampedDur = Math.max(0.1, Math.min(maxDur, newDuration));
+      const nextTrimEnd = clip.trimStart + clampedDur;
+      if (clip.duration === clampedDur && clip.trimEnd === nextTrimEnd) {
+        return s;
+      }
+      const historyPatch = record ? buildHistoryState(s, 'Trim clip') : null;
+      return {
+        ...historyPatch,
+        clips: {
+          ...s.clips,
+          [id]: {
+            ...clip,
+            duration: clampedDur,
+            trimEnd: nextTrimEnd,
+          },
         },
-      },
-    }));
+      };
+    });
   },
 
   nudgeClip: (id, deltaSeconds) => {
@@ -1004,24 +1063,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   })),
   clearSelection: () => set({ selection: [] }),
 
-  pushHistory: (desc) => set((s) => {
-    if (s.activeHistoryTransaction) return s;
-    const snapshot: HistorySnapshot = {
-      tracks: cloneTracks(s.tracks),
-      clips: cloneClips(s.clips),
-      description: desc,
-    };
-    const nextHistory = [...s.past, snapshot];
-    if (nextHistory.length > MAX_HISTORY_ENTRIES) {
-      nextHistory.splice(0, nextHistory.length - MAX_HISTORY_ENTRIES);
-    }
-    return {
-      history: nextHistory,
-      past: nextHistory,
-      future: [],
-      historyIndex: nextHistory.length - 1,
-    };
-  }),
+  pushHistory: (desc) => set((s) => buildHistoryState(s, desc) ?? s),
 
   beginHistoryTransaction: (desc) => set((s) => {
     if (s.activeHistoryTransaction) return s;

@@ -349,7 +349,7 @@ export const TrackRow = memo(function TrackRow({
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
     removeTrack, selectClip, selection, moveClip, trimClipLeft, trimClipRight,
-    snapEnabled, beginHistoryTransaction, commitHistoryTransaction, mediaFiles,
+    snapEnabled, mediaFiles,
   } = useEditorStore(
     useShallow((s) => ({
       toggleTrackMute: s.toggleTrackMute,
@@ -363,8 +363,6 @@ export const TrackRow = memo(function TrackRow({
       trimClipLeft: s.trimClipLeft,
       trimClipRight: s.trimClipRight,
       snapEnabled: s.snapEnabled,
-      beginHistoryTransaction: s.beginHistoryTransaction,
-      commitHistoryTransaction: s.commitHistoryTransaction,
       mediaFiles: s.mediaFiles,
     }))
   );
@@ -388,7 +386,6 @@ export const TrackRow = memo(function TrackRow({
     (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
       if (track.locked) return;
       e.preventDefault();
-      beginHistoryTransaction(edge ? 'Trim clip' : 'Move clip');
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -396,28 +393,59 @@ export const TrackRow = memo(function TrackRow({
       const originalDuration = clip.duration;
       const originalTrackId = clip.trackId;
       let currentTrackId = originalTrackId;
+      let hasRecordedHistory = false;
+      let lastAppliedStart = originalStart;
+      let lastAppliedDuration = originalDuration;
+      let lastAppliedTrackId = originalTrackId;
+      let lastSnapLine: number | null = null;
 
-      const onMove = (me: globalThis.MouseEvent) => {
-        const dx = (me.clientX - startX) / zoom;
-        const dy = me.clientY - startY;
+      // Precompute snap edges once per drag gesture to avoid per-move allocations
+      let snapEdges: number[] | null = null;
+      if (!edge && snapEnabled) {
+        const state = useEditorStore.getState();
+        snapEdges = [0, state.playhead];
+        for (const c of Object.values(state.clips)) {
+          if (c.id === clip.id) continue;
+          snapEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
+        }
+      }
+
+      const snapThreshold = 8 / zoom;
+      const clipEnd = originalStart + originalDuration;
+      const minLeftStart = Math.max(0, originalStart - clip.trimStart);
+      const maxLeftStart = clipEnd - 0.1;
+      const maxRightDur = clip.sourceDuration && clip.type !== 'image' && clip.type !== 'text'
+        ? Math.max(0.1, clip.sourceDuration - clip.trimStart)
+        : 3600;
+
+      let rafId: number | null = null;
+      let latestClientX: number | null = null;
+      let latestClientY: number | null = null;
+
+      const applyPosition = (clientX: number, clientY: number) => {
+        const dx = (clientX - startX) / zoom;
+        const dy = clientY - startY;
 
         if (edge === 'left') {
-          trimClipLeft(clip.id, originalStart + dx);
+          const clampedStart = Math.max(minLeftStart, Math.min(maxLeftStart, originalStart + dx));
+          if (clampedStart !== lastAppliedStart) {
+            trimClipLeft(clip.id, clampedStart, { recordHistory: !hasRecordedHistory });
+            hasRecordedHistory = true;
+            lastAppliedStart = clampedStart;
+          }
         } else if (edge === 'right') {
-          trimClipRight(clip.id, originalDuration + dx);
+          const clampedDur = Math.max(0.1, Math.min(maxRightDur, originalDuration + dx));
+          if (clampedDur !== lastAppliedDuration) {
+            trimClipRight(clip.id, clampedDur, { recordHistory: !hasRecordedHistory });
+            hasRecordedHistory = true;
+            lastAppliedDuration = clampedDur;
+          }
         } else {
           let newStart = Math.max(0, originalStart + dx);
           let snappedTo: number | null = null;
 
-          if (snapEnabled) {
-            const snapThreshold = 8 / zoom;
-            const state = useEditorStore.getState();
-            const edges = [0, state.playhead];
-            Object.values(state.clips).forEach((c) => {
-              if (c.id === clip.id) return;
-              edges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
-            });
-            for (const snapEdge of edges) {
+          if (snapEdges) {
+            for (const snapEdge of snapEdges) {
               if (Math.abs(newStart - snapEdge) < snapThreshold) {
                 newStart = snapEdge;
                 snappedTo = snapEdge;
@@ -430,32 +458,68 @@ export const TrackRow = memo(function TrackRow({
               }
             }
           }
-          onSnapLine?.(snappedTo);
-
-          const trackDelta = Math.round(dy / track.height);
-          if (trackDelta !== 0) {
-            const newIdx = Math.max(0, Math.min(allTracks.length - 1, trackIndex + trackDelta));
-            const candidate = allTracks[newIdx];
-            if (candidate && !candidate.locked) {
-              currentTrackId = candidate.id;
-            }
+          newStart = Math.max(0, newStart);
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
           }
 
-          moveClip(clip.id, newStart, currentTrackId !== originalTrackId ? currentTrackId : undefined, false);
+          const trackDelta = Math.round(dy / track.height);
+          const newIdx = Math.max(0, Math.min(allTracks.length - 1, trackIndex + trackDelta));
+          const candidate = allTracks[newIdx];
+          if (candidate && !candidate.locked) {
+            currentTrackId = candidate.id;
+          }
+
+          if (newStart !== lastAppliedStart || currentTrackId !== lastAppliedTrackId) {
+            moveClip(
+              clip.id,
+              newStart,
+              currentTrackId !== lastAppliedTrackId ? currentTrackId : undefined,
+              { recordHistory: !hasRecordedHistory },
+            );
+            hasRecordedHistory = true;
+            lastAppliedStart = newStart;
+            lastAppliedTrackId = currentTrackId;
+          }
+        }
+      };
+
+      const flush = () => {
+        rafId = null;
+        if (latestClientX === null || latestClientY === null) return;
+        const x = latestClientX;
+        const y = latestClientY;
+        latestClientX = null;
+        latestClientY = null;
+        applyPosition(x, y);
+      };
+
+      const onMove = (me: globalThis.MouseEvent) => {
+        latestClientX = me.clientX;
+        latestClientY = me.clientY;
+        if (rafId === null) {
+          rafId = requestAnimationFrame(flush);
         }
       };
 
       const onUp = () => {
-        onSnapLine?.(null);
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          flush();
+        }
+        if (lastSnapLine !== null) {
+          lastSnapLine = null;
+          onSnapLine?.(null);
+        }
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
-        commitHistoryTransaction();
       };
 
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [track.locked, track.height, zoom, beginHistoryTransaction, commitHistoryTransaction, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
+    [track.locked, track.height, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
   );
 
   return (
