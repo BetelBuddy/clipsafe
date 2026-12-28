@@ -1,8 +1,6 @@
 import { useState, useRef } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, formatTimecode, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Play, Pause } from 'lucide-react';
@@ -45,14 +43,7 @@ export default function TrimTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Trim Video</h1>
-        <p className="text-sm text-muted-foreground mt-1">Cut your video to the perfect length</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell title="Trim Video" description="Cut your video to the perfect length">
       {file && fileUrl && (
         <>
           {/* Video Preview */}
@@ -137,12 +128,8 @@ export default function TrimTool() {
               Trim Video
             </Button>
           </div>
-
-          <DownloadOutput />
         </>
       )}
-
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

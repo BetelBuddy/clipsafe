@@ -1,9 +1,7 @@
 import { useState, useCallback, useMemo, useRef, useId } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
-import { FileDropZone } from '@/components/FileDropZone';
-import { DownloadOutput } from '@/components/DownloadOutput';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -128,7 +126,6 @@ export default function GenericFilterTool({ config }: Props) {
     fileWidth,
     fileHeight,
     isProcessing,
-    outputUrl,
     fileName,
   } = useVideoStore();
 
@@ -266,29 +263,21 @@ export default function GenericFilterTool({ config }: Props) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold">{config.title}</h1>
-            {config.badge && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
-                {config.badge}
-              </span>
-            )}
-          </div>
-          <p className="text-muted-foreground text-sm mt-1">{config.description}</p>
-        </div>
-        {file && config.params.length > 0 && (
+    <ToolPageShell
+      title={config.title}
+      description={config.description}
+      maxWidth="5xl"
+      dropZone="when-empty"
+      badge={config.badge}
+      headerAction={
+        file && config.params.length > 0 ? (
           <Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground">
             <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
             Reset Defaults
           </Button>
-        )}
-      </div>
-
-      {!file && <FileDropZone />}
-
+        ) : undefined
+      }
+    >
       {file && fileUrl && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Preview Column */}
@@ -659,9 +648,6 @@ export default function GenericFilterTool({ config }: Props) {
           )}
         </div>
       )}
-
-      <ProcessingOverlay />
-      {outputUrl && <DownloadOutput />}
-    </div>
+    </ToolPageShell>
   );
 }

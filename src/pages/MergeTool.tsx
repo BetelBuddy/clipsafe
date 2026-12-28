@@ -1,8 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegSession, fetchFile, formatBytes, formatTime } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { ReorderButtons } from '@/components/ui/ReorderButtons';
@@ -220,12 +219,11 @@ export default function MergeTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Merge Videos</h1>
-        <p className="text-sm text-muted-foreground mt-1">Join multiple videos into one</p>
-      </div>
-
+    <ToolPageShell
+      title="Merge Videos"
+      description="Join multiple videos into one"
+      dropZone="none"
+    >
       {/* Drop zone */}
       <FileDropZone
         accept="video/*"
@@ -298,9 +296,6 @@ export default function MergeTool() {
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>
-
-      <DownloadOutput />
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

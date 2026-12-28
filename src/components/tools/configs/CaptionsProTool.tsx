@@ -3,9 +3,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { buildDrawtextFilter } from '@/lib/ffmpegHelpers';
 import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
-import { FileDropZone } from '@/components/FileDropZone';
-import { DownloadOutput } from '@/components/DownloadOutput';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -53,7 +51,7 @@ const COLOR_PRESETS = [
 ];
 
 export default function CaptionsProTool() {
-  const { file, fileUrl, isProcessing, outputUrl, fileName } = useVideoStore();
+  const { file, fileUrl, isProcessing, fileName } = useVideoStore();
 
   // Caption blocks
   const [blocks, setBlocks] = useState<CaptionBlock[]>([
@@ -227,16 +225,12 @@ export default function CaptionsProTool() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Captions Pro</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Comprehensive caption tool — typography, colors, position, animations, karaoke, and more.
-        </p>
-      </div>
-
-      {!file && <FileDropZone />}
-
+    <ToolPageShell
+      title="Captions Pro"
+      description="Comprehensive caption tool — typography, colors, position, animations, karaoke, and more."
+      maxWidth="6xl"
+      dropZone="when-empty"
+    >
       {file && fileUrl && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Preview */}
@@ -502,9 +496,6 @@ export default function CaptionsProTool() {
           </div>
         </div>
       )}
-
-      <ProcessingOverlay />
-      {outputUrl && <DownloadOutput />}
-    </div>
+    </ToolPageShell>
   );
 }

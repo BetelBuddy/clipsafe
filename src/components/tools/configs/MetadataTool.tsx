@@ -2,8 +2,7 @@ import { useState, useCallback } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes } from '@/lib/ffmpeg';
 import { parseFFmpegMetadataLogs } from '@/lib/ffmpegHelpers';
-import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { FileText, Copy, Check, Download, AlertCircle } from 'lucide-react';
@@ -105,16 +104,12 @@ export default function MetadataTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Metadata Viewer & Stream Inspector</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Inspect container, video codec, pixel format, frame rate, bitrate, and audio stream properties locally in your browser.
-        </p>
-      </div>
-
-      {!file && <FileDropZone />}
-
+    <ToolPageShell
+      title="Metadata Viewer & Stream Inspector"
+      description="Inspect container, video codec, pixel format, frame rate, bitrate, and audio stream properties locally in your browser."
+      dropZone="when-empty"
+      showDownloadOutput={false}
+    >
       {file && (
         <div className="space-y-4">
           <Button onClick={analyzeMeta} disabled={isProcessing} className="w-full" size="lg">
@@ -157,7 +152,6 @@ export default function MetadataTool() {
           )}
         </div>
       )}
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }

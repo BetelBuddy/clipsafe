@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
-import { ProcessingOverlay } from '@/components/ProcessingOverlay';
-import { DownloadOutput } from '@/components/DownloadOutput';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { buildDrawtextFilter, parseSRT, type SubtitleCue } from '@/lib/ffmpegHelpers';
 import { Button } from '@/components/ui/button';
@@ -81,14 +80,10 @@ export default function SubtitlesTool() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-bold">Subtitles & Captions</h1>
-        <p className="text-sm text-muted-foreground mt-1">Upload .SRT or .VTT subtitles, preview live, and burn them into your video with bundled TTF typography.</p>
-      </div>
-
-      <FileDropZone />
-
+    <ToolPageShell
+      title="Subtitles & Captions"
+      description="Upload .SRT or .VTT subtitles, preview live, and burn them into your video with bundled TTF typography."
+    >
       {file && fileUrl && (
         <div className="space-y-4">
           <div className="rounded-lg bg-card border border-border overflow-hidden relative">
@@ -154,12 +149,8 @@ export default function SubtitlesTool() {
               </div>
             </>
           )}
-
-          <DownloadOutput />
         </div>
       )}
-
-      <ProcessingOverlay />
-    </div>
+    </ToolPageShell>
   );
 }
