@@ -53,14 +53,14 @@ describe("entry bundle regression guard", () => {
     expect(content).not.toContain("TrimTool");
     expect(content).not.toContain("CaptionsProTool");
 
-    // Only the single X icon from toast.tsx should remain in the entry chunk
+    // Zero lucide-react icons should remain in the entry chunk after removing unused Radix Toast
     const lucideIcons = Array.from(
       content.matchAll(
         /\("([A-Z][A-Za-z0-9]*)",\[\["(?:path|rect|circle|line|polyline|polygon|ellipse)"/g,
       ),
       (m) => m[1],
     );
-    expect(lucideIcons).toEqual(["X"]);
+    expect(lucideIcons).toEqual([]);
 
     // Verify toolRegistry was emitted into its own async chunk
     const assetFiles = fs.readdirSync(path.join(DIST_DIR, "assets"));

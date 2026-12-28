@@ -4,12 +4,35 @@ import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
+import { loadVideoFileIntoStore } from '@/lib/videoStoreLoader';
 import { formatBytes, formatTime, getMimeType, triggerDownload } from '@/lib/ffmpeg';
-import { Download, RotateCcw, CheckCircle2, Film, Loader2, Columns2 } from 'lucide-react';
+import {
+  Download, RotateCcw, CheckCircle2, Film, Loader2, Columns2,
+  ArrowRight, ChevronDown, Grid2x2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 type CompareMode = 'after' | 'split' | 'before';
+
+const CHAIN_DESTINATIONS = [
+  { label: 'Compress', path: '/app/compress' },
+  { label: 'Trim', path: '/app/trim' },
+  { label: 'Resize', path: '/app/resize' },
+  { label: 'Auto-Reframe', path: '/app/auto-reframe' },
+  { label: 'Burn Subtitles', path: '/app/subtitles' },
+  { label: 'Convert', path: '/app/convert' },
+  { label: 'Audio Extract', path: '/app/audio' },
+] as const;
 
 function formatProcessingDuration(ms: number): string {
   if (ms < 1000) return `${ms} ms`;
@@ -34,6 +57,7 @@ export function DownloadOutput() {
   );
   const navigate = useNavigate();
   const [openingEditor, setOpeningEditor] = useState(false);
+  const [chainingTool, setChainingTool] = useState(false);
   const [compareMode, setCompareMode] = useState<CompareMode>('after');
 
   if (!outputUrl) return null;
@@ -60,6 +84,22 @@ export function DownloadOutput() {
       navigate('/editor');
     } finally {
       setOpeningEditor(false);
+    }
+  };
+
+  const handleChainToTool = async (targetPath: string) => {
+    if (!outputUrl || !canOpenInEditor || chainingTool) return;
+    setChainingTool(true);
+    try {
+      const resp = await fetch(outputUrl);
+      const blob = await resp.blob();
+      const file = new File([blob], outputFileName || 'output.mp4', { type: mime });
+      await loadVideoFileIntoStore(file);
+      navigate(targetPath);
+    } catch {
+      toast.error('Could not hand off the processed file to the next tool.');
+    } finally {
+      setChainingTool(false);
     }
   };
 
@@ -241,16 +281,61 @@ export function DownloadOutput() {
             variant="secondary"
             size="lg"
             onClick={handleOpenInEditor}
-            disabled={openingEditor}
+            disabled={openingEditor || chainingTool}
             className="min-w-[160px]"
           >
             {openingEditor ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Film className="w-4 h-4" />
+              <Film className="w-4 h-4" aria-hidden="true" />
             )}
             Open Result in Editor
           </Button>
+        )}
+
+        {canOpenInEditor && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={chainingTool || openingEditor}
+                className="min-w-[160px] gap-1.5"
+              >
+                {chainingTool ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>Continue in Tool...</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuLabel className="text-xs">Send output to tool</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {CHAIN_DESTINATIONS.map((dest) => (
+                <DropdownMenuItem
+                  key={dest.path}
+                  onSelect={() => {
+                    void handleChainToTool(dest.path);
+                  }}
+                >
+                  <ArrowRight className="w-3.5 h-3.5 mr-2 text-muted-foreground" aria-hidden="true" />
+                  <span>{dest.label}</span>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => {
+                  void handleChainToTool('/tools');
+                }}
+              >
+                <Grid2x2 className="w-3.5 h-3.5 mr-2 text-muted-foreground" aria-hidden="true" />
+                <span>All Tools</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
 
         <Button variant="outline" size="lg" onClick={resetOutput}>

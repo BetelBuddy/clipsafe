@@ -365,6 +365,7 @@ export default function CaptionsProTool() {
       description="Comprehensive caption studio — typography, colors, position, animations, karaoke, and SRT/VTT import."
       maxWidth="6xl"
       dropZone="when-empty"
+      showLoadedFileBar
     >
       {file && fileUrl && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

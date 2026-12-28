@@ -5,7 +5,7 @@ import { useEditorStore } from '@/stores/editorStore';
 
 const toolPaths = [
   '/app/trim', '/app/compress', '/app/convert', '/app/merge',
-  '/app/audio', '/app/resize', '/app/subtitles', '/app/tools',
+  '/app/audio', '/app/resize', '/app/subtitles', '/tools',
 ];
 
 export const SHORTCUTS = [
@@ -242,7 +242,19 @@ export function useKeyboardShortcuts() {
 
     // 1-8 — tool switch (non-editor)
     if (!isEditor) {
-      const num = parseInt(e.key);
+      // Ctrl+Enter / Cmd+Enter — trigger primary tool processing button
+      if (ctrl && e.key === 'Enter') {
+        const primaryBtn =
+          document.querySelector<HTMLButtonElement>('button[data-testid="tool-primary-action"]:not(:disabled)') ||
+          document.querySelector<HTMLButtonElement>('main button[type="submit"]:not(:disabled)');
+        if (primaryBtn) {
+          e.preventDefault();
+          primaryBtn.click();
+          return;
+        }
+      }
+
+      const num = parseInt(e.key, 10);
       if (num >= 1 && num <= 8) {
         e.preventDefault();
         navigate(toolPaths[num - 1]);

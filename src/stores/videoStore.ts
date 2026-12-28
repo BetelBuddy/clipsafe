@@ -30,6 +30,7 @@ interface VideoState {
   fileHeight: number;
   fileSize: number;
   fileName: string;
+  fileDecodeFailed: boolean;
 
   // Processing & job lifecycle
   isProcessing: boolean;
@@ -54,7 +55,7 @@ interface VideoState {
   // Actions
   setFFmpegState: (loaded: boolean, loading: boolean) => void;
   setFFmpegError: (error: ClassifiedFFmpegError | null) => void;
-  setFile: (file: File, meta: { url: string; duration: number; width: number; height: number; size: number; name: string }) => void;
+  setFile: (file: File, meta: { url: string; duration: number; width: number; height: number; size: number; name: string; decodeFailed?: boolean }) => void;
   clearFile: () => void;
   setProcessing: (v: boolean, label?: string, stage?: ProcessingStage) => void;
   setProcessingStage: (stage: ProcessingStage, label?: string) => void;
@@ -80,6 +81,7 @@ export const useVideoStore = create<VideoState>((set) => ({
   fileHeight: 0,
   fileSize: 0,
   fileName: '',
+  fileDecodeFailed: false,
   isProcessing: false,
   processingProgress: 0,
   processingLog: [],
@@ -111,6 +113,7 @@ export const useVideoStore = create<VideoState>((set) => ({
     fileHeight: meta.height,
     fileSize: meta.size,
     fileName: meta.name,
+    fileDecodeFailed: Boolean(meta.decodeFailed),
     outputUrl: null,
     outputSize: 0,
     outputFileName: '',
@@ -122,7 +125,7 @@ export const useVideoStore = create<VideoState>((set) => ({
     jobStatus: 'idle',
   }),
   clearFile: () => set({
-    file: null, fileUrl: null, fileDuration: 0, fileWidth: 0, fileHeight: 0, fileSize: 0, fileName: '',
+    file: null, fileUrl: null, fileDuration: 0, fileWidth: 0, fileHeight: 0, fileSize: 0, fileName: '', fileDecodeFailed: false,
     outputUrl: null, outputSize: 0, outputFileName: '', outputDuration: null, outputFramePreviews: [], outputFrameCount: 0, outputProcessingMs: null,
     processingStage: 'idle', processingStartedAt: null,
     jobError: null, jobStatus: 'idle', lastJob: null,

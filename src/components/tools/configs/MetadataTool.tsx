@@ -164,6 +164,7 @@ export default function MetadataTool() {
       title="Metadata Viewer & Stream Inspector"
       description="Inspect container, video codec, aspect ratio, pixel format, frame rate, bitrate, and audio stream properties locally in your browser."
       dropZone="when-empty"
+      showLoadedFileBar
       showDownloadOutput={false}
     >
       {file && (

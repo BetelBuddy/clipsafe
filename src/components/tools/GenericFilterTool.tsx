@@ -2,9 +2,11 @@ import { useState, useCallback, useMemo, useRef, useId, useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
+import { loadVideoFileIntoStore } from '@/lib/videoStoreLoader';
 import { parseSubtitlesRobust, serializeSrtCues } from '@/lib/standaloneToolBuilders';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { BatchQueuePanel } from '@/components/tools/BatchQueuePanel';
+import { MediaGuardBanner } from '@/components/MediaGuardBanner';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -13,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
-  Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles, Layers, FileVideo, RotateCw, X, Cpu, Loader2,
+  Zap, RotateCcw, Plus, Trash2, Upload, AlertCircle, Copy, Check, Download, Sparkles, Layers, FileVideo, RotateCw, X, Cpu, Loader2, RefreshCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -224,8 +226,10 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
     fileDuration,
     fileWidth,
     fileHeight,
+    fileDecodeFailed,
     isProcessing,
     fileName,
+    clearFile,
   } = useVideoStore(
     useShallow((s) => ({
       file: s.file,
@@ -233,8 +237,10 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
       fileDuration: s.fileDuration,
       fileWidth: s.fileWidth,
       fileHeight: s.fileHeight,
+      fileDecodeFailed: s.fileDecodeFailed,
       isProcessing: s.isProcessing,
       fileName: s.fileName,
+      clearFile: s.clearFile,
     }))
   );
 
@@ -253,6 +259,7 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
 
   const extraVideoInputRef = useRef<HTMLInputElement>(null);
   const extraFileInputRef = useRef<HTMLInputElement>(null);
+  const replaceVideoInputRef = useRef<HTMLInputElement>(null);
 
   const isSubtitleExtraFile = Boolean(
     config.extraFile?.accept &&
@@ -780,7 +787,13 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
       )}
 
       {showApplyButton && (
-        <Button onClick={handleProcess} disabled={isProcessing} className="w-full mt-2" size="lg">
+        <Button
+          data-testid="tool-primary-action"
+          onClick={handleProcess}
+          disabled={isProcessing}
+          className="w-full mt-2"
+          size="lg"
+        >
           <Zap className="w-4 h-4 mr-2" aria-hidden="true" />
           {config.actionLabel || `Apply ${config.title}`}
         </Button>
@@ -915,12 +928,61 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                  <span className="truncate max-w-[60%] font-mono">{fileName}</span>
-                  <span className="font-mono">
-                    {fileWidth > 0 ? `${fileWidth}×${fileHeight}` : ''}{fileDuration > 0 ? ` · ${formatTime(fileDuration)}` : ''}
-                  </span>
+                <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-muted-foreground px-1">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="truncate font-mono text-foreground">{fileName}</span>
+                    <span className="font-mono shrink-0">
+                      {fileWidth > 0 ? `${fileWidth}×${fileHeight}` : ''}{fileDuration > 0 ? ` · ${formatTime(fileDuration)}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <input
+                      ref={replaceVideoInputRef}
+                      type="file"
+                      accept="video/*"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="hidden"
+                      onChange={(e) => {
+                        const next = e.target.files?.[0];
+                        if (next) {
+                          setErrorMsg(null);
+                          setAnalysis(null);
+                          void loadVideoFileIntoStore(next);
+                        }
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-xs gap-1"
+                      disabled={isProcessing}
+                      onClick={() => replaceVideoInputRef.current?.click()}
+                    >
+                      <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                      <span>Replace File</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                      disabled={isProcessing}
+                      onClick={() => {
+                        setErrorMsg(null);
+                        setAnalysis(null);
+                        clearFile();
+                      }}
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Clear</span>
+                    </Button>
+                  </div>
                 </div>
+
+                <MediaGuardBanner file={file} decodeFailed={fileDecodeFailed} />
 
                 {/* Multi-video clip selector */}
                 {config.multiInput && (

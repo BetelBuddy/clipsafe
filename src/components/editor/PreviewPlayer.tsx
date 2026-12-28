@@ -11,7 +11,7 @@ import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import {
   Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
-  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move,
+  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -232,6 +232,23 @@ export function PreviewPlayer() {
   const [transformMode, setTransformMode] = useState(true);
   const [editingTextClipId, setEditingTextClipId] = useState<string | null>(null);
   const [editingTextDraft, setEditingTextDraft] = useState('');
+  const [loadingSample, setLoadingSample] = useState(false);
+
+  const handleTrySampleVideo = useCallback(async () => {
+    if (loadingSample) return;
+    setLoadingSample(true);
+    try {
+      const { generateSampleVideoFile } = await import('@/lib/sampleMedia');
+      const sampleFile = await generateSampleVideoFile();
+      const mediaList = await buildMediaFiles([sampleFile]);
+      importMediaBatchToTimeline(mediaList);
+      toast.success('Loaded offline sample video');
+    } catch {
+      toast.error('Could not create sample video in this browser');
+    } finally {
+      setLoadingSample(false);
+    }
+  }, [loadingSample, importMediaBatchToTimeline]);
 
   const volumeRef = useRef(volume);
   const mutedRef = useRef(muted);
@@ -1035,18 +1052,38 @@ export function PreviewPlayer() {
                 <p className="text-sm font-medium text-foreground">Drop video, audio, image, or SRT/VTT captions</p>
                 <p className="text-xs text-muted-foreground mt-1">100% browser-local · Zero uploads · Auto-saved to IndexedDB</p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-              >
-                <Film className="w-4 h-4" aria-hidden="true" /> Import Media
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                >
+                  <Film className="w-4 h-4" aria-hidden="true" /> Import Media
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={loadingSample}
+                  className="gap-1.5 text-muted-foreground hover:text-foreground"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleTrySampleVideo();
+                  }}
+                >
+                  {loadingSample ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
+                </Button>
+              </div>
               <input
                 ref={fileInputRef}
                 type="file"

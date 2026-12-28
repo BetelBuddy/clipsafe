@@ -27,6 +27,8 @@ import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { buildMediaFile } from '@/lib/mediaImport';
+import { evaluateFileSizeGuard, evaluateFormatDecodeGuidance } from '@/lib/mediaGuards';
+import { MediaGuardBanner } from '@/components/MediaGuardBanner';
 import { parseMediaLink } from '@/lib/videoLink/urlParser';
 import { fetchDirectMediaFile } from '@/lib/videoLink/mediaProcessor';
 import { parseTranscriptAuto, toEditorCaptionSegments } from '@/lib/videoLink/transcriptParser';
@@ -55,14 +57,25 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
   const [fetchProgress, setFetchProgress] = useState(0);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [subtitleError, setSubtitleError] = useState<string | null>(null);
+  const [guardFile, setGuardFile] = useState<{ file: File; decodeFailed: boolean } | null>(null);
 
   const handleLocalFiles = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return;
+      let latestGuard: { file: File; decodeFailed: boolean } | null = null;
       for (const file of Array.from(files)) {
         const media = await buildMediaFile(file);
         importAndAddToTimeline(media);
+        const sizeWarn = evaluateFileSizeGuard(file);
+        const decodeFailed = media.type === 'video' && media.duration === 0 && media.width === 0;
+        const fmtGuide = evaluateFormatDecodeGuidance(file, { decodeFailed });
+        if (sizeWarn) toast.warning(sizeWarn.title, { description: sizeWarn.message });
+        if (fmtGuide) toast.warning(fmtGuide.title, { description: fmtGuide.message });
+        if (sizeWarn || fmtGuide) {
+          latestGuard = { file, decodeFailed };
+        }
       }
+      setGuardFile(latestGuard);
       toast.success(`Imported ${files.length} file${files.length > 1 ? 's' : ''} to timeline`);
       onOpenChange(false);
     },
@@ -191,6 +204,9 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
                 MP4, WebM, MOV, MP3, WAV, M4A, PNG, JPG — processed locally with zero uploads
               </p>
             </button>
+            {guardFile && (
+              <MediaGuardBanner file={guardFile.file} decodeFailed={guardFile.decodeFailed} />
+            )}
           </TabsContent>
 
           <TabsContent value="link" className="pt-4 space-y-4">

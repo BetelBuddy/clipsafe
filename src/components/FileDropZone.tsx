@@ -1,13 +1,15 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
-import { Upload, Film, X, AlertCircle } from 'lucide-react';
+import { Upload, Film, X, AlertCircle, RefreshCw, Sparkles, Loader2 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
+import { loadVideoFileIntoStore } from '@/lib/videoStoreLoader';
 import { formatBytes, formatTime } from '@/lib/formatBytes';
 import {
   formatRejectedFilesMessage,
   isFileAccepted,
   partitionAcceptedFiles,
 } from '@/lib/fileAccept';
+import { MediaGuardBanner } from '@/components/MediaGuardBanner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -57,7 +59,17 @@ export function FileDropZone({
   icon,
   className,
 }: FileDropZoneProps = {}) {
-  const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, setFile, clearFile } = useVideoStore(
+  const {
+    file,
+    fileUrl,
+    fileDuration,
+    fileWidth,
+    fileHeight,
+    fileSize,
+    fileName,
+    fileDecodeFailed,
+    clearFile,
+  } = useVideoStore(
     useShallow((s) => ({
       file: s.file,
       fileUrl: s.fileUrl,
@@ -66,13 +78,14 @@ export function FileDropZone({
       fileHeight: s.fileHeight,
       fileSize: s.fileSize,
       fileName: s.fileName,
-      setFile: s.setFile,
+      fileDecodeFailed: s.fileDecodeFailed,
       clearFile: s.clearFile,
     })),
   );
   const errorId = useId();
   const [dragging, setDragging] = useState(false);
   const [rejectedError, setRejectedError] = useState<string | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isCustomMode = Boolean(onFilesSelected);
@@ -83,33 +96,23 @@ export function FileDropZone({
       return;
     }
     setRejectedError(null);
-    const url = URL.createObjectURL(f);
-    const video = document.createElement('video');
-    video.preload = 'metadata';
-    video.onloadedmetadata = () => {
-      setFile(f, {
-        url,
-        duration: video.duration,
-        width: video.videoWidth,
-        height: video.videoHeight,
-        size: f.size,
-        name: f.name,
-      });
-      onFileLoaded?.(f);
-    };
-    video.onerror = () => {
-      setFile(f, {
-        url,
-        duration: 0,
-        width: 0,
-        height: 0,
-        size: f.size,
-        name: f.name,
-      });
-      onFileLoaded?.(f);
-    };
-    video.src = url;
-  }, [accept, setFile, onFileLoaded]);
+    void loadVideoFileIntoStore(f, { onFileLoaded });
+  }, [accept, onFileLoaded]);
+
+  const handleTrySampleVideo = useCallback(async () => {
+    if (loadingSample) return;
+    setLoadingSample(true);
+    setRejectedError(null);
+    try {
+      const { generateSampleVideoFile } = await import('@/lib/sampleMedia');
+      const sampleFile = await generateSampleVideoFile();
+      await loadVideoFileIntoStore(sampleFile, { onFileLoaded });
+    } catch {
+      setRejectedError('Could not generate the offline sample video in this browser.');
+    } finally {
+      setLoadingSample(false);
+    }
+  }, [loadingSample, onFileLoaded]);
 
   const handleFileList = useCallback((fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -141,30 +144,68 @@ export function FileDropZone({
 
   if (!isCustomMode && !compact && file && fileUrl) {
     return (
-      <div className={cn('rounded-2xl bg-card border border-border p-4 shadow-subtle', className)}>
-        <div className="flex items-center gap-4">
-          <div className="w-36 h-20 rounded-xl overflow-hidden bg-surface-elevated border border-border/60 flex-shrink-0">
-            <video src={fileUrl} className="w-full h-full object-cover" muted />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-medium text-sm text-foreground truncate">{fileName}</p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground font-mono">
-              <span>{formatTime(fileDuration)}</span>
-              <span aria-hidden="true" className="text-border">•</span>
-              <span>{fileWidth}×{fileHeight}</span>
-              <span aria-hidden="true" className="text-border">•</span>
-              <span>{formatBytes(fileSize)}</span>
+      <div className={cn('space-y-3', className)}>
+        <div className="rounded-2xl bg-card border border-border p-4 shadow-subtle">
+          <input
+            ref={inputRef}
+            type="file"
+            accept={accept}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="hidden"
+            onChange={(e) => {
+              handleFileList(e.target.files);
+              e.currentTarget.value = '';
+            }}
+          />
+          <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap">
+            <div className="w-36 h-20 rounded-xl overflow-hidden bg-surface-elevated border border-border/60 flex-shrink-0">
+              <video src={fileUrl} className="w-full h-full object-cover" muted />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-sm text-foreground truncate">{fileName}</p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground font-mono">
+                <span>{formatTime(fileDuration)}</span>
+                <span aria-hidden="true" className="text-border">•</span>
+                <span>{fileWidth}×{fileHeight}</span>
+                <span aria-hidden="true" className="text-border">•</span>
+                <span>{formatBytes(fileSize)}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={openFilePicker}
+                className="h-8 gap-1.5 text-xs"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Replace File</span>
+              </Button>
+              <button
+                type="button"
+                aria-label="Remove video"
+                title="Clear file"
+                onClick={clearFile}
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label="Remove video"
-            onClick={clearFile}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {rejectedError && (
+            <div
+              id={errorId}
+              role="alert"
+              className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{rejectedError}</span>
+            </div>
+          )}
         </div>
+        <MediaGuardBanner file={file} decodeFailed={fileDecodeFailed} />
       </div>
     );
   }
@@ -232,21 +273,43 @@ export function FileDropZone({
           </p>
         )}
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size={compact ? 'sm' : 'default'}
-        className="gap-2"
-        aria-invalid={rejectedError ? 'true' : undefined}
-        aria-describedby={rejectedError ? errorId : undefined}
-        onClick={(e) => {
-          e.stopPropagation();
-          openFilePicker();
-        }}
-      >
-        {buttonIcon}
-        <span>{resolvedButtonLabel}</span>
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size={compact ? 'sm' : 'default'}
+          className="gap-2"
+          aria-invalid={rejectedError ? 'true' : undefined}
+          aria-describedby={rejectedError ? errorId : undefined}
+          onClick={(e) => {
+            e.stopPropagation();
+            openFilePicker();
+          }}
+        >
+          {buttonIcon}
+          <span>{resolvedButtonLabel}</span>
+        </Button>
+        {!isCustomMode && accept.toLowerCase().includes('video') && (
+          <Button
+            type="button"
+            variant="ghost"
+            size={compact ? 'sm' : 'default'}
+            disabled={loadingSample}
+            className="gap-1.5 text-muted-foreground hover:text-foreground"
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleTrySampleVideo();
+            }}
+          >
+            {loadingSample ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
+            )}
+            <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
+          </Button>
+        )}
+      </div>
       {rejectedError && (
         <div
           id={errorId}

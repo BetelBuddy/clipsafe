@@ -2,12 +2,14 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
-import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles } from 'lucide-react';
+import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles, Sparkles, Loader2 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
+import { evaluateFileSizeGuard, evaluateFormatDecodeGuidance } from '@/lib/mediaGuards';
+import { MediaGuardBanner } from '@/components/MediaGuardBanner';
 import { LazyMediaImportModal, prefetchMediaImportModal } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { toast } from 'sonner';
@@ -29,6 +31,23 @@ export function MediaBin() {
   const [sortBy, setSortBy] = useState<SortMode>('date');
   const [gridView, setGridView] = useState(true);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
+
+  const handleTrySampleVideo = useCallback(async () => {
+    if (loadingSample) return;
+    setLoadingSample(true);
+    try {
+      const { generateSampleVideoFile } = await import('@/lib/sampleMedia');
+      const sampleFile = await generateSampleVideoFile();
+      const mediaList = await buildMediaFiles([sampleFile]);
+      importMediaBatchToTimeline(mediaList);
+      toast.success('Loaded offline sample video');
+    } catch {
+      toast.error('Could not create sample video in this browser');
+    } finally {
+      setLoadingSample(false);
+    }
+  }, [loadingSample, importMediaBatchToTimeline]);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -50,6 +69,13 @@ export function MediaBin() {
     if (mediaInputs.length > 0) {
       const mediaList = await buildMediaFiles(mediaInputs);
       importMediaBatchToTimeline(mediaList);
+      for (const item of mediaList) {
+        const sizeWarn = evaluateFileSizeGuard(item);
+        if (sizeWarn) toast.warning(sizeWarn.title, { description: sizeWarn.message });
+        const decodeFailed = item.type === 'video' && item.duration === 0 && item.width === 0;
+        const fmtGuide = evaluateFormatDecodeGuidance(item, { decodeFailed });
+        if (fmtGuide) toast.warning(fmtGuide.title, { description: fmtGuide.message });
+      }
     }
   }, [importMediaBatchToTimeline]);
 
@@ -66,6 +92,16 @@ export function MediaBin() {
     });
     return items;
   }, [mediaFiles, search, sortBy]);
+
+  const guardCandidate = useMemo(() => {
+    for (const item of mediaFiles) {
+      const decodeFailed = item.type === 'video' && item.duration === 0 && item.width === 0;
+      if (evaluateFileSizeGuard(item) || evaluateFormatDecodeGuidance(item, { decodeFailed })) {
+        return { item, decodeFailed };
+      }
+    }
+    return null;
+  }, [mediaFiles]);
 
   const TypeIcon = ({ type }: { type: string }) => {
     if (type === 'video') return <Film className="w-3.5 h-3.5 text-blue-400" />;
@@ -133,23 +169,54 @@ export function MediaBin() {
         </div>
       )}
 
+      {guardCandidate && (
+        <div className="px-2 pt-2">
+          <MediaGuardBanner
+            file={guardCandidate.item}
+            decodeFailed={guardCandidate.decodeFailed}
+            compact
+          />
+        </div>
+      )}
+
       <ScrollArea className="flex-1">
         {filtered.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="flex flex-col items-center justify-center h-44 w-full text-muted-foreground text-xs gap-2.5 p-4 hover:bg-accent/30 transition-colors cursor-pointer"
-          >
-            <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
-              <Upload className="w-5 h-5 opacity-60" />
-            </div>
-            <span className="font-medium">{search ? 'No results' : 'Import Media & Captions'}</span>
+          <div className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="flex flex-col items-center justify-center w-full rounded-lg gap-2.5 p-3 hover:bg-accent/30 transition-colors cursor-pointer"
+            >
+              <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
+                <Upload className="w-5 h-5 opacity-60" aria-hidden="true" />
+              </div>
+              <span className="font-medium">{search ? 'No results' : 'Import Media & Captions'}</span>
+              {!search && (
+                <span className="text-3xs opacity-70 text-center">
+                  Video, Audio, Images, SRT/VTT
+                </span>
+              )}
+            </button>
             {!search && (
-              <span className="text-3xs opacity-70 text-center">
-                Video, Audio, Images, SRT/VTT
-              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={loadingSample}
+                onClick={() => {
+                  void handleTrySampleVideo();
+                }}
+                className="h-7 text-3xs gap-1.5"
+              >
+                {loadingSample ? (
+                  <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="w-3 h-3" aria-hidden="true" />
+                )}
+                <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
+              </Button>
             )}
-          </button>
+          </div>
         ) : gridView ? (
           <div className="p-2 grid grid-cols-2 gap-1.5">
             {filtered.map((f) => (

@@ -9,7 +9,8 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { AppSidebar } from '@/components/AppSidebar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/utils';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { useVideoStore } from '@/stores/videoStore';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
 import { ToolIcon } from '@/components/ToolIcon';
 import { SEOHead } from '@/components/seo/SEOHead';
@@ -173,6 +174,17 @@ export default function AppLayout() {
   const location = useLocation();
 
   const isDark = resolvedTheme === 'dark';
+  const prevPathRef = useRef(location.pathname);
+
+  useEffect(() => {
+    if (prevPathRef.current !== location.pathname) {
+      prevPathRef.current = location.pathname;
+      if (useVideoStore.getState().outputUrl) {
+        useVideoStore.getState().resetOutput();
+      }
+    }
+  }, [location.pathname]);
+
   const currentToolId = location.pathname.replace(/^\/app\/?/, '').split('/')[0];
   const activeTool = useMemo(
     () => TOOLS.find((t) => t.id === currentToolId),

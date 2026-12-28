@@ -11,7 +11,7 @@ import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
-  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic, Wand2,
+  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -398,6 +398,18 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
             <Tooltip>
               <TooltipTrigger asChild>
+                <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground">
+                  <Link to="/app" aria-label="All Tools">
+                    <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>All Tools</span>
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Switch to standalone tools (/app)</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
                 <IconButton variant="ghost" className="h-7 w-7" onClick={() => setShowResetConfirm(true)} aria-label="New project">
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 </IconButton>
@@ -579,6 +591,10 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                   <Moon className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
                 )}
                 Switch to {theme === 'dark' ? 'light' : 'dark'} theme
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/app')}>
+                <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                All Tools
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate('/')}>
                 <Home className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
