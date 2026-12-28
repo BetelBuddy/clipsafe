@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   buildProviderRequest,
   sanitizeUntrustedContext,
-  buildIsolatedEditorContext,
+  buildTimelineContext,
   executeToolCall,
   streamAiChat,
 } from '@/lib/ai';
@@ -124,11 +124,11 @@ describe('Multi-AI provider adapters & security', () => {
       speed: 1,
     });
 
-    const ctx = buildIsolatedEditorContext();
-    expect(ctx).toContain('<untrusted_media_context>');
-    expect(ctx).toContain('</untrusted_media_context>');
+    const ctx = buildTimelineContext();
+    expect(ctx).toContain('<untrusted_timeline_data>');
+    expect(ctx).toContain('</untrusted_timeline_data>');
     // Ensure only one closing fence exists (no breakout)
-    expect(ctx.match(/<\/untrusted_media_context>/g)?.length).toBe(1);
+    expect(ctx.match(/<\/untrusted_timeline_data>/g)?.length).toBe(1);
   });
 
   it('generates valid OpenRouter OAuth PKCE verifier, S256 challenge, auth URL, and exchanges code', async () => {

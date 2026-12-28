@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { formatSRTTime, groupActiveCaptionWords } from '@/lib/subtitleUtils';
 
 export interface CaptionWord {
   id: string;
@@ -109,38 +110,15 @@ export function classifyWord(text: string): CaptionWord['type'] {
 }
 
 export function generateSRT(segments: CaptionSegment[]): string {
-  const activeWords = segments.flatMap((s) => s.words.filter((w) => !w.deleted && w.type !== 'silence'));
-  if (activeWords.length === 0) return '';
+  const groups = groupActiveCaptionWords(segments, { maxGapSeconds: 0.5, maxWordsPerGroup: 12 });
+  if (groups.length === 0) return '';
 
-  const lines: string[] = [];
-  let idx = 1;
-  let group: CaptionWord[] = [];
-
-  const flush = () => {
-    if (group.length === 0) return;
-    const start = formatSRTTime(group[0].start);
-    const end = formatSRTTime(group[group.length - 1].end);
-    const text = group.map((w) => w.text).join(' ');
-    lines.push(`${idx}\n${start} --> ${end}\n${text}\n`);
-    idx++;
-    group = [];
-  };
-
-  for (const w of activeWords) {
-    if (group.length > 0 && (w.start - group[group.length - 1].end > 0.5 || group.length >= 12)) {
-      flush();
-    }
-    group.push(w);
-  }
-  flush();
-
-  return lines.join('\n');
-}
-
-function formatSRTTime(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const ms = Math.round((seconds % 1) * 1000);
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+  return groups
+    .map((group, idx) => {
+      const start = formatSRTTime(group[0].start);
+      const end = formatSRTTime(group[group.length - 1].end);
+      const text = group.map((w) => w.text).join(' ');
+      return `${idx + 1}\n${start} --> ${end}\n${text}\n`;
+    })
+    .join('\n');
 }

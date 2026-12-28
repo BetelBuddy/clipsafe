@@ -126,45 +126,6 @@ export function buildCaptionsContext(): string {
   return lines.join('\n');
 }
 
-/** Build prompt-injection-isolated context about the current timeline & captions */
-export function buildIsolatedEditorContext(): string {
-  const state = useEditorStore.getState();
-  const captionState = useCaptionsStore.getState();
-
-  const clips = Object.values(state.clips);
-  const lines: string[] = [];
-  lines.push(`Canvas: ${state.aspectRatio}, ${state.fps}fps, Playhead: ${state.playhead.toFixed(2)}s`);
-  lines.push(`Tracks: ${state.tracks.map((t) => `${sanitizeUntrustedContext(t.label, 40)} (${t.type})`).join(', ')}`);
-
-  if (clips.length === 0) {
-    lines.push('Clips: None');
-  } else {
-    lines.push('Clips:');
-    clips.forEach((c) => {
-      const sel = state.selection.includes(c.id) ? ' [SELECTED]' : '';
-      const kfCount = useKeyframeStore.getState().getClipKeyframes(c.id).length;
-      const safeLabel = sanitizeUntrustedContext(c.label, 80);
-      lines.push(
-        `  - "${safeLabel}" (${c.type || 'video'}) on track ${c.trackId}: ${c.startOnTimeline.toFixed(1)}s-${(c.startOnTimeline + c.duration).toFixed(1)}s (dur: ${c.duration.toFixed(1)}s, speed: ${c.speed}x, opacity: ${c.opacity}, volume: ${c.volume}, filters: ${c.filters.length}, keyframes: ${kfCount})${sel}`
-      );
-    });
-  }
-
-  if (captionState.segments.length > 0) {
-    const allWords = captionState.segments.flatMap((s) => s.words);
-    const activeText = allWords
-      .filter((w) => !w.deleted && w.type !== 'silence')
-      .map((w) => w.text)
-      .join(' ');
-    lines.push(`Transcript words: ${allWords.length}`);
-    lines.push(`Transcript excerpt: "${sanitizeUntrustedContext(activeText, 1200)}"`);
-  } else {
-    lines.push('Transcript: None loaded');
-  }
-
-  return `\n\n<untrusted_media_context>\n${lines.join('\n')}\n</untrusted_media_context>`;
-}
-
 export const VIDEO_EDITOR_SYSTEM_PROMPT = `You are ClipSafe AI, a privacy-first browser video editing copilot. You help users edit videos on a multi-track timeline and generate titles, chapters, descriptions, and creative edits.
 
 SECURITY & DATA ISOLATION (NON-NEGOTIABLE):

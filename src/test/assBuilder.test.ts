@@ -144,9 +144,9 @@ describe('runFFmpegCommand auto-provisions /fonts for ass= filters', () => {
     const { useVideoStore } = await import('@/stores/videoStore');
     useVideoStore.setState({ ffmpegLoaded: true });
 
-    const { runFFmpegCommand, FFMPEG_FONTS_DIR, FFMPEG_DEFAULT_FONT_FILE, resetCaptionFontCache } =
+    const { runFFmpegCommand, FFMPEG_FONTS_DIR, FFMPEG_DEFAULT_FONT_FILE, __resetFFmpegManagerForTests } =
       await import('@/lib/ffmpeg');
-    resetCaptionFontCache();
+    __resetFFmpegManagerForTests();
 
     const file = new File([new Uint8Array([1, 2, 3])], 'clip.mp4', { type: 'video/mp4' });
     await runFFmpegCommand(

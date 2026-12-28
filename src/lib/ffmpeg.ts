@@ -149,12 +149,6 @@ export async function ensureCaptionFont(ffmpeg?: FFmpeg): Promise<boolean> {
   return fontProvisionPromise;
 }
 
-export function resetCaptionFontCache(): void {
-  fontProvisioned = false;
-  fontProvisionPromise = null;
-  captionFontInstances = new WeakSet<FFmpeg>();
-}
-
 export function loadFFmpeg(): Promise<FFmpeg> {
   const store = useVideoStore.getState();
 
@@ -347,97 +341,6 @@ async function safeDeleteFile(ffmpeg: FFmpeg, fileName: string): Promise<void> {
     await ffmpeg.deleteFile(fileName);
   } catch {
     /* Intentionally ignore missing or already-deleted virtual FS files */
-  }
-}
-
-// ==================== Composable Helpers (PR #29) ====================
-
-export type FFmpegInput = File | Blob | string | Uint8Array;
-
-export interface FFmpegRunResult {
-  url: string;
-  size: number;
-}
-
-export type FFmpegBatchRunner = (
-  args: string[],
-  outputFileName: string
-) => Promise<FFmpegRunResult>;
-
-export interface RunFFmpegToolOptions {
-  inputs: Record<string, FFmpegInput>;
-  args: string[];
-  outputFileName: string;
-  downloadFileName?: string;
-  processingLabel?: string;
-}
-
-export async function withFFmpegInputs<T>(
-  inputs: Record<string, FFmpegInput>,
-  callback: (run: FFmpegBatchRunner) => Promise<T>
-): Promise<T> {
-  const ffmpeg = await loadFFmpeg();
-  const writtenInputs: string[] = [];
-
-  try {
-    for (const [name, input] of Object.entries(inputs)) {
-      const data =
-        input instanceof Uint8Array || typeof input === 'string'
-          ? input
-          : await fetchFile(input);
-      await ffmpeg.writeFile(name, data);
-      writtenInputs.push(name);
-    }
-
-    const run: FFmpegBatchRunner = async (args, outputFileName) => {
-      try {
-        await ffmpeg.exec(args);
-        const data = await ffmpeg.readFile(outputFileName);
-        const rawData = data as unknown;
-        const blob = new Blob([rawData as BlobPart], { type: getMimeType(outputFileName) });
-        const url = URL.createObjectURL(blob);
-        return { url, size: blob.size };
-      } finally {
-        await safeDeleteFile(ffmpeg, outputFileName);
-      }
-    };
-
-    return await callback(run);
-  } finally {
-    for (const name of writtenInputs) {
-      await safeDeleteFile(ffmpeg, name);
-    }
-  }
-}
-
-export async function executeFFmpeg(
-  inputs: Record<string, FFmpegInput>,
-  args: string[],
-  outputFileName: string
-): Promise<FFmpegRunResult> {
-  return withFFmpegInputs(inputs, (run) => run(args, outputFileName));
-}
-
-export async function runFFmpegToolCommand({
-  inputs,
-  args,
-  outputFileName,
-  downloadFileName = outputFileName,
-  processingLabel,
-}: RunFFmpegToolOptions): Promise<FFmpegRunResult> {
-  const store = useVideoStore.getState();
-  store.setProcessing(true, processingLabel);
-
-  let succeeded = false;
-  try {
-    const result = await executeFFmpeg(inputs, args, outputFileName);
-    store.setOutput(result.url, result.size, downloadFileName);
-    succeeded = true;
-    return result;
-  } finally {
-    if (!succeeded) {
-      useVideoStore.getState().setProcessing(false);
-    }
   }
 }
 
@@ -926,6 +829,7 @@ export function __resetFFmpegManagerForTests(): void {
   fontMounted = false;
   fontProvisioned = false;
   fontProvisionPromise = null;
+  captionFontInstances = new WeakSet<FFmpeg>();
 }
 
 // ==================== Download & Formatting Helpers ====================
@@ -936,11 +840,6 @@ export function triggerDownload(url: string, filename: string) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
-
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  triggerDownload(url, filename);
 }
 
 export function formatBytes(bytes: number): string {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ToolsEffectsPanel } from '@/components/editor/ToolsEffectsPanel';
-import { buildCssFilterString } from '@/components/editor/PreviewPlayer';
+import { buildClipVisualEffects } from '@/lib/previewEngine';
 import { parseSubtitleText, generateVTT } from '@/lib/mediaImport';
 import { buildExportArgs, SOCIAL_EXPORT_PRESETS } from '@/lib/exportPipeline';
 import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
@@ -41,12 +41,12 @@ describe('ClipSafe tool-to-editor integration, subtitles & export pipeline', () 
     expect(applyButtons.length).toBeGreaterThan(0);
     fireEvent.click(applyButtons[0]);
 
-    const filters = useEditorStore.getState().clips['c1'].filters;
-    expect(filters.length).toBe(1);
-    expect(filters[0].type).toBe('blur');
+    const updatedClip = useEditorStore.getState().clips['c1'];
+    expect(updatedClip.filters.length).toBe(1);
+    expect(updatedClip.filters[0].type).toBe('blur');
 
-    const { cssFilter } = buildCssFilterString(filters);
-    expect(cssFilter).toContain('blur(');
+    const { filter } = buildClipVisualEffects(updatedClip, 0);
+    expect(filter).toContain('blur(');
   });
 
   it('parses SRT and VTT subtitles and exports WebVTT cleanly', () => {

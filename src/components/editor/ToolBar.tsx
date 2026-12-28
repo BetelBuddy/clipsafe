@@ -11,7 +11,7 @@ import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
-  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic,
+  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic, Wand2,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -186,6 +186,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const desktopOnly = isCompact ? 'hidden' : 'hidden xl:inline-flex';
   const desktopFlexOnly = isCompact ? 'hidden' : 'hidden xl:flex';
   const desktopBlockOnly = isCompact ? 'hidden' : 'hidden xl:block';
+  const mdInlineOnly = isCompact ? 'hidden' : 'hidden md:inline-flex';
 
   return (
     <>
@@ -193,18 +194,16 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
         ref={toolbarRef}
         className="min-h-11 py-1 border-b border-border flex items-center justify-between px-2 sm:px-2.5 gap-1 sm:gap-1.5 bg-card flex-shrink-0 w-full min-w-0"
       >
-        {/* Left: Brand, Project Name & Save Status */}
+        {/* Left: Home (Pinned), Project Name (Pinned) & Save Status */}
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 xl:flex-initial">
           <Link
             to="/"
-            className={cn(
-              'items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity shrink-0',
-              desktopFlexOnly,
-            )}
+            className="inline-flex items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity shrink-0"
             title="Back to Home"
+            aria-label="Back to Home"
           >
-            <Home className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-bold tracking-tight">ClipSafe</span>
+            <Home className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+            <span className={cn('text-xs font-bold tracking-tight', isCompact ? 'hidden' : 'hidden xl:inline')}>ClipSafe</span>
           </Link>
 
           <div className={cn('w-px h-4 bg-border shrink-0', desktopBlockOnly)} />
@@ -270,13 +269,13 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           )}
         </div>
 
-        {/* Desktop Secondary Editing Controls */}
-        <div className={cn('items-center gap-1 shrink-0', desktopFlexOnly)}>
-          <div className="w-px h-4 bg-border mx-0.5" />
+        {/* Undo/Redo (Pinned) + Desktop Secondary Editing Controls */}
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <div className={cn('w-px h-4 bg-border mx-0.5', desktopBlockOnly)} />
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton variant="ghost" className="h-7 w-7" onClick={undo} disabled={past.length === 0} aria-label="Undo">
+              <IconButton variant="ghost" className="h-7 w-7 shrink-0" onClick={undo} disabled={past.length === 0} aria-label="Undo">
                 <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
               </IconButton>
             </TooltipTrigger>
@@ -284,7 +283,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton variant="ghost" className="h-7 w-7" onClick={redo} disabled={future.length === 0} aria-label="Redo">
+              <IconButton variant="ghost" className="h-7 w-7 shrink-0" onClick={redo} disabled={future.length === 0} aria-label="Redo">
                 <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
               </IconButton>
             </TooltipTrigger>
@@ -293,7 +292,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton variant={snapEnabled ? 'secondary' : 'ghost'} className="h-7 w-7" onClick={toggleSnap} aria-label="Snap to edges" aria-pressed={snapEnabled}>
+              <IconButton variant={snapEnabled ? 'secondary' : 'ghost'} className={cn('h-7 w-7 shrink-0', desktopOnly)} onClick={toggleSnap} aria-label="Snap to edges" aria-pressed={snapEnabled}>
                 <Magnet className="w-3.5 h-3.5" aria-hidden="true" />
               </IconButton>
             </TooltipTrigger>
@@ -302,7 +301,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton variant="ghost" className="h-7 w-7" onClick={splitClipAtPlayhead} aria-label="Split at playhead">
+              <IconButton variant="ghost" className={cn('h-7 w-7 shrink-0', desktopOnly)} onClick={splitClipAtPlayhead} aria-label="Split at playhead">
                 <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
               </IconButton>
             </TooltipTrigger>
@@ -310,15 +309,15 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           </Tooltip>
         </div>
 
-        {/* Pinned Primary Actions + Desktop Transport/Utilities */}
+        {/* Right: Secondary Actions (md+) + Overflow Menu (Pinned <xl) + Export (Pinned) */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {/* Import (Pinned) */}
+          {/* Import (md+ inline; collapsed into overflow menu below md) */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 px-2 text-xs gap-1 shrink-0"
+                className={cn('h-7 px-2 text-xs gap-1 shrink-0', mdInlineOnly)}
                 onClick={() => setShowImportModal(true)}
                 onPointerEnter={prefetchMediaImportModal}
                 onFocus={prefetchMediaImportModal}
@@ -339,7 +338,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
             onChange={(e) => { handleImport(e.target.files); e.currentTarget.value = ''; }}
           />
 
-          {/* Transport Controls (Play/Pause Pinned, Skip Back/Forward Desktop) */}
+          {/* Transport Controls (Play/Pause md+ inline; Skip Back/Forward Desktop) */}
           <IconButton
             variant="ghost"
             className={cn('h-7 w-7 shrink-0', desktopOnly)}
@@ -350,7 +349,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           </IconButton>
           <IconButton
             variant="ghost"
-            className="h-7 w-7 shrink-0"
+            className={cn('h-7 w-7 shrink-0', mdInlineOnly)}
             onClick={handleTogglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -455,6 +454,27 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
 
+              <DropdownMenuItem
+                onSelect={() => setShowImportModal(true)}
+                onPointerEnter={prefetchMediaImportModal}
+                onFocus={prefetchMediaImportModal}
+              >
+                <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Import media
+                <DropdownMenuShortcut>I</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleTogglePlay}>
+                {isPlaying ? (
+                  <Pause className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                )}
+                {isPlaying ? 'Pause' : 'Play'}
+                <DropdownMenuShortcut>Space</DropdownMenuShortcut>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
               <DropdownMenuItem onSelect={undo} disabled={past.length === 0}>
                 <Undo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
                 Undo
@@ -508,8 +528,12 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                 }}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Properties panel
+                Inspector panel
               </DropdownMenuCheckboxItem>
+              <DropdownMenuItem onSelect={() => setActiveMobileTab('tools')}>
+                <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Effects &amp; Tools
+              </DropdownMenuItem>
               <DropdownMenuCheckboxItem
                 checked={showMediaBin}
                 onCheckedChange={() => {

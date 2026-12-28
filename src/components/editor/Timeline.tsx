@@ -24,7 +24,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Slider } from '@/components/ui/slider';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
+import { groupActiveCaptionWords } from '@/lib/subtitleUtils';
+import {
+  clampTransitionDuration,
+  getTransitionLabel,
+  normalizeTransitionType,
+  TRANSITION_PRESETS,
+} from '@/lib/transitions';
 import { toast } from 'sonner';
 
 const TRACK_HEADER_WIDTH = 148;
@@ -356,6 +364,213 @@ const TrackTypeIcon = ({ type }: { type: TrackType }) => {
   }
 };
 
+/* ───── Clickable Transition Seam Badges - MEMOIZED ───── */
+interface TransitionSeam {
+  key: string;
+  leftClipId: string;
+  rightClipId: string;
+  seamTime: number;
+  transitionType?: string;
+  duration: number;
+  maxDuration: number;
+}
+
+const TrackTransitionSeams = memo(function TrackTransitionSeams({
+  trackId,
+  trackType,
+  zoom,
+  locked,
+}: {
+  trackId: string;
+  trackType: TrackType;
+  zoom: number;
+  locked: boolean;
+}) {
+  const [openSeamKey, setOpenSeamKey] = useState<string | null>(null);
+  const setClipTransition = useEditorStore((s) => s.setClipTransition);
+
+  // Primitive string selector guarantees stable Object.is comparison and full render isolation per track
+  const seamSignature = useEditorStore((s) => {
+    if (trackType === 'audio') return '';
+    const parts: string[] = [];
+    for (const c of Object.values(s.clips)) {
+      if (c.trackId !== trackId) continue;
+      parts.push(
+        `${c.id}:${c.startOnTimeline}:${c.duration}:${c.transitionIn ?? ''}:${c.transitionOut ?? ''}:${c.transitionDuration ?? ''}`,
+      );
+    }
+    if (parts.length < 2) return '';
+    parts.sort();
+    return parts.join('|');
+  });
+
+  const seams = useMemo<TransitionSeam[]>(() => {
+    if (!seamSignature || trackType === 'audio') return [];
+    const clips = useEditorStore.getState().clips;
+    const trackClips = Object.values(clips)
+      .filter((c) => c.trackId === trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+    if (trackClips.length < 2) return [];
+
+    const out: TransitionSeam[] = [];
+    for (let i = 0; i < trackClips.length - 1; i++) {
+      const left = trackClips[i];
+      const right = trackClips[i + 1];
+      const leftEnd = left.startOnTimeline + left.duration;
+      if (Math.abs(right.startOnTimeline - leftEnd) > 0.15) continue;
+
+      const maxDuration = Math.max(0.05, Math.min(left.duration, right.duration) / 2);
+      const activeType =
+        normalizeTransitionType(right.transitionIn) ??
+        normalizeTransitionType(left.transitionOut);
+      const duration = activeType
+        ? clampTransitionDuration(
+            right.duration,
+            left.duration,
+            right.transitionDuration ?? left.transitionDuration,
+          )
+        : clampTransitionDuration(right.duration, left.duration, 0.5);
+
+      out.push({
+        key: `${left.id}__${right.id}`,
+        leftClipId: left.id,
+        rightClipId: right.id,
+        seamTime: right.startOnTimeline,
+        transitionType: activeType,
+        duration,
+        maxDuration: Number(maxDuration.toFixed(3)),
+      });
+    }
+    return out;
+  }, [seamSignature, trackId, trackType]);
+
+  useEffect(() => {
+    if (!openSeamKey) return;
+    const handleKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenSeamKey(null);
+    };
+    const handleClickOutside = () => setOpenSeamKey(null);
+    window.addEventListener('keydown', handleKey);
+    window.addEventListener('click', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('click', handleClickOutside);
+    };
+  }, [openSeamKey]);
+
+  if (seams.length === 0) return null;
+
+  return (
+    <>
+      {seams.map((seam) => {
+        const isOpen = openSeamKey === seam.key;
+        return (
+          <div
+            key={seam.key}
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-30"
+            style={{ left: seam.seamTime * zoom }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              disabled={locked}
+              data-testid={`transition-seam-${seam.rightClipId}`}
+              aria-expanded={isOpen}
+              aria-haspopup="dialog"
+              aria-label={
+                seam.transitionType
+                  ? `Edit ${getTransitionLabel(seam.transitionType)} transition (${seam.duration.toFixed(2)}s)`
+                  : 'Add transition between clips'
+              }
+              title={
+                seam.transitionType
+                  ? `${getTransitionLabel(seam.transitionType)} (${seam.duration.toFixed(2)}s)`
+                  : 'Add transition between clips'
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenSeamKey((prev) => (prev === seam.key ? null : seam.key));
+              }}
+              className={cn(
+                'h-5 min-w-5 px-1 rounded-full border text-3xs font-mono flex items-center justify-center gap-0.5 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                seam.transitionType
+                  ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+                  : 'bg-card/90 text-muted-foreground border-control-border hover:text-foreground hover:border-primary',
+              )}
+            >
+              <Sparkles className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+              {seam.transitionType && <span>{seam.duration.toFixed(1)}s</span>}
+            </button>
+            {isOpen && (
+              <div
+                role="dialog"
+                aria-label="Clip transition settings"
+                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-60 p-3 space-y-2.5 rounded-md border border-border bg-popover text-popover-foreground shadow-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold">Clip Transition</span>
+                  {seam.transitionType && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-1.5 text-3xs text-destructive hover:text-destructive"
+                      onClick={() => {
+                        setClipTransition(seam.rightClipId, 'in', undefined);
+                        setClipTransition(seam.leftClipId, 'out', undefined);
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  {TRANSITION_PRESETS.slice(0, 8).map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setClipTransition(seam.rightClipId, 'in', preset.id, seam.duration)}
+                      className={cn(
+                        'px-2 py-1 rounded text-3xs text-left border transition-colors truncate',
+                        seam.transitionType === preset.id
+                          ? 'bg-primary text-primary-foreground border-primary'
+                          : 'border-border hover:bg-accent text-foreground',
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                {seam.transitionType && (
+                  <div className="space-y-1 pt-1 border-t border-border">
+                    <div className="flex items-center justify-between text-3xs text-muted-foreground">
+                      <span>Duration</span>
+                      <span className="font-mono">
+                        {seam.duration.toFixed(2)}s (max {seam.maxDuration.toFixed(2)}s)
+                      </span>
+                    </div>
+                    <Slider
+                      aria-label="Transition duration"
+                      value={[seam.duration]}
+                      min={Math.min(0.1, seam.maxDuration)}
+                      max={seam.maxDuration}
+                      step={0.05}
+                      onValueChange={([v]) =>
+                        setClipTransition(seam.rightClipId, 'in', seam.transitionType, v)
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+});
+
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
   track, zoom, duration, trackIndex, allTracks, onSnapLine,
@@ -646,6 +861,12 @@ export const TrackRow = memo(function TrackRow({
             onDragStart={handleDragStart}
           />
         ))}
+        <TrackTransitionSeams
+          trackId={track.id}
+          trackType={track.type}
+          zoom={zoom}
+          locked={track.locked}
+        />
         {contextMenu && (
           <ClipContextMenu x={contextMenu.x} y={contextMenu.y} clipId={contextMenu.clipId} onClose={() => setContextMenu(null)} />
         )}
@@ -690,21 +911,13 @@ export const CaptionTrackRow = memo(function CaptionTrackRow({ zoom }: { zoom: n
   const segments = useCaptionsStore((s) => s.segments);
 
   const captionBlocks = useMemo(() => {
-    const allWords = segments.flatMap((s) => s.words.filter((w) => !w.deleted && w.type !== 'silence'));
-    const blocks: { text: string; start: number; end: number }[] = [];
-    let current: typeof allWords = [];
-
-    for (const w of allWords) {
-      if (current.length > 0 && (w.start - current[current.length - 1].end > 0.5 || current.length >= 10)) {
-        blocks.push({ text: current.map((cw) => cw.text).join(' '), start: current[0].start, end: current[current.length - 1].end });
-        current = [];
-      }
-      current.push(w);
-    }
-    if (current.length > 0) {
-      blocks.push({ text: current.map((cw) => cw.text).join(' '), start: current[0].start, end: current[current.length - 1].end });
-    }
-    return blocks;
+    return groupActiveCaptionWords(segments, { maxGapSeconds: 0.5, maxWordsPerGroup: 10 }).map(
+      (group) => ({
+        text: group.map((cw) => cw.text).join(' '),
+        start: group[0].start,
+        end: group[group.length - 1].end,
+      }),
+    );
   }, [segments]);
 
   if (segments.length === 0) return null;

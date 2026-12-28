@@ -13,6 +13,7 @@ import {
   EVEN_DIMENSIONS_SCALE_FILTER,
   buildEvenScaleFilter,
 } from './ffmpegSanitize';
+import { parseSubtitleBlocks } from './subtitleUtils';
 
 export {
   sanitizeFontPath,
@@ -384,30 +385,12 @@ export interface SubtitleCue {
  * Parses standard SRT and WebVTT subtitle text into timed cues.
  */
 export function parseSRT(text: string): SubtitleCue[] {
-  const blocks = text.replace(/\r\n/g, '\n').trim().split(/\n\n+/);
-  return blocks
-    .map((block, idx) => {
-      const lines = block.split('\n').filter((l) => l.trim().length > 0);
-      if (lines.length < 2) return null;
-      const timeIdx = lines.findIndex((l) => l.includes('-->'));
-      if (timeIdx === -1) return null;
-      const times = lines[timeIdx].match(
-        /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{3})/
-      );
-      if (!times) return null;
-      const start = +times[1] * 3600 + +times[2] * 60 + +times[3] + +times[4] / 1000;
-      const end = +times[5] * 3600 + +times[6] * 60 + +times[7] + +times[8] / 1000;
-      let subText = lines.slice(timeIdx + 1).join(' ');
-      let prev: string;
-      do {
-        prev = subText;
-        subText = subText.replace(/<[^>]+>/g, '');
-      } while (subText !== prev);
-      subText = subText.replace(/[<>]/g, '').trim();
-      if (!subText) return null;
-      return { id: idx + 1, start, end, text: subText };
-    })
-    .filter(Boolean) as SubtitleCue[];
+  return parseSubtitleBlocks(text).map((block) => ({
+    id: block.index,
+    start: block.start,
+    end: block.end,
+    text: block.text,
+  }));
 }
 
 // ==================== Log Parsers for Analysis Tools ====================

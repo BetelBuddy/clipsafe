@@ -1,15 +1,39 @@
 import { useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore, DEFAULT_CLIP_TRANSFORM } from '@/stores/editorStore';
+import { useEditorStore, DEFAULT_CLIP_TRANSFORM, type TextClipConfig } from '@/stores/editorStore';
 import { KeyframePropertyEditor } from './KeyframeTimeline';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { IconButton } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2 } from 'lucide-react';
+import {
+  Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
+  AlignLeft, AlignCenter, AlignRight, Sparkles,
+} from 'lucide-react';
+import {
+  clampTransitionDuration,
+  normalizeTransitionType,
+  TRANSITION_PRESETS,
+} from '@/lib/transitions';
 import { cn } from '@/lib/utils';
+
+const TEXT_FONT_FAMILIES = [
+  { label: 'Inter (Sans)', value: 'Inter, system-ui, sans-serif' },
+  { label: 'Poppins (Display)', value: 'Poppins, system-ui, sans-serif' },
+  { label: 'Georgia (Serif)', value: 'Georgia, serif' },
+  { label: 'JetBrains Mono', value: 'ui-monospace, SFMono-Regular, monospace' },
+];
+
+const TEXT_PRESETS: Array<{ value: NonNullable<TextClipConfig['preset']>; label: string }> = [
+  { value: 'title', label: 'Title' },
+  { value: 'subtitle', label: 'Subtitle' },
+  { value: 'lower-third', label: 'Lower Third' },
+  { value: 'callout', label: 'Callout' },
+];
 
 const CLIP_COLORS = [
   { value: 'hsl(217 91% 60%)', name: 'Blue' },
@@ -43,7 +67,7 @@ export function PropertiesPanel() {
   const baseId = useId();
   const {
     selection, clips, updateClip, updateClipTransform,
-    addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed,
+    addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -55,6 +79,7 @@ export function PropertiesPanel() {
       setClipOpacity: s.setClipOpacity,
       setClipVolume: s.setClipVolume,
       setClipSpeed: s.setClipSpeed,
+      setClipTransition: s.setClipTransition,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
@@ -96,31 +121,58 @@ export function PropertiesPanel() {
           />
         </div>
 
-        {/* Text Clip Editor */}
+        {/* Text Clip Editor (all 8 TextClipConfig fields) */}
         {selectedClip.type === 'text' && selectedClip.textContent && (
-          <div className="space-y-2 p-2.5 rounded-md border border-border bg-muted/20">
-            <Label htmlFor={`${baseId}-text`} className="text-3xs font-semibold uppercase text-muted-foreground block">Text Content</Label>
-            <Input
-              id={`${baseId}-text`}
-              value={selectedClip.textContent.text}
-              onChange={(e) =>
-                updateClip(
-                  clipId,
-                  {
-                    label: e.target.value.slice(0, 24) || 'Text',
-                    textContent: { ...selectedClip.textContent!, text: e.target.value },
-                  },
-                  false,
-                )
-              }
-              className="h-7 text-xs"
-            />
+          <div className="space-y-2.5 p-2.5 rounded-md border border-border bg-muted/20">
+            <div>
+              <Label htmlFor={`${baseId}-text`} className="text-3xs font-semibold uppercase text-muted-foreground block mb-1">Text Content</Label>
+              <Input
+                id={`${baseId}-text`}
+                value={selectedClip.textContent.text}
+                onChange={(e) =>
+                  updateClip(
+                    clipId,
+                    {
+                      label: e.target.value.slice(0, 24) || 'Text',
+                      textContent: { ...selectedClip.textContent!, text: e.target.value },
+                    },
+                    false,
+                  )
+                }
+                className="h-7 text-xs"
+              />
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label htmlFor={`${baseId}-fontfamily`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Family</Label>
+                <Select
+                  value={selectedClip.textContent.fontFamily}
+                  onValueChange={(value) =>
+                    updateClip(
+                      clipId,
+                      { textContent: { ...selectedClip.textContent!, fontFamily: value } },
+                      false,
+                    )
+                  }
+                >
+                  <SelectTrigger id={`${baseId}-fontfamily`} className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TEXT_FONT_FAMILIES.map((f) => (
+                      <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <Label htmlFor={`${baseId}-fontsize`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Size</Label>
                 <Input
                   id={`${baseId}-fontsize`}
                   type="number"
+                  min={8}
+                  max={240}
                   value={selectedClip.textContent.fontSize}
                   onChange={(e) =>
                     updateClip(
@@ -132,12 +184,15 @@ export function PropertiesPanel() {
                   className="h-7 text-xs font-mono"
                 />
               </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label htmlFor={`${baseId}-textcolor`} className="text-3xs font-normal text-muted-foreground block mb-1">Color</Label>
+                <Label htmlFor={`${baseId}-textcolor`} className="text-3xs font-normal text-muted-foreground block mb-1">Text Color</Label>
                 <Input
                   id={`${baseId}-textcolor`}
                   type="color"
-                  value={selectedClip.textContent.color}
+                  value={selectedClip.textContent.color.startsWith('#') ? selectedClip.textContent.color : '#ffffff'}
                   onChange={(e) =>
                     updateClip(
                       clipId,
@@ -148,6 +203,99 @@ export function PropertiesPanel() {
                   className="h-7 p-0.5"
                 />
               </div>
+              <div>
+                <Label htmlFor={`${baseId}-bgcolor`} className="text-3xs font-normal text-muted-foreground block mb-1">Background Color</Label>
+                <Input
+                  id={`${baseId}-bgcolor`}
+                  value={selectedClip.textContent.backgroundColor}
+                  onChange={(e) =>
+                    updateClip(
+                      clipId,
+                      { textContent: { ...selectedClip.textContent!, backgroundColor: e.target.value } },
+                      false,
+                    )
+                  }
+                  placeholder="rgba(0,0,0,0.45) or transparent"
+                  className="h-7 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 items-end">
+              <div>
+                <span id={`${baseId}-align`} className="text-3xs font-normal text-muted-foreground block mb-1">Alignment</span>
+                <ToggleGroup
+                  type="single"
+                  value={selectedClip.textContent.align}
+                  onValueChange={(val) => {
+                    if (val === 'left' || val === 'center' || val === 'right') {
+                      updateClip(
+                        clipId,
+                        { textContent: { ...selectedClip.textContent!, align: val } },
+                        false,
+                      );
+                    }
+                  }}
+                  aria-labelledby={`${baseId}-align`}
+                  className="justify-start gap-1"
+                >
+                  <ToggleGroupItem value="left" aria-label="Align left" className="h-7 w-7 p-0">
+                    <AlignLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="center" aria-label="Align center" className="h-7 w-7 p-0">
+                    <AlignCenter className="w-3.5 h-3.5" aria-hidden="true" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="right" aria-label="Align right" className="h-7 w-7 p-0">
+                    <AlignRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+              <div className="flex items-center justify-between h-7 px-2 rounded border border-control-border bg-background">
+                <Label htmlFor={`${baseId}-bold`} className="text-3xs font-normal text-muted-foreground">Bold</Label>
+                <Switch
+                  id={`${baseId}-bold`}
+                  checked={selectedClip.textContent.bold}
+                  onCheckedChange={(checked) =>
+                    updateClip(
+                      clipId,
+                      { textContent: { ...selectedClip.textContent!, bold: checked } },
+                      false,
+                    )
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor={`${baseId}-preset`} className="text-3xs font-normal text-muted-foreground block mb-1">Text Preset</Label>
+              <Select
+                value={selectedClip.textContent.preset ?? 'title'}
+                onValueChange={(value) => {
+                  const preset = value as NonNullable<TextClipConfig['preset']>;
+                  const presetPatch: Partial<TextClipConfig> =
+                    preset === 'title'
+                      ? { preset, fontSize: 56, bold: true, align: 'center' }
+                      : preset === 'subtitle'
+                        ? { preset, fontSize: 32, bold: false, align: 'center' }
+                        : preset === 'lower-third'
+                          ? { preset, fontSize: 28, bold: true, align: 'left' }
+                          : { preset, fontSize: 36, bold: true, align: 'center' };
+                  updateClip(
+                    clipId,
+                    { textContent: { ...selectedClip.textContent!, ...presetPatch } },
+                    false,
+                  );
+                }}
+              >
+                <SelectTrigger id={`${baseId}-preset`} className="h-7 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TEXT_PRESETS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         )}
@@ -269,6 +417,73 @@ export function PropertiesPanel() {
                 <Slider aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeOut ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeOut: v }, false)} min={0} max={5} step={0.1} />
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Transitions */}
+        {selectedClip.type !== 'audio' && (
+          <div className="space-y-2.5 pt-2 border-t border-border/60">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" />
+              Transitions
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label htmlFor={`${baseId}-trans-in`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition In</Label>
+                <Select
+                  value={normalizeTransitionType(selectedClip.transitionIn) ?? 'none'}
+                  onValueChange={(val) =>
+                    setClipTransition(clipId, 'in', val === 'none' ? undefined : val, selectedClip.transitionDuration)
+                  }
+                >
+                  <SelectTrigger id={`${baseId}-trans-in`} className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {TRANSITION_PRESETS.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor={`${baseId}-trans-out`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition Out</Label>
+                <Select
+                  value={normalizeTransitionType(selectedClip.transitionOut) ?? 'none'}
+                  onValueChange={(val) =>
+                    setClipTransition(clipId, 'out', val === 'none' ? undefined : val, selectedClip.transitionDuration)
+                  }
+                >
+                  <SelectTrigger id={`${baseId}-trans-out`} className="h-7 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {TRANSITION_PRESETS.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {(normalizeTransitionType(selectedClip.transitionIn) || normalizeTransitionType(selectedClip.transitionOut)) && (
+              <div>
+                <Label id={`${baseId}-trans-dur`} className="text-3xs font-normal text-muted-foreground block mb-1">
+                  Transition Duration: {clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration).toFixed(2)}s
+                </Label>
+                <Slider
+                  aria-labelledby={`${baseId}-trans-dur`}
+                  value={[clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration)]}
+                  min={Math.min(0.1, Math.max(0.05, selectedClip.duration / 2))}
+                  max={Math.max(0.1, selectedClip.duration / 2)}
+                  step={0.05}
+                  onValueChange={([v]) =>
+                    updateClip(clipId, { transitionDuration: v }, false)
+                  }
+                />
+              </div>
+            )}
           </div>
         )}
 

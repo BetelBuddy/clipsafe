@@ -120,18 +120,28 @@ export function ExportModal({ onClose }: Props) {
 
     setExporting(true);
     setExportError(null);
-    const { args, outputFileName, virtualFiles } = buildExportArgs(exportOptions);
+    const { args, outputFileName, virtualFiles, inputClipIds } = buildExportArgs(exportOptions);
 
     const result = await runFFmpegSession(
       { label: 'Exporting video...', showOverlay: false },
       async ({ ffmpeg, trackFile, exec }) => {
-        trackFile('input');
         trackFile(outputFileName);
         for (const vf of virtualFiles) {
           trackFile(vf.name);
         }
 
-        await ffmpeg.writeFile('input', await fetchFile(media.file));
+        if (inputClipIds && inputClipIds.length > 1) {
+          for (let i = 0; i < inputClipIds.length; i++) {
+            const c = clips[inputClipIds[i]];
+            const clipMedia = c ? mediaFiles.find((m) => m.id === c.sourceFileId) : media;
+            const targetName = `input${i}`;
+            trackFile(targetName);
+            await ffmpeg.writeFile(targetName, await fetchFile((clipMedia ?? media).file));
+          }
+        } else {
+          trackFile('input');
+          await ffmpeg.writeFile('input', await fetchFile(media.file));
+        }
 
         if (virtualFiles.length > 0) {
           await ensureCaptionFont(ffmpeg);

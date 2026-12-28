@@ -16,6 +16,12 @@ import {
   type AssDialogueEvent,
 } from '@/lib/assBuilder';
 import { escapeDrawtext, sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
+import { groupActiveCaptionWords } from '@/lib/subtitleUtils';
+import {
+  clampTransitionDuration,
+  normalizeTransitionType,
+  resolveXfadeTransition,
+} from '@/lib/transitions';
 
 export { colorToAss, escapeAssText, formatAssTimestamp };
 
@@ -64,6 +70,7 @@ export interface ExportBuildResult {
   args: string[];
   outputFileName: string;
   virtualFiles: ExportVirtualFile[];
+  inputClipIds?: string[];
 }
 
 export interface CaptionWordGroupItem {
@@ -137,26 +144,9 @@ export function mapFilter(f: FilterConfig): string | null {
 
 /** Group caption words into display chunks (by sentence boundaries / pauses) */
 export function groupCaptionWords(segments: CaptionSegment[]): CaptionWordGroupItem[][] {
-  const allWords = segments.flatMap((s) =>
-    s.words.filter((w) => !w.deleted && w.type !== 'silence')
+  return groupActiveCaptionWords(segments, { maxGapSeconds: 0.5, maxWordsPerGroup: 10 }).map(
+    (group) => group.map((w) => ({ text: w.text, start: w.start, end: w.end })),
   );
-
-  const groups: CaptionWordGroupItem[][] = [];
-  let current: CaptionWordGroupItem[] = [];
-
-  for (const w of allWords) {
-    if (current.length > 0) {
-      const gap = w.start - current[current.length - 1].end;
-      if (gap > 0.5 || current.length >= 10) {
-        groups.push(current);
-        current = [];
-      }
-    }
-    current.push({ text: w.text, start: w.start, end: w.end });
-  }
-  if (current.length > 0) groups.push(current);
-
-  return groups;
 }
 
 /**
@@ -236,13 +226,172 @@ export function isWebCodecsSupported(): boolean {
   return typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined';
 }
 
+/**
+ * Compile a text-track clip's `textContent` into an FFmpeg `drawtext` filter expression.
+ */
+export function buildTextClipDrawtextFilter(clip: Clip, trimOffset = 0): string | null {
+  const cfg = clip.textContent;
+  if (!cfg || !cfg.text.trim()) return null;
+
+  const text = escapeDrawtext(cfg.text);
+  const scale = clip.transform?.scale ?? 1;
+  const fontSize = Math.round(sanitizeNumber(cfg.fontSize * scale, 48, 8, 240));
+  const color = sanitizeColor(cfg.color, 'white');
+  const offsetX = sanitizeNumber(clip.transform?.x ?? 0, 0, -100, 100);
+  const offsetY = sanitizeNumber(clip.transform?.y ?? 0, 0, -100, 100);
+
+  let xExpr = `(w-text_w)/2+(${offsetX}/100)*w`;
+  if (cfg.align === 'left') {
+    xExpr = `w*0.08+(${offsetX}/100)*w`;
+  } else if (cfg.align === 'right') {
+    xExpr = `w*0.92-text_w+(${offsetX}/100)*w`;
+  }
+  const yExpr = `(h-text_h)/2+(${offsetY}/100)*h`;
+
+  const parts = [
+    `text=${text}`,
+    `fontsize=${fontSize}`,
+    `fontcolor=${color}`,
+    `x=${xExpr}`,
+    `y=${yExpr}`,
+  ];
+
+  const bg = cfg.backgroundColor?.trim();
+  if (bg && bg.toLowerCase() !== 'transparent') {
+    const safeBg = sanitizeColor(bg, 'black@0.45');
+    parts.push('box=1', `boxcolor=${safeBg}`, 'boxborderw=8');
+  }
+
+  const start = Math.max(0, clip.startOnTimeline - trimOffset);
+  const end = Math.max(start + 0.05, clip.startOnTimeline + clip.duration - trimOffset);
+  parts.push(`enable='between(t,${start.toFixed(3)},${end.toFixed(3)})'`);
+
+  return `drawtext=${parts.join(':')}`;
+}
+
 /** Build complete FFmpeg args from editor state */
 export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   const { clips, format, quality, resolution, burnCaptions, captions, captionStyle, fps } = options;
   const args: string[] = [];
   const virtualFiles: ExportVirtualFile[] = [];
 
-  const clip = clips[0];
+  const textClips = clips.filter((c) => c.type === 'text' && c.textContent && c.textContent.text.trim().length > 0);
+  const visualClips = clips
+    .filter((c) => c.type !== 'text' && c.type !== 'audio')
+    .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+
+  const hasMultiClipTransitions =
+    format !== 'mp3' &&
+    visualClips.length >= 2 &&
+    visualClips.some(
+      (c, idx) =>
+        (idx > 0 && Boolean(normalizeTransitionType(c.transitionIn))) ||
+        (idx < visualClips.length - 1 && Boolean(normalizeTransitionType(c.transitionOut))),
+    );
+
+  // Multi-clip xfade transition export graph
+  if (hasMultiClipTransitions) {
+    const inputClipIds = visualClips.map((c) => c.id);
+    for (let i = 0; i < visualClips.length; i++) {
+      const vc = visualClips[i];
+      const ts = sanitizeNumber(vc.trimStart, 0, 0, 86400);
+      const dur = sanitizeNumber(vc.duration, 5, 0.1, 86400);
+      if (ts > 0) args.push('-ss', ts.toFixed(3));
+      args.push('-t', dur.toFixed(3));
+      args.push('-i', `input${i}`);
+    }
+
+    const resMatch = resolution !== 'original' ? /^(\d+)x(\d+)$/.exec(resolution) : null;
+    const scaleW = resMatch ? Math.round(sanitizeNumber(resMatch[1], 1920, 16, 7680)) : 1920;
+    const scaleH = resMatch ? Math.round(sanitizeNumber(resMatch[2], 1080, 16, 4320)) : 1080;
+    const targetFps = fps && fps > 0 ? fps : 30;
+    const normFilter = `scale=${scaleW}:${scaleH}:force_original_aspect_ratio=decrease,pad=${scaleW}:${scaleH}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${targetFps},format=yuv420p`;
+
+    const graphParts: string[] = [];
+    for (let i = 0; i < visualClips.length; i++) {
+      const vc = visualClips[i];
+      const perClipFilters: string[] = [];
+      const clipSpeed = clampClipSpeed(vc.speed);
+      if (clipSpeed !== 1) perClipFilters.push(`setpts=PTS/${clipSpeed}`);
+      if (vc.transform?.flipH) perClipFilters.push('hflip');
+      if (vc.transform?.flipV) perClipFilters.push('vflip');
+      for (const f of vc.filters) {
+        const mapped = mapFilter(f);
+        if (mapped) perClipFilters.push(mapped);
+      }
+      perClipFilters.push(normFilter);
+      graphParts.push(`[${i}:v]${perClipFilters.join(',')}[v${i}]`);
+    }
+
+    let currentLabel = 'v0';
+    let timelineCursor = visualClips[0].duration;
+    for (let i = 1; i < visualClips.length; i++) {
+      const prevClip = visualClips[i - 1];
+      const nextClip = visualClips[i];
+      const transitionId =
+        normalizeTransitionType(nextClip.transitionIn) ??
+        normalizeTransitionType(prevClip.transitionOut);
+      const xfadeType = resolveXfadeTransition(transitionId);
+      const dur = transitionId
+        ? clampTransitionDuration(
+            nextClip.duration,
+            prevClip.duration,
+            nextClip.transitionDuration ?? prevClip.transitionDuration,
+          )
+        : 0.05;
+      const offset = Math.max(0, timelineCursor - dur);
+      const outLabel = `xf${i}`;
+      graphParts.push(
+        `[${currentLabel}][v${i}]xfade=transition=${xfadeType}:duration=${dur.toFixed(3)}:offset=${offset.toFixed(3)}[${outLabel}]`,
+      );
+      currentLabel = outLabel;
+      timelineCursor = offset + nextClip.duration;
+    }
+
+    const postFilters: string[] = [];
+    for (const tc of textClips) {
+      const dt = buildTextClipDrawtextFilter(tc, 0);
+      if (dt) postFilters.push(dt);
+    }
+
+    if (burnCaptions && captions.length > 0) {
+      const groups = groupCaptionWords(captions);
+      if (groups.length > 0) {
+        const assContent = buildCaptionsAss(groups, captionStyle);
+        if (assContent.includes('\nDialogue:')) {
+          virtualFiles.push({ name: CAPTIONS_ASS_FILE, content: assContent });
+          postFilters.push(buildAssFilter(CAPTIONS_ASS_FILE, FFMPEG_FONTS_DIR));
+        }
+      }
+    }
+
+    if (postFilters.length > 0) {
+      graphParts.push(`[${currentLabel}]${postFilters.join(',')}[vout]`);
+      currentLabel = 'vout';
+    }
+
+    args.push('-filter_complex', graphParts.join(';'), '-map', `[${currentLabel}]`, '-map', '0:a?');
+
+    if (format === 'gif') {
+      const gifFps = Math.min(fps || 15, 24);
+      args.push('-r', String(gifFps), '-loop', '0', 'output.gif');
+      return { args, outputFileName: 'output.gif', virtualFiles, inputClipIds };
+    }
+
+    if (fps && fps > 0) args.push('-r', String(fps));
+    const crf = options.crf ?? CRF_MAP[quality] ?? 23;
+    if (format === 'mp4' || format === 'mov') {
+      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast', '-c:a', 'aac');
+    } else if (format === 'webm') {
+      args.push('-c:v', 'libvpx-vp9', '-crf', crf.toString(), '-b:v', '0');
+    }
+
+    const outputFileName = `output.${format}`;
+    args.push(outputFileName);
+    return { args, outputFileName, virtualFiles, inputClipIds };
+  }
+
+  const clip = visualClips[0] ?? clips[0];
   let trimStart = 0;
   let trimDuration: number | undefined;
 
@@ -306,6 +455,31 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       const mapped = mapFilter(f);
       if (mapped) videoFilters.push(mapped);
     }
+
+    // Single-clip native transitions
+    const transIn = normalizeTransitionType(clip.transitionIn);
+    if (transIn) {
+      const d = clampTransitionDuration(clip.duration, undefined, clip.transitionDuration);
+      if (d > 0) {
+        const colorSuffix = transIn === 'fade-white' ? ':color=white' : '';
+        videoFilters.push(`fade=t=in:st=0:d=${d.toFixed(3)}${colorSuffix}`);
+      }
+    }
+    const transOut = normalizeTransitionType(clip.transitionOut);
+    if (transOut) {
+      const d = clampTransitionDuration(clip.duration, undefined, clip.transitionDuration);
+      if (d > 0) {
+        const st = Math.max(0, clip.duration - d);
+        const colorSuffix = transOut === 'fade-white' ? ':color=white' : '';
+        videoFilters.push(`fade=t=out:st=${st.toFixed(3)}:d=${d.toFixed(3)}${colorSuffix}`);
+      }
+    }
+  }
+
+  // Active text-track clip overlays
+  for (const tc of textClips) {
+    const dt = buildTextClipDrawtextFilter(tc, trimStart);
+    if (dt) videoFilters.push(dt);
   }
 
   // Captions (single ASS subtitle filter instead of O(K) drawtext nodes)

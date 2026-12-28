@@ -2,7 +2,6 @@ import { Suspense, useState, type ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
 import { PreviewPlayer } from './PreviewPlayer';
-import { PropertiesPanel } from './PropertiesPanel';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
 import {
@@ -10,9 +9,11 @@ import {
   LazyCaptionsPanel,
   LazyDraftRecoveryBanner,
   LazyKeyboardShortcutsModal,
+  LazyPropertiesPanel,
   LazyToolsEffectsPanel,
   prefetchAiChat,
   prefetchCaptionsPanel,
+  prefetchPropertiesPanel,
   prefetchToolsEffectsPanel,
 } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
@@ -157,7 +158,9 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                 </div>
                 <div className="flex-1 min-h-0 overflow-hidden">
                   {rightTab === 'inspector' ? (
-                    <PropertiesPanel />
+                    <LazyPanelBoundary panelName="Inspector">
+                      <LazyPropertiesPanel />
+                    </LazyPanelBoundary>
                   ) : (
                     <LazyPanelBoundary panelName="AI Copilot">
                       <LazyAiChat />
@@ -183,6 +186,7 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
 function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
   const activeMobileTab = useLayoutStore((s) => s.activeMobileTab);
   const setActiveMobileTab = useLayoutStore((s) => s.setActiveMobileTab);
+  const hasSelection = useEditorStore((s) => s.selection.length > 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-background w-full min-w-0">
@@ -197,8 +201,17 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
             <TabsContent value="preview" className="h-full m-0"><PreviewPlayer /></TabsContent>
             <TabsContent value="timeline" className="h-full m-0"><Timeline /></TabsContent>
-            <TabsContent value="properties" className="h-full m-0"><PropertiesPanel /></TabsContent>
             <TabsContent value="media" className="h-full m-0"><MediaBin /></TabsContent>
+            <TabsContent value="tools" className="h-full m-0">
+              <LazyPanelBoundary panelName="Effects & Tools">
+                <LazyToolsEffectsPanel />
+              </LazyPanelBoundary>
+            </TabsContent>
+            <TabsContent value="properties" className="h-full m-0">
+              <LazyPanelBoundary panelName="Inspector">
+                <LazyPropertiesPanel />
+              </LazyPanelBoundary>
+            </TabsContent>
             <TabsContent value="captions" className="h-full m-0">
               <LazyPanelBoundary panelName="Captions">
                 <LazyCaptionsPanel />
@@ -224,11 +237,34 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
               <TabsTrigger scrollable value="timeline" className="gap-1.5 text-xs px-3 py-1.5">
                 <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Timeline
               </TabsTrigger>
-              <TabsTrigger scrollable value="properties" className="gap-1.5 text-xs px-3 py-1.5">
-                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Properties
-              </TabsTrigger>
               <TabsTrigger scrollable value="media" className="gap-1.5 text-xs px-3 py-1.5">
                 <FolderOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Media
+              </TabsTrigger>
+              <TabsTrigger
+                scrollable
+                value="tools"
+                className="gap-1.5 text-xs px-3 py-1.5"
+                onPointerEnter={prefetchToolsEffectsPanel}
+                onFocus={prefetchToolsEffectsPanel}
+              >
+                <Wand2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Effects
+              </TabsTrigger>
+              <TabsTrigger
+                scrollable
+                value="properties"
+                className="gap-1.5 text-xs px-3 py-1.5 relative"
+                onPointerEnter={prefetchPropertiesPanel}
+                onFocus={prefetchPropertiesPanel}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Inspector</span>
+                {hasSelection && (
+                  <span
+                    data-testid="mobile-inspector-selection-dot"
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"
+                  />
+                )}
               </TabsTrigger>
               <TabsTrigger
                 scrollable

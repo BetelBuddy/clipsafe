@@ -7,7 +7,7 @@ export interface PanelSizes {
   timeline: number;
 }
 
-export type MobileEditorTab = 'preview' | 'timeline' | 'properties' | 'media' | 'captions' | 'ai';
+export type MobileEditorTab = 'preview' | 'timeline' | 'media' | 'tools' | 'properties' | 'captions' | 'ai';
 
 interface LayoutState {
   panelSizes: PanelSizes;

@@ -6,7 +6,6 @@ import {
   DEFAULT_CLIP_TRANSFORM,
   type AspectRatio,
   type Clip,
-  type FilterConfig,
 } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
@@ -22,6 +21,9 @@ import {
   buildClipVisualEffects,
   clampMediaPlaybackRate,
   clampMediaVolume,
+  computeTextOverlayArrowNudge,
+  computeTextOverlayDragPosition,
+  computeTextOverlayScale,
   evaluateTimelineAtPlayhead,
   extractActiveTextOverlays,
   formatShuttleIndicator,
@@ -38,66 +40,6 @@ import { toast } from 'sonner';
 const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4, 8];
 const ASPECT_RATIOS: AspectRatio[] = ['16:9', '9:16', '1:1', '4:5'];
 const REVERSE_SEEK_THROTTLE_MS = 66;
-
-/** Convert clip FilterConfig array into live CSS filter string + vignette intensity */
-// eslint-disable-next-line react-refresh/only-export-components
-export function buildCssFilterString(filters: FilterConfig[], extraBlur = 0): { cssFilter: string; vignette: number } {
-  const parts: string[] = [];
-  let vignette = 0;
-
-  for (const f of filters) {
-    const p = f.params;
-    switch (f.type) {
-      case 'blur':
-        parts.push(`blur(${Number(p.intensity ?? p.radius ?? 5)}px)`);
-        break;
-      case 'brightness':
-        parts.push(`brightness(${1 + Number(p.value ?? 0)})`);
-        break;
-      case 'contrast':
-        parts.push(`contrast(${Number(p.value ?? 1)})`);
-        break;
-      case 'saturation':
-        parts.push(`saturate(${Number(p.value ?? 1)})`);
-        break;
-      case 'color-adjust': {
-        const b = 1 + Number(p.brightness ?? 0);
-        const c = Number(p.contrast ?? 1);
-        const s = Number(p.saturation ?? 1);
-        parts.push(`brightness(${b}) contrast(${c}) saturate(${s})`);
-        break;
-      }
-      case 'hue-shift':
-        parts.push(`hue-rotate(${Number(p.value ?? 0)}deg)`);
-        break;
-      case 'sepia':
-        parts.push('sepia(1)');
-        break;
-      case 'vintage':
-        parts.push('sepia(0.35) contrast(1.15) saturate(0.8) brightness(0.95)');
-        break;
-      case 'grayscale':
-      case 'black-white':
-        parts.push('grayscale(1)');
-        break;
-      case 'invert':
-      case 'negate':
-        parts.push('invert(1)');
-        break;
-      case 'sharpen':
-        parts.push('contrast(1.12)');
-        break;
-      case 'vignette':
-        vignette = Math.max(vignette, Number(p.intensity ?? p.angle ?? 0.5));
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (extraBlur > 0) parts.push(`blur(${extraBlur}px)`);
-  return { cssFilter: parts.join(' '), vignette };
-}
 
 function getClipKeyframeProps(clipId: string, playhead: number): Record<string, number> {
   const kfStore = useKeyframeStore.getState();
@@ -202,7 +144,7 @@ export function PreviewPlayer() {
   const {
     setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
     playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips,
-    tracks, aspectRatio, setAspectRatio, fps, updateClipTransform,
+    tracks, aspectRatio, setAspectRatio, fps, updateClipTransform, updateClip, selectClip,
   } = useEditorStore(
     useShallow((s) => ({
       setPlayhead: s.setPlayhead,
@@ -220,6 +162,8 @@ export function PreviewPlayer() {
       setAspectRatio: s.setAspectRatio,
       fps: s.fps,
       updateClipTransform: s.updateClipTransform,
+      updateClip: s.updateClip,
+      selectClip: s.selectClip,
     })),
   );
 
@@ -243,6 +187,8 @@ export function PreviewPlayer() {
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
   const [showCaptionProps, setShowCaptionProps] = useState(false);
   const [transformMode, setTransformMode] = useState(true);
+  const [editingTextClipId, setEditingTextClipId] = useState<string | null>(null);
+  const [editingTextDraft, setEditingTextDraft] = useState('');
 
   const volumeRef = useRef(volume);
   const mutedRef = useRef(muted);
@@ -602,6 +548,73 @@ export function PreviewPlayer() {
     window.addEventListener('mouseup', onUp);
   };
 
+  // Interactive on-canvas drag to reposition a text clip
+  const handleTextOverlayDrag = (e: React.PointerEvent, tc: Clip) => {
+    if (editingTextClipId === tc.id) return;
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    selectClip(tc.id);
+    if (!stageRef.current) return;
+
+    const rect = stageRef.current.getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const init = tc.transform || DEFAULT_CLIP_TRANSFORM;
+
+    const onMove = (pe: PointerEvent) => {
+      const next = computeTextOverlayDragPosition(
+        init.x,
+        init.y,
+        pe.clientX - startX,
+        pe.clientY - startY,
+        rect.width,
+        rect.height,
+      );
+      updateClipTransform(tc.id, next);
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  // Interactive corner drag to resize a text clip
+  const handleTextOverlayResize = (e: React.PointerEvent, tc: Clip) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const initScale = tc.transform?.scale ?? 1;
+
+    const onMove = (pe: PointerEvent) => {
+      const nextScale = computeTextOverlayScale(
+        initScale,
+        pe.clientX - startX,
+        pe.clientY - startY,
+      );
+      updateClipTransform(tc.id, { scale: nextScale });
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const commitInlineTextEdit = (tc: Clip) => {
+    if (tc.textContent) {
+      updateClip(tc.id, {
+        label: editingTextDraft.slice(0, 24) || 'Text',
+        textContent: { ...tc.textContent, text: editingTextDraft },
+      });
+    }
+    setEditingTextClipId(null);
+  };
+
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
@@ -738,6 +751,7 @@ export function PreviewPlayer() {
                           filter: effects.filter,
                           transform: combinedTransform,
                           opacity: effects.opacity,
+                          clipPath: effects.clipPath,
                         }}
                       />
                     ) : (
@@ -754,6 +768,7 @@ export function PreviewPlayer() {
                           filter: effects.filter,
                           transform: combinedTransform,
                           opacity: effects.opacity,
+                          clipPath: effects.clipPath,
                         }}
                       />
                     )}
@@ -821,14 +836,53 @@ export function PreviewPlayer() {
               {/* Normalized clip filter text overlays */}
               <TextOverlays overlays={activeTextOverlays} />
 
-              {/* Active Text Track Clips */}
+              {/* Active Text Track Clips (Interactive on-canvas drag, resize, arrow nudge & double-click inline edit) */}
               {activeTextClips.map((tc) => {
                 const cfg = tc.textContent!;
                 const t = tc.transform || DEFAULT_CLIP_TRANSFORM;
+                const isSelected = selection.includes(tc.id);
+                const isEditing = editingTextClipId === tc.id;
+                const textEffects = buildClipVisualEffects(tc, playheadAtChange);
+
                 return (
                   <div
                     key={tc.id}
-                    className="absolute pointer-events-none select-none px-3 py-1 rounded max-w-[90%]"
+                    data-testid={`canvas-text-clip-${tc.id}`}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Text overlay: ${cfg.text}. Double-click to edit, drag or use arrow keys to move.`}
+                    aria-pressed={isSelected}
+                    onPointerDown={(e) => handleTextOverlayDrag(e, tc)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectClip(tc.id);
+                    }}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      selectClip(tc.id);
+                      setEditingTextDraft(cfg.text);
+                      setEditingTextClipId(tc.id);
+                    }}
+                    onKeyDown={(e) => {
+                      if (isEditing) return;
+                      if (e.key === 'Enter' || e.key === 'F2') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setEditingTextDraft(cfg.text);
+                        setEditingTextClipId(tc.id);
+                        return;
+                      }
+                      const nudged = computeTextOverlayArrowNudge(t.x, t.y, e.key, e.shiftKey);
+                      if (nudged) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        updateClipTransform(tc.id, nudged);
+                      }
+                    }}
+                    className={cn(
+                      'absolute select-none px-3 py-1 rounded max-w-[90%] z-20 cursor-move focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      isSelected && 'ring-1 ring-primary/90',
+                    )}
                     style={{
                       left: `${50 + t.x}%`,
                       top: `${50 + t.y}%`,
@@ -839,10 +893,51 @@ export function PreviewPlayer() {
                       backgroundColor: cfg.backgroundColor,
                       fontWeight: cfg.bold ? 700 : 400,
                       textAlign: cfg.align,
-                      opacity: tc.opacity,
+                      opacity: textEffects.opacity,
+                      clipPath: textEffects.clipPath,
                     }}
                   >
-                    {cfg.text}
+                    {isEditing ? (
+                      <input
+                        data-testid={`canvas-text-input-${tc.id}`}
+                        aria-label="Edit text overlay"
+                        value={editingTextDraft}
+                        onChange={(e) => setEditingTextDraft(e.target.value)}
+                        onBlur={() => commitInlineTextEdit(tc)}
+                        onKeyDown={(e) => {
+                          e.stopPropagation();
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            commitInlineTextEdit(tc);
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            setEditingTextClipId(null);
+                          }
+                        }}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        autoFocus
+                        className="bg-transparent border-none outline-none text-inherit font-inherit text-center min-w-[4ch]"
+                        style={{ color: cfg.color, fontFamily: cfg.fontFamily }}
+                      />
+                    ) : (
+                      cfg.text
+                    )}
+
+                    {isSelected && !isEditing && (
+                      <div
+                        data-testid={`canvas-text-resize-${tc.id}`}
+                        role="slider"
+                        aria-label="Resize text overlay"
+                        aria-valuemin={25}
+                        aria-valuemax={400}
+                        aria-valuenow={Math.round(t.scale * 100)}
+                        tabIndex={0}
+                        onPointerDown={(e) => handleTextOverlayResize(e, tc)}
+                        onClick={(e) => e.stopPropagation()}
+                        title="Drag to resize text"
+                        className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-primary border-2 border-background cursor-nwse-resize"
+                      />
+                    )}
                   </div>
                 );
               })}

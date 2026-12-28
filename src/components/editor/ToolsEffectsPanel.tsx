@@ -36,6 +36,8 @@ export function getDirectEffectForTool(tool: ToolDef): {
   flipH?: boolean;
   flipV?: boolean;
   rotationDelta?: number;
+  transitionIn?: string;
+  transitionDuration?: number;
 } | null {
   switch (tool.id) {
     case 'blur':
@@ -80,8 +82,33 @@ export function getDirectEffectForTool(tool: ToolDef): {
       return { filter: { type: 'pixelate', label: tool.title, params: { size: 8 } } };
     case 'fade':
     case 'crossfade':
+      return { transitionIn: 'dissolve', transitionDuration: 0.5 };
     case 'fade-black':
-      return { filter: { type: 'fade-in', label: tool.title, params: { duration: 1 } } };
+    case 'fade-black-transition':
+      return { transitionIn: 'fade-black', transitionDuration: 0.5 };
+    case 'fade-white-transition':
+      return { transitionIn: 'fade-white', transitionDuration: 0.5 };
+    case 'wipe-left-transition':
+      return { transitionIn: 'wipe-left', transitionDuration: 0.5 };
+    case 'wipe-right-transition':
+      return { transitionIn: 'wipe-right', transitionDuration: 0.5 };
+    case 'circle-wipe-transition':
+    case 'iris-in-transition':
+      return { transitionIn: 'circle-open', transitionDuration: 0.5 };
+    case 'slide-left-transition':
+    case 'push-transition':
+      return { transitionIn: 'slide-left', transitionDuration: 0.5 };
+    case 'slide-right-transition':
+      return { transitionIn: 'slide-right', transitionDuration: 0.5 };
+    case 'slide-up-transition':
+      return { transitionIn: 'slide-up', transitionDuration: 0.5 };
+    case 'slide-down-transition':
+      return { transitionIn: 'slide-down', transitionDuration: 0.5 };
+    case 'zoom-in-transition':
+    case 'cross-zoom-transition':
+      return { transitionIn: 'zoom-in', transitionDuration: 0.5 };
+    case 'zoom-out-transition':
+      return { transitionIn: 'zoom-out', transitionDuration: 0.5 };
     case 'slow-motion':
       return { speed: 0.5 };
     case 'timelapse':
@@ -195,6 +222,7 @@ export function ToolsEffectsPanel() {
     addFilterToClip,
     setClipSpeed,
     setClipVolume,
+    setClipTransition,
     updateClipTransform,
   } = useEditorStore();
   const [search, setSearch] = useState('');
@@ -232,6 +260,9 @@ export function ToolsEffectsPanel() {
       return;
     }
 
+    if (effect.transitionIn) {
+      setClipTransition(selectedClip.id, 'in', effect.transitionIn, effect.transitionDuration);
+    }
     if (effect.filter) {
       addFilterToClip(selectedClip.id, {
         id: crypto.randomUUID(),

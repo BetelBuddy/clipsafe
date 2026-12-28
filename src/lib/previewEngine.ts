@@ -1,4 +1,8 @@
-import type { Clip, FilterConfig, MediaFile, Track } from '@/stores/editorStore';
+import type { Clip, MediaFile, Track } from '@/stores/editorStore';
+import {
+  clampTransitionDuration,
+  normalizeTransitionType,
+} from '@/lib/transitions';
 
 export const EXPORT_ONLY_FILTERS = new Set([
   'pixelate',
@@ -31,6 +35,7 @@ export interface ClipVisualEffects {
   transform: string | undefined;
   opacity: number;
   vignetteIntensity: number;
+  clipPath?: string;
 }
 
 export interface NormalizedTextOverlay {
@@ -221,6 +226,76 @@ export function buildClipVisualEffects(
   const cssTransforms: string[] = [];
   let fadeMultiplier = 1;
   let vignetteIntensity = 0;
+  let clipPath: string | undefined;
+
+  const applyTransitionEffect = (transitionId: string | undefined, progress: number) => {
+    const normalized = normalizeTransitionType(transitionId);
+    if (!normalized) return;
+    const p = Math.min(1, Math.max(0, progress));
+    const inv = 1 - p;
+
+    switch (normalized) {
+      case 'dissolve':
+      case 'fade':
+      case 'crossfade':
+      case 'fade-black':
+        fadeMultiplier *= p;
+        break;
+      case 'fade-white':
+        fadeMultiplier *= p;
+        cssFilters.push(`brightness(${(1 + inv * 1.5).toFixed(3)})`);
+        break;
+      case 'wipe-left':
+        clipPath = `inset(0 ${(inv * 100).toFixed(1)}% 0 0)`;
+        break;
+      case 'wipe-right':
+        clipPath = `inset(0 0 0 ${(inv * 100).toFixed(1)}%)`;
+        break;
+      case 'slide-left':
+        cssTransforms.push(`translateX(${(inv * 100).toFixed(1)}%)`);
+        break;
+      case 'slide-right':
+        cssTransforms.push(`translateX(${(-inv * 100).toFixed(1)}%)`);
+        break;
+      case 'slide-up':
+        cssTransforms.push(`translateY(${(inv * 100).toFixed(1)}%)`);
+        break;
+      case 'slide-down':
+        cssTransforms.push(`translateY(${(-inv * 100).toFixed(1)}%)`);
+        break;
+      case 'zoom-in':
+        cssTransforms.push(`scale(${(0.5 + 0.5 * p).toFixed(3)})`);
+        fadeMultiplier *= p;
+        break;
+      case 'zoom-out':
+        cssTransforms.push(`scale(${(1.5 - 0.5 * p).toFixed(3)})`);
+        fadeMultiplier *= p;
+        break;
+      case 'circle-open':
+        clipPath = `circle(${(p * 75).toFixed(1)}% at 50% 50%)`;
+        break;
+      default:
+        fadeMultiplier *= p;
+        break;
+    }
+  };
+
+  // Apply native clip transitions (transitionIn / transitionOut)
+  const transDur = clampTransitionDuration(clip.duration, undefined, clip.transitionDuration);
+  if (transDur > 0) {
+    if (normalizeTransitionType(clip.transitionIn)) {
+      const relTime = playhead - clip.startOnTimeline;
+      if (relTime >= 0 && relTime < transDur) {
+        applyTransitionEffect(clip.transitionIn, relTime / transDur);
+      }
+    }
+    if (normalizeTransitionType(clip.transitionOut)) {
+      const remaining = clip.startOnTimeline + clip.duration - playhead;
+      if (remaining >= 0 && remaining < transDur) {
+        applyTransitionEffect(clip.transitionOut, remaining / transDur);
+      }
+    }
+  }
 
   // Apply keyframe transforms first
   if (keyframeProps.positionX !== undefined || keyframeProps.positionY !== undefined) {
@@ -358,6 +433,7 @@ export function buildClipVisualEffects(
     transform: cssTransforms.length > 0 ? cssTransforms.join(' ') : undefined,
     opacity: clampedOpacity,
     vignetteIntensity,
+    clipPath,
   };
 }
 
@@ -482,6 +558,60 @@ export function formatShuttleIndicator(
   return null;
 }
 
-export function isExportOnlyFilter(filter: FilterConfig): boolean {
-  return EXPORT_ONLY_FILTERS.has(filter.type);
+/**
+ * Compute clamped percentage coordinates when dragging an on-canvas text overlay.
+ */
+export function computeTextOverlayDragPosition(
+  initialX: number,
+  initialY: number,
+  deltaPxX: number,
+  deltaPxY: number,
+  stageWidth: number,
+  stageHeight: number,
+): { x: number; y: number } {
+  const safeW = stageWidth > 0 ? stageWidth : 1;
+  const safeH = stageHeight > 0 ? stageHeight : 1;
+  const rawX = initialX + (deltaPxX / safeW) * 100;
+  const rawY = initialY + (deltaPxY / safeH) * 100;
+  return {
+    x: Math.round(Math.max(-48, Math.min(48, rawX)) * 10) / 10,
+    y: Math.round(Math.max(-48, Math.min(48, rawY)) * 10) / 10,
+  };
+}
+
+/**
+ * Compute clamped scale when resizing an on-canvas text overlay from a corner handle.
+ */
+export function computeTextOverlayScale(
+  initialScale: number,
+  deltaPxX: number,
+  deltaPxY = 0,
+): number {
+  const dominantDelta = Math.abs(deltaPxX) >= Math.abs(deltaPxY) ? deltaPxX : deltaPxY;
+  const next = initialScale + dominantDelta / 140;
+  return Math.round(Math.max(0.25, Math.min(4, next)) * 100) / 100;
+}
+
+/**
+ * Compute new percentage coordinates after a keyboard arrow nudge on a selected text overlay.
+ */
+export function computeTextOverlayArrowNudge(
+  currentX: number,
+  currentY: number,
+  key: string,
+  coarse = false,
+): { x: number; y: number } | null {
+  const step = coarse ? 5 : 1;
+  switch (key) {
+    case 'ArrowLeft':
+      return { x: Math.max(-48, Math.round((currentX - step) * 10) / 10), y: currentY };
+    case 'ArrowRight':
+      return { x: Math.min(48, Math.round((currentX + step) * 10) / 10), y: currentY };
+    case 'ArrowUp':
+      return { x: currentX, y: Math.max(-48, Math.round((currentY - step) * 10) / 10) };
+    case 'ArrowDown':
+      return { x: currentX, y: Math.min(48, Math.round((currentY + step) * 10) / 10) };
+    default:
+      return null;
+  }
 }

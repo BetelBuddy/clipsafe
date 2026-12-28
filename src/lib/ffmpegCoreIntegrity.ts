@@ -6,8 +6,6 @@ export interface FFmpegCoreAsset {
   readonly sri: string;
 }
 
-export const FFMPEG_CORE_VERSION = '0.12.6';
-
 export const FFMPEG_CORE_ASSETS = {
   core: {
     fileName: 'ffmpeg-core.js',

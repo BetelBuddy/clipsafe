@@ -1,13 +1,6 @@
 import { CaptionSegment, CaptionWord, classifyWord } from '@/stores/captionsStore';
 import { useAiStore, AI_MODELS, AI_PROVIDER_META, type AiProvider } from '@/stores/aiStore';
 
-export interface TranscriptionPlan {
-  primaryProvider: AiProvider;
-  primaryModelId: string;
-  apiKey: string;
-  consentedFallbackProvider: AiProvider | null;
-}
-
 /**
  * Resolve which provider will be used for cloud transcription based on current keys and consent.
  */

@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import {
+  clampTransitionDuration,
+  DEFAULT_TRANSITION_DURATION,
+  normalizeTransitionType,
+} from '@/lib/transitions';
 import type { HydratedDraft } from '@/lib/draftStorage';
 import { deleteProjectMediaBlob } from '@/lib/projectPersistence';
 
@@ -75,6 +80,7 @@ export interface Clip {
   textContent?: TextClipConfig;
   transitionIn?: string;
   transitionOut?: string;
+  transitionDuration?: number;
 }
 
 export interface Track {
@@ -202,6 +208,12 @@ interface EditorState {
   setClipOpacity: (clipId: string, opacity: number) => void;
   setClipVolume: (clipId: string, volume: number) => void;
   setClipSpeed: (clipId: string, speed: number) => void;
+  setClipTransition: (
+    clipId: string,
+    edge: 'in' | 'out',
+    transitionType: string | undefined,
+    duration?: number,
+  ) => void;
   setPlayhead: (time: number) => void;
   stepFrame: (frames: number) => void;
   setPlaying: (v: boolean) => void;
@@ -311,6 +323,36 @@ function defaultTrackPrefix(type: TrackType): string {
     case 'text': return 'T';
     case 'overlay': return 'FX';
   }
+}
+
+function findAdjacentClip(
+  clips: Record<string, Clip>,
+  clip: Clip,
+  edge: 'in' | 'out',
+): Clip | undefined {
+  const tolerance = 0.15;
+  const clipEnd = clip.startOnTimeline + clip.duration;
+  let best: Clip | undefined;
+  let bestGap = Infinity;
+
+  for (const candidate of Object.values(clips)) {
+    if (candidate.id === clip.id || candidate.trackId !== clip.trackId) continue;
+    if (edge === 'in') {
+      const candidateEnd = candidate.startOnTimeline + candidate.duration;
+      const gap = Math.abs(clip.startOnTimeline - candidateEnd);
+      if (gap <= tolerance && gap < bestGap) {
+        bestGap = gap;
+        best = candidate;
+      }
+    } else {
+      const gap = Math.abs(candidate.startOnTimeline - clipEnd);
+      if (gap <= tolerance && gap < bestGap) {
+        bestGap = gap;
+        best = candidate;
+      }
+    }
+  }
+  return best;
 }
 
 export const useEditorStore = create<EditorState>((set, get) => ({
@@ -612,9 +654,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   updateClip: (id, updates, recordHistory = true) => {
-    const sanitizedUpdates = 'speed' in updates
+    const sanitizedUpdates: Partial<Clip> = 'speed' in updates
       ? { ...updates, speed: clampClipSpeed(updates.speed) }
-      : updates;
+      : { ...updates };
     const record = shouldRecordHistory(recordHistory, true);
     set((s) => {
       const existing = s.clips[id];
@@ -623,11 +665,74 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (track?.locked) return s;
       const historyPatch = record ? buildHistoryState(s, 'Edit clip') : null;
       const updated = { ...existing, ...sanitizedUpdates };
+
+      if ('transitionIn' in sanitizedUpdates) {
+        updated.transitionIn = normalizeTransitionType(sanitizedUpdates.transitionIn);
+      }
+      if ('transitionOut' in sanitizedUpdates) {
+        updated.transitionOut = normalizeTransitionType(sanitizedUpdates.transitionOut);
+      }
+      if (
+        updated.transitionDuration !== undefined &&
+        (updated.transitionIn || updated.transitionOut)
+      ) {
+        const adjIn = updated.transitionIn ? findAdjacentClip(s.clips, updated, 'in') : undefined;
+        const adjOut = updated.transitionOut ? findAdjacentClip(s.clips, updated, 'out') : undefined;
+        const adjDur = Math.min(
+          adjIn?.duration ?? updated.duration,
+          adjOut?.duration ?? updated.duration,
+        );
+        updated.transitionDuration = clampTransitionDuration(
+          updated.duration,
+          adjDur,
+          updated.transitionDuration,
+        );
+      } else if (!updated.transitionIn && !updated.transitionOut && 'transitionDuration' in sanitizedUpdates) {
+        updated.transitionDuration = undefined;
+      }
+
       const newDuration = Math.max(s.duration, updated.startOnTimeline + updated.duration + 5);
       return {
         ...historyPatch,
         clips: { ...s.clips, [id]: updated },
         duration: newDuration,
+      };
+    });
+  },
+
+  setClipTransition: (clipId, edge, transitionType, duration) => {
+    set((s) => {
+      const existing = s.clips[clipId];
+      if (!existing) return s;
+      const track = s.tracks.find((t) => t.id === existing.trackId);
+      if (track?.locked) return s;
+
+      const normalized = normalizeTransitionType(transitionType);
+      const historyPatch = buildHistoryState(
+        s,
+        normalized ? `Set ${edge} transition` : `Remove ${edge} transition`,
+      );
+
+      const nextTransitionIn = edge === 'in' ? normalized : existing.transitionIn;
+      const nextTransitionOut = edge === 'out' ? normalized : existing.transitionOut;
+
+      let nextDuration: number | undefined;
+      if (nextTransitionIn || nextTransitionOut) {
+        const adj = findAdjacentClip(s.clips, existing, edge);
+        const requested = duration ?? existing.transitionDuration ?? DEFAULT_TRANSITION_DURATION;
+        nextDuration = clampTransitionDuration(existing.duration, adj?.duration, requested);
+      }
+
+      const updated: Clip = {
+        ...existing,
+        transitionIn: nextTransitionIn,
+        transitionOut: nextTransitionOut,
+        transitionDuration: nextDuration,
+      };
+
+      return {
+        ...historyPatch,
+        clips: { ...s.clips, [clipId]: updated },
       };
     });
   },

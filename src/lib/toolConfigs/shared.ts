@@ -25,13 +25,6 @@ export const QUALITY_CRF_PARAM: ToolParam = {
   unit: 'CRF',
 };
 
-export const PRESERVE_AUDIO_PARAM: ToolParam = {
-  id: 'keepAudio',
-  label: 'Preserve Audio Track',
-  type: 'toggle',
-  defaultValue: true,
-};
-
 export const FIT_MODE_PARAM: ToolParam = {
   id: 'fitMode',
   label: 'Scaling Mode',

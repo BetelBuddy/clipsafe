@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -46,7 +46,7 @@ describe('Adaptive toolbar, scrollable tabs, and intrinsic CSS grids', () => {
     mockViewportWidth(1280);
   });
 
-  it('renders pinned primary controls and an accessible More overflow menu trigger in ToolBar', () => {
+  it('renders pinned primary controls (Home, project name, Undo, Redo, overflow, Export) and collapsible secondary actions in ToolBar', () => {
     render(
       <MemoryRouter initialEntries={['/editor']}>
         <TooltipProvider>
@@ -55,6 +55,9 @@ describe('Adaptive toolbar, scrollable tabs, and intrinsic CSS grids', () => {
       </MemoryRouter>,
     );
 
+    expect(screen.getByRole('link', { name: /back to home/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /redo/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /import/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^play$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /export/i })).toBeInTheDocument();
@@ -62,6 +65,10 @@ describe('Adaptive toolbar, scrollable tabs, and intrinsic CSS grids', () => {
     const moreTrigger = screen.getByRole('button', { name: /more editor tools/i });
     expect(moreTrigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(moreTrigger).toHaveAttribute('aria-expanded', 'false');
+
+    // Secondary actions collapse below md (<768px) into the overflow menu
+    expect(screen.getByRole('button', { name: /import/i }).className).toContain('md:inline-flex');
+    expect(screen.getByRole('button', { name: /^play$/i }).className).toContain('md:inline-flex');
   });
 
   it('supports scrollable TabsList and calls scrollIntoView on TabsTrigger focus', () => {
@@ -94,7 +101,7 @@ describe('Adaptive toolbar, scrollable tabs, and intrinsic CSS grids', () => {
     });
   });
 
-  it('renders all 6 scrollable tabs including PropertiesPanel in MobileStudioLayout below 768px', () => {
+  it('renders all 7 scrollable tabs including Effects, Inspector (with selection dot), and Captions in MobileStudioLayout below 768px', () => {
     mockViewportWidth(320);
 
     const { container } = render(
@@ -113,15 +120,45 @@ describe('Adaptive toolbar, scrollable tabs, and intrinsic CSS grids', () => {
     expect(tabs.map((t) => t.textContent?.trim())).toEqual([
       'Preview',
       'Timeline',
-      'Properties',
       'Media',
+      'Effects',
+      'Inspector',
       'Captions',
       'AI',
     ]);
 
-    // Selecting Properties tab activates PropertiesPanel via layoutStore
+    // No selection dot initially
+    expect(screen.queryByTestId('mobile-inspector-selection-dot')).toBeNull();
+
+    // Selecting a clip displays the subtle Inspector selection indicator dot
+    act(() => {
+      useEditorStore.getState().addClip({
+        id: 'mobile-c1',
+        trackId: 'v1',
+        type: 'video',
+        sourceFileId: 'm1',
+        sourceFileName: 'clip.mp4',
+        startOnTimeline: 0,
+        trimStart: 0,
+        trimEnd: 5,
+        duration: 5,
+        filters: [],
+        color: '#3b82f6',
+        label: 'Clip 1',
+        opacity: 1,
+        volume: 1,
+        speed: 1,
+      });
+      useEditorStore.getState().selectClip('mobile-c1');
+    });
+
+    expect(screen.getByTestId('mobile-inspector-selection-dot')).toBeInTheDocument();
+
+    // Selecting Inspector and Captions tabs updates layoutStore
     useLayoutStore.getState().setActiveMobileTab('properties');
     expect(useLayoutStore.getState().activeMobileTab).toBe('properties');
+    useLayoutStore.getState().setActiveMobileTab('captions');
+    expect(useLayoutStore.getState().activeMobileTab).toBe('captions');
   });
 
   it('uses intrinsic rem-aware CSS grids on ToolsBrowserPage and wrapping header on LandingPage', () => {

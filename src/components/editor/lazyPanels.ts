@@ -95,6 +95,12 @@ const captionPropertiesPanel = createLazyPanel(() =>
   })),
 );
 
+const propertiesPanel = createLazyPanel(() =>
+  import('./PropertiesPanel').then((m) => ({
+    default: m.PropertiesPanel,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -121,3 +127,6 @@ export const prefetchDraftRecoveryBanner = draftRecoveryBannerPanel.prefetch;
 
 export const LazyCaptionPropertiesPanel = captionPropertiesPanel.Component;
 export const prefetchCaptionPropertiesPanel = captionPropertiesPanel.prefetch;
+
+export const LazyPropertiesPanel = propertiesPanel.Component;
+export const prefetchPropertiesPanel = propertiesPanel.prefetch;
