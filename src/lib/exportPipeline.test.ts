@@ -275,7 +275,7 @@ describe('buildExportArgs caption ASS regression tests', () => {
     },
   );
 
-  it('places the ass filter after clip filters and before resolution scaling', () => {
+  it('places the ass filter after clip filters and after resolution scaling', () => {
     const captions = makeContinuousSpeechCaptions(1);
     const clip = makeClip({
       speed: 1.5,
@@ -304,8 +304,8 @@ describe('buildExportArgs caption ASS regression tests', () => {
     expect(setptsIdx).toBeGreaterThanOrEqual(0);
     expect(blurIdx).toBeGreaterThan(setptsIdx);
     expect(watermarkIdx).toBeGreaterThan(blurIdx);
-    expect(assIdx).toBeGreaterThan(watermarkIdx);
-    expect(scaleIdx).toBeGreaterThan(assIdx);
+    expect(scaleIdx).toBeGreaterThan(watermarkIdx);
+    expect(assIdx).toBeGreaterThan(scaleIdx);
   });
 
   it('emits no ass filter and no virtualFiles when burnCaptions is false or captions are empty/deleted', () => {

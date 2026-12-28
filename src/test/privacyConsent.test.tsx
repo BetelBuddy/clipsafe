@@ -137,6 +137,9 @@ describe('Cloud transcription consent gate & failover blocking', () => {
 
     render(<CaptionsPanel />);
 
+    // CaptionsPanel defaults to on-device Whisper; switch to Cloud API (BYOK) to test cloud consent
+    fireEvent.click(screen.getByRole('radio', { name: /cloud api \(byok\)/i }));
+
     const transcribeBtn = screen.getByRole('button', { name: /transcribe video/i });
     fireEvent.click(transcribeBtn);
 

@@ -590,7 +590,7 @@ export const TrackRow = memo(function TrackRow({
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
-    removeTrack, selectClip, moveClip, trimClipLeft, trimClipRight,
+    removeTrack, reorderTracks, selectClip, moveClip, trimClipLeft, trimClipRight,
     snapEnabled,
   } = useEditorStore(
     useShallow((s) => ({
@@ -599,6 +599,7 @@ export const TrackRow = memo(function TrackRow({
       toggleTrackLock: s.toggleTrackLock,
       toggleTrackVisibility: s.toggleTrackVisibility,
       removeTrack: s.removeTrack,
+      reorderTracks: s.reorderTracks,
       selectClip: s.selectClip,
       moveClip: s.moveClip,
       trimClipLeft: s.trimClipLeft,
@@ -840,10 +841,33 @@ export const TrackRow = memo(function TrackRow({
           </button>
         )}
 
+        <div className="flex flex-col ml-auto">
+          <button
+            type="button"
+            disabled={trackIndex === 0}
+            onClick={() => reorderTracks(trackIndex, trackIndex - 1)}
+            className="text-muted-foreground/60 hover:text-foreground disabled:opacity-30 disabled:pointer-events-none p-0 leading-none rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            title={`Move track ${track.label} up`}
+            aria-label={`Move track ${track.label} up`}
+          >
+            <ChevronUp className="w-3 h-3" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            disabled={trackIndex >= allTracks.length - 1}
+            onClick={() => reorderTracks(trackIndex, trackIndex + 1)}
+            className="text-muted-foreground/60 hover:text-foreground disabled:opacity-30 disabled:pointer-events-none p-0 leading-none rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            title={`Move track ${track.label} down`}
+            aria-label={`Move track ${track.label} down`}
+          >
+            <ChevronDown className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={() => removeTrack(track.id)}
-          className="text-muted-foreground/50 hover:text-destructive ml-auto p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="text-muted-foreground/50 hover:text-destructive p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title="Delete track"
           aria-label={`Remove track ${track.label}`}
         >

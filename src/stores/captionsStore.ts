@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { formatSRTTime, groupActiveCaptionWords } from '@/lib/subtitleUtils';
+import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
 
 export interface CaptionWord {
   id: string;
@@ -28,11 +29,14 @@ const FILLER_WORDS = new Set([
 
 interface CaptionsState {
   segments: CaptionSegment[];
+  captionStyle: CaptionStyle;
   loading: boolean;
   error: string | null;
   sourceClipId: string | null;
 
   setSegments: (s: CaptionSegment[], clipId: string) => void;
+  setCaptionStyle: (style: CaptionStyle | Partial<CaptionStyle>) => void;
+  resetCaptionStyle: () => void;
   setLoading: (v: boolean) => void;
   setError: (e: string | null) => void;
   deleteWords: (wordIds: string[]) => void;
@@ -46,11 +50,17 @@ interface CaptionsState {
 
 export const useCaptionsStore = create<CaptionsState>((set) => ({
   segments: [],
+  captionStyle: { ...DEFAULT_CAPTION_STYLE },
   loading: false,
   error: null,
   sourceClipId: null,
 
   setSegments: (segments, clipId) => set({ segments, sourceClipId: clipId, error: null }),
+  setCaptionStyle: (style) =>
+    set((s) => ({
+      captionStyle: { ...s.captionStyle, ...style },
+    })),
+  resetCaptionStyle: () => set({ captionStyle: { ...DEFAULT_CAPTION_STYLE } }),
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error, loading: false }),
 

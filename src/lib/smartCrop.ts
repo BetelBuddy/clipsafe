@@ -95,6 +95,13 @@ function detectMotion(prev: ImageData, curr: ImageData): { x: number; y: number 
   return { x: weightedX / totalDiff, y: weightedY / totalDiff };
 }
 
+/** Floor a positive dimension to an even integer (>= 2) for libx264/yuv420p compatibility */
+export function toEvenDimension(value: number, max?: number): number {
+  const safe = Number.isFinite(value) ? value : 2;
+  const bounded = max !== undefined && Number.isFinite(max) && max >= 2 ? Math.min(safe, max) : safe;
+  return Math.max(2, Math.floor(bounded / 2) * 2);
+}
+
 /** Calculate crop region for a target aspect ratio centered on subject */
 export function calculateCropRegion(
   sourceWidth: number,
@@ -102,33 +109,40 @@ export function calculateCropRegion(
   targetAspect: TargetAspect,
   subjectCenter: { x: number; y: number },
 ): CropRegion {
+  const safeSourceW = Math.max(2, Math.floor(Number.isFinite(sourceWidth) ? sourceWidth : 2));
+  const safeSourceH = Math.max(2, Math.floor(Number.isFinite(sourceHeight) ? sourceHeight : 2));
   const ratio = ASPECT_RATIOS[targetAspect];
-  
-  let cropWidth: number, cropHeight: number;
-  
-  if (ratio >= sourceWidth / sourceHeight) {
+
+  let rawCropWidth: number;
+  let rawCropHeight: number;
+
+  if (ratio >= safeSourceW / safeSourceH) {
     // Target is wider than source → fit width, crop height
-    cropWidth = sourceWidth;
-    cropHeight = sourceWidth / ratio;
+    rawCropWidth = safeSourceW;
+    rawCropHeight = safeSourceW / ratio;
   } else {
     // Target is taller than source → fit height, crop width
-    cropHeight = sourceHeight;
-    cropWidth = sourceHeight * ratio;
+    rawCropHeight = safeSourceH;
+    rawCropWidth = safeSourceH * ratio;
   }
-  
+
+  // Enforce even crop dimensions so libx264 / yuv420p never fails on odd bounds
+  const cropWidth = toEvenDimension(rawCropWidth, safeSourceW);
+  const cropHeight = toEvenDimension(rawCropHeight, safeSourceH);
+
   // Center on subject
   let x = subjectCenter.x - cropWidth / 2;
   let y = subjectCenter.y - cropHeight / 2;
-  
-  // Clamp to bounds
-  x = Math.max(0, Math.min(sourceWidth - cropWidth, x));
-  y = Math.max(0, Math.min(sourceHeight - cropHeight, y));
-  
+
+  // Clamp to bounds so x + cropWidth <= safeSourceW and y + cropHeight <= safeSourceH
+  x = Math.max(0, Math.min(safeSourceW - cropWidth, x));
+  y = Math.max(0, Math.min(safeSourceH - cropHeight, y));
+
   return {
-    x: Math.round(x),
-    y: Math.round(y),
-    width: Math.round(cropWidth),
-    height: Math.round(cropHeight),
+    x: Math.floor(x),
+    y: Math.floor(y),
+    width: cropWidth,
+    height: cropHeight,
   };
 }
 
@@ -137,35 +151,88 @@ export async function analyzeVideoForReframe(
   videoElement: HTMLVideoElement,
   targetAspect: TargetAspect,
   sampleInterval: number = 0.5, // sample every 0.5 seconds
+  seekTimeoutMs: number = 4000,
 ): Promise<{ time: number; region: CropRegion }[]> {
   const { videoWidth, videoHeight, duration } = videoElement;
-  
+  if (
+    !Number.isFinite(videoWidth) ||
+    !Number.isFinite(videoHeight) ||
+    videoWidth < 2 ||
+    videoHeight < 2 ||
+    !Number.isFinite(duration) ||
+    duration <= 0
+  ) {
+    return [];
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = Math.min(videoWidth, 640); // Downscale for performance
   canvas.height = Math.min(videoHeight, 360);
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return [];
   const scaleX = canvas.width / videoWidth;
   const scaleY = canvas.height / videoHeight;
-  
+
   const results: { time: number; region: CropRegion }[] = [];
   let prevImageData: ImageData | null = null;
-  
+  const safeInterval = Math.max(0.1, Number.isFinite(sampleInterval) ? sampleInterval : 0.5);
+
   const seekTo = (time: number): Promise<void> => {
-    return new Promise((resolve) => {
-      videoElement.currentTime = time;
-      videoElement.onseeked = () => resolve();
+    const clampedTime = Math.max(0, Math.min(duration, time));
+    if (Math.abs(videoElement.currentTime - clampedTime) < 0.001 && videoElement.readyState >= 2) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+
+      const cleanup = () => {
+        clearTimeout(timer);
+        videoElement.removeEventListener('seeked', onSeeked);
+        videoElement.removeEventListener('error', onError);
+      };
+
+      const onSeeked = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve();
+      };
+
+      const onError = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(`Video seek failed at ${clampedTime.toFixed(2)}s`));
+      };
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(`Video seek timed out after ${seekTimeoutMs}ms at ${clampedTime.toFixed(2)}s`));
+      }, seekTimeoutMs);
+
+      videoElement.addEventListener('seeked', onSeeked, { once: true });
+      videoElement.addEventListener('error', onError, { once: true });
+      videoElement.currentTime = clampedTime;
     });
   };
-  
-  for (let t = 0; t < duration; t += sampleInterval) {
-    await seekTo(t);
-    
+
+  for (let t = 0; t < duration; t += safeInterval) {
+    try {
+      await seekTo(t);
+    } catch {
+      // Stop sampling on timeout/decode error and return any regions collected so far
+      break;
+    }
+
     ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    
+
     // Detect subject
     const subject = detectSubjectCenter(imageData);
-    
+
     // Incorporate motion if we have a previous frame
     let center = { x: subject.x / scaleX, y: subject.y / scaleY };
     if (prevImageData) {
@@ -178,13 +245,13 @@ export async function analyzeVideoForReframe(
         };
       }
     }
-    
+
     const region = calculateCropRegion(videoWidth, videoHeight, targetAspect, center);
     results.push({ time: t, region });
-    
+
     prevImageData = imageData;
   }
-  
+
   // Smooth the crop regions to avoid jitter
   return smoothCropRegions(results);
 }
@@ -195,24 +262,24 @@ function smoothCropRegions(
   smoothFactor: number = 0.3,
 ): { time: number; region: CropRegion }[] {
   if (regions.length < 2) return regions;
-  
+
   const smoothed = [regions[0]];
-  
+
   for (let i = 1; i < regions.length; i++) {
     const prev = smoothed[i - 1].region;
     const curr = regions[i].region;
-    
+
     smoothed.push({
       time: regions[i].time,
       region: {
         x: Math.round(prev.x + (curr.x - prev.x) * smoothFactor),
         y: Math.round(prev.y + (curr.y - prev.y) * smoothFactor),
-        width: curr.width,
-        height: curr.height,
+        width: toEvenDimension(curr.width),
+        height: toEvenDimension(curr.height),
       },
     });
   }
-  
+
   return smoothed;
 }
 
@@ -222,15 +289,20 @@ export function buildReframeCropArgs(
   targetWidth: number,
   targetHeight: number,
 ): string {
-  if (regions.length === 0) return `crop=${targetWidth}:${targetHeight}:0:0`;
-  
+  const safeTargetW = toEvenDimension(targetWidth);
+  const safeTargetH = toEvenDimension(targetHeight);
+
+  if (regions.length === 0) {
+    return `scale=${safeTargetW}:${safeTargetH}:force_original_aspect_ratio=increase,crop=${safeTargetW}:${safeTargetH}`;
+  }
+
   // Use the median position for a single static crop (simplest approach)
   const xs = regions.map(r => r.region.x).sort((a, b) => a - b);
   const ys = regions.map(r => r.region.y).sort((a, b) => a - b);
-  const medianX = xs[Math.floor(xs.length / 2)];
-  const medianY = ys[Math.floor(ys.length / 2)];
-  const w = regions[0].region.width;
-  const h = regions[0].region.height;
-  
-  return `crop=${w}:${h}:${medianX}:${medianY},scale=${targetWidth}:${targetHeight}`;
+  const medianX = Math.max(0, Math.floor(xs[Math.floor(xs.length / 2)]));
+  const medianY = Math.max(0, Math.floor(ys[Math.floor(ys.length / 2)]));
+  const w = toEvenDimension(regions[0].region.width);
+  const h = toEvenDimension(regions[0].region.height);
+
+  return `crop=${w}:${h}:${medianX}:${medianY},scale=${safeTargetW}:${safeTargetH}`;
 }

@@ -32,7 +32,6 @@ import {
   type NormalizedTextOverlay,
 } from '@/lib/previewEngine';
 import { CaptionOverlay } from './CaptionOverlay';
-import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
 import { LazyCaptionPropertiesPanel } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { cn } from '@/lib/utils';
@@ -196,12 +195,13 @@ export function PreviewPlayer() {
   });
   const playheadAtChange = useEditorStore.getState().playhead;
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
+  const captionStyle = useCaptionsStore((s) => s.captionStyle);
+  const setCaptionStyle = useCaptionsStore((s) => s.setCaptionStyle);
 
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
-  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
   const [showCaptionProps, setShowCaptionProps] = useState(false);
   const [transformMode, setTransformMode] = useState(true);
   const [editingTextClipId, setEditingTextClipId] = useState<string | null>(null);

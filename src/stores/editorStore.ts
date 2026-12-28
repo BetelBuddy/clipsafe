@@ -179,6 +179,7 @@ interface EditorState {
   addMediaToTimeline: (mediaId: string) => void;
   addTrack: (type: TrackType, label?: string) => string;
   removeTrack: (id: string) => void;
+  reorderTracks: (fromIndex: number, toIndex: number) => void;
   toggleTrackMute: (id: string) => void;
   toggleTrackSolo: (id: string) => void;
   toggleTrackLock: (id: string) => void;
@@ -575,6 +576,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         tracks: s.tracks.filter((t) => t.id !== id),
         clips: remainingClips,
         selection: s.selection.filter((selId) => Boolean(remainingClips[selId])),
+      };
+    });
+  },
+
+  reorderTracks: (fromIndex, toIndex) => {
+    const tracks = get().tracks;
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= tracks.length ||
+      toIndex >= tracks.length
+    ) {
+      return;
+    }
+    const moved = tracks[fromIndex];
+    get().pushHistory(`Reorder track ${moved.label}`);
+    set((s) => {
+      const next = [...s.tracks];
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, item);
+      return {
+        tracks: next,
+        liveAnnouncement: `Moved track ${moved.label} to position ${toIndex + 1} of ${next.length}`,
       };
     });
   },
@@ -1047,12 +1072,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   duplicateSelected: () => {
     const s = get();
     if (s.selection.length === 0) return;
+    const unlockedClips = s.selection
+      .map((id) => s.clips[id])
+      .filter((clip): clip is Clip => {
+        if (!clip) return false;
+        const track = s.tracks.find((t) => t.id === clip.trackId);
+        return !track?.locked;
+      });
+    if (unlockedClips.length === 0) return;
+
     s.pushHistory('Duplicate clips');
     const newClips: Record<string, Clip> = {};
     const newSelection: string[] = [];
-    for (const id of s.selection) {
-      const clip = s.clips[id];
-      if (!clip) continue;
+    for (const clip of unlockedClips) {
       const newId = genId();
       newClips[newId] = {
         ...clip,
@@ -1072,27 +1104,36 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       s.rippleDeleteClip(s.selection[0]);
       return;
     }
+    const unlockedIds = s.selection.filter((id) => {
+      const clip = s.clips[id];
+      if (!clip) return false;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      return !track?.locked;
+    });
+    if (unlockedIds.length === 0) return;
+
     s.pushHistory('Delete clips');
     set((st) => {
       const remaining = { ...st.clips };
-      for (const id of st.selection) {
-        const clip = remaining[id];
-        if (!clip) continue;
-        const track = st.tracks.find((t) => t.id === clip.trackId);
-        if (!track?.locked) delete remaining[id];
+      for (const id of unlockedIds) {
+        delete remaining[id];
       }
-      return { clips: remaining, selection: [] };
+      const nextSelection = st.selection.filter((id) => Boolean(remaining[id]));
+      return { clips: remaining, selection: nextSelection };
     });
   },
 
   selectAll: () => set((s) => ({ selection: Object.keys(s.clips) })),
 
   addFilterToClip: (clipId, filter) => {
-    const clip = get().clips[clipId];
+    const s = get();
+    const clip = s.clips[clipId];
     if (!clip) return;
-    get().pushHistory(`Add ${filter.type} filter`);
-    set((s) => ({
-      clips: { ...s.clips, [clipId]: { ...s.clips[clipId], filters: [...s.clips[clipId].filters, filter] } },
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    s.pushHistory(`Add ${filter.type} filter`);
+    set((st) => ({
+      clips: { ...st.clips, [clipId]: { ...st.clips[clipId], filters: [...st.clips[clipId].filters, filter] } },
     }));
   },
 
@@ -1100,6 +1141,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
       return {
         clips: {
           ...s.clips,
@@ -1113,23 +1156,33 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   removeFilterFromClip: (clipId, filterId) => {
-    get().pushHistory('Remove filter');
-    set((s) => {
-      const clip = s.clips[clipId];
-      if (!clip) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, filters: clip.filters.filter((f) => f.id !== filterId) } } };
+    const s = get();
+    const clip = s.clips[clipId];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    s.pushHistory('Remove filter');
+    set((st) => {
+      const current = st.clips[clipId];
+      if (!current) return st;
+      return { clips: { ...st.clips, [clipId]: { ...current, filters: current.filters.filter((f) => f.id !== filterId) } } };
     });
   },
 
   reorderFilters: (clipId, fromIdx, toIdx) => {
-    get().pushHistory('Reorder filters');
-    set((s) => {
-      const clip = s.clips[clipId];
-      if (!clip) return s;
-      const filters = [...clip.filters];
+    const s = get();
+    const clip = s.clips[clipId];
+    if (!clip) return;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+    s.pushHistory('Reorder filters');
+    set((st) => {
+      const current = st.clips[clipId];
+      if (!current) return st;
+      const filters = [...current.filters];
       const [moved] = filters.splice(fromIdx, 1);
       filters.splice(toIdx, 0, moved);
-      return { clips: { ...s.clips, [clipId]: { ...clip, filters } } };
+      return { clips: { ...st.clips, [clipId]: { ...current, filters } } };
     });
   },
 
@@ -1137,6 +1190,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
       return { clips: { ...s.clips, [clipId]: { ...clip, opacity: Math.max(0, Math.min(1, opacity)) } } };
     });
   },
@@ -1145,6 +1200,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
       return { clips: { ...s.clips, [clipId]: { ...clip, volume: Math.max(0, Math.min(2, volume)) } } };
     });
   },
@@ -1154,6 +1211,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => {
       const clip = s.clips[clipId];
       if (!clip) return s;
+      const track = s.tracks.find((t) => t.id === clip.trackId);
+      if (track?.locked) return s;
       return { clips: { ...s.clips, [clipId]: { ...clip, speed: safeSpeed } } };
     });
   },

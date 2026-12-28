@@ -7,12 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { IconButton } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
-  AlignLeft, AlignCenter, AlignRight, Sparkles,
+  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock,
 } from 'lucide-react';
 import {
   clampTransitionDuration,
@@ -66,12 +66,14 @@ const AVAILABLE_FILTERS: Array<{
 export function PropertiesPanel() {
   const baseId = useId();
   const {
-    selection, clips, updateClip, updateClipTransform,
+    selection, clips, tracks, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
       clips: s.clips,
+      tracks: s.tracks,
+      toggleTrackLock: s.toggleTrackLock,
       updateClip: s.updateClip,
       updateClipTransform: s.updateClipTransform,
       addFilterToClip: s.addFilterToClip,
@@ -101,6 +103,8 @@ export function PropertiesPanel() {
 
   const clipId = selectedClip.id;
   const transform = selectedClip.transform || DEFAULT_CLIP_TRANSFORM;
+  const clipTrack = tracks.find((t) => t.id === selectedClip.trackId);
+  const isLocked = Boolean(clipTrack?.locked);
 
   return (
     <div className="h-full flex flex-col bg-card">
@@ -110,6 +114,36 @@ export function PropertiesPanel() {
       </div>
 
       <div className="flex-1 p-3 overflow-y-auto space-y-4 text-xs">
+        {isLocked && clipTrack && (
+          <div
+            role="status"
+            data-testid="locked-track-banner"
+            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300"
+          >
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Lock className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-3xs font-medium truncate">
+                Track {clipTrack.label} is locked
+              </span>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-6 px-2 text-3xs gap-1 flex-shrink-0 border-amber-500/40 text-amber-200 hover:bg-amber-500/20"
+              onClick={() => toggleTrackLock(clipTrack.id)}
+            >
+              <Unlock className="w-3 h-3" aria-hidden="true" />
+              Unlock
+            </Button>
+          </div>
+        )}
+
+        <fieldset
+          disabled={isLocked}
+          aria-disabled={isLocked || undefined}
+          className={cn('space-y-4 min-w-0 border-0 p-0 m-0', isLocked && 'opacity-60')}
+        >
         {/* Clip Label */}
         <div>
           <Label htmlFor={`${baseId}-label`} className="text-xs font-normal text-muted-foreground block mb-1">Label</Label>
@@ -147,6 +181,7 @@ export function PropertiesPanel() {
               <div>
                 <Label htmlFor={`${baseId}-fontfamily`} className="text-3xs font-normal text-muted-foreground block mb-1">Font Family</Label>
                 <Select
+                  disabled={isLocked}
                   value={selectedClip.textContent.fontFamily}
                   onValueChange={(value) =>
                     updateClip(
@@ -226,6 +261,7 @@ export function PropertiesPanel() {
                 <span id={`${baseId}-align`} className="text-3xs font-normal text-muted-foreground block mb-1">Alignment</span>
                 <ToggleGroup
                   type="single"
+                  disabled={isLocked}
                   value={selectedClip.textContent.align}
                   onValueChange={(val) => {
                     if (val === 'left' || val === 'center' || val === 'right') {
@@ -254,6 +290,7 @@ export function PropertiesPanel() {
                 <Label htmlFor={`${baseId}-bold`} className="text-3xs font-normal text-muted-foreground">Bold</Label>
                 <Switch
                   id={`${baseId}-bold`}
+                  disabled={isLocked}
                   checked={selectedClip.textContent.bold}
                   onCheckedChange={(checked) =>
                     updateClip(
@@ -269,6 +306,7 @@ export function PropertiesPanel() {
             <div>
               <Label htmlFor={`${baseId}-preset`} className="text-3xs font-normal text-muted-foreground block mb-1">Text Preset</Label>
               <Select
+                disabled={isLocked}
                 value={selectedClip.textContent.preset ?? 'title'}
                 onValueChange={(value) => {
                   const preset = value as NonNullable<TextClipConfig['preset']>;
@@ -341,27 +379,27 @@ export function PropertiesPanel() {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label id={`${baseId}-posx`} className="text-3xs font-normal text-muted-foreground block mb-1">Pos X (%): {transform.x}</Label>
-                <Slider aria-labelledby={`${baseId}-posx`} aria-valuetext={`${transform.x}%`} value={[transform.x]} onValueChange={([v]) => updateClipTransform(clipId, { x: v })} min={-100} max={100} step={1} />
+                <Slider disabled={isLocked} aria-labelledby={`${baseId}-posx`} aria-valuetext={`${transform.x}%`} value={[transform.x]} onValueChange={([v]) => updateClipTransform(clipId, { x: v })} min={-100} max={100} step={1} />
               </div>
               <div>
                 <Label id={`${baseId}-posy`} className="text-3xs font-normal text-muted-foreground block mb-1">Pos Y (%): {transform.y}</Label>
-                <Slider aria-labelledby={`${baseId}-posy`} aria-valuetext={`${transform.y}%`} value={[transform.y]} onValueChange={([v]) => updateClipTransform(clipId, { y: v })} min={-100} max={100} step={1} />
+                <Slider disabled={isLocked} aria-labelledby={`${baseId}-posy`} aria-valuetext={`${transform.y}%`} value={[transform.y]} onValueChange={([v]) => updateClipTransform(clipId, { y: v })} min={-100} max={100} step={1} />
               </div>
             </div>
 
             <div>
               <Label id={`${baseId}-scale`} className="text-3xs font-normal text-muted-foreground block mb-1">Scale: {Math.round(transform.scale * 100)}%</Label>
-              <Slider aria-labelledby={`${baseId}-scale`} aria-valuetext={`${Math.round(transform.scale * 100)}%`} value={[transform.scale * 100]} onValueChange={([v]) => updateClipTransform(clipId, { scale: v / 100 })} min={10} max={300} step={1} />
+              <Slider disabled={isLocked} aria-labelledby={`${baseId}-scale`} aria-valuetext={`${Math.round(transform.scale * 100)}%`} value={[transform.scale * 100]} onValueChange={([v]) => updateClipTransform(clipId, { scale: v / 100 })} min={10} max={300} step={1} />
             </div>
 
             <div>
               <Label id={`${baseId}-rotation`} className="text-3xs font-normal text-muted-foreground block mb-1">Rotation: {transform.rotation}°</Label>
-              <Slider aria-labelledby={`${baseId}-rotation`} aria-valuetext={`${transform.rotation} degrees`} value={[transform.rotation]} onValueChange={([v]) => updateClipTransform(clipId, { rotation: v })} min={-180} max={180} step={1} />
+              <Slider disabled={isLocked} aria-labelledby={`${baseId}-rotation`} aria-valuetext={`${transform.rotation} degrees`} value={[transform.rotation]} onValueChange={([v]) => updateClipTransform(clipId, { rotation: v })} min={-180} max={180} step={1} />
             </div>
 
             <div>
               <Label id={`${baseId}-opacity`} className="text-3xs font-normal text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</Label>
-              <Slider aria-labelledby={`${baseId}-opacity`} aria-valuetext={`${Math.round((selectedClip.opacity ?? 1) * 100)}%`} value={[(selectedClip.opacity ?? 1) * 100]} onValueChange={([v]) => setClipOpacity(clipId, v / 100)} min={0} max={100} step={1} />
+              <Slider disabled={isLocked} aria-labelledby={`${baseId}-opacity`} aria-valuetext={`${Math.round((selectedClip.opacity ?? 1) * 100)}%`} value={[(selectedClip.opacity ?? 1) * 100]} onValueChange={([v]) => setClipOpacity(clipId, v / 100)} min={0} max={100} step={1} />
             </div>
           </div>
         )}
@@ -395,7 +433,7 @@ export function PropertiesPanel() {
           </div>
           <div>
             <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
-            <Slider aria-labelledby={`${baseId}-speed`} aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`} value={[(selectedClip.speed ?? 1) * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />
+            <Slider disabled={isLocked} aria-labelledby={`${baseId}-speed`} aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`} value={[(selectedClip.speed ?? 1) * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />
           </div>
         </div>
 
@@ -405,16 +443,16 @@ export function PropertiesPanel() {
             <span className="text-3xs font-semibold uppercase text-muted-foreground block">Audio & Fades</span>
             <div>
               <Label id={`${baseId}-volume`} className="text-3xs font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
-              <Slider aria-labelledby={`${baseId}-volume`} aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`} value={[(selectedClip.volume ?? 1) * 100]} onValueChange={([v]) => setClipVolume(clipId, v / 100)} min={0} max={200} step={1} />
+              <Slider disabled={isLocked} aria-labelledby={`${baseId}-volume`} aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`} value={[(selectedClip.volume ?? 1) * 100]} onValueChange={([v]) => setClipVolume(clipId, v / 100)} min={0} max={200} step={1} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(1)}s</Label>
-                <Slider aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeIn ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeIn: v }, false)} min={0} max={5} step={0.1} />
+                <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeIn ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeIn: v }, false)} min={0} max={5} step={0.1} />
               </div>
               <div>
                 <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(1)}s</Label>
-                <Slider aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeOut ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeOut: v }, false)} min={0} max={5} step={0.1} />
+                <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeOut ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeOut: v }, false)} min={0} max={5} step={0.1} />
               </div>
             </div>
           </div>
@@ -431,6 +469,7 @@ export function PropertiesPanel() {
               <div>
                 <Label htmlFor={`${baseId}-trans-in`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition In</Label>
                 <Select
+                  disabled={isLocked}
                   value={normalizeTransitionType(selectedClip.transitionIn) ?? 'none'}
                   onValueChange={(val) =>
                     setClipTransition(clipId, 'in', val === 'none' ? undefined : val, selectedClip.transitionDuration)
@@ -450,6 +489,7 @@ export function PropertiesPanel() {
               <div>
                 <Label htmlFor={`${baseId}-trans-out`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition Out</Label>
                 <Select
+                  disabled={isLocked}
                   value={normalizeTransitionType(selectedClip.transitionOut) ?? 'none'}
                   onValueChange={(val) =>
                     setClipTransition(clipId, 'out', val === 'none' ? undefined : val, selectedClip.transitionDuration)
@@ -473,6 +513,7 @@ export function PropertiesPanel() {
                   Transition Duration: {clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration).toFixed(2)}s
                 </Label>
                 <Slider
+                  disabled={isLocked}
                   aria-labelledby={`${baseId}-trans-dur`}
                   value={[clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration)]}
                   min={Math.min(0.1, Math.max(0.05, selectedClip.duration / 2))}
@@ -557,6 +598,7 @@ export function PropertiesPanel() {
             type="single"
             variant="unstyled"
             size="none"
+            disabled={isLocked}
             value={selectedClip.color}
             onValueChange={(v) => {
               if (v) updateClip(clipId, { color: v }, false);
@@ -575,6 +617,7 @@ export function PropertiesPanel() {
             ))}
           </ToggleGroup>
         </div>
+        </fieldset>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ import {
 } from '@/lib/openRouterAuth';
 import {
   Send, Settings, X, Loader2, Trash2, Wrench, Check, AlertCircle, Bot, User,
-  ChevronDown, ChevronRight, ShieldCheck, KeyRound, Play, Sparkles, LogIn, Server,
+  ChevronDown, ChevronRight, ShieldCheck, KeyRound, Play, Sparkles, LogIn, Server, RotateCcw,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -97,7 +97,7 @@ function AiToolCallCard({
           </button>
         </CollapsibleTrigger>
 
-        {onApply && (tc.status === 'suggested' || tc.status === 'error') && (
+        {onApply && tc.status === 'suggested' && (
           <Button
             type="button"
             size="sm"
@@ -108,12 +108,39 @@ function AiToolCallCard({
             <Play className="w-2.5 h-2.5" /> Apply to Timeline
           </Button>
         )}
+        {tc.status === 'error' && (
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <Badge variant="outline" className="text-3xs h-4 px-1.5 border-destructive/50 text-destructive">
+              Failed
+            </Badge>
+            {onApply && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-5 px-2 text-3xs gap-1 border-destructive/40 text-destructive hover:bg-destructive/10"
+                onClick={() => onApply(tc)}
+              >
+                <RotateCcw className="w-2.5 h-2.5" /> Retry
+              </Button>
+            )}
+          </div>
+        )}
         {tc.status === 'done' && (
           <Badge variant="outline" className="text-3xs h-4 px-1.5 border-emerald-500/40 text-emerald-400">
             Applied
           </Badge>
         )}
       </div>
+
+      {tc.status === 'error' && tc.result && (
+        <div
+          role="alert"
+          className="px-2 py-1 border-t border-destructive/20 bg-destructive/10 text-3xs text-destructive break-words"
+        >
+          {tc.result}
+        </div>
+      )}
 
       <CollapsibleContent className="px-2 pb-2 pt-1 border-t border-border/60 text-3xs font-mono space-y-1 max-h-36 overflow-auto">
         <div>
@@ -349,11 +376,15 @@ export function AiChat() {
       try {
         const result = executeToolCall(tc.name, tc.args);
         updateMessageToolCall(msgId, tc.id, {
-          status: 'done',
-          result,
+          status: result.ok ? 'done' : 'error',
+          result: result.message,
           durationMs: Date.now() - startTime,
         });
-        toast.success(result);
+        if (result.ok) {
+          toast.success(result.message);
+        } else {
+          toast.error(result.message);
+        }
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         updateMessageToolCall(msgId, tc.id, { status: 'error', result: errMsg });

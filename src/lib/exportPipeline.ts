@@ -1,4 +1,4 @@
-import type { Clip, FilterConfig, AspectRatio } from '@/stores/editorStore';
+import type { Clip, FilterConfig, AspectRatio, Track } from '@/stores/editorStore';
 import type { CaptionSegment } from '@/stores/captionsStore';
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
@@ -28,6 +28,7 @@ export { colorToAss, escapeAssText, formatAssTimestamp };
 const MAX_ATEMPO_ITERATIONS = 8;
 
 export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mp3' | 'mov';
+export type FramingMode = 'auto-reframe' | 'center-crop' | 'letterbox';
 
 export interface SocialExportPreset {
   id: string;
@@ -50,11 +51,14 @@ export const SOCIAL_EXPORT_PRESETS: SocialExportPreset[] = [
 
 export interface ExportOptions {
   clips: Clip[];
+  tracks?: Track[];
   format: string;
   quality: string;
   crf?: number;
   fps?: number;
   resolution: string;
+  framingMode?: FramingMode;
+  reframeCropFilter?: string;
   burnCaptions: boolean;
   captions: CaptionSegment[];
   captionStyle: CaptionStyle;
@@ -88,8 +92,83 @@ export interface CaptionTrimRange {
 
 const CRF_MAP: Record<string, number> = { low: 32, medium: 23, high: 18, lossless: 0 };
 
+/** Check whether a track's audio should be heard on export (respects mute and solo). */
+export function isTrackAudibleForExport(track: Track | undefined, tracks: Track[] | undefined): boolean {
+  if (!track || !tracks || tracks.length === 0) return true;
+  if (track.muted) return false;
+  const hasSolo = tracks.some((t) => Boolean(t.solo));
+  if (hasSolo && !track.solo) return false;
+  return true;
+}
+
+/** Check whether a visual/text/overlay track should be visible on export. */
+export function isTrackVisibleForExport(track: Track | undefined): boolean {
+  if (!track) return true;
+  return track.visible !== false;
+}
+
+/** Filter clips according to track visibility, mute, and solo states. */
+export function filterClipsForExport(
+  clips: Clip[],
+  tracks?: Track[],
+): {
+  visualClips: Clip[];
+  textClips: Clip[];
+  audioClips: Clip[];
+  primaryAudioMuted: boolean;
+} {
+  const trackMap = new Map((tracks ?? []).map((t) => [t.id, t]));
+
+  const textClips = clips.filter((c) => {
+    if (c.type !== 'text' || !c.textContent || c.textContent.text.trim().length === 0) return false;
+    return isTrackVisibleForExport(trackMap.get(c.trackId));
+  });
+
+  const visualClips = clips
+    .filter((c) => {
+      if (c.type === 'text' || c.type === 'audio') return false;
+      return isTrackVisibleForExport(trackMap.get(c.trackId));
+    })
+    .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+
+  const audioClips = clips
+    .filter((c) => {
+      if (c.type !== 'audio') return false;
+      return isTrackAudibleForExport(trackMap.get(c.trackId), tracks);
+    })
+    .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+
+  const primaryVisual = visualClips[0];
+  const primaryAudioMuted = primaryVisual
+    ? !isTrackAudibleForExport(trackMap.get(primaryVisual.trackId), tracks)
+    : audioClips.length === 0 && Boolean(tracks && tracks.length > 0 && clips.length > 0);
+
+  return { visualClips, textClips, audioClips, primaryAudioMuted };
+}
+
+function buildFramingFilter(
+  resolution: string,
+  framingMode: FramingMode = 'letterbox',
+  reframeCropFilter?: string,
+): string | null {
+  if (resolution === 'original') return null;
+  const match = /^(\d+)x(\d+)$/.exec(resolution);
+  if (!match) return null;
+
+  const w = Math.max(2, Math.floor(sanitizeNumber(match[1], 1920, 16, 7680) / 2) * 2);
+  const h = Math.max(2, Math.floor(sanitizeNumber(match[2], 1080, 16, 4320) / 2) * 2);
+
+  if (framingMode === 'auto-reframe' && reframeCropFilter && /^[a-z0-9_:=,./()-]+$/i.test(reframeCropFilter)) {
+    return reframeCropFilter;
+  }
+  if (framingMode === 'center-crop' || framingMode === 'auto-reframe') {
+    return `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`;
+  }
+  return `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`;
+}
+
 /** Map editor filter types to FFmpeg filter strings */
-export function mapFilter(f: FilterConfig): string | null {
+export function mapFilter(f: FilterConfig, clipDuration?: number): string | null {
   const p = f.params;
   switch (f.type) {
     case 'blur': return `boxblur=luma_radius=${sanitizeNumber(p.intensity ?? p.radius, 5, 1, 50)}`;
@@ -127,7 +206,16 @@ export function mapFilter(f: FilterConfig): string | null {
     }
     case 'flip': return p.direction === 'vertical' ? 'vflip' : 'hflip';
     case 'fade-in': return `fade=t=in:st=0:d=${sanitizeNumber(p.duration, 1, 0.05, 60)}`;
-    case 'fade-out': return `fade=t=out:st=${sanitizeNumber(p.start, 0, 0, 86400)}:d=${sanitizeNumber(p.duration, 1, 0.05, 60)}`;
+    case 'fade-out': {
+      const d = sanitizeNumber(p.duration, 1, 0.05, 60);
+      const defaultStart = clipDuration !== undefined && Number.isFinite(clipDuration)
+        ? Math.max(0, clipDuration - d)
+        : 0;
+      const st = p.start !== undefined
+        ? sanitizeNumber(p.start, defaultStart, 0, 86400)
+        : defaultStart;
+      return `fade=t=out:st=${st}:d=${d}`;
+    }
     case 'reverse': return 'reverse';
     case 'text-overlay':
     case 'styled-text-overlay': {
@@ -271,14 +359,23 @@ export function buildTextClipDrawtextFilter(clip: Clip, trimOffset = 0): string 
 
 /** Build complete FFmpeg args from editor state */
 export function buildExportArgs(options: ExportOptions): ExportBuildResult {
-  const { clips, format, quality, resolution, burnCaptions, captions, captionStyle, fps } = options;
+  const {
+    clips,
+    tracks,
+    format,
+    quality,
+    resolution,
+    framingMode = 'letterbox',
+    reframeCropFilter,
+    burnCaptions,
+    captions,
+    captionStyle,
+    fps,
+  } = options;
   const args: string[] = [];
   const virtualFiles: ExportVirtualFile[] = [];
 
-  const textClips = clips.filter((c) => c.type === 'text' && c.textContent && c.textContent.text.trim().length > 0);
-  const visualClips = clips
-    .filter((c) => c.type !== 'text' && c.type !== 'audio')
-    .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+  const { visualClips, textClips, audioClips, primaryAudioMuted } = filterClipsForExport(clips, tracks);
 
   const hasMultiClipTransitions =
     format !== 'mp3' &&
@@ -302,10 +399,13 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     }
 
     const resMatch = resolution !== 'original' ? /^(\d+)x(\d+)$/.exec(resolution) : null;
-    const scaleW = resMatch ? Math.round(sanitizeNumber(resMatch[1], 1920, 16, 7680)) : 1920;
-    const scaleH = resMatch ? Math.round(sanitizeNumber(resMatch[2], 1080, 16, 4320)) : 1080;
+    const scaleW = resMatch ? Math.max(2, Math.floor(sanitizeNumber(resMatch[1], 1920, 16, 7680) / 2) * 2) : 1920;
+    const scaleH = resMatch ? Math.max(2, Math.floor(sanitizeNumber(resMatch[2], 1080, 16, 4320) / 2) * 2) : 1080;
     const targetFps = fps && fps > 0 ? fps : 30;
-    const normFilter = `scale=${scaleW}:${scaleH}:force_original_aspect_ratio=decrease,pad=${scaleW}:${scaleH}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${targetFps},format=yuv420p`;
+    const framingExpr =
+      buildFramingFilter(`${scaleW}x${scaleH}`, framingMode, reframeCropFilter) ??
+      `scale=${scaleW}:${scaleH}:force_original_aspect_ratio=decrease,pad=${scaleW}:${scaleH}:(ow-iw)/2:(oh-ih)/2`;
+    const normFilter = `${framingExpr},setsar=1,fps=${targetFps},format=yuv420p`;
 
     const graphParts: string[] = [];
     for (let i = 0; i < visualClips.length; i++) {
@@ -316,7 +416,7 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       if (vc.transform?.flipH) perClipFilters.push('hflip');
       if (vc.transform?.flipV) perClipFilters.push('vflip');
       for (const f of vc.filters) {
-        const mapped = mapFilter(f);
+        const mapped = mapFilter(f, vc.duration);
         if (mapped) perClipFilters.push(mapped);
       }
       perClipFilters.push(normFilter);
@@ -370,7 +470,12 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       currentLabel = 'vout';
     }
 
-    args.push('-filter_complex', graphParts.join(';'), '-map', `[${currentLabel}]`, '-map', '0:a?');
+    args.push('-filter_complex', graphParts.join(';'), '-map', `[${currentLabel}]`);
+    if (primaryAudioMuted) {
+      args.push('-an');
+    } else {
+      args.push('-map', '0:a?');
+    }
 
     if (format === 'gif') {
       const gifFps = Math.min(fps || 15, 24);
@@ -381,7 +486,8 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     if (fps && fps > 0) args.push('-r', String(fps));
     const crf = options.crf ?? CRF_MAP[quality] ?? 23;
     if (format === 'mp4' || format === 'mov') {
-      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast', '-c:a', 'aac');
+      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
+      if (!primaryAudioMuted) args.push('-c:a', 'aac');
     } else if (format === 'webm') {
       args.push('-c:v', 'libvpx-vp9', '-crf', crf.toString(), '-b:v', '0');
     }
@@ -391,7 +497,9 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     return { args, outputFileName, virtualFiles, inputClipIds };
   }
 
-  const clip = visualClips[0] ?? clips[0];
+  const clip = format === 'mp3'
+    ? (audioClips[0] ?? (primaryAudioMuted ? undefined : visualClips[0]) ?? clips[0])
+    : (visualClips[0] ?? audioClips[0]);
   let trimStart = 0;
   let trimDuration: number | undefined;
 
@@ -416,20 +524,37 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   // Audio-only MP3 export
   if (format === 'mp3') {
     const audioFilters: string[] = [];
-    if (clip && clip.speed !== 1) {
-      let speed = clip.speed;
-      while (speed > 2.0) { audioFilters.push('atempo=2.0'); speed /= 2.0; }
-      while (speed < 0.5) { audioFilters.push('atempo=0.5'); speed *= 2.0; }
-      if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
-    }
-    if (clip && clip.volume !== 1) {
-      audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
-    }
-    if (clip?.fadeIn && clip.fadeIn > 0) {
-      audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
-    }
-    if (clip?.fadeOut && clip.fadeOut > 0 && clip.duration > clip.fadeOut) {
-      audioFilters.push(`afade=t=out:st=${(clip.duration - clip.fadeOut).toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+    const trackMap = new Map((tracks ?? []).map((t) => [t.id, t]));
+    const clipAudible = clip ? isTrackAudibleForExport(trackMap.get(clip.trackId), tracks) : false;
+
+    if (!clipAudible) {
+      audioFilters.push('volume=0.00');
+    } else {
+      if (clip && clip.speed !== 1) {
+        let speed = clampClipSpeed(clip.speed);
+        let iterations = 0;
+        while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
+          audioFilters.push('atempo=2.0');
+          speed /= 2.0;
+          iterations++;
+        }
+        while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
+          audioFilters.push('atempo=0.5');
+          speed *= 2.0;
+          iterations++;
+        }
+        if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
+      }
+      if (clip && clip.volume !== 1) {
+        audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
+      }
+      if (clip?.fadeIn && clip.fadeIn > 0) {
+        audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
+      }
+      if (clip?.fadeOut && clip.fadeOut > 0) {
+        const fadeOutStart = Math.max(0, clip.duration - clip.fadeOut);
+        audioFilters.push(`afade=t=out:st=${fadeOutStart.toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+      }
     }
     if (audioFilters.length > 0) args.push('-af', audioFilters.join(','));
     args.push('-vn', '-c:a', 'libmp3lame', '-b:a', '192k', 'output.mp3');
@@ -452,7 +577,7 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   if (clip) {
     for (const f of clip.filters) {
-      const mapped = mapFilter(f);
+      const mapped = mapFilter(f, clip.duration);
       if (mapped) videoFilters.push(mapped);
     }
 
@@ -476,13 +601,20 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     }
   }
 
-  // Active text-track clip overlays
+  // Resolution / Framing MUST run before text overlays & ASS caption burn-in
+  // so captions are rendered at target aspect ratio without clipping or distortion
+  const framingFilter = buildFramingFilter(resolution, framingMode, reframeCropFilter);
+  if (framingFilter) {
+    videoFilters.push(framingFilter);
+  }
+
+  // Active text-track clip overlays (visible tracks only)
   for (const tc of textClips) {
     const dt = buildTextClipDrawtextFilter(tc, trimStart);
     if (dt) videoFilters.push(dt);
   }
 
-  // Captions (single ASS subtitle filter instead of O(K) drawtext nodes)
+  // Captions (single ASS subtitle filter burned AFTER scaling/cropping)
   if (burnCaptions && captions.length > 0) {
     const groups = groupCaptionWords(captions);
     if (groups.length > 0) {
@@ -497,16 +629,6 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     }
   }
 
-  // Resolution
-  if (resolution !== 'original') {
-    const match = /^(\d+)x(\d+)$/.exec(resolution);
-    if (match) {
-      const w = Math.round(sanitizeNumber(match[1], 1920, 16, 7680));
-      const h = Math.round(sanitizeNumber(match[2], 1080, 16, 4320));
-      videoFilters.push(`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`);
-    }
-  }
-
   if (format === 'gif') {
     const gifFps = Math.min(fps || 15, 24);
     videoFilters.push(`fps=${gifFps}`);
@@ -517,38 +639,43 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   const audioFilters: string[] = [];
 
-  if (clip && clipSpeed !== 1) {
-    // atempo only supports 0.5-2.0, chain for extreme values with a defensive iteration cap
-    let speed = clipSpeed;
-    let iterations = 0;
-    while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
-      audioFilters.push('atempo=2.0');
-      speed /= 2.0;
-      iterations++;
+  if (!primaryAudioMuted) {
+    if (clip && clipSpeed !== 1) {
+      // atempo only supports 0.5-2.0, chain for extreme values with a defensive iteration cap
+      let speed = clipSpeed;
+      let iterations = 0;
+      while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
+        audioFilters.push('atempo=2.0');
+        speed /= 2.0;
+        iterations++;
+      }
+      while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
+        audioFilters.push('atempo=0.5');
+        speed *= 2.0;
+        iterations++;
+      }
+      if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
     }
-    while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
-      audioFilters.push('atempo=0.5');
-      speed *= 2.0;
-      iterations++;
+
+    if (clip && safeVolume !== 1) {
+      audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
     }
-    if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
-  }
 
-  if (clip && safeVolume !== 1) {
-    audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
-  }
-
-  if (clip?.fadeIn && clip.fadeIn > 0) {
-    audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
-  }
-  if (clip?.fadeOut && clip.fadeOut > 0 && clip.duration > clip.fadeOut) {
-    audioFilters.push(`afade=t=out:st=${(clip.duration - clip.fadeOut).toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+    if (clip?.fadeIn && clip.fadeIn > 0) {
+      audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
+    }
+    if (clip?.fadeOut && clip.fadeOut > 0) {
+      const fadeOutStart = Math.max(0, clip.duration - clip.fadeOut);
+      audioFilters.push(`afade=t=out:st=${fadeOutStart.toFixed(2)}:d=${clip.fadeOut.toFixed(2)}`);
+    }
   }
 
   if (videoFilters.length > 0) {
     args.push('-vf', videoFilters.join(','));
   }
-  if (audioFilters.length > 0) {
+  if (primaryAudioMuted) {
+    args.push('-an');
+  } else if (audioFilters.length > 0) {
     args.push('-af', audioFilters.join(','));
   }
   if (fps && fps > 0) {
@@ -558,7 +685,7 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   const crf = options.crf ?? CRF_MAP[quality] ?? 23;
   if (format === 'mp4') {
     args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
-    if (audioFilters.length === 0) args.push('-c:a', 'aac');
+    if (!primaryAudioMuted && audioFilters.length === 0) args.push('-c:a', 'aac');
   } else if (format === 'webm') {
     args.push('-c:v', 'libvpx-vp9', '-crf', crf.toString(), '-b:v', '0');
   } else if (format === 'mov') {

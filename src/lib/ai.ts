@@ -11,6 +11,60 @@ import { useCaptionsStore, generateSRT } from '@/stores/captionsStore';
 import { useKeyframeStore, ANIMATABLE_PROPERTIES } from '@/stores/keyframeStore';
 import { clampClipSpeed, MAX_CLIP_SPEED, MIN_CLIP_SPEED } from '@/lib/clipSpeed';
 import { sanitizeColor, sanitizeNumber, stripControlChars } from '@/lib/ffmpegSanitize';
+import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from '@/lib/captionStyles';
+
+export interface ToolExecutionResult {
+  ok: boolean;
+  message: string;
+  toolName?: string;
+  errorCode?: string;
+}
+
+const CAPTION_STYLE_PRESETS: Record<string, Partial<CaptionStyle>> = {
+  youtube: {
+    fontSize: 32,
+    fontWeight: 700,
+    color: '#ffffff',
+    outlineColor: '#000000',
+    outlineWidth: 3,
+    bgOpacity: 0,
+    bgColor: '#000000',
+    uppercase: false,
+    y: 86,
+  },
+  tiktok: {
+    fontSize: 38,
+    fontWeight: 800,
+    color: '#ffffff',
+    activeWordColor: '#facc15',
+    outlineColor: '#000000',
+    outlineWidth: 4,
+    bgColor: '#000000',
+    bgOpacity: 0.35,
+    uppercase: true,
+    y: 78,
+  },
+  news: {
+    fontSize: 24,
+    fontWeight: 700,
+    color: '#ffffff',
+    outlineWidth: 0,
+    bgColor: '#003366',
+    bgOpacity: 0.85,
+    uppercase: false,
+    y: 88,
+  },
+  minimal: {
+    fontSize: 24,
+    fontWeight: 500,
+    color: '#ffffff',
+    outlineColor: '#000000',
+    outlineWidth: 1,
+    bgOpacity: 0,
+    uppercase: false,
+    y: 88,
+  },
+};
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -330,49 +384,88 @@ export const EDITOR_TOOL_DEFINITIONS: ToolDefinition[] = [
 ];
 
 /** Execute an editor tool call against Zustand stores */
-export function executeToolCall(name: string, args: Record<string, unknown>): string {
+export function executeToolCall(name: string, args: Record<string, unknown>): ToolExecutionResult {
   const store = useEditorStore.getState();
   const selected = store.selection;
   const fallbackClip = Object.values(store.clips)[0] || null;
   const selectedClip = selected.length === 1 ? store.clips[selected[0]] : fallbackClip;
 
+  const ok = (message: string): ToolExecutionResult => ({ ok: true, message, toolName: name });
+  const fail = (message: string, errorCode?: string): ToolExecutionResult => ({
+    ok: false,
+    message,
+    toolName: name,
+    errorCode,
+  });
+
+  const ensureEditableClip = (): ToolExecutionResult | null => {
+    if (!selectedClip) {
+      return fail('No clip on timeline. Import a clip first.', 'NO_CLIP');
+    }
+    const track = store.tracks.find((t) => t.id === selectedClip.trackId);
+    if (track?.locked) {
+      return fail(`Track "${track.label}" is locked. Unlock it before editing.`, 'TRACK_LOCKED');
+    }
+    return null;
+  };
+
   switch (name) {
     case 'trim_video': {
-      if (!selectedClip) return 'Error: No clip on timeline. Import a clip first.';
-      const maxDur = sanitizeNumber(selectedClip.duration, 0, 0, 86400);
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
+      const maxDur = sanitizeNumber(clip.duration, 0, 0, 86400);
       const start = sanitizeNumber(args.start, 0, 0, maxDur);
       const end = sanitizeNumber(args.end, maxDur, start, maxDur);
-      store.updateClip(selectedClip.id, { trimStart: start, trimEnd: end, duration: end - start });
-      return `Trimmed "${selectedClip.label}" to ${start.toFixed(1)}s–${end.toFixed(1)}s`;
+      if (end <= start) {
+        return fail('Invalid trim range: end time must be greater than start time.', 'INVALID_ARGS');
+      }
+      store.updateClip(clip.id, { trimStart: start, trimEnd: end, duration: end - start });
+      return ok(`Trimmed "${clip.label}" to ${start.toFixed(1)}s–${end.toFixed(1)}s`);
     }
     case 'split_clip': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const splitTime = typeof args.time === 'number' ? args.time : store.playhead;
-      store.selectClip(selectedClip.id);
+      if (splitTime <= clip.startOnTimeline + 0.05 || splitTime >= clip.startOnTimeline + clip.duration - 0.05) {
+        return fail(
+          `Split time ${splitTime.toFixed(2)}s is outside "${clip.label}" (${clip.startOnTimeline.toFixed(2)}s–${(clip.startOnTimeline + clip.duration).toFixed(2)}s).`,
+          'INVALID_ARGS',
+        );
+      }
+      store.selectClip(clip.id);
       store.setPlayhead(splitTime);
       store.splitClipAtPlayhead();
-      return `Split "${selectedClip.label}" at ${splitTime.toFixed(2)}s`;
+      return ok(`Split "${clip.label}" at ${splitTime.toFixed(2)}s`);
     }
     case 'change_speed': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const rawSpeed = args.speed;
       if (typeof rawSpeed !== 'number' || !Number.isFinite(rawSpeed) || rawSpeed <= 0) {
-        return `Error: Invalid speed "${String(rawSpeed)}". Speed must be a positive number between ${MIN_CLIP_SPEED} and ${MAX_CLIP_SPEED}.`;
+        return fail(
+          `Invalid speed "${String(rawSpeed)}". Speed must be a positive number between ${MIN_CLIP_SPEED} and ${MAX_CLIP_SPEED}.`,
+          'INVALID_ARGS',
+        );
       }
       const speed = clampClipSpeed(rawSpeed);
-      store.setClipSpeed(selectedClip.id, speed);
-      return `Set speed of "${selectedClip.label}" to ${speed}x`;
+      store.setClipSpeed(clip.id, speed);
+      return ok(`Set speed of "${clip.label}" to ${speed}x`);
     }
     case 'set_aspect_ratio': {
       const ratio = (args.aspectRatio as AspectRatio) || '16:9';
       if (!['16:9', '9:16', '1:1', '4:5'].includes(ratio)) {
-        return `Invalid aspect ratio: ${ratio}`;
+        return fail(`Invalid aspect ratio: ${ratio}`, 'INVALID_ARGS');
       }
       store.setAspectRatio(ratio);
-      return `Switched project canvas aspect ratio to ${ratio}`;
+      return ok(`Switched project canvas aspect ratio to ${ratio}`);
     }
     case 'auto_color_grade': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const presets: Record<string, Record<string, number>> = {
         cinematic: { brightness: -0.05, contrast: 1.2, saturation: 0.9 },
         warm: { brightness: 0.05, contrast: 1.1, saturation: 1.2 },
@@ -385,27 +478,29 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
         ? args.mood
         : 'cinematic';
       const params = presets[mood];
-      store.addFilterToClip(selectedClip.id, {
+      store.addFilterToClip(clip.id, {
         id: crypto.randomUUID(),
         type: 'color-adjust',
         label: `${mood.charAt(0).toUpperCase() + mood.slice(1)} Grade`,
         params,
       });
-      return `Applied "${mood}" color grade to "${selectedClip.label}"`;
+      return ok(`Applied "${mood}" color grade to "${clip.label}"`);
     }
     case 'adjust_color': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const params: Record<string, number | string | boolean> = {};
       if (args.brightness !== undefined) params.brightness = sanitizeNumber(args.brightness, 0, -1, 1);
       if (args.contrast !== undefined) params.contrast = sanitizeNumber(args.contrast, 1, 0, 3);
       if (args.saturation !== undefined) params.saturation = sanitizeNumber(args.saturation, 1, 0, 3);
-      store.addFilterToClip(selectedClip.id, {
+      store.addFilterToClip(clip.id, {
         id: crypto.randomUUID(),
         type: 'color-adjust',
         label: 'Color Adjust',
         params,
       });
-      return `Applied color adjustment to "${selectedClip.label}"`;
+      return ok(`Applied color adjustment to "${clip.label}"`);
     }
     case 'add_text': {
       const text = stripControlChars(args.text || 'New Title');
@@ -427,10 +522,12 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
           );
         }
       }
-      return `Added text clip "${text}" at ${startTime.toFixed(1)}s`;
+      return ok(`Added text clip "${text}" at ${startTime.toFixed(1)}s`);
     }
     case 'add_styled_text': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const allowedAnimations = ['none', 'fade-in', 'slide-up', 'slide-left'] as const;
       const text = stripControlChars(args.text ?? 'Text');
       const params: Record<string, number | string | boolean> = {
@@ -452,80 +549,104 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
           ? args.animation
           : 'none';
       }
-      store.addFilterToClip(selectedClip.id, {
+      store.addFilterToClip(clip.id, {
         id: crypto.randomUUID(),
         type: 'styled-text-overlay',
         label: 'Styled Text',
         params,
       });
-      return `Added styled text "${text}" to "${selectedClip.label}" with ${Object.keys(params).filter((k) => k !== 'text').join(', ')}`;
+      return ok(`Added styled text "${text}" to "${clip.label}" with ${Object.keys(params).filter((k) => k !== 'text').join(', ')}`);
     }
     case 'add_fade': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const allowedFadeTypes = ['in', 'out', 'both'] as const;
       const fadeType = typeof args.type === 'string' && (allowedFadeTypes as readonly string[]).includes(args.type)
         ? args.type
         : 'in';
       const dur = sanitizeNumber(args.duration, 1, 0.1, 30);
       if (fadeType === 'in' || fadeType === 'both') {
-        store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'fade-in', label: 'Fade In', params: { duration: dur } });
+        store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'fade-in', label: 'Fade In', params: { duration: dur } });
       }
       if (fadeType === 'out' || fadeType === 'both') {
-        store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'fade-out', label: 'Fade Out', params: { duration: dur } });
+        const fadeOutStart = Math.max(0, clip.duration - dur);
+        store.addFilterToClip(clip.id, {
+          id: crypto.randomUUID(),
+          type: 'fade-out',
+          label: 'Fade Out',
+          params: { start: fadeOutStart, duration: dur },
+        });
       }
-      store.updateClip(selectedClip.id, {
+      store.updateClip(clip.id, {
         ...(fadeType === 'in' || fadeType === 'both' ? { fadeIn: dur } : {}),
         ...(fadeType === 'out' || fadeType === 'both' ? { fadeOut: dur } : {}),
       }, false);
-      return `Applied ${fadeType} fade (${dur}s) to "${selectedClip.label}"`;
+      return ok(`Applied ${fadeType} fade (${dur}s) to "${clip.label}"`);
     }
     case 'add_blur': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const intensity = sanitizeNumber(args.intensity, 5, 1, 20);
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'blur', label: 'Blur', params: { intensity } });
-      return `Applied blur (${intensity}) to "${selectedClip.label}"`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'blur', label: 'Blur', params: { intensity } });
+      return ok(`Applied blur (${intensity}) to "${clip.label}"`);
     }
     case 'add_sharpen': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const intensity = sanitizeNumber(args.intensity, 3, 1, 10);
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'sharpen', label: 'Sharpen', params: { intensity } });
-      return `Applied sharpen to "${selectedClip.label}"`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'sharpen', label: 'Sharpen', params: { intensity } });
+      return ok(`Applied sharpen to "${clip.label}"`);
     }
     case 'add_vignette': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const intensity = sanitizeNumber(args.intensity, 0.5, 0, 1);
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'vignette', label: 'Vignette', params: { intensity } });
-      return `Applied vignette (${intensity}) to "${selectedClip.label}"`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'vignette', label: 'Vignette', params: { intensity } });
+      return ok(`Applied vignette (${intensity}) to "${clip.label}"`);
     }
     case 'rotate_video': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const rawDeg = sanitizeNumber(args.degrees, 90, 0, 360);
       const degrees = [90, 180, 270].includes(rawDeg) ? rawDeg : 90;
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'rotate', label: 'Rotate', params: { degrees } });
-      return `Rotated "${selectedClip.label}" by ${degrees}°`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'rotate', label: 'Rotate', params: { degrees } });
+      return ok(`Rotated "${clip.label}" by ${degrees}°`);
     }
     case 'flip_video': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const direction = args.direction === 'vertical' ? 'vertical' : 'horizontal';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'flip', label: 'Flip', params: { direction } });
-      return `Flipped "${selectedClip.label}" ${direction}ly`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'flip', label: 'Flip', params: { direction } });
+      return ok(`Flipped "${clip.label}" ${direction}ly`);
     }
     case 'denoise': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const allowedStrengths = ['light', 'medium', 'heavy'] as const;
       const strength = typeof args.strength === 'string' && (allowedStrengths as readonly string[]).includes(args.strength)
         ? args.strength
         : 'medium';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'denoise', label: 'Denoise', params: { strength } });
-      return `Applied denoise to "${selectedClip.label}"`;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'denoise', label: 'Denoise', params: { strength } });
+      return ok(`Applied denoise to "${clip.label}"`);
     }
     case 'reverse_video': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'reverse', label: 'Reverse', params: {} });
-      return `Applied reverse to "${selectedClip.label}"`;
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
+      store.addFilterToClip(clip.id, { id: crypto.randomUUID(), type: 'reverse', label: 'Reverse', params: {} });
+      return ok(`Applied reverse to "${clip.label}"`);
     }
     case 'add_keyframe': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
       const allowedProps: readonly string[] = ANIMATABLE_PROPERTIES.map((p) => p.id);
       const property = typeof args.property === 'string' && allowedProps.includes(args.property)
         ? (args.property as (typeof ANIMATABLE_PROPERTIES)[number]['id'])
@@ -536,66 +657,92 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
       const easing = typeof args.easing === 'string' && (allowedEasings as readonly string[]).includes(args.easing)
         ? (args.easing as 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out')
         : 'ease-in-out';
-      useKeyframeStore.getState().addKeyframe({ clipId: selectedClip.id, property, time, value, easing });
-      return `Added ${property}=${value} keyframe at ${time.toFixed(2)}s (${easing})`;
+      useKeyframeStore.getState().addKeyframe({ clipId: clip.id, property, time, value, easing });
+      return ok(`Added ${property}=${value} keyframe at ${time.toFixed(2)}s (${easing})`);
     }
     case 'remove_audio': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
-      store.setClipVolume(selectedClip.id, 0);
-      return `Muted audio on "${selectedClip.label}"`;
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
+      store.setClipVolume(clip.id, 0);
+      return ok(`Muted audio on "${clip.label}"`);
     }
     case 'normalize_audio': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
-      store.setClipVolume(selectedClip.id, 1);
-      return `Normalized audio on "${selectedClip.label}"`;
+      const err = ensureEditableClip();
+      if (err) return err;
+      const clip = selectedClip!;
+      store.setClipVolume(clip.id, 1);
+      return ok(`Normalized audio on "${clip.label}"`);
     }
     case 'remove_fillers': {
       const captionStore = useCaptionsStore.getState();
+      if (captionStore.segments.length === 0) {
+        return fail('No captions loaded. Transcribe or import subtitles first.', 'NO_CAPTIONS');
+      }
       captionStore.removeAllFillers();
       const fillerCount = captionStore.segments.flatMap((s) => s.words).filter((w) => w.type === 'filler').length;
-      return `Removed ${fillerCount} filler words from captions`;
+      return ok(`Removed ${fillerCount} filler words from captions`);
     }
     case 'remove_silences': {
-      useCaptionsStore.getState().removeAllSilences();
-      return 'Removed all silence gaps from captions';
+      const captionStore = useCaptionsStore.getState();
+      if (captionStore.segments.length === 0) {
+        return fail('No captions loaded. Transcribe or import subtitles first.', 'NO_CAPTIONS');
+      }
+      captionStore.removeAllSilences();
+      return ok('Removed all silence gaps from captions');
     }
     case 'auto_clean_captions': {
-      useCaptionsStore.getState().autoClean();
-      return 'Cleaned captions (removed fillers and silence gaps)';
+      const captionStore = useCaptionsStore.getState();
+      if (captionStore.segments.length === 0) {
+        return fail('No captions loaded. Transcribe or import subtitles first.', 'NO_CAPTIONS');
+      }
+      captionStore.autoClean();
+      return ok('Cleaned captions (removed fillers and silence gaps)');
     }
     case 'restore_captions': {
-      useCaptionsStore.getState().restoreAll();
-      return 'Restored all deleted words in captions';
+      const captionStore = useCaptionsStore.getState();
+      if (captionStore.segments.length === 0) {
+        return fail('No captions loaded. Transcribe or import subtitles first.', 'NO_CAPTIONS');
+      }
+      captionStore.restoreAll();
+      return ok('Restored all deleted words in captions');
     }
     case 'set_caption_style': {
-      if (!selectedClip) return 'Error: No clip on timeline.';
-      const styleMap: Record<string, Record<string, number | string | boolean>> = {
-        youtube: { fontSize: 48, color: 'white', outline: 3, outlineColor: 'black', bg: false },
-        tiktok: { fontSize: 56, color: 'white', outline: 4, outlineColor: 'black', bg: true, bgColor: 'black@0.3' },
-        news: { fontSize: 32, color: 'white', outline: 0, bg: true, bgColor: '0x003366@0.85' },
-        minimal: { fontSize: 36, color: 'white', outline: 1, bg: false },
-      };
-      const style = typeof args.style === 'string' && Object.prototype.hasOwnProperty.call(styleMap, args.style)
-        ? args.style
-        : 'youtube';
-      const params = styleMap[style];
-      store.addFilterToClip(selectedClip.id, { id: crypto.randomUUID(), type: 'caption-style', label: `Captions: ${style}`, params: { ...params, style } });
-      return `Applied "${style}" caption preset`;
+      const styleKey =
+        typeof args.style === 'string' && Object.prototype.hasOwnProperty.call(CAPTION_STYLE_PRESETS, args.style)
+          ? args.style
+          : null;
+      if (!styleKey) {
+        return fail(`Unknown caption style "${String(args.style)}". Use youtube, tiktok, news, or minimal.`, 'INVALID_ARGS');
+      }
+      const preset = CAPTION_STYLE_PRESETS[styleKey];
+      useCaptionsStore.getState().setCaptionStyle({
+        ...DEFAULT_CAPTION_STYLE,
+        ...preset,
+      });
+      return ok(`Applied "${styleKey}" caption style preset`);
     }
     case 'export_srt': {
       const srt = generateSRT(useCaptionsStore.getState().segments);
-      return srt ? `Generated SRT (${srt.split('\n\n').length} blocks)` : 'No captions loaded.';
+      if (!srt) {
+        return fail('No captions loaded to export.', 'NO_CAPTIONS');
+      }
+      return ok(`Generated SRT (${srt.split('\n\n').length} blocks)`);
     }
     case 'analyze_pacing': {
       const clips = Object.values(store.clips);
-      if (clips.length === 0) return 'No clips on timeline to analyze.';
+      if (clips.length === 0) {
+        return fail('No clips on timeline to analyze.', 'NO_CLIP');
+      }
       const avg = clips.reduce((s, c) => s + c.duration, 0) / clips.length;
       const total = clips.reduce((m, c) => Math.max(m, c.startOnTimeline + c.duration), 0);
-      return `Timeline has ${clips.length} clip(s), total ${total.toFixed(1)}s, avg clip ${avg.toFixed(1)}s.`;
+      return ok(`Timeline has ${clips.length} clip(s), total ${total.toFixed(1)}s, avg clip ${avg.toFixed(1)}s.`);
     }
     case 'suggest_dramatic_cuts': {
       const clips = Object.values(store.clips);
-      if (clips.length === 0) return 'No clips to analyze.';
+      if (clips.length === 0) {
+        return fail('No clips to analyze.', 'NO_CLIP');
+      }
       const suggestions: string[] = [];
       clips.forEach((c) => {
         if (c.duration > 8) {
@@ -607,21 +754,23 @@ export function executeToolCall(name: string, args: Record<string, unknown>): st
         }
       });
       if (suggestions.length === 0) suggestions.push('Clips are already well-paced for dramatic effect.');
-      return `Dramatic Cut Suggestions:\n${suggestions.map((s) => '• ' + s).join('\n')}`;
+      return ok(`Dramatic Cut Suggestions:\n${suggestions.map((s) => '• ' + s).join('\n')}`);
     }
     case 'generate_chapters_and_titles': {
       const segs = useCaptionsStore.getState().segments;
-      if (segs.length === 0) return 'No transcript loaded yet. Import an SRT/VTT or transcribe first.';
+      if (segs.length === 0) {
+        return fail('No transcript loaded yet. Import an SRT/VTT or transcribe first.', 'NO_CAPTIONS');
+      }
       const chapters = segs.map((s, i) => {
         const mm = Math.floor(s.start / 60).toString().padStart(2, '0');
         const ss = Math.floor(s.start % 60).toString().padStart(2, '0');
         const snippet = s.words.filter((w) => !w.deleted && w.type === 'word').slice(0, 6).map((w) => w.text).join(' ');
         return `${mm}:${ss} - Chapter ${i + 1}: ${snippet || s.speaker}`;
       });
-      return `Generated ${chapters.length} chapter marker(s):\n${chapters.join('\n')}`;
+      return ok(`Generated ${chapters.length} chapter marker(s):\n${chapters.join('\n')}`);
     }
     default:
-      return `Unknown tool: ${name}`;
+      return fail(`Unknown tool: ${name}`, 'UNKNOWN_TOOL');
   }
 }
 
@@ -746,14 +895,15 @@ function handleDetectedToolCall(
   try {
     const result = executeToolCall(tc.name, tc.args);
     callbacks.onToolCallUpdate(tc.id, {
-      status: 'done',
-      result,
+      status: result.ok ? 'done' : 'error',
+      result: result.message,
       durationMs: Date.now() - startTime,
     });
   } catch (err) {
     callbacks.onToolCallUpdate(tc.id, {
       status: 'error',
       result: err instanceof Error ? err.message : String(err),
+      durationMs: Date.now() - startTime,
     });
   }
 }

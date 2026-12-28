@@ -19,7 +19,6 @@ import {
   isWebCodecsSupported,
   type SocialExportPreset,
 } from '@/lib/exportPipeline';
-import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
 import { Progress } from '@/components/ui/progress';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { LazyBatchExportModal, prefetchBatchExportModal } from './lazyPanels';
@@ -43,7 +42,12 @@ export function ExportModal({ onClose }: Props) {
       projectFps: s.fps,
     }))
   );
-  const { segments: captions } = useCaptionsStore();
+  const { segments: captions, captionStyle } = useCaptionsStore(
+    useShallow((s) => ({
+      segments: s.segments,
+      captionStyle: s.captionStyle,
+    }))
+  );
   const { processingProgress: progress } = useVideoStore();
 
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
@@ -71,6 +75,7 @@ export function ExportModal({ onClose }: Props) {
   const exportOptions = useMemo(
     () => ({
       clips: clipList,
+      tracks,
       format,
       quality,
       crf,
@@ -78,10 +83,10 @@ export function ExportModal({ onClose }: Props) {
       resolution,
       burnCaptions,
       captions,
-      captionStyle: DEFAULT_CAPTION_STYLE,
+      captionStyle,
       mediaDuration: media?.duration,
     }),
-    [clipList, format, quality, crf, fps, resolution, burnCaptions, captions, media],
+    [clipList, tracks, format, quality, crf, fps, resolution, burnCaptions, captions, captionStyle, media],
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);

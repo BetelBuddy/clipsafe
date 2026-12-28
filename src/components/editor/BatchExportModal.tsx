@@ -11,9 +11,70 @@ import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
 import { classifyFFmpegError, isJobCancelledError, type ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
-import { buildExportArgs } from '@/lib/exportPipeline';
-import { DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
+import { buildExportArgs, type FramingMode } from '@/lib/exportPipeline';
+import type { TargetAspect } from '@/lib/smartCrop';
 import { cn } from '@/lib/utils';
+
+const FRAMING_MODES: Array<{ id: FramingMode; label: string; description: string }> = [
+  { id: 'auto-reframe', label: 'Auto-Reframe', description: 'Track subject & smart-crop' },
+  { id: 'center-crop', label: 'Center Crop', description: 'Fill frame from center' },
+  { id: 'letterbox', label: 'Letterbox', description: 'Fit full frame with bars' },
+];
+
+async function computeAutoReframeFilter(
+  mediaUrl: string,
+  targetAspect: TargetAspect,
+  targetWidth: number,
+  targetHeight: number,
+): Promise<string | undefined> {
+  if (typeof document === 'undefined' || !mediaUrl) return undefined;
+  // Canvas 2D pixel analysis is required for subject detection; fall back cleanly in canvas-less environments
+  const probeCanvas = document.createElement('canvas');
+  if (typeof probeCanvas.getContext !== 'function' || !probeCanvas.getContext('2d')) {
+    return undefined;
+  }
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.crossOrigin = 'anonymous';
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Metadata load timed out'));
+      }, 5000);
+      const cleanup = () => {
+        clearTimeout(timer);
+        video.removeEventListener('loadeddata', onReady);
+        video.removeEventListener('error', onError);
+      };
+      const onReady = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = () => {
+        cleanup();
+        reject(new Error('Failed to load video for smart crop'));
+      };
+      video.addEventListener('loadeddata', onReady, { once: true });
+      video.addEventListener('error', onError, { once: true });
+      video.src = mediaUrl;
+      video.load();
+    });
+
+    const { analyzeVideoForReframe, buildReframeCropArgs } = await import('@/lib/smartCrop');
+    const regions = await analyzeVideoForReframe(video, targetAspect, 0.75);
+    if (regions.length === 0) return undefined;
+    return buildReframeCropArgs(regions, targetWidth, targetHeight);
+  } catch {
+    return undefined;
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+  }
+}
 
 interface Props { onClose: () => void; }
 
@@ -39,16 +100,23 @@ const PLATFORMS: PlatformConfig[] = [
 type ExportStatus = 'pending' | 'exporting' | 'done' | 'error' | 'cancelled';
 
 export function BatchExportModal({ onClose }: Props) {
-  const { clips, mediaFiles } = useEditorStore(
+  const { clips, mediaFiles, tracks } = useEditorStore(
     useShallow((s) => ({
       clips: s.clips,
       mediaFiles: s.mediaFiles,
+      tracks: s.tracks,
     }))
   );
-  const { segments: captions } = useCaptionsStore();
+  const { segments: captions, captionStyle } = useCaptionsStore(
+    useShallow((s) => ({
+      segments: s.segments,
+      captionStyle: s.captionStyle,
+    }))
+  );
   const { processingProgress } = useVideoStore();
 
   const [selected, setSelected] = useState<Set<string>>(new Set(['youtube']));
+  const [framingMode, setFramingMode] = useState<FramingMode>('auto-reframe');
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const [exporting, setExporting] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, ExportStatus>>({});
@@ -116,6 +184,7 @@ export function BatchExportModal({ onClose }: Props) {
         await ffmpeg.writeFile('input', await fetchFile(media.file));
 
         const stagedVirtualFiles = new Set<string>();
+        const reframeCache = new Map<string, string | undefined>();
         let fontStaged = false;
 
         for (const platform of platforms) {
@@ -128,14 +197,33 @@ export function BatchExportModal({ onClose }: Props) {
           setStatuses((prev) => ({ ...prev, [platform.id]: 'exporting' }));
 
           const resolution = `${platform.width}x${platform.height}`;
+          let reframeCropFilter: string | undefined;
+          if (framingMode === 'auto-reframe' && media.type === 'video') {
+            const cacheKey = `${platform.aspect}-${resolution}`;
+            if (reframeCache.has(cacheKey)) {
+              reframeCropFilter = reframeCache.get(cacheKey);
+            } else {
+              reframeCropFilter = await computeAutoReframeFilter(
+                media.url,
+                platform.aspect as TargetAspect,
+                platform.width,
+                platform.height,
+              );
+              reframeCache.set(cacheKey, reframeCropFilter);
+            }
+          }
+
           const { args, outputFileName, virtualFiles } = buildExportArgs({
             clips: clipList,
+            tracks,
             format: platform.format,
             quality: 'high',
             resolution,
+            framingMode,
+            reframeCropFilter,
             burnCaptions,
             captions,
-            captionStyle: DEFAULT_CAPTION_STYLE,
+            captionStyle,
             mediaDuration: media.duration,
           });
 
@@ -277,6 +365,44 @@ export function BatchExportModal({ onClose }: Props) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+
+        {/* 3-Way Framing Mode Selector */}
+        <div className="space-y-1.5">
+          <span className="text-3xs font-semibold uppercase text-muted-foreground block">
+            Aspect Framing Mode
+          </span>
+          <ToggleGroup
+            type="single"
+            variant="unstyled"
+            size="none"
+            value={framingMode}
+            onValueChange={(val) => {
+              if (!exporting && (val === 'auto-reframe' || val === 'center-crop' || val === 'letterbox')) {
+                setFramingMode(val);
+              }
+            }}
+            disabled={exporting}
+            aria-label="Framing mode"
+            className="grid grid-cols-3 gap-1.5"
+          >
+            {FRAMING_MODES.map((mode) => (
+              <ToggleGroupItem
+                key={mode.id}
+                value={mode.id}
+                className={cn(
+                  'flex flex-col items-start px-2.5 py-1.5 rounded-lg border text-left transition-colors',
+                  framingMode === mode.id
+                    ? 'border-primary bg-primary/15 text-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                  exporting && 'pointer-events-none opacity-60',
+                )}
+              >
+                <span className="text-2xs font-medium">{mode.label}</span>
+                <span className="text-3xs opacity-70 leading-tight">{mode.description}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
 
         {/* Burn captions */}
         <div className="flex items-center justify-between py-1">
