@@ -1,5 +1,6 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
+import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
   buildVideoFilterArgs,
   OUTPUT_FORMAT_PARAM,
@@ -17,6 +18,10 @@ import {
 const SOCIAL_FPS_OPTIONS = ['24', '30', '60'] as const;
 const SOCIAL_FORMAT_OPTIONS = ['mp4', 'mov'] as const;
 const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
+
+const ALLOWED_SPEED_PRESETS = new Set(['fast', 'medium', 'slow']);
+const ALLOWED_AUDIO_BITRATES = new Set(['128k', '192k', '320k']);
+const ALLOWED_AUDIO_SAMPLE_RATES = new Set(['44100', '48000']);
 
 function makeSocialPreset(spec: {
   id: string;
@@ -87,15 +92,17 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
     ],
     buildArgs: (p) => {
-      const w = ensureEven(Number(p.width), 160);
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
+      const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
       return {
         args: [
           '-i', 'input',
-          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-vf', `fps=${fps},scale=${w}:-2:flags=lanczos`,
           '-vcodec', 'libwebp',
           '-lossless', '0',
           '-compression_level', '4',
-          '-q:v', String(p.quality),
+          '-q:v', String(quality),
           '-loop', p.loop ? '0' : '1',
           '-an', '-y', 'output.webp',
         ],
@@ -114,11 +121,12 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
     buildArgs: (p) => {
-      const w = ensureEven(Number(p.width), 160);
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
       return {
         args: [
           '-i', 'input',
-          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-vf', `fps=${fps},scale=${w}:-2:flags=lanczos`,
           '-f', 'apng',
           '-plays', p.loop ? '0' : '1',
           '-an', '-y', 'output.apng',
@@ -143,9 +151,11 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
     buildArgs: (p) => {
+      const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
       const imgExt = p.format === 'jpg' ? 'jpg' : 'png';
-      const scalePart = Number(p.width) > 0 ? `,scale=${ensureEven(Number(p.width), 64)}:-2` : '';
-      const args = ['-i', 'input', '-vf', `fps=${p.fps}${scalePart}`];
+      const scalePart = width > 0 ? `,scale=${ensureEven(width, 64)}:-2` : '';
+      const args = ['-i', 'input', '-vf', `fps=${fps}${scalePart}`];
       if (imgExt === 'jpg') args.push('-q:v', '2');
       args.push(`frame_%04d.${imgExt}`);
       return {
@@ -179,15 +189,16 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'WebM VP8', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
     ],
     buildArgs: (p) => {
+      const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
+      const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';
       if (p.encoder === 'vp8') {
-        const crf = Number(p.crf) || 28;
         return {
           args: ['-i', 'input', '-c:v', 'libvpx', '-b:v', `${Math.max(350, (46 - crf) * 70)}k`, '-crf', String(crf), '-c:a', 'libvorbis', '-y', 'encoded.webm'],
           outputFileName: 'encoded.webm',
         };
       }
       return {
-        args: ['-i', 'input', '-c:v', 'libx264', '-crf', String(p.crf), '-preset', String(p.speed), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '128k', '-y', 'encoded.mp4'],
+        args: ['-i', 'input', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', String(crf), '-preset', speed, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '128k', '-y', 'encoded.mp4'],
         outputFileName: 'encoded.mp4',
       };
     },
@@ -219,7 +230,7 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       }
       const crf = p.profile === 'near-lossless' ? '12' : '15';
       return {
-        args: ['-i', 'input', '-c:v', 'libx264', '-intra', '-crf', crf, '-preset', 'fast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_master.mov'],
+        args: ['-i', 'input', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-intra', '-crf', crf, '-preset', 'fast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_master.mov'],
         outputFileName: 'editing_master.mov',
       };
     },
@@ -249,8 +260,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     buildArgs: (p) => {
       const fmt = String(p.format || 'mp3');
-      const sr = String(p.sampleRate || '44100');
-      const br = String(p.bitrate || '192k');
+      const sr = ALLOWED_AUDIO_SAMPLE_RATES.has(String(p.sampleRate)) ? String(p.sampleRate) : '44100';
+      const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
       if (fmt === 'wav') {
         return { args: ['-i', 'input', '-vn', '-c:a', 'pcm_s16le', '-ar', sr, '-y', 'audio.wav'], outputFileName: 'audio.wav' };
       }

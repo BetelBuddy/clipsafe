@@ -1,6 +1,20 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ParamRecord } from '@/components/tools/GenericFilterTool';
 import { buildAtempoChain, ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
+import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { buildAudioFilterArgs, buildVideoFilterArgs, QUALITY_CRF_PARAM } from './shared';
+
+const ALLOWED_BITRATES = new Set(['128k', '192k', '320k']);
+const ALLOWED_FADE_TYPES = new Set(['in', 'out', 'both']);
+const ALLOWED_FADE_CURVES = new Set(['tri', 'exp', 'log']);
+
+function safeBitrate(val: unknown): string {
+  const s = String(val ?? '192k');
+  return ALLOWED_BITRATES.has(s) ? s : '192k';
+}
+
+function safeAudioArgs(af: string, p: ParamRecord, ext: string, prefix: string) {
+  return buildAudioFilterArgs(af, { ...p, bitrate: safeBitrate(p.bitrate) }, ext, prefix);
+}
 
 const AUDIO_BITRATE_PARAM = {
   id: 'bitrate',
@@ -29,7 +43,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Podcast (-16 LUFS)', values: { target: -16, truePeak: -1.5 } },
       { label: 'Broadcast TV (-23 LUFS)', values: { target: -23, truePeak: -2 } },
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`loudnorm=I=${p.target}:TP=${p.truePeak}:LRA=11`, p, ext, 'normalized'),
+    buildArgs: (p, ext) => {
+      const target = sanitizeNumber(p.target, -14, -24, -8);
+      const truePeak = sanitizeNumber(p.truePeak, -1.5, -3, -0.5);
+      return safeAudioArgs(`loudnorm=I=${target}:TP=${truePeak}:LRA=11`, p, ext, 'normalized');
+    },
   },
 
   LoudnormTool: {
@@ -42,7 +60,17 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'lra', label: 'Loudness Range (LRA)', type: 'slider', defaultValue: 11, min: 4, max: 20, step: 1, unit: 'LU' },
       AUDIO_BITRATE_PARAM,
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`loudnorm=I=${p.target}:TP=${p.tp}:LRA=${p.lra}`, p, ext, 'loudnorm'),
+    presets: [
+      { label: 'Broadcast EBU R128 (-23 LUFS)', values: { target: -23, tp: -2, lra: 11 } },
+      { label: 'Podcast Standard (-16 LUFS)', values: { target: -16, tp: -1.5, lra: 11 } },
+      { label: 'Streaming Loud (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
+    ],
+    buildArgs: (p, ext) => {
+      const target = sanitizeNumber(p.target, -16, -28, -9);
+      const tp = sanitizeNumber(p.tp, -1.5, -4, -0.5);
+      const lra = sanitizeNumber(p.lra, 11, 4, 20);
+      return safeAudioArgs(`loudnorm=I=${target}:TP=${tp}:LRA=${lra}`, p, ext, 'loudnorm');
+    },
   },
 
   AudioFadeTool: {
@@ -64,13 +92,15 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
-      const d = Number(p.duration) || 2;
-      const total = Math.max(d * 2, ctx?.duration || 10);
+      const d = sanitizeNumber(p.duration, 2, 0.2, 10);
+      const fadeType = ALLOWED_FADE_TYPES.has(String(p.type)) ? String(p.type) : 'both';
+      const curve = ALLOWED_FADE_CURVES.has(String(p.curve)) ? String(p.curve) : 'tri';
+      const total = ctx?.duration && ctx.duration > 0 ? ctx.duration : Math.max(d * 2, 10);
       const outSt = Math.max(0, Number((total - d).toFixed(2)));
       const parts: string[] = [];
-      if (p.type === 'in' || p.type === 'both') parts.push(`afade=t=in:st=0:d=${d}:curve=${p.curve}`);
-      if (p.type === 'out' || p.type === 'both') parts.push(`afade=t=out:st=${outSt}:d=${d}:curve=${p.curve}`);
-      return buildAudioFilterArgs(parts.join(','), p, ext, 'audio_faded');
+      if (fadeType === 'in' || fadeType === 'both') parts.push(`afade=t=in:st=0:d=${d}:curve=${curve}`);
+      if (fadeType === 'out' || fadeType === 'both') parts.push(`afade=t=out:st=${outSt}:d=${d}:curve=${curve}`);
+      return safeAudioArgs(parts.join(','), p, ext, 'audio_faded');
     },
   },
 
@@ -88,7 +118,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Club Punch (+10 dB)', values: { gain: 10, freq: 90 } },
       { label: 'Sub Bass (+14 dB)', values: { gain: 14, freq: 65 } },
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`bass=g=${p.gain}:f=${p.freq}:w=0.6`, p, ext, 'bass_boost'),
+    buildArgs: (p, ext) => {
+      const gain = sanitizeNumber(p.gain, 8, -12, 20);
+      const freq = sanitizeNumber(p.freq, 100, 40, 250);
+      return safeAudioArgs(`bass=g=${gain}:f=${freq}:w=0.6`, p, ext, 'bass_boost');
+    },
   },
 
   TrebleBoostTool: {
@@ -105,7 +139,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Sparkle & Air', values: { gain: 8, freq: 6000 } },
       { label: 'Tame Harshness', values: { gain: -5, freq: 5000 } },
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`treble=g=${p.gain}:f=${p.freq}:w=0.6`, p, ext, 'treble_boost'),
+    buildArgs: (p, ext) => {
+      const gain = sanitizeNumber(p.gain, 6, -12, 18);
+      const freq = sanitizeNumber(p.freq, 4000, 2000, 10000);
+      return safeAudioArgs(`treble=g=${gain}:f=${freq}:w=0.6`, p, ext, 'treble_boost');
+    },
   },
 
   EchoTool: {
@@ -123,7 +161,12 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Large Hall', values: { delay: 450, decay: 0.55, outGain: 0.85 } },
       { label: 'Canyon Repeat', values: { delay: 900, decay: 0.7, outGain: 0.9 } },
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`aecho=0.8:${p.outGain}:${p.delay}:${p.decay}`, p, ext, 'echo'),
+    buildArgs: (p, ext) => {
+      const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));
+      const decay = sanitizeNumber(p.decay, 0.45, 0.1, 0.9);
+      const outGain = sanitizeNumber(p.outGain, 0.85, 0.3, 1);
+      return safeAudioArgs(`aecho=0.8:${outGain}:${delay}:${decay}`, p, ext, 'echo');
+    },
   },
 
   AudioVisualizerTool: {
@@ -142,8 +185,8 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const w = ensureEven(Number(p.width), 320);
-      const h = ensureEven(Number(p.height), 120);
+      const w = ensureEven(sanitizeNumber(p.width, 1280, 320, 1920), 320);
+      const h = ensureEven(sanitizeNumber(p.height, 400, 120, 1080), 120);
       const col = sanitizeColor(String(p.color), '0x3b82f6');
       if (p.mode === 'showwavespic') {
         return {
@@ -152,8 +195,8 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
         };
       }
       const filter = p.mode === 'showfreqs'
-        ? `[0:a]showfreqs=s=${w}x${h}:mode=bar:fscale=log:colors=${col}[v]`
-        : `[0:a]showwaves=s=${w}x${h}:mode=cline:colors=${col}[v]`;
+        ? `[0:a]showfreqs=s=${w}x${h}:mode=bar:fscale=log:colors=${col},format=yuv420p,setsar=1[v]`
+        : `[0:a]showwaves=s=${w}x${h}:mode=cline:colors=${col},format=yuv420p,setsar=1[v]`;
       const res = buildVideoFilterArgs(filter, { ...p, format: 'mp4', keepAudio: true }, ext, {
         filterComplex: true,
         prefix: 'visualizer',
@@ -177,7 +220,10 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: '1.25× Podcast Fast', values: { tempo: 1.25 } },
       { label: '2× Double', values: { tempo: 2 } },
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(buildAtempoChain(Number(p.tempo) || 1), p, ext, 'audio_speed'),
+    buildArgs: (p, ext) => {
+      const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);
+      return safeAudioArgs(buildAtempoChain(tempo), p, ext, 'audio_speed');
+    },
   },
 
   PitchShiftTool: {
@@ -198,32 +244,42 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Chipmunk (+7 st)', values: { semitones: 7 } },
     ],
     buildArgs: (p, ext) => {
-      const semi = Number(p.semitones) || 0;
-      const sr = Number(p.sampleRate) || 44100;
+      const semi = sanitizeNumber(p.semitones, 3, -12, 12);
+      const sr = String(p.sampleRate) === '48000' ? 48000 : 44100;
       const factor = Math.pow(2, semi / 12);
       const newRate = Math.round(sr * factor);
       const tempoFix = buildAtempoChain(1 / factor);
       const af = `asetrate=${newRate},${tempoFix},aresample=${sr}`;
-      return buildAudioFilterArgs(af, p, ext, 'pitch_shifted');
+      return safeAudioArgs(af, p, ext, 'pitch_shifted');
     },
   },
 
   StereoWidenTool: {
     id: 'stereo-widen',
     title: 'Stereo Widener',
-    description: 'Expand or narrow the stereo soundstage using mid/side stereo processing.',
+    description: 'Expand or narrow the stereo soundstage using mid/side stereo processing and left/right balance.',
     params: [
       { id: 'width', label: 'Stereo Width', type: 'slider', defaultValue: 1.6, min: 0.2, max: 3, step: 0.1, unit: '×' },
       { id: 'balance', label: 'Left/Right Balance', type: 'slider', defaultValue: 0, min: -0.5, max: 0.5, step: 0.05 },
       AUDIO_BITRATE_PARAM,
     ],
-    buildArgs: (p, ext) => buildAudioFilterArgs(`extrastereo=m=${p.width}`, p, ext, 'stereo_wide'),
+    buildArgs: (p, ext) => {
+      const width = sanitizeNumber(p.width, 1.6, 0.2, 3);
+      const balance = sanitizeNumber(p.balance, 0, -0.5, 0.5);
+      const filters = [`extrastereo=m=${width}`];
+      if (Math.abs(balance) >= 0.01) {
+        const leftGain = Math.min(1, 1 - balance).toFixed(2);
+        const rightGain = Math.min(1, 1 + balance).toFixed(2);
+        filters.push(`pan=stereo|c0=${leftGain}*c0|c1=${rightGain}*c1`);
+      }
+      return safeAudioArgs(filters.join(','), p, ext, 'stereo_wide');
+    },
   },
 
   AudioReverseTool: {
     id: 'audio-reverse',
     title: 'Audio Reverse',
-    description: 'Reverse the audio track backwards while keeping video untouched or reversed together.',
+    description: 'Reverse the audio track backwards while keeping video untouched or exporting reversed MP3.',
     params: [
       { id: 'exportAudioOnly', label: 'Export Audio Only (MP3)', type: 'toggle', defaultValue: false },
       AUDIO_BITRATE_PARAM,
@@ -231,11 +287,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     buildArgs: (p, ext) => {
       if (p.exportAudioOnly) {
         return {
-          args: ['-i', 'input', '-vn', '-af', 'areverse', '-c:a', 'libmp3lame', '-b:a', String(p.bitrate || '192k'), '-y', 'reversed_audio.mp3'],
+          args: ['-i', 'input', '-vn', '-af', 'areverse', '-c:a', 'libmp3lame', '-b:a', safeBitrate(p.bitrate), '-y', 'reversed_audio.mp3'],
           outputFileName: 'reversed_audio.mp3',
         };
       }
-      return buildAudioFilterArgs('areverse', p, ext, 'audio_reversed');
+      return safeAudioArgs('areverse', p, ext, 'audio_reversed');
     },
   },
 
@@ -250,8 +306,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const linearThresh = Math.max(0.0005, Math.min(0.9, Math.pow(10, Number(p.threshold) / 20)));
-      return buildAudioFilterArgs(`agate=threshold=${linearThresh.toFixed(5)}:attack=${p.attack}:release=${p.release}`, p, ext, 'noise_gated');
+      const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);
+      const attack = sanitizeNumber(p.attack, 10, 1, 100);
+      const release = sanitizeNumber(p.release, 150, 20, 1000);
+      const linearThresh = Math.max(0.0005, Math.min(0.9, Math.pow(10, threshDb / 20)));
+      return safeAudioArgs(`agate=threshold=${linearThresh.toFixed(5)}:attack=${attack}:release=${release}`, p, ext, 'noise_gated');
     },
   },
 
@@ -273,9 +332,14 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Gentle Master', values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.3 } },
     ],
     buildArgs: (p, ext) => {
-      const thresh = Math.max(0.001, Math.min(1, Math.pow(10, Number(p.threshold) / 20)));
-      const af = `acompressor=threshold=${thresh.toFixed(4)}:ratio=${p.ratio}:attack=${p.attack}:release=${p.release}:makeup=${p.makeup}`;
-      return buildAudioFilterArgs(af, p, ext, 'compressed_audio');
+      const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
+      const ratio = sanitizeNumber(p.ratio, 4, 1.5, 16);
+      const attack = sanitizeNumber(p.attack, 15, 1, 100);
+      const release = sanitizeNumber(p.release, 200, 30, 1000);
+      const makeup = sanitizeNumber(p.makeup, 2, 1, 8);
+      const thresh = Math.max(0.001, Math.min(1, Math.pow(10, threshDb / 20)));
+      const af = `acompressor=threshold=${thresh.toFixed(4)}:ratio=${ratio}:attack=${attack}:release=${release}:makeup=${makeup}`;
+      return safeAudioArgs(af, p, ext, 'compressed_audio');
     },
   },
 
@@ -297,14 +361,19 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Warm Radio', values: { b60: 3, b230: 4, b1k: 1, b3k: -1, b12k: -2 } },
     ],
     buildArgs: (p, ext) => {
+      const b60 = sanitizeNumber(p.b60, 0, -12, 12);
+      const b230 = sanitizeNumber(p.b230, 0, -12, 12);
+      const b1k = sanitizeNumber(p.b1k, 0, -12, 12);
+      const b3k = sanitizeNumber(p.b3k, 0, -12, 12);
+      const b12k = sanitizeNumber(p.b12k, 0, -12, 12);
       const bands = [
-        `equalizer=f=60:t=q:w=1.2:g=${p.b60}`,
-        `equalizer=f=230:t=q:w=1.2:g=${p.b230}`,
-        `equalizer=f=1000:t=q:w=1.2:g=${p.b1k}`,
-        `equalizer=f=3500:t=q:w=1.2:g=${p.b3k}`,
-        `equalizer=f=12000:t=q:w=1.2:g=${p.b12k}`,
+        `equalizer=f=60:t=q:w=1.2:g=${b60}`,
+        `equalizer=f=230:t=q:w=1.2:g=${b230}`,
+        `equalizer=f=1000:t=q:w=1.2:g=${b1k}`,
+        `equalizer=f=3500:t=q:w=1.2:g=${b3k}`,
+        `equalizer=f=12000:t=q:w=1.2:g=${b12k}`,
       ];
-      return buildAudioFilterArgs(bands.join(','), p, ext, 'eq_audio');
+      return safeAudioArgs(bands.join(','), p, ext, 'eq_audio');
     },
   },
 
@@ -324,8 +393,11 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Heavy Sibilance', values: { freq: 6500, reduction: -11, qWidth: 1.6 } },
     ],
     buildArgs: (p, ext) => {
-      const af = `equalizer=f=${p.freq}:t=q:w=${p.qWidth}:g=${p.reduction}`;
-      return buildAudioFilterArgs(af, p, ext, 'deessed');
+      const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));
+      const reduction = sanitizeNumber(p.reduction, -6, -15, -1);
+      const qWidth = sanitizeNumber(p.qWidth, 2.0, 0.8, 5);
+      const af = `equalizer=f=${freq}:t=q:w=${qWidth}:g=${reduction}`;
+      return safeAudioArgs(af, p, ext, 'deessed');
     },
   },
 
@@ -338,12 +410,12 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const d = Math.round(Number(p.delayMs) || 0);
+      const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));
       if (d >= 0) {
-        return buildAudioFilterArgs(`adelay=${d}|${d}`, p, ext, 'audio_synced');
+        return safeAudioArgs(`adelay=${d}:all=1`, p, ext, 'audio_synced');
       }
       const trimSec = (Math.abs(d) / 1000).toFixed(3);
-      return buildAudioFilterArgs(`atrim=start=${trimSec},asetpts=PTS-STARTPTS`, p, ext, 'audio_synced');
+      return safeAudioArgs(`atrim=start=${trimSec},asetpts=PTS-STARTPTS`, p, ext, 'audio_synced');
     },
   },
 };
