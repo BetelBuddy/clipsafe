@@ -6,6 +6,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 const filters = [
@@ -68,23 +69,39 @@ export default function ColorTool() {
 
           <div>
             <label className="text-sm font-medium mb-3 block">Color Filters</label>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setSelectedFilter(null)}
-                className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
+            <ToggleGroup
+              type="single"
+              variant="unstyled"
+              size="none"
+              value={selectedFilter ?? 'none'}
+              onValueChange={(v) => {
+                if (v) setSelectedFilter(v === 'none' ? null : v);
+              }}
+              aria-label="Color filters"
+              className="flex-wrap justify-start gap-2"
+            >
+              <ToggleGroupItem
+                value="none"
+                className={cn(
+                  'px-4 py-2 rounded-md text-sm border transition-colors',
                   !selectedFilter ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-                )}>
+                )}
+              >
                 None
-              </button>
-              {filters.map(f => (
-                <button key={f.label} onClick={() => setSelectedFilter(f.value)}
-                  className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
+              </ToggleGroupItem>
+              {filters.map((f) => (
+                <ToggleGroupItem
+                  key={f.label}
+                  value={f.value}
+                  className={cn(
+                    'px-4 py-2 rounded-md text-sm border transition-colors',
                     selectedFilter === f.value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-                  )}>
+                  )}
+                >
                   {f.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
           <Button onClick={handleApply} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">

@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
@@ -75,21 +76,26 @@ function AiToolCallCard({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="w-full rounded-md border border-border bg-background/60 overflow-hidden">
+    <Collapsible
+      open={expanded}
+      onOpenChange={setExpanded}
+      className="w-full rounded-md border border-border bg-background/60 overflow-hidden"
+    >
       <div className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-mono">
-        <button
-          type="button"
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-1.5 flex-1 text-left min-w-0"
-        >
-          {tc.status === 'calling' && <Loader2 className="w-3 h-3 animate-spin text-primary flex-shrink-0" />}
-          {tc.status === 'done' && <Check className="w-3 h-3 text-emerald-400 flex-shrink-0" />}
-          {tc.status === 'error' && <AlertCircle className="w-3 h-3 text-destructive flex-shrink-0" />}
-          {tc.status === 'suggested' && <Sparkles className="w-3 h-3 text-amber-400 flex-shrink-0" />}
-          <Wrench className="w-2.5 h-2.5 text-muted-foreground flex-shrink-0" />
-          <span className="truncate font-semibold">{tc.name}</span>
-          {expanded ? <ChevronDown className="w-3 h-3 ml-auto" /> : <ChevronRight className="w-3 h-3 ml-auto" />}
-        </button>
+        <CollapsibleTrigger asChild>
+          <button
+            type="button"
+            className="flex items-center gap-1.5 flex-1 text-left min-w-0"
+          >
+            {tc.status === 'calling' && <Loader2 className="w-3 h-3 animate-spin text-primary flex-shrink-0" />}
+            {tc.status === 'done' && <Check className="w-3 h-3 text-emerald-400 flex-shrink-0" />}
+            {tc.status === 'error' && <AlertCircle className="w-3 h-3 text-destructive flex-shrink-0" />}
+            {tc.status === 'suggested' && <Sparkles className="w-3 h-3 text-amber-400 flex-shrink-0" />}
+            <Wrench className="w-2.5 h-2.5 text-muted-foreground flex-shrink-0" />
+            <span className="truncate font-semibold">{tc.name}</span>
+            {expanded ? <ChevronDown className="w-3 h-3 ml-auto" /> : <ChevronRight className="w-3 h-3 ml-auto" />}
+          </button>
+        </CollapsibleTrigger>
 
         {onApply && (tc.status === 'suggested' || tc.status === 'error') && (
           <Button
@@ -109,23 +115,21 @@ function AiToolCallCard({
         )}
       </div>
 
-      {expanded && (
-        <div className="px-2 pb-2 pt-1 border-t border-border/60 text-[10px] font-mono space-y-1 max-h-36 overflow-auto">
-          <div>
-            <span className="text-muted-foreground">Args: </span>
-            <pre className="whitespace-pre-wrap break-all text-foreground/80">
-              {JSON.stringify(tc.args, null, 2)}
-            </pre>
-          </div>
-          {tc.result && (
-            <div>
-              <span className="text-muted-foreground">Result: </span>
-              <pre className="whitespace-pre-wrap break-all text-foreground/80">{tc.result}</pre>
-            </div>
-          )}
+      <CollapsibleContent className="px-2 pb-2 pt-1 border-t border-border/60 text-[10px] font-mono space-y-1 max-h-36 overflow-auto">
+        <div>
+          <span className="text-muted-foreground">Args: </span>
+          <pre className="whitespace-pre-wrap break-all text-foreground/80">
+            {JSON.stringify(tc.args, null, 2)}
+          </pre>
         </div>
-      )}
-    </div>
+        {tc.result && (
+          <div>
+            <span className="text-muted-foreground">Result: </span>
+            <pre className="whitespace-pre-wrap break-all text-foreground/80">{tc.result}</pre>
+          </div>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -542,36 +546,36 @@ export function AiChat() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-card">
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Sparkles className="w-3.5 h-3.5 text-primary flex-shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold truncate">AI Copilot</span>
-          <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">
-            {PROVIDER_META[selectedProvider].label}
-          </Badge>
+    <Collapsible open={showSettings} onOpenChange={setShowSettings} asChild>
+      <div className="h-full flex flex-col bg-card">
+        {/* Header */}
+        <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-primary flex-shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold truncate">AI Copilot</span>
+            <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">
+              {PROVIDER_META[selectedProvider].label}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <IconButton variant="ghost" className="h-6 w-6" title="Clear chat" onClick={handleClearMessages} aria-label="Clear chat messages">
+              <Trash2 className="w-3 h-3" aria-hidden="true" />
+            </IconButton>
+            <CollapsibleTrigger asChild>
+              <IconButton
+                variant={showSettings ? 'secondary' : 'ghost'}
+                className="h-6 w-6"
+                title="AI Settings"
+                aria-label="AI Provider Settings"
+              >
+                <Settings className="w-3 h-3" aria-hidden="true" />
+              </IconButton>
+            </CollapsibleTrigger>
+          </div>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <IconButton variant="ghost" className="h-6 w-6" title="Clear chat" onClick={handleClearMessages} aria-label="Clear chat messages">
-            <Trash2 className="w-3 h-3" aria-hidden="true" />
-          </IconButton>
-          <IconButton
-            variant={showSettings ? 'secondary' : 'ghost'}
-            className="h-6 w-6"
-            title="AI Settings"
-            aria-label="AI Provider Settings"
-            aria-pressed={showSettings}
-            onClick={() => setShowSettings(!showSettings)}
-          >
-            <Settings className="w-3 h-3" aria-hidden="true" />
-          </IconButton>
-        </div>
-      </div>
 
-      {/* Multi-AI Provider Settings Drawer */}
-      {showSettings && (
-        <div className="border-b border-border p-3 space-y-3 bg-muted/20 max-h-[65%] overflow-y-auto text-xs">
+        {/* Multi-AI Provider Settings Drawer */}
+        <CollapsibleContent className="border-b border-border p-3 space-y-3 bg-muted/20 max-h-[65%] overflow-y-auto text-xs">
           {/* Provider selector pills */}
           <div>
             <Label className="text-[10px] text-muted-foreground uppercase font-semibold mb-1.5 block">
@@ -816,8 +820,7 @@ export function AiChat() {
               <X className="w-3 h-3 mr-1" aria-hidden="true" /> Done
             </Button>
           </div>
-        </div>
-      )}
+        </CollapsibleContent>
 
       {/* Inline Cloud AI Disclosure before first chat message to a cloud provider */}
       {needsChatConsent && (
@@ -924,5 +927,6 @@ export function AiChat() {
         </div>
       </div>
     </div>
+    </Collapsible>
   );
 }

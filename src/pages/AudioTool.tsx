@@ -6,6 +6,7 @@ import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export default function AudioTool() {
   const { file, fileUrl, isProcessing } = useVideoStore();
@@ -84,19 +85,29 @@ export default function AudioTool() {
           <TabsContent value="extract" className="space-y-4">
             <div className="rounded-lg bg-card border border-border p-4 space-y-4">
               <p className="text-sm text-muted-foreground">Extract audio to a separate file</p>
-              <div className="grid grid-cols-4 gap-2">
+              <ToggleGroup
+                type="single"
+                variant="unstyled"
+                size="none"
+                value={audioFormat}
+                onValueChange={(v) => {
+                  if (v) setAudioFormat(v);
+                }}
+                aria-label="Audio format"
+                className="grid grid-cols-4 gap-2 items-stretch justify-start"
+              >
                 {['mp3', 'aac', 'wav', 'ogg'].map((fmt) => (
-                  <button
+                  <ToggleGroupItem
                     key={fmt}
-                    onClick={() => setAudioFormat(fmt)}
+                    value={fmt}
                     className={`rounded-lg border p-3 text-center font-bold uppercase transition-all ${
                       audioFormat === fmt ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-muted-foreground'
                     }`}
                   >
                     {fmt}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
               <Button onClick={handleExtractAudio} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 Extract as {audioFormat.toUpperCase()}
               </Button>

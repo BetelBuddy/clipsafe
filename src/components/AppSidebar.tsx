@@ -159,7 +159,6 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                           <Link
                             to={tool.route || `/app/${tool.id}`}
                             aria-label={collapsed ? tool.title : undefined}
-                            aria-current={isActive ? 'page' : undefined}
                             className={cn(
                               'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors',
                               isActive

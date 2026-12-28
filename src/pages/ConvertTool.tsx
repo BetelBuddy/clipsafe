@@ -5,6 +5,7 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const formats = [
   { id: 'mp4', label: 'MP4', desc: 'Universal — works everywhere', ext: 'mp4', args: ['-c:v', 'libx264', '-c:a', 'aac'] },
@@ -45,12 +46,22 @@ export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }:
 
       {file && fileUrl && (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <ToggleGroup
+            type="single"
+            variant="unstyled"
+            size="none"
+            value={format}
+            onValueChange={(v) => {
+              if (v) setFormat(v);
+            }}
+            aria-label="Output format"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-stretch justify-start"
+          >
             {formats.map((f) => (
-              <button
+              <ToggleGroupItem
                 key={f.id}
-                onClick={() => setFormat(f.id)}
-                className={`text-left rounded-lg border p-4 transition-all ${
+                value={f.id}
+                className={`flex flex-col items-start justify-start text-left rounded-lg border p-4 transition-all ${
                   format === f.id
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
@@ -58,9 +69,9 @@ export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }:
               >
                 <p className="font-bold text-lg">{f.label}</p>
                 <p className="text-xs text-muted-foreground mt-1">{f.desc}</p>
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
 
           {format === 'gif' && (
             <div className="rounded-xl bg-surface border border-border p-3 text-sm text-muted-foreground">

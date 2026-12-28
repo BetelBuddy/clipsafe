@@ -3,6 +3,7 @@ import { X, Download, Loader2, Check, Youtube, Instagram, Twitter, RotateCw } fr
 import { Button, IconButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
@@ -58,15 +59,6 @@ export function BatchExportModal({ onClose }: Props) {
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList[0];
   const media = firstClip ? mediaFiles.find((m) => m.id === firstClip.sourceFileId) : null;
-
-  const togglePlatform = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const handleCancel = () => {
     if (exporting) {
@@ -252,14 +244,24 @@ export function BatchExportModal({ onClose }: Props) {
         </p>
 
         {/* Platform selection */}
-        <div className="grid grid-cols-2 gap-2">
+        <ToggleGroup
+          type="multiple"
+          variant="unstyled"
+          size="none"
+          value={Array.from(selected)}
+          onValueChange={(vals) => {
+            if (!exporting) setSelected(new Set(vals));
+          }}
+          disabled={exporting}
+          aria-label="Export platforms"
+          className="grid grid-cols-2 gap-2 items-stretch justify-start"
+        >
           {PLATFORMS.map((p) => (
-            <button
+            <ToggleGroupItem
               key={p.id}
-              type="button"
-              onClick={() => !exporting && togglePlatform(p.id)}
+              value={p.id}
               className={cn(
-                'flex items-center gap-2 p-3 rounded-lg border transition-all text-left',
+                'flex items-center justify-start gap-2 p-3 rounded-lg border transition-all text-left',
                 selected.has(p.id) ? p.color + ' border' : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/50',
                 exporting && 'pointer-events-none',
               )}
@@ -272,9 +274,9 @@ export function BatchExportModal({ onClose }: Props) {
               {statuses[p.id] === 'done' && <Check className="w-4 h-4 text-green-400" />}
               {statuses[p.id] === 'exporting' && <Loader2 className="w-4 h-4 animate-spin" />}
               {statuses[p.id] === 'error' && <X className="w-4 h-4 text-destructive" />}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
 
         {/* Burn captions */}
         <div className="flex items-center justify-between py-1">

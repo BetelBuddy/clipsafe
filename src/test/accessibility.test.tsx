@@ -223,8 +223,8 @@ describe("Editor panels and navigation accessibility", () => {
     expect(screen.getByRole("slider", { name: /Opacity/ })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: /Volume/ })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: /Speed/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Set clip color to Blue" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Set clip color to Purple" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("radio", { name: "Set clip color to Blue" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Set clip color to Purple" })).toHaveAttribute("aria-checked", "false");
     expect(screen.getByRole("button", { name: "Remove blur filter" })).toBeInTheDocument();
   });
 
@@ -249,12 +249,13 @@ describe("Editor panels and navigation accessibility", () => {
 
     expect(screen.getByRole("button", { name: "Clear chat messages" })).toBeInTheDocument();
     const settingsBtn = screen.getByRole("button", { name: /AI (Provider )?Settings/i });
-    expect(settingsBtn).toHaveAttribute("aria-pressed", "false");
+    expect(settingsBtn).toHaveAttribute("aria-expanded", "false");
+    expect(settingsBtn).toHaveAttribute("aria-controls");
     expect(screen.getByRole("textbox", { name: "Ask AI to edit your video" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send message" })).toBeInTheDocument();
 
     fireEvent.click(settingsBtn);
-    expect(settingsBtn).toHaveAttribute("aria-pressed", "true");
+    expect(settingsBtn).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("combobox", { name: "Model" })).toBeInTheDocument();
   });
 

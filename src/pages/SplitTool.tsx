@@ -8,6 +8,8 @@ import { buildMediaFile } from '@/lib/mediaImport';
 import { runFFmpegBatch, formatTime, formatBytes, triggerDownload } from '@/lib/ffmpeg';
 import { createZipBlob } from '@/lib/ffmpegHelpers';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { Download, Film, Archive, AlertCircle } from 'lucide-react';
 
@@ -95,40 +97,44 @@ export default function SplitTool() {
 
       {file && segments.length === 0 && (
         <div className="space-y-4 rounded-lg bg-card border border-border p-6">
-          <div className="flex gap-2">
-            <button onClick={() => setMode('equal')}
-              className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
-                mode === 'equal' ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'
-              )}>
-              Equal Parts
-            </button>
-            <button onClick={() => setMode('duration')}
-              className={cn('px-4 py-2 rounded-md text-sm border transition-colors',
-                mode === 'duration' ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'
-              )}>
-              By Duration
-            </button>
-          </div>
+          <Tabs value={mode} onValueChange={(v) => setMode(v as 'equal' | 'duration')} className="space-y-4">
+            <TabsList className="bg-surface-elevated border border-border">
+              <TabsTrigger value="equal">Equal Parts</TabsTrigger>
+              <TabsTrigger value="duration">By Duration</TabsTrigger>
+            </TabsList>
 
-          {mode === 'equal' ? (
-            <div>
+            <TabsContent value="equal" className="mt-0">
               <label className="text-sm font-medium mb-2 block">Number of parts: {parts}</label>
-              <div className="flex gap-2">
-                {[2, 3, 4, 5, 10].map(n => (
-                  <button key={n} onClick={() => setParts(n)}
-                    className={cn('px-3 py-1.5 rounded-md text-sm border',
+              <ToggleGroup
+                type="single"
+                variant="unstyled"
+                size="none"
+                value={String(parts)}
+                onValueChange={(v) => {
+                  if (v) setParts(Number(v));
+                }}
+                aria-label="Number of parts"
+                className="justify-start gap-2"
+              >
+                {[2, 3, 4, 5, 10].map((n) => (
+                  <ToggleGroupItem
+                    key={n}
+                    value={String(n)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-md text-sm border',
                       parts === n ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'
-                    )}>
+                    )}
+                  >
                     {n}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
               <p className="text-sm text-muted-foreground mt-2">
                 Each segment: ~{formatTime(fileDuration / parts)}
               </p>
-            </div>
-          ) : (
-            <div>
+            </TabsContent>
+
+            <TabsContent value="duration" className="mt-0">
               <label className="text-sm font-medium mb-2 block">Segment duration (seconds)</label>
               <input type="number" min={1} max={Math.max(1, fileDuration)} value={segmentDuration}
                 onChange={e => setSegmentDuration(Number(e.target.value))}
@@ -136,8 +142,8 @@ export default function SplitTool() {
               <p className="text-sm text-muted-foreground mt-2">
                 Will create ~{Math.ceil(fileDuration / Math.max(1, segmentDuration))} segments
               </p>
-            </div>
-          )}
+            </TabsContent>
+          </Tabs>
 
           <Button onClick={handleSplit} disabled={isProcessing} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
             Split Video

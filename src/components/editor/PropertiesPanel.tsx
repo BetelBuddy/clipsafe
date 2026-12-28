@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { IconButton } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -271,39 +273,41 @@ export function PropertiesPanel() {
         )}
 
         {/* Filter stack */}
-        <div className="space-y-2 pt-2 border-t border-border/60">
+        <Collapsible
+          open={showFilterPicker}
+          onOpenChange={setShowFilterPicker}
+          className="space-y-2 pt-2 border-t border-border/60"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase text-muted-foreground">
               Effects ({selectedClip.filters.length})
             </span>
-            <IconButton
-              variant="ghost"
-              className="h-5 w-5"
-              aria-label="Add filter"
-              aria-expanded={showFilterPicker}
-              onClick={() => setShowFilterPicker(!showFilterPicker)}
-            >
-              <Plus className="w-3 h-3" aria-hidden="true" />
-            </IconButton>
+            <CollapsibleTrigger asChild>
+              <IconButton
+                variant="ghost"
+                className="h-5 w-5"
+                aria-label="Add filter"
+              >
+                <Plus className="w-3 h-3" aria-hidden="true" />
+              </IconButton>
+            </CollapsibleTrigger>
           </div>
 
-          {showFilterPicker && (
-            <div className="border border-border rounded-md p-1 bg-muted/20 max-h-32 overflow-y-auto grid grid-cols-2 gap-1">
-              {AVAILABLE_FILTERS.map((f) => (
-                <button
-                  key={f.type}
-                  type="button"
-                  className="text-left px-2 py-1 text-[10px] hover:bg-accent rounded transition-colors truncate"
-                  onClick={() => {
-                    addFilterToClip(clipId, { id: crypto.randomUUID(), type: f.type, label: f.label, params: { ...f.defaults } });
-                    setShowFilterPicker(false);
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <CollapsibleContent className="border border-border rounded-md p-1 bg-muted/20 max-h-32 overflow-y-auto grid grid-cols-2 gap-1">
+            {AVAILABLE_FILTERS.map((f) => (
+              <button
+                key={f.type}
+                type="button"
+                className="text-left px-2 py-1 text-[10px] hover:bg-accent rounded transition-colors truncate"
+                onClick={() => {
+                  addFilterToClip(clipId, { id: crypto.randomUUID(), type: f.type, label: f.label, params: { ...f.defaults } });
+                  setShowFilterPicker(false);
+                }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </CollapsibleContent>
 
           {selectedClip.filters.length === 0 ? (
             <div className="text-muted-foreground text-[10px] text-center py-1">No effects applied</div>
@@ -324,7 +328,7 @@ export function PropertiesPanel() {
               ))}
             </div>
           )}
-        </div>
+        </Collapsible>
 
         {/* Keyframes */}
         <div className="pt-2 border-t border-border/60">
@@ -334,19 +338,27 @@ export function PropertiesPanel() {
         {/* Clip color */}
         <div className="pt-2 border-t border-border/60">
           <span id={`${baseId}-color`} className="text-[10px] font-semibold uppercase text-muted-foreground block mb-1.5">Clip Color</span>
-          <div className="flex gap-1.5" role="group" aria-labelledby={`${baseId}-color`}>
+          <ToggleGroup
+            type="single"
+            variant="unstyled"
+            size="none"
+            value={selectedClip.color}
+            onValueChange={(v) => {
+              if (v) updateClip(clipId, { color: v }, false);
+            }}
+            aria-labelledby={`${baseId}-color`}
+            className="justify-start gap-1.5"
+          >
             {CLIP_COLORS.map((c) => (
-              <button
+              <ToggleGroupItem
                 key={c.value}
-                type="button"
+                value={c.value}
                 aria-label={`Set clip color to ${c.name}`}
-                aria-pressed={selectedClip.color === c.value}
                 className={cn('w-4 h-4 rounded-full border-2 transition-transform', selectedClip.color === c.value ? 'border-foreground scale-125' : 'border-transparent')}
                 style={{ backgroundColor: c.value }}
-                onClick={() => updateClip(clipId, { color: c.value }, false)}
               />
             ))}
-          </div>
+          </ToggleGroup>
         </div>
       </div>
     </div>

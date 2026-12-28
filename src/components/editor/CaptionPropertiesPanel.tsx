@@ -6,9 +6,9 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { X, RotateCcw, Type, Palette, Move, Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
-import { cn } from '@/lib/utils';
 
 interface Props {
   style: CaptionStyle;
@@ -92,29 +92,27 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
         </div>
       </div>
 
-      {/* Section tabs */}
-      <div className="border-b border-border flex px-1">
-        {sections.map((s) => (
-          <button
-            key={s.id}
-            className={cn(
-              'flex items-center gap-1 px-2 py-1.5 text-[10px] border-b-2 transition-colors',
-              activeSection === s.id
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-            onClick={() => setActiveSection(s.id)}
-          >
-            {s.icon} {s.label}
-          </button>
-        ))}
-      </div>
+      {/* Section tabs & content */}
+      <Tabs
+        value={activeSection}
+        onValueChange={(v) => setActiveSection(v as Section)}
+        className="flex-1 flex flex-col min-h-0"
+      >
+        <TabsList className="w-full justify-start h-auto rounded-none bg-transparent border-b border-border flex px-1 py-0">
+          {sections.map((s) => (
+            <TabsTrigger
+              key={s.id}
+              value={s.id}
+              className="flex items-center gap-1 px-2 py-1.5 text-[10px] rounded-none border-b-2 border-transparent text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-colors"
+            >
+              {s.icon} {s.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      {/* Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-3">
-          {activeSection === 'typography' && (
-            <>
+        <ScrollArea className="flex-1">
+          <div className="p-3">
+            <TabsContent value="typography" className="mt-0 space-y-3">
               <div>
                 <Label htmlFor={`${baseId}-font-family`} className="text-[10px] font-normal text-muted-foreground block mb-1">Font Family</Label>
                 <Select value={style.fontFamily} onValueChange={(v) => update({ fontFamily: v })}>
@@ -152,11 +150,9 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                 <Label htmlFor={`${baseId}-uppercase`} className="text-[10px] font-normal text-muted-foreground">Uppercase</Label>
                 <Switch id={`${baseId}-uppercase`} checked={style.uppercase} onCheckedChange={(v) => update({ uppercase: v })} />
               </div>
-            </>
-          )}
+            </TabsContent>
 
-          {activeSection === 'colors' && (
-            <>
+            <TabsContent value="colors" className="mt-0 space-y-3">
               <div>
                 <Label htmlFor={`${baseId}-active-word-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Active Word Color (spoken now)</Label>
                 <div className="flex items-center gap-2">
@@ -200,11 +196,9 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                 <Label id={`${baseId}-outline-width`} className="text-[10px] font-normal text-muted-foreground block mb-1">Outline Width: {style.outlineWidth}px</Label>
                 <Slider aria-labelledby={`${baseId}-outline-width`} aria-valuetext={`${style.outlineWidth}px`} value={[style.outlineWidth]} onValueChange={([v]) => update({ outlineWidth: v })} min={0} max={8} step={0.5} />
               </div>
-            </>
-          )}
+            </TabsContent>
 
-          {activeSection === 'position' && (
-            <>
+            <TabsContent value="position" className="mt-0 space-y-3">
               <div>
                 <span className="text-[10px] text-muted-foreground block mb-1">Position Presets</span>
                 <div className="grid grid-cols-3 gap-1">
@@ -237,11 +231,9 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                 <Label id={`${baseId}-border-radius`} className="text-[10px] font-normal text-muted-foreground block mb-1">Border Radius: {style.borderRadius}px</Label>
                 <Slider aria-labelledby={`${baseId}-border-radius`} aria-valuetext={`${style.borderRadius}px`} value={[style.borderRadius]} onValueChange={([v]) => update({ borderRadius: v })} min={0} max={20} step={1} />
               </div>
-            </>
-          )}
+            </TabsContent>
 
-          {activeSection === 'effects' && (
-            <>
+            <TabsContent value="effects" className="mt-0 space-y-3">
               <div>
                 <Label htmlFor={`${baseId}-shadow-color`} className="text-[10px] font-normal text-muted-foreground block mb-1">Shadow Color</Label>
                 <div className="flex items-center gap-2">
@@ -273,10 +265,10 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
                   </SelectContent>
                 </Select>
               </div>
-            </>
-          )}
-        </div>
-      </ScrollArea>
+            </TabsContent>
+          </div>
+        </ScrollArea>
+      </Tabs>
     </div>
   );
 }

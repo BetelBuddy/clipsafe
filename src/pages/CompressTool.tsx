@@ -5,6 +5,7 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { DownloadOutput } from '@/components/DownloadOutput';
 import { runFFmpegCommand, formatBytes } from '@/lib/ffmpeg';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const presets = [
   { id: 'max', label: '🏆 Maximum Quality', desc: '~40% smaller, barely noticeable loss', crf: '22', scale: '', abr: '192k' },
@@ -48,12 +49,22 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
             <p className="text-sm text-muted-foreground">Original size: <span className="font-mono text-foreground">{formatBytes(fileSize)}</span></p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ToggleGroup
+            type="single"
+            variant="unstyled"
+            size="none"
+            value={preset}
+            onValueChange={(v) => {
+              if (v) setPreset(v);
+            }}
+            aria-label="Compression preset"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch justify-start"
+          >
             {presets.map((p) => (
-              <button
+              <ToggleGroupItem
                 key={p.id}
-                onClick={() => setPreset(p.id)}
-                className={`text-left rounded-lg border p-4 transition-all ${
+                value={p.id}
+                className={`flex flex-col items-start justify-start text-left rounded-lg border p-4 transition-all ${
                   preset === p.id
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border bg-card hover:border-muted-foreground'
@@ -61,9 +72,9 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
               >
                 <p className="font-medium">{p.label}</p>
                 <p className="text-sm text-muted-foreground mt-1">{p.desc}</p>
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
 
           <Button
             onClick={handleCompress}
