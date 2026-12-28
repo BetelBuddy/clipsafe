@@ -72,15 +72,28 @@ export function stripControlChars(value: unknown): string {
  */
 export function escapeDrawtext(value: unknown): string {
   const clean = stripControlChars(value);
-  return clean
-    .replace(/\\/g, '\\\\\\\\')
-    .replace(/'/g, "\\\\\\'")
-    .replace(/:/g, '\\\\:')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;')
-    .replace(/\[/g, '\\[')
-    .replace(/\]/g, '\\]')
-    .replace(/%/g, '%%');
+  return clean.replace(/[\\':,;[\]%]/g, (ch) => {
+    switch (ch) {
+      case '\\':
+        return '\\\\\\\\';
+      case "'":
+        return "\\\\\\'";
+      case ':':
+        return '\\\\:';
+      case ',':
+        return '\\,';
+      case ';':
+        return '\\;';
+      case '[':
+        return '\\[';
+      case ']':
+        return '\\]';
+      case '%':
+        return '%%';
+      default:
+        return ch;
+    }
+  });
 }
 
 /**

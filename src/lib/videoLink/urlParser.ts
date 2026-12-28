@@ -58,11 +58,18 @@ const ALLOWED_YT_THUMB_HOSTS = new Set([
  */
 export function sanitizeText(input: unknown, maxLength = 500): string {
   if (typeof input !== 'string') return '';
-  return input
-    // Remove script/style blocks completely
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-    // Strip remaining HTML tags
-    .replace(/<[^>]*>/g, '')
+  let cleaned = input;
+  let previous: string;
+  // Iteratively remove script/style blocks and HTML tags until fixed point
+  do {
+    previous = cleaned;
+    cleaned = cleaned
+      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+      .replace(/<[^>]*>/g, '');
+  } while (cleaned !== previous);
+  return cleaned
+    // Strip any residual angle brackets so no HTML tags can remain
+    .replace(/[<>]/g, '')
     // Remove ASCII control characters except tab, LF, CR
     // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')

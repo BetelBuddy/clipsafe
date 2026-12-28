@@ -185,8 +185,9 @@ describe('Cloud transcription consent gate & failover blocking', () => {
     });
 
     await expect(transcribeMedia('blob:test', 'clip.mp4')).rejects.toThrow(/503/);
-    expect(calledUrls.some((u) => u.includes('generativelanguage.googleapis.com'))).toBe(true);
-    expect(calledUrls.some((u) => u.includes('api.openai.com'))).toBe(false);
+    const calledHosts = calledUrls.map((u) => new URL(u).hostname);
+    expect(calledHosts).toContain('generativelanguage.googleapis.com');
+    expect(calledHosts).not.toContain('api.openai.com');
   });
 });
 

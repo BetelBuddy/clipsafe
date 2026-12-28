@@ -175,6 +175,9 @@ async function getOrCreatePipeline(
 }
 
 self.addEventListener('message', async (event: MessageEvent<WhisperWorkerRequest>) => {
+  if (event.origin !== '' && event.origin !== self.location?.origin) {
+    return;
+  }
   const data = event.data;
 
   if (data.type === 'load') {

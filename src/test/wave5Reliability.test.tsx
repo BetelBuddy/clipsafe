@@ -352,10 +352,19 @@ describe('Wave 5: sync-onnx-runtime script & pnpm non-hoisted resolution', () =>
       const resolved = execFileSync(
         process.execPath,
         [
+          '--input-type=module',
           '-e',
-          `import(${JSON.stringify(`file://${scriptPath}`)}).then(({ resolveOnnxDistDir }) => console.log(resolveOnnxDistDir(${JSON.stringify(tmpRoot)})))`,
+          'import { pathToFileURL } from "node:url"; const { resolveOnnxDistDir } = await import(pathToFileURL(process.env.ONNX_SCRIPT_PATH).href); console.log(resolveOnnxDistDir(process.env.ONNX_TMP_ROOT));',
         ],
-        { cwd: repoRoot, encoding: 'utf8' },
+        {
+          cwd: repoRoot,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            ONNX_SCRIPT_PATH: scriptPath,
+            ONNX_TMP_ROOT: tmpRoot,
+          },
+        },
       ).trim();
 
       expect(fs.realpathSync(resolved)).toBe(fs.realpathSync(path.join(onnxRealDir, 'dist')));
