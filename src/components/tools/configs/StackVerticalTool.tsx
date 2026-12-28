@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('StackVerticalTool');
+const config = COMBINE_EXTRACT_CONFIGS.StackVerticalTool;
 
 export default function StackVerticalTool() {
   return <GenericFilterTool config={config} />;

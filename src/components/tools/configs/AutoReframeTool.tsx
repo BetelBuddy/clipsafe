@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('AutoReframeTool');
+const config = STABILIZE_AI_CONFIGS.AutoReframeTool;
 
 export default function AutoReframeTool() {
   return <GenericFilterTool config={config} />;

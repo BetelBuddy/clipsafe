@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('CaptionStrokeTool');
+const config = TEXT_CAPTIONS_CONFIGS.CaptionStrokeTool;
 
 export default function CaptionStrokeTool() {
   return <GenericFilterTool config={config} />;

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('KodakPortraTool');
+const config = PRO_COLOR_CONFIGS.KodakPortraTool;
 
 export default function KodakPortraTool() {
   return <GenericFilterTool config={config} />;

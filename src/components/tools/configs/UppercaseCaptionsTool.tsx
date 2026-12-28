@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('UppercaseCaptionsTool');
+const config = TEXT_CAPTIONS_CONFIGS.UppercaseCaptionsTool;
 
 export default function UppercaseCaptionsTool() {
   return <GenericFilterTool config={config} />;

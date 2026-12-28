@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useId } from 'react';
 import { X, Download, Loader2, Check, Youtube, Instagram, Twitter, RotateCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -113,9 +113,12 @@ export function BatchExportModal({ onClose }: Props) {
       captionStyle: s.captionStyle,
     }))
   );
-  const { processingProgress } = useVideoStore();
+  const processingProgress = useVideoStore((s) => s.processingProgress);
 
+  const baseId = useId();
+  const selectionErrorId = `${baseId}-selection-error`;
   const [selected, setSelected] = useState<Set<string>>(new Set(['youtube']));
+  const [selectionError, setSelectionError] = useState<string | null>(null);
   const [framingMode, setFramingMode] = useState<FramingMode>('auto-reframe');
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const [exporting, setExporting] = useState(false);
@@ -338,10 +341,19 @@ export function BatchExportModal({ onClose }: Props) {
           size="none"
           value={Array.from(selected)}
           onValueChange={(vals) => {
-            if (!exporting) setSelected(new Set(vals));
+            if (!exporting) {
+              setSelected(new Set(vals));
+              if (vals.length === 0) {
+                setSelectionError('Select at least one export platform.');
+              } else {
+                setSelectionError(null);
+              }
+            }
           }}
           disabled={exporting}
           aria-label="Export platforms"
+          aria-invalid={selectionError ? 'true' : undefined}
+          aria-describedby={selectionError ? selectionErrorId : undefined}
           className="grid grid-cols-2 gap-2 items-stretch justify-start"
         >
           {PLATFORMS.map((p) => (
@@ -365,6 +377,16 @@ export function BatchExportModal({ onClose }: Props) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+
+        {selectionError && (
+          <div
+            id={selectionErrorId}
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {selectionError}
+          </div>
+        )}
 
         {/* 3-Way Framing Mode Selector */}
         <div className="space-y-1.5">

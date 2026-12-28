@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('SplitScreenTool');
+const config = COMBINE_EXTRACT_CONFIGS.SplitScreenTool;
 
 export default function SplitScreenTool() {
   return <GenericFilterTool config={config} />;

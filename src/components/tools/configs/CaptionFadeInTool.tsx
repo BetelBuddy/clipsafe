@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('CaptionFadeInTool');
+const config = TEXT_CAPTIONS_CONFIGS.CaptionFadeInTool;
 
 export default function CaptionFadeInTool() {
   return <GenericFilterTool config={config} />;

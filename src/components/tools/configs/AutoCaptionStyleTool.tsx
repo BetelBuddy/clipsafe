@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('AutoCaptionStyleTool');
+const config = TEXT_CAPTIONS_CONFIGS.AutoCaptionStyleTool;
 
 export default function AutoCaptionStyleTool() {
   return <GenericFilterTool config={config} />;

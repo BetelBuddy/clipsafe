@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('ExtractFramesTool');
+const config = FORMAT_SOCIAL_CONFIGS.ExtractFramesTool;
 
 export default function ExtractFramesTool() {
   return <GenericFilterTool config={config} />;

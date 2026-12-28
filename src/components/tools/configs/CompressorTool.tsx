@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { AUDIO_CONFIGS } from '@/lib/toolConfigs/audio';
 
-const config = getToolConfig('CompressorTool');
+const config = AUDIO_CONFIGS.CompressorTool;
 
 export default function CompressorTool() {
   return <GenericFilterTool config={config} />;

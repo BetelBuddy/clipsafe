@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
@@ -32,7 +33,18 @@ const padColors = [
 ];
 
 export default function ResizeTool() {
-  const { file, fileUrl, fileWidth, fileHeight, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileWidth, fileHeight, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileWidth: s.fileWidth,
+      fileHeight: s.fileHeight,
+      isProcessing: s.isProcessing,
+    })),
+  );
+  const baseId = useId();
+  const resizeErrorId = `${baseId}-resize-error`;
+  const cropErrorId = `${baseId}-crop-error`;
   const [width, setWidth] = useState(1280);
   const [height, setHeight] = useState(720);
   const [selectedPreset, setSelectedPreset] = useState<string>('720p');
@@ -44,6 +56,14 @@ export default function ResizeTool() {
   const [cropX, setCropX] = useState(0);
   const [cropY, setCropY] = useState(0);
   const [cropError, setCropError] = useState<string | null>(null);
+
+  const widthInvalid = width < 64 || width > 7680;
+  const heightInvalid = height < 64 || height > 4320;
+  const resizeError = widthInvalid
+    ? 'Width must be between 64 and 7680 pixels.'
+    : heightInvalid
+      ? 'Height must be between 64 and 4320 pixels.'
+      : null;
 
   useEffect(() => {
     if (fileWidth > 0 && fileHeight > 0) {
@@ -171,6 +191,8 @@ export default function ResizeTool() {
                   max={7680}
                   step={2}
                   value={width}
+                  aria-invalid={widthInvalid ? 'true' : undefined}
+                  aria-describedby={resizeError ? resizeErrorId : undefined}
                   onChange={(e) => {
                     const w = parseInt(e.target.value, 10) || 0;
                     setWidth(w);
@@ -200,6 +222,8 @@ export default function ResizeTool() {
                   max={4320}
                   step={2}
                   value={height}
+                  aria-invalid={heightInvalid ? 'true' : undefined}
+                  aria-describedby={resizeError ? resizeErrorId : undefined}
                   onChange={(e) => {
                     const h = parseInt(e.target.value, 10) || 0;
                     setHeight(h);
@@ -211,6 +235,17 @@ export default function ResizeTool() {
                 />
               </div>
             </div>
+
+            {resizeError && (
+              <div
+                id={resizeErrorId}
+                role="alert"
+                className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{resizeError}</span>
+              </div>
+            )}
 
             {/* Fit mode selector */}
             <div className="rounded-lg bg-card border border-border p-4 space-y-3">
@@ -303,17 +338,20 @@ export default function ResizeTool() {
 
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: 'Width', value: cropW, set: setCropW },
-                  { label: 'Height', value: cropH, set: setCropH },
-                  { label: 'X Offset', value: cropX, set: setCropX },
-                  { label: 'Y Offset', value: cropY, set: setCropY },
+                  { id: 'crop-width', label: 'Width', value: cropW, set: setCropW },
+                  { id: 'crop-height', label: 'Height', value: cropH, set: setCropH },
+                  { id: 'crop-x', label: 'X Offset', value: cropX, set: setCropX },
+                  { id: 'crop-y', label: 'Y Offset', value: cropY, set: setCropY },
                 ].map((field) => (
                   <div key={field.label}>
-                    <label className="text-xs text-muted-foreground">{field.label}</label>
+                    <label htmlFor={`${baseId}-${field.id}`} className="text-xs text-muted-foreground">{field.label}</label>
                     <input
+                      id={`${baseId}-${field.id}`}
                       type="number"
                       min={0}
                       value={field.value}
+                      aria-invalid={cropError ? 'true' : undefined}
+                      aria-describedby={cropError ? cropErrorId : undefined}
                       onChange={(e) => {
                         setCropError(null);
                         field.set(Math.max(0, parseInt(e.target.value, 10) || 0));
@@ -325,8 +363,12 @@ export default function ResizeTool() {
               </div>
 
               {cropError && (
-                <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div
+                  id={cropErrorId}
+                  role="alert"
+                  className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{cropError}</span>
                 </div>
               )}

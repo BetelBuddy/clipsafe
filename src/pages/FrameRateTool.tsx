@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import {
@@ -12,7 +13,13 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 export default function FrameRateTool() {
-  const { file, outputUrl, isProcessing } = useVideoStore();
+  const { file, outputUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      outputUrl: s.outputUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [targetFps, setTargetFps] = useState(30);
   const [mode, setMode] = useState<FrameRateMode>('standard');
 

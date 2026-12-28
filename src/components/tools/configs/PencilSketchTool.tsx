@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('PencilSketchTool');
+const config = COLOR_FILTERS_CONFIGS.PencilSketchTool;
 
 export default function PencilSketchTool() {
   return <GenericFilterTool config={config} />;

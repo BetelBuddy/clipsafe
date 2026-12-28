@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('TextOverlayTool');
+const config = TEXT_CAPTIONS_CONFIGS.TextOverlayTool;
 
 export default function TextOverlayTool() {
   return <GenericFilterTool config={config} />;

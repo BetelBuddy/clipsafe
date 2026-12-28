@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -432,8 +433,49 @@ export function generateRobotsTxt(data) {
   return lines.join('\n');
 }
 
+const DEFAULT_STATIC_LASTMOD = '2026-01-01';
+
+/**
+ * Resolve a deterministic YYYY-MM-DD lastmod date for sitemap.xml so repeated
+ * builds never cause spurious timestamp diff churn:
+ * 1. Explicit `lastmod` override (if provided)
+ * 2. `SOURCE_DATE_EPOCH` env var (standard reproducible-builds convention)
+ * 3. Latest git commit date touching SEO data / toolRegistry (or HEAD)
+ * 4. Static fallback release date
+ */
+export function resolveDeterministicLastmod(rootDir = REPO_ROOT, env = process.env) {
+  const epochRaw = env?.SOURCE_DATE_EPOCH;
+  if (epochRaw !== undefined && /^\d+$/.test(String(epochRaw).trim())) {
+    const ms = Number(epochRaw) * 1000;
+    if (Number.isFinite(ms)) {
+      return new Date(ms).toISOString().slice(0, 10);
+    }
+  }
+
+  const gitArgsList = [
+    ['log', '-1', '--format=%cs', '--', 'src/lib/toolRegistry.ts', 'src/lib/seo'],
+    ['log', '-1', '--format=%cs'],
+  ];
+  for (const args of gitArgsList) {
+    try {
+      const out = execFileSync('git', args, {
+        cwd: rootDir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(out)) {
+        return out;
+      }
+    } catch {
+      // git unavailable or not a git checkout; try next fallback
+    }
+  }
+
+  return DEFAULT_STATIC_LASTMOD;
+}
+
 export function generateSitemapXml(siteUrl, routes, lastmod) {
-  const dateStr = lastmod || new Date().toISOString().slice(0, 10);
+  const dateStr = lastmod || resolveDeterministicLastmod();
   const items = routes.map((r) => {
     const loc = buildCanonicalUrl(siteUrl, r.path);
     return [

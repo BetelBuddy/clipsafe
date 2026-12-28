@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('HorizonLevelTool');
+const config = STABILIZE_AI_CONFIGS.HorizonLevelTool;
 
 export default function HorizonLevelTool() {
   return <GenericFilterTool config={config} />;

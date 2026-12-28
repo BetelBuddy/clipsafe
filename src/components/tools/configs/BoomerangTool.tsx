@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { CUT_TRIM_TRANSFORM_SPEED_CONFIGS } from '@/lib/toolConfigs/cutTrimTransformSpeed';
 
-const config = getToolConfig('BoomerangTool');
+const config = CUT_TRIM_TRANSFORM_SPEED_CONFIGS.BoomerangTool;
 
 export default function BoomerangTool() {
   return <GenericFilterTool config={config} />;

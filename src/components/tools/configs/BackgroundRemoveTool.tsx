@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('BackgroundRemoveTool');
+const config = STABILIZE_AI_CONFIGS.BackgroundRemoveTool;
 
 export default function BackgroundRemoveTool() {
   return <GenericFilterTool config={config} />;

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('LutImportTool');
+const config = PRO_COLOR_CONFIGS.LutImportTool;
 
 export default function LutImportTool() {
   return <GenericFilterTool config={config} />;

@@ -43,7 +43,7 @@ export function useKeyboardShortcuts() {
   const [jklSpeedIndex, setJklSpeedIndex] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
-  const { fileUrl } = useVideoStore();
+  const fileUrl = useVideoStore((s) => s.fileUrl);
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {

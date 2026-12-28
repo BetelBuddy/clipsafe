@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('MirrorTool');
+const config = COLOR_FILTERS_CONFIGS.MirrorTool;
 
 export default function MirrorTool() {
   return <GenericFilterTool config={config} />;

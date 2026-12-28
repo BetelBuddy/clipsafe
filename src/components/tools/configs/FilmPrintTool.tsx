@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('FilmPrintTool');
+const config = PRO_COLOR_CONFIGS.FilmPrintTool;
 
 export default function FilmPrintTool() {
   return <GenericFilterTool config={config} />;

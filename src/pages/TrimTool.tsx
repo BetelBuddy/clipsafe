@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, formatTimecode, formatTime } from '@/lib/ffmpeg';
@@ -7,7 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Play, Pause, AlertCircle, SkipBack, SkipForward } from 'lucide-react';
 
 export default function TrimTool() {
-  const { file, fileUrl, fileDuration, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileDuration, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [startTime, setStartTime] = useState(0);
   const [endTime, setEndTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);

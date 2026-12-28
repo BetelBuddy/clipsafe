@@ -1,6 +1,8 @@
 import { useState, useMemo, Suspense } from 'react';
 import { TOOLS, CATEGORIES, type ToolDef, type ToolCategory } from '@/lib/toolRegistry';
+import { ToolIcon } from '@/components/ToolIcon';
 import { useEditorStore, type FilterConfig } from '@/stores/editorStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { buildMediaFile } from '@/lib/mediaImport';
 import { Input } from '@/components/ui/input';
@@ -138,7 +140,13 @@ function ToolRunnerModal({
   clipId: string;
   onClose: () => void;
 }) {
-  const { outputUrl, outputFileName, resetOutput } = useVideoStore();
+  const { outputUrl, outputFileName, resetOutput } = useVideoStore(
+    useShallow((s) => ({
+      outputUrl: s.outputUrl,
+      outputFileName: s.outputFileName,
+      resetOutput: s.resetOutput,
+    })),
+  );
   const { clips, updateClip, addMediaFile } = useEditorStore();
   const [importingBack, setImportingBack] = useState(false);
 
@@ -182,7 +190,7 @@ function ToolRunnerModal({
       <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2">
-            <tool.icon className="w-4 h-4 text-primary" />
+            <ToolIcon name={tool.icon} className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">ClipSafe Tool: {tool.title}</span>
             <Badge variant="secondary" className="text-3xs">Round-Trip Mode</Badge>
           </div>
@@ -381,7 +389,7 @@ export function ToolsEffectsPanel() {
               >
                 <div className="flex items-start gap-2">
                   <div className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <tool.icon className="w-3.5 h-3.5 text-primary" />
+                    <ToolIcon name={tool.icon} className="w-3.5 h-3.5 text-primary" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium truncate">{tool.title}</div>

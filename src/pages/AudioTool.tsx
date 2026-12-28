@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -27,7 +28,14 @@ const ENHANCE_PRESETS = [
 ];
 
 export default function AudioTool() {
-  const { file, fileUrl, fileDuration, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileDuration, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [audioFormat, setAudioFormat] = useState<AudioExtractFormat>('mp3');
   const [extractBitrate, setExtractBitrate] = useState('192k');
   const [replaceFile, setReplaceFile] = useState<File | null>(null);

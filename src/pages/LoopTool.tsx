@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatTime, formatBytes } from '@/lib/ffmpeg';
 import { buildLoopArgs, type LoopMode } from '@/lib/standaloneToolBuilders';
@@ -11,7 +12,15 @@ import { AlertTriangle } from 'lucide-react';
 const presets = [2, 3, 5, 10];
 
 export default function LoopTool() {
-  const { file, fileDuration, fileSize, outputUrl, isProcessing } = useVideoStore();
+  const { file, fileDuration, fileSize, outputUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileDuration: s.fileDuration,
+      fileSize: s.fileSize,
+      outputUrl: s.outputUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [loops, setLoops] = useState(3);
   const [mode, setMode] = useState<LoopMode>('copy');
 

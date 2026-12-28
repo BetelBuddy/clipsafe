@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes } from '@/lib/ffmpeg';
 import { computeAspectRatio, parseDetailedMediaProbe } from '@/lib/standaloneToolBuilders';
@@ -32,7 +33,16 @@ interface VideoMeta {
 }
 
 export default function MetadataTool() {
-  const { file, fileUrl, fileDuration, fileWidth, fileHeight, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileDuration, fileWidth, fileHeight, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      fileWidth: s.fileWidth,
+      fileHeight: s.fileHeight,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [meta, setMeta] = useState<VideoMeta | null>(null);
   const [rawLogs, setRawLogs] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);

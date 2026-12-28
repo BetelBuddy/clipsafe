@@ -11,6 +11,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/utils';
 import { useState, useMemo } from 'react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import { ToolIcon } from '@/components/ToolIcon';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOToolContent } from '@/components/seo/SEOToolContent';
 import { getToolAEOContent } from '@/lib/seo/seoUtils';
@@ -123,7 +124,7 @@ function MobileNavSheet() {
                       isActiveCategory ? 'text-foreground' : 'text-muted-foreground'
                     )}
                   >
-                    <cat.icon className={cn('w-4 h-4 flex-shrink-0', isActiveCategory && 'text-primary')} />
+                    <ToolIcon name={cat.icon} className={cn('w-4 h-4 flex-shrink-0', isActiveCategory && 'text-primary')} />
                     <span className="flex-1 text-left truncate">{cat.title}</span>
                     <span className="text-2xs tabular-nums text-muted-foreground/70">
                       {catTools.length}
@@ -149,7 +150,7 @@ function MobileNavSheet() {
                               : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
                           )}
                         >
-                          <tool.icon className="w-4 h-4 flex-shrink-0" />
+                          <ToolIcon name={tool.icon} className="w-4 h-4 flex-shrink-0" />
                           <span className="truncate">{tool.title}</span>
                         </Link>
                       );

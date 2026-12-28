@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Search, Film, Grid2x2, Keyboard, ChevronDown, Sun, Moon, Github } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import { ToolIcon } from '@/components/ToolIcon';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -137,7 +138,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                     isActiveCategory ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <cat.icon className={cn('w-3.5 h-3.5 flex-shrink-0', isActiveCategory && 'text-primary')} aria-hidden="true" />
+                  <ToolIcon name={cat.icon} className={cn('w-3.5 h-3.5 flex-shrink-0', isActiveCategory && 'text-primary')} aria-hidden="true" />
                   {!collapsed && (
                     <>
                       <span className="flex-1 text-left truncate">{cat.title}</span>
@@ -167,7 +168,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                                 : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
                             )}
                           >
-                            <tool.icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                            <ToolIcon name={tool.icon} className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                             {!collapsed && <span className="truncate">{tool.title}</span>}
                           </Link>
                         </SidebarMenuButton>

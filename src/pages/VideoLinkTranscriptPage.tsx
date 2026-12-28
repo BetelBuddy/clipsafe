@@ -128,6 +128,8 @@ function downloadTextFile(content: string, filename: string, mimeType: string) {
 
 export default function VideoLinkTranscriptPage() {
   const baseId = useId();
+  const urlErrorId = `${baseId}-url-error`;
+  const byoErrorId = `${baseId}-byo-error`;
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -863,13 +865,19 @@ export default function VideoLinkTranscriptPage() {
 
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Link2 className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <Link2 className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <Input
                 value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
+                onChange={(e) => {
+                  setUrlInput(e.target.value);
+                  if (parsedLink?.error) setParsedLink(null);
+                  if (directError) setDirectError(null);
+                }}
                 onKeyDown={(e) => e.key === 'Enter' && handleAnalyzeUrl()}
                 placeholder="Paste YouTube URL (watch, youtu.be, shorts, live) or direct .mp4/.webm/.mp3/.wav link..."
                 aria-label="YouTube or direct video URL"
+                aria-invalid={parsedLink?.error || directError ? 'true' : undefined}
+                aria-describedby={parsedLink?.error || directError ? urlErrorId : undefined}
                 className="pl-9 h-10 text-sm bg-background"
               />
             </div>
@@ -897,8 +905,20 @@ export default function VideoLinkTranscriptPage() {
             </div>
           )}
 
+          {parsedLink?.error && !directError && (
+            <div
+              id={urlErrorId}
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive flex items-start gap-2"
+            >
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{parsedLink.error}</span>
+            </div>
+          )}
+
           {directError && (
             <div
+              id={urlErrorId}
               role="alert"
               data-testid="direct-fetch-recovery-banner"
               className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-destructive space-y-2"
@@ -1153,8 +1173,8 @@ export default function VideoLinkTranscriptPage() {
                   )}
 
                   {whisperError && (
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-start gap-2">
-                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{whisperError}</span>
                     </div>
                   )}
@@ -1242,9 +1262,14 @@ export default function VideoLinkTranscriptPage() {
                       </Select>
                       <Input
                         value={byoInstanceUrl}
-                        onChange={(e) => setByoInstanceUrl(e.target.value)}
+                        onChange={(e) => {
+                          setByoInstanceUrl(e.target.value);
+                          if (byoError) setByoError(null);
+                        }}
                         placeholder="https://pipedapi.kavin.rocks"
                         aria-label="Custom BYO instance URL"
+                        aria-invalid={byoError ? 'true' : undefined}
+                        aria-describedby={byoError ? byoErrorId : undefined}
                         className="col-span-2 h-9 text-xs font-mono"
                       />
                     </div>
@@ -1266,6 +1291,7 @@ export default function VideoLinkTranscriptPage() {
 
                   {byoError && (
                     <div
+                      id={byoErrorId}
                       role="alert"
                       data-testid="byo-fetch-recovery-banner"
                       className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive space-y-2"
@@ -1449,8 +1475,8 @@ export default function VideoLinkTranscriptPage() {
                   )}
 
                   {captureError && (
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-start gap-2">
-                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{captureError}</span>
                     </div>
                   )}
@@ -1920,7 +1946,7 @@ export default function VideoLinkTranscriptPage() {
                   )}
 
                   {aiInsightsError && (
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive">
+                    <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive">
                       {aiInsightsError}
                     </div>
                   )}

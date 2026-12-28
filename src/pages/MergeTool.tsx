@@ -116,7 +116,7 @@ function MergeFileRow({
 }
 
 export default function MergeTool() {
-  const { isProcessing } = useVideoStore();
+  const isProcessing = useVideoStore((s) => s.isProcessing);
   const [files, setFiles] = useState<MergeFile[]>([]);
   const [rejectedError, setRejectedError] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);

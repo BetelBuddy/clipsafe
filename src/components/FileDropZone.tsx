@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { Upload, Film, X, AlertCircle } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
 import {
@@ -56,7 +57,20 @@ export function FileDropZone({
   icon,
   className,
 }: FileDropZoneProps = {}) {
-  const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, setFile, clearFile } = useVideoStore();
+  const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, setFile, clearFile } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      fileWidth: s.fileWidth,
+      fileHeight: s.fileHeight,
+      fileSize: s.fileSize,
+      fileName: s.fileName,
+      setFile: s.setFile,
+      clearFile: s.clearFile,
+    })),
+  );
+  const errorId = useId();
   const [dragging, setDragging] = useState(false);
   const [rejectedError, setRejectedError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -223,6 +237,8 @@ export function FileDropZone({
         variant="outline"
         size={compact ? 'sm' : 'default'}
         className="gap-2"
+        aria-invalid={rejectedError ? 'true' : undefined}
+        aria-describedby={rejectedError ? errorId : undefined}
         onClick={(e) => {
           e.stopPropagation();
           openFilePicker();
@@ -233,6 +249,7 @@ export function FileDropZone({
       </Button>
       {rejectedError && (
         <div
+          id={errorId}
           role="alert"
           onClick={(e) => e.stopPropagation()}
           className="mt-1 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive max-w-md"

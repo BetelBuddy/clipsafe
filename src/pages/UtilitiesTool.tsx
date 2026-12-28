@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -29,7 +30,18 @@ const WATERMARK_POSITIONS: { id: string; label: string }[] = [
 ];
 
 export default function UtilitiesTool() {
-  const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileDuration, fileWidth, fileHeight, fileSize, fileName, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      fileWidth: s.fileWidth,
+      fileHeight: s.fileHeight,
+      fileSize: s.fileSize,
+      fileName: s.fileName,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [speed, setSpeed] = useState(1);
   const [muteSpeedAudio, setMuteSpeedAudio] = useState(false);
   const [watermarkFile, setWatermarkFile] = useState<File | null>(null);

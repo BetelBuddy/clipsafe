@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('FalseColorTool');
+const config = PRO_COLOR_CONFIGS.FalseColorTool;
 
 export default function FalseColorTool() {
   return <GenericFilterTool config={config} />;

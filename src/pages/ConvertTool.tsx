@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
@@ -18,7 +19,13 @@ export interface ConvertToolProps {
 }
 
 export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }: ConvertToolProps = {}) {
-  const { file, fileUrl, isProcessing } = useVideoStore();
+  const { file, fileUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [format, setFormat] = useState(defaultFormat);
   const [quality, setQuality] = useState<ConvertQualityId>('balanced');
   const [webmCodec, setWebmCodec] = useState<WebmCodecId>('vp9');

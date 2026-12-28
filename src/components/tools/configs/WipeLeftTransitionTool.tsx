@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('WipeLeftTransitionTool');
+const config = TRANSITIONS_CONFIGS.WipeLeftTransitionTool;
 
 export default function WipeLeftTransitionTool() {
   return <GenericFilterTool config={config} />;

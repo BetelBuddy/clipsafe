@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('IrisInTransitionTool');
+const config = TRANSITIONS_CONFIGS.IrisInTransitionTool;
 
 export default function IrisInTransitionTool() {
   return <GenericFilterTool config={config} />;

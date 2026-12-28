@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('InvertTool');
+const config = COLOR_FILTERS_CONFIGS.InvertTool;
 
 export default function InvertTool() {
   return <GenericFilterTool config={config} />;

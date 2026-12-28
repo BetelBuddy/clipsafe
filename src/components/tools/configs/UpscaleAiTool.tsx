@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('UpscaleAiTool');
+const config = STABILIZE_AI_CONFIGS.UpscaleAiTool;
 
 export default function UpscaleAiTool() {
   return <GenericFilterTool config={config} />;

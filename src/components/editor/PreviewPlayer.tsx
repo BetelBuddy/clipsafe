@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback, useMemo, memo } from 'react';
+import { useRef, useEffect, useState, useCallback, useMemo, memo, lazy, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
@@ -25,13 +25,18 @@ import {
   computeTextOverlayArrowNudge,
   computeTextOverlayDragPosition,
   computeTextOverlayScale,
-  evaluateTimelineAtPlayhead,
+  createTimelinePlaybackIndex,
+  evaluateTimelineFromIndex,
   extractActiveTextOverlays,
   formatShuttleIndicator,
+  getActiveClipWindow,
   getTimelineDuration,
+  type ActiveClipWindow,
   type NormalizedTextOverlay,
 } from '@/lib/previewEngine';
-import { CaptionOverlay } from './CaptionOverlay';
+const LazyCaptionOverlay = lazy(() =>
+  import('./CaptionOverlay').then((m) => ({ default: m.CaptionOverlay })),
+);
 import { LazyCaptionPropertiesPanel } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { cn } from '@/lib/utils';
@@ -184,15 +189,36 @@ export function PreviewPlayer() {
     })),
   );
 
-  // Subscribe only to active clip IDs at playhead so PreviewPlayer doesn't re-render on every tick
-  const activeClipSignature = useEditorStore((s) => {
-    const t = s.playhead;
-    return Object.values(s.clips)
-      .filter((c) => c.duration > 0 && t >= c.startOnTimeline && t < c.startOnTimeline + c.duration)
-      .map((c) => c.id)
-      .sort()
-      .join(',');
+  // Pre-index tracks, clips, and media once per structural edit for O(log N + K) per-frame playback
+  const playbackIndex = useMemo(
+    () => createTimelinePlaybackIndex(tracks, clips, mediaFiles),
+    [tracks, clips, mediaFiles],
+  );
+  const playbackIndexRef = useRef(playbackIndex);
+  playbackIndexRef.current = playbackIndex;
+
+  const activeWindowRef = useRef<ActiveClipWindow | null>(null);
+  const [activeClipSignature, setActiveClipSignature] = useState<string>(() => {
+    const win = getActiveClipWindow(playbackIndex, useEditorStore.getState().playhead);
+    activeWindowRef.current = win;
+    return win.signature;
   });
+
+  useEffect(() => {
+    const updateWindow = (t: number, force = false) => {
+      const cur = activeWindowRef.current;
+      if (!force && cur && t >= cur.windowStart && t < cur.windowEnd) return;
+      const next = getActiveClipWindow(playbackIndexRef.current, t);
+      activeWindowRef.current = next;
+      setActiveClipSignature((prev) => (prev === next.signature ? prev : next.signature));
+    };
+    updateWindow(useEditorStore.getState().playhead, true);
+
+    return useEditorStore.subscribe((state, prev) => {
+      if (state.playhead !== prev.playhead) updateWindow(state.playhead);
+    });
+  }, [playbackIndex]);
+
   const playheadAtChange = useEditorStore.getState().playhead;
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const captionStyle = useCaptionsStore((s) => s.captionStyle);
@@ -215,30 +241,20 @@ export function PreviewPlayer() {
   const hasClips = Object.keys(clips).length > 0;
   const hasContent = mediaFiles.length > 0 || hasClips;
 
-  const hasSoloTrack = useMemo(() => tracks.some((t) => t.solo), [tracks]);
   const isTrackVisible = useCallback(
-    (trackId: string) => {
-      const t = tracks.find((tr) => tr.id === trackId);
-      if (!t || t.visible === false) return false;
-      return true;
-    },
-    [tracks],
+    (trackId: string) => playbackIndexRef.current.trackMap.get(trackId)?.visible ?? false,
+    [],
   );
   const isTrackAudioMuted = useCallback(
-    (trackId: string) => {
-      const t = tracks.find((tr) => tr.id === trackId);
-      if (!t) return true;
-      if (hasSoloTrack) return !t.solo;
-      return t.muted;
-    },
-    [tracks, hasSoloTrack],
+    (trackId: string) => playbackIndexRef.current.trackMap.get(trackId)?.audioMuted ?? true,
+    [],
   );
 
-  // Evaluate timeline clips at playhead using previewEngine
+  // Evaluate timeline clips at playhead using pre-indexed playbackIndex
   const evaluation = useMemo(
-    () => evaluateTimelineAtPlayhead(tracks, clips, mediaFiles, playheadAtChange),
+    () => evaluateTimelineFromIndex(playbackIndex, playheadAtChange),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tracks, clips, mediaFiles, activeClipSignature],
+    [playbackIndex, activeClipSignature],
   );
 
   const visibleVisualClips = useMemo(
@@ -309,16 +325,28 @@ export function PreviewPlayer() {
         }
       }
 
+      const trySeek = (threshold: number) => {
+        if (forceSeek || Math.abs(el.currentTime - sourceTime) > threshold) {
+          try {
+            el.currentTime = sourceTime;
+          } catch {
+            // Ignore seek errors before metadata loads
+          }
+        }
+      };
+
       if (isReverse) {
         // Never assign a negative playbackRate (throws NotSupportedError in Chromium/Firefox).
         el.pause();
         if (forceSeek || timestamp - lastReverseSeekRef.current >= REVERSE_SEEK_THROTTLE_MS) {
-          if (Math.abs(el.currentTime - sourceTime) > 0.04 || sourceTime === 0) {
+          if (sourceTime === 0) {
             try {
-              el.currentTime = sourceTime;
+              el.currentTime = 0;
             } catch {
               // Ignore seek errors before metadata loads
             }
+          } else {
+            trySeek(0.04);
           }
           if (!forceSeek) {
             lastReverseSeekRef.current = timestamp;
@@ -337,27 +365,11 @@ export function PreviewPlayer() {
       }
 
       if (playing) {
-        if (forceSeek || Math.abs(el.currentTime - sourceTime) > 0.25) {
-          try {
-            el.currentTime = sourceTime;
-          } catch {
-            // Ignore seek errors
-          }
-        }
-        if (el.paused) {
-          el.play().catch(() => {});
-        }
+        trySeek(0.25);
+        if (el.paused) el.play().catch(() => {});
       } else {
-        if (!el.paused) {
-          el.pause();
-        }
-        if (forceSeek || Math.abs(el.currentTime - sourceTime) > 0.03) {
-          try {
-            el.currentTime = sourceTime;
-          } catch {
-            // Ignore seek errors
-          }
-        }
+        if (!el.paused) el.pause();
+        trySeek(0.03);
       }
     },
     [],
@@ -369,7 +381,8 @@ export function PreviewPlayer() {
       const currentRate = state.playbackRate;
       const playing = state.isPlaying;
 
-      if (Object.keys(state.clips).length === 0) {
+      const index = playbackIndexRef.current;
+      if (index.entries.length === 0) {
         const v = fallbackVideoRef.current;
         if (v) {
           syncElement(v, Math.max(0, currentPlayhead), 1, 1, false, currentRate, playing, timestamp, forceSeek);
@@ -377,9 +390,29 @@ export function PreviewPlayer() {
         return;
       }
 
-      const evalState = evaluateTimelineAtPlayhead(state.tracks, state.clips, state.mediaFiles, currentPlayhead);
+      const evalState = evaluateTimelineFromIndex(index, currentPlayhead);
       const activeVisualIds = new Set<string>();
       const activeAudioIds = new Set<string>();
+
+      const syncClipAudio = (
+        el: HTMLMediaElement | undefined,
+        active: (typeof evalState.visualClips)[number],
+        kfProps: Record<string, number>,
+      ) => {
+        if (!el) return;
+        const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        syncElement(
+          el,
+          active.sourceTime,
+          active.clip.speed,
+          baseVol * computeClipAudioFadeMultiplier(active.clip, currentPlayhead),
+          isTrackAudioMuted(active.track.id),
+          currentRate,
+          playing,
+          timestamp,
+          forceSeek,
+        );
+      };
 
       for (const active of evalState.visualClips) {
         const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
@@ -404,55 +437,25 @@ export function PreviewPlayer() {
 
         if (active.media?.type !== 'video') continue;
         activeVisualIds.add(active.clip.id);
-        const el = videoElsRef.current.get(active.clip.id);
-        if (!el) continue;
-        const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
-        const fadeMult = computeClipAudioFadeMultiplier(active.clip, currentPlayhead);
-        const trackMuted = isTrackAudioMuted(active.track.id);
-        syncElement(
-          el,
-          active.sourceTime,
-          active.clip.speed,
-          baseVol * fadeMult,
-          trackMuted,
-          currentRate,
-          playing,
-          timestamp,
-          forceSeek,
-        );
+        syncClipAudio(videoElsRef.current.get(active.clip.id), active, kfProps);
       }
 
       for (const active of evalState.audioClips) {
         activeAudioIds.add(active.clip.id);
-        const el = audioElsRef.current.get(active.clip.id);
-        if (!el) continue;
-        const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
-        const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
-        const fadeMult = computeClipAudioFadeMultiplier(active.clip, currentPlayhead);
-        const trackMuted = isTrackAudioMuted(active.track.id);
-        syncElement(
-          el,
-          active.sourceTime,
-          active.clip.speed,
-          baseVol * fadeMult,
-          trackMuted,
-          currentRate,
-          playing,
-          timestamp,
-          forceSeek,
+        syncClipAudio(
+          audioElsRef.current.get(active.clip.id),
+          active,
+          getClipKeyframeProps(active.clip.id, currentPlayhead),
         );
       }
 
-      for (const [clipId, el] of videoElsRef.current.entries()) {
-        if (!activeVisualIds.has(clipId) && !el.paused) {
-          el.pause();
+      const pauseInactive = (map: Map<string, HTMLMediaElement>, activeIds: Set<string>) => {
+        for (const [clipId, el] of map.entries()) {
+          if (!activeIds.has(clipId) && !el.paused) el.pause();
         }
-      }
-      for (const [clipId, el] of audioElsRef.current.entries()) {
-        if (!activeAudioIds.has(clipId) && !el.paused) {
-          el.pause();
-        }
-      }
+      };
+      pauseInactive(videoElsRef.current, activeVisualIds);
+      pauseInactive(audioElsRef.current, activeAudioIds);
     },
     [syncElement, isTrackAudioMuted],
   );
@@ -1007,12 +1010,14 @@ export function PreviewPlayer() {
 
               {/* Caption Overlay */}
               {hasCaptions && (
-                <CaptionOverlay
-                  captionStyle={captionStyle}
-                  onStyleChange={setCaptionStyle}
-                  onCaptionClick={() => setShowCaptionProps(true)}
-                  containerRef={stageRef}
-                />
+                <Suspense fallback={null}>
+                  <LazyCaptionOverlay
+                    captionStyle={captionStyle}
+                    onStyleChange={setCaptionStyle}
+                    onCaptionClick={() => setShowCaptionProps(true)}
+                    containerRef={stageRef}
+                  />
+                </Suspense>
               )}
             </div>
           ) : (

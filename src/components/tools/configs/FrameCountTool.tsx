@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('FrameCountTool');
+const config = COMBINE_EXTRACT_CONFIGS.FrameCountTool;
 
 export default function FrameCountTool() {
   return <GenericFilterTool config={config} />;

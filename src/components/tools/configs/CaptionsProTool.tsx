@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useId } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import { getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
@@ -70,7 +71,14 @@ const STYLE_PRESETS = [
 
 export default function CaptionsProTool() {
   const baseId = useId();
-  const { file, fileUrl, fileName, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileName, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileName: s.fileName,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const srtInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
 

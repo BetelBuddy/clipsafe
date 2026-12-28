@@ -744,17 +744,36 @@ export function AiChat() {
                 </Button>
               </div>
               <div>
-                <label className="text-3xs text-muted-foreground block mb-1">Endpoint URL</label>
-                <Input
-                  value={customEndpoint.baseUrl}
-                  onChange={(e) => setCustomEndpoint({ baseUrl: e.target.value })}
-                  placeholder="http://localhost:11434/v1/chat/completions"
-                  className="h-7 text-xs font-mono"
-                />
+                <label htmlFor={`${baseId}-custom-endpoint-url`} className="text-3xs text-muted-foreground block mb-1">Endpoint URL</label>
+                {(() => {
+                  const trimmedUrl = customEndpoint.baseUrl.trim();
+                  const endpointInvalid =
+                    trimmedUrl.length > 0 && !isSafeHref(trimmedUrl);
+                  const endpointErrorId = `${baseId}-custom-endpoint-error`;
+                  return (
+                    <>
+                      <Input
+                        id={`${baseId}-custom-endpoint-url`}
+                        value={customEndpoint.baseUrl}
+                        onChange={(e) => setCustomEndpoint({ baseUrl: e.target.value })}
+                        placeholder="http://localhost:11434/v1/chat/completions"
+                        aria-invalid={endpointInvalid ? 'true' : undefined}
+                        aria-describedby={endpointInvalid ? endpointErrorId : undefined}
+                        className="h-7 text-xs font-mono"
+                      />
+                      {endpointInvalid && (
+                        <p id={endpointErrorId} role="alert" className="text-3xs text-destructive mt-1">
+                          Enter a valid http:// or https:// endpoint URL.
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
               <div>
-                <label className="text-3xs text-muted-foreground block mb-1">Model Name</label>
+                <label htmlFor={`${baseId}-custom-model-name`} className="text-3xs text-muted-foreground block mb-1">Model Name</label>
                 <Input
+                  id={`${baseId}-custom-model-name`}
                   value={customEndpoint.modelName}
                   onChange={(e) => setCustomEndpoint({ modelName: e.target.value })}
                   placeholder="llama3.2"
@@ -762,8 +781,9 @@ export function AiChat() {
                 />
               </div>
               <div>
-                <label className="text-3xs text-muted-foreground block mb-1">API Key (Optional)</label>
+                <label htmlFor={`${baseId}-custom-api-key`} className="text-3xs text-muted-foreground block mb-1">API Key (Optional)</label>
                 <Input
+                  id={`${baseId}-custom-api-key`}
                   type="password"
                   value={keys.custom}
                   onChange={(e) => setKey('custom', e.target.value)}

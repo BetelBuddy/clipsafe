@@ -165,83 +165,179 @@ export function computeClipAudioFadeMultiplier(
   return Math.min(1, Math.max(0, multiplier));
 }
 
-/**
- * Evaluate timeline state at the current playhead across all tracks.
- */
+export interface IndexedClipEntry {
+  clip: Clip;
+  track: Track;
+  trackIndex: number;
+  media: MediaFile | null;
+  start: number;
+  end: number;
+  maxEndPrefix: number;
+  kind: 'audio' | 'visual' | 'other';
+  exportOnlyFilters: string[];
+}
+
+export interface TrackLookupEntry {
+  track: Track;
+  index: number;
+  visible: boolean;
+  audioMuted: boolean;
+}
+
+export interface TimelinePlaybackIndex {
+  entries: IndexedClipEntry[];
+  boundaries: number[];
+  trackMap: Map<string, TrackLookupEntry>;
+}
+
+export interface ActiveClipWindow {
+  signature: string;
+  windowStart: number;
+  windowEnd: number;
+}
+
+export function createTimelinePlaybackIndex(
+  tracks: Track[],
+  clips: Record<string, Clip>,
+  mediaFiles: MediaFile[],
+): TimelinePlaybackIndex {
+  const mediaById = new Map(mediaFiles.map((m) => [m.id, m]));
+  const hasSolo = tracks.some((t) => t.solo);
+  const trackMap = new Map<string, TrackLookupEntry>();
+  tracks.forEach((track, index) => {
+    trackMap.set(track.id, {
+      track,
+      index,
+      visible: track.visible !== false,
+      audioMuted: hasSolo ? !track.solo : track.muted,
+    });
+  });
+
+  const entries: IndexedClipEntry[] = [];
+  const boundarySet = new Set<number>();
+
+  for (const clip of Object.values(clips)) {
+    if (clip.duration <= 0) continue;
+    const te = trackMap.get(clip.trackId);
+    if (!te) continue;
+    const start = clip.startOnTimeline;
+    const end = start + clip.duration;
+    boundarySet.add(start);
+    boundarySet.add(end);
+    const media = mediaById.get(clip.sourceFileId) ?? null;
+    const kind =
+      media?.type === 'audio' || te.track.type === 'audio'
+        ? media ? 'audio' : 'other'
+        : media?.type === 'video' || media?.type === 'image'
+          ? 'visual'
+          : 'other';
+
+    entries.push({
+      clip,
+      track: te.track,
+      trackIndex: te.index,
+      media,
+      start,
+      end,
+      maxEndPrefix: end,
+      kind,
+      exportOnlyFilters: clip.filters.filter((f) => EXPORT_ONLY_FILTERS.has(f.type)).map((f) => f.type),
+    });
+  }
+
+  entries.sort((a, b) => a.start - b.start || a.trackIndex - b.trackIndex);
+  let maxEnd = -Infinity;
+  for (const e of entries) {
+    if (e.end > maxEnd) maxEnd = e.end;
+    e.maxEndPrefix = maxEnd;
+  }
+
+  return { entries, boundaries: Array.from(boundarySet).sort((a, b) => a - b), trackMap };
+}
+
+export function evaluateTimelineFromIndex(
+  index: TimelinePlaybackIndex,
+  playhead: number,
+): TimelineEvaluation {
+  const { entries } = index;
+  const visualClips: ActiveClipState[] = [];
+  const audioClips: ActiveClipState[] = [];
+  const allActiveClips: ActiveClipState[] = [];
+  const exportOnlyFilters: string[] = [];
+
+  let lo = 0;
+  let hi = entries.length - 1;
+  let rightmost = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (entries[mid].start <= playhead) {
+      rightmost = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+
+  const matched: IndexedClipEntry[] = [];
+  for (let i = rightmost; i >= 0; i--) {
+    const e = entries[i];
+    if (e.maxEndPrefix <= playhead) break;
+    if (playhead < e.end) matched.push(e);
+  }
+
+  if (matched.length > 1) {
+    matched.sort((a, b) => a.trackIndex - b.trackIndex || a.start - b.start);
+  }
+
+  for (const e of matched) {
+    const active: ActiveClipState = {
+      clip: e.clip,
+      track: e.track,
+      trackIndex: e.trackIndex,
+      media: e.media,
+      sourceTime: computeClipSourceTime(e.clip, playhead, e.media?.duration),
+      effectiveMuted: e.track.muted,
+    };
+    allActiveClips.push(active);
+    exportOnlyFilters.push(...e.exportOnlyFilters);
+    if (e.kind === 'audio') audioClips.push(active);
+    else if (e.kind === 'visual') visualClips.push(active);
+  }
+
+  return { visualClips, audioClips, allActiveClips, exportOnlyFilters };
+}
+
+export function getActiveClipWindow(
+  index: TimelinePlaybackIndex,
+  playhead: number,
+): ActiveClipWindow {
+  const { boundaries } = index;
+  let lo = 0;
+  let hi = boundaries.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (boundaries[mid] > playhead) hi = mid;
+    else lo = mid + 1;
+  }
+  const signature = evaluateTimelineFromIndex(index, playhead)
+    .allActiveClips.map((ac) => ac.clip.id)
+    .sort()
+    .join(',');
+
+  return {
+    signature,
+    windowStart: lo > 0 ? boundaries[lo - 1] : -Infinity,
+    windowEnd: lo < boundaries.length ? boundaries[lo] : Infinity,
+  };
+}
+
 export function evaluateTimelineAtPlayhead(
   tracks: Track[],
   clips: Record<string, Clip>,
   mediaFiles: MediaFile[],
   playhead: number,
 ): TimelineEvaluation {
-  const mediaById = new Map<string, MediaFile>();
-  for (const media of mediaFiles) {
-    mediaById.set(media.id, media);
-  }
-
-  const trackIndexMap = new Map<string, { track: Track; index: number }>();
-  tracks.forEach((track, index) => {
-    trackIndexMap.set(track.id, { track, index });
-  });
-
-  const visualClips: ActiveClipState[] = [];
-  const audioClips: ActiveClipState[] = [];
-  const allActiveClips: ActiveClipState[] = [];
-  const exportOnlyFilters: string[] = [];
-
-  for (const clip of Object.values(clips)) {
-    if (clip.duration <= 0) continue;
-    const clipStart = clip.startOnTimeline;
-    const clipEnd = clipStart + clip.duration;
-    if (playhead < clipStart || playhead >= clipEnd) continue;
-
-    const trackEntry = trackIndexMap.get(clip.trackId);
-    if (!trackEntry) continue;
-
-    const { track, index: trackIndex } = trackEntry;
-    const media = mediaById.get(clip.sourceFileId) ?? null;
-    const sourceTime = computeClipSourceTime(clip, playhead, media?.duration);
-
-    const activeState: ActiveClipState = {
-      clip,
-      track,
-      trackIndex,
-      media,
-      sourceTime,
-      effectiveMuted: track.muted,
-    };
-
-    allActiveClips.push(activeState);
-
-    for (const f of clip.filters) {
-      if (EXPORT_ONLY_FILTERS.has(f.type)) {
-        exportOnlyFilters.push(f.type);
-      }
-    }
-
-    if (media?.type === 'audio' || track.type === 'audio') {
-      if (media) {
-        audioClips.push(activeState);
-      }
-    } else if (media?.type === 'video' || media?.type === 'image') {
-      visualClips.push(activeState);
-    }
-  }
-
-  // Sort by track order so higher-index tracks composite on top
-  const sortByTrack = (a: ActiveClipState, b: ActiveClipState) =>
-    a.trackIndex - b.trackIndex || a.clip.startOnTimeline - b.clip.startOnTimeline;
-
-  visualClips.sort(sortByTrack);
-  audioClips.sort(sortByTrack);
-  allActiveClips.sort(sortByTrack);
-
-  return {
-    visualClips,
-    audioClips,
-    allActiveClips,
-    exportOnlyFilters,
-  };
+  return evaluateTimelineFromIndex(createTimelinePlaybackIndex(tracks, clips, mediaFiles), playhead);
 }
 
 /**

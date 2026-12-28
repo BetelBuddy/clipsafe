@@ -1,6 +1,6 @@
 {
   "name": "clipsafe",
-  "private": false,
+  "private": true,
   "version": "0.0.1",
   "description": "Private, 100% browser-based video editor. No uploads. No accounts. Powered by FFmpeg.wasm.",
   "author": "BetelBuddy (@BetelBuddy) & Aakash Kargathara (@imkaakash)",

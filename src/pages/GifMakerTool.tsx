@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatTime, formatBytes } from '@/lib/ffmpeg';
 import {
@@ -29,7 +30,14 @@ export interface GifMakerToolProps {
 }
 
 export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {}) {
-  const { file, fileDuration, outputUrl, isProcessing } = useVideoStore();
+  const { file, fileDuration, outputUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileDuration: s.fileDuration,
+      outputUrl: s.outputUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [fps, setFps] = useState(12);
   const [maxWidth, setMaxWidth] = useState(480);
   const [startTime, setStartTime] = useState(0);

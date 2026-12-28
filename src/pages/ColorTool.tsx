@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
 import {
@@ -16,7 +17,14 @@ import { cn } from '@/lib/utils';
 import { RotateCcw, Eye } from 'lucide-react';
 
 export default function ColorTool() {
-  const { file, fileUrl, outputUrl, isProcessing } = useVideoStore();
+  const { file, fileUrl, outputUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      outputUrl: s.outputUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [adj, setAdj] = useState<ColorAdjustments>(DEFAULT_COLOR_ADJUSTMENTS);
   const [showOriginal, setShowOriginal] = useState(false);
 

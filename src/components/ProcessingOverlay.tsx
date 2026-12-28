@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore, type ProcessingStage } from '@/stores/videoStore';
 import { cancelActiveJob, retryLastJob } from '@/lib/ffmpeg';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
@@ -21,18 +22,20 @@ function formatElapsed(ms: number): string {
 }
 
 export function ProcessingOverlay() {
-  const {
-    isProcessing,
-    processingProgress,
-    processingLabel,
-    processingLog,
-    processingStage,
-    processingStartedAt,
-    jobStatus,
-    jobError,
-    lastJob,
-    clearJobError,
-  } = useVideoStore();
+  const { isProcessing, processingProgress, processingLabel, processingLog, processingStage, processingStartedAt, jobStatus, jobError, lastJob, clearJobError } = useVideoStore(
+    useShallow((s) => ({
+      isProcessing: s.isProcessing,
+      processingProgress: s.processingProgress,
+      processingLabel: s.processingLabel,
+      processingLog: s.processingLog,
+      processingStage: s.processingStage,
+      processingStartedAt: s.processingStartedAt,
+      jobStatus: s.jobStatus,
+      jobError: s.jobError,
+      lastJob: s.lastJob,
+      clearJobError: s.clearJobError,
+    })),
+  );
 
   const [now, setNow] = useState(() => Date.now());
 

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { FileDropZone } from '@/components/FileDropZone';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -22,7 +23,13 @@ const SUB_COLORS = [
 ];
 
 export default function SubtitlesTool() {
-  const { file, fileUrl, isProcessing } = useVideoStore();
+  const { file, fileUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [subtitles, setSubtitles] = useState<SubtitleCue[]>([]);
   const [srtText, setSrtText] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);

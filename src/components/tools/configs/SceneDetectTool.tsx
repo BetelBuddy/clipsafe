@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { CUT_TRIM_TRANSFORM_SPEED_CONFIGS } from '@/lib/toolConfigs/cutTrimTransformSpeed';
 
-const config = getToolConfig('SceneDetectTool');
+const config = CUT_TRIM_TRANSFORM_SPEED_CONFIGS.SceneDetectTool;
 
 export default function SceneDetectTool() {
   return <GenericFilterTool config={config} />;

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('SlideDownTransitionTool');
+const config = TRANSITIONS_CONFIGS.SlideDownTransitionTool;
 
 export default function SlideDownTransitionTool() {
   return <GenericFilterTool config={config} />;

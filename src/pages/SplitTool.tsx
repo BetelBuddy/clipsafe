@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
@@ -18,7 +19,13 @@ import { cn } from '@/lib/utils';
 import { Download, Film, Archive, AlertCircle } from 'lucide-react';
 
 export default function SplitTool() {
-  const { file, fileDuration, isProcessing } = useVideoStore();
+  const { file, fileDuration, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileDuration: s.fileDuration,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const navigate = useNavigate();
   const [mode, setMode] = useState<SplitMode>('equal');
   const [parts, setParts] = useState(2);

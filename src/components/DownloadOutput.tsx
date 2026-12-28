@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { buildMediaFile } from '@/lib/mediaImport';
@@ -16,19 +17,21 @@ function formatProcessingDuration(ms: number): string {
 }
 
 export function DownloadOutput() {
-  const {
-    fileUrl,
-    outputUrl,
-    outputSize,
-    outputFileName,
-    outputDuration,
-    outputFramePreviews,
-    outputFrameCount,
-    outputProcessingMs,
-    fileSize,
-    fileDuration,
-    resetOutput,
-  } = useVideoStore();
+  const { fileUrl, outputUrl, outputSize, outputFileName, outputDuration, outputFramePreviews, outputFrameCount, outputProcessingMs, fileSize, fileDuration, resetOutput } = useVideoStore(
+    useShallow((s) => ({
+      fileUrl: s.fileUrl,
+      outputUrl: s.outputUrl,
+      outputSize: s.outputSize,
+      outputFileName: s.outputFileName,
+      outputDuration: s.outputDuration,
+      outputFramePreviews: s.outputFramePreviews,
+      outputFrameCount: s.outputFrameCount,
+      outputProcessingMs: s.outputProcessingMs,
+      fileSize: s.fileSize,
+      fileDuration: s.fileDuration,
+      resetOutput: s.resetOutput,
+    })),
+  );
   const navigate = useNavigate();
   const [openingEditor, setOpeningEditor] = useState(false);
   const [compareMode, setCompareMode] = useState<CompareMode>('after');

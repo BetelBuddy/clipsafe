@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('CrossDissolveTool');
+const config = COMBINE_EXTRACT_CONFIGS.CrossDissolveTool;
 
 export default function CrossDissolveTool() {
   return <GenericFilterTool config={config} />;

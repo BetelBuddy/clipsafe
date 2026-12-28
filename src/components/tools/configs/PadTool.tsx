@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { CUT_TRIM_TRANSFORM_SPEED_CONFIGS } from '@/lib/toolConfigs/cutTrimTransformSpeed';
 
-const config = getToolConfig('PadTool');
+const config = CUT_TRIM_TRANSFORM_SPEED_CONFIGS.PadTool;
 
 export default function PadTool() {
   return <GenericFilterTool config={config} />;

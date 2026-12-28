@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, formatBytes, formatTime } from '@/lib/ffmpeg';
@@ -17,7 +18,17 @@ export interface CompressToolProps {
 }
 
 export default function CompressTool({ defaultPreset = 'balanced', embedded = false }: CompressToolProps = {}) {
-  const { file, fileUrl, fileSize, fileDuration, outputUrl, outputSize, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileSize, fileDuration, outputUrl, outputSize, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileSize: s.fileSize,
+      fileDuration: s.fileDuration,
+      outputUrl: s.outputUrl,
+      outputSize: s.outputSize,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [preset, setPreset] = useState(defaultPreset);
   const [customTargetMB, setCustomTargetMB] = useState(10);
   const [removeAudio, setRemoveAudio] = useState(false);

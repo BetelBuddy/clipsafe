@@ -48,7 +48,7 @@ export function ExportModal({ onClose }: Props) {
       captionStyle: s.captionStyle,
     }))
   );
-  const { processingProgress: progress } = useVideoStore();
+  const progress = useVideoStore((s) => s.processingProgress);
 
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [format, setFormat] = useState('mp4');
@@ -59,6 +59,8 @@ export function ExportModal({ onClose }: Props) {
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const validationErrorId = `${baseId}-validation-error`;
 
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList.find((c) => c.sourceFileId) || clipList[0];
@@ -119,10 +121,13 @@ export function ExportModal({ onClose }: Props) {
 
   const handleExport = async () => {
     if (clipList.length === 0 || !media) {
-      toast.error('Add a media clip to the timeline before exporting.');
+      const msg = 'Add a media clip to the timeline before exporting.';
+      setValidationError(msg);
+      toast.error(msg);
       return;
     }
 
+    setValidationError(null);
     setExporting(true);
     setExportError(null);
     const { args, outputFileName, virtualFiles, inputClipIds } = buildExportArgs(exportOptions);
@@ -317,6 +322,16 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
+        {validationError && (
+          <div
+            id={validationErrorId}
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {validationError}
+          </div>
+        )}
+
         {!exporting && exportError && (
           <ErrorRecoveryBanner error={exportError} titlePrefix="Export failed" />
         )}
@@ -334,7 +349,13 @@ export function ExportModal({ onClose }: Props) {
             <Layers className="w-3.5 h-3.5" /> Batch Export
           </Button>
           <Button variant="outline" size="sm" onClick={handleCancel} className="text-xs">Cancel</Button>
-          <Button size="sm" onClick={handleExport} disabled={exporting || clipList.length === 0} className="gap-1.5 text-xs">
+          <Button
+            size="sm"
+            onClick={handleExport}
+            disabled={exporting || clipList.length === 0}
+            aria-describedby={validationError ? validationErrorId : undefined}
+            className="gap-1.5 text-xs"
+          >
             {exporting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : exportError ? (

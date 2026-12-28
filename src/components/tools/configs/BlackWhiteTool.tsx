@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('BlackWhiteTool');
+const config = COLOR_FILTERS_CONFIGS.BlackWhiteTool;
 
 export default function BlackWhiteTool() {
   return <GenericFilterTool config={config} />;

@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Button, IconButton } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BrandLogo } from '@/components/BrandLogo';
+import { ToolIcon } from '@/components/ToolIcon';
 import { Search, Star, Clock, ChevronRight, Film, Sun, Moon, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -95,7 +96,7 @@ function ToolCard({
         className="flex items-start gap-3.5 p-4 pr-10"
       >
         <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-border/60 flex items-center justify-center flex-shrink-0 text-foreground group-hover:text-primary group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
-          <tool.icon className="w-5 h-5" />
+          <ToolIcon name={tool.icon} className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -354,7 +355,7 @@ export default function ToolsBrowserPage() {
               return (
                 <section key={cat.id} aria-labelledby={`cat-${cat.id}`} className="min-w-0">
                   <div className="flex items-center gap-2 mb-4">
-                    <cat.icon className="w-4 h-4 text-primary shrink-0" />
+                    <ToolIcon name={cat.icon} className="w-4 h-4 text-primary shrink-0" />
                     <h2 id={`cat-${cat.id}`} className="font-semibold text-base text-foreground">
                       {cat.title}
                     </h2>

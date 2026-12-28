@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useId, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -116,7 +117,8 @@ export interface FilterToolConfig {
 }
 
 interface Props {
-  config: FilterToolConfig;
+  config?: FilterToolConfig;
+  configLoader?: () => Promise<FilterToolConfig>;
 }
 
 function createInitialValues(params: ToolParam[]): ParamRecord {
@@ -161,8 +163,60 @@ function formatParamValue(val: ParamValue, unit?: string): string {
   return compactUnits.has(unit) ? `${str}${unit}` : `${str} ${unit}`;
 }
 
-export default function GenericFilterTool({ config }: Props) {
+export default function GenericFilterTool({ config, configLoader }: Props) {
+  const [loadedConfig, setLoadedConfig] = useState<FilterToolConfig | null>(config ?? null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (config) {
+      setLoadedConfig(config);
+      setLoadError(null);
+      return;
+    }
+    if (!configLoader) return;
+    let active = true;
+    setLoadedConfig(null);
+    setLoadError(null);
+    void configLoader()
+      .then((resolved) => {
+        if (active) setLoadedConfig(resolved);
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(err instanceof Error ? err.message : 'Failed to load tool configuration.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [config, configLoader]);
+
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto max-w-xl my-12 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive flex items-start gap-2.5"
+      >
+        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{loadError}</span>
+      </div>
+    );
+  }
+
+  if (!loadedConfig) {
+    return (
+      <div className="flex items-center justify-center py-20" role="status" aria-label="Loading tool configuration">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return <GenericFilterToolInner key={loadedConfig.id} config={loadedConfig} />;
+}
+
+function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
   const baseId = useId();
+  const errorId = `${baseId}-error`;
   const {
     file,
     fileUrl,
@@ -171,7 +225,17 @@ export default function GenericFilterTool({ config }: Props) {
     fileHeight,
     isProcessing,
     fileName,
-  } = useVideoStore();
+  } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileUrl: s.fileUrl,
+      fileDuration: s.fileDuration,
+      fileWidth: s.fileWidth,
+      fileHeight: s.fileHeight,
+      isProcessing: s.isProcessing,
+      fileName: s.fileName,
+    }))
+  );
 
   const [values, setValues] = useState<ParamRecord>(() => createInitialValues(config.params));
   const [extraVideos, setExtraVideos] = useState<File[]>([]);
@@ -505,7 +569,8 @@ export default function GenericFilterTool({ config }: Props) {
                 <Input
                   id={fieldId}
                   type="number"
-                  aria-describedby={descId}
+                  aria-invalid={errorMsg ? 'true' : undefined}
+                  aria-describedby={[descId, errorMsg ? errorId : undefined].filter(Boolean).join(' ') || undefined}
                   value={Number(values[param.id])}
                   onChange={(e) => {
                     const parsed = parseFloat(e.target.value);
@@ -532,7 +597,8 @@ export default function GenericFilterTool({ config }: Props) {
               <Input
                 id={fieldId}
                 type="text"
-                aria-describedby={descId}
+                aria-invalid={errorMsg ? 'true' : undefined}
+                aria-describedby={[descId, errorMsg ? errorId : undefined].filter(Boolean).join(' ') || undefined}
                 value={String(values[param.id])}
                 onChange={(e) => setValue(param.id, e.target.value)}
                 placeholder={param.placeholder}
@@ -542,7 +608,8 @@ export default function GenericFilterTool({ config }: Props) {
             {param.type === 'textarea' && (
               <Textarea
                 id={fieldId}
-                aria-describedby={descId}
+                aria-invalid={errorMsg ? 'true' : undefined}
+                aria-describedby={[descId, errorMsg ? errorId : undefined].filter(Boolean).join(' ') || undefined}
                 value={String(values[param.id])}
                 onChange={(e) => setValue(param.id, e.target.value)}
                 placeholder={param.placeholder}
@@ -589,7 +656,8 @@ export default function GenericFilterTool({ config }: Props) {
                 <Input
                   id={fieldId}
                   type="file"
-                  aria-describedby={descId}
+                  aria-invalid={errorMsg && param.required && !paramFiles[param.id] ? 'true' : undefined}
+                  aria-describedby={[descId, errorMsg ? errorId : undefined].filter(Boolean).join(' ') || undefined}
                   accept={param.accept}
                   onChange={(e) => {
                     const selected = e.target.files?.[0] || null;
@@ -605,6 +673,7 @@ export default function GenericFilterTool({ config }: Props) {
 
       {showApplyButton && errorMsg && (
         <div
+          id={errorId}
           role="alert"
           className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive space-y-2"
         >

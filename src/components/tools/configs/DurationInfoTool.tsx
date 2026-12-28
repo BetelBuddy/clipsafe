@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('DurationInfoTool');
+const config = COMBINE_EXTRACT_CONFIGS.DurationInfoTool;
 
 export default function DurationInfoTool() {
   return <GenericFilterTool config={config} />;

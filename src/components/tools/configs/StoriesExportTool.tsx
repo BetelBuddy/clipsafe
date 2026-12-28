@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('StoriesExportTool');
+const config = FORMAT_SOCIAL_CONFIGS.StoriesExportTool;
 
 export default function StoriesExportTool() {
   return <GenericFilterTool config={config} />;

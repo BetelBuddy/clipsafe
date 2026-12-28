@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatTime } from '@/lib/ffmpeg';
 import { buildReverseArgs, type ReverseMode } from '@/lib/standaloneToolBuilders';
@@ -8,7 +9,14 @@ import { cn } from '@/lib/utils';
 import { AlertTriangle } from 'lucide-react';
 
 export default function ReverseTool() {
-  const { file, fileDuration, outputUrl, isProcessing } = useVideoStore();
+  const { file, fileDuration, outputUrl, isProcessing } = useVideoStore(
+    useShallow((s) => ({
+      file: s.file,
+      fileDuration: s.fileDuration,
+      outputUrl: s.outputUrl,
+      isProcessing: s.isProcessing,
+    })),
+  );
   const [includeAudio, setIncludeAudio] = useState(true);
   const [mode, setMode] = useState<ReverseMode>('reverse');
 

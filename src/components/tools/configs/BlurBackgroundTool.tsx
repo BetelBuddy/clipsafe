@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('BlurBackgroundTool');
+const config = TEXT_CAPTIONS_CONFIGS.BlurBackgroundTool;
 
 export default function BlurBackgroundTool() {
   return <GenericFilterTool config={config} />;

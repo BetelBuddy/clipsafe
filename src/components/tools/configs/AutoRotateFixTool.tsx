@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('AutoRotateFixTool');
+const config = STABILIZE_AI_CONFIGS.AutoRotateFixTool;
 
 export default function AutoRotateFixTool() {
   return <GenericFilterTool config={config} />;

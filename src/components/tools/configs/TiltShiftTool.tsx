@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('TiltShiftTool');
+const config = COLOR_FILTERS_CONFIGS.TiltShiftTool;
 
 export default function TiltShiftTool() {
   return <GenericFilterTool config={config} />;

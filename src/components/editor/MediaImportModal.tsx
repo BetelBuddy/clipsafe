@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Upload,
@@ -37,10 +37,15 @@ interface MediaImportModalProps {
 }
 
 export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) {
+  const baseId = useId();
+  const urlInputId = `${baseId}-media-url`;
+  const urlErrorId = `${baseId}-media-url-error`;
+  const subtitleErrorId = `${baseId}-subtitle-error`;
   const navigate = useNavigate();
-  const { importAndAddToTimeline } = useEditorStore();
-  const { setSegments } = useCaptionsStore();
-  const { showCaptions, toggleShowCaptions } = useLayoutStore();
+  const importAndAddToTimeline = useEditorStore((s) => s.importAndAddToTimeline);
+  const setSegments = useCaptionsStore((s) => s.setSegments);
+  const showCaptions = useLayoutStore((s) => s.showCaptions);
+  const toggleShowCaptions = useLayoutStore((s) => s.toggleShowCaptions);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const subtitleInputRef = useRef<HTMLInputElement>(null);
@@ -49,6 +54,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
   const [fetching, setFetching] = useState(false);
   const [fetchProgress, setFetchProgress] = useState(0);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [subtitleError, setSubtitleError] = useState<string | null>(null);
 
   const handleLocalFiles = useCallback(
     async (files: FileList | null) => {
@@ -103,10 +109,13 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
   const handleSubtitleImport = useCallback(
     async (file: File | undefined) => {
       if (!file) return;
+      setSubtitleError(null);
       const text = await file.text();
       const parsed = parseTranscriptAuto(text);
       if (parsed.length === 0) {
-        toast.error('Could not parse any transcript cues from this file.');
+        const msg = 'Could not parse any transcript cues from this file. Check that it is valid .SRT, .VTT, or timestamped text.';
+        setSubtitleError(msg);
+        toast.error(msg);
         return;
       }
       const captionSegments = toEditorCaptionSegments(parsed);
@@ -186,16 +195,19 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
 
           <TabsContent value="link" className="pt-4 space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label htmlFor={urlInputId} className="text-xs font-medium text-muted-foreground">
                 YouTube URL or Direct Video/Audio URL (.mp4, .webm, .mp3, .wav)
               </label>
               <div className="flex gap-2">
                 <Input
+                  id={urlInputId}
                   value={mediaUrl}
                   onChange={(e) => {
                     setMediaUrl(e.target.value);
                     setUrlError(null);
                   }}
+                  aria-invalid={urlError ? 'true' : undefined}
+                  aria-describedby={urlError ? urlErrorId : undefined}
                   placeholder="https://youtube.com/watch?v=... or https://example.com/clip.mp4"
                   className="text-xs"
                   onKeyDown={(e) => e.key === 'Enter' && handleDirectUrlImport()}
@@ -212,6 +224,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
               )}
               {urlError && (
                 <div
+                  id={urlErrorId}
                   role="alert"
                   data-testid="media-import-recovery-banner"
                   className="rounded-lg bg-destructive/10 border border-destructive/30 p-2.5 text-xs text-destructive space-y-2"
@@ -262,6 +275,8 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
             <button
               type="button"
               onClick={() => subtitleInputRef.current?.click()}
+              aria-invalid={subtitleError ? 'true' : undefined}
+              aria-describedby={subtitleError ? subtitleErrorId : undefined}
               className="w-full rounded-xl border-2 border-dashed border-border hover:border-primary/60 hover:bg-surface-elevated/40 transition-colors p-8 flex flex-col items-center gap-2 text-center cursor-pointer"
             >
               <FileText className="w-7 h-7 text-primary" />
@@ -270,6 +285,16 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
                 Loads timed captions directly into the Editor&apos;s Captions Panel
               </p>
             </button>
+            {subtitleError && (
+              <div
+                id={subtitleErrorId}
+                role="alert"
+                className="rounded-lg bg-destructive/10 border border-destructive/30 p-2.5 text-xs text-destructive flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{subtitleError}</span>
+              </div>
+            )}
             <input
               ref={subtitleInputRef}
               type="file"
