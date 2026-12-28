@@ -69,7 +69,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('CompressTool selects Discord 8MB preset and invokes runFFmpegCommand with calculated bitrate', async () => {
     render(<MemoryRouter><CompressTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /Discord \(8 MB\)/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Discord \(8 MB\)/i }));
     fireEvent.click(screen.getByRole('button', { name: /Compress Video/i }));
 
     await waitFor(() => expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1));
@@ -81,7 +81,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('ConvertTool switches to FLAC and WebM VP8 and passes matching codec args', async () => {
     render(<MemoryRouter><ConvertTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /FLAC/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /FLAC/i }));
     fireEvent.click(screen.getByRole('button', { name: /Convert to FLAC/i }));
 
     await waitFor(() => {
@@ -92,7 +92,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
     expect(flacArgs).toContain('-vn');
     expect(flacArgs).toContain('flac');
 
-    fireEvent.click(screen.getByRole('button', { name: /WebM/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /WebM/i }));
     fireEvent.click(screen.getByRole('button', { name: /VP8 \+ Opus \(Faster\)/i }));
     fireEvent.click(screen.getByRole('button', { name: /Convert to WebM/i }));
 
@@ -123,7 +123,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('ResizeTool applies 9:16 Reels preset and guarantees even dimensions', async () => {
     render(<MemoryRouter><ResizeTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /9:16 Reels/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /9:16 Reels/i }));
     fireEvent.click(screen.getByRole('button', { name: /Fill \(Crop\)/i }));
     fireEvent.click(screen.getByRole('button', { name: /Resize to 1080×1920/i }));
 
@@ -161,7 +161,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
     const video = screen.getByTestId('color-preview-video') as HTMLVideoElement;
     expect(video.style.filter).toBe('none');
 
-    fireEvent.click(screen.getByRole('button', { name: /^Vintage$/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Vintage$/i }));
     expect(video.style.filter).toContain('sepia(');
 
     fireEvent.click(screen.getByRole('button', { name: /Apply Adjustments/i }));
@@ -175,7 +175,9 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('SplitTool previews custom timestamps and runs batch split', async () => {
     render(<MemoryRouter><SplitTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /Custom Timestamps/i }));
+    const timestampsTab = screen.getByRole('tab', { name: /Custom Timestamps/i });
+    fireEvent.mouseDown(timestampsTab);
+    fireEvent.click(timestampsTab);
     const textarea = screen.getByPlaceholderText(/0:15/i);
     fireEvent.change(textarea, { target: { value: '0:20, 0:40' } });
 
@@ -203,7 +205,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('FrameRateTool executes fps filter with preset selection', async () => {
     render(<MemoryRouter><FrameRateTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /24 FPS/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /24 FPS/i }));
     fireEvent.click(screen.getByRole('button', { name: /Change Frame Rate to 24 FPS/i }));
     await waitFor(() => expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1));
     expect((mockRunFFmpegCommand.mock.calls[0][1] as string[]).join(' ')).toContain('fps=fps=24');
@@ -226,7 +228,7 @@ describe('Standalone Tools UI & FFmpeg integration', () => {
 
   it('UtilitiesTool chains atempo filters for 0.25x speed', async () => {
     render(<MemoryRouter><UtilitiesTool /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: '0.25x' }));
+    fireEvent.click(screen.getByRole('radio', { name: '0.25x' }));
     fireEvent.click(screen.getByRole('button', { name: /Apply 0.25x Speed/i }));
     await waitFor(() => expect(mockRunFFmpegCommand).toHaveBeenCalledTimes(1));
     const speedArgs = mockRunFFmpegCommand.mock.calls[0][1] as string[];

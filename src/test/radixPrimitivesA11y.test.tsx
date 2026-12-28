@@ -191,18 +191,18 @@ describe("Radix ToggleGroup adoption across tools and editor panels", () => {
   it("exposes aria-checked on ResizeTool presets and aria-pressed on aspect-ratio lock Toggle", () => {
     render(<MemoryRouter><ResizeTool /></MemoryRouter>);
 
-    const p720 = screen.getByRole("radio", { name: "720p" });
-    const p1080 = screen.getByRole("radio", { name: "1080p" });
-    const twitter = screen.getByRole("radio", { name: "Twitter/X" });
-    expect(p720).toHaveAttribute("aria-checked", "true");
-    expect(p1080).toHaveAttribute("aria-checked", "false");
-
-    fireEvent.click(twitter);
-    expect(twitter).toHaveAttribute("aria-checked", "true");
+    const p720 = screen.getByRole("radio", { name: /720p/i });
+    const p1080 = screen.getByRole("radio", { name: /1080p/i });
+    const reels = screen.getByRole("radio", { name: /9:16 Reels/i });
+    expect(p1080).toHaveAttribute("aria-checked", "true");
     expect(p720).toHaveAttribute("aria-checked", "false");
 
-    fireEvent.click(p1080);
-    expect(p1080).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(reels);
+    expect(reels).toHaveAttribute("aria-checked", "true");
+    expect(p1080).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(p720);
+    expect(p720).toHaveAttribute("aria-checked", "true");
 
     const aspectLock = screen.getByRole("button", { name: /Unlock aspect ratio/i });
     expect(aspectLock).toHaveAttribute("aria-pressed", "true");
@@ -218,21 +218,21 @@ describe("Radix ToggleGroup adoption across tools and editor panels", () => {
     r1.unmount();
 
     const r2 = render(<MemoryRouter><GifMakerTool /></MemoryRouter>);
-    expect(screen.getByRole("radio", { name: "480p" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("radio", { name: "360p" }));
-    expect(screen.getByRole("radio", { name: "360p" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "480px" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "360px" }));
+    expect(screen.getByRole("radio", { name: "360px" })).toHaveAttribute("aria-checked", "true");
     r2.unmount();
 
     const r3 = render(<MemoryRouter><FrameRateTool /></MemoryRouter>);
-    expect(screen.getByRole("radio", { name: "30 FPS" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("radio", { name: "60 FPS" }));
-    expect(screen.getByRole("radio", { name: "60 FPS" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /30 FPS/i })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: /60 FPS/i }));
+    expect(screen.getByRole("radio", { name: /60 FPS/i })).toHaveAttribute("aria-checked", "true");
     r3.unmount();
 
     const r4 = render(<MemoryRouter><ColorTool /></MemoryRouter>);
-    expect(screen.getByRole("radio", { name: "None" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("radio", { name: "Sepia" }));
-    expect(screen.getByRole("radio", { name: "Sepia" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Original" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Vintage" }));
+    expect(screen.getByRole("radio", { name: "Vintage" })).toHaveAttribute("aria-checked", "true");
     r4.unmount();
 
     const r5 = render(<MemoryRouter><AudioTool /></MemoryRouter>);

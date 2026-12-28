@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand } from '@/lib/ffmpeg';
-import { buildDrawtextFilter } from '@/lib/ffmpegHelpers';
+import { buildDrawtextFilter, getVideoEncodeArgs } from '@/lib/ffmpegHelpers';
 import { sanitizeColor, sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { parseSubtitlesRobust, serializeSrtCues } from '@/lib/standaloneToolBuilders';
@@ -59,7 +59,7 @@ const STYLE_PRESETS = [
 ];
 
 export default function CaptionsProTool() {
-  const { file, fileUrl, isProcessing } = useVideoStore();
+  const { file, fileUrl, fileName, isProcessing } = useVideoStore();
   const srtInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
 
@@ -318,17 +318,16 @@ export default function CaptionsProTool() {
   const handleProcess = async () => {
     if (!file || blocks.length === 0) return;
     const vf = buildFilter();
-    const outName = 'captions_pro.mp4';
+    const ext = (fileName || file.name || 'video.mp4').split('.').pop()?.toLowerCase() || 'mp4';
+    const enc = getVideoEncodeArgs(ext, 22, 'fast', true);
+    const outName = `captions_pro.${enc.ext}`;
     await runFFmpegCommand(
       file,
       [
         '-i', 'input',
         '-map', '0:v:0', '-map', '0:a:0?',
         '-vf', vf,
-        '-c:v', 'libx264', '-crf', '22', '-preset', 'fast',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '192k',
-        '-movflags', '+faststart',
+        ...enc.args,
         '-y', outName,
       ],
       outName,

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useVideoStore } from '@/stores/videoStore';
+import { FileDropZone } from '@/components/FileDropZone';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, formatTime } from '@/lib/ffmpeg';
 import { type SubtitleCue } from '@/lib/ffmpegHelpers';

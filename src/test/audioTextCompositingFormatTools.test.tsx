@@ -203,7 +203,9 @@ describe('Deep Audit: Audio, Text/Captions, Compositing/Extract, and Format Tool
   });
 
   it('normalizes scale, setsar=1, setpts=PTS-STARTPTS and declares [1:v] / extraInputs on EVERY multi-input compositing tool', () => {
-    const multiInputTools = entries.filter(([, cfg]) => Boolean(cfg.multiInput || cfg.extraFile));
+    const multiInputTools = entries.filter(
+      ([, cfg]) => Boolean(cfg.multiInput || (cfg.extraFile && !cfg.extraFile.accept.includes('.srt')))
+    );
     expect(multiInputTools.length).toBeGreaterThanOrEqual(7);
 
     for (const [name, cfg] of multiInputTools) {
