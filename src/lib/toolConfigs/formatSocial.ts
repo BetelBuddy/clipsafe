@@ -2,10 +2,21 @@ import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
 import {
   buildVideoFilterArgs,
-  FIT_MODE_PARAM,
   OUTPUT_FORMAT_PARAM,
   QUALITY_CRF_PARAM,
 } from './shared';
+import {
+  BLUR_BG_STRENGTH_PARAM,
+  buildBlurPadFilter,
+  clampNum,
+  FIT_MODE_WITH_BLUR_PARAM,
+  sanitizeOption,
+  withEvenDimensions,
+} from './videoFilterHelpers';
+
+const SOCIAL_FPS_OPTIONS = ['24', '30', '60'] as const;
+const SOCIAL_FORMAT_OPTIONS = ['mp4', 'mov'] as const;
+const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
 
 function makeSocialPreset(spec: {
   id: string;
@@ -22,8 +33,9 @@ function makeSocialPreset(spec: {
     description: spec.description,
     badge: `${spec.width}×${spec.height}`,
     params: [
-      FIT_MODE_PARAM,
-      { id: 'bgColor', label: 'Letterbox / Pad Color', type: 'color', defaultValue: '#000000' },
+      FIT_MODE_WITH_BLUR_PARAM,
+      BLUR_BG_STRENGTH_PARAM,
+      { id: 'bgColor', label: 'Letterbox / Pad Color (Pad Mode)', type: 'color', defaultValue: '#000000' },
       { id: 'fps', label: 'Frame Rate', type: 'select', defaultValue: spec.defaultFps, options: [
         { label: '24 fps (Cinematic)', value: '24' },
         { label: '30 fps (Standard Social)', value: '30' },
@@ -36,13 +48,24 @@ function makeSocialPreset(spec: {
       ] },
     ],
     presets: [
+      { label: 'Blurred Background (Social)', values: { fitMode: 'blur-pad', blurStrength: 24, fps: spec.defaultFps } },
       { label: 'Fill & Crop (Full Bleed)', values: { fitMode: 'crop', fps: spec.defaultFps, crf: spec.defaultCrf } },
       { label: 'Fit with Black Bars', values: { fitMode: 'pad', bgColor: '#000000' } },
       { label: 'High Quality (CRF 18)', values: { crf: 18 } },
     ],
     buildArgs: (p, ext) => {
-      const scale = buildFitScaleFilter(spec.width, spec.height, p.fitMode as 'pad' | 'crop' | 'stretch', String(p.bgColor));
-      return buildVideoFilterArgs(`${scale},fps=${p.fps}`, p, ext, { prefix: spec.id });
+      const fitMode = sanitizeOption(p.fitMode, SOCIAL_FIT_MODES, 'pad');
+      const fps = Number(sanitizeOption(p.fps, SOCIAL_FPS_OPTIONS, spec.defaultFps as '24' | '30' | '60'));
+      const format = sanitizeOption(p.format, SOCIAL_FORMAT_OPTIONS, 'mp4');
+      const crf = clampNum(p.crf, spec.defaultCrf, 14, 36, 0);
+      const safeParams = { ...p, format, crf };
+
+      if (fitMode === 'blur-pad') {
+        const fc = buildBlurPadFilter(spec.width, spec.height, clampNum(p.blurStrength, 24, 6, 50, 0), fps);
+        return buildVideoFilterArgs(fc, safeParams, ext, { filterComplex: true, prefix: spec.id });
+      }
+      const scale = buildFitScaleFilter(spec.width, spec.height, fitMode, String(p.bgColor));
+      return buildVideoFilterArgs(`${scale},fps=${fps}`, safeParams, ext, { prefix: spec.id });
     },
   };
 }
@@ -258,10 +281,20 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Top Field First (TFF)', value: '0' },
         { label: 'Bottom Field First (BFF)', value: '1' },
       ] },
+      { id: 'deint', label: 'Frames to Deinterlace', type: 'select', defaultValue: 'all', options: [
+        { label: 'All Frames (Force Deinterlace)', value: 'all' },
+        { label: 'Interlaced Frames Only', value: 'interlaced' },
+      ] },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`yadif=mode=${p.mode}:parity=${p.parity}`, p, ext, { prefix: 'deinterlaced' }),
+    buildArgs: (p, ext) => {
+      const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
+      const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
+      const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
+      const vf = withEvenDimensions(`yadif=mode=${mode}:parity=${parity}:deint=${deint}`);
+      return buildVideoFilterArgs(vf, p, ext, { prefix: 'deinterlaced' });
+    },
   },
 
   // ==================== SOCIAL EXPORT ====================
@@ -321,6 +354,7 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'YouTube HD (1280×720)', value: '1280x720' },
         { label: 'Full HD (1920×1080)', value: '1920x1080' },
         { label: 'Square (1080×1080)', value: '1080x1080' },
+        { label: 'Vertical 9:16 (1080×1920)', value: '1080x1920' },
         { label: 'Original Resolution', value: 'original' },
       ] },
       { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'jpg', options: [
@@ -331,14 +365,16 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     validate: (p) => (Number(p.time) < 0 ? 'Timestamp cannot be negative.' : null),
     buildArgs: (p) => {
-      const ext = p.format === 'png' ? 'png' : 'jpg';
+      const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
+      const res = sanitizeOption(p.resolution, ['1280x720', '1920x1080', '1080x1080', '1080x1920', 'original'] as const, '1280x720');
+      const t = clampNum(p.time, 1, 0, 3600, 3);
       const vfParts: string[] = [];
-      if (p.resolution !== 'original') {
-        const [w, h] = String(p.resolution).split('x').map(Number);
+      if (res !== 'original') {
+        const [w, h] = res.split('x').map(Number);
         vfParts.push(buildFitScaleFilter(w, h, 'crop'));
       }
       if (p.enhance) vfParts.push('eq=contrast=1.08:saturation=1.15,unsharp=5:5:0.7:5:5:0');
-      const args = ['-ss', String(Math.max(0, Number(p.time))), '-i', 'input', '-vframes', '1'];
+      const args = ['-ss', String(t), '-i', 'input', '-vframes', '1'];
       if (vfParts.length > 0) args.push('-vf', vfParts.join(','));
       if (ext === 'jpg') args.push('-q:v', '2');
       args.push('-y', `thumbnail.${ext}`);
