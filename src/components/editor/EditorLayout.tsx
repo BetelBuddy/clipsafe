@@ -1,15 +1,21 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useState, useEffect, useRef, type ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { MediaBin } from './MediaBin';
-import { ToolsEffectsPanel } from './ToolsEffectsPanel';
 import { PreviewPlayer } from './PreviewPlayer';
 import { PropertiesPanel } from './PropertiesPanel';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
-import { DraftRecoveryBanner } from './DraftRecoveryBanner';
-import { AiChat } from '@/components/ai/AiChat';
-import { CaptionsPanel } from './CaptionsPanel';
-import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
+import {
+  LazyAiChat,
+  LazyCaptionsPanel,
+  LazyDraftRecoveryBanner,
+  LazyKeyboardShortcutsModal,
+  LazyToolsEffectsPanel,
+  prefetchAiChat,
+  prefetchCaptionsPanel,
+  prefetchToolsEffectsPanel,
+} from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useDraftAutosave } from '@/hooks/useDraftAutosave';
 import { useEditorStore } from '@/stores/editorStore';
@@ -139,6 +145,8 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                   <button
                     type="button"
                     onClick={() => setLeftTab('tools')}
+                    onPointerEnter={prefetchToolsEffectsPanel}
+                    onFocus={prefetchToolsEffectsPanel}
                     className={cn(
                       'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
                       leftTab === 'tools' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -151,6 +159,8 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                   <button
                     type="button"
                     onClick={() => setLeftTab('captions')}
+                    onPointerEnter={prefetchCaptionsPanel}
+                    onFocus={prefetchCaptionsPanel}
                     className={cn(
                       'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
                       leftTab === 'captions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -164,8 +174,16 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
 
                 <div className="flex-1 min-w-0 h-full overflow-hidden">
                   {leftTab === 'media' && <MediaBin />}
-                  {leftTab === 'tools' && <ToolsEffectsPanel />}
-                  {leftTab === 'captions' && <CaptionsPanel />}
+                  {leftTab === 'tools' && (
+                    <LazyPanelBoundary panelName="Effects & Tools">
+                      <LazyToolsEffectsPanel />
+                    </LazyPanelBoundary>
+                  )}
+                  {leftTab === 'captions' && (
+                    <LazyPanelBoundary panelName="Captions">
+                      <LazyCaptionsPanel />
+                    </LazyPanelBoundary>
+                  )}
                 </div>
               </div>
             </ResizablePanel>
@@ -196,6 +214,8 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                   <button
                     type="button"
                     onClick={() => setRightTab('ai')}
+                    onPointerEnter={prefetchAiChat}
+                    onFocus={prefetchAiChat}
                     className={cn(
                       'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
                       rightTab === 'ai' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
@@ -205,7 +225,13 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
                   </button>
                 </div>
                 <div className="flex-1 min-h-0 overflow-hidden">
-                  {rightTab === 'inspector' ? <PropertiesPanel /> : <AiChat />}
+                  {rightTab === 'inspector' ? (
+                    <PropertiesPanel />
+                  ) : (
+                    <LazyPanelBoundary panelName="AI Copilot">
+                      <LazyAiChat />
+                    </LazyPanelBoundary>
+                  )}
                 </div>
               </div>
             </ResizablePanel>
@@ -242,8 +268,16 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
             <TabsContent value="timeline" className="h-full m-0"><Timeline /></TabsContent>
             <TabsContent value="properties" className="h-full m-0"><PropertiesPanel /></TabsContent>
             <TabsContent value="media" className="h-full m-0"><MediaBin /></TabsContent>
-            <TabsContent value="captions" className="h-full m-0"><CaptionsPanel /></TabsContent>
-            <TabsContent value="ai" className="h-full m-0"><AiChat /></TabsContent>
+            <TabsContent value="captions" className="h-full m-0">
+              <LazyPanelBoundary panelName="Captions">
+                <LazyCaptionsPanel />
+              </LazyPanelBoundary>
+            </TabsContent>
+            <TabsContent value="ai" className="h-full m-0">
+              <LazyPanelBoundary panelName="AI Copilot">
+                <LazyAiChat />
+              </LazyPanelBoundary>
+            </TabsContent>
           </div>
           <nav
             aria-label="Editor panels"
@@ -265,10 +299,22 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
               <TabsTrigger scrollable value="media" className="gap-1.5 text-xs px-3 py-1.5">
                 <FolderOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Media
               </TabsTrigger>
-              <TabsTrigger scrollable value="captions" className="gap-1.5 text-xs px-3 py-1.5">
+              <TabsTrigger
+                scrollable
+                value="captions"
+                className="gap-1.5 text-xs px-3 py-1.5"
+                onPointerEnter={prefetchCaptionsPanel}
+                onFocus={prefetchCaptionsPanel}
+              >
                 <Mic className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Captions
               </TabsTrigger>
-              <TabsTrigger scrollable value="ai" className="gap-1.5 text-xs px-3 py-1.5">
+              <TabsTrigger
+                scrollable
+                value="ai"
+                className="gap-1.5 text-xs px-3 py-1.5"
+                onPointerEnter={prefetchAiChat}
+                onFocus={prefetchAiChat}
+              >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> AI
               </TabsTrigger>
             </TabsList>
@@ -291,12 +337,14 @@ export default function EditorLayout() {
   useProjectAutoSave();
 
   const banner = pendingDraft ? (
-    <DraftRecoveryBanner
-      draft={pendingDraft}
-      isRestoring={isRestoring}
-      onRestore={restoreDraft}
-      onDiscard={discardDraft}
-    />
+    <Suspense fallback={null}>
+      <LazyDraftRecoveryBanner
+        draft={pendingDraft}
+        isRestoring={isRestoring}
+        onRestore={restoreDraft}
+        onDiscard={discardDraft}
+      />
+    </Suspense>
   ) : null;
 
   return (
@@ -307,7 +355,11 @@ export default function EditorLayout() {
       ) : (
         <DesktopStudioLayout onShowShortcuts={() => setShowHelp(true)} banner={banner} />
       )}
-      <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+      {showHelp && (
+        <LazyPanelBoundary panelName="Keyboard Shortcuts" modal onClose={() => setShowHelp(false)}>
+          <LazyKeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+        </LazyPanelBoundary>
+      )}
       <div
         role="status"
         aria-live="polite"
