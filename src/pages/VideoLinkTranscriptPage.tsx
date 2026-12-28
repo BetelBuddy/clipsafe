@@ -100,6 +100,22 @@ import { transcribeMedia } from '@/lib/transcribe';
 import { formatBytes } from '@/lib/ffmpeg';
 import { useAiStore, AI_PROVIDER_META } from '@/stores/aiStore';
 
+const WHISPER_LANGUAGE_OPTIONS = [
+  { value: 'auto', label: 'Auto-detect language' },
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Spanish' },
+  { value: 'fr', label: 'French' },
+  { value: 'de', label: 'German' },
+  { value: 'it', label: 'Italian' },
+  { value: 'pt', label: 'Portuguese' },
+  { value: 'ja', label: 'Japanese' },
+  { value: 'ko', label: 'Korean' },
+  { value: 'zh', label: 'Chinese' },
+  { value: 'hi', label: 'Hindi' },
+  { value: 'ar', label: 'Arabic' },
+  { value: 'ru', label: 'Russian' },
+] as const;
+
 function downloadTextFile(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -127,7 +143,9 @@ export default function VideoLinkTranscriptPage() {
   const [oembedLoading, setOembedLoading] = useState(false);
 
   // Active Strategy tab
-  const [activeStrategy, setActiveStrategy] = useState<'whisper' | 'byo' | 'capture' | 'paste'>('whisper');
+  const [activeStrategy, setActiveStrategy] = useState<'whisper' | 'byo' | 'capture' | 'paste'>(() =>
+    searchParams.get('strategy') === 'capture' ? 'capture' : 'whisper',
+  );
 
   // Local / fetched / captured media file
   const [mediaFile, setMediaFile] = useState<File | null>(null);
@@ -147,11 +165,16 @@ export default function VideoLinkTranscriptPage() {
   const whisperClientRef = useRef<LocalWhisperClient | null>(null);
   const whisperAbortRef = useRef<AbortController | null>(null);
   const [selectedModel, setSelectedModel] = useState(WHISPER_MODELS[0].id);
+  const [whisperLanguage, setWhisperLanguage] = useState<string>('auto');
   const [preferredDevice, setPreferredDevice] = useState<'webgpu' | 'wasm'>('wasm');
   const [whisperBusy, setWhisperBusy] = useState(false);
   const [whisperProgress, setWhisperProgress] = useState<WhisperProgressEvent | null>(null);
   const [whisperError, setWhisperError] = useState<string | null>(null);
   const [useByokCloud, setUseByokCloud] = useState(false);
+  const selectedModelMeta = useMemo(
+    () => WHISPER_MODELS.find((m) => m.id === selectedModel) ?? WHISPER_MODELS[0],
+    [selectedModel],
+  );
 
   // Strategy B: BYO Open-Source Instance state
   const [selectedPresetId, setSelectedPresetId] = useState(DEFAULT_BYO_PRESETS[0].id);
@@ -170,6 +193,8 @@ export default function VideoLinkTranscriptPage() {
   const [captureAudioOnly, setCaptureAudioOnly] = useState(true);
   const [captureLiveSpeech, setCaptureLiveSpeech] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
+  const [captureSpeechNotice, setCaptureSpeechNotice] = useState<string | null>(null);
+  const [captureFinalizedFile, setCaptureFinalizedFile] = useState<File | null>(null);
 
   // Strategy D: Paste / Import state
   const [pasteInput, setPasteInput] = useState('');
@@ -180,6 +205,7 @@ export default function VideoLinkTranscriptPage() {
   const [segments, setSegments] = useState<TranscriptSegment[]>([]);
   const [strategyLabel, setStrategyLabel] = useState<string>('Browser-Side');
   const [clipRange, setClipRange] = useState<{ start: number; end: number } | null>(null);
+  const trimAbortRef = useRef<AbortController | null>(null);
   const [trimmingClip, setTrimmingClip] = useState(false);
   const [trimProgress, setTrimProgress] = useState(0);
   const [trimmedOutput, setTrimmedOutput] = useState<{ url: string; name: string; size: number } | null>(null);
@@ -197,6 +223,7 @@ export default function VideoLinkTranscriptPage() {
     return () => {
       whisperClientRef.current?.terminate();
       captureSessionRef.current?.cancel();
+      trimAbortRef.current?.abort();
     };
   }, []);
 
@@ -207,6 +234,13 @@ export default function VideoLinkTranscriptPage() {
     };
   }, [mediaObjectUrl]);
 
+  // Revoke trimmed output blob URL on change/unmount
+  useEffect(() => {
+    return () => {
+      if (trimmedOutput?.url) URL.revokeObjectURL(trimmedOutput.url);
+    };
+  }, [trimmedOutput]);
+
   const setLoadedLocalMedia = useCallback((file: File) => {
     setMediaFile(file);
     const url = URL.createObjectURL(file);
@@ -216,7 +250,10 @@ export default function VideoLinkTranscriptPage() {
     });
     const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac|opus)$/i.test(file.name);
     setMediaKind(isAudio ? 'audio' : 'video');
-    setTrimmedOutput(null);
+    setTrimmedOutput((prev) => {
+      if (prev?.url) URL.revokeObjectURL(prev.url);
+      return null;
+    });
   }, []);
 
   // Load & inspect URL
@@ -348,9 +385,13 @@ export default function VideoLinkTranscriptPage() {
           return;
         }
 
-        const { samples, duration } = await decodeAudioTo16kMono(targetFile, (status) => {
-          setWhisperProgress({ status, progress: 12, device: preferredDevice });
-        });
+        const { samples, duration } = await decodeAudioTo16kMono(
+          targetFile,
+          (status) => {
+            setWhisperProgress({ phase: 'loading', status, progress: 12, device: preferredDevice });
+          },
+          abortController.signal,
+        );
 
         if (!whisperClientRef.current) {
           whisperClientRef.current = new LocalWhisperClient();
@@ -361,6 +402,7 @@ export default function VideoLinkTranscriptPage() {
           duration,
           modelId: selectedModel,
           device: preferredDevice,
+          language: selectedModelMeta.multilingual ? whisperLanguage : undefined,
           onProgress: (ev) => setWhisperProgress(ev),
           signal: abortController.signal,
         });
@@ -381,7 +423,7 @@ export default function VideoLinkTranscriptPage() {
         whisperAbortRef.current = null;
       }
     },
-    [mediaFile, useByokCloud, preferredDevice, selectedModel],
+    [mediaFile, useByokCloud, preferredDevice, selectedModel, selectedModelMeta.multilingual, whisperLanguage],
   );
 
   // Strategy B: Fetch from BYO Piped / Invidious / Cobalt instance
@@ -468,6 +510,8 @@ export default function VideoLinkTranscriptPage() {
   // Strategy C: Start / Stop Tab Audio Capture
   const handleStartTabCapture = useCallback(async () => {
     setCaptureError(null);
+    setCaptureSpeechNotice(null);
+    setCaptureFinalizedFile(null);
     try {
       const session = await startTabAudioCapture(
         {
@@ -481,8 +525,28 @@ export default function VideoLinkTranscriptPage() {
             setSegments((prev) => [...prev, seg]);
             setStrategyLabel('Live Tab Capture (Web Speech)');
           },
+          onSpeechNotice: (notice) => {
+            setCaptureSpeechNotice(notice);
+          },
           onEnded: () => {
             setIsCapturing(false);
+            setCaptureLevel(0);
+          },
+          onFinalized: (capturedFile) => {
+            captureSessionRef.current = null;
+            setIsCapturing(false);
+            setCaptureLevel(0);
+            setLoadedLocalMedia(capturedFile);
+            setCaptureFinalizedFile(capturedFile);
+            toast.success(
+              `Tab sharing ended — saved ${formatBytes(capturedFile.size)} locally. Ready to transcribe!`,
+            );
+          },
+          onFinalizeError: (err) => {
+            captureSessionRef.current = null;
+            setIsCapturing(false);
+            setCaptureLevel(0);
+            setCaptureError(err.message);
           },
         },
       );
@@ -494,7 +558,7 @@ export default function VideoLinkTranscriptPage() {
       const msg = err instanceof Error ? err.message : 'Tab capture failed or cancelled';
       setCaptureError(msg);
     }
-  }, [captureAudioOnly, captureLiveSpeech]);
+  }, [captureAudioOnly, captureLiveSpeech, setLoadedLocalMedia]);
 
   const handleStopTabCapture = useCallback(
     async (autoTranscribe = false) => {
@@ -506,6 +570,7 @@ export default function VideoLinkTranscriptPage() {
       try {
         const capturedFile = await session.stop();
         setLoadedLocalMedia(capturedFile);
+        setCaptureFinalizedFile(capturedFile);
         toast.success(`Captured ${formatBytes(capturedFile.size)} locally in browser`);
         if (autoTranscribe) {
           setActiveStrategy('whisper');
@@ -584,6 +649,8 @@ export default function VideoLinkTranscriptPage() {
       toast.error('Clip end time must be greater than start time.');
       return;
     }
+    const controller = new AbortController();
+    trimAbortRef.current = controller;
     setTrimmingClip(true);
     setTrimProgress(5);
     try {
@@ -592,8 +659,12 @@ export default function VideoLinkTranscriptPage() {
         clipRange.start,
         clipRange.end,
         (pct) => setTrimProgress(pct),
+        controller.signal,
       );
-      setTrimmedOutput({ url: res.url, name: res.file.name, size: res.size });
+      setTrimmedOutput((prev) => {
+        if (prev?.url) URL.revokeObjectURL(prev.url);
+        return { url: res.url, name: res.file.name, size: res.size };
+      });
       const a = document.createElement('a');
       a.href = res.url;
       a.download = res.file.name;
@@ -602,6 +673,7 @@ export default function VideoLinkTranscriptPage() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'FFmpeg clip trimming failed');
     } finally {
+      trimAbortRef.current = null;
       setTrimmingClip(false);
     }
   }, [mediaFile, clipRange]);
@@ -826,9 +898,37 @@ export default function VideoLinkTranscriptPage() {
           )}
 
           {directError && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>{directError}</span>
+            <div
+              role="alert"
+              data-testid="direct-fetch-recovery-banner"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-destructive space-y-2"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{directError}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-2xs text-foreground"
+                  onClick={() => setActiveStrategy('capture')}
+                >
+                  <Radio className="w-3 h-3 mr-1" />
+                  Switch to Tab Audio Capture
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-2xs text-foreground"
+                  onClick={() => localMediaInputRef.current?.click()}
+                >
+                  <Upload className="w-3 h-3 mr-1" />
+                  Pick a Local File
+                </Button>
+              </div>
             </div>
           )}
 
@@ -978,6 +1078,30 @@ export default function VideoLinkTranscriptPage() {
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {selectedModelMeta.multilingual && !useByokCloud && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`${baseId}-whisper-language`} className="text-xs">
+                        Language
+                      </Label>
+                      <Select
+                        value={whisperLanguage}
+                        onValueChange={setWhisperLanguage}
+                        disabled={whisperBusy}
+                      >
+                        <SelectTrigger id={`${baseId}-whisper-language`} className="h-9 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {WHISPER_LANGUAGE_OPTIONS.map((lang) => (
+                            <SelectItem key={lang.value} value={lang.value} className="text-xs">
+                              {lang.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
 
                   {/* Optional BYOK Cloud Toggle */}
                   <div className="flex items-center justify-between rounded-lg border border-border bg-surface/50 px-3 py-2">
@@ -1141,20 +1265,35 @@ export default function VideoLinkTranscriptPage() {
                   </Button>
 
                   {byoError && (
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive space-y-1.5">
+                    <div
+                      role="alert"
+                      data-testid="byo-fetch-recovery-banner"
+                      className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive space-y-2"
+                    >
                       <div className="flex items-start gap-2">
                         <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                         <span>{byoError}</span>
                       </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-2xs"
-                        onClick={() => setActiveStrategy('capture')}
-                      >
-                        Switch to Strategy C (Tab Audio Capture)
-                      </Button>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-2xs text-foreground"
+                          onClick={() => setActiveStrategy('capture')}
+                        >
+                          Switch to Tab Audio Capture
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-2xs text-foreground"
+                          onClick={() => localMediaInputRef.current?.click()}
+                        >
+                          Pick a Local File
+                        </Button>
+                      </div>
                     </div>
                   )}
 
@@ -1267,6 +1406,45 @@ export default function VideoLinkTranscriptPage() {
                           style={{ width: `${Math.max(4, Math.round(captureLevel * 100))}%` }}
                         />
                       </div>
+                    </div>
+                  )}
+
+                  {captureSpeechNotice && (
+                    <div
+                      role="status"
+                      data-testid="capture-speech-notice"
+                      className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2"
+                    >
+                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                      <span>{captureSpeechNotice}</span>
+                    </div>
+                  )}
+
+                  {captureFinalizedFile && !isCapturing && (
+                    <div
+                      role="status"
+                      data-testid="capture-finalized-notice"
+                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-xs space-y-2"
+                    >
+                      <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">
+                          Saved recording: <strong>{captureFinalizedFile.name}</strong> ({formatBytes(captureFinalizedFile.size)})
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-7 text-2xs gap-1.5"
+                        disabled={whisperBusy}
+                        onClick={() => {
+                          setActiveStrategy('whisper');
+                          void handleRunWhisperTranscription(captureFinalizedFile);
+                        }}
+                      >
+                        <Cpu className="w-3 h-3" />
+                        Transcribe with Whisper
+                      </Button>
                     </div>
                   )}
 
@@ -1413,6 +1591,18 @@ export default function VideoLinkTranscriptPage() {
                     </>
                   )}
                 </Button>
+
+                {trimmingClip && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => trimAbortRef.current?.abort()}
+                  >
+                    Cancel
+                  </Button>
+                )}
 
                 <Button
                   type="button"

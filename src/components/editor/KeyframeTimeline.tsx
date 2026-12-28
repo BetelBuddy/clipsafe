@@ -181,9 +181,13 @@ function KeyframeRow({
 /** Diamond markers rendered on timeline clips */
 export const ClipKeyframeDiamonds = memo(function ClipKeyframeDiamonds({
   clipId,
+  clipStart = 0,
+  clipDuration = Infinity,
   zoom,
 }: {
   clipId: string;
+  clipStart?: number;
+  clipDuration?: number;
   zoom: number;
 }) {
   const clipKfs = useKeyframeStore((s) => selectClipKeyframes(s, clipId));
@@ -199,6 +203,9 @@ export const ClipKeyframeDiamonds = memo(function ClipKeyframeDiamonds({
   return (
     <>
       {clipKfs.map(kf => {
+        const relTime = kf.time - clipStart;
+        if (relTime < 0 || relTime > clipDuration) return null;
+
         const propLabel = ANIMATABLE_PROPERTIES.find((p) => p.id === kf.property)?.label ?? kf.property;
         const isSelected = kf.id === selectedKeyframeId;
         const label = `${propLabel} keyframe: ${kf.value.toFixed(2)} at ${kf.time.toFixed(2)}s`;
@@ -210,7 +217,7 @@ export const ClipKeyframeDiamonds = memo(function ClipKeyframeDiamonds({
             aria-label={label}
             aria-pressed={isSelected}
             className="absolute top-0 bottom-0 flex items-center z-10 cursor-pointer p-0 bg-transparent border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
-            style={{ left: kf.time * zoom }}
+            style={{ left: relTime * zoom }}
             onClick={(e) => { e.stopPropagation(); selectKeyframe(kf.id); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {

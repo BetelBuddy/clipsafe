@@ -15,6 +15,7 @@ import {
   type SanitizedOEmbed,
 } from './urlParser';
 import { parseTranscriptAuto, type TranscriptSegment } from './transcriptParser';
+import { classifyBrowserFetchError, ensureCspViolationTracker } from './fetchDiagnostics';
 
 export type ByoProviderType = 'piped' | 'invidious' | 'cobalt';
 
@@ -350,6 +351,7 @@ export async function fetchFromByoInstance(
     throw new Error('Invalid YouTube video ID.');
   }
   const instanceUrl = normalizeInstanceBaseUrl(rawInstanceUrl);
+  ensureCspViolationTracker();
 
   try {
     if (provider === 'piped') {
@@ -402,9 +404,8 @@ export async function fetchFromByoInstance(
     return parseCobaltResponse(data, instanceUrl);
   } catch (err) {
     if (err instanceof TypeError) {
-      throw new Error(
-        `Could not reach ${instanceUrl} from your browser (network error or CORS blocked). Try a different public/self-hosted instance, or use Strategy C (Tab Audio Capture) which always works 100% locally.`,
-      );
+      const classified = classifyBrowserFetchError(err, instanceUrl, instanceUrl);
+      throw new Error(classified.message);
     }
     throw err;
   }
@@ -425,7 +426,14 @@ export async function fetchAndParseCaptionTrack(
     throw new Error('Invalid caption track URL.');
   }
 
-  const resp = await fetchFn(valid.toString());
+  ensureCspViolationTracker();
+  let resp: Response;
+  try {
+    resp = await fetchFn(valid.toString());
+  } catch (err) {
+    const classified = classifyBrowserFetchError(err, valid.toString(), 'this caption track');
+    throw new Error(classified.message);
+  }
   if (!resp.ok) {
     throw new Error(`Failed to fetch caption track (HTTP ${resp.status}).`);
   }

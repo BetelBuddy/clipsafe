@@ -161,6 +161,7 @@ export function BatchQueuePanel({
         try {
           const res = await runFFmpegCommand(item.file, built.args, downloadName, {
             label: `Batch ${toolTitle}: ${item.file.name}`,
+            extraInputs: built.extraInputs,
             outputPattern: built.outputPattern,
             showOverlay: false,
             updateStoreOutput: false,

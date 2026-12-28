@@ -3,13 +3,14 @@
  * BYOK AI Summary/Hooks Generator, and ClipSafe Editor Handoff.
  */
 
-import { loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import { buildMediaFile } from '@/lib/mediaImport';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useAiStore, AI_MODELS, AI_PROVIDER_META } from '@/stores/aiStore';
 import { sanitizeHttpUrl } from './urlParser';
+import { classifyBrowserFetchError, ensureCspViolationTracker } from './fetchDiagnostics';
 import {
   toEditorCaptionSegments,
   serializeTXT,
@@ -33,14 +34,13 @@ export async function fetchDirectMediaFile(
     throw new Error('Invalid media URL.');
   }
 
+  ensureCspViolationTracker();
   let response: Response;
   try {
     response = await fetch(valid.toString(), { signal });
   } catch (err) {
-    if ((err as Error).name === 'AbortError') throw new Error('Download cancelled');
-    throw new Error(
-      'Unable to fetch this media URL directly from your browser (likely blocked by CORS on the remote server). Use Strategy C (Tab Audio Capture) or download the file locally and drop it in.',
-    );
+    const classified = classifyBrowserFetchError(err, valid.toString(), 'this media URL');
+    throw new Error(classified.message);
   }
 
   if (!response.ok) {
@@ -85,58 +85,79 @@ export async function trimMediaSegmentInBrowser(
   startSeconds: number,
   endSeconds: number,
   onProgress?: (percent: number) => void,
+  signal?: AbortSignal,
 ): Promise<{ file: File; url: string; size: number }> {
   const start = Math.max(0, startSeconds);
   const duration = Math.max(0.2, endSeconds - start);
   const isAudio = sourceFile.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac|opus)$/i.test(sourceFile.name);
   const outExt = isAudio ? 'mp3' : 'mp4';
-  const inName = `clip_in_${Date.now()}`;
-  const outName = `clip_out_${Date.now()}.${outExt}`;
+  const stamp = Date.now();
+  const inName = `clip_in_${stamp}`;
+  const outName = `clip_out_${stamp}.${outExt}`;
 
-  const ffmpeg = await loadFFmpeg();
-  const progressHandler = ({ progress }: { progress: number }) => {
-    onProgress?.(Math.min(100, Math.max(0, Math.round(progress * 100))));
-  };
-  ffmpeg.on('progress', progressHandler);
+  const result = await runFFmpegSession(
+    {
+      label: `Trimming ${sourceFile.name}...`,
+      showOverlay: false,
+      signal,
+    },
+    async ({ ffmpeg, trackFile, exec }) => {
+      trackFile(inName);
+      trackFile(outName);
 
-  try {
-    await ffmpeg.writeFile(inName, await fetchFile(sourceFile));
+      const progressHandler = ({ progress }: { progress: number }) => {
+        onProgress?.(Math.min(100, Math.max(0, Math.round(progress * 100))));
+      };
+      ffmpeg.on('progress', progressHandler);
 
-    const args = isAudio
-      ? [
-          '-ss', start.toFixed(3),
-          '-i', inName,
-          '-t', duration.toFixed(3),
-          '-vn',
-          '-c:a', 'libmp3lame',
-          '-b:a', '192k',
-          outName,
-        ]
-      : [
-          '-ss', start.toFixed(3),
-          '-i', inName,
-          '-t', duration.toFixed(3),
-          '-c:v', 'libx264',
-          '-preset', 'ultrafast',
-          '-c:a', 'aac',
-          outName,
-        ];
+      try {
+        await ffmpeg.writeFile(inName, await fetchFile(sourceFile));
 
-    await ffmpeg.exec(args);
-    const data = await ffmpeg.readFile(outName);
-    const mime = isAudio ? 'audio/mpeg' : 'video/mp4';
-    const blob = new Blob([data as unknown as BlobPart], { type: mime });
-    const baseName = sourceFile.name.replace(/\.[^.]+$/, '');
-    const fileName = `${baseName}_${Math.floor(start)}s-${Math.ceil(endSeconds)}s.${outExt}`;
-    const file = new File([blob], fileName, { type: mime });
-    const url = URL.createObjectURL(blob);
+        const args = isAudio
+          ? [
+              '-ss', start.toFixed(3),
+              '-i', inName,
+              '-t', duration.toFixed(3),
+              '-vn',
+              '-c:a', 'libmp3lame',
+              '-b:a', '192k',
+              outName,
+            ]
+          : [
+              '-ss', start.toFixed(3),
+              '-i', inName,
+              '-t', duration.toFixed(3),
+              '-c:v', 'libx264',
+              '-preset', 'ultrafast',
+              '-c:a', 'aac',
+              outName,
+            ];
 
-    return { file, url, size: blob.size };
-  } finally {
-    ffmpeg.off('progress', progressHandler);
-    try { await ffmpeg.deleteFile(inName); } catch { /* ignore */ }
-    try { await ffmpeg.deleteFile(outName); } catch { /* ignore */ }
+        await exec(args);
+        const data = await ffmpeg.readFile(outName);
+        const mime = isAudio ? 'audio/mpeg' : 'video/mp4';
+        const blob = new Blob([data as unknown as BlobPart], { type: mime });
+        const baseName = sourceFile.name.replace(/\.[^.]+$/, '');
+        const fileName = `${baseName}_${Math.floor(start)}s-${Math.ceil(endSeconds)}s.${outExt}`;
+        const file = new File([blob], fileName, { type: mime });
+        const url = URL.createObjectURL(blob);
+
+        return { file, url, size: blob.size };
+      } finally {
+        if (typeof ffmpeg.off === 'function') {
+          ffmpeg.off('progress', progressHandler);
+        }
+      }
+    },
+  );
+
+  if (result.status === 'cancelled') {
+    throw new Error('Trimming cancelled');
   }
+  if (result.status === 'error') {
+    throw new Error(result.error.message || 'FFmpeg clip trimming failed');
+  }
+  return result.data;
 }
 
 /**

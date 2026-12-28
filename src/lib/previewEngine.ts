@@ -135,6 +135,37 @@ export function clampMediaVolume(
 }
 
 /**
+ * Evaluate clip audio fade-in / fade-out multiplier at the given timeline playhead,
+ * matching FFmpeg `afade` math in exportPipeline.ts and strictly clamped to [0, 1].
+ */
+export function computeClipAudioFadeMultiplier(
+  clip: Pick<Clip, 'startOnTimeline' | 'duration' | 'fadeIn' | 'fadeOut'>,
+  playhead: number,
+): number {
+  const duration = Number.isFinite(clip.duration) && clip.duration > 0 ? clip.duration : 0;
+  if (duration <= 0 || !Number.isFinite(playhead)) return 1;
+
+  const relTime = playhead - clip.startOnTimeline;
+  if (relTime < 0 || relTime > duration) return 0;
+
+  let multiplier = 1;
+  const fadeIn = typeof clip.fadeIn === 'number' && Number.isFinite(clip.fadeIn) ? clip.fadeIn : 0;
+  if (fadeIn > 0 && relTime < fadeIn) {
+    multiplier *= Math.min(1, Math.max(0, relTime / fadeIn));
+  }
+
+  const fadeOut = typeof clip.fadeOut === 'number' && Number.isFinite(clip.fadeOut) ? clip.fadeOut : 0;
+  if (fadeOut > 0 && duration > fadeOut) {
+    const fadeOutStart = duration - fadeOut;
+    if (relTime > fadeOutStart) {
+      multiplier *= Math.min(1, Math.max(0, (duration - relTime) / fadeOut));
+    }
+  }
+
+  return Math.min(1, Math.max(0, multiplier));
+}
+
+/**
  * Evaluate timeline state at the current playhead across all tracks.
  */
 export function evaluateTimelineAtPlayhead(

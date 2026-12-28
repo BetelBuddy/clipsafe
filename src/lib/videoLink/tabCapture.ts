@@ -17,6 +17,9 @@ export interface TabCaptureCallbacks {
   onLevel?: (level0To1: number) => void;
   onElapsed?: (seconds: number) => void;
   onLiveSegment?: (segment: TranscriptSegment) => void;
+  onSpeechNotice?: (notice: string) => void;
+  onFinalized?: (file: File) => void;
+  onFinalizeError?: (error: Error) => void;
   onEnded?: () => void;
 }
 
@@ -167,10 +170,30 @@ export async function startTabAudioCapture(
             }
           }
         };
+        speechRec.onerror = (ev) => {
+          const code = ev?.error || 'unknown';
+          if (code === 'aborted') return;
+          let notice = `Live speech preview paused (${code}) — tab audio recording is still active.`;
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            notice =
+              'Live speech preview unavailable (microphone permission denied) — tab audio recording is still active.';
+          } else if (code === 'audio-capture') {
+            notice =
+              'Live speech preview unavailable (no microphone detected) — tab audio recording is still active.';
+          } else if (code === 'network') {
+            notice =
+              'Live speech preview unavailable (browser speech service unreachable) — tab audio recording is still active.';
+          } else if (code === 'no-speech') {
+            notice = 'Live speech preview is waiting for speech — tab audio recording is still active.';
+          }
+          callbacks.onSpeechNotice?.(notice);
+        };
         speechRec.start();
       }
     } catch {
-      // Live Web Speech preview is strictly optional
+      callbacks.onSpeechNotice?.(
+        'Live speech preview could not start — tab audio recording is still active.',
+      );
     }
   }
 
@@ -197,33 +220,40 @@ export async function startTabAudioCapture(
     displayStream.getTracks().forEach((t) => t.stop());
   };
 
-  displayStream.getTracks().forEach((track) => {
-    track.onended = () => {
-      callbacks.onEnded?.();
-    };
-  });
+  let stopPromise: Promise<File> | null = null;
+  let cancelled = false;
+  let autoFinalized = false;
 
-  recorder.start(1000);
+  const finalizeBlobToFile = (): File => {
+    const type = mimeType || (audioOnly ? 'audio/webm' : 'video/webm');
+    const blob = new Blob(chunks, { type });
+    if (blob.size === 0) {
+      throw new Error('Captured recording was empty. Make sure audio was playing in the shared tab.');
+    }
+    return new File([blob], `tab-capture-${Date.now()}.webm`, { type });
+  };
 
-  const stop = (): Promise<File> =>
-    new Promise((resolve, reject) => {
+  const stop = (): Promise<File> => {
+    if (stopPromise) return stopPromise;
+
+    stopPromise = new Promise<File>((resolve, reject) => {
       if (recorder.state === 'inactive') {
         cleanupResources();
-        const blob = new Blob(chunks, { type: mimeType || (audioOnly ? 'audio/webm' : 'video/webm') });
-        const ext = audioOnly ? 'webm' : 'webm';
-        resolve(new File([blob], `tab-capture-${Date.now()}.${ext}`, { type: blob.type }));
+        try {
+          resolve(finalizeBlobToFile());
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error('Failed to finalize capture.'));
+        }
         return;
       }
 
       recorder.onstop = () => {
         cleanupResources();
-        const type = mimeType || (audioOnly ? 'audio/webm' : 'video/webm');
-        const blob = new Blob(chunks, { type });
-        if (blob.size === 0) {
-          reject(new Error('Captured recording was empty. Make sure audio was playing in the shared tab.'));
-          return;
+        try {
+          resolve(finalizeBlobToFile());
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error('Failed to finalize capture.'));
         }
-        resolve(new File([blob], `tab-capture-${Date.now()}.webm`, { type }));
       };
 
       recorder.onerror = () => {
@@ -231,12 +261,47 @@ export async function startTabAudioCapture(
         reject(new Error('Recording failed during tab audio capture.'));
       };
 
-      recorder.stop();
+      try {
+        recorder.stop();
+      } catch {
+        cleanupResources();
+        try {
+          resolve(finalizeBlobToFile());
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error('Failed to finalize capture.'));
+        }
+      }
     });
 
+    return stopPromise;
+  };
+
+  displayStream.getTracks().forEach((track) => {
+    track.onended = () => {
+      if (cancelled || stopPromise || autoFinalized) return;
+      autoFinalized = true;
+      callbacks.onEnded?.();
+      void stop().then(
+        (file) => {
+          callbacks.onFinalized?.(file);
+        },
+        (err) => {
+          callbacks.onFinalizeError?.(
+            err instanceof Error ? err : new Error('Failed to finalize capture.'),
+          );
+        },
+      );
+    };
+  });
+
+  recorder.start(1000);
+
   const cancel = () => {
+    cancelled = true;
     if (recorder.state !== 'inactive') {
       try {
+        recorder.onstop = null;
+        recorder.onerror = null;
         recorder.stop();
       } catch {
         /* ignore */

@@ -272,7 +272,12 @@ export const TimelineClip = memo(function TimelineClip({
         </div>
 
         {/* Keyframe diamonds on clip */}
-        <ClipKeyframeDiamonds clipId={clip.id} zoom={zoom} />
+        <ClipKeyframeDiamonds
+          clipId={clip.id}
+          clipStart={clip.startOnTimeline}
+          clipDuration={clip.duration}
+          zoom={zoom}
+        />
       </div>
 
       {showHandles && (

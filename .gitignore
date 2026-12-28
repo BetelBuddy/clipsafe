@@ -16,6 +16,7 @@ bun.lockb
 dist/
 dist-ssr/
 public/ffmpeg/
+public/onnx/
 
 # Environment
 .env

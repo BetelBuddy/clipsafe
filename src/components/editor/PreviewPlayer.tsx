@@ -21,6 +21,7 @@ import {
   buildClipVisualEffects,
   clampMediaPlaybackRate,
   clampMediaVolume,
+  computeClipAudioFadeMultiplier,
   computeTextOverlayArrowNudge,
   computeTextOverlayDragPosition,
   computeTextOverlayScale,
@@ -51,6 +52,21 @@ function getClipKeyframeProps(clipId: string, playhead: number): Record<string, 
     props[prop] = kfStore.getInterpolatedValue(clipId, prop, playhead);
   }
   return props;
+}
+
+function computeClipCombinedTransform(clip: Clip, effectTransform: string | undefined): string {
+  const t = clip.transform || DEFAULT_CLIP_TRANSFORM;
+  const hasCustomTransform =
+    t.x !== 0 || t.y !== 0 || t.scale !== 1 || t.rotation !== 0 || t.flipH || t.flipV;
+  const customTransform = hasCustomTransform
+    ? `translate(${t.x}%, ${t.y}%) scale(${t.flipH ? -t.scale : t.scale}, ${t.flipV ? -t.scale : t.scale}) rotate(${t.rotation}deg)`
+    : '';
+  return [customTransform, effectTransform].filter(Boolean).join(' ');
+}
+
+function computeVignetteBackground(vignetteIntensity: number): string {
+  if (vignetteIntensity <= 0) return 'none';
+  return `radial-gradient(circle, transparent 45%, rgba(0,0,0,${Math.min(0.85, vignetteIntensity)}) 100%)`;
 }
 
 /** Renders normalized live text overlays from clip text-overlay filters */
@@ -136,6 +152,8 @@ const PreviewTimecode = memo(function PreviewTimecode({
 export function PreviewPlayer() {
   const fallbackVideoRef = useRef<HTMLVideoElement>(null);
   const videoElsRef = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const imageElsRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const vignetteElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const lastReverseSeekRef = useRef<number>(-Infinity);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -177,7 +195,6 @@ export function PreviewPlayer() {
       .join(',');
   });
   const playheadAtChange = useEditorStore.getState().playhead;
-  const keyframes = useKeyframeStore((s) => s.keyframes);
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
 
   const [volume, setVolume] = useState(1);
@@ -365,14 +382,44 @@ export function PreviewPlayer() {
       const activeAudioIds = new Set<string>();
 
       for (const active of evalState.visualClips) {
+        const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
+        const effects = buildClipVisualEffects(active.clip, currentPlayhead, kfProps);
+        const combinedTransform = computeClipCombinedTransform(active.clip, effects.transform);
+        const visualEl =
+          active.media?.type === 'image'
+            ? imageElsRef.current.get(active.clip.id)
+            : videoElsRef.current.get(active.clip.id);
+
+        if (visualEl) {
+          visualEl.style.opacity = String(effects.opacity);
+          visualEl.style.filter = effects.filter ?? '';
+          visualEl.style.transform = combinedTransform;
+          visualEl.style.clipPath = effects.clipPath ?? '';
+        }
+
+        const vignetteEl = vignetteElsRef.current.get(active.clip.id);
+        if (vignetteEl) {
+          vignetteEl.style.background = computeVignetteBackground(effects.vignetteIntensity);
+        }
+
         if (active.media?.type !== 'video') continue;
         activeVisualIds.add(active.clip.id);
         const el = videoElsRef.current.get(active.clip.id);
         if (!el) continue;
-        const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
-        const clipVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const fadeMult = computeClipAudioFadeMultiplier(active.clip, currentPlayhead);
         const trackMuted = isTrackAudioMuted(active.track.id);
-        syncElement(el, active.sourceTime, active.clip.speed, clipVol, trackMuted, currentRate, playing, timestamp, forceSeek);
+        syncElement(
+          el,
+          active.sourceTime,
+          active.clip.speed,
+          baseVol * fadeMult,
+          trackMuted,
+          currentRate,
+          playing,
+          timestamp,
+          forceSeek,
+        );
       }
 
       for (const active of evalState.audioClips) {
@@ -380,9 +427,20 @@ export function PreviewPlayer() {
         const el = audioElsRef.current.get(active.clip.id);
         if (!el) continue;
         const kfProps = getClipKeyframeProps(active.clip.id, currentPlayhead);
-        const clipVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const fadeMult = computeClipAudioFadeMultiplier(active.clip, currentPlayhead);
         const trackMuted = isTrackAudioMuted(active.track.id);
-        syncElement(el, active.sourceTime, active.clip.speed, clipVol, trackMuted, currentRate, playing, timestamp, forceSeek);
+        syncElement(
+          el,
+          active.sourceTime,
+          active.clip.speed,
+          baseVol * fadeMult,
+          trackMuted,
+          currentRate,
+          playing,
+          timestamp,
+          forceSeek,
+        );
       }
 
       for (const [clipId, el] of videoElsRef.current.entries()) {
@@ -443,15 +501,21 @@ export function PreviewPlayer() {
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, isReverseShuttle, effectiveDuration, syncAllMedia]);
 
-  // Sync media elements when playhead, playbackRate, volume, muted, or tracks change (0 re-renders on playhead ticks)
+  // Sync media elements when playhead, playbackRate, volume, muted, keyframes, or tracks change (0 re-renders on playhead ticks)
   useEffect(() => {
     syncAllMedia(useEditorStore.getState().playhead, performance.now(), true);
-    const unsub = useEditorStore.subscribe((state, prev) => {
+    const unsubEditor = useEditorStore.subscribe((state, prev) => {
       if (state.playhead !== prev.playhead && !state.isPlaying) {
         syncAllMedia(state.playhead, performance.now(), true);
       }
     });
-    return unsub;
+    const unsubKeyframes = useKeyframeStore.subscribe(() => {
+      syncAllMedia(useEditorStore.getState().playhead, performance.now(), false);
+    });
+    return () => {
+      unsubEditor();
+      unsubKeyframes();
+    };
   }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, syncAllMedia]);
 
   useEffect(() => {
@@ -719,17 +783,9 @@ export function PreviewPlayer() {
               {visibleVisualClips.map((active) => {
                 const media = active.media;
                 if (!media) return null;
-                // Re-read keyframes when keyframes array changes
-                void keyframes;
                 const kfProps = getClipKeyframeProps(active.clip.id, playheadAtChange);
                 const effects = buildClipVisualEffects(active.clip, playheadAtChange, kfProps);
-                const t = active.clip.transform || DEFAULT_CLIP_TRANSFORM;
-                const hasCustomTransform =
-                  t.x !== 0 || t.y !== 0 || t.scale !== 1 || t.rotation !== 0 || t.flipH || t.flipV;
-                const customTransform = hasCustomTransform
-                  ? `translate(${t.x}%, ${t.y}%) scale(${t.flipH ? -t.scale : t.scale}, ${t.flipV ? -t.scale : t.scale}) rotate(${t.rotation}deg)`
-                  : '';
-                const combinedTransform = [customTransform, effects.transform].filter(Boolean).join(' ') || undefined;
+                const combinedTransform = computeClipCombinedTransform(active.clip, effects.transform) || undefined;
                 const isPrimary = primaryVisualClip?.id === active.clip.id;
 
                 return (
@@ -744,6 +800,10 @@ export function PreviewPlayer() {
                   >
                     {media.type === 'image' ? (
                       <img
+                        ref={(el) => {
+                          if (el) imageElsRef.current.set(active.clip.id, el);
+                          else imageElsRef.current.delete(active.clip.id);
+                        }}
                         src={media.url}
                         alt={media.name}
                         className="w-full h-full object-contain pointer-events-none select-none"
@@ -773,15 +833,18 @@ export function PreviewPlayer() {
                       />
                     )}
 
-                    {/* Live Vignette overlay */}
-                    {effects.vignetteIntensity > 0 && (
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          background: `radial-gradient(circle, transparent 45%, rgba(0,0,0,${Math.min(0.85, effects.vignetteIntensity)}) 100%)`,
-                        }}
-                      />
-                    )}
+                    {/* Live Vignette overlay (always mounted for imperative DOM updates) */}
+                    <div
+                      ref={(el) => {
+                        if (el) vignetteElsRef.current.set(active.clip.id, el);
+                        else vignetteElsRef.current.delete(active.clip.id);
+                      }}
+                      data-testid={`preview-vignette-${active.clip.id}`}
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background: computeVignetteBackground(effects.vignetteIntensity),
+                      }}
+                    />
 
                     {/* Interactive Transform Selection Box */}
                     {isPrimary && transformMode && selection.includes(active.clip.id) && (

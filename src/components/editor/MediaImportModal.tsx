@@ -118,10 +118,13 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
     [setSegments, showCaptions, toggleShowCaptions, onOpenChange],
   );
 
-  const openStudio = () => {
-    const query = mediaUrl.trim() ? `?url=${encodeURIComponent(mediaUrl.trim())}` : '';
+  const openStudio = (strategy?: 'capture') => {
+    const params = new URLSearchParams();
+    if (mediaUrl.trim()) params.set('url', mediaUrl.trim());
+    if (strategy) params.set('strategy', strategy);
+    const qs = params.toString();
     onOpenChange(false);
-    navigate(`/tools/video-link-transcript${query}`);
+    navigate(`/tools/video-link-transcript${qs ? `?${qs}` : ''}`);
   };
 
   return (
@@ -139,6 +142,18 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
             Add local videos/audio, import CORS-enabled direct links, or launch the YouTube & Video Link Transcript Studio.
           </DialogDescription>
         </DialogHeader>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="video/*,audio/*,image/*"
+          className="hidden"
+          onChange={(e) => {
+            handleLocalFiles(e.target.files);
+            e.currentTarget.value = '';
+          }}
+        />
 
         <Tabs defaultValue="local" className="mt-2">
           <TabsList className="grid grid-cols-3 w-full">
@@ -167,17 +182,6 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
                 MP4, WebM, MOV, MP3, WAV, M4A, PNG, JPG — processed locally with zero uploads
               </p>
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept="video/*,audio/*,image/*"
-              className="hidden"
-              onChange={(e) => {
-                handleLocalFiles(e.target.files);
-                e.currentTarget.value = '';
-              }}
-            />
           </TabsContent>
 
           <TabsContent value="link" className="pt-4 space-y-4">
@@ -207,9 +211,35 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
                 </div>
               )}
               {urlError && (
-                <div className="flex items-start gap-2 rounded-lg bg-destructive/10 border border-destructive/30 p-2.5 text-xs text-destructive">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                  <span>{urlError}</span>
+                <div
+                  role="alert"
+                  data-testid="media-import-recovery-banner"
+                  className="rounded-lg bg-destructive/10 border border-destructive/30 p-2.5 text-xs text-destructive space-y-2"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <span>{urlError}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-2xs text-foreground"
+                      onClick={() => openStudio('capture')}
+                    >
+                      Use Tab Audio Capture
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-2xs text-foreground"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Pick Local File
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
@@ -222,7 +252,7 @@ export function MediaImportModal({ open, onOpenChange }: MediaImportModalProps) 
               <p className="text-2xs text-muted-foreground leading-relaxed">
                 Transcribe YouTube links or direct URLs 100% locally using in-browser Whisper AI (WebGPU/WASM), BYO Piped/Invidious/Cobalt instances, or 1-click Tab Audio Capture — then send media + timed captions straight back here.
               </p>
-              <Button size="sm" variant="default" className="w-full gap-1.5 text-xs" onClick={openStudio}>
+              <Button size="sm" variant="default" className="w-full gap-1.5 text-xs" onClick={() => openStudio()}>
                 Open Video Link & Transcript Studio <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>

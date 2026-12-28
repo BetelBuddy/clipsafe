@@ -357,6 +357,7 @@ export interface FFmpegSessionOptions {
   label?: string;
   showOverlay?: boolean;
   retry?: () => Promise<unknown>;
+  signal?: AbortSignal;
 }
 
 export type FFmpegSessionResult<T> =
@@ -368,6 +369,10 @@ export async function runFFmpegSession<T>(
   options: FFmpegSessionOptions,
   task: (ctx: FFmpegSessionContext) => Promise<T>
 ): Promise<FFmpegSessionResult<T>> {
+  if (options.signal?.aborted) {
+    return { status: 'cancelled' };
+  }
+
   const store = useVideoStore.getState();
   const showOverlay = options.showOverlay !== false;
   const effectiveLabel = options.label || (store.isProcessing ? store.processingLabel : '') || 'Processing...';
@@ -377,6 +382,16 @@ export async function runFFmpegSession<T>(
   activeAbortController = controller;
   activeJobId += 1;
   const myJobId = activeJobId;
+
+  const externalSignal = options.signal;
+  const onExternalAbort = () => {
+    if (activeJobId === myJobId) {
+      cancelActiveJob();
+    } else {
+      controller.abort();
+    }
+  };
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
 
   if (options.retry) {
     store.setLastJob({ label: effectiveLabel, retry: options.retry });
@@ -469,6 +484,7 @@ export async function runFFmpegSession<T>(
     }
     return { status: 'error', error: classified, rawError: err };
   } finally {
+    externalSignal?.removeEventListener('abort', onExternalAbort);
     if (!controller.signal.aborted && ffmpeg && ffmpeg === ffmpegInstance) {
       for (const fileName of tempFiles) {
         await safeDeleteFile(ffmpeg, fileName);

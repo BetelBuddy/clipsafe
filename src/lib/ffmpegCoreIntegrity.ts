@@ -1,3 +1,5 @@
+export const FFMPEG_CORE_VERSION = '0.12.6';
+
 export interface FFmpegCoreAsset {
   readonly fileName: string;
   readonly relativePath: string;

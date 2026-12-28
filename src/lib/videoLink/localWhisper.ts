@@ -4,9 +4,13 @@
  * and runs transcription in a dedicated Web Worker using @huggingface/transformers.
  */
 
-import { loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import type { TranscriptSegment } from './transcriptParser';
-import type { WhisperWorkerRequest, WhisperWorkerResponse } from '@/workers/whisper.worker';
+import type {
+  WhisperWorkerPhase,
+  WhisperWorkerRequest,
+  WhisperWorkerResponse,
+} from '@/workers/whisper.worker';
 import { sanitizeText } from './urlParser';
 
 export interface WhisperModelOption {
@@ -56,6 +60,7 @@ export const WHISPER_MODELS: WhisperModelOption[] = [
 ];
 
 export interface WhisperProgressEvent {
+  phase?: WhisperWorkerPhase;
   status: string;
   file?: string;
   progress: number;
@@ -142,7 +147,11 @@ export function mapWhisperChunksToSegments(
 export async function decodeAudioTo16kMono(
   mediaBlob: Blob,
   onStatus?: (status: string) => void,
+  signal?: AbortSignal,
 ): Promise<{ samples: Float32Array; duration: number }> {
+  if (signal?.aborted) {
+    throw new Error('Transcription cancelled');
+  }
   onStatus?.('Decoding audio in browser (16kHz mono)...');
   const arrayBuffer = await mediaBlob.arrayBuffer();
 
@@ -176,27 +185,49 @@ export async function decodeAudioTo16kMono(
       }
     }
   } catch {
+    if (signal?.aborted) {
+      throw new Error('Transcription cancelled');
+    }
     // Fallback to FFmpeg.wasm for exotic containers (e.g. MKV/MOV/FLAC)
     onStatus?.('Decoding audio via FFmpeg.wasm...');
-    const ffmpeg = await loadFFmpeg();
-    const inputName = 'whisper_input';
-    const outputName = 'whisper_16k.f32';
-    await ffmpeg.writeFile(inputName, await fetchFile(mediaBlob));
-    await ffmpeg.exec([
-      '-i', inputName,
-      '-vn',
-      '-ac', '1',
-      '-ar', '16000',
-      '-f', 'f32le',
-      outputName,
-    ]);
-    const raw = (await ffmpeg.readFile(outputName)) as Uint8Array;
-    try { await ffmpeg.deleteFile(inputName); } catch { /* ignore */ }
-    try { await ffmpeg.deleteFile(outputName); } catch { /* ignore */ }
-    const copy = new Uint8Array(raw.byteLength);
-    copy.set(raw);
-    const samples = new Float32Array(copy.buffer);
-    return { samples, duration: samples.length / 16000 };
+    const stamp = Date.now();
+    const inputName = `whisper_input_${stamp}`;
+    const outputName = `whisper_16k_${stamp}.f32`;
+
+    const result = await runFFmpegSession(
+      {
+        label: 'Decoding audio for Whisper...',
+        showOverlay: false,
+        signal,
+      },
+      async ({ ffmpeg, trackFile, exec }) => {
+        trackFile(inputName);
+        trackFile(outputName);
+
+        await ffmpeg.writeFile(inputName, await fetchFile(mediaBlob));
+        await exec([
+          '-i', inputName,
+          '-vn',
+          '-ac', '1',
+          '-ar', '16000',
+          '-f', 'f32le',
+          outputName,
+        ]);
+        const raw = (await ffmpeg.readFile(outputName)) as Uint8Array;
+        const copy = new Uint8Array(raw.byteLength);
+        copy.set(raw);
+        const samples = new Float32Array(copy.buffer);
+        return { samples, duration: samples.length / 16000 };
+      },
+    );
+
+    if (result.status === 'cancelled') {
+      throw new Error('Transcription cancelled');
+    }
+    if (result.status === 'error') {
+      throw new Error(result.error.message || 'FFmpeg audio decoding failed');
+    }
+    return result.data;
   }
 }
 
@@ -312,6 +343,7 @@ export class LocalWhisperClient {
 
         if (msg.type === 'progress') {
           onProgress?.({
+            phase: msg.phase,
             status: msg.status,
             file: msg.file,
             progress: typeof msg.progress === 'number' ? Math.round(msg.progress) : 0,
@@ -322,6 +354,7 @@ export class LocalWhisperClient {
         } else if (msg.type === 'ready') {
           resolvedDevice = msg.device;
           onProgress?.({
+            phase: 'ready',
             status: `Model ready (${msg.device.toUpperCase()})`,
             progress: 100,
             device: msg.device,
@@ -349,7 +382,9 @@ export class LocalWhisperClient {
         language,
       };
 
-      worker.postMessage(payload);
+      const transfer: Transferable[] | undefined =
+        audio.buffer instanceof ArrayBuffer ? [audio.buffer] : undefined;
+      worker.postMessage(payload, transfer);
     });
   }
 }
