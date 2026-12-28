@@ -1324,11 +1324,13 @@ export function parseSubtitlesRobust(rawText: string): {
       continue;
     }
 
-    const subText = lines
-      .slice(timeIdx + 1)
-      .join(' ')
-      .replace(/<[^>]+>/g, '')
-      .trim();
+    let subText = lines.slice(timeIdx + 1).join(' ');
+    let prev: string;
+    do {
+      prev = subText;
+      subText = subText.replace(/<[^>]+>/g, '');
+    } while (subText !== prev);
+    subText = subText.replace(/[<>]/g, '').trim();
 
     if (!subText) continue;
     cues.push({

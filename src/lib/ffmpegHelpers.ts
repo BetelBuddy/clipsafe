@@ -392,7 +392,13 @@ export function parseSRT(text: string): SubtitleCue[] {
       if (!times) return null;
       const start = +times[1] * 3600 + +times[2] * 60 + +times[3] + +times[4] / 1000;
       const end = +times[5] * 3600 + +times[6] * 60 + +times[7] + +times[8] / 1000;
-      const subText = lines.slice(timeIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+      let subText = lines.slice(timeIdx + 1).join(' ');
+      let prev: string;
+      do {
+        prev = subText;
+        subText = subText.replace(/<[^>]+>/g, '');
+      } while (subText !== prev);
+      subText = subText.replace(/[<>]/g, '').trim();
       if (!subText) return null;
       return { id: idx + 1, start, end, text: subText };
     })
