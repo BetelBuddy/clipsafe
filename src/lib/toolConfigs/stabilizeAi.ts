@@ -243,6 +243,28 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
+    presets: [
+      { label: '60 Hz Full Notch', values: { freq: '60', harmonics: true, bitrate: '192k' } },
+      { label: '50 Hz Full Notch', values: { freq: '50', harmonics: true, bitrate: '192k' } },
+      { label: '60 Hz Fundamental Only', values: { freq: '60', harmonics: false, bitrate: '192k' } },
+      { label: '50 Hz Studio 320k', values: { freq: '50', harmonics: true, bitrate: '320k' } },
+    ],
+    getLiveStatus: (p) => {
+      const freq = sanitizeOption(p.freq, ['60', '50'] as const, '60');
+      const freqLabels = new Map<string, string>([
+        ['60', '60 Hz (Americas)'],
+        ['50', '50 Hz (EU/Asia)'],
+      ]);
+      const freqLabel = freqLabels.get(freq) ?? '60 Hz (Americas)';
+      const harmonicsLabel = p.harmonics ? 'Notch + 2nd & 3rd Harmonics' : 'Fundamental Only';
+      const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
+      const bitrateLabels = new Map<string, string>([
+        ['192k', '192 kbps'],
+        ['320k', '320 kbps'],
+      ]);
+      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      return `Audio Hum Remover · ${freqLabel} · ${harmonicsLabel} · ${bitrateLabel}`;
+    },
     buildArgs: (p, ext) => {
       const f = Number(p.freq) || 60;
       const filters = [`bandreject=f=${f}:t=q:w=6`];

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-50hz-60hz-audio-hum-from-video-online-privately",
+  "routeType": "guides",
+  "slug": "remove-50hz-60hz-audio-hum-from-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-hum-remove",
+  "ctaLabel": "Open Audio Hum Remover",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Timeline Video Editor",
+  "title": "Remove 50Hz/60Hz Audio Hum from Video Online Privately | ClipSafe",
+  "description": "Surgically notch out 50Hz/60Hz AC mains electrical hum and its 2nd & 3rd harmonics locally in your browser with FFmpeg bandreject, 4 presets, and a live status readout.",
+  "h1": "Remove 50Hz / 60Hz AC Electrical Hum from Video Online — 100% Privately",
+  "subtitle": "Eliminate ground-loop buzz and power-line hum from interviews, podcasts, and screen recordings using 4 one-click presets (60 Hz Full Notch, 50 Hz Full Notch, 60 Hz Fundamental Only, 50 Hz Studio 320k)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), load your video or audio file locally, and pick one of 4 accessible presets—60 Hz Full Notch (Americas), 50 Hz Full Notch (Europe/Asia/Australia), 60 Hz Fundamental Only, or 50 Hz Studio 320k. ClipSafe runs FFmpeg's narrow-Q bandreject filter (plus optional 2nd and 3rd harmonic notches) 100% in your browser via WebAssembly with zero file uploads.",
+  "sourceFormat": "MP4, MOV, WebM, WAV, or MP3 Recording with 50Hz or 60Hz AC Mains Hum",
+  "targetFormat": "Clean Hum-Free Video or Audio with Bass Warmth Preserved (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mains Hum Removal Precision",
+      "from": "Aggressive high-pass filters that strip away natural voice warmth and bass",
+      "to": "Surgical narrow-Q (w=6) FFmpeg bandreject notches at 50/60 Hz plus 2nd & 3rd harmonics"
+    },
+    {
+      "aspect": "Regional Power Grid Presets",
+      "from": "Guessing frequency and harmonic filter flags manually on the command line",
+      "to": "4 one-click accessible presets with live region/harmonics/bitrate status readout"
+    },
+    {
+      "aspect": "Recording Privacy",
+      "from": "Uploading confidential interviews or client audio to cloud cleanup APIs",
+      "to": "100% local FFmpeg.wasm processing in your browser with zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Choose 60 Hz for recordings made in North America/Americas and 50 Hz for Europe, UK, Asia, or Australia—picking the wrong mains frequency will miss the hum.",
+    "Keep 2nd & 3rd harmonics enabled (120/180 Hz or 100/150 Hz) for audible buzz; switch to Fundamental Only if you only hear a pure low-end sub-hum.",
+    "Use 50 Hz Studio 320k (or bump Audio Bitrate to 320 kbps) when exporting master audio tracks intended for further editing."
+  ],
+  "howTo": [
+    {
+      "name": "Load your noisy video or audio locally",
+      "text": "Open /app/audio-hum-remove and drop your MP4, MOV, WebM, WAV, or MP3 file—nothing is uploaded to any server."
+    },
+    {
+      "name": "Select your mains frequency preset",
+      "text": "Click 60 Hz Full Notch, 50 Hz Full Notch, 60 Hz Fundamental Only, or 50 Hz Studio 320k and confirm the live status summary."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Click Process to apply the FFmpeg bandreject notch filter locally and download your clean hum-free file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I know whether my hum is 50 Hz or 60 Hz?",
+      "answer": "AC mains power is 60 Hz in North America, parts of South America, and South Korea, and 50 Hz across Europe, the UK, Australia, India, and most of Asia."
+    },
+    {
+      "question": "Does removing 50Hz/60Hz hum re-encode my video stream?",
+      "answer": "No. ClipSafe copies the video stream losslessly while filtering only the audio track through FFmpeg's bandreject filter."
+    },
+    {
+      "question": "Are my interviews or podcasts uploaded to a server?",
+      "answer": "Never. All audio filtering runs locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-hum-remove",
+    "/editor",
+    "/guides/delete-muted-track-clips-browser-video-editor",
+    "/guides/select-clips-without-audio-fades-and-default-volume-browser-editor"
+  ]
+}

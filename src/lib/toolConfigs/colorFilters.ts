@@ -949,6 +949,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Highlight Invert', values: { threshold: 176, saturation: 1.0, crf: 20 } },
+      { label: 'Classic Sabattier', values: { threshold: 128, saturation: 1.2, crf: 20 } },
+      { label: 'Neon Acid Pop', values: { threshold: 112, saturation: 1.8, crf: 19 } },
+      { label: 'Deep Shadow Flip', values: { threshold: 64, saturation: 1.5, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const threshold = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
+      const saturation = clampNum(p.saturation, 1.2, 0.5, 2, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = threshold <= 80 ? 'deep' : threshold >= 160 ? 'subtle' : 'classic';
+      const tierLabels = new Map<string, string>([
+        ['deep', 'Deep Inversion'],
+        ['classic', 'Classic Sabattier'],
+        ['subtle', 'Highlight Accent'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Sabattier';
+      return `Solarize · Threshold ${threshold} (${tierLabel}) · Saturation ${saturation.toFixed(1)}× · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const th = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
       const sat = clampNum(p.saturation, 1.2, 0.5, 2, 2);

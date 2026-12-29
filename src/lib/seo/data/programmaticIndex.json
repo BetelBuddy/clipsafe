@@ -2330,5 +2330,49 @@
     "subtitle": "Turn music visuals, title backgrounds, and artistic edits into tactile 3D relief or monochrome stone carvings using 4 one-click presets (Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, Deep Sculpted B&W)—zero uploads.",
     "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip",
     "targetFormat": "3D Sculpted Color Relief or Grayscale Stone Embossed Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+    "routeType": "guides",
+    "slug": "select-clips-outside-in-out-range-and-active-clips-browser-editor",
+    "title": "Select Clips Outside In/Out Range & Active Clips | ClipSafe",
+    "description": "Select every unlocked clip outside your In/Out export range or every active (non-bypassed) clip in one click—locked-track safe, deterministic order, zero undo clutter.",
+    "h1": "Select Clips Outside In/Out Range & Active (Non-Bypassed) Clips in Your Browser Editor",
+    "subtitle": "Trimming a long timeline down to a highlight reel or isolating active clips from bypassed alternates? Select clips outside your In/Out range or all non-bypassed clips in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline with In/Out Highlight Range and Mixed Active & Bypassed Clips",
+    "targetFormat": "Clean Batch Selection Ready for Removal, Color Labeling, or Attribute Paste (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-muted-track-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-muted-track-clips-browser-video-editor",
+    "title": "Delete Muted-Track Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove all unlocked clips sitting on muted tracks in one undoable snapshot while preserving unmuted tracks and locked muted tracks—100% locally in your browser.",
+    "h1": "Delete Muted-Track Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Clearing scratch narration, muted scratch audio, or unused music beds parked on muted tracks? Delete every unlocked muted-track clip in a single undoable snapshot while keeping unmuted and locked tracks safe.",
+    "sourceFormat": "Multi-Track Timeline Containing Unused Scratch Audio or Draft Clips on Muted Tracks",
+    "targetFormat": "Clean Timeline with Unmuted & Locked Tracks Preserved and Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-50hz-60hz-audio-hum-from-video-online-privately",
+    "routeType": "guides",
+    "slug": "remove-50hz-60hz-audio-hum-from-video-online-privately",
+    "title": "Remove 50Hz/60Hz Audio Hum from Video Online Privately | ClipSafe",
+    "description": "Surgically notch out 50Hz/60Hz AC mains electrical hum and its 2nd & 3rd harmonics locally in your browser with FFmpeg bandreject, 4 presets, and a live status readout.",
+    "h1": "Remove 50Hz / 60Hz AC Electrical Hum from Video Online — 100% Privately",
+    "subtitle": "Eliminate ground-loop buzz and power-line hum from interviews, podcasts, and screen recordings using 4 one-click presets (60 Hz Full Notch, 50 Hz Full Notch, 60 Hz Fundamental Only, 50 Hz Studio 320k)—zero uploads.",
+    "sourceFormat": "MP4, MOV, WebM, WAV, or MP3 Recording with 50Hz or 60Hz AC Mains Hum",
+    "targetFormat": "Clean Hum-Free Video or Audio with Bass Warmth Preserved (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-solarize-sabattier-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-solarize-sabattier-effect-to-video-online-privately",
+    "title": "Add Solarize (Sabattier) Effect to Video Online Privately | ClipSafe",
+    "description": "Apply a classic darkroom Sabattier solarization effect to any video locally in your browser with FFmpeg lutrgb, 4 curated presets, and a live CRF status readout.",
+    "h1": "Add a Solarize (Sabattier) Effect to Video Online — 100% Privately",
+    "subtitle": "Create surreal darkroom tone inversions and neon music-video visuals with 4 one-click presets (Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, Deep Shadow Flip) and live CRF status—zero uploads.",
+    "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip (Music Visuals, Dance, Art Edits)",
+    "targetFormat": "Solarized Sabattier Darkroom Video Exported Locally (Zero Uploads)"
   }
 ]

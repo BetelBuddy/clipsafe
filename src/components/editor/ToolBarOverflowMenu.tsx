@@ -79,8 +79,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, mutedTrackClipsCount, soloTrackClipsCount, offlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnMutedTracks, selectClipsOnSoloTracks, selectClipsWithOfflineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, mutedTrackClipsCount, soloTrackClipsCount, offlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnMutedTracks, selectClipsOnSoloTracks, selectClipsWithOfflineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -114,6 +114,14 @@ export function ToolBarOverflowMenu({
         let count = 0;
         for (const c of Object.values(s.clips)) {
           if (c.disabled === true && !lockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      enabledUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!c.disabled && !lockedIds.has(c.trackId)) count += 1;
         }
         return count;
       })(),
@@ -338,6 +346,21 @@ export function ToolBarOverflowMenu({
         }
         return count;
       })(),
+      outsideRangeUnlockedCount: (() => {
+        if (s.inPoint === null && s.outPoint === null) return 0;
+        const effectiveDuration = Object.values(s.clips).reduce(
+          (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+          s.duration,
+        );
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && !isClipOverlappingRange(c, s.inPoint, s.outPoint, effectiveDuration)) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
       clipsAtPlayheadCount: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         let count = 0;
@@ -491,6 +514,7 @@ export function ToolBarOverflowMenu({
       removeOfflineMediaClips: s.removeOfflineMediaClips,
       resetAllClipSpeeds: s.resetAllClipSpeeds,
       selectDisabledClips: s.selectDisabledClips,
+      selectEnabledClips: s.selectEnabledClips,
       clearAllClipFilters: s.clearAllClipFilters,
       selectClipsWithFilters: s.selectClipsWithFilters,
       selectClipsWithoutFilters: s.selectClipsWithoutFilters,
@@ -525,6 +549,7 @@ export function ToolBarOverflowMenu({
       selectClipsWithModifiedVolume: s.selectClipsWithModifiedVolume,
       selectClipsAtDefaultVolume: s.selectClipsAtDefaultVolume,
       selectClipsInRange: s.selectClipsInRange,
+      selectClipsOutsideRange: s.selectClipsOutsideRange,
       selectClipsWithKeyframes: s.selectClipsWithKeyframes,
       selectClipsWithoutKeyframes: s.selectClipsWithoutKeyframes,
       selectClipsAtPlayhead: s.selectClipsAtPlayhead,
@@ -533,6 +558,7 @@ export function ToolBarOverflowMenu({
       selectClipsOnHiddenTracks: s.selectClipsOnHiddenTracks,
       removeClipsOnHiddenTracks: s.removeClipsOnHiddenTracks,
       selectClipsOnMutedTracks: s.selectClipsOnMutedTracks,
+      removeClipsOnMutedTracks: s.removeClipsOnMutedTracks,
       selectClipsOnSoloTracks: s.selectClipsOnSoloTracks,
       selectClipsWithOfflineMedia: s.selectClipsWithOfflineMedia,
       removeUnusedMedia: s.removeUnusedMedia,
@@ -766,6 +792,19 @@ export function ToolBarOverflowMenu({
           Select Clips on Muted Tracks ({mutedTrackClipsCount})
         </DropdownMenuItem>
       )}
+      {mutedTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeClipsOnMutedTracks();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} muted-track ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Muted-Track Clips ({mutedTrackClipsCount})
+        </DropdownMenuItem>
+      )}
       {soloTrackClipsCount > 0 && (
         <DropdownMenuItem
           onSelect={() => {
@@ -864,6 +903,19 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => selectDisabledClips()}>
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Bypassed Clips
+        </DropdownMenuItem>
+      )}
+      {enabledUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectEnabledClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} active (non-bypassed) ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Active (Non-Bypassed) Clips ({enabledUnlockedClipsCount})
         </DropdownMenuItem>
       )}
       {hasDisabledUnlockedClip && (
@@ -1342,6 +1394,19 @@ export function ToolBarOverflowMenu({
         >
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Clips in In/Out Range ({inRangeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {hasInOutRange && outsideRangeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOutsideRange();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} outside In/Out range`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Outside In/Out Range ({outsideRangeUnlockedCount})
         </DropdownMenuItem>
       )}
       {hasInOutRange && (

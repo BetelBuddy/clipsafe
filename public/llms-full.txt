@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 424 static SEO/AEO routes (203 tools across 15 categories + 212 local workflow guides)
+Prerendered Coverage: 428 static SEO/AEO routes (203 tools across 15 categories + 216 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -982,6 +982,22 @@ Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or
 ### Add a 3D Emboss Relief Effect to Video Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/add-3d-emboss-relief-effect-to-video-online-privately
 Open ClipSafe's Emboss Relief tool (/app/emboss), drop your MP4, MOV, or WebM clip, and choose one of 4 curated presets—Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W—while checking the live depth, tone mode, and CRF quality readout. FFmpeg.wasm applies a 3×3 sculptural convolution kernel 100% locally in your browser with zero uploads.
+
+### Select Clips Outside In/Out Range & Active (Non-Bypassed) Clips in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), set an In/Out range with I and O (optional for active selection), open the Editor Tools overflow menu, and click Select Clips Outside In/Out Range (N) or Select Active (Non-Bypassed) Clips (N). Both actions strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.
+
+### Delete Muted-Track Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-muted-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted-Track Clips (N). ClipSafe removes every unlocked clip on muted tracks in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves unmuted tracks and locked muted tracks untouched, and runs 100% locally in your browser.
+
+### Remove 50Hz / 60Hz AC Electrical Hum from Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-50hz-60hz-audio-hum-from-video-online-privately
+Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), load your video or audio file locally, and pick one of 4 accessible presets—60 Hz Full Notch (Americas), 50 Hz Full Notch (Europe/Asia/Australia), 60 Hz Fundamental Only, or 50 Hz Studio 320k. ClipSafe runs FFmpeg's narrow-Q bandreject filter (plus optional 2nd and 3rd harmonic notches) 100% in your browser via WebAssembly with zero file uploads.
+
+### Add a Solarize (Sabattier) Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-solarize-sabattier-effect-to-video-online-privately
+Open ClipSafe's Solarize tool (/app/solarize), load your video locally, and choose one of 4 curated presets—Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip—or dial in custom luminance threshold (32–224) and color intensity. ClipSafe renders the FFmpeg lutrgb solarization and saturation pass 100% locally in your browser with zero uploads or watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 
