@@ -917,6 +917,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cyber Neon', values: { preset: 'cyber', contrast: 1.35 } },
+      { label: 'Sunset Poster', values: { preset: 'sunset', contrast: 1.3 } },
+      { label: 'Emerald Gold', values: { preset: 'emerald', contrast: 1.25 } },
+      { label: 'Crimson Print', values: { preset: 'crimson', contrast: 1.45 } },
+    ],
+    getLiveStatus: (p) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['cyber', 'sunset', 'emerald', 'crimson', 'indigo'] as const,
+        'cyber',
+      );
+      const contrast = clampNum(p.contrast, 1.25, 0.8, 2, 2);
+      const pairLabels = new Map<string, string>([
+        ['cyber', 'Cyber Purple & Cyan'],
+        ['sunset', 'Sunset Navy & Orange'],
+        ['emerald', 'Emerald & Gold'],
+        ['crimson', 'Crimson & Cream'],
+        ['indigo', 'Indigo & Pink'],
+      ]);
+      const pairLabel = pairLabels.get(preset) ?? 'Cyber Purple & Cyan';
+      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast`;
+    },
     buildArgs: (p, ext) => {
       const map: Record<string, string> = {
         cyber: 'rs=0.18:gs=-0.12:bs=0.35:rh=-0.15:gh=0.28:bh=0.35',

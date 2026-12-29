@@ -758,6 +758,22 @@ Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your video lo
 URL: https://clipsafe-edit.vercel.app/guides/create-silky-60fps-slow-motion-video-presets-online-privately
 Open ClipSafe's Slow Motion tool (/app/slow-motion), drop in your clip locally, and select one of 4 accessible presets: Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25× (60fps frame-blended, muted), or Gentle 0.75×. ClipSafe previews the exact speed, frame-blending mode, audio setting, and projected output duration in a polite live status readout before encoding 100% locally via FFmpeg.wasm.
 
+### Select Clips with Modified Position or Rotation in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-modified-position-and-rotation-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Clips with Modified Position or Select Clips with Modified Rotation. ClipSafe selects every matching unlocked clip sorted chronologically by timeline start time and track order, skips locked tracks, announces the selected count via a polite live region, and leaves your undo stack untouched.
+
+### Reset All Clip Positions to Center in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-positions-to-center-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Positions. ClipSafe resets transform.x and transform.y to 0 on every unlocked clip whose X or Y offset exceeds 0.005, preserves scale, rotation, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Apply a Duotone Color Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-duotone-color-effect-to-video-online-privately
+Open ClipSafe's Duotone tool (/app/duotone), drop your video locally, and select one of 4 accessible presets—Cyber Neon (Cyber Purple & Cyan, 1.35× contrast), Sunset Poster (Sunset Navy & Orange, 1.30×), Emerald Gold (1.25×), or Crimson Print (1.45×). ClipSafe displays a live status readout and renders your duotone MP4/WebM directly on your device with zero uploads.
+
+### Create 4×–32× Fast Timelapse Video with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-fast-timelapse-video-presets-online-privately
+Open ClipSafe's Timelapse tool (/app/timelapse), load your recording locally, and pick one of 4 accessible presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. ClipSafe shows a polite live status readout with projected output duration and renders your accelerated video locally via FFmpeg.wasm with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

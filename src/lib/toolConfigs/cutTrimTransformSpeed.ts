@@ -561,6 +561,20 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: '4× Smooth 30fps', values: { speed: '4', fps: '30', keepAudio: false } },
+      { label: '8× Cinematic 24fps', values: { speed: '8', fps: '24', keepAudio: false } },
+      { label: '16× Hyperlapse 60fps', values: { speed: '16', fps: '60', keepAudio: false } },
+      { label: '32× Cloud / Sunset', values: { speed: '32', fps: '30', keepAudio: false } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));
+      const fps = Number(sanitizeOption(p.fps, ['24', '30', '60'] as const, '30'));
+      const audioLabel = p.keepAudio ? 'sped-up audio' : 'muted';
+      const estDuration =
+        ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
+      return `Timelapse: ${speed}× speedup · ${fps} fps · ${audioLabel}${estDuration}`;
+    },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));
       const fps = Number(sanitizeOption(p.fps, ['24', '30', '60'] as const, '30'));

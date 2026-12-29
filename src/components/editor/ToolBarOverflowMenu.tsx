@@ -19,6 +19,7 @@ import {
   hasActiveClipTransition,
   hasAnyUnlockedTimelineGap,
   hasModifiedClipOpacity,
+  hasModifiedClipPosition,
   hasModifiedClipRotation,
   hasModifiedClipScale,
   hasModifiedClipTransform,
@@ -66,8 +67,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, hasModifiedClipVolumeUnlocked, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, selectClipsWithTransitions, selectClipsWithModifiedSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, hasModifiedClipVolumeUnlocked, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, selectClipsWithTransitions, selectClipsWithModifiedSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -191,6 +192,12 @@ export function ToolBarOverflowMenu({
           (c) => !lockedIds.has(c.trackId) && hasModifiedClipScale(c),
         );
       })(),
+      hasModifiedPositionUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipPosition(c),
+        );
+      })(),
       hasUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
@@ -219,10 +226,13 @@ export function ToolBarOverflowMenu({
       selectTrimmedClips: s.selectTrimmedClips,
       selectClipsWithModifiedOpacity: s.selectClipsWithModifiedOpacity,
       selectClipsWithModifiedScale: s.selectClipsWithModifiedScale,
+      selectClipsWithModifiedPosition: s.selectClipsWithModifiedPosition,
+      selectClipsWithModifiedRotation: s.selectClipsWithModifiedRotation,
       resetAllClipTrims: s.resetAllClipTrims,
       resetAllClipOpacities: s.resetAllClipOpacities,
       resetAllClipRotations: s.resetAllClipRotations,
       resetAllClipScales: s.resetAllClipScales,
+      resetAllClipPositions: s.resetAllClipPositions,
       clearAllAudioFades: s.clearAllAudioFades,
       resetAllClipVolumes: s.resetAllClipVolumes,
       clearAllClipColorLabels: s.clearAllClipColorLabels,
@@ -532,6 +542,12 @@ export function ToolBarOverflowMenu({
         </DropdownMenuItem>
       )}
       {hasModifiedRotationUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedRotation()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Rotation
+        </DropdownMenuItem>
+      )}
+      {hasModifiedRotationUnlockedClip && (
         <DropdownMenuItem onSelect={() => resetAllClipRotations()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Reset All Clip Rotations
@@ -547,6 +563,18 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => resetAllClipScales()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Reset All Clip Scales
+        </DropdownMenuItem>
+      )}
+      {hasModifiedPositionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedPosition()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Position
+        </DropdownMenuItem>
+      )}
+      {hasModifiedPositionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipPositions()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Positions
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

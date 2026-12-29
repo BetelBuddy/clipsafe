@@ -1714,5 +1714,49 @@
     "subtitle": "Pick from 4 curated slow-motion presets with optional 60fps frame blending and instant projected duration readouts—processed privately on your device with zero uploads.",
     "sourceFormat": "Standard 24fps, 30fps, or 60fps Video Clip (MP4, MOV, WebM)",
     "targetFormat": "Smooth 0.25×–0.75× Slow-Motion Video with Optional 60fps Frame Blending (100% Local)"
+  },
+  {
+    "path": "/guides/select-clips-with-modified-position-and-rotation-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-with-modified-position-and-rotation-browser-video-editor",
+    "title": "Select Clips with Modified Position or Rotation in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked clip with non-zero X/Y position or custom rotation angle chronologically across multi-track timelines inside ClipSafe—skipping locked tracks with zero undo clutter.",
+    "h1": "Select Clips with Modified Position or Rotation in One Click",
+    "subtitle": "Audit every unlocked clip shifted off-center (X/Y != 0) or rotated away from 0° in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Off-Center Overlays and Tilted or Rotated Clips",
+    "targetFormat": "Chronological Selection of Modified-Position or Modified-Rotation Clips Ready for Bulk Review (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-positions-to-center-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-positions-to-center-browser-video-editor",
+    "title": "Reset All Clip Positions to Center (0, 0) in Browser Video Editor | ClipSafe",
+    "description": "Re-center X and Y offsets back to (0, 0) across every shifted clip on unlocked tracks in one undoable step—preserving scale, rotation, flip, opacity, and locked tracks in ClipSafe.",
+    "h1": "Reset All Clip Positions to Center in One Click",
+    "subtitle": "Snap off-center clips back to (0, 0) across unlocked tracks in a single undoable step while keeping zoom/scale, rotation, horizontal/vertical flip, opacity, and locked tracks untouched.",
+    "sourceFormat": "Multi-Track Timeline with Shifted, Drifted, or Off-Center Clips",
+    "targetFormat": "Centered (0, 0) Unlocked Clips with Preserved Scale, Rotation, Flip & Opacity (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-duotone-color-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "apply-duotone-color-effect-to-video-online-privately",
+    "title": "Apply Duotone Color Effect to Video Online Privately | ClipSafe",
+    "description": "Map video shadows and highlights to bold Spotify-style two-tone palettes with 4 curated presets (Cyber Neon, Sunset Poster, Emerald Gold, Crimson Print) and live status readouts—100% locally in your browser.",
+    "h1": "Apply a Duotone Color Effect to Video Privately in Your Browser",
+    "subtitle": "Turn ordinary footage into graphic two-tone poster visuals using 4 one-click presets and adjustable tonal contrast—rendered locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Standard Color or Monochrome Video Clip (MP4, MOV, WebM)",
+    "targetFormat": "Stylized Two-Tone Duotone Video with Custom Tonal Contrast (100% Local)"
+  },
+  {
+    "path": "/guides/create-fast-timelapse-video-presets-online-privately",
+    "routeType": "guides",
+    "slug": "create-fast-timelapse-video-presets-online-privately",
+    "title": "Create 4×–32× Fast Timelapse Video with Presets Online Privately | ClipSafe",
+    "description": "Accelerate long videos by 4×, 8×, 16×, or 32× at 24fps, 30fps, or 60fps with 4 one-click presets, chained audio tempo, and live projected output duration readouts—100% locally in your browser.",
+    "h1": "Create 4×–32× Fast Timelapse Video with One-Click Presets",
+    "subtitle": "Compress hour-long drives, drawing sessions, or sunsets into crisp 24/30/60fps timelapses using 4 curated presets and instant output duration estimates—zero uploads.",
+    "sourceFormat": "Long Real-Time Recording, Drive, Sunset, or Screen Session (MP4, MOV, WebM)",
+    "targetFormat": "4×–32× Accelerated Timelapse Video at 24/30/60fps (100% Local)"
   }
 ]

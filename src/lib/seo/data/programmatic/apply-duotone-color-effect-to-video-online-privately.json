@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-duotone-color-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "apply-duotone-color-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/duotone",
+  "ctaLabel": "Open Duotone Video Tool",
+  "secondaryCtaPath": "/guides/add-temporal-motion-blur-to-video-online-privately",
+  "secondaryCtaLabel": "Temporal Motion Blur Guide",
+  "title": "Apply Duotone Color Effect to Video Online Privately | ClipSafe",
+  "description": "Map video shadows and highlights to bold Spotify-style two-tone palettes with 4 curated presets (Cyber Neon, Sunset Poster, Emerald Gold, Crimson Print) and live status readouts—100% locally in your browser.",
+  "h1": "Apply a Duotone Color Effect to Video Privately in Your Browser",
+  "subtitle": "Turn ordinary footage into graphic two-tone poster visuals using 4 one-click presets and adjustable tonal contrast—rendered locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's Duotone tool (/app/duotone), drop your video locally, and select one of 4 accessible presets—Cyber Neon (Cyber Purple & Cyan, 1.35× contrast), Sunset Poster (Sunset Navy & Orange, 1.30×), Emerald Gold (1.25×), or Crimson Print (1.45×). ClipSafe displays a live status readout and renders your duotone MP4/WebM directly on your device with zero uploads.",
+  "sourceFormat": "Standard Color or Monochrome Video Clip (MP4, MOV, WebM)",
+  "targetFormat": "Stylized Two-Tone Duotone Video with Custom Tonal Contrast (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading music videos, promo reels, or client footage to cloud filter apps",
+      "to": "Processed 100% locally in your browser via FFmpeg.wasm—your video never leaves your device"
+    },
+    {
+      "aspect": "Two-Tone Color Pairs & Presets",
+      "from": "Manually building grayscale + shadow/highlight color-balance curves in desktop NLEs",
+      "to": "4 one-click presets (Cyber Neon, Sunset Poster, Emerald Gold, Crimson Print) plus Indigo & Pink and fine contrast slider"
+    },
+    {
+      "aspect": "Live Parameter Readout",
+      "from": "Guessing active color pair and contrast multiplier before rendering",
+      "to": "Polite role=\"status\" live readout confirms the exact palette name and tonal contrast multiplier"
+    }
+  ],
+  "pitfalls": [
+    "High contrast values (1.5×–2.0×) create punchy poster silhouettes, while 1.15×–1.35× preserves midtone facial detail.",
+    "Clips with strong natural lighting separation between subject and background respond best to bold two-tone shadow/highlight mapping.",
+    "Use CRF 18–22 so smooth duotone color gradients stay crisp without heavy banding."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video clip locally",
+      "text": "Open /app/duotone in ClipSafe and drop your MP4, MOV, or WebM video directly into the browser."
+    },
+    {
+      "name": "Choose a Duotone preset or customize contrast",
+      "text": "Click Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print (or pick Indigo & Pink), fine-tune Tonal Contrast, and check the live status readout."
+    },
+    {
+      "name": "Render and save locally",
+      "text": "Click Process to apply the FFmpeg grayscale + colorbalance filtergraph on your device and download the finished video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Duotone video filter work?",
+      "answer": "It desaturates the frame with your chosen tonal contrast (eq=saturation=0:contrast=...) and then maps shadows and highlights to contrasting RGB color balance targets."
+    },
+    {
+      "question": "Does ClipSafe upload my video to apply the duotone effect?",
+      "answer": "No. Every frame is filtered and encoded locally in your browser via WebAssembly with zero server uploads."
+    },
+    {
+      "question": "Which preset works best for music promos or social title cards?",
+      "answer": "Cyber Neon (Cyber Purple & Cyan at 1.35× contrast) and Sunset Poster (Sunset Navy & Orange at 1.30×) deliver bold, high-readability Spotify-style poster color."
+    }
+  ],
+  "relatedPaths": [
+    "/app/duotone",
+    "/guides/add-temporal-motion-blur-to-video-online-privately",
+    "/guides/apply-sepia-tone-to-video-online-privately",
+    "/tools"
+  ]
+}

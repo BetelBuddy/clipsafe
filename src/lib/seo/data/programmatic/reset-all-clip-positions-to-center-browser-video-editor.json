@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-positions-to-center-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-positions-to-center-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-with-modified-position-and-rotation-browser-video-editor",
+  "secondaryCtaLabel": "Select Modified Position & Rotation Clips Guide",
+  "title": "Reset All Clip Positions to Center (0, 0) in Browser Video Editor | ClipSafe",
+  "description": "Re-center X and Y offsets back to (0, 0) across every shifted clip on unlocked tracks in one undoable step—preserving scale, rotation, flip, opacity, and locked tracks in ClipSafe.",
+  "h1": "Reset All Clip Positions to Center in One Click",
+  "subtitle": "Snap off-center clips back to (0, 0) across unlocked tracks in a single undoable step while keeping zoom/scale, rotation, horizontal/vertical flip, opacity, and locked tracks untouched.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Positions. ClipSafe resets transform.x and transform.y to 0 on every unlocked clip whose X or Y offset exceeds 0.005, preserves scale, rotation, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Shifted, Drifted, or Off-Center Clips",
+  "targetFormat": "Centered (0, 0) Unlocked Clips with Preserved Scale, Rotation, Flip & Opacity (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Re-Centering Multiple Shifted Clips",
+      "from": "Opening each clip in the Inspector and resetting X and Y position sliders back to 0 one clip at a time",
+      "to": "Click Reset All Clip Positions once to re-center every unlocked shifted clip in a single click"
+    },
+    {
+      "aspect": "Preserving Other Transform & Opacity Settings",
+      "from": "Resetting the entire transform and losing carefully tuned zoom/scale, rotation, flip, or opacity",
+      "to": "Only transform.x and transform.y return to 0—scale, rotation, flipH/flipV, and opacity stay intact"
+    },
+    {
+      "aspect": "Single-Step Undo & Locked-Track Safety",
+      "from": "Multi-step manual resets or accidentally moving locked corner watermarks and lower-thirds",
+      "to": "All position resets commit in one undoable snapshot (Ctrl/Cmd+Z) while locked tracks stay untouched"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Positions only appears in Editor Tools when at least one unlocked clip has |transform.x| > 0.005 or |transform.y| > 0.005.",
+    "Lock any corner logo, lower-third, or picture-in-picture track whose custom X/Y placement should remain intact before running the bulk reset.",
+    "If you want to reset position, scale, rotation, flip, and opacity all at once, use Reset All Clip Transforms instead."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with intentional off-center layouts",
+      "text": "Click the Lock button on any picture-in-picture, lower-third, or corner watermark track whose X/Y coordinates should stay unchanged."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Open the Editor Tools overflow menu and select Reset All Clip Positions."
+    },
+    {
+      "name": "Review or undo in one step",
+      "text": "Every unlocked off-center clip snaps back to (0, 0) while preserving its scale, rotation, flip, and opacity; press Ctrl/Cmd+Z anytime to undo."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Positions affect clip scale, rotation, flip, or opacity?",
+      "answer": "No. Only transform.x and transform.y are restored to 0. Scale, rotation, horizontal/vertical flip, and opacity remain untouched."
+    },
+    {
+      "question": "Can I undo Reset All Clip Positions in a single step?",
+      "answer": "Yes. All updated clips are recorded in one undo history snapshot, so pressing Ctrl/Cmd+Z restores every previous X/Y offset at once."
+    },
+    {
+      "question": "What happens if no unlocked clips have a modified position?",
+      "answer": "The action safely no-ops without pushing an empty entry onto the undo stack."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-with-modified-position-and-rotation-browser-video-editor",
+    "/guides/reset-all-clip-scales-to-100-percent-browser-video-editor",
+    "/guides/reset-all-clip-rotations-to-zero-browser-video-editor"
+  ]
+}
