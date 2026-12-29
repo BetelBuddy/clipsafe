@@ -1,0 +1,83 @@
+{
+  "path": "/guides/convert-mkv-to-mp4-privately-in-browser",
+  "routeType": "guides",
+  "slug": "convert-mkv-to-mp4-privately-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Convert MKV to MP4 Locally",
+  "secondaryCtaPath": "/convert/mkv-to-mp4",
+  "secondaryCtaLabel": "Open MKV to MP4 Converter Page",
+  "title": "Convert MKV to MP4 Privately in Browser (OBS & Matroska, No Upload) | ClipSafe",
+  "description": "Convert OBS Studio .mkv recordings and Matroska videos to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no file-size paywalls, works offline.",
+  "h1": "Convert MKV to MP4 Privately in Your Browser (Zero Uploads)",
+  "subtitle": "Turn OBS Studio .mkv screen recordings and Matroska videos into universally compatible MP4 files for Premiere, iPhone, Discord, and YouTube—100% locally.",
+  "directAnswer": "ClipSafe converts MKV (Matroska) files—including OBS Studio recordings—to universal MP4 directly in your browser with zero uploads: open /app/convert, drop your .mkv file, select MP4 as the target container, and run local FFmpeg.wasm conversion privately on your device with no watermarks, no accounts, and offline PWA support.",
+  "sourceFormat": "MKV / Matroska Video (OBS Recordings, HEVC/H.264)",
+  "targetFormat": "Universal MP4 (H.264 / AAC — Premiere, iOS, Web Ready)",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Privacy for OBS & Screen Recordings",
+      "from": "Cloud MKV converters upload private desktop recordings, code, or client calls to remote servers",
+      "to": "100% browser-local FFmpeg.wasm conversion—your MKV file never leaves your machine"
+    },
+    {
+      "aspect": "Universal Compatibility",
+      "from": "MKV fails to import into QuickTime, iPhone Photos, Final Cut, and many web apps",
+      "to": "Standard MP4 (H.264/AAC) plays reliably on every browser, phone, social app, and NLE"
+    },
+    {
+      "aspect": "No Hourly Caps or Watermarks",
+      "from": "Cloud converters throttle free users to 100 MB caps or 10 conversions per day",
+      "to": "Unlimited local conversions with zero accounts, zero watermarks, and proactive RAM guidance"
+    },
+    {
+      "aspect": "Direct Post-Conversion Editing",
+      "from": "Re-uploading the MP4 to another site to trim, compress, or cut silences",
+      "to": "Chain straight into /editor (Auto-Cut Silences, In/Out Export, Captions) or /app/compress"
+    }
+  ],
+  "pitfalls": [
+    "Browser HTML5 <video> cannot always preview raw MKV streams natively, but FFmpeg.wasm still reads and converts the file cleanly to playable MP4.",
+    "Because FFmpeg.wasm runs inside browser RAM, very large multi-gigabyte MKV recordings convert best on desktop browsers with plenty of free memory.",
+    "If you plan to upload the converted MP4 to Discord or WhatsApp, use Continue in Tool -> Compress with one-click 10 MB / 16 MB presets."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Convert in your browser",
+      "text": "Visit /app/convert (or /convert/mkv-to-mp4) and drop your .mkv recording into the local dropzone."
+    },
+    {
+      "name": "Choose MP4 output format",
+      "text": "Select MP4 as the output container so your OBS or Matroska footage becomes compatible with iOS, QuickTime, Premiere, and social platforms."
+    },
+    {
+      "name": "Convert 100% locally via FFmpeg.wasm",
+      "text": "Click Convert to transcode or remux locally in WebAssembly with zero server uploads."
+    },
+    {
+      "name": "Download or continue editing",
+      "text": "Save your new MP4 file or click Continue in Tool to trim, compress, or remove silences in /editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do OBS Studio recordings save as MKV by default, and why convert to MP4?",
+      "answer": "OBS records to MKV so a crash won't corrupt the entire file. Converting finished MKV recordings to MP4 makes them playable in QuickTime, iOS, web browsers, and video editors."
+    },
+    {
+      "question": "Does ClipSafe upload my MKV file to convert it?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm locally in your browser so sensitive screen recordings and client footage stay 100% on your device."
+    },
+    {
+      "question": "Can I convert MKV to MP4 offline?",
+      "answer": "Yes. Once ClipSafe is cached or installed as a PWA, local MKV to MP4 conversion works without an internet connection."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/convert/mkv-to-mp4",
+    "/editor",
+    "/guides/remove-silence-and-pauses-from-video-free",
+    "/guides/export-clip-section-in-out-range-browser"
+  ]
+}

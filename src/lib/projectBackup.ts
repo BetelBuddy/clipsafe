@@ -8,10 +8,12 @@
  */
 
 import {
+  CLIP_COLOR_LABELS,
   useEditorStore,
   type AspectRatio,
   type BeatMarker,
   type Clip,
+  type ClipColorLabel,
   type MediaFile,
   type SerializableProjectState,
   type TimelineChapter,
@@ -41,6 +43,7 @@ const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const VALID_ASPECT_RATIOS = new Set<AspectRatio>(['16:9', '9:16', '1:1', '4:5']);
 const VALID_TRACK_TYPES = new Set<TrackType>(['video', 'audio', 'text', 'overlay']);
 const VALID_MEDIA_TYPES = new Set<MediaFile['type']>(['video', 'audio', 'image']);
+const VALID_CLIP_COLOR_LABELS = new Set<ClipColorLabel>(CLIP_COLOR_LABELS);
 
 export interface BackupMediaManifestEntry {
   id: string;
@@ -318,6 +321,16 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
     const duration = toFiniteNumber(rawClip.duration, NaN);
     if (!Number.isFinite(startOnTimeline) || startOnTimeline < 0 || !Number.isFinite(duration) || duration <= 0) {
       throw new Error(`Clip "${clipKey}" has invalid timing ("startOnTimeline" or "duration").`);
+    }
+    if (
+      rawClip.colorLabel !== undefined &&
+      (typeof rawClip.colorLabel !== 'string' ||
+        !VALID_CLIP_COLOR_LABELS.has(rawClip.colorLabel as ClipColorLabel))
+    ) {
+      throw new Error(`Clip "${clipKey}" has an invalid "colorLabel" value.`);
+    }
+    if (rawClip.disabled !== undefined && typeof rawClip.disabled !== 'boolean') {
+      throw new Error(`Clip "${clipKey}" has an invalid "disabled" value.`);
     }
     Object.defineProperty(clips, clipKey, {
       value: rawClip as unknown as Clip,

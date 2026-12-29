@@ -106,6 +106,7 @@ export function sliceTimelineForExportRange(input: {
 
   const slicedClips: Clip[] = [];
   for (const clip of input.clips) {
+    if (clip.disabled) continue;
     const clipStart = clip.startOnTimeline;
     const clipEnd = clip.startOnTimeline + clip.duration;
     if (clipEnd <= rangeStart || clipStart >= rangeEnd) continue;
@@ -224,20 +225,21 @@ export function filterClipsForExport(
   primaryAudioMuted: boolean;
 } {
   const trackMap = new Map((tracks ?? []).map((t) => [t.id, t]));
+  const enabledClips = clips.filter((c) => !c.disabled);
 
-  const textClips = clips.filter((c) => {
+  const textClips = enabledClips.filter((c) => {
     if (c.type !== 'text' || !c.textContent || c.textContent.text.trim().length === 0) return false;
     return isTrackVisibleForExport(trackMap.get(c.trackId));
   });
 
-  const visualClips = clips
+  const visualClips = enabledClips
     .filter((c) => {
       if (c.type === 'text' || c.type === 'audio') return false;
       return isTrackVisibleForExport(trackMap.get(c.trackId));
     })
     .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
 
-  const audioClips = clips
+  const audioClips = enabledClips
     .filter((c) => {
       if (c.type !== 'audio') return false;
       return isTrackAudibleForExport(trackMap.get(c.trackId), tracks);
@@ -247,7 +249,7 @@ export function filterClipsForExport(
   const primaryVisual = visualClips[0];
   const primaryAudioMuted = primaryVisual
     ? !isTrackAudibleForExport(trackMap.get(primaryVisual.trackId), tracks)
-    : audioClips.length === 0 && Boolean(tracks && tracks.length > 0 && clips.length > 0);
+    : audioClips.length === 0 && Boolean(tracks && tracks.length > 0 && enabledClips.length > 0);
 
   return { visualClips, textClips, audioClips, primaryAudioMuted };
 }

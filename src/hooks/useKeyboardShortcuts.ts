@@ -22,6 +22,7 @@ export const SHORTCUTS = [
   { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
+  { keys: ['Shift', 'E'], action: 'Disable / enable selected clip(s)' },
   { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
@@ -186,6 +187,13 @@ export function useKeyboardShortcuts() {
       if (singleCharShortcutsEnabled && !ctrl && !e.altKey && e.key === '.') {
         e.preventDefault();
         store.stepFrame(1);
+        return;
+      }
+
+      // Shift+E — toggle disabled/bypass state on selected unlocked clip(s)
+      if (e.shiftKey && !ctrl && !e.altKey && key === 'e') {
+        e.preventDefault();
+        store.toggleSelectedClipsDisabled();
         return;
       }
 

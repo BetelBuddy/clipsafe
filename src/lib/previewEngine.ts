@@ -217,7 +217,7 @@ export function createTimelinePlaybackIndex(
   const boundarySet = new Set<number>();
 
   for (const clip of Object.values(clips)) {
-    if (clip.duration <= 0) continue;
+    if (clip.disabled || clip.duration <= 0) continue;
     const te = trackMap.get(clip.trackId);
     if (!te) continue;
     const start = clip.startOnTimeline;

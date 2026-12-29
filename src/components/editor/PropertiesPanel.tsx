@@ -1,12 +1,14 @@
-import { useId, useState } from 'react';
+import { Suspense, useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
   isMediaFileOffline,
   DEFAULT_CLIP_TRANSFORM,
+  type ClipColorLabel,
   type TextClipConfig,
 } from '@/stores/editorStore';
 import { KeyframePropertyEditor } from './KeyframeTimeline';
+import { LazySilenceRemovalModal, prefetchSilenceRemovalModal } from './lazyPanels';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -17,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
-  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, VolumeX,
+  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, VolumeX, Scissors, EyeOff, Eye,
 } from 'lucide-react';
 import {
   clampTransitionDuration,
@@ -49,6 +51,15 @@ const CLIP_COLORS = [
   { value: 'hsl(188 86% 43%)', name: 'Cyan' },
 ];
 
+const CLIP_COLOR_LABEL_SWATCHES: Array<{ value: ClipColorLabel; name: string; swatchClass: string }> = [
+  { value: 'default', name: 'Default', swatchClass: 'bg-muted-foreground/40' },
+  { value: 'blue', name: 'Blue', swatchClass: 'bg-blue-500' },
+  { value: 'emerald', name: 'Emerald', swatchClass: 'bg-emerald-500' },
+  { value: 'amber', name: 'Amber', swatchClass: 'bg-amber-500' },
+  { value: 'rose', name: 'Rose', swatchClass: 'bg-rose-500' },
+  { value: 'violet', name: 'Violet', swatchClass: 'bg-violet-500' },
+];
+
 const AVAILABLE_FILTERS: Array<{
   type: string;
   label: string;
@@ -73,7 +84,7 @@ export function PropertiesPanel() {
   const {
     selection, clips, tracks, mediaFiles, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
-    duplicateClip, detachAudioFromClip,
+    duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -91,9 +102,12 @@ export function PropertiesPanel() {
       setClipTransition: s.setClipTransition,
       duplicateClip: s.duplicateClip,
       detachAudioFromClip: s.detachAudioFromClip,
+      setClipColorLabel: s.setClipColorLabel,
+      toggleSelectedClipsDisabled: s.toggleSelectedClipsDisabled,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
+  const [showSilenceModal, setShowSilenceModal] = useState(false);
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
 
@@ -116,6 +130,12 @@ export function PropertiesPanel() {
   const isLocked = Boolean(clipTrack?.locked);
   const clipMedia = mediaFiles.find((m) => m.id === selectedClip.sourceFileId);
   const isClipMediaOffline = isMediaFileOffline(clipMedia);
+  const canRemoveSilences =
+    (selectedClip.type === 'video' || selectedClip.type === 'audio') &&
+    !isClipMediaOffline &&
+    Boolean(clipMedia?.waveform?.length);
+  const isClipDisabled = Boolean(selectedClip.disabled);
+  const activeColorLabel: ClipColorLabel = selectedClip.colorLabel ?? 'default';
 
   return (
     <div className="h-full flex flex-col bg-card">
@@ -198,6 +218,43 @@ export function PropertiesPanel() {
             >
               <VolumeX className="w-3 h-3" aria-hidden="true" />
               Detach Audio
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant={isClipDisabled ? 'secondary' : 'outline'}
+            size="sm"
+            disabled={isLocked}
+            aria-pressed={isClipDisabled}
+            data-testid="toggle-clip-disabled-btn"
+            className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+            title={isClipDisabled ? 'Enable clip (Shift+E)' : 'Disable clip (Shift+E)'}
+            aria-label={isClipDisabled ? 'Enable Clip (Shift+E)' : 'Disable Clip (Shift+E)'}
+            onClick={() => toggleSelectedClipsDisabled()}
+          >
+            {isClipDisabled ? (
+              <Eye className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <EyeOff className="w-3 h-3" aria-hidden="true" />
+            )}
+            {isClipDisabled ? 'Enable Clip' : 'Disable Clip'}
+          </Button>
+          {canRemoveSilences && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isLocked}
+              data-testid="remove-silences-btn"
+              className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+              title="Auto-detect and cut silent pauses from this clip"
+              aria-label="Remove Silences"
+              onMouseEnter={() => { void prefetchSilenceRemovalModal(); }}
+              onFocus={() => { void prefetchSilenceRemovalModal(); }}
+              onClick={() => setShowSilenceModal(true)}
+            >
+              <Scissors className="w-3 h-3" aria-hidden="true" />
+              Remove Silences
             </Button>
           )}
         </div>
@@ -638,6 +695,38 @@ export function PropertiesPanel() {
           <KeyframePropertyEditor clipId={clipId} />
         </div>
 
+        {/* Clip color label */}
+        <div className="pt-2 border-t border-border/60">
+          <span id={`${baseId}-color-label`} className="text-3xs font-semibold uppercase text-muted-foreground block mb-1.5">
+            Color Label
+          </span>
+          <div
+            role="group"
+            aria-labelledby={`${baseId}-color-label`}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {CLIP_COLOR_LABEL_SWATCHES.map((swatch) => {
+              const isActive = activeColorLabel === swatch.value;
+              return (
+                <button
+                  key={swatch.value}
+                  type="button"
+                  disabled={isLocked}
+                  aria-pressed={isActive}
+                  aria-label={`Set clip color label to ${swatch.name}`}
+                  data-testid={`color-label-${swatch.value}`}
+                  onClick={() => setClipColorLabel(clipId, swatch.value)}
+                  className={cn(
+                    'min-w-6 min-h-6 w-6 h-6 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+                    swatch.swatchClass,
+                    isActive ? 'border-foreground scale-110' : 'border-transparent hover:scale-105',
+                  )}
+                />
+              );
+            })}
+          </div>
+        </div>
+
         {/* Clip color */}
         <div className="pt-2 border-t border-border/60">
           <span id={`${baseId}-color`} className="text-3xs font-semibold uppercase text-muted-foreground block mb-1.5">Clip Color</span>
@@ -666,6 +755,15 @@ export function PropertiesPanel() {
         </div>
         </fieldset>
       </div>
+      {showSilenceModal && (
+        <Suspense fallback={null}>
+          <LazySilenceRemovalModal
+            open={showSilenceModal}
+            onOpenChange={setShowSilenceModal}
+            clipId={clipId}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

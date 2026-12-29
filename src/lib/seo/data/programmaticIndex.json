@@ -482,5 +482,49 @@
     "subtitle": "Generate accurate, timestamped .srt subtitle files directly in your browser using local Whisper AI—no cloud uploads, no API keys, and completely private.",
     "sourceFormat": "Video or Audio File (MP4 / MOV / WebM / MP3 / WAV)",
     "targetFormat": "Timestamped SubRip (.srt) / WebVTT (.vtt) Subtitles"
+  },
+  {
+    "path": "/guides/remove-silence-and-pauses-from-video-free",
+    "routeType": "guides",
+    "slug": "remove-silence-and-pauses-from-video-free",
+    "title": "Remove Silence and Pauses from Video Free (Auto-Cut Dead Air, No Upload) | ClipSafe",
+    "description": "Automatically detect and cut silent pauses and dead air from talking-head videos, podcasts, and tutorials directly in your browser. Adjust dB threshold, minimum pause length, speech padding, and ripple close gaps with zero uploads.",
+    "h1": "Remove Silence and Pauses from Video Free (Zero Uploads)",
+    "subtitle": "Tighten talking-head videos, tutorials, and podcast recordings in one click by automatically cutting silent dead air—100% locally in your browser.",
+    "sourceFormat": "Raw Video or Audio with Dead Air (MP4 / MOV / WebM / WAV)",
+    "targetFormat": "Tightly Paced Video with Silences Auto-Cut (No Watermark)"
+  },
+  {
+    "path": "/guides/normalize-video-audio-volume-lufs-online",
+    "routeType": "guides",
+    "slug": "normalize-video-audio-volume-lufs-online",
+    "title": "Normalize Video Audio Volume (LUFS) Online Free — No Upload | ClipSafe",
+    "description": "Normalize quiet or uneven video audio to broadcast-standard EBU R128 / LUFS loudness directly in your browser using FFmpeg.wasm loudnorm. Zero uploads, zero watermarks, works offline.",
+    "h1": "Normalize Video Audio Volume (LUFS) Online Without Uploading",
+    "subtitle": "Balance quiet voiceovers and uneven mic levels to consistent YouTube, podcast, and social loudness targets—100% locally in your browser.",
+    "sourceFormat": "Quiet or Uneven Video Audio (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Loudness-Normalized Video (EBU R128 / LUFS Balanced)"
+  },
+  {
+    "path": "/guides/reverse-video-online-without-uploading",
+    "routeType": "guides",
+    "slug": "reverse-video-online-without-uploading",
+    "title": "Reverse Video Online Without Uploading (Free, No Watermark) | ClipSafe",
+    "description": "Play any MP4, MOV, or WebM video backwards with synchronized reversed audio directly in your browser using FFmpeg.wasm. 100% private, zero uploads, zero watermarks, works offline.",
+    "h1": "Reverse Video Online Without Uploading (Zero Watermarks)",
+    "subtitle": "Play clips and audio backwards for creative rewind effects, boomerang loops, and social edits—100% locally in your browser.",
+    "sourceFormat": "Forward Video Clip (MP4 / MOV / WebM)",
+    "targetFormat": "Reversed Video Clip with Optional Reversed Audio (MP4)"
+  },
+  {
+    "path": "/guides/convert-mkv-to-mp4-privately-in-browser",
+    "routeType": "guides",
+    "slug": "convert-mkv-to-mp4-privately-in-browser",
+    "title": "Convert MKV to MP4 Privately in Browser (OBS & Matroska, No Upload) | ClipSafe",
+    "description": "Convert OBS Studio .mkv recordings and Matroska videos to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no file-size paywalls, works offline.",
+    "h1": "Convert MKV to MP4 Privately in Your Browser (Zero Uploads)",
+    "subtitle": "Turn OBS Studio .mkv screen recordings and Matroska videos into universally compatible MP4 files for Premiere, iPhone, Discord, and YouTube—100% locally.",
+    "sourceFormat": "MKV / Matroska Video (OBS Recordings, HEVC/H.264)",
+    "targetFormat": "Universal MP4 (H.264 / AAC — Premiere, iOS, Web Ready)"
   }
 ]

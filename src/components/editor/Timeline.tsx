@@ -179,6 +179,14 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
   );
 }
 
+const COLOR_LABEL_STYLES: Record<string, { border: string; header: string }> = {
+  blue: { border: 'border-blue-400/80', header: 'bg-blue-500/35' },
+  emerald: { border: 'border-emerald-400/80', header: 'bg-emerald-500/35' },
+  amber: { border: 'border-amber-400/80', header: 'bg-amber-500/35' },
+  rose: { border: 'border-rose-400/80', header: 'bg-rose-500/35' },
+  violet: { border: 'border-violet-400/80', header: 'bg-violet-500/35' },
+};
+
 export const TimelineClip = memo(function TimelineClip({
   clipId, trackLabel, zoom, duration, locked, muted = false,
   onSelect, onOpenContextMenu, onDragStart,
@@ -257,19 +265,24 @@ export const TimelineClip = memo(function TimelineClip({
   const leftMax = Number(Math.max(0, clip.startOnTimeline + clip.duration - 0.1).toFixed(2));
   const rightMin = Number((clip.startOnTimeline + 0.1).toFixed(2));
   const rightMax = Number(Math.max(duration, clipEnd).toFixed(2));
+  const isDisabled = Boolean(clip.disabled);
+  const labelTint = clip.colorLabel && clip.colorLabel !== 'default' ? COLOR_LABEL_STYLES[clip.colorLabel] : undefined;
 
   return (
     <div
+      data-color-label={clip.colorLabel ?? 'default'}
+      data-disabled={isDisabled ? 'true' : undefined}
       className={cn(
         'absolute top-1 bottom-1 rounded-md text-3xs font-medium overflow-visible select-none group border transition-shadow',
-        locked ? 'cursor-not-allowed opacity-70 border-border' : 'border-white/15',
+        locked ? 'cursor-not-allowed opacity-70 border-border' : labelTint ? labelTint.border : 'border-white/15',
+        isDisabled && 'grayscale-[40%]',
         isSelected ? 'ring-2 ring-amber-400 shadow-lg z-10' : 'hover:ring-1 hover:ring-primary/60',
       )}
       style={{
         left: clip.startOnTimeline * zoom,
         width,
         backgroundColor: clip.color,
-        opacity: Math.max(0.35, clip.opacity ?? 1),
+        opacity: isDisabled ? 0.42 : Math.max(0.35, clip.opacity ?? 1),
       }}
     >
       {/* Main focusable clip body (sibling to trim sliders to avoid nested interactive roles) */}
@@ -277,7 +290,7 @@ export const TimelineClip = memo(function TimelineClip({
         tabIndex={0}
         role="button"
         aria-pressed={isSelected}
-        aria-label={`${clip.label} on track ${trackLabel}, starts at ${clip.startOnTimeline.toFixed(2)}s, duration ${clip.duration.toFixed(2)}s`}
+        aria-label={`${clip.label} on track ${trackLabel}, starts at ${clip.startOnTimeline.toFixed(2)}s, duration ${clip.duration.toFixed(2)}s${isDisabled ? ', disabled' : ''}`}
         className={cn(
           'relative w-full h-full rounded-md overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
@@ -290,6 +303,18 @@ export const TimelineClip = memo(function TimelineClip({
         onMouseDown={(e) => { if (e.button === 0 && !locked) onDragStart(e, clip); }}
         onKeyDown={handleClipKeyDown}
       >
+        {/* Disabled diagonal stripe overlay */}
+        {isDisabled && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-[5]"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(-45deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 4px, transparent 4px, transparent 8px)',
+            }}
+          />
+        )}
+
         {/* Thumbnail strip background for video/image clips */}
         {thumbnailUrl && (
           <div
@@ -306,14 +331,22 @@ export const TimelineClip = memo(function TimelineClip({
               trimStart={clip.trimStart}
               clipDuration={clip.duration}
               sourceDuration={clip.sourceDuration}
-              muted={muted || clip.volume === 0}
+              muted={muted || clip.volume === 0 || isDisabled}
               targetBars={Math.max(8, Math.min(48, Math.floor(width / 4)))}
             />
           </Suspense>
         )}
 
-        <div className="relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none">
+        <div className={cn('relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none', labelTint?.header)}>
           <span className="truncate font-semibold">{clip.label}</span>
+          {isDisabled && (
+            <span
+              data-testid="clip-disabled-badge"
+              className="text-3xs bg-black/65 px-1 rounded uppercase tracking-tight flex-shrink-0"
+            >
+              Disabled
+            </span>
+          )}
           {clip.speed !== 1 && <span className="text-3xs bg-black/40 px-1 rounded">{clip.speed}×</span>}
           {clip.filters.length > 0 && (
             <span className="text-3xs bg-black/40 px-1 rounded">{clip.filters.length}fx</span>

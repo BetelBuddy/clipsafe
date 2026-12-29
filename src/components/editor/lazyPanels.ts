@@ -179,6 +179,12 @@ const mediaBinGuardBannerPanel = createLazyPanel(() =>
   })),
 );
 
+const silenceRemovalModalPanel = createLazyPanel(() =>
+  import('./SilenceRemovalModal').then((m) => ({
+    default: m.SilenceRemovalModal,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -227,3 +233,5 @@ export const LazyTransitionSeamDialog = transitionSeamDialogPanel.Component;
 export const LazyOfflineMediaBanner = offlineMediaBannerPanel.Component;
 export const LazyDraftAutosaveController = draftAutosaveControllerPanel.Component;
 export const LazyMediaBinGuardBanner = mediaBinGuardBannerPanel.Component;
+export const LazySilenceRemovalModal = silenceRemovalModalPanel.Component;
+export const prefetchSilenceRemovalModal = silenceRemovalModalPanel.prefetch;

@@ -22,6 +22,18 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error
 
 export type TrackType = 'video' | 'audio' | 'text' | 'overlay';
 export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
+export type ClipColorLabel = 'default' | 'blue' | 'emerald' | 'amber' | 'rose' | 'violet';
+
+export const CLIP_COLOR_LABELS: readonly ClipColorLabel[] = [
+  'default',
+  'blue',
+  'emerald',
+  'amber',
+  'rose',
+  'violet',
+] as const;
+
+const VALID_CLIP_COLOR_LABEL_SET = new Set<string>(CLIP_COLOR_LABELS);
 
 export const ASPECT_RATIO_DIMENSIONS: Record<AspectRatio, { width: number; height: number; label: string }> = {
   '16:9': { width: 1920, height: 1080, label: '16:9 Landscape' },
@@ -79,6 +91,8 @@ export interface Clip {
   sourceDuration?: number;
   filters: FilterConfig[];
   color: string;
+  colorLabel?: ClipColorLabel;
+  disabled?: boolean;
   label: string;
   opacity: number;
   volume: number;
@@ -235,6 +249,13 @@ interface EditorState {
   selectAdjacentClip: (direction: 'prev' | 'next') => void;
   announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
+  applySilenceCuts: (
+    clipId: string,
+    keepSegments: Array<{ start: number; end: number }>,
+    ripple?: boolean,
+  ) => number;
+  setClipColorLabel: (clipId: string, colorLabel: ClipColorLabel) => void;
+  toggleSelectedClipsDisabled: () => void;
   insertFreezeFrame: (file: File, blobUrl: string, durationSec?: number) => string | null;
   detachAudioFromClip: (clipId: string) => string | null;
   duplicateClip: (clipId: string) => string | null;
@@ -1259,6 +1280,198 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       clips: { ...st.clips, [targetClip!.id]: leftClip, [rightClip.id]: rightClip },
       selection: [rightClip.id],
     }));
+  },
+
+  applySilenceCuts: (clipId, keepSegments, ripple = true) => {
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip) return 0;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return 0;
+    }
+    if (!Array.isArray(keepSegments) || keepSegments.length === 0) return 0;
+
+    const validSegments = keepSegments
+      .map((seg) => ({
+        start: Math.max(0, Math.min(clip.duration, Number.isFinite(seg.start) ? seg.start : 0)),
+        end: Math.max(0, Math.min(clip.duration, Number.isFinite(seg.end) ? seg.end : 0)),
+      }))
+      .filter((seg) => seg.end - seg.start >= 0.05)
+      .sort((a, b) => a.start - b.start);
+
+    if (validSegments.length === 0) return 0;
+
+    const shouldRipple = ripple !== false;
+    const speed = clampClipSpeed(clip.speed);
+    const oldEnd = clip.startOnTimeline + clip.duration;
+    let createdCount = 0;
+
+    set((s) => {
+      const current = s.clips[clipId];
+      if (!current) return s;
+      const currentTrack = s.tracks.find((t) => t.id === current.trackId);
+      if (currentTrack?.locked) return s;
+
+      const historyPatch = buildHistoryState(s, 'Remove silences');
+      const nextClips: Record<string, Clip> = {};
+
+      let cursor = current.startOnTimeline;
+      const newIds: string[] = [];
+
+      validSegments.forEach((seg, idx) => {
+        const segDuration = Number((seg.end - seg.start).toFixed(3));
+        const segTrimStart = Number((current.trimStart + seg.start * speed).toFixed(3));
+        const segTrimEnd = Number((segTrimStart + segDuration * speed).toFixed(3));
+        const segStartOnTimeline = shouldRipple
+          ? Number(cursor.toFixed(3))
+          : Number((current.startOnTimeline + seg.start).toFixed(3));
+        if (shouldRipple) {
+          cursor = Number((cursor + segDuration).toFixed(3));
+        }
+
+        const segId = idx === 0 ? current.id : genId();
+        newIds.push(segId);
+        nextClips[segId] = {
+          ...current,
+          id: segId,
+          startOnTimeline: segStartOnTimeline,
+          trimStart: segTrimStart,
+          trimEnd: segTrimEnd,
+          duration: segDuration,
+          filters: current.filters.map((f) => ({
+            ...f,
+            id: genId(),
+            params: { ...f.params },
+          })),
+          transform: current.transform ? { ...current.transform } : undefined,
+          textContent: current.textContent ? { ...current.textContent } : undefined,
+          transitionIn: idx === 0 ? current.transitionIn : undefined,
+          transitionOut: idx === validSegments.length - 1 ? current.transitionOut : undefined,
+        };
+      });
+
+      const netDelta = shouldRipple
+        ? Number((current.duration - (cursor - current.startOnTimeline)).toFixed(3))
+        : 0;
+
+      for (const [cid, existing] of Object.entries(s.clips)) {
+        if (cid === clipId) continue;
+        if (
+          shouldRipple &&
+          netDelta !== 0 &&
+          existing.trackId === current.trackId &&
+          existing.startOnTimeline >= oldEnd - 0.001
+        ) {
+          nextClips[cid] = {
+            ...existing,
+            startOnTimeline: Math.max(0, Number((existing.startOnTimeline - netDelta).toFixed(3))),
+          };
+        } else {
+          nextClips[cid] = existing;
+        }
+      }
+
+      let maxEnd = 10;
+      for (const c of Object.values(nextClips)) {
+        const end = c.startOnTimeline + c.duration;
+        if (end > maxEnd) maxEnd = end;
+      }
+
+      createdCount = newIds.length;
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        selection: [newIds[0]],
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Removed silences from ${current.label}: ${newIds.length} ${newIds.length === 1 ? 'segment' : 'segments'} kept`,
+      };
+    });
+
+    return createdCount;
+  },
+
+  setClipColorLabel: (clipId, colorLabel) => {
+    if (!VALID_CLIP_COLOR_LABEL_SET.has(colorLabel)) return;
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip) return;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return;
+    }
+    const currentLabel = clip.colorLabel ?? 'default';
+    if (currentLabel === colorLabel) return;
+
+    set((s) => {
+      const current = s.clips[clipId];
+      if (!current) return s;
+      const currentTrack = s.tracks.find((t) => t.id === current.trackId);
+      if (currentTrack?.locked) return s;
+
+      const historyPatch = buildHistoryState(s, 'Change clip color label');
+      return {
+        ...historyPatch,
+        clips: {
+          ...s.clips,
+          [clipId]: {
+            ...current,
+            colorLabel,
+          },
+        },
+        liveAnnouncement: `Set ${current.label} color label to ${colorLabel}`,
+      };
+    });
+  },
+
+  toggleSelectedClipsDisabled: () => {
+    const state = get();
+    if (state.selection.length === 0) return;
+
+    const unlockedIds = state.selection.filter((id) => {
+      const c = state.clips[id];
+      if (!c) return false;
+      const track = state.tracks.find((t) => t.id === c.trackId);
+      return !track?.locked;
+    });
+
+    if (unlockedIds.length === 0) {
+      set({ liveAnnouncement: 'Selected clip track is locked' });
+      return;
+    }
+
+    const shouldDisable = unlockedIds.some((id) => !state.clips[id]?.disabled);
+
+    set((s) => {
+      const activeUnlockedIds = s.selection.filter((id) => {
+        const c = s.clips[id];
+        if (!c) return false;
+        const track = s.tracks.find((t) => t.id === c.trackId);
+        return !track?.locked;
+      });
+      if (activeUnlockedIds.length === 0) return s;
+
+      const historyPatch = buildHistoryState(
+        s,
+        shouldDisable ? 'Disable clip(s)' : 'Enable clip(s)',
+      );
+      const nextClips = { ...s.clips };
+      for (const id of activeUnlockedIds) {
+        const existing = nextClips[id];
+        if (!existing) continue;
+        nextClips[id] = {
+          ...existing,
+          disabled: shouldDisable,
+        };
+      }
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        liveAnnouncement: `${shouldDisable ? 'Disabled' : 'Enabled'} ${activeUnlockedIds.length} ${activeUnlockedIds.length === 1 ? 'clip' : 'clips'}`,
+      };
+    });
   },
 
   insertFreezeFrame: (file, blobUrl, durationSec = 3) => {
