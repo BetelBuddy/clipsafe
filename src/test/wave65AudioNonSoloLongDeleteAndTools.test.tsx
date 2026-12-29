@@ -351,7 +351,9 @@ describe('Wave 65 (440 Routes): selectClipsWithAudio, selectClipsOnNonSoloTracks
 
     const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
     const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-    expect(llmsTxt).toContain('440 prerendered routes');
-    expect(llmsFullTxt).toContain('440 static SEO/AEO routes');
+    const prerenderMatch = llmsTxt.match(/(\d+)\s+prerendered routes/);
+    const staticMatch = llmsFullTxt.match(/(\d+)\s+static SEO\/AEO routes/);
+    expect(Number(prerenderMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(440);
+    expect(Number(staticMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(440);
   });
 });

@@ -2506,5 +2506,49 @@
     "subtitle": "Reframe horizontal clips for vertical feeds, square carousels, or off-center subjects using 4 one-click presets (TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, Vertical 9:16 Left Subject)—zero uploads.",
     "sourceFormat": "Widescreen 16:9, 4K, or Landscape MP4/MOV/WebM Video Clip",
     "targetFormat": "Exact Even-Dimension 9:16 Vertical, 1:1 Square, 4:5 Portrait, or 16:9 Cropped Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+    "routeType": "guides",
+    "slug": "export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+    "title": "Export FCPXML 1.10, CMX 3600 EDL & OTIO From Browser Video Editor | ClipSafe",
+    "description": "Round-trip multi-track timelines between ClipSafe, Final Cut Pro, DaVinci Resolve, and Premiere Pro using client-side FCPXML 1.10, CMX 3600 EDL, and OpenTimelineIO (.otio) with zero uploads.",
+    "h1": "Export FCPXML, CMX 3600 EDL & OpenTimelineIO (.otio) Directly From Your Browser",
+    "subtitle": "Assemble rough cuts locally in ClipSafe and hand off frame-accurate timelines with markers, tracks, and clip timings to Final Cut Pro, DaVinci Resolve, Premiere Pro, or Blender—100% client-side with zero uploads.",
+    "sourceFormat": "Multi-Track ClipSafe Timeline With Video/Audio Tracks, Trims, Gaps & Chapter Markers",
+    "targetFormat": "Valid FCPXML 1.10 (.fcpxml), CMX 3600 EDL (.edl), or OpenTimelineIO (.otio) Project File (Zero Uploads)"
+  },
+  {
+    "path": "/guides/hardware-accelerated-webcodecs-video-export-browser-privately",
+    "routeType": "guides",
+    "slug": "hardware-accelerated-webcodecs-video-export-browser-privately",
+    "title": "Hardware-Accelerated WebCodecs Video Export in Browser Privately | ClipSafe",
+    "description": "Export 1080p and 4K MP4/WebM videos up to 10x faster using hardware-accelerated WebCodecs + Mediabunny locally in your browser, with automatic FFmpeg.wasm fallback and zero uploads.",
+    "h1": "Hardware-Accelerated WebCodecs Video Export in Your Browser — 100% Privately",
+    "subtitle": "Bypass slow CPU-only software encoding with GPU-accelerated WebCodecs VideoEncoder and zero-dependency Mediabunny MP4/WebM muxing—falling back seamlessly to FFmpeg.wasm whenever needed.",
+    "sourceFormat": "Multi-Track 1080p/4K Browser Timeline With Cuts, Speed Changes & Audio",
+    "targetFormat": "Hardware-Encoded MP4 (H.264/AAC) or WebM (VP9/Opus) Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+    "routeType": "guides",
+    "slug": "use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+    "title": "Edit Giant 4K Video Projects With Proxy Media & Virtualized Timeline | ClipSafe",
+    "description": "Scrub 500+ clip timelines and heavy 4K camera files smoothly at 60fps in your browser using ClipSafe's O(visible) virtualized timeline, LRU thumbnail filmstrips, and 1-click 540p/720p Proxy Mode.",
+    "h1": "Use 4K Proxy Media & a Virtualized Timeline for Giant Video Projects in Browser",
+    "subtitle": "Edit long-form podcasts, multi-camera documentaries, and 4K camera footage at 60fps with O(visible) timeline culling, bounded LRU filmstrip caching, and a 1-click Proxy / Original toggle—100% locally.",
+    "sourceFormat": "Large 4K MP4/MOV Camera Files & Multi-Track Timelines With Hundreds of Clips",
+    "targetFormat": "60fps Responsive Timeline Scrubbing With Full-Resolution Master Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+    "routeType": "guides",
+    "slug": "grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+    "title": "Grade Video With 3D .cube LUT, Waveform, Vectorscope & LUFS Meters | ClipSafe",
+    "description": "Color grade video in your browser with WebGL2 GPU 3D .cube LUTs, Lift/Gamma/Gain wheels, live Rec.709 Waveform/Parade/Histogram/Vectorscope scopes, and stereo dBFS/LUFS audio meters—zero uploads.",
+    "h1": "Grade Video With 3D .cube LUTs, Broadcast Scopes & LUFS Meters in Your Browser",
+    "subtitle": "Monitor exposure and skin tones with Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope displays, apply standards-compliant .cube 3D LUTs on WebGL2 GPU, and verify -14 LUFS YouTube loudness—100% locally.",
+    "sourceFormat": "Log, Rec.709, or Smartphone Video Footage Needing Color Grading & Loudness Verification",
+    "targetFormat": "Balanced Rec.709 Graded Video With Broadcast-Safe Exposure & Target LUFS Audio (Zero Uploads)"
   }
 ]

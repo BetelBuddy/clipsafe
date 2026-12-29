@@ -14,6 +14,7 @@ import {
   LazyAiChat,
   LazyAudioMeterBar,
   LazyCaptionsPanel,
+  LazyKeyframeGraphPanel,
   LazyMediaBin,
   LazyPropertiesPanel,
   LazyToolsEffectsPanel,
@@ -21,6 +22,7 @@ import {
   prefetchAiChat,
   prefetchAudioMeterBar,
   prefetchCaptionsPanel,
+  prefetchKeyframeGraphPanel,
   prefetchToolsEffectsPanel,
   prefetchVideoScopesPanel,
 } from './lazyPanels';
@@ -83,6 +85,7 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
   const [showScopes, setShowScopes] = useState<boolean>(initialState.presetId === 'color');
   const [showAudioMeter, setShowAudioMeter] = useState<boolean>(initialState.presetId === 'audio');
+  const [showKeyframeGraph, setShowKeyframeGraph] = useState<boolean>(false);
   const { proxyMode, toggleProxyMode, readyProxyCount, generatingProxyCount } = useEditorStore(
     useShallow((s) => {
       let ready = 0;
@@ -428,6 +431,24 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </button>
           <button
             type="button"
+            data-testid="toggle-keyframe-graph"
+            aria-pressed={showKeyframeGraph}
+            aria-label={showKeyframeGraph ? 'Hide Keyframe Curves' : 'Show Keyframe Curves'}
+            title="Toggle cubic-bezier keyframe curve graph editor"
+            onClick={() => setShowKeyframeGraph((v) => !v)}
+            onPointerEnter={prefetchKeyframeGraphPanel}
+            onFocus={prefetchKeyframeGraphPanel}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              showKeyframeGraph
+                ? 'border-primary/50 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>Curves</span>
+          </button>
+          <button
+            type="button"
             data-testid="toggle-audio-meter"
             aria-pressed={showAudioMeter}
             aria-label={showAudioMeter ? 'Hide Audio Meter' : 'Show Audio Meter'}
@@ -504,8 +525,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         </div>
       </div>
 
-      {/* Optional Lazy Broadcast Scopes & Stereo Audio Meter Dock */}
-      {(showScopes || showAudioMeter) && (
+      {/* Optional Lazy Broadcast Scopes, Keyframe Curve Graph & Stereo Audio Meter Dock */}
+      {(showScopes || showAudioMeter || showKeyframeGraph) && (
         <div
           data-testid="studio-telemetry-dock"
           className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-border bg-muted/10 flex-shrink-0"
@@ -514,6 +535,13 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
             <div className="flex-1 min-w-[260px] max-w-md">
               <LazyPanelBoundary panelName="Video Scopes">
                 <LazyVideoScopesPanel onClose={() => setShowScopes(false)} />
+              </LazyPanelBoundary>
+            </div>
+          )}
+          {showKeyframeGraph && (
+            <div className="flex-1 min-w-[280px] max-w-lg">
+              <LazyPanelBoundary panelName="Keyframe Curves">
+                <LazyKeyframeGraphPanel onClose={() => setShowKeyframeGraph(false)} />
               </LazyPanelBoundary>
             </div>
           )}

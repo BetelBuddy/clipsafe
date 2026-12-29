@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatTimecode } from '@/lib/formatBytes';
+import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -695,6 +697,57 @@ export function ToolBarOverflowMenu({
     }
     return count;
   });
+
+  const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
+    const state = useEditorStore.getState();
+    const safeBase =
+      (state.projectName || 'clipsafe-project')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'clipsafe-project';
+
+    let content: string;
+    let ext: string;
+    let mimeType: string;
+    let label: string;
+
+    if (format === 'fcpxml') {
+      content = exportToFcpxml(state, { fps: state.fps });
+      ext = 'fcpxml';
+      mimeType = 'application/xml;charset=utf-8';
+      label = 'FCPXML (.fcpxml)';
+    } else if (format === 'edl') {
+      content = exportToCmx3600Edl(state, { fps: state.fps, title: state.projectName });
+      ext = 'edl';
+      mimeType = 'text/plain;charset=utf-8';
+      label = 'EDL (.edl)';
+    } else {
+      content = exportToOtio(state, { fps: state.fps });
+      ext = 'otio';
+      mimeType = 'application/json;charset=utf-8';
+      label = 'OTIO (.otio)';
+    }
+
+    if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const blob = new Blob([content], { type: mimeType });
+      const rawUrl = URL.createObjectURL(blob);
+      const safeUrl = toSafeBlobUrl(rawUrl);
+      if (safeUrl) {
+        const anchor = document.createElement('a');
+        anchor.href = safeUrl;
+        anchor.download = `${safeBase}.${ext}`;
+        anchor.rel = 'noopener';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(rawUrl), 1000);
+    }
+
+    const message = `Exported ${label} timeline`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
 
   const handleCopyPlayheadTimecode = () => {
     const state = useEditorStore.getState();
@@ -1778,6 +1831,24 @@ export function ToolBarOverflowMenu({
         <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Captions panel
       </DropdownMenuCheckboxItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+        Pro NLE Interchange
+      </DropdownMenuLabel>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('fcpxml')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export FCPXML (.fcpxml)
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('edl')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export EDL (.edl)
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('otio')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export OTIO (.otio)
+      </DropdownMenuItem>
 
       <DropdownMenuSeparator />
 

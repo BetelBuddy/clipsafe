@@ -1,0 +1,73 @@
+{
+  "path": "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+  "routeType": "guides",
+  "slug": "use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Giant-Timeline Editor",
+  "secondaryCtaPath": "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+  "secondaryCtaLabel": "Read FCPXML / EDL / OTIO Guide",
+  "title": "Edit Giant 4K Video Projects With Proxy Media & Virtualized Timeline | ClipSafe",
+  "description": "Scrub 500+ clip timelines and heavy 4K camera files smoothly at 60fps in your browser using ClipSafe's O(visible) virtualized timeline, LRU thumbnail filmstrips, and 1-click 540p/720p Proxy Mode.",
+  "h1": "Use 4K Proxy Media & a Virtualized Timeline for Giant Video Projects in Browser",
+  "subtitle": "Edit long-form podcasts, multi-camera documentaries, and 4K camera footage at 60fps with O(visible) timeline culling, bounded LRU filmstrip caching, and a 1-click Proxy / Original toggle—100% locally.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor) and import your 4K footage. ClipSafe automatically virtualizes your timeline so only visible clips and SMPTE ruler ticks render in the DOM, caches filmstrip thumbnails in a bounded 240-entry LRU cache, and lets you toggle Proxy Mode in the Studio Workspace bar for effortless 540p/720p scrubbing while exports always render from your full-resolution Original masters.",
+  "sourceFormat": "Large 4K MP4/MOV Camera Files & Multi-Track Timelines With Hundreds of Clips",
+  "targetFormat": "60fps Responsive Timeline Scrubbing With Full-Resolution Master Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Timeline Performance on 500+ Clips",
+      "from": "Mounting every clip and tick into the DOM, causing sluggish zooming and scrolling",
+      "to": "rAF-throttled O(visible) viewport culling + adaptive SMPTE ruler ticks"
+    },
+    {
+      "aspect": "4K Playback & Scrubbing",
+      "from": "Dropped frames and browser memory spikes decoding heavy 4K H.265/ProRes streams",
+      "to": "1-click Proxy / Original toggle with lightweight 540p/720p edit proxies and full-res master export"
+    },
+    {
+      "aspect": "Thumbnail Memory Safety",
+      "from": "Unbounded ObjectURL leaks crashing tabs on hour-long timelines",
+      "to": "Bounded 240-entry LRU filmstrip cache with automatic ObjectURL/ImageBitmap eviction"
+    }
+  ],
+  "pitfalls": [
+    "Proxy Mode affects live preview scrubbing only—when you export your final video, ClipSafe always reads your Original high-resolution source files.",
+    "Use Pro NLE edit tool shortcuts (V Select, B Blade, R Ripple, N Roll, Y Slip, U Slide, G Range) and hover skimming to fly through long timelines without losing playhead position.",
+    "Group multi-track intros or lower-third stacks into Compound Clips (Editor Tools → Create Compound Clip) to keep giant timelines clean and modular."
+  ],
+  "howTo": [
+    {
+      "name": "Import 4K footage into the Media Bin",
+      "text": "Drop your local 4K/1080p clips into /editor—files stay on your device with zero cloud uploading."
+    },
+    {
+      "name": "Toggle Proxy Mode for buttery-smooth scrubbing",
+      "text": "Click the Original / Proxy button in the Studio Workspace bar to switch playback to lightweight edit proxies while keeping original masters linked for export."
+    },
+    {
+      "name": "Edit at 60fps with virtualized timeline tools",
+      "text": "Zoom, scrub, hover-skim, and use Ripple (R), Roll (N), Slip (Y), and Slide (U) tools across hundreds of clips without DOM lag."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Proxy Mode lower the quality of my final exported video?",
+      "answer": "No. Proxy files are used exclusively for smooth timeline scrubbing and preview playback; final exports always render directly from your full-resolution original master media."
+    },
+    {
+      "question": "How does ClipSafe handle timelines with 500+ clips without freezing?",
+      "answer": "ClipSafe's timeline virtualizer computes visible clip windows and adaptive SMPTE ruler ticks in O(visible) time, paired with a bounded 240-entry LRU thumbnail cache that revokes unused ObjectURLs automatically."
+    },
+    {
+      "question": "Are my 4K proxy files stored in the cloud?",
+      "answer": "Never. Proxy generation and playback happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/hardware-accelerated-webcodecs-video-export-browser-privately",
+    "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+  "routeType": "guides",
+  "slug": "grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Color & Scopes Studio",
+  "secondaryCtaPath": "/guides/hardware-accelerated-webcodecs-video-export-browser-privately",
+  "secondaryCtaLabel": "Read WebCodecs Hardware Export Guide",
+  "title": "Grade Video With 3D .cube LUT, Waveform, Vectorscope & LUFS Meters | ClipSafe",
+  "description": "Color grade video in your browser with WebGL2 GPU 3D .cube LUTs, Lift/Gamma/Gain wheels, live Rec.709 Waveform/Parade/Histogram/Vectorscope scopes, and stereo dBFS/LUFS audio meters—zero uploads.",
+  "h1": "Grade Video With 3D .cube LUTs, Broadcast Scopes & LUFS Meters in Your Browser",
+  "subtitle": "Monitor exposure and skin tones with Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope displays, apply standards-compliant .cube 3D LUTs on WebGL2 GPU, and verify -14 LUFS YouTube loudness—100% locally.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor) and switch to the Color workspace preset (or click Scopes and Meter in the Studio Workspace bar). ClipSafe renders live Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope scopes with crushed-black and clipped-highlight readouts, evaluates Adobe .cube 3D LUTs via WebGL2 TEXTURE_3D (with automatic 2D Canvas fallback), and displays stereo dBFS/LUFS loudness meters with 0 dBFS clipping alerts—100% locally.",
+  "sourceFormat": "Log, Rec.709, or Smartphone Video Footage Needing Color Grading & Loudness Verification",
+  "targetFormat": "Balanced Rec.709 Graded Video With Broadcast-Safe Exposure & Target LUFS Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Color Grading Accuracy",
+      "from": "Guessing exposure and white balance by eye on uncalibrated laptop screens",
+      "to": "Live Rec.709 Waveform, RGB Parade, Histogram & Vectorscope with 123° skin-tone I-line"
+    },
+    {
+      "aspect": "3D .cube LUT Pipeline",
+      "from": "Uploading Log footage to cloud LUT tools or paying for heavy desktop suites",
+      "to": "Zero-dependency WebGL2 GPU TEXTURE_3D trilinear .cube LUT engine with CPU fallback"
+    },
+    {
+      "aspect": "Broadcast & YouTube Audio Loudness",
+      "from": "Exporting clips that clip at 0 dBFS or get heavily attenuated by YouTube/podcasts",
+      "to": "Live stereo dBFS/LUFS meter with peak-hold, phase correlation, and -14/-16/-23 LUFS targets"
+    }
+  ],
+  "pitfalls": [
+    "Keep skin tones aligned along the 123° skin-tone indicator line on the Vectorscope regardless of lighting temperature.",
+    "Watch the Scopes status readout for crushed blacks (<2% luma) or clipped highlights (>98% luma) before applying high-contrast .cube LUTs.",
+    "Aim for -14 LUFS for YouTube/streaming, -16 LUFS for podcasts, and -23 LUFS for EBU R128 broadcast while avoiding red 0 dBFS clipping warnings."
+  ],
+  "howTo": [
+    {
+      "name": "Switch to the Color or Audio Studio Workspace preset",
+      "text": "Click Color in the Studio Workspace bar to auto-open Broadcast Video Scopes, or click Meter to dock the stereo dBFS/LUFS audio meter."
+    },
+    {
+      "name": "Inspect exposure and color balance on live scopes",
+      "text": "Toggle between Waveform, RGB Parade, Histogram, and Vectorscope to check black levels, white balance, and skin-tone alignment."
+    },
+    {
+      "name": "Apply .cube 3D LUTs, color looks, and verify LUFS",
+      "text": "Apply your .cube 3D LUT or Lift/Gamma/Gain adjustments, confirm stereo phase and momentary LUFS stay within target, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What .cube 3D LUT sizes does ClipSafe support?",
+      "answer": "ClipSafe's standards-compliant Adobe .cube parser supports 3D LUT grids from 2×2×2 up to 65×65×65 with custom DOMAIN_MIN/DOMAIN_MAX ranges and hardware trilinear interpolation on WebGL2."
+    },
+    {
+      "question": "What happens if WebGL2 is unavailable on my device?",
+      "answer": "ClipSafe gracefully falls back to its CPU / 2D Canvas trilinear 3D LUT and Lift/Gamma/Gain grading pipeline so grading still works reliably."
+    },
+    {
+      "question": "What LUFS targets should I use for YouTube, podcasts, and broadcast?",
+      "answer": "Use -14 LUFS for YouTube and web streaming, -16 LUFS for stereo podcasts, and -23 LUFS for EBU R128 broadcast delivery."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/hardware-accelerated-webcodecs-video-export-browser-privately",
+    "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+    "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve"
+  ]
+}

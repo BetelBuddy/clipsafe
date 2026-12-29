@@ -1,0 +1,73 @@
+{
+  "path": "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+  "routeType": "guides",
+  "slug": "export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Video Editor",
+  "secondaryCtaPath": "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+  "secondaryCtaLabel": "Read 4K Proxy Media & Giant Timeline Guide",
+  "title": "Export FCPXML 1.10, CMX 3600 EDL & OTIO From Browser Video Editor | ClipSafe",
+  "description": "Round-trip multi-track timelines between ClipSafe, Final Cut Pro, DaVinci Resolve, and Premiere Pro using client-side FCPXML 1.10, CMX 3600 EDL, and OpenTimelineIO (.otio) with zero uploads.",
+  "h1": "Export FCPXML, CMX 3600 EDL & OpenTimelineIO (.otio) Directly From Your Browser",
+  "subtitle": "Assemble rough cuts locally in ClipSafe and hand off frame-accurate timelines with markers, tracks, and clip timings to Final Cut Pro, DaVinci Resolve, Premiere Pro, or Blender—100% client-side with zero uploads.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Video Editor (/editor), open the Editor Tools overflow menu, and choose Export FCPXML (.fcpxml) for Final Cut Pro X / DaVinci Resolve, Export EDL (.edl) for universal CMX 3600 conform, or Export OTIO (.otio) for OpenTimelineIO pipelines. Every file is generated locally in milliseconds with exact rational frame timings, SMPTE timecodes, and strictly escaped XML/JSON.",
+  "sourceFormat": "Multi-Track ClipSafe Timeline With Video/Audio Tracks, Trims, Gaps & Chapter Markers",
+  "targetFormat": "Valid FCPXML 1.10 (.fcpxml), CMX 3600 EDL (.edl), or OpenTimelineIO (.otio) Project File (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Final Cut Pro & DaVinci Resolve Handoff",
+      "from": "Re-cutting an entire browser rough cut manually from scratch inside desktop NLEs",
+      "to": "1-click FCPXML 1.10 export with rational frame timings, lanes, assets, and chapter markers"
+    },
+    {
+      "aspect": "Universal Conform & Color Finishing",
+      "from": "Locked proprietary cloud project formats that trap edits behind subscriptions",
+      "to": "Standards-compliant CMX 3600 EDL (SMPTE HH:MM:SS:FF) and OpenTimelineIO (.otio) JSON"
+    },
+    {
+      "aspect": "Client-Side Privacy",
+      "from": "Uploading confidential rough cuts and project metadata to cloud interchange servers",
+      "to": "100% local in-browser serialization with zero network requests and zero file uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep original camera filenames intact in your local media folder so Final Cut Pro, DaVinci Resolve, or Premiere Pro can automatically relink exported FCPXML/EDL/OTIO references.",
+    "Verify your project frame rate (24, 25, 30, or 60 FPS) in Project Settings before exporting so rational timings and SMPTE timecodes match your finishing timeline.",
+    "Bypassed/disabled clips are intentionally omitted from interchange exports so hidden alternate takes do not clutter your conform timeline."
+  ],
+  "howTo": [
+    {
+      "name": "Build and verify your timeline in ClipSafe",
+      "text": "Assemble your video/audio tracks, trim edits, and chapter markers in /editor and confirm your project FPS in Project Settings."
+    },
+    {
+      "name": "Export FCPXML, EDL, or OTIO in one click",
+      "text": "Open the Editor Tools overflow menu, scroll to Pro NLE Interchange, and click Export FCPXML (.fcpxml), Export EDL (.edl), or Export OTIO (.otio)."
+    },
+    {
+      "name": "Import into Final Cut Pro, DaVinci Resolve, or Premiere Pro",
+      "text": "Use File → Import → XML / Timeline in your desktop NLE and point media relinking to your original local footage folder."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which NLEs open ClipSafe's FCPXML 1.10, CMX 3600 EDL, and OTIO files?",
+      "answer": "Final Cut Pro X and DaVinci Resolve natively import FCPXML 1.10; DaVinci Resolve, Premiere Pro, Avid Media Composer, and Baselight read CMX 3600 EDL; and DaVinci Resolve, Premiere Pro, Blender, and Nuke support OpenTimelineIO (.otio)."
+    },
+    {
+      "question": "Does exporting FCPXML, EDL, or OTIO upload my video or timeline data?",
+      "answer": "No. Serialization runs 100% locally in your browser using pure TypeScript with zero server requests and zero uploads."
+    },
+    {
+      "question": "Are special characters in clip names or markers safely escaped?",
+      "answer": "Yes. ClipSafe applies strict XML entity escaping (&, <, >, \", ') for FCPXML and control-character sanitization for CMX 3600 EDL."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/hardware-accelerated-webcodecs-video-export-browser-privately",
+    "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser"
+  ]
+}
