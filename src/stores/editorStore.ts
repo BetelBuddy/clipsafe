@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useKeyframeStore } from '@/stores/keyframeStore';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { calculateRescaledClipDuration } from '@/lib/speedUtils';
 import {
@@ -115,6 +116,23 @@ export function hasModifiedClipFlip(clip: Clip): boolean {
 
 export function hasModifiedClipVolume(clip: Clip): boolean {
   return Math.abs((clip.volume ?? 1) - 1) > 0.005;
+}
+
+export function isClipOverlappingRange(
+  clip: Clip,
+  inPoint: number | null,
+  outPoint: number | null,
+  duration: number,
+): boolean {
+  if (inPoint === null && outPoint === null) return false;
+  const rangeStart = inPoint !== null ? inPoint : 0;
+  const rangeEnd = outPoint !== null ? outPoint : duration;
+  if (!Number.isFinite(rangeStart) || !Number.isFinite(rangeEnd) || rangeEnd <= rangeStart + 0.005) {
+    return false;
+  }
+  const clipStart = clip.startOnTimeline;
+  const clipEnd = clip.startOnTimeline + Math.max(0, clip.duration);
+  return clipEnd > rangeStart + 0.005 && clipStart < rangeEnd - 0.005;
 }
 
 export function hasModifiedClipTransform(clip: Clip): boolean {
@@ -424,6 +442,8 @@ interface EditorState {
   resetAllClipFlips: () => number;
   selectClipsWithColorLabels: () => number;
   selectClipsWithModifiedVolume: () => number;
+  selectClipsInRange: () => number;
+  selectClipsWithKeyframes: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -3547,6 +3567,70 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({
       selection: ids,
       liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with modified volume`,
+    });
+    return ids.length;
+  },
+
+  selectClipsInRange: () => {
+    const s = get();
+    if (s.inPoint === null && s.outPoint === null) {
+      set({ liveAnnouncement: 'No In/Out range set' });
+      return 0;
+    }
+    const effectiveDuration = Object.values(s.clips).reduce(
+      (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+      s.duration,
+    );
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const overlappingClips = Object.values(s.clips)
+      .filter(
+        (c) =>
+          !lockedTrackIds.has(c.trackId) &&
+          isClipOverlappingRange(c, s.inPoint, s.outPoint, effectiveDuration),
+      )
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (overlappingClips.length === 0) {
+      set({ liveAnnouncement: 'No clips overlapping In/Out range on unlocked tracks' });
+      return 0;
+    }
+    const ids = overlappingClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} in In/Out range`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithKeyframes: () => {
+    const s = get();
+    const kfState = useKeyframeStore.getState();
+    const keyframedClipIds = new Set(kfState.keyframes.map((k) => k.clipId));
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const keyframedClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && keyframedClipIds.has(c.id))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (keyframedClips.length === 0) {
+      set({ liveAnnouncement: 'No keyframed clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = keyframedClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} keyframed ${ids.length === 1 ? 'clip' : 'clips'}`,
     });
     return ids.length;
   },

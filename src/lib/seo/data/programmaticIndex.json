@@ -1846,5 +1846,49 @@
     "subtitle": "Double or triple clip resolution with crisp Lanczos or smooth Spline scaling and controlled unsharp detail recovery using 4 one-click presets and an instant target-resolution readout—zero uploads.",
     "sourceFormat": "SD, 720p, 1080p, or Low-Resolution Screen Recording (MP4, MOV, WebM)",
     "targetFormat": "1.5×, 2×, or 3× Upscaled Video with Lanczos/Bicubic/Spline Scaling & Optional Sharpening (100% Local)"
+  },
+  {
+    "path": "/guides/select-clips-in-in-out-range-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-in-in-out-range-browser-video-editor",
+    "title": "Select Clips in In/Out Range in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked clip overlapping your active In/Out timeline range chronologically in one click inside ClipSafe—supporting closed, In-only, and Out-only ranges with live counts and zero undo clutter.",
+    "h1": "Select Clips in Your In/Out Timeline Range in One Click",
+    "subtitle": "Isolate every unlocked clip overlapping an active In/Out export or loop range chronologically across multi-track timelines—locked-track safe and selection-only, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Active In/Out Export or Loop Range",
+    "targetFormat": "Chronological Selection of Unlocked Clips Overlapping the In/Out Range (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-and-clear-keyframed-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-and-clear-keyframed-clips-browser-video-editor",
+    "title": "Select & Clear Keyframed Clips in Browser Video Editor | ClipSafe",
+    "description": "Find every unlocked clip with animation keyframes chronologically or clear all keyframes across unlocked tracks in one click inside ClipSafe—locked-track safe, with live counts and zero uploads.",
+    "h1": "Select & Clear Keyframed Clips in One Click",
+    "subtitle": "Audit every animated clip carrying position, scale, rotation, opacity, blur, or volume keyframes—or clear all unlocked keyframes in one click while protecting locked tracks, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Animated Keyframe Curves (Scale, Position, Opacity, Blur, Volume)",
+    "targetFormat": "Chronological Selection of Keyframed Clips or Cleaned Unlocked Keyframes (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-cartoon-cel-shade-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-cartoon-cel-shade-effect-to-video-online-privately",
+    "title": "Add Cartoon & Cel Shade Effect to Video Online Privately | ClipSafe",
+    "description": "Turn any video into stylized comic-book or anime cel-shaded footage using 4 curated presets (Comic Book, Anime Cel, Bold Pop Art, Soft Pastel) and a live status readout—100% locally in your browser.",
+    "h1": "Add a Cartoon & Cel-Shade Effect to Video Privately in Your Browser",
+    "subtitle": "Stylize footage with surface smoothing, color quantization levels, and vibrance boost using 4 accessible one-click presets and an instant live readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Live-Action, Vlog, Gameplay, or Screen-Recording Video (MP4, MOV, WebM)",
+    "targetFormat": "Stylized Cartoon / Cel-Shaded Video with Quantized Colors & Vibrance Boost (100% Local)"
+  },
+  {
+    "path": "/guides/deinterlace-video-yadif-presets-online-privately",
+    "routeType": "guides",
+    "slug": "deinterlace-video-yadif-presets-online-privately",
+    "title": "Deinterlace Video (YADIF) with Presets Online Privately | ClipSafe",
+    "description": "Remove horizontal combing lines from broadcast, DVD, or camcorder footage using 4 curated YADIF presets (Standard 1× Auto, Smooth 2× Bob, Broadcast TFF, DV Camcorder BFF) and a live status readout—100% locally.",
+    "h1": "Deinterlace Video (YADIF) Privately with One-Click Presets",
+    "subtitle": "Eliminate jagged interlacing artifacts from DV, VHS, DVD, and 1080i broadcast captures using 4 curated YADIF presets and an instant live readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Interlaced Broadcast (1080i), DVD (MPEG-2), VHS Capture, or MiniDV Camcorder Video",
+    "targetFormat": "Clean Progressive Video (1× Frame Rate or Smooth 2× Bob 50p/60p — 100% Local)"
   }
 ]

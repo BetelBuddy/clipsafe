@@ -146,6 +146,7 @@ export interface KeyframeState {
   updateKeyframe: (id: string, updates: Partial<Keyframe>) => void;
   removeKeyframe: (id: string) => void;
   removeClipKeyframes: (clipId: string) => void;
+  clearKeyframesForClips: (clipIds: string[]) => number;
   selectKeyframe: (id: string | null) => void;
   
   /** Returns all keyframes for a clip in O(1) time. Returned array is frozen and read-only. */
@@ -184,6 +185,29 @@ export const useKeyframeStore = create<KeyframeState>((set, get) => ({
   removeClipKeyframes: (clipId) => set((s) => ({
     keyframes: s.keyframes.filter(k => k.clipId !== clipId),
   })),
+
+  clearKeyframesForClips: (clipIds) => {
+    if (clipIds.length === 0) return 0;
+    const targetIds = new Set(clipIds);
+    const current = get();
+    const clearedClipIds = new Set<string>();
+    let clearSelection = false;
+    for (let i = 0; i < current.keyframes.length; i++) {
+      const kf = current.keyframes[i];
+      if (targetIds.has(kf.clipId)) {
+        clearedClipIds.add(kf.clipId);
+        if (current.selectedKeyframeId === kf.id) {
+          clearSelection = true;
+        }
+      }
+    }
+    if (clearedClipIds.size === 0) return 0;
+    set((s) => ({
+      keyframes: s.keyframes.filter((k) => !targetIds.has(k.clipId)),
+      selectedKeyframeId: clearSelection ? null : s.selectedKeyframeId,
+    }));
+    return clearedClipIds.size;
+  },
   
   selectKeyframe: (id) => set({ selectedKeyframeId: id }),
   

@@ -890,6 +890,19 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Comic Book', values: { levels: 5, smooth: 2, saturation: 1.5 } },
+      { label: 'Anime Cel', values: { levels: 6, smooth: 3, saturation: 1.35 } },
+      { label: 'Bold Pop Art', values: { levels: 3, smooth: 4, saturation: 1.9 } },
+      { label: 'Soft Pastel', values: { levels: 9, smooth: 2, saturation: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const levels = Math.round(clampNum(p.levels, 6, 3, 12, 0));
+      const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const tier = levels <= 4 ? 'Bold Cel' : levels >= 8 ? 'Subtle Stylized' : 'Balanced Cel';
+      return `Cartoon · ${levels} color levels · smooth ${smooth} · ${sat.toFixed(2)}× vibrance (${tier})`;
+    },
     buildArgs: (p, ext) => {
       const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);

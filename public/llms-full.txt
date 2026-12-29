@@ -806,6 +806,22 @@ Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video, and cli
 URL: https://clipsafe-edit.vercel.app/guides/upscale-video-2x-lanczos-presets-online-privately
 Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your video, and choose one of 4 curated presets—1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail. The live status readout immediately shows your projected even-rounded output resolution, scaling kernel, and sharpening strength, and FFmpeg.wasm upscales your clip 100% locally with zero uploads.
 
+### Select Clips in Your In/Out Timeline Range in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-in-in-out-range-browser-video-editor
+Set an In point (I), Out point (O), or both in ClipSafe's timeline editor (/editor), then open Editor Tools and click Select Clips in In/Out Range (N). ClipSafe selects every unlocked clip overlapping the active range chronologically by start time, track order, and clip ID, skips locked tracks, displays a live matching count and toast confirmation, and leaves your undo history untouched.
+
+### Select & Clear Keyframed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-and-clear-keyframed-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline editor (/editor) and choose Select Keyframed Clips (N) to highlight every unlocked clip that has at least one keyframe in chronological order (without pushing undo history), or click Clear All Keyframes (N) to strip animation keyframes from all unlocked clips while keeping locked tracks untouched.
+
+### Add a Cartoon & Cel-Shade Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-cartoon-cel-shade-effect-to-video-online-privately
+Open ClipSafe's Cartoon / Cel Shade tool (/app/cartoon), drop your MP4, MOV, or WebM clip, pick one of 4 one-click presets—Comic Book (5 levels), Anime Cel (6 levels), Bold Pop Art (3 levels), or Soft Pastel (9 levels)—check the live status readout, and export locally via FFmpeg.wasm without uploading your video.
+
+### Deinterlace Video (YADIF) Privately with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/deinterlace-video-yadif-presets-online-privately
+Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced clip, choose one of 4 one-click presets—Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×)—verify the mode, field order, and frame scope in the live status readout, and export progressive video locally with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

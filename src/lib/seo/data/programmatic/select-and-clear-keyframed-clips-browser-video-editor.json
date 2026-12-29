@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-and-clear-keyframed-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-and-clear-keyframed-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-in-in-out-range-browser-video-editor",
+  "secondaryCtaLabel": "Select Clips in In/Out Range Guide",
+  "title": "Select & Clear Keyframed Clips in Browser Video Editor | ClipSafe",
+  "description": "Find every unlocked clip with animation keyframes chronologically or clear all keyframes across unlocked tracks in one click inside ClipSafe—locked-track safe, with live counts and zero uploads.",
+  "h1": "Select & Clear Keyframed Clips in One Click",
+  "subtitle": "Audit every animated clip carrying position, scale, rotation, opacity, blur, or volume keyframes—or clear all unlocked keyframes in one click while protecting locked tracks, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline editor (/editor) and choose Select Keyframed Clips (N) to highlight every unlocked clip that has at least one keyframe in chronological order (without pushing undo history), or click Clear All Keyframes (N) to strip animation keyframes from all unlocked clips while keeping locked tracks untouched.",
+  "sourceFormat": "Multi-Track Timeline with Animated Keyframe Curves (Scale, Position, Opacity, Blur, Volume)",
+  "targetFormat": "Chronological Selection of Keyframed Clips or Cleaned Unlocked Keyframes (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Locating Animated Clips",
+      "from": "Clicking through clips one by one and opening the Keyframe Timeline to see which clips have motion curves",
+      "to": "Click Select Keyframed Clips (N) to select every unlocked clip with at least one keyframe chronologically"
+    },
+    {
+      "aspect": "Bulk Keyframe Cleanup",
+      "from": "Removing keyframes clip by clip across multiple video and audio tracks",
+      "to": "Click Clear All Keyframes (N) once to clear keyframes from every unlocked clip with live count and toast confirmation"
+    },
+    {
+      "aspect": "Protecting Master Animations",
+      "from": "Wiping out finished logo reveals or lower-third animations on reference tracks",
+      "to": "Both Select Keyframed Clips and Clear All Keyframes skip locked tracks automatically"
+    }
+  ],
+  "pitfalls": [
+    "Select Keyframed Clips (N) and Clear All Keyframes (N) appear in Editor Tools only when at least one unlocked clip currently has keyframes.",
+    "Lock any track containing finished keyframe animations before clicking Clear All Keyframes (N) so those keyframes remain intact.",
+    "Select Keyframed Clips (N) is selection-only and never pushes an undo snapshot."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with animations you want to keep",
+      "text": "Toggle the Lock icon on any track whose keyframes should be excluded from selection or cleanup."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Open the Editor Tools overflow menu in /editor and check the live count badge next to Select Keyframed Clips (N) and Clear All Keyframes (N)."
+    },
+    {
+      "name": "Select for review or clear in one click",
+      "text": "Use Select Keyframed Clips (N) to inspect animated clips chronologically, or Clear All Keyframes (N) to remove all unlocked keyframes with toast and screen-reader confirmation."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which keyframe properties are detected by Select Keyframed Clips?",
+      "answer": "Any clip with at least one keyframe on any animatable property—position X/Y, scale, rotation, opacity, blur, or volume—is detected."
+    },
+    {
+      "question": "Does Clear All Keyframes affect clips on locked tracks?",
+      "answer": "No. Clear All Keyframes only removes keyframes belonging to clips on unlocked tracks and leaves locked tracks untouched."
+    },
+    {
+      "question": "Does Select Keyframed Clips modify my undo history?",
+      "answer": "No. It is a selection-only action that updates your timeline selection without pushing an undo snapshot."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-in-in-out-range-browser-video-editor",
+    "/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor",
+    "/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor"
+  ]
+}

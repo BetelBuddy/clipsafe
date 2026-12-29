@@ -319,6 +319,34 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Standard 1× (Auto)', values: { mode: '0', parity: '-1', deint: 'all' } },
+      { label: 'Smooth 2× Bob', values: { mode: '1', parity: '-1', deint: 'all' } },
+      { label: 'Broadcast TFF (1×)', values: { mode: '0', parity: '0', deint: 'all' } },
+      { label: 'DV Camcorder BFF (2×)', values: { mode: '1', parity: '1', deint: 'interlaced' } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
+      const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
+      const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
+      const modeLabels = new Map<string, string>([
+        ['0', 'Send Frame (1× FPS)'],
+        ['1', 'Send Field (2× Bob)'],
+      ]);
+      const parityLabels = new Map<string, string>([
+        ['-1', 'Auto Field Order'],
+        ['0', 'Top Field First (TFF)'],
+        ['1', 'Bottom Field First (BFF)'],
+      ]);
+      const deintLabels = new Map<string, string>([
+        ['all', 'All Frames'],
+        ['interlaced', 'Interlaced Only'],
+      ]);
+      const modeName = modeLabels.get(mode) ?? 'Send Frame (1× FPS)';
+      const parityName = parityLabels.get(parity) ?? 'Auto Field Order';
+      const deintName = deintLabels.get(deint) ?? 'All Frames';
+      return `YADIF · ${modeName} · ${parityName} · ${deintName}`;
+    },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
       const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
