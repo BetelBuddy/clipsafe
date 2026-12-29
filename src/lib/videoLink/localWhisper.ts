@@ -12,6 +12,7 @@ import type {
   WhisperWorkerResponse,
 } from '@/workers/whisper.worker';
 import { sanitizeText } from './urlParser';
+import { downmixAndResampleTo16kOffThread } from '@/lib/pcmWorkerClient';
 
 export interface WhisperModelOption {
   id: string;
@@ -160,25 +161,24 @@ export async function decodeAudioTo16kMono(
     const ctx = new AudioCtx({ sampleRate: 16000 });
     try {
       const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
-      const samples = mixDownToMono(decoded);
+      const channels = extractAudioChannels(decoded);
+      const sourceSampleRate = decoded.sampleRate;
       const duration = decoded.duration;
       await ctx.close();
-      if (decoded.sampleRate === 16000) {
-        return { samples, duration };
-      }
-      const resampled = await resampleFloat32(samples, decoded.sampleRate, 16000);
-      return { samples: resampled, duration };
+      const samples = await downmixAndResampleTo16kOffThread(channels, sourceSampleRate);
+      return { samples, duration };
     } catch {
       await ctx.close();
-      // Try default sample rate AudioContext + OfflineAudioContext resample
+      // Try default sample rate AudioContext + worker downmix/resample
       const defaultCtx = new AudioCtx();
       try {
         const decoded = await defaultCtx.decodeAudioData(arrayBuffer.slice(0));
-        const mono = mixDownToMono(decoded);
+        const channels = extractAudioChannels(decoded);
+        const sourceSampleRate = decoded.sampleRate;
         const duration = decoded.duration;
         await defaultCtx.close();
-        const resampled = await resampleFloat32(mono, decoded.sampleRate, 16000);
-        return { samples: resampled, duration };
+        const samples = await downmixAndResampleTo16kOffThread(channels, sourceSampleRate);
+        return { samples, duration };
       } catch {
         await defaultCtx.close();
         throw new Error('Web Audio decode failed');
@@ -235,39 +235,13 @@ export async function decodeAudioTo16kMono(
   }
 }
 
-function mixDownToMono(audioBuffer: AudioBuffer): Float32Array {
-  if (audioBuffer.numberOfChannels === 1) {
-    return new Float32Array(audioBuffer.getChannelData(0));
+function extractAudioChannels(audioBuffer: AudioBuffer): Float32Array[] {
+  const channelCount = Math.max(1, audioBuffer.numberOfChannels || 1);
+  const channels: Float32Array[] = [];
+  for (let ch = 0; ch < channelCount; ch++) {
+    channels.push(audioBuffer.getChannelData(ch));
   }
-  const len = audioBuffer.length;
-  const out = new Float32Array(len);
-  const channels = audioBuffer.numberOfChannels;
-  for (let ch = 0; ch < channels; ch++) {
-    const data = audioBuffer.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      out[i] += data[i] / channels;
-    }
-  }
-  return out;
-}
-
-async function resampleFloat32(
-  samples: Float32Array,
-  fromRate: number,
-  toRate: number,
-): Promise<Float32Array> {
-  if (fromRate === toRate) return samples;
-  const ratio = fromRate / toRate;
-  const newLength = Math.max(1, Math.round(samples.length / ratio));
-  const out = new Float32Array(newLength);
-  for (let i = 0; i < newLength; i++) {
-    const srcIdx = i * ratio;
-    const low = Math.floor(srcIdx);
-    const high = Math.min(samples.length - 1, low + 1);
-    const frac = srcIdx - low;
-    out[i] = samples[low] * (1 - frac) + samples[high] * frac;
-  }
-  return out;
+  return channels;
 }
 
 /**

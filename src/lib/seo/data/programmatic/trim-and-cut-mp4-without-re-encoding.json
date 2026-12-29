@@ -1,0 +1,83 @@
+{
+  "path": "/guides/trim-and-cut-mp4-without-re-encoding",
+  "routeType": "guides",
+  "slug": "trim-and-cut-mp4-without-re-encoding",
+  "toolKind": "cta",
+  "ctaPath": "/app/trim",
+  "ctaLabel": "Open Instant Video Trimmer",
+  "secondaryCtaPath": "/app/extract-segment",
+  "secondaryCtaLabel": "Extract Exact Segment",
+  "title": "Trim and Cut MP4 Without Re-Encoding Online Free (Fast, No Upload) | ClipSafe",
+  "description": "Cut and trim MP4, MOV, and WebM videos in seconds directly in your browser using input-side seeking and lossless stream copy when possible. Zero uploads, zero quality loss, no watermarks.",
+  "h1": "Trim and Cut MP4 Without Re-Encoding in Your Browser",
+  "subtitle": "Snip start/end sections or extract exact highlight segments locally with fast input-side seeking—keeping original video clarity and zero uploads.",
+  "directAnswer": "ClipSafe trims MP4 and MOV videos directly in your browser using FFmpeg.wasm with fast input-side seeking (-ss/-t before -i) and stream-copy support when cuts align cleanly. Because your video is processed locally on your device without uploading to a remote server, trimming large clips takes seconds with zero watermarks and zero quality loss.",
+  "sourceFormat": "Full-Length MP4 / MOV Recording",
+  "targetFormat": "Trimmed MP4 Clip (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Trim Speed",
+      "from": "Waits minutes to upload multi-hundred-MB raw footage before cutting 10 seconds",
+      "to": "Reads locally in browser memory with input-side seeking for near-instant trimming"
+    },
+    {
+      "aspect": "Visual Quality",
+      "from": "Cloud cutters often force lossy re-encoding and add watermarks on free plans",
+      "to": "Preserves crisp H.264/AAC quality locally with zero watermarks or forced branding"
+    },
+    {
+      "aspect": "Privacy & Compliance",
+      "from": "Uploads unreleased demos, screen captures, and personal videos to third parties",
+      "to": "100% browser-side WebAssembly execution — raw footage never leaves your device"
+    },
+    {
+      "aspect": "Next-Step Editing",
+      "from": "Re-upload trimmed clip to another site to compress, caption, or convert to GIF",
+      "to": "One-click Continue in Tool chains your trimmed clip straight into Compress, GIF, or Editor"
+    }
+  ],
+  "pitfalls": [
+    "Stream-copy cuts snap to the nearest video keyframe; if you need frame-accurate cuts on non-keyframe boundaries, enable precise re-encode or split on the multi-track Editor timeline.",
+    "Always verify your start and end timestamps with the live preview scrubber before exporting long screen recordings.",
+    "For very large 4K recordings on laptops with limited RAM, trim the short segment you need first before running heavier filters or AI captions."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Trim tool",
+      "text": "Navigate to /app/trim in any modern browser—no sign-up, account, or desktop install required."
+    },
+    {
+      "name": "Drop your MP4 or MOV file",
+      "text": "Drag your video into the local drop zone (or click Try with Sample Video to test trimming immediately)."
+    },
+    {
+      "name": "Set your start and end cut points",
+      "text": "Use the range sliders or exact timestamp inputs to mark the segment you want to keep."
+    },
+    {
+      "name": "Trim and download locally",
+      "text": "Click Process to cut your MP4 via local FFmpeg.wasm with fast input-side seeking and save it immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does trimming an MP4 in ClipSafe upload my full video first?",
+      "answer": "No. ClipSafe processes the file locally in your browser using FFmpeg.wasm, so even a 500 MB recording starts trimming immediately without waiting for an upload."
+    },
+    {
+      "question": "Why does lossless stream-copy trimming sometimes shift by a fraction of a second?",
+      "answer": "Compressed MP4 video stores full frames only at keyframes (typically every 1–2 seconds). Lossless stream copy starts on the nearest keyframe; for exact frame-level cuts, ClipSafe can re-encode just the trimmed span."
+    },
+    {
+      "question": "Can I trim multiple segments and stitch them together?",
+      "answer": "Yes. Open the ClipSafe Multi-Track Editor (/editor) to split clips with the razor tool, ripple-delete unwanted sections, add xfade transitions, and export a single MP4."
+    }
+  ],
+  "relatedPaths": [
+    "/app/trim",
+    "/app/extract-segment",
+    "/editor",
+    "/guides/merge-videos-online-without-uploading",
+    "/guides/compress-large-video-for-discord-and-email"
+  ]
+}

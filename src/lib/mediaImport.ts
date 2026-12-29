@@ -5,6 +5,7 @@ import {
   groupActiveCaptionWords,
   parseSubtitleBlocks,
 } from '@/lib/subtitleUtils';
+import { computeWaveformPeaksOffThread } from '@/lib/pcmWorkerClient';
 
 type MetadataLoadStatus = 'loaded' | 'error' | 'timeout';
 
@@ -76,21 +77,14 @@ async function extractWaveformPeaks(file: File, barCount = 48): Promise<number[]
     const ctx = new AudioCtx();
     const buffer = await file.arrayBuffer();
     const decoded = await ctx.decodeAudioData(buffer.slice(0));
-    const channel = decoded.getChannelData(0);
-    const blockSize = Math.max(1, Math.floor(channel.length / barCount));
-    const peaks: number[] = [];
-    for (let i = 0; i < barCount; i++) {
-      let sum = 0;
-      const start = i * blockSize;
-      const end = Math.min(channel.length, start + blockSize);
-      for (let j = start; j < end; j++) {
-        sum += Math.abs(channel[j]);
-      }
-      peaks.push(sum / Math.max(1, end - start));
+    const channels: Float32Array[] = [];
+    const channelCount = Math.max(1, decoded.numberOfChannels || 1);
+    for (let ch = 0; ch < channelCount; ch++) {
+      channels.push(decoded.getChannelData(ch));
     }
     await ctx.close();
-    const max = Math.max(...peaks, 0.001);
-    return peaks.map((p) => Number((p / max).toFixed(2)));
+    const peaks = await computeWaveformPeaksOffThread(channels, barCount);
+    return peaks.length > 0 ? peaks : undefined;
   } catch {
     return undefined;
   }

@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Copy,
+  Download,
   Film,
   FolderOpen,
   Pencil,
   Plus,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -40,6 +43,11 @@ import {
   saveProjectToIndexedDB,
   type SavedProjectMeta,
 } from '@/lib/projectPersistence';
+import {
+  exportProjectBackup,
+  importProjectBackupToIndexedDB,
+  triggerProjectBackupDownload,
+} from '@/lib/projectBackup';
 import { formatTime } from '@/lib/formatBytes';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -110,6 +118,18 @@ async function persistActiveProjectIfNeeded(): Promise<void> {
   }
 }
 
+function readFileAsText(file: File): Promise<string> {
+  if (typeof file.text === 'function') {
+    return file.text();
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(new Error('Failed to read selected file.'));
+    reader.readAsText(file);
+  });
+}
+
 export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
   const activeProjectId = useEditorStore((s) => s.activeProjectId || s.projectId);
   const [projects, setProjects] = useState<SavedProjectMeta[]>([]);
@@ -118,6 +138,11 @@ export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [pendingDelete, setPendingDelete] = useState<SavedProjectMeta | null>(null);
+  const [importNotice, setImportNotice] = useState<{
+    projectName: string;
+    missingMediaNames: string[];
+  } | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const refreshProjects = useCallback(async () => {
     setIsLoading(true);
@@ -133,6 +158,7 @@ export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
     if (!open) {
       setRenamingId(null);
       setPendingDelete(null);
+      setImportNotice(null);
       return;
     }
     void refreshProjects();
@@ -217,6 +243,55 @@ export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
     }
   };
 
+  const handleExportProjectJson = async (project: SavedProjectMeta) => {
+    setBusyId(project.id);
+    try {
+      if (project.id === activeProjectId) {
+        await persistActiveProjectIfNeeded();
+      }
+      const exported = await exportProjectBackup(project.id);
+      if (!exported) {
+        toast.error(`Could not export "${project.projectName}"`);
+        return;
+      }
+      triggerProjectBackupDownload(exported.filename, exported.json);
+      toast.success(`Exported "${exported.filename}"`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export project JSON');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleImportProjectFile = async (file: File | null) => {
+    if (!file) return;
+    setBusyId('__import__');
+    setImportNotice(null);
+    try {
+      const rawJson = await readFileAsText(file);
+      const result = await importProjectBackupToIndexedDB(rawJson);
+      await refreshProjects();
+      if (result.missingMediaNames.length > 0) {
+        setImportNotice({
+          projectName: result.projectName,
+          missingMediaNames: result.missingMediaNames,
+        });
+        toast.success(
+          `Imported "${result.projectName}". Re-import ${result.missingMediaNames.length} local media ${result.missingMediaNames.length === 1 ? 'file' : 'files'} to relink clips.`,
+        );
+      } else {
+        toast.success(`Imported "${result.projectName}"`);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to import project JSON');
+    } finally {
+      setBusyId(null);
+      if (importInputRef.current) {
+        importInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return;
     const target = pendingDelete;
@@ -252,20 +327,73 @@ export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">
               {projects.length} {projects.length === 1 ? 'saved project' : 'saved projects'}
             </span>
-            <Button
-              size="sm"
-              className="h-8 gap-1.5 text-xs"
-              disabled={busyId !== null}
-              onClick={() => { void handleCreateBlankProject(); }}
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>New Blank Project</span>
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,.clipsafe.json,application/json"
+                className="sr-only"
+                aria-label="Import project JSON file"
+                data-testid="import-project-json-input"
+                onChange={(e) => {
+                  const selectedFile = e.target.files?.[0] ?? null;
+                  void handleImportProjectFile(selectedFile);
+                }}
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 gap-1.5 text-xs"
+                disabled={busyId !== null}
+                onClick={() => importInputRef.current?.click()}
+              >
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{busyId === '__import__' ? 'Importing...' : 'Import Project JSON'}</span>
+              </Button>
+              <Button
+                size="sm"
+                className="h-8 gap-1.5 text-xs"
+                disabled={busyId !== null}
+                onClick={() => { void handleCreateBlankProject(); }}
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>New Blank Project</span>
+              </Button>
+            </div>
           </div>
+
+          {importNotice && (
+            <div
+              role="status"
+              data-testid="import-missing-media-notice"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-foreground"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="font-medium">
+                  Imported &ldquo;{importNotice.projectName}&rdquo; — local media needs re-import
+                </p>
+                <p className="text-muted-foreground">
+                  JSON backups stay lightweight by omitting video/audio binaries. Open the project and re-import:{' '}
+                  <span className="font-mono text-foreground">
+                    {importNotice.missingMediaNames.join(', ')}
+                  </span>
+                </p>
+              </div>
+              <IconButton
+                variant="ghost"
+                className="h-6 w-6 shrink-0"
+                onClick={() => setImportNotice(null)}
+                aria-label="Dismiss import notice"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </div>
+          )}
 
           <div className="flex-1 min-h-[180px] max-h-[50vh] overflow-y-auto space-y-2 pr-1">
             {isLoading && projects.length === 0 ? (
@@ -378,6 +506,16 @@ export function ProjectsModal({ open, onOpenChange }: ProjectsModalProps) {
                         title="Rename project"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      </IconButton>
+                      <IconButton
+                        variant="ghost"
+                        className="h-7 w-7"
+                        disabled={busyId !== null}
+                        onClick={() => { void handleExportProjectJson(project); }}
+                        aria-label={`Export ${project.projectName} as JSON`}
+                        title="Export JSON backup (.clipsafe.json)"
+                      >
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
                       </IconButton>
                       <IconButton
                         variant="ghost"

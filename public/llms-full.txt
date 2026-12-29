@@ -214,6 +214,22 @@ ClipSafe compresses large videos for Discord (under 10 MB free limit) and email 
 URL: https://clipsafe-edit.vercel.app/guides/burn-srt-subtitles-into-mp4-privately
 ClipSafe burns SRT and VTT subtitles directly into MP4 videos 100% locally in your browser using FFmpeg.wasm and ASS subtitle styling. If you do not have an SRT file yet, both Captions Pro (/app/captions-pro) and the Video Editor (/editor) generate accurate word-timed SRT subtitles on-device via self-hosted Whisper ONNX (WebGPU/WebAssembly q8) with zero API keys, zero uploads, and crisp post-crop caption burn-in.
 
+### Remove Background Noise from Video Free in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-background-noise-from-video-free
+ClipSafe removes background noise from video and audio files 100% locally inside your web browser using FFmpeg.wasm FFT denoise, hum removal, and noise-gate filters. Drop any MP4, MOV, WebM, or WAV file, tune noise reduction locally with zero cloud uploads, and export clean audio with no account or watermarks.
+
+### Trim and Cut MP4 Without Re-Encoding in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/trim-and-cut-mp4-without-re-encoding
+ClipSafe trims MP4 and MOV videos directly in your browser using FFmpeg.wasm with fast input-side seeking (-ss/-t before -i) and stream-copy support when cuts align cleanly. Because your video is processed locally on your device without uploading to a remote server, trimming large clips takes seconds with zero watermarks and zero quality loss.
+
+### Extract MP3 or WAV Audio from Any Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-audio-mp3-from-video-in-browser
+ClipSafe extracts MP3, lossless WAV, or AAC audio from any MP4, MOV, MKV, or WebM video directly in your browser using local FFmpeg.wasm. Because decoding and encoding happen entirely on your device, your recordings never touch a third-party server and you can even extract audio offline once ClipSafe is loaded.
+
+### Merge Videos Online Without Uploading (100% Local)
+URL: https://clipsafe-edit.vercel.app/guides/merge-videos-online-without-uploading
+ClipSafe merges multiple video clips directly inside your browser using local FFmpeg.wasm—requiring zero uploads, no account, and adding zero watermarks. Use the standalone Merge tool for fast sequential joining, or open the Multi-Track Editor to reorder clips, add native FFmpeg xfade transitions, layer music, and save portable .clipsafe.json project backups.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

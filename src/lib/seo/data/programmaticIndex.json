@@ -218,5 +218,49 @@
     "subtitle": "Hardcode existing .srt/.vtt subtitle tracks or generate fresh SRT captions with on-device Whisper ONNX—without uploading video or transcripts.",
     "sourceFormat": "MP4 + SRT/VTT (or Raw Video)",
     "targetFormat": "Hardcoded Subtitled MP4 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-background-noise-from-video-free",
+    "routeType": "guides",
+    "slug": "remove-background-noise-from-video-free",
+    "title": "Remove Background Noise from Video Free Online (No Upload, Private) | ClipSafe",
+    "description": "Clean up hiss, fan hum, room echo, and static from MP4, MOV, and podcast recordings 100% locally in your browser with FFmpeg.wasm audio denoise and noise gate—zero uploads and no watermarks.",
+    "h1": "Remove Background Noise from Video Free in Your Browser",
+    "subtitle": "Eliminate AC hum, mic hiss, and background static from videos and voiceovers using local FFmpeg.wasm audio filters—without uploading private audio.",
+    "sourceFormat": "Noisy Camera or Mic Recording",
+    "targetFormat": "Clean Denoised Video / Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/trim-and-cut-mp4-without-re-encoding",
+    "routeType": "guides",
+    "slug": "trim-and-cut-mp4-without-re-encoding",
+    "title": "Trim and Cut MP4 Without Re-Encoding Online Free (Fast, No Upload) | ClipSafe",
+    "description": "Cut and trim MP4, MOV, and WebM videos in seconds directly in your browser using input-side seeking and lossless stream copy when possible. Zero uploads, zero quality loss, no watermarks.",
+    "h1": "Trim and Cut MP4 Without Re-Encoding in Your Browser",
+    "subtitle": "Snip start/end sections or extract exact highlight segments locally with fast input-side seeking—keeping original video clarity and zero uploads.",
+    "sourceFormat": "Full-Length MP4 / MOV Recording",
+    "targetFormat": "Trimmed MP4 Clip (Zero Uploads)"
+  },
+  {
+    "path": "/guides/extract-audio-mp3-from-video-in-browser",
+    "routeType": "guides",
+    "slug": "extract-audio-mp3-from-video-in-browser",
+    "title": "Extract Audio (MP3/WAV) from Video in Your Browser Free (No Upload) | ClipSafe",
+    "description": "Rip clean MP3, WAV, or M4A audio tracks from MP4, MOV, MKV, and WebM videos 100% locally in your browser using FFmpeg.wasm. Zero server uploads, works offline, no accounts or limits.",
+    "h1": "Extract MP3 or WAV Audio from Any Video in Your Browser",
+    "subtitle": "Pull soundtracks, podcast interviews, lecture audio, or voiceovers from MP4, MOV, MKV, and WebM files—100% privately with zero uploads.",
+    "sourceFormat": "MP4 / MOV / MKV / WebM Video",
+    "targetFormat": "MP3 / WAV / AAC Audio Track"
+  },
+  {
+    "path": "/guides/merge-videos-online-without-uploading",
+    "routeType": "guides",
+    "slug": "merge-videos-online-without-uploading",
+    "title": "Merge Videos Online Without Uploading (Free, No Watermark, Private) | ClipSafe",
+    "description": "Combine and join multiple MP4, MOV, or WebM video clips into one seamless video 100% locally in your browser with FFmpeg.wasm—or add native xfade transitions in the multi-track Editor. Zero uploads.",
+    "h1": "Merge Videos Online Without Uploading (100% Local)",
+    "subtitle": "Join multiple MP4, MOV, and screen-recording clips into a single seamless video in your browser—with zero server uploads and zero watermarks.",
+    "sourceFormat": "Multiple Separate Video Clips",
+    "targetFormat": "Single Merged MP4 Video (Zero Uploads)"
   }
 ]
