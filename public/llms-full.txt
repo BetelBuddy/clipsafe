@@ -822,6 +822,22 @@ Open ClipSafe's Cartoon / Cel Shade tool (/app/cartoon), drop your MP4, MOV, or 
 URL: https://clipsafe-edit.vercel.app/guides/deinterlace-video-yadif-presets-online-privately
 Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced clip, choose one of 4 one-click presets—Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×)—verify the mode, field order, and frame scope in the live status readout, and export progressive video locally with zero uploads.
 
+### Select Clips at & Before the Playhead in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-at-and-before-playhead-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), position the playhead, open the toolbar overflow menu, and click Select Clips at Playhead (N) to select all unlocked clips spanning the playhead or Select Clips Before Playhead (N) to select all unlocked clips ending before the playhead—chronologically ordered, locked-track safe, and without adding undo history clutter.
+
+### Clear & Undo Timeline Beat Markers in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-and-undo-beat-markers-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Clear Beat Markers (N) whenever beat markers are active. ClipSafe clears all beat markers and resets BPM in a single undoable history snapshot so you can restore them instantly with Ctrl/Cmd+Z.
+
+### Turn Any Video into a Pencil Sketch Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/turn-video-into-pencil-sketch-online-privately
+Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), drop your video file, choose one of 4 one-click presets—Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—verify the line detail and darkness tier in the live status readout, and export locally via FFmpeg.wasm with zero uploads.
+
+### Convert Video to Lossless Animated PNG (APNG) Privately
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-animated-png-apng-online-privately
+Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video clip, select one of 4 one-click presets—Sticker Loop (12 fps, 320px), Standard Web (12 fps, 480px), Smooth HD (24 fps, 720px), or Play Once (15 fps, 480px)—verify the frame rate, width, and loop mode in the live status readout, and export locally with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

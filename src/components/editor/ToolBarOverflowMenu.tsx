@@ -25,6 +25,7 @@ import {
   hasModifiedClipScale,
   hasModifiedClipTransform,
   hasModifiedClipVolume,
+  isClipAtPlayhead,
   isClipOverlappingRange,
   isClipTrimmed,
   useEditorStore,
@@ -71,8 +72,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, modifiedVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, selectClipsWithTransitions, selectClipsWithModifiedSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsInRange, selectClipsWithKeyframes, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, modifiedVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, selectClipsWithTransitions, selectClipsWithModifiedSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsInRange, selectClipsWithKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -162,6 +163,27 @@ export function ToolBarOverflowMenu({
         }
         return count;
       })(),
+      clipsAtPlayheadCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isClipAtPlayhead(c, s.playhead)) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      clipsBeforePlayheadCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.startOnTimeline + Math.max(0, c.duration) < s.playhead) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      beatMarkersCount: s.beatMarkers.length,
       hasTransitionUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some(
@@ -264,6 +286,9 @@ export function ToolBarOverflowMenu({
       selectClipsWithModifiedVolume: s.selectClipsWithModifiedVolume,
       selectClipsInRange: s.selectClipsInRange,
       selectClipsWithKeyframes: s.selectClipsWithKeyframes,
+      selectClipsAtPlayhead: s.selectClipsAtPlayhead,
+      selectClipsBeforePlayhead: s.selectClipsBeforePlayhead,
+      clearBeatMarkers: s.clearBeatMarkers,
       resetAllClipTrims: s.resetAllClipTrims,
       resetAllClipOpacities: s.resetAllClipOpacities,
       resetAllClipRotations: s.resetAllClipRotations,
@@ -407,6 +432,45 @@ export function ToolBarOverflowMenu({
         Select clips forward
         <DropdownMenuShortcut>⌥A</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {clipsAtPlayheadCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsAtPlayhead();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} at playhead`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips at Playhead ({clipsAtPlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {clipsBeforePlayheadCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsBeforePlayhead();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} before playhead`);
+            }
+          }}
+        >
+          <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Before Playhead ({clipsBeforePlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {beatMarkersCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const cleared = clearBeatMarkers();
+            if (cleared > 0) {
+              toast.success(`Cleared ${cleared} beat ${cleared === 1 ? 'marker' : 'markers'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear Beat Markers ({beatMarkersCount})
+        </DropdownMenuItem>
+      )}
       {hasUnlockedClip && (
         <DropdownMenuItem onSelect={() => invertClipSelection()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />

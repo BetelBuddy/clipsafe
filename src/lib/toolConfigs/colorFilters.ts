@@ -1086,6 +1086,18 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Fine Graphite', values: { detail: 0.04, darkness: 1.2 } },
+      { label: 'Classic Sketch', values: { detail: 0.08, darkness: 1.3 } },
+      { label: 'Bold Charcoal', values: { detail: 0.12, darkness: 1.9 } },
+      { label: 'Light Architectural', values: { detail: 0.05, darkness: 0.9 } },
+    ],
+    getLiveStatus: (p) => {
+      const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
+      const darkness = clampNum(p.darkness, 1.3, 0.8, 2.2, 2);
+      const tier = darkness >= 1.7 ? 'Bold Charcoal' : darkness <= 1.05 ? 'Light Graphite' : 'Balanced Sketch';
+      return `Pencil Sketch · ${low.toFixed(2)} line detail · ${darkness.toFixed(2)}× darkness (${tier})`;
+    },
     buildArgs: (p, ext) => {
       const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
       const high = Math.min(0.95, Number((low * 3).toFixed(2)));

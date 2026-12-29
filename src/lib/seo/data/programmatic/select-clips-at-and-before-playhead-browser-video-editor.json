@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-at-and-before-playhead-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Editor",
+  "secondaryCtaPath": "/guides/clear-and-undo-beat-markers-browser-video-editor",
+  "secondaryCtaLabel": "Clear & Undo Beat Markers Guide",
+  "title": "Select Clips at & Before Playhead in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip spanning the playhead or ending before the playhead chronologically in one click inside ClipSafe—locked-track safe, selection-only, with live counts and zero uploads.",
+  "h1": "Select Clips at & Before the Playhead in One Click",
+  "subtitle": "Target every unlocked clip under the playhead or symmetrically select all clips before the playhead chronologically across multi-track timelines—locked-track safe, selection-only, and 100% private in your browser.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), position the playhead, open the toolbar overflow menu, and click Select Clips at Playhead (N) to select all unlocked clips spanning the playhead or Select Clips Before Playhead (N) to select all unlocked clips ending before the playhead—chronologically ordered, locked-track safe, and without adding undo history clutter.",
+  "sourceFormat": "Multi-Track Timeline with Video, B-Roll, Audio, and Text Clips",
+  "targetFormat": "Chronological Selection of Unlocked Clips at or Before the Playhead (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Playhead-Relative Selection",
+      "from": "Shift-clicking stacked B-roll, audio, and caption clips one by one under or behind the playhead",
+      "to": "Click Select Clips at Playhead (N) or Select Clips Before Playhead (N) with live unlocked clip counts"
+    },
+    {
+      "aspect": "Clean Partition with Select Forward",
+      "from": "Ambiguous boundary overlaps between backward and forward timeline selection tools",
+      "to": "Select Clips Before Playhead pairs symmetrically with Select Clips Forward (Alt+A) for a clean, zero-overlap partition"
+    },
+    {
+      "aspect": "Locked-Track Safety & Undo Hygiene",
+      "from": "Accidental selection of locked music beds or bloated undo stacks from selection changes",
+      "to": "Skips locked tracks automatically, orders clips chronologically, and keeps undo history clean"
+    }
+  ],
+  "pitfalls": [
+    "Clips on locked tracks are always excluded from both Select Clips at Playhead and Select Clips Before Playhead so protected beds stay untouched.",
+    "Clips spanning the playhead are included in Select Clips at Playhead (with 0.005s boundary tolerance) and Select Clips Forward, while Select Clips Before Playhead targets clips ending strictly before the playhead.",
+    "Because playhead selection is selection-only, it does not push an undo snapshot—your Ctrl/Cmd+Z stack stays focused on real edits."
+  ],
+  "howTo": [
+    {
+      "name": "Position the timeline playhead",
+      "text": "Scrub the ruler or jump to a clip boundary in /editor where you want to inspect or batch-edit clips."
+    },
+    {
+      "name": "Open the Toolbar Overflow Menu",
+      "text": "Click the More editor tools menu to see conditional live counts for Select Clips at Playhead (N) and Select Clips Before Playhead (N)."
+    },
+    {
+      "name": "Select chronologically and batch-edit",
+      "text": "Click either action to highlight all matching unlocked clips in chronological order, then bulk mute, bypass, color-label, or move them."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Select Clips Before Playhead relate to Select Clips Forward (Alt+A)?",
+      "answer": "They form a clean symmetric partition: Select Clips Before Playhead selects unlocked clips ending before the playhead, while Select Clips Forward selects unlocked clips at or after the playhead."
+    },
+    {
+      "question": "Does Select Clips at Playhead select clips on locked tracks?",
+      "answer": "No. Both actions skip locked tracks automatically and report only unlocked matching clips in the menu count and toast notification."
+    },
+    {
+      "question": "Does selecting clips at or before the playhead create an undo step?",
+      "answer": "No. Selection actions never mutate your timeline or push undo snapshots, keeping your edit history clean."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-and-undo-beat-markers-browser-video-editor",
+    "/guides/select-clips-in-in-out-range-browser-video-editor",
+    "/guides/split-all-tracks-at-playhead-in-browser"
+  ]
+}

@@ -135,6 +135,17 @@ export function isClipOverlappingRange(
   return clipEnd > rangeStart + 0.005 && clipStart < rangeEnd - 0.005;
 }
 
+export function isClipAtPlayhead(
+  clip: Clip,
+  playhead: number,
+  epsilon = 0.005,
+): boolean {
+  if (!Number.isFinite(playhead) || !Number.isFinite(epsilon)) return false;
+  const clipStart = clip.startOnTimeline;
+  const clipEnd = clip.startOnTimeline + Math.max(0, clip.duration);
+  return clipStart <= playhead + epsilon && clipEnd >= playhead - epsilon;
+}
+
 export function hasModifiedClipTransform(clip: Clip): boolean {
   if ((clip.opacity ?? 1) !== 1) return true;
   const t = clip.transform;
@@ -286,6 +297,8 @@ export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
   chapters?: TimelineChapter[];
+  beatMarkers?: BeatMarker[];
+  bpm?: number;
   inPoint?: number | null;
   outPoint?: number | null;
   description: string;
@@ -444,6 +457,8 @@ interface EditorState {
   selectClipsWithModifiedVolume: () => number;
   selectClipsInRange: () => number;
   selectClipsWithKeyframes: () => number;
+  selectClipsAtPlayhead: () => number;
+  selectClipsBeforePlayhead: (trackId?: string) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -510,7 +525,7 @@ interface EditorState {
   triggerImport: () => void;
   // Beat sync
   setBeatMarkers: (markers: BeatMarker[], bpm: number) => void;
-  clearBeatMarkers: () => void;
+  clearBeatMarkers: () => number;
   snapToNearestBeat: () => void;
   toggleRippleMode: () => void;
   // Chapters
@@ -549,6 +564,10 @@ function cloneChapters(chapters: TimelineChapter[]): TimelineChapter[] {
   return chapters.map((c) => ({ ...c }));
 }
 
+function cloneBeatMarkers(markers: BeatMarker[]): BeatMarker[] {
+  return markers.map((m) => ({ ...m }));
+}
+
 function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
   const out: Record<string, Clip> = {};
   for (const [k, c] of Object.entries(clips)) {
@@ -568,7 +587,7 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
@@ -576,6 +595,8 @@ function buildHistoryState(
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
     chapters: cloneChapters(s.chapters),
+    beatMarkers: cloneBeatMarkers(s.beatMarkers),
+    bpm: s.bpm,
     inPoint: s.inPoint,
     outPoint: s.outPoint,
     description: desc,
@@ -3635,6 +3656,68 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return ids.length;
   },
 
+  selectClipsAtPlayhead: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && isClipAtPlayhead(c, s.playhead))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips at playhead' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} at playhead`,
+    });
+    return ids.length;
+  },
+
+  selectClipsBeforePlayhead: (trackId) => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    if (trackId) {
+      const targetTrack = s.tracks.find((t) => t.id === trackId);
+      if (targetTrack?.locked) {
+        set({ liveAnnouncement: `Track ${targetTrack.label} is locked` });
+        return 0;
+      }
+    }
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const playhead = s.playhead;
+    const matching = Object.values(s.clips)
+      .filter((c) => {
+        if (lockedTrackIds.has(c.trackId)) return false;
+        if (trackId && c.trackId !== trackId) return false;
+        return c.startOnTimeline + Math.max(0, c.duration) < playhead;
+      })
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips before playhead' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} before playhead`,
+    });
+    return ids.length;
+  },
+
   copyClipAttributes: (clipId) => {
     const state = get();
     const targetId = clipId ?? state.selection[0];
@@ -4392,6 +4475,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
         chapters: cloneChapters(s.chapters),
+        beatMarkers: cloneBeatMarkers(s.beatMarkers),
+        bpm: s.bpm,
         inPoint: s.inPoint,
         outPoint: s.outPoint,
         description: desc,
@@ -4432,6 +4517,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       chapters: cloneChapters(s.chapters),
+      beatMarkers: cloneBeatMarkers(s.beatMarkers),
+      bpm: s.bpm,
       inPoint: s.inPoint,
       outPoint: s.outPoint,
       description: previous.description,
@@ -4444,12 +4531,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
+    const restoredBeatMarkers = previous.beatMarkers ? cloneBeatMarkers(previous.beatMarkers) : s.beatMarkers;
+    const restoredBpm = previous.bpm !== undefined ? previous.bpm : s.bpm;
     const restoredInPoint = previous.inPoint !== undefined ? previous.inPoint : s.inPoint;
     const restoredOutPoint = previous.outPoint !== undefined ? previous.outPoint : s.outPoint;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
       chapters: restoredChapters,
+      beatMarkers: restoredBeatMarkers,
+      bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
       history: nextPast,
@@ -4469,6 +4560,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       chapters: cloneChapters(s.chapters),
+      beatMarkers: cloneBeatMarkers(s.beatMarkers),
+      bpm: s.bpm,
       inPoint: s.inPoint,
       outPoint: s.outPoint,
       description: next.description,
@@ -4481,12 +4574,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
+    const restoredBeatMarkers = next.beatMarkers ? cloneBeatMarkers(next.beatMarkers) : s.beatMarkers;
+    const restoredBpm = next.bpm !== undefined ? next.bpm : s.bpm;
     const restoredInPoint = next.inPoint !== undefined ? next.inPoint : s.inPoint;
     const restoredOutPoint = next.outPoint !== undefined ? next.outPoint : s.outPoint;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
       chapters: restoredChapters,
+      beatMarkers: restoredBeatMarkers,
+      bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
       history: nextPast,
@@ -4502,12 +4599,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!Number.isInteger(index) || index < 0) return s;
 
     const makeSnapshot = (
-      source: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'inPoint' | 'outPoint'>,
+      source: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint'>,
       description: string,
     ): HistorySnapshot => ({
       tracks: cloneTracks(source.tracks),
       clips: cloneClips(source.clips),
       chapters: cloneChapters(source.chapters),
+      beatMarkers: cloneBeatMarkers(source.beatMarkers),
+      bpm: source.bpm,
       inPoint: source.inPoint,
       outPoint: source.outPoint,
       description,
@@ -4528,6 +4627,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           tracks: cloneTracks(afterState.tracks),
           clips: cloneClips(afterState.clips),
           chapters: afterState.chapters ? cloneChapters(afterState.chapters) : cloneChapters(s.chapters),
+          beatMarkers: afterState.beatMarkers ? cloneBeatMarkers(afterState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
+          bpm: afterState.bpm !== undefined ? afterState.bpm : s.bpm,
           inPoint: afterState.inPoint !== undefined ? afterState.inPoint : s.inPoint,
           outPoint: afterState.outPoint !== undefined ? afterState.outPoint : s.outPoint,
           description: stack[i].description,
@@ -4540,6 +4641,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const restoredTracks = cloneTracks(target.tracks);
       const restoredClips = cloneClips(target.clips);
       const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
+      const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
+      const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
       const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
       const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
 
@@ -4547,6 +4650,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         tracks: restoredTracks,
         clips: restoredClips,
         chapters: restoredChapters,
+        beatMarkers: restoredBeatMarkers,
+        bpm: restoredBpm,
         inPoint: restoredInPoint,
         outPoint: restoredOutPoint,
         history: nextPast,
@@ -4576,6 +4681,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
               tracks: cloneTracks(beforeState.tracks),
               clips: cloneClips(beforeState.clips),
               chapters: beforeState.chapters ? cloneChapters(beforeState.chapters) : cloneChapters(s.chapters),
+              beatMarkers: beforeState.beatMarkers ? cloneBeatMarkers(beforeState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
+              bpm: beforeState.bpm !== undefined ? beforeState.bpm : s.bpm,
               inPoint: beforeState.inPoint !== undefined ? beforeState.inPoint : s.inPoint,
               outPoint: beforeState.outPoint !== undefined ? beforeState.outPoint : s.outPoint,
               description: s.future[i].description,
@@ -4590,6 +4697,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredTracks = cloneTracks(target.tracks);
     const restoredClips = cloneClips(target.clips);
     const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
+    const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
+    const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
     const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
     const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
 
@@ -4597,6 +4706,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: restoredTracks,
       clips: restoredClips,
       chapters: restoredChapters,
+      beatMarkers: restoredBeatMarkers,
+      bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
       history: nextPast,
@@ -4653,7 +4764,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setBeatMarkers: (markers, bpm) => set({ beatMarkers: markers, bpm }),
-  clearBeatMarkers: () => set({ beatMarkers: [], bpm: 0 }),
+  clearBeatMarkers: () => {
+    const s = get();
+    const count = s.beatMarkers.length;
+    if (count === 0) return 0;
+    const historyPatch = buildHistoryState(s, 'Clear beat markers');
+    set({
+      ...(historyPatch ?? {}),
+      beatMarkers: [],
+      bpm: 0,
+      liveAnnouncement: `Cleared ${count} beat ${count === 1 ? 'marker' : 'markers'}`,
+    });
+    return count;
+  },
   snapToNearestBeat: () => {
     const s = get();
     if (s.beatMarkers.length === 0) return;

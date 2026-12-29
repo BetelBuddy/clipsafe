@@ -125,6 +125,18 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1080, step: 32, unit: 'px' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
+    presets: [
+      { label: 'Sticker Loop (12 fps)', values: { fps: 12, width: 320, loop: true } },
+      { label: 'Standard Web (12 fps)', values: { fps: 12, width: 480, loop: true } },
+      { label: 'Smooth HD (24 fps)', values: { fps: 24, width: 720, loop: true } },
+      { label: 'Play Once (15 fps)', values: { fps: 15, width: 480, loop: false } },
+    ],
+    getLiveStatus: (p) => {
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
+      const loopLabel = p.loop ? 'Infinite Loop' : 'Play Once';
+      return `APNG · ${fps} fps · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
+    },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);

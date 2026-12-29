@@ -1890,5 +1890,49 @@
     "subtitle": "Eliminate jagged interlacing artifacts from DV, VHS, DVD, and 1080i broadcast captures using 4 curated YADIF presets and an instant live readout—processed locally via FFmpeg.wasm with zero uploads.",
     "sourceFormat": "Interlaced Broadcast (1080i), DVD (MPEG-2), VHS Capture, or MiniDV Camcorder Video",
     "targetFormat": "Clean Progressive Video (1× Frame Rate or Smooth 2× Bob 50p/60p — 100% Local)"
+  },
+  {
+    "path": "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-at-and-before-playhead-browser-video-editor",
+    "title": "Select Clips at & Before Playhead in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked clip spanning the playhead or ending before the playhead chronologically in one click inside ClipSafe—locked-track safe, selection-only, with live counts and zero uploads.",
+    "h1": "Select Clips at & Before the Playhead in One Click",
+    "subtitle": "Target every unlocked clip under the playhead or symmetrically select all clips before the playhead chronologically across multi-track timelines—locked-track safe, selection-only, and 100% private in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Video, B-Roll, Audio, and Text Clips",
+    "targetFormat": "Chronological Selection of Unlocked Clips at or Before the Playhead (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-and-undo-beat-markers-browser-video-editor",
+    "routeType": "guides",
+    "slug": "clear-and-undo-beat-markers-browser-video-editor",
+    "title": "Clear & Undo Beat Markers in Browser Video Editor | ClipSafe",
+    "description": "Clear detected audio beat markers and BPM metadata in one undoable click inside ClipSafe's browser video editor—with live marker counts, single-step Ctrl/Cmd+Z restore, and zero uploads.",
+    "h1": "Clear & Undo Timeline Beat Markers in One Click",
+    "subtitle": "Reset timeline beat-sync markers and BPM metadata cleanly from the toolbar overflow menu with a live marker count and single-snapshot Undo/Redo recovery—100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Detected Audio Beat Markers & BPM Grid",
+    "targetFormat": "Clean Timeline with Cleared Beat Markers & Single-Step Undo Recovery (Zero Uploads)"
+  },
+  {
+    "path": "/guides/turn-video-into-pencil-sketch-online-privately",
+    "routeType": "guides",
+    "slug": "turn-video-into-pencil-sketch-online-privately",
+    "title": "Turn Video into Pencil Sketch Online Privately | ClipSafe",
+    "description": "Convert any video into a hand-drawn graphite or charcoal pencil sketch using 4 curated presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) and a live status readout—100% locally.",
+    "h1": "Turn Any Video into a Pencil Sketch Privately in Your Browser",
+    "subtitle": "Create hand-drawn graphite and charcoal line art from MP4, MOV, or WebM clips with 4 accessible one-click presets and an instant live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Live-Action, Vlog, Tutorial, or Architectural Video (MP4, MOV, WebM)",
+    "targetFormat": "Monochrome Graphite or Charcoal Pencil Sketch Video (100% Local)"
+  },
+  {
+    "path": "/guides/convert-video-to-animated-png-apng-online-privately",
+    "routeType": "guides",
+    "slug": "convert-video-to-animated-png-apng-online-privately",
+    "title": "Convert Video to Animated PNG (APNG) Online Privately | ClipSafe",
+    "description": "Convert video clips into crisp, lossless 24-bit Animated PNGs (APNG) using 4 curated presets (Sticker Loop, Standard Web, Smooth HD, Play Once) and a live status readout—100% locally in your browser.",
+    "h1": "Convert Video to Lossless Animated PNG (APNG) Privately",
+    "subtitle": "Export full 24-bit color animated PNGs without GIF's 256-color banding using 4 accessible one-click presets and an instant live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Short Video Clip, UI Recording, Sticker, or Motion Graphic (MP4, MOV, WebM)",
+    "targetFormat": "Lossless 24-Bit Animated PNG (.apng) with Lanczos Scaling & Loop Control (100% Local)"
   }
 ]
