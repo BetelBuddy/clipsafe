@@ -8,6 +8,7 @@ import {
 import { toast } from 'sonner';
 import { formatTimecode } from '@/lib/formatBytes';
 import { computeMulticamAlignment } from '@/lib/multicamSync';
+import { detectAudioBeatMarkers } from '@/lib/sceneAndBeatEngine';
 import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
@@ -86,6 +87,7 @@ export function ToolBarOverflowMenu({
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
     selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
     syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
+    selectedUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -680,6 +682,40 @@ export function ToolBarOverflowMenu({
       outPoint: s.outPoint,
       liftRange: s.liftRange,
       extractRange: s.extractRange,
+      selectedUnlockedClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId)) return clip.id;
+        }
+        return null;
+      })(),
+      markersInsideSelectedClipCount: (() => {
+        if (s.beatMarkers.length === 0) return 0;
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let selectedClip: (typeof s.clips)[string] | undefined;
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId)) {
+            selectedClip = clip;
+            break;
+          }
+        }
+        if (!selectedClip) return 0;
+        const start = selectedClip.startOnTimeline;
+        const end = start + Math.max(0, selectedClip.duration);
+        let count = 0;
+        for (const marker of s.beatMarkers) {
+          if (marker.time > start + 0.05 && marker.time < end - 0.05) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      addBeatMarkers: s.addBeatMarkers,
+      splitClipAtTimestamps: s.splitClipAtTimestamps,
     })),
   );
 
@@ -744,6 +780,60 @@ export function ToolBarOverflowMenu({
 
   const hasValidThreePointRange =
     inPoint !== null && outPoint !== null && outPoint > inPoint;
+
+  const handleAddBeatMarkers = () => {
+    if (!selectedUnlockedClipId) return;
+    const state = useEditorStore.getState();
+    if (!Object.hasOwn(state.clips, selectedUnlockedClipId)) return;
+    const clip = state.clips[selectedUnlockedClipId];
+    const media = clip.sourceFileId
+      ? state.mediaFiles.find((m) => m.id === clip.sourceFileId)
+      : undefined;
+
+    let detectedBeats: Array<{ timeSeconds: number; label?: string; strength?: number }> = [];
+    if (Array.isArray(media?.waveform) && media.waveform.length > 0 && clip.duration > 0) {
+      const sampleRate = Math.max(10, Math.round(media.waveform.length / clip.duration));
+      const result = detectAudioBeatMarkers(Float32Array.from(media.waveform), sampleRate);
+      detectedBeats = result.beats.map((b, idx) => ({
+        timeSeconds: clip.startOnTimeline + b.timeSeconds,
+        strength: b.strength,
+        label: `Beat ${idx + 1}`,
+      }));
+    }
+
+    if (detectedBeats.length === 0) {
+      // Fallback 120 BPM rhythmic beat grid inside the selected clip
+      const step = 0.5;
+      let idx = 1;
+      for (
+        let t = clip.startOnTimeline + step;
+        t < clip.startOnTimeline + clip.duration - 0.05;
+        t += step
+      ) {
+        detectedBeats.push({ timeSeconds: t, strength: 1, label: `Beat ${idx}` });
+        idx += 1;
+      }
+    }
+
+    const added = addBeatMarkers(detectedBeats, '#f59e0b');
+    if (added > 0) {
+      toast.success(`Added ${added} beat ${added === 1 ? 'marker' : 'markers'}`);
+    } else {
+      const message = 'Beat markers already exist in this clip range';
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.info(message);
+    }
+  };
+
+  const handleSplitClipAtMarkers = () => {
+    if (!selectedUnlockedClipId) return;
+    const state = useEditorStore.getState();
+    const markerTimes = state.beatMarkers.map((m) => m.time);
+    const cuts = splitClipAtTimestamps(selectedUnlockedClipId, markerTimes);
+    if (cuts > 0) {
+      toast.success(`Split clip across ${cuts} ${cuts === 1 ? 'marker' : 'markers'}`);
+    }
+  };
 
   const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
     const state = useEditorStore.getState();
@@ -994,6 +1084,18 @@ export function ToolBarOverflowMenu({
         >
           <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Clips Before Playhead ({clipsBeforePlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleAddBeatMarkers}>
+          <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Add Beat Markers
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && markersInsideSelectedClipCount > 0 && (
+        <DropdownMenuItem onSelect={handleSplitClipAtMarkers}>
+          <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Split Clip at Markers ({markersInsideSelectedClipCount})
         </DropdownMenuItem>
       )}
       {beatMarkersCount > 0 && (

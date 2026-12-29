@@ -210,6 +210,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Vivid Landscape 50', values: { saturation: 1.38, contrast: 1.14, greenBoost: 0.08, crf: 20 } },
+      { label: 'Emerald Forest', values: { saturation: 1.46, contrast: 1.18, greenBoost: 0.18, crf: 19 } },
+      { label: 'Alpine Golden Hour', values: { saturation: 1.32, contrast: 1.1, greenBoost: 0.04, crf: 19 } },
+      { label: 'Ultra-Punchy Slide', values: { saturation: 1.64, contrast: 1.28, greenBoost: 0.14, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sat = clampNum(p.saturation, 1.38, 1.0, 2.0, 2);
+      const contrast = clampNum(p.contrast, 1.14, 0.9, 1.6, 2);
+      const greenBoost = clampNum(p.greenBoost, 0.08, 0, 0.25, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const satKey = sat <= 1.32 ? 'balanced' : sat <= 1.5 ? 'vivid' : 'ultra';
+      const satLabels = new Map<string, string>([
+        ['balanced', 'Balanced Slide'],
+        ['vivid', 'Velvia 50 Vivid'],
+        ['ultra', 'Ultra-Punchy Slide'],
+      ]);
+      const satLabel = satLabels.get(satKey) ?? 'Velvia 50 Vivid';
+      const foliageKey = greenBoost <= 0.05 ? 'subtle' : greenBoost <= 0.12 ? 'lush' : 'emerald';
+      const foliageLabels = new Map<string, string>([
+        ['subtle', 'Subtle Greens'],
+        ['lush', 'Lush Foliage'],
+        ['emerald', 'Deep Emerald'],
+      ]);
+      const foliageLabel = foliageLabels.get(foliageKey) ?? 'Lush Foliage';
+      return `Fuji Velvia 50 · ${satLabel} (Sat ${sat}, Contrast ${contrast}) · Foliage +${greenBoost} (${foliageLabel}) · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => ({
       filter: `saturate(${clampNum(p.saturation, 1.38, 1, 2, 2)}) contrast(${clampNum(p.contrast, 1.14, 0.9, 1.6, 2)})`,
     }),
@@ -233,6 +260,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Archival Kodachrome 64', values: { contrast: 1.18, redRichness: 0.14, grain: 6, crf: 20 } },
+      { label: 'Street Documentary', values: { contrast: 1.26, redRichness: 0.18, grain: 10, crf: 20 } },
+      { label: 'Warm Nostalgia', values: { contrast: 1.1, redRichness: 0.24, grain: 8, crf: 19 } },
+      { label: 'Clean Museum Slide', values: { contrast: 1.14, redRichness: 0.1, grain: 2, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const contrast = clampNum(p.contrast, 1.18, 0.9, 1.7, 2);
+      const redRichness = clampNum(p.redRichness, 0.14, 0, 0.35, 2);
+      const grain = Math.round(clampNum(p.grain, 6, 0, 24, 0));
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const redKey = redRichness <= 0.1 ? 'subtle' : redRichness <= 0.2 ? 'classic' : 'deep';
+      const redLabels = new Map<string, string>([
+        ['subtle', 'Clean Archival'],
+        ['classic', 'Classic K64 Reds'],
+        ['deep', 'Deep Kodachrome Reds'],
+      ]);
+      const redLabel = redLabels.get(redKey) ?? 'Classic K64 Reds';
+      const grainKey = grain <= 2 ? 'clean' : grain <= 8 ? 'fine' : 'textured';
+      const grainLabels = new Map<string, string>([
+        ['clean', 'Museum Clean'],
+        ['fine', 'Slide Fine Grain'],
+        ['textured', 'Documentary Grain'],
+      ]);
+      const grainLabel = grainLabels.get(grainKey) ?? 'Slide Fine Grain';
+      return `Kodachrome 64 · ${redLabel} (Contrast ${contrast}, Red +${redRichness}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const contrast = clampNum(p.contrast, 1.18, 0.9, 1.7, 2);
       const r = clampNum(p.redRichness, 0.14, 0, 0.35, 2);

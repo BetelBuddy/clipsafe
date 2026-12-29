@@ -400,6 +400,8 @@ export function getUnusedMediaIds(
 export interface BeatMarker {
   time: number;
   strength: number;
+  label?: string;
+  color?: string;
 }
 
 export interface HistorySnapshot {
@@ -693,8 +695,17 @@ interface EditorState {
   triggerImport: () => void;
   // Beat sync
   setBeatMarkers: (markers: BeatMarker[], bpm: number) => void;
+  addBeatMarkers: (
+    beats: Array<{ timeSeconds: number; label?: string; strength?: number }>,
+    color?: string,
+  ) => number;
   clearBeatMarkers: () => number;
   snapToNearestBeat: () => void;
+  // Scene-cut / beat multi-split & text-based transcript editing
+  splitClipAtTimestamps: (clipId: string, cutTimestamps: number[]) => number;
+  applyTranscriptDeletions: (
+    deleteRanges: Array<{ startSeconds: number; endSeconds: number }>,
+  ) => number;
   toggleRippleMode: () => void;
   // Pro NLE tools, skimmer & proxy mode
   setActiveTool: (tool: EditorToolMode) => void;
@@ -6279,6 +6290,60 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setBeatMarkers: (markers, bpm) => set({ beatMarkers: markers, bpm }),
+  addBeatMarkers: (beats, color) => {
+    const s = get();
+    if (!Array.isArray(beats) || beats.length === 0) return 0;
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const dedupThreshold = 0.05;
+    const existing = cloneBeatMarkers(s.beatMarkers);
+    const additions: BeatMarker[] = [];
+
+    const hasNearby = (timeSec: number) => {
+      for (const m of existing) {
+        if (Math.abs(m.time - timeSec) <= dedupThreshold) return true;
+      }
+      for (const m of additions) {
+        if (Math.abs(m.time - timeSec) <= dedupThreshold) return true;
+      }
+      return false;
+    };
+
+    const resolvedColor =
+      typeof color === 'string' && color.trim().length > 0 ? color.trim() : undefined;
+
+    for (const beat of beats) {
+      if (!beat || !Number.isFinite(beat.timeSeconds) || beat.timeSeconds < 0) continue;
+      const t = round3(beat.timeSeconds);
+      if (hasNearby(t)) continue;
+      const strength =
+        typeof beat.strength === 'number' && Number.isFinite(beat.strength)
+          ? Math.max(0.1, Math.min(1, beat.strength))
+          : 1;
+      const trimmedLabel =
+        typeof beat.label === 'string' && beat.label.trim().length > 0
+          ? beat.label.trim()
+          : undefined;
+      additions.push({
+        time: t,
+        strength,
+        ...(trimmedLabel ? { label: trimmedLabel } : {}),
+        ...(resolvedColor ? { color: resolvedColor } : {}),
+      });
+    }
+
+    if (additions.length === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Add beat markers');
+    const merged = [...existing, ...additions].sort((a, b) => a.time - b.time);
+
+    set({
+      ...(historyPatch ?? {}),
+      beatMarkers: merged,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Added ${additions.length} beat ${additions.length === 1 ? 'marker' : 'markers'}`,
+    });
+    return additions.length;
+  },
   clearBeatMarkers: () => {
     const s = get();
     const count = s.beatMarkers.length;
@@ -6756,6 +6821,222 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Extracted ${round3(gap)}s range and closed gap across ${affectedCount} ${affectedCount === 1 ? 'clip' : 'clips'}`,
     });
     return affectedCount;
+  },
+
+  splitClipAtTimestamps: (clipId, cutTimestamps) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return 0;
+    if (!Array.isArray(cutTimestamps) || cutTimestamps.length === 0) return 0;
+
+    const targetClip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === targetClip.trackId);
+    if (track?.locked) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const clipStart = targetClip.startOnTimeline;
+    const clipEnd = clipStart + Math.max(0, targetClip.duration);
+    const minSegDur = 0.05;
+
+    const sortedCandidates = cutTimestamps
+      .filter((t) => Number.isFinite(t) && t > clipStart + minSegDur && t < clipEnd - minSegDur)
+      .map((t) => round3(t))
+      .sort((a, b) => a - b);
+
+    const validCuts: number[] = [];
+    let prevBoundary = clipStart;
+    for (const cutTime of sortedCandidates) {
+      if (cutTime - prevBoundary >= minSegDur && clipEnd - cutTime >= minSegDur) {
+        validCuts.push(cutTime);
+        prevBoundary = cutTime;
+      }
+    }
+
+    if (validCuts.length === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Split clip at timestamps');
+    const speed =
+      Number.isFinite(targetClip.speed) && (targetClip.speed ?? 1) > 0
+        ? (targetClip.speed ?? 1)
+        : 1;
+
+    const boundaries = [clipStart, ...validCuts, clipEnd];
+    const nextClipMap = new Map<string, Clip>(Object.entries(s.clips));
+    const createdIds: string[] = [];
+
+    for (let i = 0; i < boundaries.length - 1; i += 1) {
+      const segStart = boundaries[i];
+      const segEnd = boundaries[i + 1];
+      const segDur = round3(segEnd - segStart);
+      const offsetFromClipStart = segStart - clipStart;
+      const segId = i === 0 ? targetClip.id : genId();
+      const segClip: Clip = {
+        ...cloneSingleClip(targetClip),
+        id: segId,
+        startOnTimeline: round3(segStart),
+        duration: segDur,
+        trimStart: round3(targetClip.trimStart + offsetFromClipStart * speed),
+        trimEnd: round3(targetClip.trimStart + (offsetFromClipStart + segDur) * speed),
+        filters: targetClip.filters.map((f) => ({
+          ...f,
+          id: i === 0 ? f.id : genId(),
+          params: { ...f.params },
+        })),
+      };
+      nextClipMap.set(segId, segClip);
+      createdIds.push(segId);
+    }
+
+    const nextClips = Object.fromEntries(nextClipMap);
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: createdIds,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Split clip into ${createdIds.length} segments across ${validCuts.length} ${validCuts.length === 1 ? 'cut' : 'cuts'}`,
+    });
+    return validCuts.length;
+  },
+
+  applyTranscriptDeletions: (deleteRanges) => {
+    const s = get();
+    if (!Array.isArray(deleteRanges) || deleteRanges.length === 0) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const normalized = deleteRanges
+      .filter(
+        (r) =>
+          r &&
+          Number.isFinite(r.startSeconds) &&
+          Number.isFinite(r.endSeconds) &&
+          r.endSeconds > r.startSeconds + 1e-6,
+      )
+      .map((r) => ({
+        startSeconds: Math.max(0, round3(r.startSeconds)),
+        endSeconds: Math.max(0, round3(r.endSeconds)),
+      }))
+      .filter((r) => r.endSeconds > r.startSeconds + 1e-6)
+      .sort((a, b) => a.startSeconds - b.startSeconds);
+
+    if (normalized.length === 0) return 0;
+
+    // Merge any overlapping or touching ranges first
+    const mergedRanges: Array<{ startSeconds: number; endSeconds: number }> = [normalized[0]];
+    for (let i = 1; i < normalized.length; i += 1) {
+      const next = normalized[i];
+      const curr = mergedRanges[mergedRanges.length - 1];
+      if (next.startSeconds <= curr.endSeconds + 1e-6) {
+        curr.endSeconds = Math.max(curr.endSeconds, next.endSeconds);
+      } else {
+        mergedRanges.push(next);
+      }
+    }
+
+    // Apply in reverse chronological order so earlier timestamps remain accurate
+    const descendingRanges = [...mergedRanges].reverse();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    let workingMap = new Map<string, Clip>(Object.entries(s.clips));
+    const removedIds = new Set<string>();
+    let totalAffected = 0;
+
+    for (const range of descendingRanges) {
+      const rangeStart = range.startSeconds;
+      const rangeEnd = range.endSeconds;
+      const gap = rangeEnd - rangeStart;
+      if (gap <= 1e-6) continue;
+
+      const nextMap = new Map<string, Clip>();
+      for (const [id, clip] of workingMap.entries()) {
+        if (lockedTrackIds.has(clip.trackId)) {
+          nextMap.set(id, clip);
+          continue;
+        }
+
+        const clipStart = clip.startOnTimeline;
+        const clipEnd = clipStart + Math.max(0, clip.duration);
+        const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+        if (clipEnd <= rangeStart + 1e-6) {
+          nextMap.set(id, clip);
+          continue;
+        }
+
+        if (clipStart >= rangeEnd - 1e-6) {
+          totalAffected += 1;
+          nextMap.set(id, {
+            ...cloneSingleClip(clip),
+            startOnTimeline: Math.max(0, round3(clipStart - gap)),
+          });
+          continue;
+        }
+
+        totalAffected += 1;
+
+        if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+          removedIds.add(id);
+          continue;
+        }
+
+        if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+          const leftDur = round3(rangeStart - clipStart);
+          const rightDur = round3(clipEnd - rangeEnd);
+          const leftClip: Clip = {
+            ...cloneSingleClip(clip),
+            duration: leftDur,
+            trimEnd: round3(clip.trimStart + leftDur * speed),
+          };
+          const rightId = genId();
+          const rightClip: Clip = {
+            ...cloneSingleClip(clip),
+            id: rightId,
+            startOnTimeline: round3(rangeStart),
+            trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+            duration: rightDur,
+          };
+          nextMap.set(id, leftClip);
+          nextMap.set(rightId, rightClip);
+          continue;
+        }
+
+        if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+          const leftDur = round3(rangeStart - clipStart);
+          nextMap.set(id, {
+            ...cloneSingleClip(clip),
+            duration: leftDur,
+            trimEnd: round3(clip.trimStart + leftDur * speed),
+          });
+          continue;
+        }
+
+        const rightDur = round3(clipEnd - rangeEnd);
+        nextMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: round3(rangeStart),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        });
+      }
+      workingMap = nextMap;
+    }
+
+    if (totalAffected === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Apply transcript deletions');
+    const nextClips = Object.fromEntries(workingMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && workingMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${mergedRanges.length} transcript ${mergedRanges.length === 1 ? 'deletion' : 'deletions'} across ${totalAffected} ${totalAffected === 1 ? 'clip' : 'clips'}`,
+    });
+    return totalAffected;
   },
 
   insertGapOrRippleShift: (atTime, duration) => {
