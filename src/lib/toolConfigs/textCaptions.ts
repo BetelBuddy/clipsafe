@@ -58,6 +58,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Lower-Third Tag', values: { size: 44, position: 'bottom-left', borderW: 2, box: true, boxOpacity: 0.65, crf: 20 } },
+      { label: 'Center Title Banner', values: { size: 76, position: 'center', borderW: 4, box: false, boxOpacity: 0.6, crf: 18 } },
+      { label: 'Corner Watermark', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.45, crf: 20 } },
+      { label: 'Minimal Credit', values: { size: 32, position: 'bottom-center', borderW: 1, box: false, boxOpacity: 0.5, crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 14, 140));
+      const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const boxState = p.box ? `Pill Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.6, 0.2, 1) * 100)}%` : 'No Box';
+      return `${posLabel} · ${sz}px · ${borderW}px outline · ${boxState} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter overlay text.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text || ''),
@@ -95,6 +118,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Broadcast Top-Left', values: { size: 32, position: 'top-left', borderW: 1, box: true, boxOpacity: 0.65, crf: 18 } },
+      { label: 'Security Cam Top-Right', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.75, crf: 22 } },
+      { label: 'Client Review Center', values: { size: 40, position: 'bottom-center', borderW: 2, box: true, boxOpacity: 0.6, crf: 20 } },
+      { label: 'Clean Minimal TC', values: { size: 24, position: 'bottom-right', borderW: 2, box: false, boxOpacity: 0.4, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 32, 14, 96));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Left';
+      const boxState = p.box ? `Backing Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.55, 0.2, 1) * 100)}%` : 'Transparent';
+      return `HH:MM:SS · ${posLabel} · ${sz}px · ${boxState} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const { x, y } = positionToXY(String(p.position), 24);
       const dt = buildDrawtextFilter({

@@ -35,6 +35,11 @@ import {
   type DeliveryPresetId,
 } from '@/lib/deliveryPresets';
 import { runProjectPreflightCheck } from '@/lib/projectPreflight';
+import {
+  exportYouTubeChapters,
+  exportPodcastChaptersJson,
+  exportWebVttChapters,
+} from '@/lib/chapterExporter';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -90,6 +95,8 @@ export function ExportModal({ onClose }: Props) {
   const [exportRangeOnly, setExportRangeOnly] = useState(hasValidInOutRange);
   const [exporting, setExporting] = useState(false);
   const [showPreflightIssues, setShowPreflightIssues] = useState(true);
+  const [showChaptersSection, setShowChaptersSection] = useState(false);
+  const [chaptersStatus, setChaptersStatus] = useState('');
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const validationErrorId = `${baseId}-validation-error`;
@@ -237,6 +244,10 @@ export function ExportModal({ onClose }: Props) {
       }),
     [tracks, clipList, mediaFiles, effectiveExportDuration],
   );
+  const youtubeChaptersExport = useMemo(
+    () => exportYouTubeChapters(chapters, effectiveExportDuration),
+    [chapters, effectiveExportDuration],
+  );
   const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
 
   const webCodecsEligibility = useMemo(() => {
@@ -347,6 +358,60 @@ export function ExportModal({ onClose }: Props) {
     a.click();
     URL.revokeObjectURL(rawUrl);
     toast.success(`Downloaded ${safeName}.${subtitleFormat}`);
+  };
+
+  const handleCopyYouTubeChapters = async () => {
+    if (!youtubeChaptersExport.text) {
+      const msg = 'Add chapter markers on the timeline (press M) to copy YouTube chapters.';
+      setChaptersStatus(msg);
+      return;
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(youtubeChaptersExport.text);
+      }
+      const msg = `Copied ${youtubeChaptersExport.chapterCount} YouTube ${youtubeChaptersExport.chapterCount === 1 ? 'chapter' : 'chapters'} to clipboard.`;
+      setChaptersStatus(msg);
+      toast.success(msg);
+    } catch {
+      const msg = 'Could not copy YouTube chapters to clipboard.';
+      setChaptersStatus(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleDownloadChaptersFile = (kind: 'podcast-json' | 'webvtt') => {
+    if (chapters.length === 0) {
+      setChaptersStatus('Add chapter markers on the timeline before downloading chapters.');
+      return;
+    }
+    const content =
+      kind === 'podcast-json'
+        ? exportPodcastChaptersJson(chapters)
+        : exportWebVttChapters(chapters, effectiveExportDuration);
+    const mime =
+      kind === 'podcast-json'
+        ? 'application/json+chapters;charset=utf-8'
+        : 'text/vtt;charset=utf-8';
+    const ext = kind === 'podcast-json' ? 'chapters.json' : 'chapters.vtt';
+    const blob = new Blob([content], { type: mime });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setChaptersStatus('Unable to prepare chapter file download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const label = kind === 'podcast-json' ? 'Podcast JSON' : 'WebVTT';
+    const msg = `Downloaded ${label} chapters (${safeName}.${ext}).`;
+    setChaptersStatus(msg);
+    toast.success(msg);
   };
 
   const handleExport = async () => {
@@ -802,21 +867,102 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
-        {/* YouTube Chapters Export */}
-        {chapters.length > 0 && (
-          <div className="flex items-center justify-between gap-2 py-1.5 border-t border-border/60">
+        {/* Chapters Export (YouTube / Podcast JSON / WebVTT) */}
+        <div
+          data-testid="export-chapters-section"
+          className="space-y-1.5 py-1.5 border-t border-border/60"
+        >
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Bookmark className="w-4 h-4 text-amber-500 flex-shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <span className="text-xs font-medium block">YouTube Chapters</span>
+                <span className="text-xs font-medium block">Chapters Export</span>
                 <span className="text-3xs text-muted-foreground">
-                  {chapters.length} timeline {chapters.length === 1 ? 'marker' : 'markers'} ready to paste
+                  {chapters.length > 0
+                    ? `${youtubeChaptersExport.chapterCount} YouTube ${youtubeChaptersExport.chapterCount === 1 ? 'chapter' : 'chapters'} · Podcast JSON · WebVTT`
+                    : 'No timeline markers yet — press M on timeline to add chapters'}
                 </span>
               </div>
             </div>
-            <CopyChaptersButton />
+            {chapters.length === 0 ? (
+              <button
+                type="button"
+                aria-expanded={showChaptersSection}
+                data-testid="export-chapters-toggle"
+                onClick={() => setShowChaptersSection((prev) => !prev)}
+                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+              >
+                {showChaptersSection ? 'Hide' : 'Show'}
+              </button>
+            ) : (
+              <CopyChaptersButton />
+            )}
           </div>
-        )}
+
+          {(chapters.length > 0 || showChaptersSection) && (
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="export-copy-youtube-chapters"
+                  onClick={() => {
+                    void handleCopyYouTubeChapters();
+                  }}
+                  className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                >
+                  Copy YouTube Chapters
+                </Button>
+                {chapters.length > 0 && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="export-download-podcast-chapters"
+                      onClick={() => handleDownloadChaptersFile('podcast-json')}
+                      className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      Podcast JSON
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="export-download-webvtt-chapters"
+                      onClick={() => handleDownloadChaptersFile('webvtt')}
+                      className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      WebVTT
+                    </Button>
+                  </>
+                )}
+              </div>
+              {chapters.length > 0 && youtubeChaptersExport.warnings.length > 0 && (
+                <p
+                  data-testid="export-chapters-warning"
+                  className="text-3xs text-amber-800 dark:text-amber-200 bg-amber-500/10 rounded px-2 py-1"
+                >
+                  {youtubeChaptersExport.warnings.join(' ')}
+                </p>
+              )}
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="export-chapters-status"
+                className="text-3xs font-mono text-muted-foreground"
+              >
+                {chaptersStatus ||
+                  (chapters.length > 0
+                    ? `Ready: ${youtubeChaptersExport.chapterCount} chapter line(s) formatted for YouTube, Podcast 2.0 JSON, and WebVTT.`
+                    : 'Add timeline markers (M) to copy YouTube timestamps or export Podcast JSON / WebVTT.')}
+              </p>
+            </div>
+          )}
+        </div>
 
         {/* Export Preflight Health Check */}
         <div
