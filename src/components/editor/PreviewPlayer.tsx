@@ -17,6 +17,7 @@ import {
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
+import { resolveMediaPlaybackUrl } from '@/lib/proxyMediaEngine';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   buildClipVisualEffects,
@@ -245,7 +246,7 @@ export function PreviewPlayer() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
-    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
+    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles, proxyMode,
     playbackRate, setPlaybackRate, loopPlayback, toggleLoopPlayback, importMediaBatchToTimeline, selection, clips,
     tracks, aspectRatio, setAspectRatio, fps, updateClipTransform, updateClip, selectClip,
   } = useEditorStore(
@@ -255,6 +256,7 @@ export function PreviewPlayer() {
       isPlaying: s.isPlaying,
       setPlaying: s.setPlaying,
       mediaFiles: s.mediaFiles,
+      proxyMode: s.proxyMode,
       playbackRate: s.playbackRate,
       setPlaybackRate: s.setPlaybackRate,
       loopPlayback: s.loopPlayback,
@@ -665,7 +667,7 @@ export function PreviewPlayer() {
       unsubEditor();
       unsubKeyframes();
     };
-  }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, syncAllMedia]);
+  }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, proxyMode, syncAllMedia]);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -1088,7 +1090,7 @@ export function PreviewPlayer() {
                           if (el) videoElsRef.current.set(active.clip.id, el);
                           else videoElsRef.current.delete(active.clip.id);
                         }}
-                        src={media.url}
+                        src={resolveMediaPlaybackUrl(media, proxyMode)}
                         className="w-full h-full object-contain pointer-events-none select-none"
                         muted={muted || isTrackAudioMuted(active.track.id) || playbackRate < 0}
                         playsInline
@@ -1155,7 +1157,7 @@ export function PreviewPlayer() {
                   ) : (
                     <video
                       ref={fallbackVideoRef}
-                      src={fallbackMedia.url}
+                      src={resolveMediaPlaybackUrl(fallbackMedia, proxyMode)}
                       className="w-full h-full object-contain pointer-events-none select-none"
                       muted={muted || playbackRate < 0}
                       playsInline

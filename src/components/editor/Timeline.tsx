@@ -324,7 +324,7 @@ const ClipFilmstripTiles = memo(function ClipFilmstripTiles({
 });
 
 export const TimelineClip = memo(function TimelineClip({
-  clipId, trackLabel, zoom, duration, locked, muted = false,
+  clipId, trackLabel, zoom, duration, locked, muted = false, activeTool = 'select',
   onSelect, onOpenContextMenu, onDragStart,
 }: {
   clipId: string;
@@ -333,6 +333,7 @@ export const TimelineClip = memo(function TimelineClip({
   duration: number;
   locked: boolean;
   muted?: boolean;
+  activeTool?: EditorToolMode;
   onSelect: (clipId: string, multi: boolean) => void;
   onOpenContextMenu: (x: number, y: number, clipId: string) => void;
   onDragStart: (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => void;
@@ -404,9 +405,20 @@ export const TimelineClip = memo(function TimelineClip({
   const isDisabled = Boolean(clip.disabled);
   const labelTint = clip.colorLabel && clip.colorLabel !== 'default' ? COLOR_LABEL_STYLES[clip.colorLabel] : undefined;
 
+  const bodyCursorClass = locked
+    ? 'cursor-not-allowed'
+    : activeTool === 'blade'
+      ? 'cursor-crosshair'
+      : activeTool === 'roll'
+        ? 'cursor-col-resize'
+        : activeTool === 'slip' || activeTool === 'slide'
+          ? 'cursor-ew-resize'
+          : 'cursor-grab active:cursor-grabbing';
+
   return (
     <div
       data-clip-id={clip.id}
+      data-active-tool={activeTool}
       data-color-label={clip.colorLabel ?? 'default'}
       data-disabled={isDisabled ? 'true' : undefined}
       className={cn(
@@ -430,14 +442,33 @@ export const TimelineClip = memo(function TimelineClip({
         aria-label={`${clip.label} on track ${trackLabel}, starts at ${clip.startOnTimeline.toFixed(2)}s, duration ${clip.duration.toFixed(2)}s${isDisabled ? ', disabled' : ''}`}
         className={cn(
           'relative w-full h-full rounded-md overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-          locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
+          bodyCursorClass,
         )}
-        onClick={(e) => { e.stopPropagation(); onSelect(clip.id, e.shiftKey || e.ctrlKey || e.metaKey); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (activeTool === 'blade') {
+            if (locked) return;
+            const minCut = clip.startOnTimeline + 0.055;
+            const maxCut = clip.startOnTimeline + clip.duration - 0.055;
+            if (maxCut > minCut && zoom > 0) {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const rawTime = clip.startOnTimeline + (e.clientX - rect.left) / zoom;
+              const cutTime = Number(Math.max(minCut, Math.min(maxCut, rawTime)).toFixed(3));
+              useEditorStore.getState().splitClipAtTimestamps(clip.id, [cutTime]);
+            }
+            return;
+          }
+          onSelect(clip.id, e.shiftKey || e.ctrlKey || e.metaKey);
+        }}
         onContextMenu={(e) => {
           e.preventDefault();
           onOpenContextMenu(e.clientX, e.clientY, clip.id);
         }}
-        onMouseDown={(e) => { if (e.button === 0 && !locked) onDragStart(e, clip); }}
+        onMouseDown={(e) => {
+          if (e.button === 0 && !locked && activeTool !== 'blade') {
+            onDragStart(e, clip);
+          }
+        }}
         onKeyDown={handleClipKeyDown}
       >
         {/* Disabled diagonal stripe overlay */}
@@ -732,7 +763,7 @@ const TrackTransitionSeams = memo(function TrackTransitionSeams({
 
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
-  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard', visibleWindow,
+  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard', visibleWindow, activeTool = 'select',
 }: {
   track: Track;
   clips?: Clip[];
@@ -743,6 +774,7 @@ export const TrackRow = memo(function TrackRow({
   onSnapLine?: (time: number | null) => void;
   density?: TimelineDensity;
   visibleWindow?: VisibleTimeWindow;
+  activeTool?: EditorToolMode;
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
@@ -817,10 +849,87 @@ export const TrackRow = memo(function TrackRow({
   const handleDragStart = useCallback(
     (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
       if (track.locked) return;
+      if (activeTool === 'blade') return;
       e.preventDefault();
 
       const startX = e.clientX;
       const startY = e.clientY;
+
+      // Pro-NLE Slip (Y), Slide (U), and Roll (N) single-snapshot pointer-drag interactions
+      if (!edge && (activeTool === 'slip' || activeTool === 'slide')) {
+        let lastMoveX: number | null = null;
+        const onToolMove = (me: globalThis.MouseEvent) => {
+          lastMoveX = me.clientX;
+        };
+        const onToolUp = (ue: globalThis.MouseEvent) => {
+          window.removeEventListener('mousemove', onToolMove);
+          window.removeEventListener('mouseup', onToolUp);
+          const endX = ue.clientX !== 0 || lastMoveX === null ? ue.clientX : lastMoveX;
+          const deltaSec = (endX - startX) / zoom;
+          if (!Number.isFinite(deltaSec) || Math.abs(deltaSec) < 0.005) return;
+          const store = useEditorStore.getState();
+          if (activeTool === 'slip') {
+            store.slipClip(clip.id, deltaSec);
+          } else {
+            store.slideClip(clip.id, deltaSec);
+          }
+        };
+        window.addEventListener('mousemove', onToolMove);
+        window.addEventListener('mouseup', onToolUp);
+        return;
+      }
+
+      if (activeTool === 'roll') {
+        const state = useEditorStore.getState();
+        const trackClips = Object.values(state.clips)
+          .filter((c) => c.trackId === clip.trackId)
+          .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+        const idx = trackClips.findIndex((c) => c.id === clip.id);
+        const TOUCH_EPS = 0.05;
+        const prevCandidate = idx > 0 ? trackClips[idx - 1] : undefined;
+        const nextCandidate = idx >= 0 && idx < trackClips.length - 1 ? trackClips[idx + 1] : undefined;
+        const prevTouching =
+          prevCandidate && Math.abs(prevCandidate.startOnTimeline + prevCandidate.duration - clip.startOnTimeline) <= TOUCH_EPS
+            ? prevCandidate
+            : undefined;
+        const nextTouching =
+          nextCandidate && Math.abs(nextCandidate.startOnTimeline - (clip.startOnTimeline + clip.duration)) <= TOUCH_EPS
+            ? nextCandidate
+            : undefined;
+
+        let pair: [string, string] | null = null;
+        if (edge === 'left' && prevTouching) {
+          pair = [prevTouching.id, clip.id];
+        } else if (edge === 'right' && nextTouching) {
+          pair = [clip.id, nextTouching.id];
+        } else if (prevTouching && nextTouching) {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const relX = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+          pair = relX < 0.5 ? [prevTouching.id, clip.id] : [clip.id, nextTouching.id];
+        } else if (prevTouching) {
+          pair = [prevTouching.id, clip.id];
+        } else if (nextTouching) {
+          pair = [clip.id, nextTouching.id];
+        }
+
+        if (!pair) return;
+        const [leftClipId, rightClipId] = pair;
+        let lastMoveX: number | null = null;
+        const onRollMove = (me: globalThis.MouseEvent) => {
+          lastMoveX = me.clientX;
+        };
+        const onRollUp = (ue: globalThis.MouseEvent) => {
+          window.removeEventListener('mousemove', onRollMove);
+          window.removeEventListener('mouseup', onRollUp);
+          const endX = ue.clientX !== 0 || lastMoveX === null ? ue.clientX : lastMoveX;
+          const deltaSec = (endX - startX) / zoom;
+          if (!Number.isFinite(deltaSec) || Math.abs(deltaSec) < 0.005) return;
+          useEditorStore.getState().rollEdit(leftClipId, rightClipId, deltaSec);
+        };
+        window.addEventListener('mousemove', onRollMove);
+        window.addEventListener('mouseup', onRollUp);
+        return;
+      }
       const originalStart = clip.startOnTimeline;
       const originalDuration = clip.duration;
       const originalTrackId = clip.trackId;
@@ -1012,7 +1121,7 @@ export const TrackRow = memo(function TrackRow({
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [track.locked, rowHeight, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
+    [track.locked, activeTool, rowHeight, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
   );
 
   return (
@@ -1190,6 +1299,7 @@ export const TrackRow = memo(function TrackRow({
             duration={duration}
             locked={track.locked}
             muted={track.muted}
+            activeTool={activeTool}
             onSelect={handleSelectClip}
             onOpenContextMenu={handleOpenContextMenu}
             onDragStart={handleDragStart}
@@ -1871,6 +1981,7 @@ export function Timeline() {
               onSnapLine={handleSnapLine}
               density={density}
               visibleWindow={visibleWindow}
+              activeTool={activeTool}
             />
           ))}
 

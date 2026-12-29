@@ -72,7 +72,7 @@ export type TrackType = 'video' | 'audio' | 'text' | 'overlay';
 export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
 export type ClipColorLabel = 'default' | 'blue' | 'emerald' | 'amber' | 'rose' | 'violet';
 export type EditorToolMode = 'select' | 'blade' | 'ripple' | 'roll' | 'slip' | 'slide' | 'range';
-export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'error';
+export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'unavailable' | 'error';
 export type ProxyResolution = '540p' | '720p';
 
 export const EDITOR_TOOL_MODES: readonly EditorToolMode[] = [

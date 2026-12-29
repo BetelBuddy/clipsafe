@@ -40,6 +40,7 @@ import {
   computeSafeAreaOverlayGeometry,
   getSafeAreaGuidePreset,
 } from '@/lib/safeAreaGuides';
+import { ensureProxiesForMediaLibrary } from '@/lib/proxyMediaEngine';
 import {
   FolderOpen,
   Mic,
@@ -96,8 +97,10 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const {
     proxyMode,
     toggleProxyMode,
+    setMediaProxyState,
     readyProxyCount,
     generatingProxyCount,
+    pendingProxyCount,
     gangSyncEnabled,
     toggleGangSync,
     activeSafeAreaGuide,
@@ -109,15 +112,21 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
     useShallow((s) => {
       let ready = 0;
       let generating = 0;
+      let pending = 0;
       for (const m of s.mediaFiles) {
         if (m.proxyStatus === 'ready') ready += 1;
         else if (m.proxyStatus === 'generating') generating += 1;
+        else if (m.type === 'video' && Boolean(m.file) && (!m.proxyStatus || m.proxyStatus === 'idle')) {
+          pending += 1;
+        }
       }
       return {
         proxyMode: s.proxyMode,
         toggleProxyMode: s.toggleProxyMode,
+        setMediaProxyState: s.setMediaProxyState,
         readyProxyCount: ready,
         generatingProxyCount: generating,
+        pendingProxyCount: pending,
         gangSyncEnabled: s.gangSyncEnabled,
         toggleGangSync: s.toggleGangSync,
         activeSafeAreaGuide: s.activeSafeAreaGuide,
@@ -128,6 +137,32 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
       };
     }),
   );
+
+  const proxyAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!proxyMode) {
+      proxyAbortRef.current?.abort();
+      proxyAbortRef.current = null;
+      return;
+    }
+    if (pendingProxyCount === 0) return;
+    if (!proxyAbortRef.current || proxyAbortRef.current.signal.aborted) {
+      proxyAbortRef.current = new AbortController();
+    }
+    void ensureProxiesForMediaLibrary(
+      useEditorStore.getState().mediaFiles,
+      setMediaProxyState,
+      proxyAbortRef.current.signal,
+    );
+  }, [proxyMode, pendingProxyCount, setMediaProxyState]);
+
+  useEffect(() => {
+    return () => {
+      proxyAbortRef.current?.abort();
+      proxyAbortRef.current = null;
+    };
+  }, []);
 
   const verticalGroupRef = useRef<GroupImperativeHandle | null>(null);
   const horizontalGroupRef = useRef<GroupImperativeHandle | null>(null);

@@ -439,6 +439,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Natural HDR Lift', values: { contrast: 1.16, brightness: 0.03, saturation: 1.18, crf: 19 } },
+      { label: 'Cinema HDR Pop', values: { contrast: 1.24, brightness: 0.04, saturation: 1.26, crf: 20 } },
+      { label: 'OLED Vivid Peak', values: { contrast: 1.4, brightness: 0.08, saturation: 1.46, crf: 20 } },
+      { label: 'Specular Sports HDR', values: { contrast: 1.32, brightness: 0.11, saturation: 1.34, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const contrast = clampNum(p.contrast, 1.24, 1.0, 1.7, 2);
+      const brightness = clampNum(p.brightness, 0.04, 0, 0.2, 2);
+      const sat = clampNum(p.saturation, 1.26, 1.0, 1.8, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const peakKey = brightness <= 0.03 ? 'subtle' : brightness <= 0.07 ? 'cinema' : 'vivid';
+      const peakLabels = new Map<string, string>([
+        ['subtle', 'Subtle Peak Lift'],
+        ['cinema', 'Cinema Specular Boost'],
+        ['vivid', 'High-Peak OLED Pop'],
+      ]);
+      const peakLabel = peakLabels.get(peakKey) ?? 'Cinema Specular Boost';
+      const gamutKey = sat <= 1.2 ? 'natural' : sat <= 1.38 ? 'expanded' : 'vivid';
+      const gamutLabels = new Map<string, string>([
+        ['natural', 'Natural Gamut'],
+        ['expanded', 'Expanded Gamut'],
+        ['vivid', 'Vivid Wide Gamut'],
+      ]);
+      const gamutLabel = gamutLabels.get(gamutKey) ?? 'Expanded Gamut';
+      return `SDR to HDR Look · ${peakLabel} (+${Math.round(brightness * 100)}% Peak) · ${gamutLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => ({
       filter: `contrast(${clampNum(p.contrast, 1.24, 1, 1.7, 2)}) brightness(${(1 + clampNum(p.brightness, 0.04, 0, 0.2, 2)).toFixed(2)}) saturate(${clampNum(p.saturation, 1.26, 1, 1.8, 2)})`,
     }),
@@ -466,6 +493,32 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Neutral Broadcast Match', values: { targetLook: 'neutral', strength: 0.5, crf: 20 } },
+      { label: 'Warm Daylight Grade', values: { targetLook: 'warm', strength: 0.65, crf: 19 } },
+      { label: 'Cool Studio Balance', values: { targetLook: 'cool', strength: 0.6, crf: 20 } },
+      { label: 'High-Key Commercial', values: { targetLook: 'bright', strength: 0.75, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const targetLook = sanitizeOption(p.targetLook, ['neutral', 'warm', 'cool', 'bright'] as const, 'neutral');
+      const strength = clampNum(p.strength, 0.5, 0.1, 1, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const profileLabels = new Map<string, string>([
+        ['neutral', 'Neutral Broadcast'],
+        ['warm', 'Warm Daylight'],
+        ['cool', 'Cool Studio'],
+        ['bright', 'High-Key Bright'],
+      ]);
+      const profileLabel = profileLabels.get(targetLook) ?? 'Neutral Broadcast';
+      const intensityKey = strength <= 0.35 ? 'subtle' : strength <= 0.7 ? 'balanced' : 'strong';
+      const intensityLabels = new Map<string, string>([
+        ['subtle', 'Subtle Match'],
+        ['balanced', 'Balanced Match'],
+        ['strong', 'Strong Match'],
+      ]);
+      const intensityLabel = intensityLabels.get(intensityKey) ?? 'Balanced Match';
+      return `Color Match · ${profileLabel} · ${intensityLabel} (${Math.round(strength * 100)}%) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const targetLook = sanitizeOption(p.targetLook, ['neutral', 'warm', 'cool', 'bright'] as const, 'neutral');
       const s = clampNum(p.strength, 0.5, 0.1, 1, 2);

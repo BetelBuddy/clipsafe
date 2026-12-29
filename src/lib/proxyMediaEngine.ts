@@ -7,8 +7,32 @@
 
 import { detectWebCodecsCapabilities, transcodeWithWebCodecs } from './webcodecsEngine';
 
-export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'error';
+export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'unavailable' | 'error';
 export type ProxyResolution = '540p' | '720p';
+export type ProxyPlaybackMode = boolean | 'proxy' | 'original';
+
+export interface ProxyPlaybackAsset {
+  url: string;
+  proxyUrl?: string;
+  proxyStatus?: ProxyStatus;
+}
+
+/**
+ * Resolves the active playback URL for a media asset given the current proxy mode.
+ * Returns `asset.proxyUrl` when proxy mode is enabled and the proxy is ready,
+ * seamlessly falling back to `asset.url` otherwise.
+ */
+export function resolveMediaPlaybackUrl(
+  asset: ProxyPlaybackAsset | null | undefined,
+  proxyMode: ProxyPlaybackMode,
+): string {
+  if (!asset) return '';
+  const isProxyActive = proxyMode === true || proxyMode === 'proxy';
+  if (isProxyActive && asset.proxyStatus === 'ready' && Boolean(asset.proxyUrl)) {
+    return asset.proxyUrl!;
+  }
+  return asset.url;
+}
 
 export interface ProxyTargetSpec {
   resolution: ProxyResolution;
@@ -214,4 +238,104 @@ export async function generateProxyMedia(
       reason: err instanceof Error && err.message ? err.message : 'Proxy generation failed.',
     };
   }
+}
+
+export interface ProxyMediaCandidate {
+  id: string;
+  type: 'video' | 'audio' | 'image';
+  file?: File | Blob;
+  proxyStatus?: ProxyStatus;
+}
+
+export type SetMediaProxyStateFn = (
+  mediaId: string,
+  patch: {
+    proxyUrl?: string;
+    proxyStatus?: ProxyStatus;
+    proxyResolution?: ProxyResolution;
+    proxyProgress?: number;
+  },
+) => void;
+
+const inFlightProxyJobs = new Map<string, Promise<GenerateProxyMediaResult>>();
+
+export function getInFlightProxyJobCount(): number {
+  return inFlightProxyJobs.size;
+}
+
+/**
+ * Lazily triggers background proxy generation for video media assets that have a local `file`
+ * and have not yet generated a proxy (`proxyStatus` is `undefined` or `'idle'`).
+ * Deduplicates concurrent jobs per `mediaId` and degrades gracefully when WebCodecs is unavailable.
+ */
+export async function ensureProxiesForMediaLibrary(
+  mediaLibrary: readonly ProxyMediaCandidate[],
+  setMediaProxyState: SetMediaProxyStateFn,
+  signal?: AbortSignal,
+  resolution: ProxyResolution = '540p',
+): Promise<GenerateProxyMediaResult[]> {
+  if (signal?.aborted) return [];
+
+  const jobs: Promise<GenerateProxyMediaResult>[] = [];
+
+  for (const asset of mediaLibrary) {
+    if (signal?.aborted) break;
+    if (asset.type !== 'video' || !asset.file) continue;
+    if (asset.proxyStatus !== undefined && asset.proxyStatus !== 'idle') continue;
+
+    const existing = inFlightProxyJobs.get(asset.id);
+    if (existing) {
+      jobs.push(existing);
+      continue;
+    }
+
+    setMediaProxyState(asset.id, {
+      proxyStatus: 'generating',
+      proxyProgress: 0,
+    });
+
+    const job = generateProxyMedia({
+      mediaId: asset.id,
+      file: asset.file,
+      resolution,
+      signal,
+      onProgress: (progress) => {
+        setMediaProxyState(asset.id, { proxyProgress: progress });
+      },
+    })
+      .then((res) => {
+        if (res.status === 'ready') {
+          setMediaProxyState(asset.id, {
+            proxyStatus: 'ready',
+            proxyUrl: res.proxyUrl,
+            proxyResolution: res.resolution,
+            proxyProgress: 1,
+          });
+        } else if (res.status === 'cancelled') {
+          setMediaProxyState(asset.id, {
+            proxyStatus: 'idle',
+            proxyProgress: 0,
+          });
+        } else if (res.status === 'unavailable') {
+          setMediaProxyState(asset.id, {
+            proxyStatus: 'unavailable',
+            proxyProgress: 0,
+          });
+        } else {
+          setMediaProxyState(asset.id, {
+            proxyStatus: 'error',
+            proxyProgress: 0,
+          });
+        }
+        return res;
+      })
+      .finally(() => {
+        inFlightProxyJobs.delete(asset.id);
+      });
+
+    inFlightProxyJobs.set(asset.id, job);
+    jobs.push(job);
+  }
+
+  return Promise.all(jobs);
 }
