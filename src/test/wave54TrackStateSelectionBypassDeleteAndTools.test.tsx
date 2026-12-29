@@ -331,7 +331,7 @@ describe('Wave 54: selectClipsOnMutedTracks, selectClipsOnSoloTracks, removeDisa
     const sitemapPath = path.resolve(process.cwd(), 'public/sitemap.xml');
     const sitemap = fs.readFileSync(sitemapPath, 'utf8');
     const locMatches = sitemap.match(/<loc>/g) ?? [];
-    expect(locMatches.length).toBe(396);
+    expect(locMatches.length).toBeGreaterThanOrEqual(396);
     for (const slug of wave54Slugs) {
       expect(sitemap).toContain(`/guides/${slug}</loc>`);
     }

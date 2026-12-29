@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-muted-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-muted-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-bypassed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Bypassed Clips Guide",
+  "title": "Delete All Muted Clips in Browser Video Editor in One Click | ClipSafe",
+  "description": "Remove all unlocked muted clips from your multi-track timeline in a single undoable history snapshot—automatically cleaning selection and recalculating duration with zero uploads.",
+  "h1": "Delete All Muted Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Finished stripping scratch audio or muting rejected takes? Delete every unlocked muted clip in one undoable snapshot while keeping locked tracks strictly protected.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted Clips (N). ClipSafe deletes all unlocked clips where muted is enabled in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with Muted Scratch Audio or Rejected Takes",
+  "targetFormat": "Clean Final Timeline with Recalculated Duration & Single-Step Undo Safety (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bulk Muted Clip Cleanup",
+      "from": "Hunting across audio and video tracks to delete muted clips one by one",
+      "to": "One-click Delete Muted Clips (N) with live unlocked count in the Editor Tools overflow menu"
+    },
+    {
+      "aspect": "Single-Snapshot Undo & Duration",
+      "from": "Fragmented undo steps and leftover empty tail duration after deleting clips",
+      "to": "One Ctrl/Cmd+Z snapshot restoring exact clips, selection, and project duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Accidentally removing muted reference video or detached-audio master clips",
+      "to": "Locked tracks are skipped so muted B-roll on locked tracks stays completely untouched"
+    }
+  ],
+  "pitfalls": [
+    "If you used Detach Audio on a video clip, the original video clip is muted—lock your video track before running Delete Muted Clips if you only want to remove muted audio takes.",
+    "Want to inspect which clips are muted before deleting? Use Select Muted Clips or Select Silent / Muted Clips first.",
+    "After deleting muted clips, click Remove Unused Media (N) in the same menu to clean up any unreferenced media files from your Media Bin."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to protect",
+      "text": "Click the lock icon on any video or reference track whose muted clips (such as muted B-roll) should remain on the timeline."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Muted Clips (N)",
+      "text": "Open the Editor Tools overflow menu in ClipSafe (/editor) and select Delete Muted Clips (N) to remove every unlocked muted clip in one step."
+    },
+    {
+      "name": "Undo or export locally",
+      "text": "Press Ctrl/Cmd+Z at any time to restore the exact deleted clips, selection, and timeline duration, or export directly via local FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Muted Clips delete unmuted text or image clips?",
+      "answer": "No. Delete Muted Clips strictly removes unlocked clips where clip.muted is true. Unmuted text, image, video, and audio clips remain untouched."
+    },
+    {
+      "question": "Can I undo Delete Muted Clips in a single step?",
+      "answer": "Yes. ClipSafe pushes one history snapshot preserving clips, selection, and timeline duration, so one Ctrl/Cmd+Z restores everything identically."
+    },
+    {
+      "question": "Are my video or audio files uploaded to a server?",
+      "answer": "No. ClipSafe executes all timeline editing and FFmpeg.wasm rendering 100% locally on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-same-media-and-silent-clips-browser-video-editor",
+    "/guides/delete-bypassed-clips-browser-video-editor",
+    "/guides/remove-unused-media-browser-video-editor"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/video-edge-detect-wireframe-neon-online-privately",
+  "routeType": "guides",
+  "slug": "video-edge-detect-wireframe-neon-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/edge-detect",
+  "ctaLabel": "Open Edge Detect Tool",
+  "secondaryCtaPath": "/app/pencil-sketch",
+  "secondaryCtaLabel": "Open Pencil Sketch Tool",
+  "title": "Edge Detect Video Effect (Wireframe & Neon Glow) Online Privately | ClipSafe",
+  "description": "Transform video into glowing neon outlines, clean white-on-black wireframes, or Canny edge sketches in your browser using FFmpeg edgedetect with 4 curated presets and zero uploads.",
+  "h1": "Create Wireframe & Neon Edge-Detect Video Effects Privately",
+  "subtitle": "Turn any clip into high-contrast wireframe art, neon color-mix outlines, or fine Canny contours with 4 accessible one-click presets and a live status readout—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video, and pick one of 4 one-click presets (Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline) or adjust the low and high edge thresholds. FFmpeg.wasm renders your stylized video locally with zero uploads.",
+  "sourceFormat": "Any Video Clip, Music Video, Dance Footage, or Motion Graphic (MP4, MOV, WebM)",
+  "targetFormat": "Stylized Wireframe, Neon Color-Mix, or Canny Edge-Detect Video (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Stylized Presets",
+      "from": "Trial-and-error tuning of FFmpeg edgedetect modes and hysteresis thresholds",
+      "to": "4 accessible aria-pressed presets (Wireframe Clean, Neon Color Glow, Fine Detail Canny, Bold Sketch Outline) with live readout"
+    },
+    {
+      "aspect": "Edge Rendering Modes",
+      "from": "Single monochrome outline filter with no color-glow option",
+      "to": "Switch between Wireframe (White on Black), Color Mix (Neon Glow), and Canny Clean with safe threshold clamping"
+    },
+    {
+      "aspect": "Client-Side Privacy",
+      "from": "Uploading unreleased music videos or client promos to online effect generators",
+      "to": "100% local FFmpeg.wasm rendering—zero server uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep the Low Threshold below the High Threshold—ClipSafe automatically clamps low safely below high so FFmpeg's Canny hysteresis never errors.",
+    "Use Neon Color Glow (Color Mix) on brightly lit footage with saturated subjects for vivid cyber-style outlines.",
+    "Use Bold Sketch Outline (higher thresholds 0.18–0.50) to suppress noisy film grain and isolate only primary silhouettes."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Edge Detect",
+      "text": "Open /app/edge-detect and load your MP4, MOV, or WebM clip directly in your browser."
+    },
+    {
+      "name": "Choose a preset or tune thresholds",
+      "text": "Click Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline and check the live status readout showing mode and threshold range."
+    },
+    {
+      "name": "Render and download watermark-free",
+      "text": "Click Process Video to export via local FFmpeg.wasm and download your stylized clip with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Wireframe, Color Mix, and Canny modes?",
+      "answer": "Wireframe draws crisp white outlines on black, Color Mix blends detected edges with vivid neon color glow, and Canny Clean produces sharp classic hysteresis contours."
+    },
+    {
+      "question": "Does Edge Detect add a watermark or upload my video?",
+      "answer": "No. ClipSafe is free, open-source, and renders 100% locally in your browser with zero watermarks and zero uploads."
+    },
+    {
+      "question": "Can I chain the edge-detected output into another ClipSafe tool?",
+      "answer": "Yes. After rendering, click Continue in Tool to pass your clip straight into the Timeline Editor, GIF Maker, or Color Balance without re-uploading."
+    }
+  ],
+  "relatedPaths": [
+    "/app/edge-detect",
+    "/app/pencil-sketch",
+    "/app/cartoon",
+    "/guides/auto-levels-balance-video-exposure-online-privately"
+  ]
+}

@@ -390,6 +390,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Wireframe Clean', values: { mode: 'wires', low: 0.1, high: 0.3 } },
+      { label: 'Neon Color Glow', values: { mode: 'colormix', low: 0.08, high: 0.25 } },
+      { label: 'Fine Detail Canny', values: { mode: 'canny', low: 0.06, high: 0.2 } },
+      { label: 'Bold Sketch Outline', values: { mode: 'wires', low: 0.18, high: 0.5 } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
+      const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);
+      const rawLow = clampNum(p.low, 0.1, 0.01, 0.4, 2);
+      const low = Math.max(0.01, Math.min(rawLow, Number((high - 0.02).toFixed(2))));
+      const modeLabels = new Map<string, string>([
+        ['wires', 'Wireframe (White on Black)'],
+        ['colormix', 'Color Mix (Neon Glow)'],
+        ['canny', 'Canny Clean'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Wireframe (White on Black)';
+      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)}`;
+    },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
       const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);

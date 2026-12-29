@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reduce-video-micro-shake-drone-tripod-online-privately",
+  "routeType": "guides",
+  "slug": "reduce-video-micro-shake-drone-tripod-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/shake-reduce",
+  "ctaLabel": "Open Micro-Shake Reducer",
+  "secondaryCtaPath": "/app/video-stabilize",
+  "secondaryCtaLabel": "Open Video Stabilize Tool",
+  "title": "Reduce Drone, Tripod & Phone Mount Micro-Shake Online Privately | ClipSafe",
+  "description": "Eliminate high-frequency vibration from windy tripods, drones, and car or phone mounts in your browser using FFmpeg deshake + subtle edge crop with 4 curated presets and zero uploads.",
+  "h1": "Reduce Drone, Tripod & Phone Mount Micro-Shake Privately",
+  "subtitle": "Dampen fine high-frequency camera jitter with 4 accessible presets (Tripod Wind, Phone Mount, Drone Vibration, Heavy Jitter) and a live status readout—100% locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your MP4, MOV, or WebM footage, and choose one of 4 one-click presets (Tripod Wind 8px/1.02×, Phone Mount 16px/1.05×, Drone Vibration 28px/1.08×, or Heavy Jitter 40px/1.12×) or dial in custom damping and edge-crop zoom. FFmpeg.wasm stabilizes your footage locally with zero uploads.",
+  "sourceFormat": "Jittery Tripod, Drone, Dashboard, or Phone-Mount Video (MP4, MOV, WebM)",
+  "targetFormat": "Smooth Stabilized Video with Clean Edge-Trimmed Framing & Even Dimensions (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Curated Micro-Vibration Presets",
+      "from": "Guessing FFmpeg deshake search radii and manual crop ratios via command line",
+      "to": "4 accessible aria-pressed presets (Tripod Wind, Phone Mount, Drone Vibration, Heavy Jitter) with live readout"
+    },
+    {
+      "aspect": "Clean Edge Framing",
+      "from": "Distracting mirrored or jittering borders around stabilized footage",
+      "to": "Matched subtle Edge Trim Zoom (1.00× to 1.20×) keeping even output dimensions cleanly framed"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading high-bitrate drone or client inspection footage to cloud stabilizers",
+      "to": "100% browser-side FFmpeg.wasm processing—files never leave your computer"
+    }
+  ],
+  "pitfalls": [
+    "Start with Tripod Wind (8px, 1.02×) for subtle wind buzz on locked-off shots so you retain almost 100% of your original field of view.",
+    "Use Drone Vibration (28px, 1.08×) or Heavy Jitter (40px, 1.12×) for motor buzz or vehicle mounts where stronger damping requires a slightly tighter edge crop.",
+    "If your footage has wide handheld walking motion rather than high-frequency vibration, try ClipSafe's full Video Stabilize (Deshake) tool (/app/video-stabilize)."
+  ],
+  "howTo": [
+    {
+      "name": "Load your shaky video locally",
+      "text": "Open /app/shake-reduce and drop your MP4, MOV, or WebM clip. Processing starts immediately in browser memory with zero upload wait."
+    },
+    {
+      "name": "Pick a vibration preset",
+      "text": "Click Tripod Wind, Phone Mount, Drone Vibration, or Heavy Jitter and verify the live status readout showing damping pixels and edge crop zoom."
+    },
+    {
+      "name": "Stabilize and download",
+      "text": "Click Process Video to run local FFmpeg.wasm stabilization and download your smoothed MP4/WebM directly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Micro-Shake Reducer different from standard Video Stabilize?",
+      "answer": "Micro-Shake Reducer pairs tighter vibration damping with a matched subtle Edge Trim Zoom (1.02×–1.12×) to hide mirrored stabilization borders automatically."
+    },
+    {
+      "question": "Can I disable the edge crop zoom?",
+      "answer": "Yes. Set the Edge Trim Zoom slider to 1.00× and the live status readout updates to No edge crop while keeping mirror-edge stabilization."
+    },
+    {
+      "question": "Does ClipSafe upload my drone or camera files?",
+      "answer": "No. Everything runs 100% client-side in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/shake-reduce",
+    "/app/video-stabilize",
+    "/app/horizon-level",
+    "/guides/remove-video-flicker-led-fluorescent-online-privately"
+  ]
+}

@@ -4,6 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
+Prerendered Coverage: 400 static SEO/AEO routes (203 tools across 15 categories + 188 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -869,6 +870,22 @@ Open ClipSafe's Flicker Remover (/app/flicker-remove), drop your MP4, MOV, or We
 ### Auto-Balance Video Shadows & Highlights Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/auto-levels-balance-video-exposure-online-privately
 Open ClipSafe's Auto Levels tool (/app/auto-levels), drop your MP4, MOV, or WebM clip, and click one of 4 curated presets (Subtle Balance 20%, Natural Pop 35%, Punchy Contrast 60%, or High-Contrast Rescue 85%) or dial Equalization Strength and Blend Intensity manually. Processing runs 100% locally with zero uploads.
+
+### Select Same-Media & Silent Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-same-media-and-silent-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Same-Media Clips (N) to select all unlocked clips sharing the active clip's source file, or Select Silent / Muted Clips (N) to select every unlocked text, image, muted, or zero-volume clip. Both actions skip locked tracks, preserve your undo stack, and run 100% locally.
+
+### Delete All Muted Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-muted-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted Clips (N). ClipSafe deletes all unlocked clips where muted is enabled in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser.
+
+### Reduce Drone, Tripod & Phone Mount Micro-Shake Privately
+URL: https://clipsafe-edit.vercel.app/guides/reduce-video-micro-shake-drone-tripod-online-privately
+Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your MP4, MOV, or WebM footage, and choose one of 4 one-click presets (Tripod Wind 8px/1.02×, Phone Mount 16px/1.05×, Drone Vibration 28px/1.08×, or Heavy Jitter 40px/1.12×) or dial in custom damping and edge-crop zoom. FFmpeg.wasm stabilizes your footage locally with zero uploads.
+
+### Create Wireframe & Neon Edge-Detect Video Effects Privately
+URL: https://clipsafe-edit.vercel.app/guides/video-edge-detect-wireframe-neon-online-privately
+Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video, and pick one of 4 one-click presets (Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline) or adjust the low and high edge thresholds. FFmpeg.wasm renders your stylized video locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

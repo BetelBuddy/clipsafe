@@ -47,6 +47,18 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Tripod Wind (8px, 1.02×)', values: { strength: 8, cropZoom: 1.02 } },
+      { label: 'Phone Mount (16px, 1.05×)', values: { strength: 16, cropZoom: 1.05 } },
+      { label: 'Drone Vibration (28px, 1.08×)', values: { strength: 28, cropZoom: 1.08 } },
+      { label: 'Heavy Jitter (40px, 1.12×)', values: { strength: 40, cropZoom: 1.12 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
+      const z = clampNum(p.cropZoom, 1.05, 1.0, 1.2, 2);
+      const cropLabel = z > 1 ? `${z.toFixed(2)}× edge crop` : 'No edge crop';
+      return `Micro-Shake Reduce · ${strength}px damping · ${cropLabel}`;
+    },
     buildArgs: (p, ext) => {
       const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
       const z = clampNum(p.cropZoom, 1.05, 1.0, 1.2, 2);

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-same-media-and-silent-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-same-media-and-silent-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor",
+  "secondaryCtaLabel": "Read Muted & Solo Track Selection Guide",
+  "title": "Select Same-Media & Silent Clips in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked timeline clip sharing the active clip's source media file or every silent/muted clip (text, image, muted, or 0% volume) in one click—zero undo clutter and zero uploads.",
+  "h1": "Select Same-Media & Silent Clips in Your Browser Video Editor",
+  "subtitle": "Batch-grade every cut from the same camera roll or isolate silent titles, images, and muted clips across unlocked tracks in chronological order—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Same-Media Clips (N) to select all unlocked clips sharing the active clip's source file, or Select Silent / Muted Clips (N) to select every unlocked text, image, muted, or zero-volume clip. Both actions skip locked tracks, preserve your undo stack, and run 100% locally.",
+  "sourceFormat": "Multi-Track Timeline with Repeated Source Clips, Titles, Images, or Muted Segments",
+  "targetFormat": "Chronologically Selected Unlocked Clips Ready for Bulk Grading, Audio Review, or Cleanup (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Same-Source Batch Grading",
+      "from": "Manually Ctrl/Cmd-clicking every split segment of a camera angle across multiple tracks",
+      "to": "One-click Select Same-Media Clips (N) matching the active clip's source file chronologically"
+    },
+    {
+      "aspect": "Silent & Muted Clip Audit",
+      "from": "Checking clip icons one by one to find muted video, 0% volume audio, images, and title overlays",
+      "to": "One-click Select Silent / Muted Clips (N) catching text, image, muted, and near-zero volume clips"
+    },
+    {
+      "aspect": "Locked Track & Undo Safety",
+      "from": "Accidentally selecting locked reference tracks or cluttering undo history with selection clicks",
+      "to": "Locked tracks are skipped, zero undo snapshots are pushed, and screen readers receive polite counts"
+    }
+  ],
+  "pitfalls": [
+    "Select any clip with an attached source media file first so Select Same-Media Clips (N) appears in the Editor Tools menu with the exact unlocked match count.",
+    "Lock any finished B-roll or graphics track before running Select Silent / Muted Clips if you want to exclude those clips from your bulk selection.",
+    "Combine Select Same-Media Clips with Copy/Paste Clip Attributes (Ctrl/Cmd+Shift+C / V) to apply a single color look or transform to every cut from the same camera."
+  ],
+  "howTo": [
+    {
+      "name": "Select a reference clip (for same-media matching)",
+      "text": "Click any video, audio, or image clip on your timeline in ClipSafe (/editor) whose source media you want to match across unlocked tracks."
+    },
+    {
+      "name": "Open Editor Tools and choose your selection filter",
+      "text": "Open the Editor Tools overflow menu and click Select Same-Media Clips (N) or Select Silent / Muted Clips (N) to highlight all unlocked matches in chronological order."
+    },
+    {
+      "name": "Apply bulk edits in the Inspector",
+      "text": "Use the Multi-Clip Selection inspector card to paste color/transform attributes, assign color labels, mute/unmute, or delete in a single undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which clips are included in Select Silent / Muted Clips?",
+      "answer": "It selects every unlocked clip with no audible output: text clips, image clips, clips with muted enabled, and clips whose volume is effectively zero (<= 0.5%)."
+    },
+    {
+      "question": "Do selection actions add entries to my Undo history?",
+      "answer": "No. Both Select Same-Media Clips and Select Silent / Muted Clips are selection-only actions and leave your Undo/Redo history completely untouched."
+    },
+    {
+      "question": "Does ClipSafe upload my project or media files?",
+      "answer": "Never. All timeline state, playback, and FFmpeg.wasm exports stay 100% private in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-muted-clips-browser-video-editor",
+    "/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor",
+    "/guides/remove-unused-media-browser-video-editor"
+  ]
+}
