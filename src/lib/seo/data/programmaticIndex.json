@@ -614,5 +614,49 @@
     "subtitle": "Turn legacy Flash .flv recordings and unencrypted .m4v videos into universally playable H.264/AAC .mp4 files locally—zero server uploads.",
     "sourceFormat": "M4V (Unencrypted) or FLV (Flash Video)",
     "targetFormat": "MP4 (Universal H.264 / AAC)"
+  },
+  {
+    "path": "/guides/export-video-for-youtube-tiktok-discord-presets",
+    "routeType": "guides",
+    "slug": "export-video-for-youtube-tiktok-discord-presets",
+    "title": "Export Video for YouTube, TikTok & Discord Presets Free (No Upload) | ClipSafe",
+    "description": "Use one-click browser export presets for YouTube 1080p, TikTok / Reels 9:16, Discord 10 MB duration-aware MP4, Podcast MP3, and Lossless WAV with a live estimated file-size readout—100% private via FFmpeg.wasm.",
+    "h1": "Export Video with One-Click YouTube, TikTok & Discord Presets",
+    "subtitle": "Pick a platform preset, preview the live estimated output file size before rendering, and export locally in your browser with zero uploads or watermarks.",
+    "sourceFormat": "Multi-Track Timeline or Video Clip (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Platform-Tuned MP4 (1080p / 9:16 / <10 MB), MP3, or Lossless WAV"
+  },
+  {
+    "path": "/guides/extract-lossless-wav-audio-from-video-free",
+    "routeType": "guides",
+    "slug": "extract-lossless-wav-audio-from-video-free",
+    "title": "Extract Lossless WAV Audio from Video Free (No Upload, Private) | ClipSafe",
+    "description": "Extract uncompressed 48 kHz 16-bit stereo PCM WAV audio from MP4, MOV, WebM, or MKV videos directly in your browser. Preserve volume, fades, and trims with zero uploads and works offline.",
+    "h1": "Extract Lossless WAV Audio from Video in Your Browser",
+    "subtitle": "Convert any video timeline or clip into uncompressed 48 kHz PCM .wav audio for DAWs, podcast mastering, and transcription—100% locally with zero uploads.",
+    "sourceFormat": "Video or Audio File (MP4 / MOV / WebM / MKV / M4A / MP3)",
+    "targetFormat": "Lossless Uncompressed WAV (48 kHz, 16-bit Stereo PCM)"
+  },
+  {
+    "path": "/guides/trim-video-frame-by-frame-in-browser",
+    "routeType": "guides",
+    "slug": "trim-video-frame-by-frame-in-browser",
+    "title": "Trim Video Frame by Frame in Browser Free (Timecode & Nudge) | ClipSafe",
+    "description": "Cut videos with exact MM:SS or HH:MM:SS timecodes, ±0.5s quick-nudge buttons, and 1-frame Inspector controls directly in your browser. Zero uploads, frame-accurate H.264 re-encode or fast stream copy.",
+    "h1": "Trim Video Frame by Frame in Your Browser (Exact Timecodes)",
+    "subtitle": "Type human-friendly MM:SS or HH:MM:SS timecodes, nudge start and end points with 1-frame or ±0.5s precision, and cut locally without uploading.",
+    "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Frame-Accurately Trimmed MP4 / Original Container"
+  },
+  {
+    "path": "/guides/convert-3gp-or-wmv-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-3gp-or-wmv-to-mp4-privately-offline",
+    "title": "Convert 3GP or WMV to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+    "description": "Convert legacy 3GP phone recordings and Windows Media WMV videos to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero server uploads, works offline.",
+    "h1": "Convert 3GP or WMV to MP4 Privately in Your Browser",
+    "subtitle": "Modernize old mobile .3gp clips and Windows .wmv archives into universally playable H.264/AAC .mp4 files locally—zero uploads and zero watermarks.",
+    "sourceFormat": "3GP (Legacy Mobile) or WMV (Windows Media Video)",
+    "targetFormat": "MP4 (Universal H.264 / AAC)"
   }
 ]

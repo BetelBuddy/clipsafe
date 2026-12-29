@@ -27,7 +27,7 @@ export { colorToAss, escapeAssText, formatAssTimestamp };
 
 const MAX_ATEMPO_ITERATIONS = 8;
 
-export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mp3' | 'mov';
+export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mp3' | 'wav' | 'mov';
 export type FramingMode = 'auto-reframe' | 'center-crop' | 'letterbox';
 
 export interface SocialExportPreset {
@@ -62,6 +62,8 @@ export interface ExportOptions {
   format: string;
   quality: string;
   crf?: number;
+  videoBitrateKbps?: number;
+  audioBitrateKbps?: number;
   fps?: number;
   resolution: string;
   framingMode?: FramingMode;
@@ -513,8 +515,9 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   const { visualClips, textClips, audioClips, primaryAudioMuted } = filterClipsForExport(clips, tracks);
 
+  const isAudioOnly = format === 'mp3' || format === 'wav';
   const hasMultiClipTransitions =
-    format !== 'mp3' &&
+    !isAudioOnly &&
     visualClips.length >= 2 &&
     visualClips.some(
       (c, idx) =>
@@ -621,9 +624,33 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
     if (fps && fps > 0) args.push('-r', String(fps));
     const crf = options.crf ?? CRF_MAP[quality] ?? 23;
+    const targetVideoKbps =
+      options.videoBitrateKbps && Number.isFinite(options.videoBitrateKbps) && options.videoBitrateKbps > 0
+        ? Math.round(sanitizeNumber(options.videoBitrateKbps, 1200, 150, 25000))
+        : undefined;
+    const targetAudioKbps =
+      options.audioBitrateKbps && Number.isFinite(options.audioBitrateKbps) && options.audioBitrateKbps > 0
+        ? Math.round(sanitizeNumber(options.audioBitrateKbps, 128, 32, 320))
+        : undefined;
+
     if (format === 'mp4' || format === 'mov') {
-      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
-      if (!primaryAudioMuted) args.push('-c:a', 'aac');
+      if (targetVideoKbps) {
+        const maxrate = Math.round(targetVideoKbps * 1.25);
+        const bufsize = Math.round(targetVideoKbps * 2);
+        args.push(
+          '-c:v', 'libx264',
+          '-b:v', `${targetVideoKbps}k`,
+          '-maxrate', `${maxrate}k`,
+          '-bufsize', `${bufsize}k`,
+          '-preset', 'fast',
+        );
+      } else {
+        args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
+      }
+      if (!primaryAudioMuted) {
+        args.push('-c:a', 'aac');
+        if (targetAudioKbps) args.push('-b:a', `${targetAudioKbps}k`);
+      }
     } else if (format === 'webm') {
       args.push('-c:v', 'libvpx-vp9', '-crf', crf.toString(), '-b:v', '0');
     }
@@ -633,7 +660,7 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     return { args, outputFileName, virtualFiles, inputClipIds };
   }
 
-  const clip = format === 'mp3'
+  const clip = isAudioOnly
     ? (audioClips[0] ?? (primaryAudioMuted ? undefined : visualClips[0]) ?? clips[0])
     : (visualClips[0] ?? audioClips[0]);
   let trimStart = 0;
@@ -660,8 +687,8 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   args.push('-i', 'input');
 
-  // Audio-only MP3 export
-  if (format === 'mp3') {
+  // Audio-only MP3 / WAV export
+  if (isAudioOnly) {
     const audioFilters: string[] = [];
     const trackMap = new Map((tracks ?? []).map((t) => [t.id, t]));
     const clipAudible = clip ? isTrackAudibleForExport(trackMap.get(clip.trackId), tracks) : false;
@@ -685,9 +712,9 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
         if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
       }
       const trackVolume = clip ? getTrackVolumeForExport(trackMap.get(clip.trackId)) : 1;
-      const effectiveMp3Volume = clip ? sanitizeNumber(clip.volume * trackVolume, 1, 0, 20) : 1;
-      if (clip && Math.abs(effectiveMp3Volume - 1) > 0.001) {
-        audioFilters.push(`volume=${effectiveMp3Volume.toFixed(2)}`);
+      const effectiveAudioVolume = clip ? sanitizeNumber(clip.volume * trackVolume, 1, 0, 20) : 1;
+      if (clip && Math.abs(effectiveAudioVolume - 1) > 0.001) {
+        audioFilters.push(`volume=${effectiveAudioVolume.toFixed(2)}`);
       }
       if (clip?.fadeIn && clip.fadeIn > 0) {
         audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
@@ -698,7 +725,15 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       }
     }
     if (audioFilters.length > 0) args.push('-af', audioFilters.join(','));
-    args.push('-vn', '-c:a', 'libmp3lame', '-b:a', '192k', 'output.mp3');
+    if (format === 'wav') {
+      args.push('-vn', '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', 'output.wav');
+      return { args, outputFileName: 'output.wav', virtualFiles };
+    }
+    const mp3BitrateKbps =
+      options.audioBitrateKbps && Number.isFinite(options.audioBitrateKbps) && options.audioBitrateKbps > 0
+        ? Math.round(sanitizeNumber(options.audioBitrateKbps, 192, 64, 320))
+        : 192;
+    args.push('-vn', '-c:a', 'libmp3lame', '-b:a', `${mp3BitrateKbps}k`, 'output.mp3');
     return { args, outputFileName: 'output.mp3', virtualFiles };
   }
 
@@ -826,13 +861,52 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   }
 
   const crf = options.crf ?? CRF_MAP[quality] ?? 23;
+  const targetVideoKbps =
+    options.videoBitrateKbps && Number.isFinite(options.videoBitrateKbps) && options.videoBitrateKbps > 0
+      ? Math.round(sanitizeNumber(options.videoBitrateKbps, 1200, 150, 25000))
+      : undefined;
+  const targetAudioKbps =
+    options.audioBitrateKbps && Number.isFinite(options.audioBitrateKbps) && options.audioBitrateKbps > 0
+      ? Math.round(sanitizeNumber(options.audioBitrateKbps, 128, 32, 320))
+      : undefined;
+
   if (format === 'mp4') {
-    args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
-    if (!primaryAudioMuted && audioFilters.length === 0) args.push('-c:a', 'aac');
+    if (targetVideoKbps) {
+      const maxrate = Math.round(targetVideoKbps * 1.25);
+      const bufsize = Math.round(targetVideoKbps * 2);
+      args.push(
+        '-c:v', 'libx264',
+        '-b:v', `${targetVideoKbps}k`,
+        '-maxrate', `${maxrate}k`,
+        '-bufsize', `${bufsize}k`,
+        '-preset', 'fast',
+      );
+    } else {
+      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
+    }
+    if (!primaryAudioMuted) {
+      if (targetAudioKbps) {
+        args.push('-c:a', 'aac', '-b:a', `${targetAudioKbps}k`);
+      } else if (audioFilters.length === 0) {
+        args.push('-c:a', 'aac');
+      }
+    }
   } else if (format === 'webm') {
     args.push('-c:v', 'libvpx-vp9', '-crf', crf.toString(), '-b:v', '0');
   } else if (format === 'mov') {
-    args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
+    if (targetVideoKbps) {
+      const maxrate = Math.round(targetVideoKbps * 1.25);
+      const bufsize = Math.round(targetVideoKbps * 2);
+      args.push(
+        '-c:v', 'libx264',
+        '-b:v', `${targetVideoKbps}k`,
+        '-maxrate', `${maxrate}k`,
+        '-bufsize', `${bufsize}k`,
+        '-preset', 'fast',
+      );
+    } else {
+      args.push('-c:v', 'libx264', '-crf', crf.toString(), '-preset', 'fast');
+    }
   }
 
   const outputFileName = `output.${format}`;
@@ -868,8 +942,10 @@ export function getExportSummary(options: ExportOptions): string[] {
     items.push(`${wordCount} caption words`);
   }
 
-  if (options.resolution !== 'original' && options.format !== 'mp3') items.push(options.resolution);
-  if (options.fps && options.format !== 'mp3') items.push(`${options.fps} fps`);
+  const isAudioOnly = options.format === 'mp3' || options.format === 'wav';
+  if (options.resolution !== 'original' && !isAudioOnly) items.push(options.resolution);
+  if (options.fps && !isAudioOnly) items.push(`${options.fps} fps`);
+  if (options.videoBitrateKbps && !isAudioOnly) items.push(`${Math.round(options.videoBitrateKbps)} kbps`);
   items.push(options.format.toUpperCase());
 
   return items;

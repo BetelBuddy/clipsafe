@@ -1,4 +1,4 @@
-import { Suspense, useId, useState } from 'react';
+import { Suspense, useEffect, useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
@@ -28,6 +28,153 @@ import {
   TRANSITION_PRESETS,
 } from '@/lib/transitions';
 import { cn } from '@/lib/utils';
+import { parseTimecodeInput } from '@/lib/frameSnapshot';
+import { clampClipSpeed } from '@/lib/clipSpeed';
+
+function formatTimingValue(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0.00';
+  if (seconds >= 60) {
+    const mins = Math.floor(seconds / 60);
+    const secs = (seconds % 60).toFixed(2).padStart(5, '0');
+    return `${mins}:${secs}`;
+  }
+  return seconds.toFixed(2);
+}
+
+interface TimecodeFieldProps {
+  id: string;
+  label: string;
+  nudgeLabel: string;
+  value: number;
+  min: number;
+  max: number;
+  fps: number;
+  disabled: boolean;
+  testIdPrefix: string;
+  onCommit: (nextSeconds: number) => void;
+}
+
+function TimecodeField({
+  id,
+  label,
+  nudgeLabel,
+  value,
+  min,
+  max,
+  fps,
+  disabled,
+  testIdPrefix,
+  onCommit,
+}: TimecodeFieldProps) {
+  const safeFps = Number.isFinite(fps) && fps > 0 ? fps : 30;
+  const frameStep = 1 / safeFps;
+  const [draft, setDraft] = useState(() => formatTimingValue(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(formatTimingValue(value));
+    }
+  }, [value, focused]);
+
+  const commitValue = (raw: string) => {
+    const parsed = parseTimecodeInput(raw, safeFps, max);
+    if (parsed === null) {
+      setDraft(formatTimingValue(value));
+      return;
+    }
+    const clamped = Number(Math.max(min, Math.min(max, parsed)).toFixed(3));
+    setDraft(formatTimingValue(clamped));
+    if (Math.abs(clamped - value) > 0.0005) {
+      onCommit(clamped);
+    }
+  };
+
+  const nudge = (direction: -1 | 1) => {
+    if (disabled) return;
+    const next = Number(Math.max(min, Math.min(max, value + direction * frameStep)).toFixed(3));
+    setDraft(formatTimingValue(next));
+    if (Math.abs(next - value) > 0.0005) {
+      onCommit(next);
+    }
+  };
+
+  return (
+    <div>
+      <Label htmlFor={id} className="text-3xs font-normal text-muted-foreground block mb-1">
+        {label}
+      </Label>
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled || value <= min + 0.0005}
+          aria-label={`Nudge ${nudgeLabel} back 1 frame`}
+          data-testid={`${testIdPrefix}-dec`}
+          title={`−1 frame (${Math.round(frameStep * 1000)}ms)`}
+          onClick={() => nudge(-1)}
+          className="h-7 w-7 min-h-[24px] min-w-[24px] p-0 text-xs font-mono shrink-0"
+        >
+          −
+        </Button>
+        <Input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          role="spinbutton"
+          aria-valuenow={Number(value.toFixed(3))}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuetext={`${formatTimingValue(value)} seconds`}
+          data-testid={`${testIdPrefix}-input`}
+          disabled={disabled}
+          value={draft}
+          onFocus={() => setFocused(true)}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => {
+            setFocused(false);
+            commitValue(draft);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.stopPropagation();
+              commitValue(draft);
+              e.currentTarget.blur();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              setDraft(formatTimingValue(value));
+              e.currentTarget.blur();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              nudge(1);
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              nudge(-1);
+            }
+          }}
+          placeholder="0:00.00"
+          className="h-7 text-xs font-mono text-center px-1.5 min-w-0"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled || value >= max - 0.0005}
+          aria-label={`Nudge ${nudgeLabel} forward 1 frame`}
+          data-testid={`${testIdPrefix}-inc`}
+          title={`+1 frame (${Math.round(frameStep * 1000)}ms)`}
+          onClick={() => nudge(1)}
+          className="h-7 w-7 min-h-[24px] min-w-[24px] p-0 text-xs font-mono shrink-0"
+        >
+          +
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 const TEXT_FONT_FAMILIES = [
   { label: 'Inter (Sans)', value: 'Inter, system-ui, sans-serif' },
@@ -83,7 +230,7 @@ const AVAILABLE_FILTERS: Array<{
 export function PropertiesPanel() {
   const baseId = useId();
   const {
-    selection, clips, tracks, mediaFiles, toggleTrackLock, updateClip, updateClipTransform,
+    selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes,
@@ -93,6 +240,7 @@ export function PropertiesPanel() {
       clips: s.clips,
       tracks: s.tracks,
       mediaFiles: s.mediaFiles,
+      fps: s.fps,
       toggleTrackLock: s.toggleTrackLock,
       updateClip: s.updateClip,
       updateClipTransform: s.updateClipTransform,
@@ -607,33 +755,91 @@ export function PropertiesPanel() {
           </div>
         )}
 
-        {/* Timing & Speed */}
-        <div className="space-y-2.5 pt-2 border-t border-border/60">
-          <span className="text-3xs font-semibold uppercase text-muted-foreground block">Timing & Speed</span>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Label htmlFor={`${baseId}-start`} className="text-3xs font-normal text-muted-foreground block mb-1">Start (s)</Label>
-              <Input
-                id={`${baseId}-start`}
-                type="number"
-                step="0.1"
-                value={selectedClip.startOnTimeline.toFixed(2)}
-                onChange={(e) => updateClip(clipId, { startOnTimeline: Math.max(0, parseFloat(e.target.value) || 0) })}
-                className="h-7 text-xs font-mono"
-              />
-            </div>
-            <div>
-              <Label htmlFor={`${baseId}-duration`} className="text-3xs font-normal text-muted-foreground block mb-1">Duration (s)</Label>
-              <Input
-                id={`${baseId}-duration`}
-                type="number"
-                step="0.1"
-                value={selectedClip.duration.toFixed(2)}
-                onChange={(e) => updateClip(clipId, { duration: Math.max(0.1, parseFloat(e.target.value) || 0.1) })}
-                className="h-7 text-xs font-mono"
-              />
-            </div>
+        {/* Timing & Trim */}
+        <div className="space-y-2.5 pt-2 border-t border-border/60" data-testid="timing-and-trim-section">
+          <div className="flex items-center justify-between">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground block">Timing &amp; Trim</span>
+            <span className="text-3xs font-mono text-muted-foreground">{fps || 30} fps</span>
           </div>
+          {(() => {
+            const clipSpeed = clampClipSpeed(selectedClip.speed);
+            const isMediaClip = selectedClip.type === 'video' || selectedClip.type === 'audio';
+            const sourceMediaDuration =
+              isMediaClip && clipMedia?.duration && Number.isFinite(clipMedia.duration) && clipMedia.duration > 0
+                ? clipMedia.duration
+                : undefined;
+            const maxClipDuration =
+              sourceMediaDuration !== undefined
+                ? Math.max(0.1, Number(((sourceMediaDuration - selectedClip.trimStart) / clipSpeed).toFixed(3)))
+                : 86400;
+            const maxTrimStart =
+              sourceMediaDuration !== undefined
+                ? Math.max(0, Number((sourceMediaDuration - selectedClip.duration * clipSpeed).toFixed(3)))
+                : 86400;
+
+            return (
+              <div className="space-y-2">
+                <TimecodeField
+                  id={`${baseId}-start`}
+                  label="Start (s)"
+                  nudgeLabel="start time"
+                  value={selectedClip.startOnTimeline}
+                  min={0}
+                  max={86400}
+                  fps={fps || 30}
+                  disabled={isLocked}
+                  testIdPrefix="clip-start"
+                  onCommit={(nextStart) =>
+                    updateClip(clipId, { startOnTimeline: nextStart }, true)
+                  }
+                />
+                <TimecodeField
+                  id={`${baseId}-duration`}
+                  label="Duration (s)"
+                  nudgeLabel="duration"
+                  value={selectedClip.duration}
+                  min={0.1}
+                  max={maxClipDuration}
+                  fps={fps || 30}
+                  disabled={isLocked}
+                  testIdPrefix="clip-duration"
+                  onCommit={(nextDuration) => {
+                    if (isMediaClip) {
+                      const rawTrimEnd = Number((selectedClip.trimStart + nextDuration * clipSpeed).toFixed(3));
+                      const nextTrimEnd =
+                        sourceMediaDuration !== undefined
+                          ? Math.min(sourceMediaDuration, rawTrimEnd)
+                          : rawTrimEnd;
+                      updateClip(clipId, { duration: nextDuration, trimEnd: nextTrimEnd }, true);
+                    } else {
+                      updateClip(clipId, { duration: nextDuration }, true);
+                    }
+                  }}
+                />
+                {isMediaClip && (
+                  <TimecodeField
+                    id={`${baseId}-trim-start`}
+                    label="Trim Start (s)"
+                    nudgeLabel="trim start"
+                    value={selectedClip.trimStart}
+                    min={0}
+                    max={maxTrimStart}
+                    fps={fps || 30}
+                    disabled={isLocked}
+                    testIdPrefix="clip-trim-start"
+                    onCommit={(nextTrimStart) => {
+                      const rawTrimEnd = Number((nextTrimStart + selectedClip.duration * clipSpeed).toFixed(3));
+                      const nextTrimEnd =
+                        sourceMediaDuration !== undefined
+                          ? Math.min(sourceMediaDuration, rawTrimEnd)
+                          : rawTrimEnd;
+                      updateClip(clipId, { trimStart: nextTrimStart, trimEnd: nextTrimEnd }, true);
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })()}
           <div>
             <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
             <Slider disabled={isLocked} aria-labelledby={`${baseId}-speed`} aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`} value={[(selectedClip.speed ?? 1) * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />

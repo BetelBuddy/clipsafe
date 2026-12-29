@@ -3,7 +3,18 @@ import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { runFFmpegCommand, formatTimecode, formatTime } from '@/lib/ffmpeg';
+import { parseTimecodeInput } from '@/lib/frameSnapshot';
 import { buildTrimArgs, clampTrimRange } from '@/lib/standaloneToolBuilders';
+
+function formatTrimDraft(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0.00';
+  if (seconds >= 60) {
+    const mins = Math.floor(seconds / 60);
+    const secs = (seconds % 60).toFixed(2).padStart(5, '0');
+    return `${mins}:${secs}`;
+  }
+  return seconds.toFixed(2);
+}
 import { Button } from '@/components/ui/button';
 import { Play, Pause, AlertCircle, SkipBack, SkipForward } from 'lucide-react';
 
@@ -18,6 +29,10 @@ export default function TrimTool() {
   );
   const [startTime, setStartTime] = useState(0);
   const [endTime, setEndTime] = useState(0);
+  const [startDraft, setStartDraft] = useState('0.00');
+  const [endDraft, setEndDraft] = useState('0.00');
+  const [startFocused, setStartFocused] = useState(false);
+  const [endFocused, setEndFocused] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [previewingSelection, setPreviewingSelection] = useState(false);
@@ -26,15 +41,29 @@ export default function TrimTool() {
 
   useEffect(() => {
     if (fileDuration > 0) {
+      const roundedEnd = Number(fileDuration.toFixed(2));
       setStartTime(0);
-      setEndTime(Number(fileDuration.toFixed(2)));
+      setEndTime(roundedEnd);
+      setStartDraft('0.00');
+      setEndDraft(formatTrimDraft(roundedEnd));
     }
   }, [fileDuration, fileUrl]);
 
+  useEffect(() => {
+    if (!startFocused) setStartDraft(formatTrimDraft(startTime));
+  }, [startTime, startFocused]);
+
+  useEffect(() => {
+    if (!endFocused) setEndDraft(formatTrimDraft(endTime));
+  }, [endTime, endFocused]);
+
   const onLoaded = () => {
     if (videoRef.current && Number.isFinite(videoRef.current.duration) && videoRef.current.duration > 0) {
-      setEndTime(Number(videoRef.current.duration.toFixed(2)));
+      const roundedEnd = Number(videoRef.current.duration.toFixed(2));
+      setEndTime(roundedEnd);
       setStartTime(0);
+      setStartDraft('0.00');
+      setEndDraft(formatTrimDraft(roundedEnd));
     }
   };
 
@@ -196,22 +225,87 @@ export default function TrimTool() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label htmlFor="trim-start-input" className="text-sm text-muted-foreground">Start Time (s)</label>
-                  <input
-                    id="trim-start-input"
-                    type="number"
-                    min={0}
-                    max={fileDuration || undefined}
-                    step={0.1}
-                    value={startTime}
-                    onChange={(e) => {
-                      const v = Math.max(0, parseFloat(e.target.value) || 0);
-                      setStartTime(v);
-                      seekTo(v);
-                    }}
-                    className="w-24 bg-surface-elevated border border-border rounded px-2 py-1 font-mono text-xs text-right"
-                  />
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label="Nudge start time back 0.5 seconds"
+                      data-testid="trim-start-nudge-back"
+                      disabled={startTime <= 0}
+                      onClick={() => {
+                        const next = Number(Math.max(0, startTime - 0.5).toFixed(2));
+                        setStartTime(next);
+                        seekTo(next);
+                      }}
+                      className="h-7 min-h-[24px] min-w-[24px] px-1.5 text-xs font-mono"
+                    >
+                      −0.5s
+                    </Button>
+                    <input
+                      id="trim-start-input"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0:00.00"
+                      value={startDraft}
+                      onFocus={() => setStartFocused(true)}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setStartDraft(raw);
+                        const maxBound = fileDuration > 0 ? fileDuration : 86400;
+                        const parsed = parseTimecodeInput(raw, 30, maxBound);
+                        if (parsed !== null) {
+                          const rounded = Number(parsed.toFixed(2));
+                          setStartTime(rounded);
+                          seekTo(rounded);
+                        }
+                      }}
+                      onBlur={() => {
+                        setStartFocused(false);
+                        const maxBound = fileDuration > 0 ? fileDuration : 86400;
+                        const parsed = parseTimecodeInput(startDraft, 30, maxBound);
+                        if (parsed === null) {
+                          setStartDraft(formatTrimDraft(startTime));
+                          return;
+                        }
+                        const maxStart = endTime > 0.1 ? Math.min(maxBound, endTime - 0.1) : maxBound;
+                        const clamped = Number(Math.max(0, Math.min(maxStart, parsed)).toFixed(2));
+                        setStartTime(clamped);
+                        setStartDraft(formatTrimDraft(clamped));
+                        seekTo(clamped);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          e.currentTarget.blur();
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setStartDraft(formatTrimDraft(startTime));
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      className="w-24 bg-surface-elevated border border-border rounded px-2 py-1 font-mono text-xs text-right"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label="Nudge start time forward 0.5 seconds"
+                      data-testid="trim-start-nudge-forward"
+                      disabled={endTime > 0 && startTime >= Math.max(0, endTime - 0.1)}
+                      onClick={() => {
+                        const maxStart = endTime > 0.1 ? endTime - 0.1 : effectiveDuration;
+                        const next = Number(Math.min(maxStart, startTime + 0.5).toFixed(2));
+                        setStartTime(next);
+                        seekTo(next);
+                      }}
+                      className="h-7 min-h-[24px] min-w-[24px] px-1.5 text-xs font-mono"
+                    >
+                      +0.5s
+                    </Button>
+                  </div>
                 </div>
                 <input
                   type="range"
@@ -231,22 +325,87 @@ export default function TrimTool() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label htmlFor="trim-end-input" className="text-sm text-muted-foreground">End Time (s)</label>
-                  <input
-                    id="trim-end-input"
-                    type="number"
-                    min={0}
-                    max={fileDuration || undefined}
-                    step={0.1}
-                    value={endTime}
-                    onChange={(e) => {
-                      const v = Math.max(0, parseFloat(e.target.value) || 0);
-                      setEndTime(fileDuration > 0 ? Math.min(v, fileDuration) : v);
-                      seekTo(v);
-                    }}
-                    className="w-24 bg-surface-elevated border border-border rounded px-2 py-1 font-mono text-xs text-right"
-                  />
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label="Nudge end time back 0.5 seconds"
+                      data-testid="trim-end-nudge-back"
+                      disabled={endTime <= startTime + 0.1}
+                      onClick={() => {
+                        const next = Number(Math.max(startTime + 0.1, endTime - 0.5).toFixed(2));
+                        setEndTime(next);
+                        seekTo(next);
+                      }}
+                      className="h-7 min-h-[24px] min-w-[24px] px-1.5 text-xs font-mono"
+                    >
+                      −0.5s
+                    </Button>
+                    <input
+                      id="trim-end-input"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0:00.00"
+                      value={endDraft}
+                      onFocus={() => setEndFocused(true)}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setEndDraft(raw);
+                        const maxBound = fileDuration > 0 ? fileDuration : 86400;
+                        const parsed = parseTimecodeInput(raw, 30, maxBound);
+                        if (parsed !== null) {
+                          const rounded = Number(parsed.toFixed(2));
+                          setEndTime(rounded);
+                          seekTo(rounded);
+                        }
+                      }}
+                      onBlur={() => {
+                        setEndFocused(false);
+                        const maxBound = fileDuration > 0 ? fileDuration : 86400;
+                        const parsed = parseTimecodeInput(endDraft, 30, maxBound);
+                        if (parsed === null) {
+                          setEndDraft(formatTrimDraft(endTime));
+                          return;
+                        }
+                        const minEnd = Math.min(maxBound, startTime + 0.1);
+                        const clamped = Number(Math.max(minEnd, Math.min(maxBound, parsed)).toFixed(2));
+                        setEndTime(clamped);
+                        setEndDraft(formatTrimDraft(clamped));
+                        seekTo(clamped);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          e.currentTarget.blur();
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setEndDraft(formatTrimDraft(endTime));
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      className="w-24 bg-surface-elevated border border-border rounded px-2 py-1 font-mono text-xs text-right"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label="Nudge end time forward 0.5 seconds"
+                      data-testid="trim-end-nudge-forward"
+                      disabled={fileDuration > 0 && endTime >= fileDuration}
+                      onClick={() => {
+                        const maxEnd = fileDuration > 0 ? fileDuration : endTime + 0.5;
+                        const next = Number(Math.min(maxEnd, endTime + 0.5).toFixed(2));
+                        setEndTime(next);
+                        seekTo(next);
+                      }}
+                      className="h-7 min-h-[24px] min-w-[24px] px-1.5 text-xs font-mono"
+                    >
+                      +0.5s
+                    </Button>
+                  </div>
                 </div>
                 <input
                   type="range"

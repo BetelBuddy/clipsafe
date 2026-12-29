@@ -1,0 +1,83 @@
+{
+  "path": "/guides/convert-3gp-or-wmv-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-3gp-or-wmv-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Private Video Converter",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Edit in Multi-Track Editor",
+  "title": "Convert 3GP or WMV to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+  "description": "Convert legacy 3GP phone recordings and Windows Media WMV videos to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero server uploads, works offline.",
+  "h1": "Convert 3GP or WMV to MP4 Privately in Your Browser",
+  "subtitle": "Modernize old mobile .3gp clips and Windows .wmv archives into universally playable H.264/AAC .mp4 files locally—zero uploads and zero watermarks.",
+  "directAnswer": "ClipSafe converts legacy 3GP (old mobile phone video) and WMV (Windows Media Video) files to universal H.264/AAC MP4 directly inside your browser via FFmpeg.wasm without uploading anything to a server: open /app/convert, drop your .3gp or .wmv file (or batch queue multiple legacy files), choose MP4 (H.264), and save modern MP4 videos that play on iPhone, Android, macOS, Windows, and social platforms.",
+  "sourceFormat": "3GP (Legacy Mobile) or WMV (Windows Media Video)",
+  "targetFormat": "MP4 (Universal H.264 / AAC)",
+  "comparison": [
+    {
+      "aspect": "Modern Device Playback",
+      "from": "3GP and WMV files that fail to play in Safari, QuickTime, iOS Photos, or Slack",
+      "to": "Standard yuv420p H.264/AAC MP4 playable on every phone, browser, TV, and editor"
+    },
+    {
+      "aspect": "Family & Archive Privacy",
+      "from": "Uploading personal old phone videos and home movies to third-party converter sites",
+      "to": "100% local in-browser FFmpeg.wasm conversion—files never leave your computer"
+    },
+    {
+      "aspect": "Batch Archive Modernization",
+      "from": "Converting dozens of legacy clips one-by-one with daily free-tier limits",
+      "to": "Enable Batch Mode to queue multiple 3GP/WMV files and click Download All when finished"
+    },
+    {
+      "aspect": "Offline Reliability",
+      "from": "Requires fast upload bandwidth and breaks on large archives",
+      "to": "Works completely offline once loaded, with zero file-count caps or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "DRM-protected WMV files from legacy Windows Media stores cannot be decoded by FFmpeg; only unencrypted WMV and 3GP recordings can be converted.",
+    "Very old 3GP clips often use narrowband AMR audio and low frame rates—MP4 H.264 + AAC transcoding normalizes both so audio stays in sync on modern players.",
+    "For very large WMV archives (>1 GB), convert one file at a time to stay comfortably within browser tab memory."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Convert Video",
+      "text": "Navigate to /app/convert in your browser (works offline once loaded)."
+    },
+    {
+      "name": "Drop your 3GP or WMV file(s)",
+      "text": "Select a single .3gp or .wmv clip, or toggle Batch Mode to queue a folder of legacy videos."
+    },
+    {
+      "name": "Select MP4 (H.264) output",
+      "text": "Choose MP4 as the target format so FFmpeg.wasm transcodes video to H.264 (yuv420p) and audio to AAC."
+    },
+    {
+      "name": "Convert and download locally",
+      "text": "Click Convert to transcode locally in your browser and download the universal .mp4 output immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why won't my old 3GP or WMV videos play on iPhone or Mac?",
+      "answer": "Apple devices and modern web browsers dropped native support for Windows Media (WMV) and legacy 3GP codecs. Converting to H.264/AAC MP4 makes them playable everywhere."
+    },
+    {
+      "question": "Can I convert multiple 3GP or WMV files at once?",
+      "answer": "Yes. Turn on Batch Mode in /app/convert to queue multiple files sequentially and use Download All once they finish."
+    },
+    {
+      "question": "Are my personal videos uploaded during conversion?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm completely inside your browser tab with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/convert/avi-to-mp4",
+    "/guides/convert-m4v-or-flv-to-mp4-in-browser",
+    "/guides/batch-compress-or-convert-videos-offline",
+    "/editor"
+  ]
+}

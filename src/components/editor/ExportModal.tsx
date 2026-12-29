@@ -15,10 +15,17 @@ import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import {
   buildExportArgs,
   getExportSummary,
-  SOCIAL_EXPORT_PRESETS,
   isWebCodecsSupported,
-  type SocialExportPreset,
+  type FramingMode,
 } from '@/lib/exportPipeline';
+import {
+  EXPORT_PRESET_PROFILES,
+  estimateExportFileSizeBytes,
+  isAudioOnlyExportFormat,
+  resolveExportPresetSettings,
+  type ExportPresetProfileId,
+} from '@/lib/exportPresets';
+import { formatBytes } from '@/lib/formatBytes';
 import { Progress } from '@/components/ui/progress';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { LazyBatchExportModal, prefetchBatchExportModal } from './lazyPanels';
@@ -54,12 +61,14 @@ export function ExportModal({ onClose }: Props) {
   );
   const progress = useVideoStore((s) => s.processingProgress);
 
-  const [activePresetId, setActivePresetId] = useState<string | null>(null);
+  const [activePresetId, setActivePresetId] = useState<ExportPresetProfileId | null>(null);
   const [format, setFormat] = useState('mp4');
   const [quality, setQuality] = useState('high');
   const [crf, setCrf] = useState(20);
   const [fps, setFps] = useState(projectFps || 30);
   const [resolution, setResolution] = useState('1920x1080');
+  const [framingMode, setFramingMode] = useState<FramingMode | undefined>(undefined);
+  const [customAudioBitrateKbps, setCustomAudioBitrateKbps] = useState<number | undefined>(undefined);
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
   const hasValidInOutRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
   const [exportRangeOnly, setExportRangeOnly] = useState(hasValidInOutRange);
@@ -83,20 +92,61 @@ export function ExportModal({ onClose }: Props) {
     return Array.from(names);
   }, [clipList, mediaFiles]);
 
-  const applySocialPreset = (preset: SocialExportPreset) => {
-    setActivePresetId(preset.id);
-    setResolution(preset.resolution);
-    setFps(preset.fps);
-    setFormat(preset.format);
-    setCrf(preset.crf);
-  };
-
   const activeInOutRange = useMemo(
     () =>
       hasValidInOutRange && exportRangeOnly && inPoint !== null && outPoint !== null
         ? { start: inPoint, end: outPoint }
         : null,
     [hasValidInOutRange, exportRangeOnly, inPoint, outPoint],
+  );
+
+  const effectiveExportDuration = useMemo(() => {
+    if (activeInOutRange) {
+      return Math.max(0, activeInOutRange.end - activeInOutRange.start);
+    }
+    let maxEnd = 0;
+    for (const c of clipList) {
+      if (c.disabled) continue;
+      const end = c.startOnTimeline + c.duration;
+      if (end > maxEnd) maxEnd = end;
+    }
+    if (maxEnd > 0) return maxEnd;
+    return media?.duration && Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0;
+  }, [activeInOutRange, clipList, media]);
+
+  const discordPlan = useMemo(
+    () => (activePresetId === 'discord-10mb' ? resolveExportPresetSettings('discord-10mb', effectiveExportDuration) : null),
+    [activePresetId, effectiveExportDuration],
+  );
+
+  const effectiveResolution = discordPlan ? discordPlan.resolution : resolution;
+  const effectiveVideoBitrateKbps = discordPlan?.videoBitrateKbps;
+  const effectiveAudioBitrateKbps = discordPlan?.audioBitrateKbps ?? customAudioBitrateKbps;
+  const isAudioOnly = isAudioOnlyExportFormat(format);
+
+  const applyPresetProfile = (presetId: ExportPresetProfileId) => {
+    const resolved = resolveExportPresetSettings(presetId, effectiveExportDuration);
+    setActivePresetId(presetId);
+    setFormat(resolved.format);
+    setResolution(resolved.resolution);
+    setFps(resolved.fps);
+    setCrf(resolved.crf);
+    setQuality(resolved.quality);
+    setFramingMode(resolved.framingMode);
+    setCustomAudioBitrateKbps(resolved.audioBitrateKbps);
+  };
+
+  const estimatedBytes = useMemo(
+    () =>
+      estimateExportFileSizeBytes(effectiveExportDuration, {
+        format,
+        resolution: effectiveResolution,
+        fps,
+        crf,
+        videoBitrateKbps: effectiveVideoBitrateKbps,
+        audioBitrateKbps: effectiveAudioBitrateKbps,
+      }),
+    [effectiveExportDuration, format, effectiveResolution, fps, crf, effectiveVideoBitrateKbps, effectiveAudioBitrateKbps],
   );
 
   const exportOptions = useMemo(
@@ -108,14 +158,34 @@ export function ExportModal({ onClose }: Props) {
       format,
       quality,
       crf,
+      videoBitrateKbps: effectiveVideoBitrateKbps,
+      audioBitrateKbps: effectiveAudioBitrateKbps,
       fps,
-      resolution,
+      resolution: effectiveResolution,
+      framingMode,
       burnCaptions,
       captions,
       captionStyle,
       mediaDuration: media?.duration,
     }),
-    [clipList, tracks, chapters, activeInOutRange, format, quality, crf, fps, resolution, burnCaptions, captions, captionStyle, media],
+    [
+      clipList,
+      tracks,
+      chapters,
+      activeInOutRange,
+      format,
+      quality,
+      crf,
+      effectiveVideoBitrateKbps,
+      effectiveAudioBitrateKbps,
+      fps,
+      effectiveResolution,
+      framingMode,
+      burnCaptions,
+      captions,
+      captionStyle,
+      media,
+    ],
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
@@ -199,7 +269,14 @@ export function ExportModal({ onClose }: Props) {
         await exec(args);
 
         const data = await ffmpeg.readFile(outputFileName);
-        const mime = format === 'mp3' ? 'audio/mpeg' : format === 'gif' ? 'image/gif' : `video/${format}`;
+        const mime =
+          format === 'mp3'
+            ? 'audio/mpeg'
+            : format === 'wav'
+              ? 'audio/wav'
+              : format === 'gif'
+                ? 'image/gif'
+                : `video/${format}`;
         const blob = new Blob([data as unknown as BlobPart], { type: mime });
         const url = URL.createObjectURL(blob);
         const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
@@ -233,28 +310,34 @@ export function ExportModal({ onClose }: Props) {
           </IconButton>
         </div>
 
-        {/* Social Presets */}
+        {/* Export Presets */}
         <div className="space-y-1.5">
-          <label className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-primary" /> Social Presets
-          </label>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-            {SOCIAL_EXPORT_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applySocialPreset(preset)}
-                className={cn(
-                  'px-2 py-1.5 rounded-md border text-3xs font-medium transition-colors text-center',
-                  activePresetId === preset.id
-                    ? 'border-primary bg-primary/15 text-foreground'
-                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
-                )}
-              >
-                <div className="truncate">{preset.platform}</div>
-                <div className="text-3xs opacity-70">{preset.aspectRatio}</div>
-              </button>
-            ))}
+          <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" /> Export Presets
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="group" aria-label="Export presets">
+            {EXPORT_PRESET_PROFILES.map((preset) => {
+              const isSelected = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`export-preset-${preset.id}`}
+                  title={preset.description}
+                  onClick={() => applyPresetProfile(preset.id)}
+                  className={cn(
+                    'min-h-[36px] min-w-[24px] px-2 py-1.5 rounded-md border text-3xs font-medium transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isSelected
+                      ? 'border-primary bg-primary/15 text-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <div className="truncate">{preset.shortLabel}</div>
+                  <div className="text-3xs opacity-70 truncate">{preset.badge}</div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -262,20 +345,37 @@ export function ExportModal({ onClose }: Props) {
         <div className="grid grid-cols-3 gap-2.5">
           <div>
             <Label htmlFor={`${baseId}-format`} className="text-2xs font-normal text-muted-foreground block mb-1">Format</Label>
-            <Select value={format} onValueChange={(v) => { setFormat(v); setActivePresetId(null); }}>
+            <Select
+              value={format}
+              onValueChange={(v) => {
+                setFormat(v);
+                setActivePresetId(null);
+                setFramingMode(undefined);
+                setCustomAudioBitrateKbps(undefined);
+              }}
+            >
               <SelectTrigger id={`${baseId}-format`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="mp4">MP4 (H.264)</SelectItem>
                 <SelectItem value="webm">WebM (VP9)</SelectItem>
                 <SelectItem value="gif">GIF</SelectItem>
                 <SelectItem value="mp3">MP3 (Audio)</SelectItem>
+                <SelectItem value="wav">WAV (Lossless Audio)</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div>
             <Label htmlFor={`${baseId}-resolution`} className="text-2xs font-normal text-muted-foreground block mb-1">Resolution</Label>
-            <Select value={resolution} onValueChange={(v) => { setResolution(v); setActivePresetId(null); }} disabled={format === 'mp3'}>
+            <Select
+              value={effectiveResolution}
+              onValueChange={(v) => {
+                setResolution(v);
+                setActivePresetId(null);
+                setFramingMode(undefined);
+              }}
+              disabled={isAudioOnly}
+            >
               <SelectTrigger id={`${baseId}-resolution`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="original">Original</SelectItem>
@@ -290,7 +390,14 @@ export function ExportModal({ onClose }: Props) {
 
           <div>
             <Label htmlFor={`${baseId}-fps`} className="text-2xs font-normal text-muted-foreground block mb-1">Frame Rate</Label>
-            <Select value={String(fps)} onValueChange={(v) => { setFps(Number(v)); setActivePresetId(null); }} disabled={format === 'mp3'}>
+            <Select
+              value={String(fps)}
+              onValueChange={(v) => {
+                setFps(Number(v));
+                setActivePresetId(null);
+              }}
+              disabled={isAudioOnly}
+            >
               <SelectTrigger id={`${baseId}-fps`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="24">24 fps</SelectItem>
@@ -302,10 +409,14 @@ export function ExportModal({ onClose }: Props) {
         </div>
 
         {/* Quality / CRF */}
-        {format !== 'mp3' && format !== 'gif' && (
+        {!isAudioOnly && format !== 'gif' && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-2xs">
-              <span className="text-muted-foreground">Quality (CRF: {crf} — lower is higher quality)</span>
+              <span className="text-muted-foreground">
+                {effectiveVideoBitrateKbps
+                  ? `Target Bitrate: ${effectiveVideoBitrateKbps} kbps (auto-sized under 10 MB)`
+                  : `Quality (CRF: ${crf} — lower is higher quality)`}
+              </span>
               <span className="font-mono text-foreground">{crf <= 18 ? 'High' : crf <= 24 ? 'Balanced' : 'Compact'}</span>
             </div>
             <Slider
@@ -313,6 +424,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={([v]) => {
                 setCrf(v);
                 setQuality(v <= 18 ? 'high' : v <= 26 ? 'medium' : 'low');
+                setActivePresetId(null);
               }}
               min={12}
               max={35}
@@ -351,7 +463,7 @@ export function ExportModal({ onClose }: Props) {
         )}
 
         {/* Burn Captions */}
-        {format !== 'mp3' && (
+        {!isAudioOnly && (
           <div className="flex items-center justify-between py-1 border-t border-border/60">
             <div className="flex items-center gap-2">
               <Captions className="w-4 h-4 text-muted-foreground" />
@@ -385,8 +497,16 @@ export function ExportModal({ onClose }: Props) {
         )}
 
         {/* Summary */}
-        <div className="text-3xs text-muted-foreground space-y-1 bg-muted/20 p-2 rounded-md">
-          <div>{clipList.length} clip(s) · {tracks.length} track(s) · 100% browser-local rendering</div>
+        <div className="text-3xs text-muted-foreground space-y-1.5 bg-muted/20 p-2 rounded-md">
+          <div className="flex items-center justify-between gap-2">
+            <span>{clipList.length} clip(s) · {tracks.length} track(s) · 100% browser-local rendering</span>
+            <span
+              data-testid="export-estimated-size"
+              className="font-mono font-medium text-foreground whitespace-nowrap"
+            >
+              Estimated size: {estimatedBytes > 0 ? `~${formatBytes(estimatedBytes)}` : '—'}
+            </span>
+          </div>
           <div className="flex flex-wrap gap-1">
             {summary.map((item, i) => (
               <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded bg-background border border-border text-foreground/80">
