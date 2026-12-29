@@ -37,6 +37,10 @@ import {
   type StudioWorkspacePresetId,
 } from '@/lib/studioWorkspacePresets';
 import {
+  computeSafeAreaOverlayGeometry,
+  getSafeAreaGuidePreset,
+} from '@/lib/safeAreaGuides';
+import {
   FolderOpen,
   Mic,
   PanelLeftClose,
@@ -96,6 +100,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
     generatingProxyCount,
     gangSyncEnabled,
     toggleGangSync,
+    activeSafeAreaGuide,
+    cycleSafeAreaGuide,
     inPoint,
     outPoint,
     clearInOutPoints,
@@ -114,6 +120,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         generatingProxyCount: generating,
         gangSyncEnabled: s.gangSyncEnabled,
         toggleGangSync: s.toggleGangSync,
+        activeSafeAreaGuide: s.activeSafeAreaGuide,
+        cycleSafeAreaGuide: s.cycleSafeAreaGuide,
         inPoint: s.inPoint,
         outPoint: s.outPoint,
         clearInOutPoints: s.clearInOutPoints,
@@ -127,6 +135,48 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const rightPanelRef = useRef<PanelImperativeHandle | null>(null);
 
   const activePreset = getStudioWorkspacePreset(activePresetId);
+  const activeSafeAreaGuidePreset = getSafeAreaGuidePreset(activeSafeAreaGuide);
+  const safeAreaOverlay = activeSafeAreaGuide
+    ? (() => {
+        const geom = computeSafeAreaOverlayGeometry(activeSafeAreaGuide, 1920, 1080);
+        return (
+          <svg
+            data-testid="safe-area-guide-overlay"
+            data-guide-id={activeSafeAreaGuide}
+            viewBox="0 0 1920 1080"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full z-20"
+          >
+            {geom.rects.map((r) => (
+              <rect
+                key={r.id}
+                x={r.x}
+                y={r.y}
+                width={r.width}
+                height={r.height}
+                fill={r.kind === 'ui-obstruction' ? `${r.stroke}22` : 'none'}
+                stroke={r.stroke}
+                strokeWidth={2}
+                strokeDasharray={r.kind === 'title' ? '10 6' : undefined}
+              />
+            ))}
+            {geom.lines.map((l) => (
+              <line
+                key={l.id}
+                x1={l.x1}
+                y1={l.y1}
+                x2={l.x2}
+                y2={l.y2}
+                stroke={l.stroke}
+                strokeWidth={1.5}
+                strokeDasharray={l.dashed ? '8 6' : undefined}
+              />
+            ))}
+          </svg>
+        );
+      })()
+    : null;
 
   const persistState = useCallback(
     (nextPresetId: StudioWorkspacePresetId, nextLeftCollapsed: boolean, nextRightCollapsed: boolean) => {
@@ -506,6 +556,30 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </button>
           <button
             type="button"
+            data-testid="toggle-safe-area-guides"
+            aria-pressed={Boolean(activeSafeAreaGuide)}
+            aria-label={
+              activeSafeAreaGuidePreset
+                ? `Safe area guides: ${activeSafeAreaGuidePreset.label}`
+                : 'Toggle Safe Area Guides'
+            }
+            title={
+              activeSafeAreaGuidePreset
+                ? `Active guide: ${activeSafeAreaGuidePreset.label} (click to cycle)`
+                : 'Cycle broadcast 90%/80% safe-area, 9:16 social UI, 4:5 Instagram, and rule-of-thirds guides'
+            }
+            onClick={cycleSafeAreaGuide}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              activeSafeAreaGuide
+                ? 'border-primary/60 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>{activeSafeAreaGuidePreset ? activeSafeAreaGuidePreset.shortLabel : 'Guides'}</span>
+          </button>
+          <button
+            type="button"
             data-testid="gang-sync-toggle"
             aria-pressed={gangSyncEnabled}
             aria-label={
@@ -695,7 +769,10 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
                   defaultSize={`${activePreset.centerSize}%`}
                   minSize="30%"
                 >
-                  <PreviewPlayer />
+                  <div className="relative h-full w-full">
+                    <PreviewPlayer />
+                    {safeAreaOverlay}
+                  </div>
                 </ResizablePanel>
 
                 <ResizableHandle
@@ -750,8 +827,9 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           data-testid="studio-tablet-stack"
           className="flex flex-1 flex-col min-h-0 overflow-y-auto"
         >
-          <div className="min-h-[260px] flex-shrink-0 border-b border-border">
+          <div className="relative min-h-[260px] flex-shrink-0 border-b border-border">
             <PreviewPlayer />
+            {safeAreaOverlay}
           </div>
           {!leftCollapsed && (
             <div className="min-h-[220px] flex-shrink-0 border-b border-border">

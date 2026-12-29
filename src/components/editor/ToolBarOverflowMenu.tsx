@@ -90,8 +90,8 @@ export function ToolBarOverflowMenu({
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
     selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
     syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
-    selectedUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
-    setClipChromaKey, setClipShapeMask,
+    selectedUnlockedClipId, selectedVisualUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
+    setClipChromaKey, setClipShapeMask, applySmartReframeToClip,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -695,6 +695,17 @@ export function ToolBarOverflowMenu({
         }
         return null;
       })(),
+      selectedVisualUnlockedClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId) && (clip.type === 'video' || clip.type === 'image')) {
+            return clip.id;
+          }
+        }
+        return null;
+      })(),
       markersInsideSelectedClipCount: (() => {
         if (s.beatMarkers.length === 0) return 0;
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
@@ -723,6 +734,7 @@ export function ToolBarOverflowMenu({
       applyClipSpeedRamp: s.applyClipSpeedRamp,
       setClipChromaKey: s.setClipChromaKey,
       setClipShapeMask: s.setClipShapeMask,
+      applySmartReframeToClip: s.applySmartReframeToClip,
     })),
   );
 
@@ -881,6 +893,16 @@ export function ToolBarOverflowMenu({
     const applied = setClipShapeMask(selectedUnlockedClipId, { ...preset.config });
     if (applied) {
       const message = `Applied ${preset.label} mask`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
+    }
+  };
+
+  const handleApplySmartReframeVertical = () => {
+    if (!selectedVisualUnlockedClipId) return;
+    const count = applySmartReframeToClip(selectedVisualUnlockedClipId, '9:16');
+    if (count > 0) {
+      const message = `Applied Smart Reframe 9:16 (Vertical) (${count} ${count === 1 ? 'keyframe' : 'keyframes'})`;
       useEditorStore.setState({ liveAnnouncement: message });
       toast.success(message);
     }
@@ -1159,6 +1181,12 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={handleApplyCirclePipMask}>
           <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Apply Circle PiP Mask
+        </DropdownMenuItem>
+      )}
+      {selectedVisualUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplySmartReframeVertical}>
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Smart Reframe 9:16 (Vertical)
         </DropdownMenuItem>
       )}
       {selectedUnlockedClipId !== null && markersInsideSelectedClipCount > 0 && (

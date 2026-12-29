@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 452 static SEO/AEO routes (203 tools across 15 categories + 240 local workflow guides)
+Prerendered Coverage: 456 static SEO/AEO routes (203 tools across 15 categories + 244 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1094,6 +1094,22 @@ Use ClipSafe's local scene-cut detection engine in /editor to compare adjacent f
 ### Edit Video to Music Beats With Automatic Beat Markers in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/edit-video-to-music-beats-auto-beat-markers-browser
 Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), click Add Beat Markers in the Toolbar overflow menu to detect audio peaks locally and drop timeline beat markers, then click Split Clip at Markers to cut your footage precisely on the beat in a single undoable step.
+
+### Remove Green Screen & Suppress Color Spill Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/chroma-key-green-screen-spill-suppression-browser-privately
+Open ClipSafe's Pro-NLE Video Editor (/editor), select your green-screen clip on an unlocked track, and choose Apply Studio Green Screen Key from the Toolbar overflow menu. ClipSafe computes BT.601 YCbCr chroma distance, smoothstep alpha mattes, and green/blue fringe spill suppression locally in your browser in a single undoable step.
+
+### Create Circle PiP, Split-Screen & Feathered Shape Masks in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor
+Select any clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Apply Circle PiP Mask from the Toolbar overflow menu (or configure ellipse, rectangle, split-left, and split-right SDF masks with adjustable feathering and inversion). All alpha matting runs locally in your browser with single-step Undo/Redo.
+
+### Smart Reframe 16:9 Widescreen Video to 9:16 Vertical Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload
+Select a video or image clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Smart Reframe 9:16 (Vertical) from the Toolbar overflow menu. ClipSafe's client-side Smart Reframe Engine clamps the vertical crop cleanly inside your source frame and writes smoothed positionX, positionY, and scale keyframes in a single undoable step.
+
+### Use Broadcast Safe-Area & TikTok/Reels/Shorts UI Guides in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor
+Click the Guides toggle pill in ClipSafe's Pro-NLE Studio workspace bar (/editor) to cycle through four non-exported SVG monitor overlays: 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok / Reels / Shorts UI Safe Zone, 4:5 Instagram Feed Safe Zone, and Rule of Thirds & Golden Ratio. Guides never pollute undo history and are never burned into exported videos.
 
 ## Complete Tool Catalog (203 Tools)
 

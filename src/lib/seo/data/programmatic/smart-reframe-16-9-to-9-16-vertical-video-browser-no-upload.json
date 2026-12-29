@@ -1,0 +1,73 @@
+{
+  "path": "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+  "routeType": "guides",
+  "slug": "smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Smart Reframe Editor",
+  "secondaryCtaPath": "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+  "secondaryCtaLabel": "Read Broadcast & Social Safe-Area Guide",
+  "title": "Smart Reframe 16:9 to 9:16 Vertical Video in Browser (No Upload) | ClipSafe",
+  "description": "Convert widescreen 16:9 footage into vertical 9:16 TikTok, Reels, and Shorts—or 1:1 and 4:5—using local subject-weighted crop solving and smoothed pan keyframes with zero uploads.",
+  "h1": "Smart Reframe 16:9 Widescreen Video to 9:16 Vertical Privately in Your Browser",
+  "subtitle": "Automatically compute frame-clamped subject crop boxes and damped pan/scale keyframes for 9:16 TikTok/Reels/Shorts, 1:1 Square, and 4:5 Instagram Feed—100% locally with zero uploads.",
+  "directAnswer": "Select a video or image clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Smart Reframe 9:16 (Vertical) from the Toolbar overflow menu. ClipSafe's client-side Smart Reframe Engine clamps the vertical crop cleanly inside your source frame and writes smoothed positionX, positionY, and scale keyframes in a single undoable step.",
+  "sourceFormat": "16:9 Widescreen Video or Image Clip (1920×1080 / 4K UHD MP4, MOV, WebM)",
+  "targetFormat": "9:16 Vertical (1080×1920), 4:5 Portrait (1080×1350), or 1:1 Square (1080×1080) With Smooth Pan Keyframes (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Subject Framing",
+      "from": "Static center crops that slice off speakers or moving action near the edges",
+      "to": "Subject-weighted crop-box solving with confidence-weighted exponential pan smoothing"
+    },
+    {
+      "aspect": "Edge Safety",
+      "from": "Black pillarbox bars leaking in when panning too close to frame edges",
+      "to": "Strict source-frame boundary clamping ensuring 100% full-bleed vertical fill"
+    },
+    {
+      "aspect": "Privacy & Workflow",
+      "from": "Uploading unreleased YouTube interviews to cloud AI reframe subscriptions",
+      "to": "Zero-upload browser-local keyframe generation with locked-track guards and 1-click Undo/Redo"
+    }
+  ],
+  "pitfalls": [
+    "Enable the 9:16 TikTok / Reels / Shorts UI Safe Zone guide after reframing so captions and logos never sit behind platform buttons.",
+    "Use moderate pan smoothing (0.35 default) to avoid robotic jitter when a speaker shifts slightly in their chair.",
+    "Keep source clips at 1080p or 4K when reframing 16:9 to 9:16 so the 1.78× zoom retains crisp vertical detail."
+  ],
+  "howTo": [
+    {
+      "name": "Select your widescreen clip in the timeline",
+      "text": "Open /editor, add your 16:9 video or image clip onto an unlocked track, and select it."
+    },
+    {
+      "name": "Run Smart Reframe 9:16 (Vertical)",
+      "text": "Open the Toolbar overflow menu and click Smart Reframe 9:16 (Vertical) to generate smoothed positionX, positionY, and scale keyframes."
+    },
+    {
+      "name": "Verify with Social Safe-Area Guides and export",
+      "text": "Toggle the Guides pill in the Studio workspace bar to verify TikTok/Reels/Shorts UI clearance, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which target aspect ratios does ClipSafe Smart Reframe support?",
+      "answer": "ClipSafe's Smart Reframe Engine supports 9:16 Vertical (TikTok, Reels, YouTube Shorts), 1:1 Square, 4:5 Portrait (Instagram Feed), and 16:9 Widescreen."
+    },
+    {
+      "question": "Can I undo Smart Reframe in one step if I want to revert?",
+      "answer": "Yes. applySmartReframeToClip commits a single atomic history snapshot and respects locked tracks, so Ctrl/Cmd+Z restores the original clip immediately."
+    },
+    {
+      "question": "Does Smart Reframe upload my footage to an AI server?",
+      "answer": "No. All crop geometry solving, exponential motion smoothing, keyframe generation, and final encoding run 100% inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "/guides/motion-tracking-pin-text-moving-object-browser-no-upload",
+    "/guides/resize-video-for-instagram-square-and-portrait"
+  ]
+}

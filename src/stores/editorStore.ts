@@ -15,6 +15,18 @@ import {
 import type { ChromaKeyConfig } from '@/lib/chromaKeyEngine';
 import type { ShapeMaskConfig } from '@/lib/shapeMaskEngine';
 import {
+  SAFE_AREA_GUIDE_PRESETS,
+  SAFE_AREA_GUIDE_PRESET_MAP,
+  type SafeAreaGuideId,
+} from '@/lib/safeAreaGuides';
+import {
+  generateReframePanKeyframes,
+  SMART_REFRAME_PRESET_MAP,
+  type ReframeAspectRatio,
+  type ReframeSubjectSample,
+  type SmartReframeKeyframes,
+} from '@/lib/smartReframeEngine';
+import {
   clampTransitionDuration,
   computeTrackTransitionUpdates,
   DEFAULT_TRANSITION_DURATION,
@@ -345,6 +357,7 @@ export interface Clip {
   motionTrackKeyframes?: MotionTrackKeyframes;
   chromaKey?: ChromaKeyConfig;
   shapeMask?: ShapeMaskConfig;
+  smartReframeKeyframes?: SmartReframeKeyframes;
   fadeIn?: number;
   fadeOut?: number;
   transform?: ClipTransform;
@@ -500,6 +513,8 @@ interface EditorState {
   proxyMode: boolean;
   activeMulticamAngle: number;
   gangSyncEnabled: boolean;
+  // Non-history broadcast/social safe-area monitor overlay guide preference
+  activeSafeAreaGuide: SafeAreaGuideId | null;
   // Named timeline chapter markers
   chapters: TimelineChapter[];
   // In/Out export range markers (seconds, null when unset)
@@ -740,6 +755,15 @@ interface EditorState {
   // Chroma key green-screen & geometric shape mask mattes
   setClipChromaKey: (clipId: string, config: ChromaKeyConfig | undefined) => boolean;
   setClipShapeMask: (clipId: string, config: ShapeMaskConfig | undefined) => boolean;
+  // Broadcast safe-area monitor overlay guides (non-history UI preference)
+  setActiveSafeAreaGuide: (guide: SafeAreaGuideId | null) => void;
+  cycleSafeAreaGuide: () => SafeAreaGuideId | null;
+  // Aspect-ratio Smart Reframe keyframe generator
+  applySmartReframeToClip: (
+    clipId: string,
+    targetAspect: ReframeAspectRatio,
+    samples?: ReframeSubjectSample[],
+  ) => number;
   toggleRippleMode: () => void;
   // Pro NLE tools, skimmer & proxy mode
   setActiveTool: (tool: EditorToolMode) => void;
@@ -836,6 +860,14 @@ function cloneSingleClip(c: Clip): Clip {
       : undefined,
     chromaKey: c.chromaKey ? { ...c.chromaKey } : undefined,
     shapeMask: c.shapeMask ? { ...c.shapeMask } : undefined,
+    smartReframeKeyframes: c.smartReframeKeyframes
+      ? {
+          targetAspect: c.smartReframeKeyframes.targetAspect,
+          positionX: c.smartReframeKeyframes.positionX.map((kf) => ({ ...kf })),
+          positionY: c.smartReframeKeyframes.positionY.map((kf) => ({ ...kf })),
+          scale: c.smartReframeKeyframes.scale.map((kf) => ({ ...kf })),
+        }
+      : undefined,
   };
 }
 
@@ -1017,6 +1049,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   proxyMode: false,
   activeMulticamAngle: 0,
   gangSyncEnabled: false,
+  activeSafeAreaGuide: null,
   chapters: [],
   inPoint: null,
   outPoint: null,
@@ -7274,6 +7307,107 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return true;
   },
 
+  setActiveSafeAreaGuide: (guide) => {
+    const nextGuide: SafeAreaGuideId | null =
+      guide && SAFE_AREA_GUIDE_PRESET_MAP.has(guide) ? guide : null;
+    const preset = nextGuide ? SAFE_AREA_GUIDE_PRESET_MAP.get(nextGuide) : undefined;
+    set({
+      activeSafeAreaGuide: nextGuide,
+      liveAnnouncement: preset
+        ? `Safe area guide set to ${preset.label}`
+        : 'Safe area guides hidden',
+    });
+  },
+
+  cycleSafeAreaGuide: () => {
+    const current = get().activeSafeAreaGuide;
+    let nextGuide: SafeAreaGuideId | null;
+    if (current === null) {
+      nextGuide = SAFE_AREA_GUIDE_PRESETS[0]?.id ?? null;
+    } else {
+      const idx = SAFE_AREA_GUIDE_PRESETS.findIndex((p) => p.id === current);
+      if (idx === -1 || idx + 1 >= SAFE_AREA_GUIDE_PRESETS.length) {
+        nextGuide = null;
+      } else {
+        nextGuide = SAFE_AREA_GUIDE_PRESETS[idx + 1].id;
+      }
+    }
+    const preset = nextGuide ? SAFE_AREA_GUIDE_PRESET_MAP.get(nextGuide) : undefined;
+    set({
+      activeSafeAreaGuide: nextGuide,
+      liveAnnouncement: preset
+        ? `Safe area guide set to ${preset.label}`
+        : 'Safe area guides hidden',
+    });
+    return nextGuide;
+  },
+
+  applySmartReframeToClip: (clipId, targetAspect, samples) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return 0;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return 0;
+
+    const preset = SMART_REFRAME_PRESET_MAP.get(targetAspect);
+    if (!preset) return 0;
+
+    const media = clip.sourceFileId
+      ? s.mediaFiles.find((m) => m.id === clip.sourceFileId)
+      : undefined;
+    const sourceWidth =
+      typeof media?.width === 'number' && Number.isFinite(media.width) && media.width > 0
+        ? media.width
+        : 1920;
+    const sourceHeight =
+      typeof media?.height === 'number' && Number.isFinite(media.height) && media.height > 0
+        ? media.height
+        : 1080;
+
+    const clipSpan = clip.duration > 0 ? clip.duration : 4;
+    const effectiveSamples: ReframeSubjectSample[] =
+      Array.isArray(samples) && samples.length > 0
+        ? samples
+        : [
+            { timeSeconds: 0, focusX: 0.5, focusY: 0.5, confidence: 1 },
+            { timeSeconds: Number((clipSpan * 0.5).toFixed(3)), focusX: 0.5, focusY: 0.5, confidence: 1 },
+            { timeSeconds: Number(clipSpan.toFixed(3)), focusX: 0.5, focusY: 0.5, confidence: 1 },
+          ];
+
+    const generated = generateReframePanKeyframes(
+      effectiveSamples,
+      sourceWidth,
+      sourceHeight,
+      targetAspect,
+      preset.defaultSmoothing,
+    );
+    const count = generated.positionX.length;
+    if (count === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, `Smart reframe ${targetAspect}`);
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      smartReframeKeyframes: {
+        targetAspect: generated.targetAspect,
+        positionX: generated.positionX.map((kf) => ({ ...kf })),
+        positionY: generated.positionY.map((kf) => ({ ...kf })),
+        scale: generated.scale.map((kf) => ({ ...kf })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${targetAspect} smart reframe (${count} ${count === 1 ? 'keyframe' : 'keyframes'}) to ${clip.label || 'clip'}`,
+    });
+    return count;
+  },
+
   insertGapOrRippleShift: (atTime, duration) => {
     const s = get();
     if (!Number.isFinite(atTime) || !Number.isFinite(duration) || duration <= 1e-6) {
@@ -7967,6 +8101,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       proxyMode: false,
       activeMulticamAngle: 0,
       gangSyncEnabled: false,
+      activeSafeAreaGuide: get().activeSafeAreaGuide,
       chapters: [],
       inPoint: null,
       outPoint: null,

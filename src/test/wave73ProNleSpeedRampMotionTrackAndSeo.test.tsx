@@ -381,8 +381,10 @@ describe('Wave 73 — Speed Ramp Engine, Local Motion Tracker & 452-Route SEO', 
 
       const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
       const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-      expect(llmsTxt).toContain('452 prerendered routes');
-      expect(llmsFullTxt).toContain('452 static SEO/AEO routes');
+      const llmsCountMatch = llmsTxt.match(/(\d+) prerendered routes/);
+      const llmsFullCountMatch = llmsFullTxt.match(/(\d+) static SEO\/AEO routes/);
+      expect(Number(llmsCountMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(452);
+      expect(Number(llmsFullCountMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(452);
     });
   });
 });

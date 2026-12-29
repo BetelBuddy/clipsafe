@@ -2638,5 +2638,49 @@
     "subtitle": "Analyze audio onset flux locally to drop deduplicated beat markers on your timeline and split clips on every hit for rhythmic montages, reels, and trailers—zero uploads.",
     "sourceFormat": "Music Track or Audio-Bearing Video Clip Plus B-Roll Footage",
     "targetFormat": "Beat-Synced Timeline With Deduplicated Beat Markers & On-Beat Clip Cuts (Zero Uploads)"
+  },
+  {
+    "path": "/guides/chroma-key-green-screen-spill-suppression-browser-privately",
+    "routeType": "guides",
+    "slug": "chroma-key-green-screen-spill-suppression-browser-privately",
+    "title": "Chroma Key Green Screen & Spill Suppression in Browser Privately | ClipSafe",
+    "description": "Remove green or blue screen backgrounds locally in your browser with BT.601 YCbCr chroma keying, smoothstep edge feathering, and green-fringe spill suppression—zero uploads.",
+    "h1": "Remove Green Screen & Suppress Color Spill Privately in Your Browser",
+    "subtitle": "Key out studio green, blue screen, or uneven home backdrops using BT.601 YCbCr chroma matching and spill suppression directly inside ClipSafe's Pro-NLE editor—100% locally with zero uploads.",
+    "sourceFormat": "Green Screen or Blue Screen Video Clip (MP4 / MOV / WebM) + Replacement Background Layer",
+    "targetFormat": "Cleanly Keyed Transparent Composite With Spill-Suppressed Edges (Zero Uploads)"
+  },
+  {
+    "path": "/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor",
+    "routeType": "guides",
+    "slug": "shape-mask-circle-pip-feather-vignette-browser-video-editor",
+    "title": "Shape Mask, Circle PiP & Feathered Vignette in Browser Video Editor | ClipSafe",
+    "description": "Apply Circle Picture-in-Picture, Widescreen Matte, Split-Screen Left, and Soft Spotlight feathered shape masks locally in your browser using signed-distance-field math—zero uploads.",
+    "h1": "Create Circle PiP, Split-Screen & Feathered Shape Masks in Your Browser",
+    "subtitle": "Frame webcam overlays in crisp circular Picture-in-Picture mattes, build before/after split screens, or add soft spotlight vignettes with smoothstep SDF feathering—100% client-side with zero uploads.",
+    "sourceFormat": "Webcam Overlay, Screen Recording, or B-Roll Clip (MP4 / MOV / WebM / PNG)",
+    "targetFormat": "Feathered Circle PiP, Widescreen Matte, Split-Screen, or Spotlight Vignette Composite (Zero Uploads)"
+  },
+  {
+    "path": "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+    "routeType": "guides",
+    "slug": "smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+    "title": "Smart Reframe 16:9 to 9:16 Vertical Video in Browser (No Upload) | ClipSafe",
+    "description": "Convert widescreen 16:9 footage into vertical 9:16 TikTok, Reels, and Shorts—or 1:1 and 4:5—using local subject-weighted crop solving and smoothed pan keyframes with zero uploads.",
+    "h1": "Smart Reframe 16:9 Widescreen Video to 9:16 Vertical Privately in Your Browser",
+    "subtitle": "Automatically compute frame-clamped subject crop boxes and damped pan/scale keyframes for 9:16 TikTok/Reels/Shorts, 1:1 Square, and 4:5 Instagram Feed—100% locally with zero uploads.",
+    "sourceFormat": "16:9 Widescreen Video or Image Clip (1920×1080 / 4K UHD MP4, MOV, WebM)",
+    "targetFormat": "9:16 Vertical (1080×1920), 4:5 Portrait (1080×1350), or 1:1 Square (1080×1080) With Smooth Pan Keyframes (Zero Uploads)"
+  },
+  {
+    "path": "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "routeType": "guides",
+    "slug": "broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "title": "Broadcast Safe-Area (90%/80%) & TikTok/Reels UI Guides in Browser | ClipSafe",
+    "description": "Toggle non-exported 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok/Reels/Shorts UI safe zones, 4:5 Instagram Feed guides, and Rule of Thirds/Golden Ratio overlays in your browser.",
+    "h1": "Use Broadcast Safe-Area & TikTok/Reels/Shorts UI Guides in Your Browser",
+    "subtitle": "Keep titles, lower thirds, and burned-in captions clear of broadcast overscan and social platform UI buttons with lightweight non-exported SVG monitor guides—100% locally with zero uploads.",
+    "sourceFormat": "Any 16:9, 9:16, 4:5, or 1:1 Timeline Sequence in ClipSafe's Pro-NLE Editor",
+    "targetFormat": "Cleanly Framed Broadcast or Social Export With Zero Clipped Titles or UI-Obstructed Captions (Zero Uploads)"
   }
 ]
