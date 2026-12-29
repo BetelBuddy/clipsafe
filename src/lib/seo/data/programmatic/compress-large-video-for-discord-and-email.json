@@ -1,0 +1,83 @@
+{
+  "path": "/guides/compress-large-video-for-discord-and-email",
+  "routeType": "guides",
+  "slug": "compress-large-video-for-discord-and-email",
+  "toolKind": "cta",
+  "ctaPath": "/app/compress",
+  "ctaLabel": "Open Local Video Compressor",
+  "secondaryCtaPath": "/compress/video-for-discord",
+  "secondaryCtaLabel": "Discord 10 MB Preset Guide",
+  "title": "Compress Large Video for Discord (10MB) & Email (25MB) Privately | ClipSafe",
+  "description": "Shrink large MP4, MOV, and screen recordings under Discord's 10MB limit or Gmail/Outlook's 20-25MB attachment caps 100% locally in your browser with large-file memory guards and zero uploads.",
+  "h1": "Compress Large Videos for Discord & Email Privately",
+  "subtitle": "Hit exact 10 MB Discord or 20–25 MB Gmail/Outlook attachment targets locally with FFmpeg.wasm, large-file memory guards, and tool chaining.",
+  "directAnswer": "ClipSafe compresses large videos for Discord (under 10 MB free limit) and email attachments (under 25 MB for Gmail or 20 MB for Outlook) 100% inside your browser using FFmpeg.wasm H.264/AAC encoding. Built-in large-file memory guards warn you before exhausting browser RAM, and one-click tool chaining lets you trim or resize first so confidential work demos and gaming clips shrink cleanly without ever uploading to a third-party server.",
+  "sourceFormat": "Large Uncompressed Video (50 MB–1 GB+)",
+  "targetFormat": "Discord (<10 MB) or Email (<25 MB) MP4",
+  "comparison": [
+    {
+      "aspect": "Privacy for Confidential Clips",
+      "from": "Uploads internal demos, screen recordings, and personal videos to remote servers",
+      "to": "100% browser-local FFmpeg.wasm compression—files never leave your device"
+    },
+    {
+      "aspect": "Size Limits & Paywalls",
+      "from": "Upload caps (100 MB–500 MB) and slow upload queues on free tiers",
+      "to": "Zero upload wait time with smart large-file memory guards and instant local I/O"
+    },
+    {
+      "aspect": "Multi-Step Optimization",
+      "from": "Download and re-upload repeatedly to trim, resize, then compress",
+      "to": "Instant Continue in Tool chaining: Trim → Resize 720p → Compress in one local flow"
+    },
+    {
+      "aspect": "Compatibility",
+      "from": "Unsupported HEVC/MOV codecs that fail inline Discord or Outlook playback",
+      "to": "Universal H.264 + AAC MP4 output with crisp text clarity for screen recordings"
+    }
+  ],
+  "pitfalls": [
+    "If a video is longer than 2 minutes and needs to fit under Discord's 10 MB cap, chain Trim or Resize (720p or 480p) before Compress for sharper results.",
+    "Watch ClipSafe's large-file memory guard on mobile devices—files over 500 MB compress fastest on desktop browsers with ample available RAM.",
+    "Lowering frame rate to 30 fps for screen recordings cuts file size dramatically without hurting readability."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's local Compress tool",
+      "text": "Launch /app/compress in your browser—no sign-up, no file upload queue, and no watermarks."
+    },
+    {
+      "name": "Drop your large MP4, MOV, MKV, or WebM file",
+      "text": "ClipSafe reads the file directly from local disk memory and displays size guidance if the file is very large."
+    },
+    {
+      "name": "Choose your quality / target size profile",
+      "text": "Select CRF compression (e.g., 28–32 for Discord <10 MB or 24–28 for Gmail/Outlook <25 MB) and optionally downscale to 720p."
+    },
+    {
+      "name": "Compress locally and chain if needed",
+      "text": "Download the finished MP4 immediately, or click Continue in Tool to trim or resize further without re-selecting the file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I compress a video under 10 MB for Discord without uploading it?",
+      "answer": "Open ClipSafe's Compress tool (/app/compress), drop your clip, pick a higher CRF (28–32) or 720p resolution, and compress locally via FFmpeg.wasm. Your video never leaves your device."
+    },
+    {
+      "question": "Can I compress confidential work screen recordings for Gmail or Outlook?",
+      "answer": "Yes. Because ClipSafe runs 100% client-side with zero server uploads, internal product demos, bug reports, and client recordings stay strictly on your machine."
+    },
+    {
+      "question": "What if my video is still slightly over 10 MB or 25 MB after compression?",
+      "answer": "Use ClipSafe's Continue in Tool button on the output to chain directly into Trim (to cut dead air) or Resize (to drop from 1080p to 720p) and re-compress in seconds."
+    }
+  ],
+  "relatedPaths": [
+    "/app/compress",
+    "/compress/video-for-discord",
+    "/compress/video-for-email",
+    "/app/resize",
+    "/app/trim"
+  ]
+}

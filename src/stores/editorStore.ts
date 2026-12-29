@@ -140,6 +140,7 @@ export interface SerializableProjectState {
 
 interface EditorState {
   projectId: string;
+  activeProjectId: string;
   projectName: string;
   aspectRatio: AspectRatio;
   fps: number;
@@ -169,10 +170,12 @@ interface EditorState {
   liveAnnouncement: string;
   lastSavedAt: number | null;
 
+  setActiveProjectId: (id: string) => void;
   setProjectName: (n: string) => void;
   setAspectRatio: (ratio: AspectRatio) => void;
   setFps: (fps: number) => void;
   addMediaFile: (file: MediaFile) => void;
+  setMediaWaveform: (mediaId: string, waveform: number[]) => void;
   removeMediaFile: (id: string) => void;
   importAndAddToTimeline: (file: MediaFile) => string;
   importMediaBatchToTimeline: (mediaList: MediaFile[]) => void;
@@ -240,8 +243,8 @@ interface EditorState {
   toggleRippleMode: () => void;
   // Persistence
   setLastSavedAt: (ts: number | null) => void;
-  hydrateProject: (data: SerializableProjectState, mediaFiles: MediaFile[]) => void;
-  resetProject: () => void;
+  hydrateProject: (data: SerializableProjectState, mediaFiles: MediaFile[], projectId?: string) => void;
+  resetProject: (nextProjectId?: string) => void;
 }
 
 const TRACK_COLORS = [
@@ -358,6 +361,7 @@ function findAdjacentClip(
 
 export const useEditorStore = create<EditorState>((set, get) => ({
   projectId: 'default-project',
+  activeProjectId: 'default-project',
   projectName: 'Untitled Project',
   aspectRatio: '16:9',
   fps: 30,
@@ -386,10 +390,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   announce: (message) => set({ liveAnnouncement: message }),
 
+  setActiveProjectId: (id) => set({ projectId: id, activeProjectId: id }),
   setProjectName: (n) => set({ projectName: n }),
   setAspectRatio: (aspectRatio) => set({ aspectRatio }),
   setFps: (fps) => set({ fps: Math.max(12, Math.min(120, fps)) }),
   addMediaFile: (file) => set((s) => ({ mediaFiles: [...s.mediaFiles, file] })),
+  setMediaWaveform: (mediaId, waveform) =>
+    set((s) => {
+      const idx = s.mediaFiles.findIndex((f) => f.id === mediaId);
+      if (idx === -1) return s;
+      const next = [...s.mediaFiles];
+      next[idx] = { ...next[idx], waveform };
+      return { mediaFiles: next };
+    }),
   removeMediaFile: (id) => {
     const existing = get().mediaFiles.find((f) => f.id === id);
     if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
@@ -1377,7 +1390,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   toggleRippleMode: () => set((s) => ({ rippleMode: !s.rippleMode })),
 
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
-  hydrateProject: (data, mediaFiles) => {
+  hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
       for (const file of get().mediaFiles) {
         if (file.url.startsWith('blob:')) {
@@ -1385,7 +1398,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         }
       }
     }
+    const targetId = projectId ?? get().activeProjectId ?? get().projectId;
     set({
+      projectId: targetId,
+      activeProjectId: targetId,
       projectName: data.projectName || 'Untitled Project',
       aspectRatio: data.aspectRatio || '16:9',
       fps: data.fps || 30,
@@ -1410,7 +1426,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       lastSavedAt: data.updatedAt || Date.now(),
     });
   },
-  resetProject: () => {
+  resetProject: (nextProjectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
       for (const file of get().mediaFiles) {
         if (file.url.startsWith('blob:')) {
@@ -1418,7 +1434,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         }
       }
     }
+    const targetId = nextProjectId ?? get().activeProjectId ?? get().projectId;
     set({
+      projectId: targetId,
+      activeProjectId: targetId,
       projectName: 'Untitled Project',
       aspectRatio: '16:9',
       fps: 30,

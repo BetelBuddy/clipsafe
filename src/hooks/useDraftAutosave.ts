@@ -56,9 +56,10 @@ export function useDraftAutosave() {
     const kfs = useKeyframeStore.getState().keyframes;
     const cap = useCaptionsStore.getState();
     const now = Date.now();
+    const activeId = latest.activeProjectId || latest.projectId;
     try {
       const savedAt = await saveProjectToIndexedDB(
-        latest.projectId,
+        activeId,
         {
           projectName: latest.projectName,
           aspectRatio: latest.aspectRatio,
@@ -140,7 +141,8 @@ export function useDraftAutosave() {
     let cancelled = false;
 
     const checkExistingProject = async () => {
-      const projectId = useEditorStore.getState().projectId;
+      const store = useEditorStore.getState();
+      const projectId = store.activeProjectId || store.projectId;
       await migrateLegacyDraftIfNeeded(projectId);
       if (cancelled) return;
 
@@ -164,6 +166,18 @@ export function useDraftAutosave() {
   useEffect(() => {
     const unsubEditor = useEditorStore.subscribe((state, prevState) => {
       if (isHydratingRef.current) return;
+
+      // Project switched or reset to a new project ID: cancel any stale debounce timer
+      if (state.activeProjectId !== prevState.activeProjectId || state.projectId !== prevState.projectId) {
+        if (debounceTimerRef.current) {
+          clearTimeout(debounceTimerRef.current);
+          debounceTimerRef.current = null;
+        }
+        saveVersionRef.current += 1;
+        setPendingDraft(null);
+        setHasLiveHandoff(false);
+        return;
+      }
 
       const persistedChanged =
         state.projectName !== prevState.projectName ||
@@ -233,7 +247,8 @@ export function useDraftAutosave() {
   const restoreDraft = useCallback(async () => {
     setIsRestoring(true);
     try {
-      const projectId = useEditorStore.getState().projectId;
+      const store = useEditorStore.getState();
+      const projectId = store.activeProjectId || store.projectId;
       const loaded = await loadProjectFromIndexedDB(projectId);
       if (!loaded) {
         setPendingDraft(null);
@@ -268,11 +283,11 @@ export function useDraftAutosave() {
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
-    const projectId = useEditorStore.getState().projectId;
+    const store = useEditorStore.getState();
+    const projectId = store.activeProjectId || store.projectId;
     await clearProjectFromIndexedDB(projectId);
     setPendingDraft(null);
     setHasLiveHandoff(false);
-    const store = useEditorStore.getState();
     store.setSaveStatus('idle');
     store.setHasUnsavedChanges(false);
     store.setLastSavedAt(null);

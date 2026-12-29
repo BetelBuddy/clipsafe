@@ -101,6 +101,12 @@ const propertiesPanel = createLazyPanel(() =>
   })),
 );
 
+const projectsModalPanel = createLazyPanel(() =>
+  import('./ProjectsModal').then((m) => ({
+    default: m.ProjectsModal,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -130,3 +136,6 @@ export const prefetchCaptionPropertiesPanel = captionPropertiesPanel.prefetch;
 
 export const LazyPropertiesPanel = propertiesPanel.Component;
 export const prefetchPropertiesPanel = propertiesPanel.prefetch;
+
+export const LazyProjectsModal = projectsModalPanel.Component;
+export const prefetchProjectsModal = projectsModalPanel.prefetch;

@@ -1,4 +1,4 @@
-import type { MediaFile } from '@/stores/editorStore';
+import { useEditorStore, type MediaFile } from '@/stores/editorStore';
 import { classifyWord, type CaptionSegment, type CaptionWord } from '@/stores/captionsStore';
 import {
   formatVTTTime,
@@ -234,11 +234,9 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     thumbnailUrl = url;
   }
 
-  const waveform = type === 'audio' || type === 'video'
-    ? await extractWaveformPeaks(file)
-    : undefined;
-  return {
-    id: crypto.randomUUID(),
+  const id = crypto.randomUUID();
+  const mediaFile: MediaFile = {
+    id,
     file,
     url,
     name: file.name,
@@ -249,8 +247,25 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     type,
     addedAt: Date.now(),
     thumbnailUrl,
-    waveform,
   };
+
+  // Trigger waveform peak extraction asynchronously so media import & timeline
+  // insertion never block on AudioContext.decodeAudioData for large videos.
+  if (type === 'audio' || type === 'video') {
+    void extractWaveformPeaks(file)
+      .then((peaks) => {
+        if (!peaks || peaks.length === 0) return;
+        const store = useEditorStore.getState();
+        if (store.mediaFiles.some((item) => item.id === id)) {
+          store.setMediaWaveform(id, peaks);
+        }
+      })
+      .catch(() => {
+        // Silently ignore background audio decode errors
+      });
+  }
+
+  return mediaFile;
 }
 
 export async function buildMediaFiles(files: FileList | File[], concurrency = 4): Promise<MediaFile[]> {

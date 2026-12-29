@@ -17,6 +17,9 @@ const DB_VERSION = 1;
 const PROJECT_STORE = 'projects';
 const MEDIA_STORE = 'media';
 
+export const DEFAULT_PROJECT_ID = 'default-project';
+export const LEGACY_CURRENT_PROJECT_ID = 'current';
+
 interface StoredProjectRecord {
   id: string;
   state: SerializableProjectState;
@@ -46,6 +49,15 @@ export interface ProjectSummary extends DraftSummary {
   captionCount?: number;
 }
 
+export interface SavedProjectMeta {
+  id: string;
+  projectName: string;
+  updatedAt: number;
+  clipCount: number;
+  mediaCount: number;
+  duration: number;
+}
+
 export interface LoadedProjectData {
   state: SerializableProjectState;
   mediaFiles: MediaFile[];
@@ -54,10 +66,24 @@ export interface LoadedProjectData {
   captionSourceClipId: string | null;
 }
 
+export interface SaveProjectInput {
+  activeProjectId?: string;
+  projectId?: string;
+  state: SerializableProjectState;
+  mediaFiles?: MediaFile[];
+  keyframes?: Keyframe[];
+  captions?: CaptionSegment[];
+  captionSourceClipId?: string | null;
+}
+
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function isIndexedDBAvailable(): boolean {
   return typeof indexedDB !== 'undefined';
+}
+
+export function resetPersistenceDbForTesting(): void {
+  dbPromise = null;
 }
 
 async function getDb(): Promise<IDBPDatabase | null> {
@@ -82,6 +108,61 @@ async function getDb(): Promise<IDBPDatabase | null> {
   }
 }
 
+function toSavedProjectMeta(record: StoredProjectRecord): SavedProjectMeta {
+  const clips = record.state?.clips || {};
+  const clipCount = Object.keys(clips).length;
+  const mediaCount = Array.isArray(record.mediaIds) ? record.mediaIds.length : 0;
+  const duration = Number.isFinite(record.state?.duration) ? record.state.duration : 0;
+  return {
+    id: record.id,
+    projectName: record.state?.projectName || 'Untitled Project',
+    updatedAt: record.state?.updatedAt || 0,
+    clipCount,
+    mediaCount,
+    duration,
+  };
+}
+
+function cloneJsonData<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/**
+ * Backwards-compatibility helper: if a user has a pre-multi-project draft stored
+ * under the legacy `'current'` key and no record under `targetProjectId`,
+ * migrate `'current'` to `targetProjectId` seamlessly.
+ */
+async function migrateLegacyCurrentSlotIfNeeded(
+  db: IDBPDatabase,
+  targetProjectId: string,
+): Promise<boolean> {
+  if (!targetProjectId || targetProjectId === LEGACY_CURRENT_PROJECT_ID) {
+    return false;
+  }
+  try {
+    const existing = (await db.get(PROJECT_STORE, targetProjectId)) as StoredProjectRecord | undefined;
+    if (existing) return false;
+
+    const legacyCurrent = (await db.get(PROJECT_STORE, LEGACY_CURRENT_PROJECT_ID)) as
+      | StoredProjectRecord
+      | undefined;
+    if (!legacyCurrent || !legacyCurrent.state) return false;
+
+    const tx = db.transaction([PROJECT_STORE], 'readwrite');
+    const projectStore = tx.objectStore(PROJECT_STORE);
+    await projectStore.put({
+      ...legacyCurrent,
+      id: targetProjectId,
+    });
+    await projectStore.delete(LEGACY_CURRENT_PROJECT_ID);
+    await tx.done;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function saveProjectToIndexedDB(input: SaveProjectInput): Promise<number | null>;
 export async function saveProjectToIndexedDB(
   projectId: string,
   state: SerializableProjectState,
@@ -89,31 +170,60 @@ export async function saveProjectToIndexedDB(
   keyframes: Keyframe[],
   captions: CaptionSegment[],
   captionSourceClipId: string | null,
+): Promise<number | null>;
+export async function saveProjectToIndexedDB(
+  projectIdOrInput: string | SaveProjectInput,
+  stateArg?: SerializableProjectState,
+  mediaFilesArg?: MediaFile[],
+  keyframesArg?: Keyframe[],
+  captionsArg?: CaptionSegment[],
+  captionSourceClipIdArg?: string | null,
 ): Promise<number | null> {
   const db = await getDb();
   if (!db) return null;
+
+  const isInputObj = typeof projectIdOrInput === 'object' && projectIdOrInput !== null;
+  const projectId = isInputObj
+    ? projectIdOrInput.activeProjectId || projectIdOrInput.projectId || DEFAULT_PROJECT_ID
+    : projectIdOrInput;
+  const state = isInputObj ? projectIdOrInput.state : stateArg!;
+  const mediaFiles = isInputObj ? projectIdOrInput.mediaFiles ?? [] : mediaFilesArg ?? [];
+  const keyframes = isInputObj ? projectIdOrInput.keyframes ?? [] : keyframesArg ?? [];
+  const captions = isInputObj ? projectIdOrInput.captions ?? [] : captionsArg ?? [];
+  const captionSourceClipId = isInputObj
+    ? projectIdOrInput.captionSourceClipId ?? null
+    : captionSourceClipIdArg ?? null;
 
   const savedAt = state.updatedAt || Date.now();
   const tx = db.transaction([PROJECT_STORE, MEDIA_STORE], 'readwrite');
   const projectStore = tx.objectStore(PROJECT_STORE);
   const mediaStore = tx.objectStore(MEDIA_STORE);
 
-  const activeIds = new Set(mediaFiles.map((m) => m.id));
-
-  // Garbage-collect orphaned media blobs belonging to this project
-  const existingMedia = (await mediaStore.getAll()) as StoredMediaRecord[];
-  const existingIds = new Set<string>();
-  for (const record of existingMedia) {
-    if ((!record.projectId || record.projectId === projectId) && !activeIds.has(record.id)) {
-      await mediaStore.delete(record.id);
-    } else {
-      existingIds.add(record.id);
+  // Reference-counted GC across ALL saved projects so editing one project
+  // never deletes media blobs still referenced by another saved project.
+  const allProjects = (await projectStore.getAll()) as StoredProjectRecord[];
+  const referencedMediaIds = new Set<string>(mediaFiles.map((m) => m.id));
+  for (const other of allProjects) {
+    if (other.id === projectId) continue;
+    for (const mediaId of other.mediaIds || []) {
+      referencedMediaIds.add(mediaId);
     }
   }
 
-  // Persist deduplicated media blobs (skip already-stored blobs)
+  const existingMedia = (await mediaStore.getAll()) as StoredMediaRecord[];
+  const existingMediaMap = new Map<string, StoredMediaRecord>();
+  for (const record of existingMedia) {
+    if (!referencedMediaIds.has(record.id)) {
+      await mediaStore.delete(record.id);
+    } else {
+      existingMediaMap.set(record.id, record);
+    }
+  }
+
+  // Persist deduplicated media blobs (and update newly hydrated waveform/thumbnail metadata)
   for (const m of mediaFiles) {
-    if (!existingIds.has(m.id)) {
+    const existing = existingMediaMap.get(m.id);
+    if (!existing) {
       const record: StoredMediaRecord = {
         id: m.id,
         projectId,
@@ -130,6 +240,15 @@ export async function saveProjectToIndexedDB(
         waveform: m.waveform,
       };
       await mediaStore.put(record);
+    } else if (
+      (m.waveform && !existing.waveform) ||
+      (m.thumbnailUrl && !existing.thumbnailUrl)
+    ) {
+      await mediaStore.put({
+        ...existing,
+        thumbnailUrl: m.thumbnailUrl ?? existing.thumbnailUrl,
+        waveform: m.waveform ?? existing.waveform,
+      });
     }
   }
 
@@ -147,11 +266,29 @@ export async function saveProjectToIndexedDB(
   return savedAt;
 }
 
+export async function listSavedProjects(): Promise<SavedProjectMeta[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  try {
+    const records = (await db.getAll(PROJECT_STORE)) as StoredProjectRecord[];
+    return records
+      .filter((r): r is StoredProjectRecord => Boolean(r && r.id && r.state))
+      .map(toSavedProjectMeta)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  } catch {
+    return [];
+  }
+}
+
 export async function loadProjectSummary(projectId: string): Promise<ProjectSummary | null> {
   const db = await getDb();
   if (!db) return null;
 
   try {
+    if (projectId === DEFAULT_PROJECT_ID) {
+      await migrateLegacyCurrentSlotIfNeeded(db, projectId);
+    }
     const record = (await db.get(PROJECT_STORE, projectId)) as StoredProjectRecord | undefined;
     if (!record || !record.state) return null;
 
@@ -181,6 +318,9 @@ export async function loadProjectFromIndexedDB(projectId: string): Promise<Loade
   if (!db) return null;
 
   try {
+    if (projectId === DEFAULT_PROJECT_ID) {
+      await migrateLegacyCurrentSlotIfNeeded(db, projectId);
+    }
     const record = (await db.get(PROJECT_STORE, projectId)) as StoredProjectRecord | undefined;
     if (!record || !record.state) return null;
 
@@ -220,52 +360,148 @@ export async function loadProjectFromIndexedDB(projectId: string): Promise<Loade
   }
 }
 
+export async function loadProjectById(projectId: string): Promise<LoadedProjectData | null> {
+  return loadProjectFromIndexedDB(projectId);
+}
+
+export async function duplicateSavedProject(
+  projectId: string,
+  newName?: string,
+): Promise<SavedProjectMeta | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  try {
+    const source = (await db.get(PROJECT_STORE, projectId)) as StoredProjectRecord | undefined;
+    if (!source || !source.state) return null;
+
+    const now = Date.now();
+    const newId = `proj-${crypto.randomUUID().slice(0, 8)}`;
+    const baseName = source.state.projectName || 'Untitled Project';
+    const duplicatedName = newName?.trim() || `${baseName} (Copy)`;
+
+    const clonedRecord: StoredProjectRecord = {
+      id: newId,
+      state: {
+        ...cloneJsonData(source.state),
+        projectName: duplicatedName,
+        updatedAt: now,
+      },
+      keyframes: cloneJsonData(source.keyframes || []),
+      captions: cloneJsonData(source.captions || []),
+      captionSourceClipId: source.captionSourceClipId || null,
+      // Share mediaIds by reference so large blobs are not duplicated in IndexedDB
+      mediaIds: [...(source.mediaIds || [])],
+    };
+
+    await db.put(PROJECT_STORE, clonedRecord);
+    return toSavedProjectMeta(clonedRecord);
+  } catch {
+    return null;
+  }
+}
+
+export async function renameSavedProject(projectId: string, newName: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    const record = (await db.get(PROJECT_STORE, projectId)) as StoredProjectRecord | undefined;
+    if (!record || !record.state) return false;
+
+    const trimmed = newName.trim() || 'Untitled Project';
+    const updated: StoredProjectRecord = {
+      ...record,
+      state: {
+        ...record.state,
+        projectName: trimmed,
+        updatedAt: Date.now(),
+      },
+    };
+    await db.put(PROJECT_STORE, updated);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteSavedProject(projectId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  try {
+    const tx = db.transaction([PROJECT_STORE, MEDIA_STORE], 'readwrite');
+    const projectStore = tx.objectStore(PROJECT_STORE);
+    const mediaStore = tx.objectStore(MEDIA_STORE);
+
+    await projectStore.delete(projectId);
+
+    // Reference-counted GC: only remove media blobs not referenced by any remaining project
+    const remainingProjects = (await projectStore.getAll()) as StoredProjectRecord[];
+    const referencedIds = new Set<string>();
+    for (const proj of remainingProjects) {
+      for (const mediaId of proj.mediaIds || []) {
+        referencedIds.add(mediaId);
+      }
+    }
+
+    const allMedia = (await mediaStore.getAll()) as StoredMediaRecord[];
+    for (const media of allMedia) {
+      if (!referencedIds.has(media.id)) {
+        await mediaStore.delete(media.id);
+      }
+    }
+
+    await tx.done;
+  } catch {
+    // Ignore storage cleanup errors
+  }
+}
+
 export async function deleteProjectMediaBlob(id: string): Promise<void> {
   const db = await getDb();
   if (!db) return;
 
   try {
-    await db.delete(MEDIA_STORE, id);
+    const tx = db.transaction([PROJECT_STORE, MEDIA_STORE], 'readwrite');
+    const projectStore = tx.objectStore(PROJECT_STORE);
+    const mediaStore = tx.objectStore(MEDIA_STORE);
+
+    const allProjects = (await projectStore.getAll()) as StoredProjectRecord[];
+    const isStillReferenced = allProjects.some(
+      (proj) => Array.isArray(proj.mediaIds) && proj.mediaIds.includes(id),
+    );
+    if (!isStillReferenced) {
+      await mediaStore.delete(id);
+    }
+    await tx.done;
   } catch {
     // Non-fatal cleanup error
   }
 }
 
 export async function clearProjectFromIndexedDB(projectId: string): Promise<void> {
-  const db = await getDb();
-  if (db) {
-    try {
-      const tx = db.transaction([PROJECT_STORE, MEDIA_STORE], 'readwrite');
-      const projectStore = tx.objectStore(PROJECT_STORE);
-      const mediaStore = tx.objectStore(MEDIA_STORE);
-      const record = (await projectStore.get(projectId)) as StoredProjectRecord | undefined;
-      await projectStore.delete(projectId);
-
-      const idsToDelete = new Set<string>(record?.mediaIds || []);
-      const allMedia = (await mediaStore.getAll()) as StoredMediaRecord[];
-      for (const m of allMedia) {
-        if (!m.projectId || m.projectId === projectId) {
-          idsToDelete.add(m.id);
-        }
-      }
-      for (const mediaId of idsToDelete) {
-        await mediaStore.delete(mediaId);
-      }
-      await tx.done;
-    } catch {
-      // Ignore storage cleanup errors
-    }
-  }
+  await deleteSavedProject(projectId);
 
   // Also clear legacy clipsafe-drafts store so no stale recovery banner reappears
   await clearDraft().catch(() => {});
 }
 
 /**
- * One-time migration: if clipsafe_nle_db is empty for this project and legacy
- * clipsafe-drafts has data, import it into clipsafe_nle_db and clear clipsafe-drafts.
+ * One-time migration:
+ * 1. Migrate legacy `'current'` slot inside `clipsafe_nle_db` to `projectId` if present.
+ * 2. If `clipsafe_nle_db` is empty for this project and legacy `clipsafe-drafts` has data,
+ *    import it into `clipsafe_nle_db` and clear `clipsafe-drafts`.
  */
 export async function migrateLegacyDraftIfNeeded(projectId: string): Promise<boolean> {
+  const db = await getDb();
+  if (db) {
+    const migratedCurrent = await migrateLegacyCurrentSlotIfNeeded(db, projectId);
+    if (migratedCurrent) {
+      return true;
+    }
+  }
+
   const existing = await loadProjectSummary(projectId);
   if (existing) {
     return false;

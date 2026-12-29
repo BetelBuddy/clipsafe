@@ -40,9 +40,11 @@ import { Input } from '@/components/ui/input';
 import {
   LazyExportModal,
   LazyMediaImportModal,
+  LazyProjectsModal,
   prefetchExportModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
+  prefetchProjectsModal,
 } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
@@ -115,6 +117,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [editingName, setEditingName] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showProjectsModal, setShowProjectsModal] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -399,6 +402,24 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
             <Tooltip>
               <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowProjectsModal(true)}
+                  onPointerEnter={prefetchProjectsModal}
+                  onFocus={prefetchProjectsModal}
+                  aria-label="Projects"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Projects</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Switch, duplicate, or manage local projects</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
                 <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground">
                   <Link to="/app" aria-label="All Tools">
                     <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -562,6 +583,14 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
               <DropdownMenuSeparator />
 
+              <DropdownMenuItem
+                onSelect={() => setShowProjectsModal(true)}
+                onPointerEnter={prefetchProjectsModal}
+                onFocus={prefetchProjectsModal}
+              >
+                <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+                Projects
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setShowResetConfirm(true)}>
                 <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
                 New blank project
@@ -619,6 +648,11 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       {showImportModal && (
         <LazyPanelBoundary panelName="Media Import" modal onClose={() => setShowImportModal(false)}>
           <LazyMediaImportModal open={showImportModal} onOpenChange={setShowImportModal} />
+        </LazyPanelBoundary>
+      )}
+      {showProjectsModal && (
+        <LazyPanelBoundary panelName="Projects" modal onClose={() => setShowProjectsModal(false)}>
+          <LazyProjectsModal open={showProjectsModal} onOpenChange={setShowProjectsModal} />
         </LazyPanelBoundary>
       )}
       <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>

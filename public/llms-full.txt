@@ -9,11 +9,12 @@ Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssem
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
 
 ## Core Capabilities
-- **Zero-Key On-Device Whisper Auto-Captions**: Available by default in both the Video Editor (`/editor`) and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
+- **Zero-Key On-Device Whisper Auto-Captions & SRT**: Available by default in the Video Editor (`/editor`), Captions Pro (`/app/captions-pro`), and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
 - **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
-- **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in.
-- **Full NLE Track Controls & Autosave**: Track lock guards, mute/solo/visibility in preview & export, track reordering, and unified IndexedDB autosave with cross-route handoff protection.
-- **Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI and ultra-lightweight offline PWA (~446 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
+- **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in in both the Editor and standalone SmartCrop tool.
+- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
+- **Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
+- **WCAG 2.2 AA Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI (24×24px interactive targets, skip-to-content landmarks, reduced-motion support, single-character shortcut toggle, route-level ErrorBoundary resilience) and ultra-lightweight offline PWA (~430 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
 ## Frequently Asked Questions (Citable Answers)
 
@@ -196,6 +197,22 @@ Unlike CapCut Web and Microsoft Clipchamp—which require user accounts, upload 
 ### Browser YouTube Transcript & Video Clip Extractor (Local Whisper)
 URL: https://clipsafe-edit.vercel.app/guides/youtube-transcript-and-clip-extractor
 ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped transcripts and trims highlight clips directly in your browser. It supports local media files, direct CORS-enabled URLs, browser Tab Audio Capture, and zero-key on-device Whisper transcription (self-hosted /onnx/ WebAssembly + WebGPU q8) with streaming progress, SRT/VTT/TXT export, FFmpeg.wasm segment trimming, and one-click handoff into the ClipSafe Video Editor.
+
+### Edit Video Offline in Your Browser (Zero Uploads, Local PWA)
+URL: https://clipsafe-edit.vercel.app/guides/edit-video-offline-in-browser
+ClipSafe works as an installable, ultra-lightweight Progressive Web App (PWA) powered by local FFmpeg.wasm and self-hosted ONNX WebAssembly. Once loaded once, the app shell, FFmpeg core, and cached Whisper models run completely offline—letting you manage multiple named local projects in IndexedDB, try editing immediately with an offline sample video, and export watermark-free MP4s with zero internet connection.
+
+### Add Transitions and Text to Video Free (No Watermark)
+URL: https://clipsafe-edit.vercel.app/guides/add-transitions-and-text-to-video-free
+ClipSafe lets you add smooth native FFmpeg xfade transitions (crossfade, slide, wipe, zoom, dissolve) and interactive on-canvas text overlays to your videos completely free in the browser with no watermarks or uploads. Click any timeline seam badge to configure transitions with live CSS preview, and double-click, drag, resize, or keyboard-nudge text layers directly on the video canvas.
+
+### Compress Large Videos for Discord & Email Privately
+URL: https://clipsafe-edit.vercel.app/guides/compress-large-video-for-discord-and-email
+ClipSafe compresses large videos for Discord (under 10 MB free limit) and email attachments (under 25 MB for Gmail or 20 MB for Outlook) 100% inside your browser using FFmpeg.wasm H.264/AAC encoding. Built-in large-file memory guards warn you before exhausting browser RAM, and one-click tool chaining lets you trim or resize first so confidential work demos and gaming clips shrink cleanly without ever uploading to a third-party server.
+
+### Burn SRT Subtitles into MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/burn-srt-subtitles-into-mp4-privately
+ClipSafe burns SRT and VTT subtitles directly into MP4 videos 100% locally in your browser using FFmpeg.wasm and ASS subtitle styling. If you do not have an SRT file yet, both Captions Pro (/app/captions-pro) and the Video Editor (/editor) generate accurate word-timed SRT subtitles on-device via self-hosted Whisper ONNX (WebGPU/WebAssembly q8) with zero API keys, zero uploads, and crisp post-crop caption burn-in.
 
 ## Complete Tool Catalog (203 Tools)
 

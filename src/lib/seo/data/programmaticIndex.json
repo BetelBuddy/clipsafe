@@ -174,5 +174,49 @@
     "subtitle": "Generate searchable, timestamped transcripts and trim highlight clips directly in your browser using Video Link Studio and local Whisper—no API keys or cloud uploads.",
     "sourceFormat": "Cloud Transcript & Clipping Sites",
     "targetFormat": "ClipSafe Video Link Studio (Local Whisper)"
+  },
+  {
+    "path": "/guides/edit-video-offline-in-browser",
+    "routeType": "guides",
+    "slug": "edit-video-offline-in-browser",
+    "title": "Edit Video Offline in Your Browser Free (PWA, Zero Uploads) | ClipSafe",
+    "description": "Edit multi-track videos completely offline in Chrome, Edge, or Safari with ClipSafe's lightweight PWA, local FFmpeg.wasm engine, multi-project IndexedDB workspace, and zero-upload sample video onboarding.",
+    "h1": "Edit Video Offline in Your Browser (Zero Uploads, Local PWA)",
+    "subtitle": "Install ClipSafe once and edit, trim, caption, and export videos on flights or air-gapped networks with local IndexedDB multi-project autosave.",
+    "sourceFormat": "Cloud-Only Online Video Editors",
+    "targetFormat": "ClipSafe Offline Browser PWA"
+  },
+  {
+    "path": "/guides/add-transitions-and-text-to-video-free",
+    "routeType": "guides",
+    "slug": "add-transitions-and-text-to-video-free",
+    "title": "Add Transitions & Text to Video Free Online (No Watermark, No Upload) | ClipSafe",
+    "description": "Add native FFmpeg xfade transitions and interactive on-canvas text titles, lower-thirds, and callouts to any video free in your browser. Zero uploads, zero watermarks, WCAG 2.2 AA keyboard accessible.",
+    "h1": "Add Transitions and Text to Video Free (No Watermark)",
+    "subtitle": "Combine native FFmpeg xfade clip transitions with drag-and-drop on-canvas titles, lower-thirds, and callouts—100% locally in your browser.",
+    "sourceFormat": "Watermarked Cloud Editors",
+    "targetFormat": "ClipSafe Native xfade + Canvas Text"
+  },
+  {
+    "path": "/guides/compress-large-video-for-discord-and-email",
+    "routeType": "guides",
+    "slug": "compress-large-video-for-discord-and-email",
+    "title": "Compress Large Video for Discord (10MB) & Email (25MB) Privately | ClipSafe",
+    "description": "Shrink large MP4, MOV, and screen recordings under Discord's 10MB limit or Gmail/Outlook's 20-25MB attachment caps 100% locally in your browser with large-file memory guards and zero uploads.",
+    "h1": "Compress Large Videos for Discord & Email Privately",
+    "subtitle": "Hit exact 10 MB Discord or 20–25 MB Gmail/Outlook attachment targets locally with FFmpeg.wasm, large-file memory guards, and tool chaining.",
+    "sourceFormat": "Large Uncompressed Video (50 MB–1 GB+)",
+    "targetFormat": "Discord (<10 MB) or Email (<25 MB) MP4"
+  },
+  {
+    "path": "/guides/burn-srt-subtitles-into-mp4-privately",
+    "routeType": "guides",
+    "slug": "burn-srt-subtitles-into-mp4-privately",
+    "title": "Burn SRT Subtitles into MP4 Privately (No Upload, On-Device Whisper) | ClipSafe",
+    "description": "Hardcode SRT or VTT subtitles into MP4 videos 100% locally in your browser—or auto-generate SRT captions first using zero-key on-device Whisper ONNX—with zero uploads and no watermarks.",
+    "h1": "Burn SRT Subtitles into MP4 Privately in Your Browser",
+    "subtitle": "Hardcode existing .srt/.vtt subtitle tracks or generate fresh SRT captions with on-device Whisper ONNX—without uploading video or transcripts.",
+    "sourceFormat": "MP4 + SRT/VTT (or Raw Video)",
+    "targetFormat": "Hardcoded Subtitled MP4 (Zero Uploads)"
   }
 ]
