@@ -1,0 +1,73 @@
+{
+  "path": "/guides/motion-tracking-pin-text-moving-object-browser-no-upload",
+  "routeType": "guides",
+  "slug": "motion-tracking-pin-text-moving-object-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Motion Tracking Editor",
+  "secondaryCtaPath": "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately",
+  "secondaryCtaLabel": "Read Speed Ramp Curves Guide",
+  "title": "Motion Tracking: Pin Text to Moving Objects in Browser (No Upload) | ClipSafe",
+  "description": "Track moving subjects locally in your browser using SAD luma block matching and generate centered normalized positionX/positionY keyframes to pin text, callouts, and stickers—zero uploads.",
+  "h1": "Pin Text & Callouts to Moving Objects With Local Browser Motion Tracking",
+  "subtitle": "Generate smooth positionX and positionY keyframes from local SAD luma template matching so titles, badges, and stickers follow moving subjects—100% client-side with zero uploads.",
+  "directAnswer": "Use ClipSafe's local motion tracking engine in /editor to define a high-contrast tracking box around a moving subject, track its patch across frames with fast browser-side SAD luma block matching, and apply the generated centered normalized positionX/positionY keyframes to any unlocked text or overlay clip in a single undoable snapshot.",
+  "sourceFormat": "Video Footage With a Moving Subject & an Overlay Text, Callout, or Sticker Clip",
+  "targetFormat": "Pinned Overlay Clip Driven by Centered Normalized positionX/positionY Motion Keyframes (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Tracking Engine",
+      "from": "Manually keyframing X/Y coordinates frame by frame",
+      "to": "Automated local SAD (Sum of Absolute Differences) luma block matching with per-frame confidence scores"
+    },
+    {
+      "aspect": "Coordinate Format",
+      "from": "Resolution-locked pixel offsets that break when changing aspect ratio",
+      "to": "Centered normalized positionX/positionY keyframes ready for 16:9, 9:16, 1:1, and 4:5 canvases"
+    },
+    {
+      "aspect": "Privacy & Undo Safety",
+      "from": "Uploading client footage to cloud motion-tracking servers",
+      "to": "Zero-upload browser execution with locked-track protection and single-snapshot Undo/Redo"
+    }
+  ],
+  "pitfalls": [
+    "Place the initial tracking box over a high-contrast corner or edge on the subject rather than a flat single-color area for higher tracking confidence.",
+    "Increase the search radius when tracking fast-moving sports or handheld whip pans so the subject stays inside each frame's search window.",
+    "Ensure the target text or overlay track is unlocked before applying motion track keyframes."
+  ],
+  "howTo": [
+    {
+      "name": "Select a high-contrast patch on the subject",
+      "text": "Identify a distinct visual region on the moving object to initialize the local SAD luma template."
+    },
+    {
+      "name": "Track the patch across frames locally",
+      "text": "Run ClipSafe's zero-dependency motion tracker across sampled frames to recover pixel center coordinates and [0, 1] match confidence."
+    },
+    {
+      "name": "Apply generated keyframes to your text or overlay clip",
+      "text": "Convert the tracked path into centered normalized positionX/positionY keyframes and apply them to your callout clip in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's browser motion tracker work without cloud GPUs?",
+      "answer": "ClipSafe performs fast Sum of Absolute Differences (SAD) luma block matching directly on RGBA frame buffers in JavaScript, requiring zero external libraries or server uploads."
+    },
+    {
+      "question": "What coordinate space do the generated motion keyframes use?",
+      "answer": "Tracked pixel centers are converted into centered normalized coordinates where (0, 0) is the frame center and [-1, 1] spans the frame width and height."
+    },
+    {
+      "question": "Can I undo applied motion tracking keyframes cleanly?",
+      "answer": "Yes. Applying motion track keyframes records a single atomic history snapshot in ClipSafe's editor store, so Ctrl/Cmd+Z restores the clip immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately",
+    "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "/guides/detect-scene-cuts-auto-split-video-clips-browser-privately"
+  ]
+}

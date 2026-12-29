@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 448 static SEO/AEO routes (203 tools across 15 categories + 236 local workflow guides)
+Prerendered Coverage: 452 static SEO/AEO routes (203 tools across 15 categories + 240 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1078,6 +1078,22 @@ Open ClipSafe's Pro-NLE Video Editor (/editor), click Mixer in the Studio Worksp
 ### Animate Smooth Cubic-Bezier Keyframes in Your Browser Video Editor
 URL: https://clipsafe-edit.vercel.app/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload
 Select a clip in ClipSafe's Pro-NLE Video Editor (/editor), click Curves in the Studio Workspace header to open the lazy Keyframe Bezier Curve Editor, choose an animated property (Opacity, Scale, Position X/Y, Rotation, or Volume), add keyframes at the playhead, and click Linear, Ease In, Ease Out, Ease In-Out, or Hold to shape the motion curve locally.
+
+### Create Smooth Speed Ramps & Slow-Motion Curves in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately
+Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), open the overflow menu to apply a curated Hero Slow-Mo speed ramp or custom retiming curve, and ClipSafe numerically integrates the smoothstep speed curve locally to calculate exact source timestamps and retimed clip duration in a single undoable step.
+
+### Pin Text & Callouts to Moving Objects With Local Browser Motion Tracking
+URL: https://clipsafe-edit.vercel.app/guides/motion-tracking-pin-text-moving-object-browser-no-upload
+Use ClipSafe's local motion tracking engine in /editor to define a high-contrast tracking box around a moving subject, track its patch across frames with fast browser-side SAD luma block matching, and apply the generated centered normalized positionX/positionY keyframes to any unlocked text or overlay clip in a single undoable snapshot.
+
+### Detect Scene Cuts & Auto-Split Video Clips Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/detect-scene-cuts-auto-split-video-clips-browser-privately
+Use ClipSafe's local scene-cut detection engine in /editor to compare adjacent frame RGB and luma histograms, suppress false micro-cuts with a configurable minimum scene duration, and split the selected unlocked clip across every detected shot boundary in a single undoable action.
+
+### Edit Video to Music Beats With Automatic Beat Markers in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edit-video-to-music-beats-auto-beat-markers-browser
+Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), click Add Beat Markers in the Toolbar overflow menu to detect audio peaks locally and drop timeline beat markers, then click Split Clip at Markers to cut your footage precisely on the beat in a single undoable step.
 
 ## Complete Tool Catalog (203 Tools)
 

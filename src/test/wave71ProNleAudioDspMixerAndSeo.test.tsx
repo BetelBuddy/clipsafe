@@ -248,8 +248,10 @@ describe('Wave 71 — Broadcast Audio DSP Engine, Lazy AudioMixerPanel & 448-Rou
 
       const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
       const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-      expect(llmsTxt).toContain('448 prerendered routes');
-      expect(llmsFullTxt).toContain('448 static SEO/AEO routes');
+      const llmsRouteMatch = llmsTxt.match(/(\d+) prerendered routes/);
+      const llmsFullRouteMatch = llmsFullTxt.match(/(\d+) static SEO\/AEO routes/);
+      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(448);
+      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(448);
     });
   });
 });

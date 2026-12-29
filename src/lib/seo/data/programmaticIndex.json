@@ -2594,5 +2594,49 @@
     "subtitle": "Replace robotic linear motion with silky Ease In, Ease Out, Ease In-Out, Hold, and custom cubic-bezier curves in ClipSafe's dark-studio SVG Keyframe Curve Editor—100% locally with zero uploads.",
     "sourceFormat": "Video, Image, Audio, or Text Clip Needing Smooth Motion, Zoom, or Volume Animation",
     "targetFormat": "Cubic-Bezier Interpolated Keyframe Animation Evaluated Locally in Browser (Zero Uploads)"
+  },
+  {
+    "path": "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately",
+    "routeType": "guides",
+    "slug": "speed-ramp-slow-motion-curves-browser-video-editor-privately",
+    "title": "Speed Ramp & Slow-Motion Curves in Browser Video Editor Privately | ClipSafe",
+    "description": "Create smooth Hero Slow-Mo, Flash Cut, Montage Ramp, and Bullet Time speed ramp curves locally in your browser with numerical retiming integration—zero uploads.",
+    "h1": "Create Smooth Speed Ramps & Slow-Motion Curves in Your Browser",
+    "subtitle": "Ramp seamlessly between 0.1x dramatic slow motion and 8x speed bursts using curated Hero Slow-Mo, Flash Cut, Montage Ramp, and Bullet Time curves—100% locally with zero uploads.",
+    "sourceFormat": "Standard 1x Video Clip Needing Dramatic Slow-Motion Dips or Punchy Speed Bursts",
+    "targetFormat": "Variable-Speed Retimed Clip With Smoothstep Ramp Curves & Accurate Duration (Zero Uploads)"
+  },
+  {
+    "path": "/guides/motion-tracking-pin-text-moving-object-browser-no-upload",
+    "routeType": "guides",
+    "slug": "motion-tracking-pin-text-moving-object-browser-no-upload",
+    "title": "Motion Tracking: Pin Text to Moving Objects in Browser (No Upload) | ClipSafe",
+    "description": "Track moving subjects locally in your browser using SAD luma block matching and generate centered normalized positionX/positionY keyframes to pin text, callouts, and stickers—zero uploads.",
+    "h1": "Pin Text & Callouts to Moving Objects With Local Browser Motion Tracking",
+    "subtitle": "Generate smooth positionX and positionY keyframes from local SAD luma template matching so titles, badges, and stickers follow moving subjects—100% client-side with zero uploads.",
+    "sourceFormat": "Video Footage With a Moving Subject & an Overlay Text, Callout, or Sticker Clip",
+    "targetFormat": "Pinned Overlay Clip Driven by Centered Normalized positionX/positionY Motion Keyframes (Zero Uploads)"
+  },
+  {
+    "path": "/guides/detect-scene-cuts-auto-split-video-clips-browser-privately",
+    "routeType": "guides",
+    "slug": "detect-scene-cuts-auto-split-video-clips-browser-privately",
+    "title": "Detect Scene Cuts & Auto-Split Video Clips in Browser Privately | ClipSafe",
+    "description": "Automatically detect hard scene cuts using local RGB + luma histogram diffing and split long recordings into individual timeline clips in one undoable step—zero uploads.",
+    "h1": "Detect Scene Cuts & Auto-Split Video Clips Privately in Your Browser",
+    "subtitle": "Turn compiled reels, screen recordings, and multi-shot exports into clean, editable timeline segments using local histogram shot-boundary detection—100% browser-side with zero uploads.",
+    "sourceFormat": "Compiled Multi-Shot Video, Highlight Reel, or Long Continuous Recording",
+    "targetFormat": "Individually Split Timeline Segments Aligned to Detected Shot Boundaries (Zero Uploads)"
+  },
+  {
+    "path": "/guides/edit-video-to-music-beats-auto-beat-markers-browser",
+    "routeType": "guides",
+    "slug": "edit-video-to-music-beats-auto-beat-markers-browser",
+    "title": "Edit Video to Music Beats With Auto Beat Markers in Browser | ClipSafe",
+    "description": "Detect music BPM and rhythmic beat markers locally from audio waveforms and split video clips directly on the beat in one click—100% browser-side with zero uploads.",
+    "h1": "Edit Video to Music Beats With Automatic Beat Markers in Your Browser",
+    "subtitle": "Analyze audio onset flux locally to drop deduplicated beat markers on your timeline and split clips on every hit for rhythmic montages, reels, and trailers—zero uploads.",
+    "sourceFormat": "Music Track or Audio-Bearing Video Clip Plus B-Roll Footage",
+    "targetFormat": "Beat-Synced Timeline With Deduplicated Beat Markers & On-Beat Clip Cuts (Zero Uploads)"
   }
 ]

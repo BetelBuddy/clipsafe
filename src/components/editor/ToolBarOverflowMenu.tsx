@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { formatTimecode } from '@/lib/formatBytes';
 import { computeMulticamAlignment } from '@/lib/multicamSync';
 import { detectAudioBeatMarkers } from '@/lib/sceneAndBeatEngine';
+import { getSpeedRampPreset } from '@/lib/speedRampEngine';
 import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
@@ -87,7 +88,7 @@ export function ToolBarOverflowMenu({
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
     selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
     syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
-    selectedUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps,
+    selectedUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -716,6 +717,7 @@ export function ToolBarOverflowMenu({
       })(),
       addBeatMarkers: s.addBeatMarkers,
       splitClipAtTimestamps: s.splitClipAtTimestamps,
+      applyClipSpeedRamp: s.applyClipSpeedRamp,
     })),
   );
 
@@ -832,6 +834,26 @@ export function ToolBarOverflowMenu({
     const cuts = splitClipAtTimestamps(selectedUnlockedClipId, markerTimes);
     if (cuts > 0) {
       toast.success(`Split clip across ${cuts} ${cuts === 1 ? 'marker' : 'markers'}`);
+    }
+  };
+
+  const handleApplyHeroSlowMoRamp = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getSpeedRampPreset('hero-slow-mo');
+    if (!preset) return;
+    const state = useEditorStore.getState();
+    if (!Object.hasOwn(state.clips, selectedUnlockedClipId)) return;
+    const clip = state.clips[selectedUnlockedClipId];
+    const span = preset.points[preset.points.length - 1]?.timeSeconds || 4;
+    const scale = clip.duration > 0 ? clip.duration / span : 1;
+    const scaledPoints = preset.points.map((pt) => ({
+      timeSeconds: Number((pt.timeSeconds * scale).toFixed(3)),
+      speed: pt.speed,
+      easing: pt.easing,
+    }));
+    const applied = applyClipSpeedRamp(selectedUnlockedClipId, scaledPoints, preset.id);
+    if (applied) {
+      toast.success(`Applied ${preset.label} speed ramp`);
     }
   };
 
@@ -1090,6 +1112,12 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={handleAddBeatMarkers}>
           <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Add Beat Markers
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyHeroSlowMoRamp}>
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Hero Slow-Mo Ramp
         </DropdownMenuItem>
       )}
       {selectedUnlockedClipId !== null && markersInsideSelectedClipCount > 0 && (

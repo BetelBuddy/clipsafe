@@ -3,6 +3,16 @@ import { useKeyframeStore } from '@/stores/keyframeStore';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { calculateRescaledClipDuration } from '@/lib/speedUtils';
 import {
+  computeRetimedDuration,
+  normalizeSpeedRampPoints,
+  type SpeedRampPoint,
+} from '@/lib/speedRampEngine';
+import {
+  convertMotionTrackToKeyframes,
+  type MotionTrackKeyframes,
+  type MotionTrackPoint,
+} from '@/lib/motionTracker';
+import {
   clampTransitionDuration,
   computeTrackTransitionUpdates,
   DEFAULT_TRANSITION_DURATION,
@@ -326,6 +336,11 @@ export interface Clip {
   volume: number;
   muted?: boolean;
   speed: number;
+  speedRamp?: {
+    presetId?: string;
+    points: SpeedRampPoint[];
+  };
+  motionTrackKeyframes?: MotionTrackKeyframes;
   fadeIn?: number;
   fadeOut?: number;
   transform?: ClipTransform;
@@ -706,6 +721,18 @@ interface EditorState {
   applyTranscriptDeletions: (
     deleteRanges: Array<{ startSeconds: number; endSeconds: number }>,
   ) => number;
+  // Speed ramp retiming & motion tracking keyframe pinning
+  applyClipSpeedRamp: (
+    clipId: string,
+    points: SpeedRampPoint[],
+    presetId?: string,
+  ) => boolean;
+  applyMotionTrackKeyframes: (
+    clipId: string,
+    trackPoints: MotionTrackPoint[],
+    frameWidth: number,
+    frameHeight: number,
+  ) => number;
   toggleRippleMode: () => void;
   // Pro NLE tools, skimmer & proxy mode
   setActiveTool: (tool: EditorToolMode) => void;
@@ -788,6 +815,18 @@ function cloneSingleClip(c: Clip): Clip {
     filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
     transform: c.transform ? { ...c.transform } : undefined,
     textContent: c.textContent ? { ...c.textContent } : undefined,
+    speedRamp: c.speedRamp
+      ? {
+          presetId: c.speedRamp.presetId,
+          points: c.speedRamp.points.map((pt) => ({ ...pt })),
+        }
+      : undefined,
+    motionTrackKeyframes: c.motionTrackKeyframes
+      ? {
+          positionX: c.motionTrackKeyframes.positionX.map((kf) => ({ ...kf })),
+          positionY: c.motionTrackKeyframes.positionY.map((kf) => ({ ...kf })),
+        }
+      : undefined,
   };
 }
 
@@ -7037,6 +7076,99 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Applied ${mergedRanges.length} transcript ${mergedRanges.length === 1 ? 'deletion' : 'deletions'} across ${totalAffected} ${totalAffected === 1 ? 'clip' : 'clips'}`,
     });
     return totalAffected;
+  },
+
+  applyClipSpeedRamp: (clipId, points, presetId) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const normalized = normalizeSpeedRampPoints(points);
+    if (normalized.length === 0) return false;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const currentSpeed = clampClipSpeed(clip.speed);
+    const trimmedSpan = clip.trimEnd - clip.trimStart;
+    const sourceDur =
+      Number.isFinite(trimmedSpan) && trimmedSpan > 0
+        ? trimmedSpan
+        : Math.max(0.1, clip.duration * currentSpeed);
+
+    const retimed = computeRetimedDuration(sourceDur, normalized);
+    const nextDuration = Math.max(0.1, round3(retimed > 0 ? retimed : clip.duration));
+    const effectiveSpeed = Number(clampClipSpeed(sourceDur / nextDuration).toFixed(3));
+
+    const label = presetId ? `Apply speed ramp (${presetId})` : 'Apply speed ramp';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      speed: effectiveSpeed,
+      duration: nextDuration,
+      speedRamp: {
+        ...(presetId ? { presetId } : {}),
+        points: normalized.map((pt) => ({ ...pt })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+    const nextDurationTotal = Math.max(
+      10,
+      round3(
+        Object.values(nextClips).reduce(
+          (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+          0,
+        ),
+      ),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: nextDurationTotal,
+      hasUnsavedChanges: true,
+      liveAnnouncement: presetId
+        ? `Applied ${presetId} speed ramp to ${clip.label || 'clip'}`
+        : `Applied speed ramp (${normalized.length} ${normalized.length === 1 ? 'point' : 'points'}) to ${clip.label || 'clip'}`,
+    });
+    return true;
+  },
+
+  applyMotionTrackKeyframes: (clipId, trackPoints, frameWidth, frameHeight) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return 0;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return 0;
+
+    const generated = convertMotionTrackToKeyframes(trackPoints, frameWidth, frameHeight);
+    const count = generated.positionX.length;
+    if (count === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Apply motion track keyframes');
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      motionTrackKeyframes: {
+        positionX: generated.positionX.map((kf) => ({ ...kf })),
+        positionY: generated.positionY.map((kf) => ({ ...kf })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${count} motion track ${count === 1 ? 'keyframe' : 'keyframes'} to ${clip.label || 'clip'}`,
+    });
+    return count;
   },
 
   insertGapOrRippleShift: (atTime, duration) => {
