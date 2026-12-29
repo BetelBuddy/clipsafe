@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Suspense } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   AUDIO_DSP_PRESETS,
   DEFAULT_TRACK_AUDIO_DSP,
@@ -193,6 +193,11 @@ describe('Wave 71 — Broadcast Audio DSP Engine, Lazy AudioMixerPanel & 448-Rou
       await waitFor(() => {
         expect(screen.getByTestId('audio-mixer-panel')).toBeInTheDocument();
       });
+      // Flush React 18 passive effects (useSyncExternalStore / Zustand subscription)
+      // that may still be queued on a macrotask right after Suspense commits.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
 
       const voiceBtn = screen.getByTestId('audio-dsp-preset-broadcast-voice');
       const podcastBtn = screen.getByTestId('audio-dsp-preset-podcast-warm');
@@ -206,7 +211,9 @@ describe('Wave 71 — Broadcast Audio DSP Engine, Lazy AudioMixerPanel & 448-Rou
 
       // Apply Podcast Warm preset
       fireEvent.click(podcastBtn);
-      expect(podcastBtn).toHaveAttribute('aria-pressed', 'true');
+      await waitFor(() => {
+        expect(podcastBtn).toHaveAttribute('aria-pressed', 'true');
+      });
       expect(screen.getByTestId('audio-mixer-status')).toHaveTextContent(/Podcast Warm/);
 
       // Adjust Low EQ slider
