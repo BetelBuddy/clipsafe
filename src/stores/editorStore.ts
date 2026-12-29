@@ -3,8 +3,11 @@ import { clampClipSpeed } from '@/lib/clipSpeed';
 import { calculateRescaledClipDuration } from '@/lib/speedUtils';
 import {
   clampTransitionDuration,
+  computeTrackTransitionUpdates,
   DEFAULT_TRANSITION_DURATION,
+  getTransitionLabel,
   normalizeTransitionType,
+  type TransitionType,
 } from '@/lib/transitions';
 import type { HydratedDraft } from '@/lib/draftStorage';
 import { deleteProjectMediaBlob } from '@/lib/projectPersistence';
@@ -311,6 +314,11 @@ interface EditorState {
     transitionType: string | undefined,
     duration?: number,
   ) => void;
+  applyTransitionToTrack: (
+    trackId: string,
+    transitionType: TransitionType | 'none',
+    duration?: number,
+  ) => number;
   setPlayhead: (time: number) => void;
   stepFrame: (frames: number) => void;
   setPlaying: (v: boolean) => void;
@@ -1084,6 +1092,55 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         clips: { ...s.clips, [clipId]: updated },
       };
     });
+  },
+
+  applyTransitionToTrack: (trackId, transitionType, duration) => {
+    let updatedCount = 0;
+    set((s) => {
+      const track = s.tracks.find((t) => t.id === trackId);
+      if (!track || track.locked) return s;
+
+      const updates = computeTrackTransitionUpdates(
+        Object.values(s.clips),
+        trackId,
+        transitionType,
+        duration,
+      );
+      if (updates.length === 0) return s;
+
+      updatedCount = updates.length;
+      const normalized = normalizeTransitionType(transitionType);
+      const label = normalized ? getTransitionLabel(normalized) : 'None';
+      const historyPatch = buildHistoryState(
+        s,
+        normalized
+          ? `Apply ${label} transition to ${track.label}`
+          : `Clear transitions on ${track.label}`,
+      );
+
+      const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+      for (const patch of updates) {
+        const existing = clipsMap.get(patch.clipId);
+        if (!existing) continue;
+        clipsMap.set(patch.clipId, {
+          ...existing,
+          transitionIn: patch.transitionIn,
+          transitionOut: patch.transitionOut,
+          transitionDuration: patch.transitionDuration,
+        });
+      }
+
+      const announcement = normalized
+        ? `Applied ${label} transition to ${updates.length} clip${updates.length === 1 ? '' : 's'} on ${track.label}`
+        : `Cleared transitions on ${updates.length} clip${updates.length === 1 ? '' : 's'} on ${track.label}`;
+
+      return {
+        ...historyPatch,
+        clips: Object.fromEntries(clipsMap),
+        liveAnnouncement: announcement,
+      };
+    });
+    return updatedCount;
   },
 
   updateClipTransform: (id, transform) => {

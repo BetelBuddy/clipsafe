@@ -10,7 +10,7 @@ import {
   Undo2, Redo2, History, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
-  ChevronDown, FolderOpen, Grid2x2, SlidersHorizontal,
+  ChevronDown, FolderOpen, Grid2x2, SlidersHorizontal, Search,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -34,6 +34,7 @@ import {
   prefetchProjectSettingsModal,
   prefetchProjectsModal,
   prefetchResetProjectDialog,
+  prefetchTimelineSearchModal,
   prefetchToolBarOverflowMenu,
 } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
@@ -43,7 +44,13 @@ import { toast } from 'sonner';
 
 const COMPACT_TOOLBAR_REM_THRESHOLD = 68;
 
-export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
+export function ToolBar({
+  onShowShortcuts,
+  onShowTimelineSearch,
+}: {
+  onShowShortcuts?: () => void;
+  onShowTimelineSearch?: () => void;
+}) {
   const {
     undo, redo, past, future, snapEnabled, toggleSnap,
     isPlaying, setPlaying, setPlayhead, playbackRate, setPlaybackRate,
@@ -403,6 +410,24 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
               <TooltipContent>Switch to standalone tools (/app)</TooltipContent>
             </Tooltip>
 
+            {onShowTimelineSearch && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    variant="ghost"
+                    className="h-7 w-7"
+                    onClick={onShowTimelineSearch}
+                    onPointerEnter={prefetchTimelineSearchModal}
+                    onFocus={prefetchTimelineSearchModal}
+                    aria-label="Find clip or chapter"
+                  >
+                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent>Find clip or chapter (Ctrl/Cmd+Shift+F)</TooltipContent>
+              </Tooltip>
+            )}
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
@@ -480,6 +505,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                   onShowSettingsModal={() => setShowSettingsModal(true)}
                   onShowResetConfirm={() => setShowResetConfirm(true)}
                   onShowShortcuts={onShowShortcuts}
+                  onShowTimelineSearch={onShowTimelineSearch}
                 />
               </Suspense>
             )}

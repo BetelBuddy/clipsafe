@@ -12,6 +12,7 @@ import {
   LazyMediaBin,
   LazyOfflineMediaBanner,
   LazyPropertiesPanel,
+  LazyTimelineSearchModal,
   LazyToolsEffectsPanel,
   prefetchAiChat,
   prefetchCaptionsPanel,
@@ -57,14 +58,22 @@ const mediaBinFallback = (
   </div>
 );
 
-function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
+function DesktopStudioLayout({
+  onShowShortcuts,
+  onShowTimelineSearch,
+  banner,
+}: {
+  onShowShortcuts: () => void;
+  onShowTimelineSearch: () => void;
+  banner: ReactNode;
+}) {
   const [leftTab, setLeftTab] = useState<LeftTab>('media');
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden min-w-0">
       <SkipToContent />
-      <ToolBar onShowShortcuts={onShowShortcuts} />
+      <ToolBar onShowShortcuts={onShowShortcuts} onShowTimelineSearch={onShowTimelineSearch} />
       {banner}
 
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
@@ -241,7 +250,15 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
   );
 }
 
-function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () => void; banner: ReactNode }) {
+function MobileStudioLayout({
+  onShowShortcuts,
+  onShowTimelineSearch,
+  banner,
+}: {
+  onShowShortcuts: () => void;
+  onShowTimelineSearch: () => void;
+  banner: ReactNode;
+}) {
   const activeMobileTab = useLayoutStore((s) => s.activeMobileTab);
   const setActiveMobileTab = useLayoutStore((s) => s.setActiveMobileTab);
   const hasSelection = useEditorStore((s) => s.selection.length > 0);
@@ -249,7 +266,7 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
   return (
     <div className="min-h-screen flex flex-col bg-background w-full min-w-0">
       <SkipToContent />
-      <ToolBar onShowShortcuts={onShowShortcuts} />
+      <ToolBar onShowShortcuts={onShowShortcuts} onShowTimelineSearch={onShowTimelineSearch} />
       {banner}
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
         <Tabs
@@ -371,7 +388,7 @@ export default function EditorLayout() {
   const offlineMediaCount = useEditorStore(
     (s) => s.mediaFiles.filter((m) => isMediaFileOffline(m)).length,
   );
-  const { showHelp, setShowHelp } = useKeyboardShortcuts();
+  const { showHelp, setShowHelp, showTimelineSearch, setShowTimelineSearch } = useKeyboardShortcuts();
 
   const banner = (
     <>
@@ -390,13 +407,26 @@ export default function EditorLayout() {
     <>
       <SEOHead seo={editorSEO} />
       {isMobile ? (
-        <MobileStudioLayout onShowShortcuts={() => setShowHelp(true)} banner={banner} />
+        <MobileStudioLayout
+          onShowShortcuts={() => setShowHelp(true)}
+          onShowTimelineSearch={() => setShowTimelineSearch(true)}
+          banner={banner}
+        />
       ) : (
-        <DesktopStudioLayout onShowShortcuts={() => setShowHelp(true)} banner={banner} />
+        <DesktopStudioLayout
+          onShowShortcuts={() => setShowHelp(true)}
+          onShowTimelineSearch={() => setShowTimelineSearch(true)}
+          banner={banner}
+        />
       )}
       {showHelp && (
         <LazyPanelBoundary panelName="Keyboard Shortcuts" modal onClose={() => setShowHelp(false)}>
           <LazyKeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
+        </LazyPanelBoundary>
+      )}
+      {showTimelineSearch && (
+        <LazyPanelBoundary panelName="Find Clip or Chapter" modal onClose={() => setShowTimelineSearch(false)}>
+          <LazyTimelineSearchModal open={showTimelineSearch} onOpenChange={setShowTimelineSearch} />
         </LazyPanelBoundary>
       )}
       <div

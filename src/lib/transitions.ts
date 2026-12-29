@@ -25,6 +25,93 @@ export interface TransitionPreset {
 
 export const DEFAULT_TRANSITION_DURATION = 0.5;
 export const MIN_TRANSITION_DURATION = 0.1;
+export const TRANSITION_DURATION_PRESETS = [0.3, 0.5, 1.0, 1.5] as const;
+
+export interface TrackClipTransitionLike {
+  id: string;
+  trackId: string;
+  type?: string;
+  startOnTimeline: number;
+  duration: number;
+  transitionIn?: string;
+  transitionOut?: string;
+  transitionDuration?: number;
+}
+
+export interface TrackClipTransitionUpdate {
+  clipId: string;
+  transitionIn: string | undefined;
+  transitionOut: string | undefined;
+  transitionDuration: number | undefined;
+}
+
+/**
+ * Pure helper to compute valid transition updates across all applicable (non-audio) clips on a track.
+ * - Skips clips on other tracks and audio-only clips (where visual transitions do not apply).
+ * - Clamps duration safely against each clip's duration and adjacent clip durations on the track.
+ * - Clears transitions when `transitionType` normalizes to `undefined` (e.g. `'none'`).
+ * - Returns only clips whose transition fields actually change.
+ */
+export function computeTrackTransitionUpdates(
+  clips: readonly TrackClipTransitionLike[],
+  trackId: string,
+  transitionType: TransitionType | 'none' | string | undefined,
+  requestedDuration?: number,
+): TrackClipTransitionUpdate[] {
+  const normalized = normalizeTransitionType(transitionType);
+  const trackClips = clips
+    .filter((c) => c.trackId === trackId && c.type !== 'audio')
+    .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+
+  const updates: TrackClipTransitionUpdate[] = [];
+
+  for (let i = 0; i < trackClips.length; i++) {
+    const clip = trackClips[i];
+    if (!normalized) {
+      if (clip.transitionIn || clip.transitionOut || clip.transitionDuration !== undefined) {
+        updates.push({
+          clipId: clip.id,
+          transitionIn: undefined,
+          transitionOut: undefined,
+          transitionDuration: undefined,
+        });
+      }
+      continue;
+    }
+
+    const prevClip = i > 0 ? trackClips[i - 1] : undefined;
+    const nextClip = i < trackClips.length - 1 ? trackClips[i + 1] : undefined;
+    let limitingAdjacentDuration: number | undefined;
+    if (prevClip && nextClip) {
+      limitingAdjacentDuration = Math.min(prevClip.duration, nextClip.duration);
+    } else if (prevClip) {
+      limitingAdjacentDuration = prevClip.duration;
+    } else if (nextClip) {
+      limitingAdjacentDuration = nextClip.duration;
+    }
+
+    const desired = requestedDuration ?? clip.transitionDuration ?? DEFAULT_TRANSITION_DURATION;
+    const clampedDuration = clampTransitionDuration(clip.duration, limitingAdjacentDuration, desired);
+    if (clampedDuration <= 0) continue;
+
+    const alreadyMatches =
+      normalizeTransitionType(clip.transitionIn) === normalized &&
+      normalizeTransitionType(clip.transitionOut) === normalized &&
+      clip.transitionDuration !== undefined &&
+      Math.abs(clip.transitionDuration - clampedDuration) < 0.001;
+
+    if (!alreadyMatches) {
+      updates.push({
+        clipId: clip.id,
+        transitionIn: normalized,
+        transitionOut: normalized,
+        transitionDuration: clampedDuration,
+      });
+    }
+  }
+
+  return updates;
+}
 
 export const TRANSITION_PRESETS: readonly TransitionPreset[] = [
   { id: 'dissolve', label: 'Dissolve', xfade: 'fade' },

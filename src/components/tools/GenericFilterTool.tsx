@@ -45,6 +45,7 @@ export interface ToolPreset {
   label: string;
   description?: string;
   values: Partial<ParamRecord>;
+  getValues?: (ctx: BuildArgsContext) => Partial<ParamRecord>;
 }
 
 export interface MultiInputConfig {
@@ -397,41 +398,6 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
     [config.params, values]
   );
 
-  const activePreset = useMemo(() => {
-    if (!config.presets || config.presets.length === 0) return null;
-    return (
-      config.presets.find((preset) => {
-        const entries = Object.entries(preset.values);
-        return entries.length > 0 && entries.every(([k, v]) => values[k] === v);
-      }) ?? null
-    );
-  }, [config.presets, values]);
-
-  const setValue = useCallback((id: string, val: ParamValue) => {
-    setValues((prev) => ({ ...prev, [id]: val }));
-    setErrorMsg(null);
-  }, []);
-
-  const applyPreset = useCallback((preset: ToolPreset) => {
-    setValues((prev) => {
-      const next: ParamRecord = { ...prev };
-      for (const [k, v] of Object.entries(preset.values)) {
-        if (v !== undefined) {
-          next[k] = v;
-        }
-      }
-      return next;
-    });
-    setErrorMsg(null);
-  }, []);
-
-  const handleReset = useCallback(() => {
-    setValues(createInitialValues(config.params));
-    clearToolPreset(toolMemoryId);
-    setHasSavedPreset(false);
-    setErrorMsg(null);
-  }, [config.params, toolMemoryId]);
-
   const buildCtx = useMemo<BuildArgsContext>(() => {
     const prefix = config.multiInput?.filePrefix || 'input_';
     return {
@@ -446,6 +412,44 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
       hasAudio: true,
     };
   }, [fileDuration, fileWidth, fileHeight, extraVideos, extraFile, extraFileText, config.multiInput, config.extraFile]);
+
+  const activePreset = useMemo(() => {
+    if (!config.presets || config.presets.length === 0) return null;
+    const valuesMap = new Map<string, ParamValue>(Object.entries(values));
+    return (
+      config.presets.find((preset) => {
+        const resolved = preset.getValues ? preset.getValues(buildCtx) : preset.values;
+        const entries = Object.entries(resolved);
+        return entries.length > 0 && entries.every(([k, v]) => valuesMap.get(k) === v);
+      }) ?? null
+    );
+  }, [config.presets, values, buildCtx]);
+
+  const setValue = useCallback((id: string, val: ParamValue) => {
+    setValues((prev) => ({ ...prev, [id]: val }));
+    setErrorMsg(null);
+  }, []);
+
+  const applyPreset = useCallback((preset: ToolPreset) => {
+    const resolved = preset.getValues ? preset.getValues(buildCtx) : preset.values;
+    setValues((prev) => {
+      const nextMap = new Map<string, ParamValue>(Object.entries(prev));
+      for (const [k, v] of Object.entries(resolved)) {
+        if (v !== undefined) {
+          nextMap.set(k, v);
+        }
+      }
+      return Object.fromEntries(nextMap);
+    });
+    setErrorMsg(null);
+  }, [buildCtx]);
+
+  const handleReset = useCallback(() => {
+    setValues(createInitialValues(config.params));
+    clearToolPreset(toolMemoryId);
+    setHasSavedPreset(false);
+    setErrorMsg(null);
+  }, [config.params, toolMemoryId]);
 
   const previewStyle = useMemo<React.CSSProperties>(() => {
     try {
@@ -464,15 +468,23 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
   }, [config, values]);
 
   const liveStatusText = useMemo<string | null>(() => {
-    if (!config.getLiveStatus || !file || !Number.isFinite(fileDuration) || fileDuration <= 0) {
+    if (!config.getLiveStatus || !file) {
+      return null;
+    }
+    const hasDuration = Number.isFinite(fileDuration) && fileDuration > 0;
+    const hasDimensions = Number.isFinite(fileWidth) && fileWidth > 0 && Number.isFinite(fileHeight) && fileHeight > 0;
+    if (!hasDuration && !hasDimensions) {
       return null;
     }
     try {
-      return config.getLiveStatus(values, { ...buildCtx, duration: fileDuration });
+      return config.getLiveStatus(values, {
+        ...buildCtx,
+        duration: hasDuration ? fileDuration : 0,
+      });
     } catch {
       return null;
     }
-  }, [config, file, fileDuration, values, buildCtx]);
+  }, [config, file, fileDuration, fileWidth, fileHeight, values, buildCtx]);
 
   const handleAddExtraVideos = (files: FileList | null) => {
     if (!files || !config.multiInput) return;

@@ -23,6 +23,7 @@ export const SHORTCUTS = [
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
   { keys: ['Shift', 'E'], action: 'Disable / enable selected clip(s)' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'F'], action: 'Find clip or chapter on timeline' },
   { keys: ['Ctrl/Cmd', 'Shift', 'C'], action: 'Copy clip attributes' },
   { keys: ['Ctrl/Cmd', 'Shift', 'V'], action: 'Paste clip attributes' },
   { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
@@ -47,6 +48,7 @@ export const SHORTCUTS = [
 
 export function useKeyboardShortcuts() {
   const [showHelp, setShowHelp] = useState(false);
+  const [showTimelineSearch, setShowTimelineSearch] = useState(false);
   const [singleCharShortcutsEnabled, setSingleCharShortcutsEnabled] = useSingleCharShortcutsPreference();
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,6 +91,7 @@ export function useKeyboardShortcuts() {
     // Escape
     if (e.key === 'Escape') {
       setShowHelp(false);
+      setShowTimelineSearch(false);
       if (isEditor) {
         useEditorStore.getState().clearSelection();
       }
@@ -203,6 +206,13 @@ export function useKeyboardShortcuts() {
       if (e.shiftKey && !ctrl && !e.altKey && key === 'z') {
         e.preventDefault();
         store.zoomToFit();
+        return;
+      }
+
+      // Ctrl+Shift+F / Cmd+Shift+F — find clip or chapter on timeline
+      if (ctrl && e.shiftKey && !e.altKey && key === 'f') {
+        e.preventDefault();
+        setShowTimelineSearch((v) => !v);
         return;
       }
 
@@ -369,5 +379,12 @@ export function useKeyboardShortcuts() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [handleKey]);
 
-  return { showHelp, setShowHelp, singleCharShortcutsEnabled, setSingleCharShortcutsEnabled };
+  return {
+    showHelp,
+    setShowHelp,
+    showTimelineSearch,
+    setShowTimelineSearch,
+    singleCharShortcutsEnabled,
+    setSingleCharShortcutsEnabled,
+  };
 }

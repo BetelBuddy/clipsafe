@@ -3,7 +3,7 @@ import { useTheme } from 'next-themes';
 import {
   Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
-  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2, Settings,
+  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2, Settings, Search,
 } from 'lucide-react';
 import {
   DropdownMenuCheckboxItem,
@@ -23,6 +23,7 @@ import {
   prefetchProjectSettingsModal,
   prefetchProjectsModal,
   prefetchResetProjectDialog,
+  prefetchTimelineSearchModal,
 } from './lazyPanels';
 
 export interface ToolBarOverflowMenuProps {
@@ -34,6 +35,7 @@ export interface ToolBarOverflowMenuProps {
   onShowSettingsModal?: () => void;
   onShowResetConfirm: () => void;
   onShowShortcuts?: () => void;
+  onShowTimelineSearch?: () => void;
 }
 
 export function ToolBarOverflowMenu({
@@ -45,6 +47,7 @@ export function ToolBarOverflowMenu({
   onShowSettingsModal,
   onShowResetConfirm,
   onShowShortcuts,
+  onShowTimelineSearch,
 }: ToolBarOverflowMenuProps) {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
@@ -148,6 +151,17 @@ export function ToolBarOverflowMenu({
         Split at playhead
         <DropdownMenuShortcut>S</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {onShowTimelineSearch && (
+        <DropdownMenuItem
+          onSelect={onShowTimelineSearch}
+          onPointerEnter={prefetchTimelineSearchModal}
+          onFocus={prefetchTimelineSearchModal}
+        >
+          <Search className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Find clip or chapter
+          <DropdownMenuShortcut>⇧⌘F</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
 
       <DropdownMenuSeparator />
 

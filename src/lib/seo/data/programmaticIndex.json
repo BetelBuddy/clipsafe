@@ -834,5 +834,49 @@
     "subtitle": "Turn Sony, Canon, and Panasonic camcorder .mts / .m2ts recordings into universal MP4 videos directly in your browser—with zero uploads.",
     "sourceFormat": "AVCHD Camcorder MTS / M2TS (MPEG-2 Transport Stream)",
     "targetFormat": "Universal MP4 (H.264 / AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/add-smooth-transitions-between-video-clips-online",
+    "routeType": "guides",
+    "slug": "add-smooth-transitions-between-video-clips-online",
+    "title": "Add Smooth Transitions Between Video Clips Online Free (No Upload) | ClipSafe",
+    "description": "Add dissolve, fade-to-black, wipe, slide, and zoom transitions between video clips directly in your browser using native FFmpeg xfade—with quick duration presets (0.3s–1.5s), one-click Apply to Track, and zero uploads.",
+    "h1": "Add Smooth Transitions Between Video Clips Online (Zero Uploads)",
+    "subtitle": "Apply dissolve, fade, wipe, slide, and zoom transitions across clips with 0.3s–1.5s quick duration presets and one-click Apply to Track—100% locally in your browser.",
+    "sourceFormat": "Multiple MP4 / MOV / WebM Video Clips on a Timeline",
+    "targetFormat": "Seamless MP4 / WebM Export with Native FFmpeg xfade Transitions"
+  },
+  {
+    "path": "/guides/crop-video-without-losing-quality-in-browser",
+    "routeType": "guides",
+    "slug": "crop-video-without-losing-quality-in-browser",
+    "title": "Crop Video Without Losing Quality in Browser Free (Aspect Presets, No Upload) | ClipSafe",
+    "description": "Crop MP4, MOV, and WebM videos to 16:9 YouTube, 9:16 TikTok/Reels, 1:1 Square, 4:5 Portrait, or 4:3 Classic directly in your browser with automatic even-pixel clamping, live output resolution readouts, and zero uploads.",
+    "h1": "Crop Video Without Losing Quality in Your Browser (No Upload)",
+    "subtitle": "Auto-compute centered even-pixel crops for 16:9, 9:16, 1:1, 4:5, and 4:3 with live output resolution readouts and high-quality CRF encoding—100% offline.",
+    "sourceFormat": "Any MP4 / MOV / WebM / MKV Video (HD, 1080p, or 4K)",
+    "targetFormat": "Crisp Cropped MP4 / WebM with Even-Pixel Dimensions (Zero Uploads)"
+  },
+  {
+    "path": "/guides/extract-high-quality-audio-from-mp4-offline",
+    "routeType": "guides",
+    "slug": "extract-high-quality-audio-from-mp4-offline",
+    "title": "Extract High-Quality Audio from MP4 Offline Free (MP3, WAV, FLAC, M4A) | ClipSafe",
+    "description": "Extract studio-quality MP3 (320 kbps), lossless WAV (PCM), FLAC, AAC/M4A, or OGG audio from MP4, MOV, and MKV videos 100% offline in your browser with zero uploads and no file size limits.",
+    "h1": "Extract High-Quality Audio from MP4 Offline in Your Browser",
+    "subtitle": "Convert video soundtracks, interviews, and lectures to 320 kbps MP3, lossless WAV/FLAC, or AAC/M4A locally using FFmpeg.wasm—zero server uploads.",
+    "sourceFormat": "MP4 / MOV / MKV / WebM Video with Embedded Audio Track",
+    "targetFormat": "MP3 (up to 320 kbps), Lossless WAV / FLAC, AAC (M4A), or OGG"
+  },
+  {
+    "path": "/guides/edit-4k-video-privately-in-browser-without-uploading",
+    "routeType": "guides",
+    "slug": "edit-4k-video-privately-in-browser-without-uploading",
+    "title": "Edit 4K Video Privately in Browser Without Uploading (Free, Zero Watermark) | ClipSafe",
+    "description": "Trim, cut, color-grade, add transitions, search clips & chapters (Ctrl/Cmd+Shift+F), and export 4K/1080p videos 100% privately inside your browser with local IndexedDB autosave, memory guards, and zero cloud uploads.",
+    "h1": "Edit 4K Video Privately in Your Browser Without Uploading",
+    "subtitle": "Cut, color-grade, add transitions, jump to clips or chapters with Ctrl/Cmd+Shift+F, and export locally with FFmpeg.wasm—your 4K footage never leaves your machine.",
+    "sourceFormat": "Large 4K (3840×2160) or 1080p MP4 / MOV / WebM Footage",
+    "targetFormat": "Edited 4K / 1080p MP4, WebM, or Audio Export (Zero Cloud Uploads)"
   }
 ]

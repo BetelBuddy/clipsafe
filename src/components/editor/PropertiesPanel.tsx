@@ -24,8 +24,11 @@ import {
 import { toast } from 'sonner';
 import {
   clampTransitionDuration,
+  getTransitionLabel,
   normalizeTransitionType,
+  TRANSITION_DURATION_PRESETS,
   TRANSITION_PRESETS,
+  type TransitionType,
 } from '@/lib/transitions';
 import { cn } from '@/lib/utils';
 import { parseTimecodeInput } from '@/lib/frameSnapshot';
@@ -244,7 +247,7 @@ export function PropertiesPanel() {
   const baseId = useId();
   const {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
-    addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
+    addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
     closeGapBeforeClip, closeAllGapsOnTrack,
@@ -265,6 +268,7 @@ export function PropertiesPanel() {
       setClipVolume: s.setClipVolume,
       setClipSpeed: s.setClipSpeed,
       setClipTransition: s.setClipTransition,
+      applyTransitionToTrack: s.applyTransitionToTrack,
       duplicateClip: s.duplicateClip,
       detachAudioFromClip: s.detachAudioFromClip,
       setClipColorLabel: s.setClipColorLabel,
@@ -1131,18 +1135,59 @@ export function PropertiesPanel() {
         )}
 
         {/* Transitions */}
-        {selectedClip.type !== 'audio' && (
-          <div className="space-y-2.5 pt-2 border-t border-border/60">
-            <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" />
-              Transitions
-            </span>
+        {selectedClip.type !== 'audio' && (() => {
+          const activeTransitionIn = normalizeTransitionType(selectedClip.transitionIn);
+          const activeTransitionOut = normalizeTransitionType(selectedClip.transitionOut);
+          const activeTransition = activeTransitionIn ?? activeTransitionOut;
+          const currentTransDuration = clampTransitionDuration(
+            selectedClip.duration,
+            undefined,
+            selectedClip.transitionDuration,
+          );
+          const trackVisualClipCount = Object.values(clips).filter(
+            (c) => c.trackId === selectedClip.trackId && c.type !== 'audio',
+          ).length;
+
+          return (
+          <div className="space-y-2.5 pt-2 border-t border-border/60" data-testid="transitions-section">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" />
+                Transitions
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isLocked || trackVisualClipCount < 2}
+                className="h-6 min-h-[24px] px-2 text-3xs"
+                onClick={() => {
+                  const targetType = (activeTransition ?? 'none') as TransitionType | 'none';
+                  const updated = applyTransitionToTrack(
+                    selectedClip.trackId,
+                    targetType,
+                    activeTransition ? currentTransDuration : undefined,
+                  );
+                  if (updated > 0) {
+                    toast.success(
+                      activeTransition
+                        ? `Applied ${getTransitionLabel(activeTransition)} (${currentTransDuration.toFixed(1)}s) to ${updated} clip${updated === 1 ? '' : 's'} on track`
+                        : `Cleared transitions on ${updated} clip${updated === 1 ? '' : 's'}`,
+                    );
+                  } else {
+                    toast.success('All clips on this track already match');
+                  }
+                }}
+              >
+                Apply to Track
+              </Button>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label htmlFor={`${baseId}-trans-in`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition In</Label>
                 <Select
                   disabled={isLocked}
-                  value={normalizeTransitionType(selectedClip.transitionIn) ?? 'none'}
+                  value={activeTransitionIn ?? 'none'}
                   onValueChange={(val) =>
                     setClipTransition(clipId, 'in', val === 'none' ? undefined : val, selectedClip.transitionDuration)
                   }
@@ -1162,7 +1207,7 @@ export function PropertiesPanel() {
                 <Label htmlFor={`${baseId}-trans-out`} className="text-3xs font-normal text-muted-foreground block mb-1">Transition Out</Label>
                 <Select
                   disabled={isLocked}
-                  value={normalizeTransitionType(selectedClip.transitionOut) ?? 'none'}
+                  value={activeTransitionOut ?? 'none'}
                   onValueChange={(val) =>
                     setClipTransition(clipId, 'out', val === 'none' ? undefined : val, selectedClip.transitionDuration)
                   }
@@ -1179,26 +1224,56 @@ export function PropertiesPanel() {
                 </Select>
               </div>
             </div>
-            {(normalizeTransitionType(selectedClip.transitionIn) || normalizeTransitionType(selectedClip.transitionOut)) && (
-              <div>
-                <Label id={`${baseId}-trans-dur`} className="text-3xs font-normal text-muted-foreground block mb-1">
-                  Transition Duration: {clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration).toFixed(2)}s
-                </Label>
-                <Slider
-                  disabled={isLocked}
-                  aria-labelledby={`${baseId}-trans-dur`}
-                  value={[clampTransitionDuration(selectedClip.duration, undefined, selectedClip.transitionDuration)]}
-                  min={Math.min(0.1, Math.max(0.05, selectedClip.duration / 2))}
-                  max={Math.max(0.1, selectedClip.duration / 2)}
-                  step={0.05}
-                  onValueChange={([v]) =>
-                    updateClip(clipId, { transitionDuration: v }, false)
-                  }
-                />
+            {activeTransition && (
+              <div className="space-y-2">
+                <div>
+                  <Label id={`${baseId}-trans-dur`} className="text-3xs font-normal text-muted-foreground block mb-1">
+                    Transition Duration: {currentTransDuration.toFixed(2)}s
+                  </Label>
+                  <Slider
+                    disabled={isLocked}
+                    aria-labelledby={`${baseId}-trans-dur`}
+                    value={[currentTransDuration]}
+                    min={Math.min(0.1, Math.max(0.05, selectedClip.duration / 2))}
+                    max={Math.max(0.1, selectedClip.duration / 2)}
+                    step={0.05}
+                    onValueChange={([v]) =>
+                      updateClip(clipId, { transitionDuration: v }, false)
+                    }
+                  />
+                </div>
+                <div
+                  role="group"
+                  aria-label="Transition duration presets"
+                  className="flex flex-wrap gap-1"
+                >
+                  {TRANSITION_DURATION_PRESETS.map((presetSec) => {
+                    const clampedPreset = clampTransitionDuration(selectedClip.duration, undefined, presetSec);
+                    const isPressed = Math.abs(currentTransDuration - clampedPreset) < 0.01 && Math.abs(presetSec - clampedPreset) < 0.01;
+                    return (
+                      <button
+                        key={presetSec}
+                        type="button"
+                        disabled={isLocked}
+                        aria-pressed={isPressed}
+                        onClick={() => updateClip(clipId, { transitionDuration: clampedPreset }, true)}
+                        className={cn(
+                          'min-h-[24px] min-w-[24px] px-2 py-0.5 rounded border text-3xs font-medium transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          isPressed
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground',
+                        )}
+                      >
+                        {presetSec.toFixed(1)}s
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* Quick Color Grading & Look Presets */}
         {selectedClip.type !== 'audio' && selectedClip.type !== 'text' && (() => {

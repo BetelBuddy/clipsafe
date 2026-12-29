@@ -215,6 +215,12 @@ const mediaBinPanel = createLazyPanel(() =>
   })),
 );
 
+const timelineSearchModalPanel = createLazyPanel(() =>
+  import('./TimelineSearchModal').then((m) => ({
+    default: m.TimelineSearchModal,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -275,3 +281,5 @@ export const LazyProjectSettingsModal = projectSettingsModalPanel.Component;
 export const prefetchProjectSettingsModal = projectSettingsModalPanel.prefetch;
 export const LazyMediaBin = mediaBinPanel.Component;
 export const prefetchMediaBin = mediaBinPanel.prefetch;
+export const LazyTimelineSearchModal = timelineSearchModalPanel.Component;
+export const prefetchTimelineSearchModal = timelineSearchModalPanel.prefetch;

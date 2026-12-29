@@ -1,0 +1,73 @@
+{
+  "path": "/guides/crop-video-without-losing-quality-in-browser",
+  "routeType": "guides",
+  "slug": "crop-video-without-losing-quality-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/crop",
+  "ctaLabel": "Open Crop Video Tool",
+  "secondaryCtaPath": "/app/auto-reframe",
+  "secondaryCtaLabel": "Open Auto Reframe Tool",
+  "title": "Crop Video Without Losing Quality in Browser Free (Aspect Presets, No Upload) | ClipSafe",
+  "description": "Crop MP4, MOV, and WebM videos to 16:9 YouTube, 9:16 TikTok/Reels, 1:1 Square, 4:5 Portrait, or 4:3 Classic directly in your browser with automatic even-pixel clamping, live output resolution readouts, and zero uploads.",
+  "h1": "Crop Video Without Losing Quality in Your Browser (No Upload)",
+  "subtitle": "Auto-compute centered even-pixel crops for 16:9, 9:16, 1:1, 4:5, and 4:3 with live output resolution readouts and high-quality CRF encoding—100% offline.",
+  "directAnswer": "ClipSafe's standalone Crop Video tool (/app/crop) lets you crop videos directly in your browser without uploading files or introducing blurry upscaling. Drop any video, click a one-click aspect preset (16:9 YouTube, 9:16 TikTok/Reels, 1:1 Square, 4:5 Portrait, or 4:3 Classic) to automatically calculate the largest centered even-pixel crop from your video's native resolution, verify the live Output resolution readout (e.g., Output: 1080×1080 (1:1)), and export locally with low-CRF H.264/WebM encoding.",
+  "sourceFormat": "Any MP4 / MOV / WebM / MKV Video (HD, 1080p, or 4K)",
+  "targetFormat": "Crisp Cropped MP4 / WebM with Even-Pixel Dimensions (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Native-Resolution Crop Math",
+      "from": "Manually guessing pixel widths and heights or triggering FFmpeg odd-pixel yuv420p encoding errors",
+      "to": "One-click aspect presets (16:9, 9:16, 1:1, 4:5, 4:3) auto-compute the largest centered even-pixel region from your loaded video's dimensions"
+    },
+    {
+      "aspect": "Output Verification",
+      "from": "Exporting blind and discovering the wrong aspect ratio or clipped resolution afterward",
+      "to": "Live Output resolution status readout (e.g., Output: 608×1080 (9:16)) updates immediately as you switch presets or fine-tune width/height"
+    },
+    {
+      "aspect": "Quality & Privacy",
+      "from": "Aggressive cloud re-compression, file size caps, and uploading private footage to third-party servers",
+      "to": "Configurable CRF quality (down to visually lossless CRF 18) running 100% locally in FFmpeg.wasm with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "H.264 yuv420p encoders require even pixel dimensions; ClipSafe automatically snaps crop width, height, and offsets to even pixels so exports never fail.",
+    "Cropping a 1080p 16:9 clip to 9:16 yields 608×1080 pixels; for full 1080×1920 vertical exports without upscaling, start from 4K (3840×2160) source footage.",
+    "If your subject moves off-center during the clip, use ClipSafe's Auto Reframe (/app/auto-reframe) for on-device subject tracking instead of a static center crop."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Crop Video",
+      "text": "Open /app/crop and drop your MP4, MOV, or WebM video—ClipSafe reads its native width and height locally without uploading."
+    },
+    {
+      "name": "Click a one-click aspect preset",
+      "text": "Choose 16:9 YouTube, 9:16 TikTok/Reels, 1:1 Square, 4:5 Portrait, or 4:3 Classic to auto-compute centered even-pixel crop dimensions and inspect the live Output resolution readout."
+    },
+    {
+      "name": "Choose quality CRF and export",
+      "text": "Select CRF 18–20 for visually lossless quality and click Apply to crop and download locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does cropping a video in ClipSafe reduce visual quality?",
+      "answer": "Cropping requires re-encoding the cropped video frame, but choosing a low CRF value (18–20) preserves virtually identical visual clarity with zero upscaling or cloud re-compression."
+    },
+    {
+      "question": "How do the aspect ratio presets calculate crop dimensions?",
+      "answer": "Each preset inspects your loaded video's native width and height and calculates the largest centered even-pixel rectangle matching the target ratio (16:9, 9:16, 1:1, 4:5, or 4:3)."
+    },
+    {
+      "question": "Can I crop videos completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded, FFmpeg.wasm runs 100% locally in your browser with no internet upload required."
+    }
+  ],
+  "relatedPaths": [
+    "/app/crop",
+    "/app/auto-reframe",
+    "/app/resize",
+    "/guides/add-smooth-transitions-between-video-clips-online"
+  ]
+}

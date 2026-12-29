@@ -9,6 +9,11 @@ import {
 } from '@/lib/ffmpegHelpers';
 import { buildAtempoFilterChain, formatCompactDuration } from '@/lib/speedUtils';
 import {
+  CROP_ASPECT_PRESETS,
+  computeCenteredAspectCrop,
+  formatCropLiveStatus,
+} from '@/lib/cropPresets';
+import {
   buildVideoFilterArgs,
   OUTPUT_FORMAT_PARAM,
   QUALITY_CRF_PARAM,
@@ -179,11 +184,13 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Square 1080', values: { w: 1080, h: 1080, center: true } },
-      { label: 'Vertical 720×1280', values: { w: 720, h: 1280, center: true } },
-      { label: 'HD 1280×720', values: { w: 1280, h: 720, center: true } },
-    ],
+    presets: CROP_ASPECT_PRESETS.map((preset) => ({
+      label: preset.label,
+      description: preset.description,
+      values: computeCenteredAspectCrop(1280, 720, preset.ratioW, preset.ratioH),
+      getValues: (ctx) => computeCenteredAspectCrop(ctx.width, ctx.height, preset.ratioW, preset.ratioH),
+    })),
+    getLiveStatus: (p, ctx) => formatCropLiveStatus(Number(p.w), Number(p.h), ctx.width, ctx.height),
     validate: (p) => (Number(p.w) < 32 || Number(p.h) < 32 ? 'Crop width and height must be at least 32px.' : null),
     buildArgs: (p, ext) => {
       const w = ensureEven(clampNum(p.w, 640, 32, 3840, 0), 32);
