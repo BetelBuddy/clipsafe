@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-night-vision-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-night-vision-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/night-vision",
+  "ctaLabel": "Open Night Vision Video Tool",
+  "secondaryCtaPath": "/guides/create-freeze-frame-video-presets-online-privately",
+  "secondaryCtaLabel": "Freeze Frame Presets Guide",
+  "title": "Add Night Vision Effect to Video Online Privately | ClipSafe",
+  "description": "Transform footage into green phosphor night-vision camera video with 4 curated presets (Clean Recon, Tactical Scope, Heavy Grain NVG, Full-Frame Bright) and live status readouts—100% locally in your browser.",
+  "h1": "Add a Night Vision Effect to Video Privately in Your Browser",
+  "subtitle": "Dial in authentic green phosphor gain, temporal sensor grain, and optical scope vignette using 4 one-click presets and a live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Night Vision tool (/app/night-vision), load your video locally, and pick one of 4 one-click presets—Clean Recon, Tactical Scope, Heavy Grain NVG, or Full-Frame Bright—or fine-tune Green Phosphor Gain, Sensor Grain, and Scope Vignette sliders while checking the live status readout. Click Process to render 100% on-device with zero uploads.",
+  "sourceFormat": "Standard Daytime or Low-Light Video Clip (MP4, MOV, WebM)",
+  "targetFormat": "Green Phosphor Night-Vision Camera Video with Sensor Grain & Scope Vignette (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Consistent Tactical Night-Vision Looks",
+      "from": "Manually guessing channel-mixer gain, noise strength, and vignette angle every time",
+      "to": "Pick Clean Recon, Tactical Scope, Heavy Grain NVG, or Full-Frame Bright in one click"
+    },
+    {
+      "aspect": "Real-Time Parameter Feedback",
+      "from": "Processing blind without knowing the combined gain, grain, and vignette profile",
+      "to": "Polite live status readout reports exact gain multiplier, grain level, vignette angle, and look tier"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading raw clips to cloud filter apps with watermarks and wait queues",
+      "to": "Runs 100% locally inside your browser via FFmpeg.wasm—files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "High Green Phosphor Gain (above 1.6×) can clip bright daytime highlights; start with Clean Recon or Tactical Scope for well-lit footage.",
+    "Setting Scope Vignette to 0 removes the darkened lens ring for a full-frame security-camera look (as in the Full-Frame Bright preset).",
+    "Heavy temporal sensor noise slightly increases H.264 file size; keep CRF around 20–23 for crisp grain without macroblocking."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in ClipSafe Night Vision",
+      "text": "Open /app/night-vision and drop an MP4, MOV, or WebM clip. Everything stays in browser memory."
+    },
+    {
+      "name": "Choose a preset or fine-tune gain, grain, and vignette",
+      "text": "Click Clean Recon, Tactical Scope, Heavy Grain NVG, or Full-Frame Bright and verify the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Process to apply the FFmpeg colorchannelmixer, temporal noise, and vignette pipeline locally and save your stylized video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Night Vision presets are included in ClipSafe?",
+      "answer": "ClipSafe includes four accessible one-click presets: Clean Recon (1.00× gain, 10 grain, 0.35 rad), Tactical Scope (1.20× gain, 22 grain, 0.65 rad), Heavy Grain NVG (1.55× gain, 38 grain, 0.95 rad), and Full-Frame Bright (1.75× gain, 14 grain, no vignette)."
+    },
+    {
+      "question": "Can I remove the dark circular scope vignette?",
+      "answer": "Yes. Select the Full-Frame Bright preset or drag the Scope Vignette slider to 0 to disable the vignette filter completely."
+    },
+    {
+      "question": "Are my videos uploaded to a server?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm entirely inside your browser so your footage stays private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/night-vision",
+    "/guides/create-freeze-frame-video-presets-online-privately",
+    "/guides/apply-duotone-color-effect-to-video-online-privately",
+    "/tools"
+  ]
+}

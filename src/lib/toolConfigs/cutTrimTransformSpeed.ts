@@ -646,6 +646,25 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Quick Pause (2s)', values: { duration: 2, fps: '30' } },
+      { label: 'Cinema Hold (3s / 24fps)', values: { duration: 3, fps: '24' } },
+      { label: 'Title Card (5s / 30fps)', values: { duration: 5, fps: '30' } },
+      { label: 'Smooth 60fps Hold (4s)', values: { duration: 4, fps: '60' } },
+    ],
+    getLiveStatus: (p) => {
+      const t = clampNum(p.time, 1, 0, 3600, 1);
+      const dur = clampNum(p.duration, 3, 0.5, 15, 1);
+      const fpsKey = sanitizeOption(p.fps, ['24', '30', '60'] as const, '30');
+      const fpsMap = new Map<string, number>([
+        ['24', 24],
+        ['30', 30],
+        ['60', 60],
+      ]);
+      const fps = fpsMap.get(fpsKey) ?? 30;
+      const frames = Math.max(1, Math.round(dur * fps));
+      return `Freeze @ ${t.toFixed(1)}s · Hold ${dur.toFixed(1)}s · ${fps} fps (${frames} frames · muted)`;
+    },
     validate: (p) => (Number(p.time) < 0 ? 'Timestamp cannot be negative.' : null),
     buildArgs: (p, ext) => {
       const t = clampNum(p.time, 1, 0, 3600, 3);

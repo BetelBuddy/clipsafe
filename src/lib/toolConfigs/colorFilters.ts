@@ -966,6 +966,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Clean Recon', values: { gain: 1.0, noise: 10, vignette: 0.35 } },
+      { label: 'Tactical Scope', values: { gain: 1.2, noise: 22, vignette: 0.65 } },
+      { label: 'Heavy Grain NVG', values: { gain: 1.55, noise: 38, vignette: 0.95 } },
+      { label: 'Full-Frame Bright', values: { gain: 1.75, noise: 14, vignette: 0 } },
+    ],
+    getLiveStatus: (p) => {
+      const gain = clampNum(p.gain, 1.2, 0.6, 2, 2);
+      const noise = Math.round(clampNum(p.noise, 22, 5, 50, 0));
+      const vig = clampNum(p.vignette, 0.65, 0, 1.3, 2);
+      const vignetteLabel = vig > 0 ? `${vig.toFixed(2)} rad vignette` : 'No vignette';
+      const tier =
+        vig === 0 && gain >= 1.6
+          ? 'Full-Frame Bright'
+          : noise >= 32
+            ? 'Heavy Grain NVG'
+            : noise <= 14 && gain <= 1.1
+              ? 'Clean Recon'
+              : 'Tactical Scope';
+      return `Night Vision · ${gain.toFixed(2)}× gain · ${noise} grain · ${vignetteLabel} (${tier})`;
+    },
     getPreviewStyle: () => ({ filter: 'sepia(1) hue-rotate(70deg) saturate(2.5) contrast(1.2)' }),
     buildArgs: (p, ext) => {
       const g = clampNum(p.gain, 1.2, 0.6, 2, 2);

@@ -1758,5 +1758,49 @@
     "subtitle": "Compress hour-long drives, drawing sessions, or sunsets into crisp 24/30/60fps timelapses using 4 curated presets and instant output duration estimates—zero uploads.",
     "sourceFormat": "Long Real-Time Recording, Drive, Sunset, or Screen Session (MP4, MOV, WebM)",
     "targetFormat": "4×–32× Accelerated Timelapse Video at 24/30/60fps (100% Local)"
+  },
+  {
+    "path": "/guides/select-flipped-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-flipped-clips-browser-video-editor",
+    "title": "Select Flipped Clips in Browser Video Editor | ClipSafe",
+    "description": "Select every horizontally or vertically flipped clip on unlocked tracks chronologically in one click inside ClipSafe—skipping locked tracks without cluttering your undo history.",
+    "h1": "Select Flipped Clips Chronologically in One Click",
+    "subtitle": "Audit every unlocked clip mirrored horizontally (flipH) or vertically (flipV) across multi-track timelines in chronological order—selection-only so your undo stack stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Mirrored Selfie, Webcam, or Upside-Down Clips",
+    "targetFormat": "Chronological Selection of Flipped Unlocked Clips Ready for Bulk Inspection (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+    "title": "Reset All Clip Flips & Clear All Chapters in Browser Video Editor | ClipSafe",
+    "description": "Restore horizontal and vertical flips to normal across unlocked clips while preserving position, scale, rotation, and opacity, or clear all timeline chapter markers in one undoable step in ClipSafe.",
+    "h1": "Reset All Clip Flips & Clear All Chapters in One Click",
+    "subtitle": "Un-flip every unlocked clip back to default orientation without losing X/Y position, scale, rotation, or opacity—and conditionally clear all chapter markers in a single undoable step, 100% locally.",
+    "sourceFormat": "Multi-Track Timeline with Flipped Clips or Draft Chapter Markers",
+    "targetFormat": "Normal-Orientation Unlocked Clips & Clean Chapter Track (Single-Step Undo, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-night-vision-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-night-vision-effect-to-video-online-privately",
+    "title": "Add Night Vision Effect to Video Online Privately | ClipSafe",
+    "description": "Transform footage into green phosphor night-vision camera video with 4 curated presets (Clean Recon, Tactical Scope, Heavy Grain NVG, Full-Frame Bright) and live status readouts—100% locally in your browser.",
+    "h1": "Add a Night Vision Effect to Video Privately in Your Browser",
+    "subtitle": "Dial in authentic green phosphor gain, temporal sensor grain, and optical scope vignette using 4 one-click presets and a live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Standard Daytime or Low-Light Video Clip (MP4, MOV, WebM)",
+    "targetFormat": "Green Phosphor Night-Vision Camera Video with Sensor Grain & Scope Vignette (100% Local)"
+  },
+  {
+    "path": "/guides/create-freeze-frame-video-presets-online-privately",
+    "routeType": "guides",
+    "slug": "create-freeze-frame-video-presets-online-privately",
+    "title": "Create Freeze Frame Video Clips with Presets Online Privately | ClipSafe",
+    "description": "Capture an exact video frame and hold it for 2s–5s at 24fps, 30fps, or 60fps using 4 curated presets (Quick Pause, Cinema Hold, Title Card, Smooth 60fps Hold) and a live frame-count readout—100% locally.",
+    "h1": "Create Freeze Frame Video Clips with One-Click Presets",
+    "subtitle": "Turn any timestamp into a smooth 24/30/60fps held still-frame video clip using 4 curated duration & frame-rate presets and an instant live frame-count readout—zero uploads.",
+    "sourceFormat": "Any Video Clip with a Moment to Pause or Hold (MP4, MOV, WebM)",
+    "targetFormat": "Held Still-Frame Video Clip at 24fps, 30fps, or 60fps (100% Local)"
   }
 ]

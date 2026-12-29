@@ -774,6 +774,22 @@ Open ClipSafe's Duotone tool (/app/duotone), drop your video locally, and select
 URL: https://clipsafe-edit.vercel.app/guides/create-fast-timelapse-video-presets-online-privately
 Open ClipSafe's Timelapse tool (/app/timelapse), load your recording locally, and pick one of 4 accessible presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. ClipSafe shows a polite live status readout with projected output duration and renders your accelerated video locally via FFmpeg.wasm with zero uploads.
 
+### Select Flipped Clips Chronologically in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-flipped-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Flipped Clips. ClipSafe highlights every unlocked clip where transform.flipH or transform.flipV is true, sorted chronologically by timeline start time, track order, and clip ID, skips locked tracks, leaves your undo history untouched, and announces the selected count via a polite live region.
+
+### Reset All Clip Flips & Clear All Chapters in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). Click Reset All Clip Flips to set transform.flipH and transform.flipV back to false across every flipped unlocked clip in one undoable snapshot while preserving x, y, scale, rotation, and opacity (skipping locked tracks). When your timeline has chapter markers, Clear All Chapters also appears in Editor Tools to remove all chapters in one undoable step.
+
+### Add a Night Vision Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-night-vision-effect-to-video-online-privately
+Open ClipSafe's standalone Night Vision tool (/app/night-vision), load your video locally, and pick one of 4 one-click presets—Clean Recon, Tactical Scope, Heavy Grain NVG, or Full-Frame Bright—or fine-tune Green Phosphor Gain, Sensor Grain, and Scope Vignette sliders while checking the live status readout. Click Process to render 100% on-device with zero uploads.
+
+### Create Freeze Frame Video Clips with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-freeze-frame-video-presets-online-privately
+Open ClipSafe's standalone Freeze Frame tool (/app/freeze-frame), load your video locally, set the exact Capture Timestamp, and choose one of 4 one-click presets—Quick Pause (2s), Cinema Hold (3s / 24fps), Title Card (5s / 30fps), or Smooth 60fps Hold (4s). The live status readout confirms the capture time, hold duration, output FPS, and total rendered frames before exporting 100% locally via FFmpeg.wasm.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
