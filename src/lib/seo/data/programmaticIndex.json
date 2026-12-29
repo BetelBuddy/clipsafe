@@ -2726,5 +2726,49 @@
     "subtitle": "Normalize white balance and exposure across mismatched cameras or add high-dynamic-range specular punch to Rec.709 clips using one-click studio presets—100% locally via FFmpeg.wasm with zero uploads.",
     "sourceFormat": "Mismatched Multi-Cam MP4/MOV Clips or Standard Rec.709 SDR Footage",
     "targetFormat": "Color-Matched Broadcast Balance or Vivid HDR-Style Graded Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/karaoke-word-highlight-captions-burn-in-browser-privately",
+    "routeType": "guides",
+    "slug": "karaoke-word-highlight-captions-burn-in-browser-privately",
+    "title": "Karaoke Word-Highlight Captions Burn-In in Browser Privately | ClipSafe",
+    "description": "Style and burn in word-by-word karaoke captions (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, Neon Karaoke) directly in your browser with zero uploads or watermarks.",
+    "h1": "Burn In Word-Highlight Karaoke Captions Privately in Your Browser",
+    "subtitle": "Pick from four curated burn-in caption styles—Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke—with deterministic active-word timing and 100% client-side rendering.",
+    "sourceFormat": "MP4, MOV, or WebM Video + On-Device Whisper Transcript or SRT/VTT Captions",
+    "targetFormat": "Video With Word-Highlight Burned-In Karaoke Captions (Zero Uploads, No Watermarks)"
+  },
+  {
+    "path": "/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser",
+    "routeType": "guides",
+    "slug": "check-youtube-ebu-r128-atsc-loudness-compliance-browser",
+    "title": "Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance in Browser | ClipSafe",
+    "description": "Verify integrated LUFS and true-peak dBTP against YouTube (-14 LUFS), Podcast (-16 LUFS), EBU R128 (-23 LUFS), and ATSC A/85 (-24 LUFS) with 1-click peak-protected normalization—zero uploads.",
+    "h1": "Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance Privately in Your Browser",
+    "subtitle": "Audit your timeline mix against streaming and broadcast LUFS/dBTP targets and apply peak-protected 1-click auto-normalization directly in the Audio Mixer—100% locally with zero uploads.",
+    "sourceFormat": "Multi-Track Timeline Audio Mix or Standalone Video/Audio File (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Loudness-Compliant Audio Mix Matched to YouTube, Podcast, EBU R128, or ATSC A/85 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-missing-media-relink-and-export-preflight-browser-editor",
+    "routeType": "guides",
+    "slug": "fix-missing-media-relink-and-export-preflight-browser-editor",
+    "title": "Fix Missing Media Relink & Run Export Preflight in Browser Editor | ClipSafe",
+    "description": "Catch offline media, muted audio tracks, hidden video tracks, flash-frame micro-gaps, and invalid clip bounds before rendering with ClipSafe's local Export Preflight & smart asset relink engine.",
+    "h1": "Fix Missing Media & Run Export Preflight Checks Privately in Your Browser",
+    "subtitle": "Automatically audit your timeline for offline assets, muted/hidden tracks, and sub-0.1s flash-frame gaps before exporting, and score local replacement files by filename and duration match—zero uploads.",
+    "sourceFormat": "Restored .clipsafe.json Project or Multi-Track Local Timeline With Offline Assets",
+    "targetFormat": "Verified, Relinked Timeline Ready for Clean Local MP4/WebM Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-retime-speed-ramp-and-motion-tracking-browser-privately",
+    "routeType": "guides",
+    "slug": "auto-retime-speed-ramp-and-motion-tracking-browser-privately",
+    "title": "Auto-Retime Speed Ramp & Motion Tracking in Browser Privately | ClipSafe",
+    "description": "Create smooth speed-ramp retiming curves (Hero Slow-Mo, Bullet Time, Montage Whip) and pin callouts or blurs with local planar motion tracking directly in your browser—zero uploads.",
+    "h1": "Create Smooth Speed Ramps & Local Motion Tracking Privately in Your Browser",
+    "subtitle": "Design multi-point speed-ramp retiming curves with accurate duration integration and generate planar motion-track keyframes to pin text, graphics, or privacy blurs—100% client-side with zero uploads.",
+    "sourceFormat": "Action, Sports, Product, or Vlog Video Clips (MP4, MOV, WebM)",
+    "targetFormat": "Speed-Ramped & Motion-Tracked Edited Video Master (Zero Uploads, No Watermarks)"
   }
 ]

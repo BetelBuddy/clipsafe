@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 460 static SEO/AEO routes (203 tools across 15 categories + 248 local workflow guides)
+Prerendered Coverage: 464 static SEO/AEO routes (203 tools across 15 categories + 252 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1126,6 +1126,22 @@ Open the Export dialog in ClipSafe's Pro-NLE Editor (/editor) and choose from fo
 ### Color Match Multi-Cam Footage & Grade SDR to HDR Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload
 Use ClipSafe's Color Match & Normalize (/app/color-match) and SDR to HDR Look (/app/sdr-to-hdr) tools to balance multi-camera footage or expand Rec.709 SDR highlights locally in your browser. Each tool provides four curated presets with polite live status readouts and processes MP4, MOV, and WebM files 100% on-device with zero cloud uploads.
+
+### Burn In Word-Highlight Karaoke Captions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/karaoke-word-highlight-captions-burn-in-browser-privately
+Open ClipSafe's Pro-NLE Editor (/editor) or standalone Karaoke Captions tool (/app/karaoke-captions), generate or import timed captions, and select a curated Burn-In Caption Style preset (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke). ClipSafe highlights each spoken word synchronously on-device and burns captions cleanly into your export with zero uploads.
+
+### Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser
+Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and select your delivery standard: YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.0 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), or ATSC A/85 (-24 LUFS / -2.0 dBTP). ClipSafe evaluates integrated loudness and true-peak headroom locally and provides a 1-Click Normalize button that applies peak-protected gain with a single undoable step.
+
+### Fix Missing Media & Run Export Preflight Checks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-missing-media-relink-and-export-preflight-browser-editor
+Open Export in ClipSafe's Pro-NLE Editor (/editor) to inspect the live Export Preflight health badge and issue readout. ClipSafe flags blocking errors (empty timeline, missing/offline media) and non-blocking warnings (muted audio/video tracks, hidden video tracks, flash-frame gaps under 0.1s, invalid clip bounds) before you render, and matches replacement local files by normalized basename and duration proximity.
+
+### Create Smooth Speed Ramps & Local Motion Tracking Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-retime-speed-ramp-and-motion-tracking-browser-privately
+Open ClipSafe's Pro-NLE Editor (/editor), select a video clip, and apply a Speed Ramp preset (Hero Slow-Mo, Bullet Time, Montage Whip, or Ease-In Ramp) or run the Local Motion Tracker to generate normalized planar pinning keyframes for text overlays and privacy masks. All curve integration and tracking math runs locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

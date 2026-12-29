@@ -1,0 +1,73 @@
+{
+  "path": "/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser",
+  "routeType": "guides",
+  "slug": "check-youtube-ebu-r128-atsc-loudness-compliance-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Loudness Checker",
+  "secondaryCtaPath": "/app/normalize-audio",
+  "secondaryCtaLabel": "Launch Standalone Audio Normalizer",
+  "title": "Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance in Browser | ClipSafe",
+  "description": "Verify integrated LUFS and true-peak dBTP against YouTube (-14 LUFS), Podcast (-16 LUFS), EBU R128 (-23 LUFS), and ATSC A/85 (-24 LUFS) with 1-click peak-protected normalization—zero uploads.",
+  "h1": "Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance Privately in Your Browser",
+  "subtitle": "Audit your timeline mix against streaming and broadcast LUFS/dBTP targets and apply peak-protected 1-click auto-normalization directly in the Audio Mixer—100% locally with zero uploads.",
+  "directAnswer": "Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and select your delivery standard: YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.0 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), or ATSC A/85 (-24 LUFS / -2.0 dBTP). ClipSafe evaluates integrated loudness and true-peak headroom locally and provides a 1-Click Normalize button that applies peak-protected gain with a single undoable step.",
+  "sourceFormat": "Multi-Track Timeline Audio Mix or Standalone Video/Audio File (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Loudness-Compliant Audio Mix Matched to YouTube, Podcast, EBU R128, or ATSC A/85 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Broadcast & Streaming Standards",
+      "from": "Guessing track fader levels and getting penalized by YouTube loudness normalization or broadcast QC rejection",
+      "to": "Built-in YouTube (-14 LUFS), Podcast (-16 LUFS), EBU R128 (-23 LUFS), and ATSC A/85 (-24 LUFS) compliance checks"
+    },
+    {
+      "aspect": "True-Peak Clipping Protection",
+      "from": "Boosting quiet dialogue blindly and introducing harsh digital clipping above -1.0 dBTP",
+      "to": "Automatic peak-headroom limiting that caps gain adjustment so true peaks stay safely below each standard's dBTP ceiling"
+    },
+    {
+      "aspect": "Non-Destructive Local Workflow",
+      "from": "Uploading masters to cloud loudness analyzers and waiting for re-encoded downloads",
+      "to": "Instant client-side compliance readout and single-snapshot undoable 1-Click Normalize in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Do not target -14 LUFS for broadcast television deliverables—European EBU R128 requires -23 LUFS (±0.5 LU) and North American ATSC A/85 requires -24 LUFS (-2.0 dBTP max).",
+    "If your mix triggers a 'peak-exceeded' warning, reduce sharp transients with the Audio Compressor before boosting integrated loudness.",
+    "Pair your loudness target with the matching Broadcast or Social Delivery Preset in Export Modal for end-to-end spec parity."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Load your project in /editor and open the Audio Mixer panel to view stereo dBFS and integrated LUFS metering."
+    },
+    {
+      "name": "Select your target loudness standard",
+      "text": "Choose YouTube (-14 LUFS), Podcast (-16 LUFS), EBU R128 (-23 LUFS), or ATSC A/85 (-24 LUFS) to inspect pass/too-loud/too-quiet/peak-exceeded status."
+    },
+    {
+      "name": "Apply 1-Click Normalize and export locally",
+      "text": "Click 1-Click Normalize to apply the calculated peak-protected gain adjustment (undoable via Ctrl/Cmd+Z), then export privately in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What LUFS and true-peak targets does ClipSafe check?",
+      "answer": "ClipSafe checks YouTube (-14.0 LUFS, -1.0 dBTP, ±1.0 LU), Podcast (-16.0 LUFS, -1.0 dBTP, ±1.0 LU), EBU R128 (-23.0 LUFS, -1.0 dBTP, ±0.5 LU), and ATSC A/85 (-24.0 LUFS, -2.0 dBTP, ±1.0 LU)."
+    },
+    {
+      "question": "Will 1-Click Normalize cause audio clipping?",
+      "answer": "No. ClipSafe clamps gain adjustments to [-24, +24] dB and limits positive boost based on available true-peak headroom so peaks do not exceed the standard's dBTP ceiling."
+    },
+    {
+      "question": "Can I undo the 1-Click Normalize adjustment?",
+      "answer": "Yes. 1-Click Normalize updates track volume through a single undoable history snapshot, so Ctrl/Cmd+Z restores your previous fader level immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/normalize-audio",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/fix-missing-media-relink-and-export-preflight-browser-editor"
+  ]
+}

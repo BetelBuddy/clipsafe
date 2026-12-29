@@ -1,0 +1,73 @@
+{
+  "path": "/guides/karaoke-word-highlight-captions-burn-in-browser-privately",
+  "routeType": "guides",
+  "slug": "karaoke-word-highlight-captions-burn-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Karaoke Caption Burn-In",
+  "secondaryCtaPath": "/app/karaoke-captions",
+  "secondaryCtaLabel": "Launch Standalone Karaoke Captions Tool",
+  "title": "Karaoke Word-Highlight Captions Burn-In in Browser Privately | ClipSafe",
+  "description": "Style and burn in word-by-word karaoke captions (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, Neon Karaoke) directly in your browser with zero uploads or watermarks.",
+  "h1": "Burn In Word-Highlight Karaoke Captions Privately in Your Browser",
+  "subtitle": "Pick from four curated burn-in caption styles—Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke—with deterministic active-word timing and 100% client-side rendering.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor) or standalone Karaoke Captions tool (/app/karaoke-captions), generate or import timed captions, and select a curated Burn-In Caption Style preset (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke). ClipSafe highlights each spoken word synchronously on-device and burns captions cleanly into your export with zero uploads.",
+  "sourceFormat": "MP4, MOV, or WebM Video + On-Device Whisper Transcript or SRT/VTT Captions",
+  "targetFormat": "Video With Word-Highlight Burned-In Karaoke Captions (Zero Uploads, No Watermarks)",
+  "comparison": [
+    {
+      "aspect": "Caption Styling Speed",
+      "from": "Manually keyframing word colors, outlines, shadows, and drop boxes for every short-form clip",
+      "to": "Four one-click curated presets (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, Neon Karaoke) with safe font-size and hex-color validation"
+    },
+    {
+      "aspect": "Word-Level Sync Accuracy",
+      "from": "Static sentence blocks that lag behind fast spoken hooks",
+      "to": "Deterministic per-word active-index timing that highlights each spoken word cleanly across clip boundaries"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Uploading client footage to paid cloud captioning SaaS tools with watermarks",
+      "to": "100% local on-device Whisper transcription and FFmpeg.wasm burn-in with zero uploads and zero fees"
+    }
+  ],
+  "pitfalls": [
+    "Keep 9:16 TikTok/Reels/Shorts safe-area guides enabled when positioning lower-third or bold pop captions so platform UI never covers your text.",
+    "Use high-contrast active-word highlight colors (such as yellow or neon cyan with dark outlines) so captions remain readable over bright b-roll.",
+    "Always download a sidecar .SRT or .VTT file alongside burned-in captions if you also need accessible closed captions on YouTube."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip and generate word timestamps",
+      "text": "Import your video into ClipSafe (/editor or /app/karaoke-captions) and run on-device Whisper auto-captions or load timed subtitle segments."
+    },
+    {
+      "name": "Choose a Burn-In Caption Style preset",
+      "text": "Select Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke in the Caption Properties panel and review the live status readout."
+    },
+    {
+      "name": "Export with burned-in word highlights locally",
+      "text": "Enable Burn-in Captions in Export and render your finished video 100% locally in your browser with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which karaoke caption burn-in presets are included in ClipSafe?",
+      "answer": "ClipSafe includes four curated presets: Hormozi Bold Pop (uppercase impact with gold active-word pop), Broadcast Lower Third (clean news-style bar), Minimal Cinema (subtle translucent letterbox subtitle), and Neon Karaoke (high-contrast cyan-glow karaoke highlight)."
+    },
+    {
+      "question": "Does ClipSafe upload my video or audio to generate word-level captions?",
+      "answer": "No. On-device Whisper transcription and FFmpeg.wasm caption burn-in run entirely inside your browser with zero server uploads."
+    },
+    {
+      "question": "Can I also export clean .SRT or .VTT subtitles without burning them into the video?",
+      "answer": "Yes. ClipSafe's Export Modal includes one-click Download .SRT and Download .VTT sidecar subtitle buttons in addition to burned-in captions."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/karaoke-captions",
+    "/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser"
+  ]
+}

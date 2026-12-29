@@ -34,6 +34,7 @@ import {
   formatDeliveryPresetSummary,
   type DeliveryPresetId,
 } from '@/lib/deliveryPresets';
+import { runProjectPreflightCheck } from '@/lib/projectPreflight';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -88,6 +89,7 @@ export function ExportModal({ onClose }: Props) {
   const hasValidInOutRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
   const [exportRangeOnly, setExportRangeOnly] = useState(hasValidInOutRange);
   const [exporting, setExporting] = useState(false);
+  const [showPreflightIssues, setShowPreflightIssues] = useState(true);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const validationErrorId = `${baseId}-validation-error`;
@@ -225,6 +227,16 @@ export function ExportModal({ onClose }: Props) {
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
+  const preflightReport = useMemo(
+    () =>
+      runProjectPreflightCheck({
+        tracks,
+        clips: clipList,
+        mediaLibrary: mediaFiles,
+        totalDuration: effectiveExportDuration,
+      }),
+    [tracks, clipList, mediaFiles, effectiveExportDuration],
+  );
   const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
 
   const webCodecsEligibility = useMemo(() => {
@@ -805,6 +817,77 @@ export function ExportModal({ onClose }: Props) {
             <CopyChaptersButton />
           </div>
         )}
+
+        {/* Export Preflight Health Check */}
+        <div
+          data-testid="export-preflight-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-3xs font-semibold uppercase text-muted-foreground">
+                Export Preflight
+              </span>
+              <Badge
+                variant={
+                  !preflightReport.ready
+                    ? 'destructive'
+                    : preflightReport.warningCount > 0
+                      ? 'secondary'
+                      : 'default'
+                }
+                data-testid="export-preflight-badge"
+                className="text-3xs"
+              >
+                {!preflightReport.ready
+                  ? `Blocked (${preflightReport.errorCount})`
+                  : preflightReport.warningCount > 0
+                    ? `${preflightReport.warningCount} ${preflightReport.warningCount === 1 ? 'Warning' : 'Warnings'}`
+                    : 'Ready'}
+              </Badge>
+            </div>
+            {preflightReport.issues.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={showPreflightIssues}
+                onClick={() => setShowPreflightIssues((prev) => !prev)}
+                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+              >
+                {showPreflightIssues ? 'Hide details' : 'Show details'}
+              </button>
+            )}
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="export-preflight-status"
+            className="text-3xs text-muted-foreground"
+          >
+            {preflightReport.summary}
+          </p>
+          {showPreflightIssues && preflightReport.issues.length > 0 && (
+            <ul
+              data-testid="export-preflight-issues"
+              className="space-y-1 pt-0.5 text-3xs"
+            >
+              {preflightReport.issues.map((issue) => (
+                <li
+                  key={issue.id}
+                  data-testid={`preflight-issue-${issue.code}`}
+                  className={cn(
+                    'flex items-start gap-1.5 rounded px-1.5 py-0.5',
+                    issue.severity === 'error'
+                      ? 'bg-destructive/10 text-destructive'
+                      : 'bg-amber-500/10 text-amber-800 dark:text-amber-200',
+                  )}
+                >
+                  <span className="font-mono uppercase shrink-0">[{issue.severity}]</span>
+                  <span>{issue.message}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {/* Summary */}
         <div className="text-3xs text-muted-foreground space-y-1.5 bg-muted/20 p-2 rounded-md">

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/auto-retime-speed-ramp-and-motion-tracking-browser-privately",
+  "routeType": "guides",
+  "slug": "auto-retime-speed-ramp-and-motion-tracking-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Speed Ramp & Motion Tracker",
+  "secondaryCtaPath": "/app/speed-video",
+  "secondaryCtaLabel": "Launch Standalone Speed Change Tool",
+  "title": "Auto-Retime Speed Ramp & Motion Tracking in Browser Privately | ClipSafe",
+  "description": "Create smooth speed-ramp retiming curves (Hero Slow-Mo, Bullet Time, Montage Whip) and pin callouts or blurs with local planar motion tracking directly in your browser—zero uploads.",
+  "h1": "Create Smooth Speed Ramps & Local Motion Tracking Privately in Your Browser",
+  "subtitle": "Design multi-point speed-ramp retiming curves with accurate duration integration and generate planar motion-track keyframes to pin text, graphics, or privacy blurs—100% client-side with zero uploads.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor), select a video clip, and apply a Speed Ramp preset (Hero Slow-Mo, Bullet Time, Montage Whip, or Ease-In Ramp) or run the Local Motion Tracker to generate normalized planar pinning keyframes for text overlays and privacy masks. All curve integration and tracking math runs locally in your browser with zero uploads.",
+  "sourceFormat": "Action, Sports, Product, or Vlog Video Clips (MP4, MOV, WebM)",
+  "targetFormat": "Speed-Ramped & Motion-Tracked Edited Video Master (Zero Uploads, No Watermarks)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Speed Retiming",
+      "from": "Abrupt hard cuts between 1x normal speed and 0.5x slow motion",
+      "to": "Smooth multi-point speed-ramp curves with piecewise-linear time integration and live retimed duration preview"
+    },
+    {
+      "aspect": "Subject Pinning & Tracking",
+      "from": "Manually keyframing X/Y position every few frames to keep a callout or blur on a moving subject",
+      "to": "Local planar motion-tracking keyframe generator with confidence scoring and normalized canvas coordinates"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading raw camera originals to cloud VFX servers for tracking and retiming",
+      "to": "100% browser-local processing with instant undo/redo snapshots and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Shoot high frame-rate footage (60fps or 120fps) when planning 0.25x–0.5x speed ramps so slow-motion sections stay silky smooth.",
+    "Track high-contrast corners or distinct edges for the highest motion-tracking confidence scores.",
+    "Check your audio tracks after heavy speed ramping—consider muting warped ambient audio and adding a clean music bed or sound effects."
+  ],
+  "howTo": [
+    {
+      "name": "Select your clip in ClipSafe's Pro-NLE Editor",
+      "text": "Add your footage to the timeline in /editor and select the clip you want to retime or track."
+    },
+    {
+      "name": "Apply a Speed Ramp curve or run Motion Tracking",
+      "text": "Choose a curated speed-ramp preset (Hero Slow-Mo, Bullet Time, Montage Whip) or generate planar motion-track keyframes to pin overlays or blur masks."
+    },
+    {
+      "name": "Preview and export locally",
+      "text": "Scrub the timeline to verify smooth retiming and pinned motion, then export privately in your browser via WebCodecs or FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe calculate the new clip duration for a speed ramp?",
+      "answer": "ClipSafe integrates the inverse speed curve across all ramp segments using deterministic piecewise-linear integration so timeline duration stays accurate."
+    },
+    {
+      "question": "What can I pin using ClipSafe's local motion tracker?",
+      "answer": "You can use generated motion-track keyframes to drive normalized X/Y/scale transforms for text callouts, badges, graphics, or shape-mask privacy blurs."
+    },
+    {
+      "question": "Does motion tracking or speed ramping require a cloud account?",
+      "answer": "No. Both engines run 100% locally in your browser with no account, no uploads, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/speed-video",
+    "/guides/blade-slip-slide-roll-trim-tools-browser-video-editor",
+    "/guides/fix-missing-media-relink-and-export-preflight-browser-editor"
+  ]
+}
