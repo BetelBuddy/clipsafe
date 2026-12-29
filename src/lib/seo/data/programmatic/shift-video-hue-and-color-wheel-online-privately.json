@@ -1,0 +1,73 @@
+{
+  "path": "/guides/shift-video-hue-and-color-wheel-online-privately",
+  "routeType": "guides",
+  "slug": "shift-video-hue-and-color-wheel-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/hue-shift",
+  "ctaLabel": "Open Hue Shift Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Shift Video Hue & Rotate Color Wheel Online Privately (Free, No Upload) | ClipSafe",
+  "description": "Rotate video hue across the full -180° to +180° color wheel and fine-tune saturation in your browser with 4 one-click presets (Warm Shift, Cool Teal, Cyber Neon, Color Invert) and zero file uploads.",
+  "h1": "Shift Video Hue & Rotate the Color Wheel Privately in Your Browser",
+  "subtitle": "Warm up skin tones, push stylized teal or neon looks, or invert hues with real-time preview, one-click presets, and polite live status readouts—100% locally with zero uploads.",
+  "directAnswer": "To shift a video's hue without uploading it to a cloud server, open ClipSafe's /app/hue-shift tool, pick a one-click preset (Warm Shift, Cool Teal, Cyber Neon, or Color Invert) or drag the -180° to +180° Hue Rotation and Saturation sliders, verify the live preview and status summary, and export locally with FFmpeg.wasm.",
+  "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Hue-Shifted H.264 MP4 or WebM Video (Zero Uploads, Zero Watermarks)",
+  "comparison": [
+    {
+      "aspect": "One-Click Color Wheel Presets",
+      "from": "Guessing degree offsets and saturation multipliers from scratch",
+      "to": "4 accessible presets (Warm Shift, Cool Teal, Cyber Neon, Color Invert) with live hue & saturation readout"
+    },
+    {
+      "aspect": "Real-Time Preview & Privacy",
+      "from": "Uploading private clips to cloud color tools just to test a creative hue look",
+      "to": "Instant local CSS preview paired with 100% in-browser FFmpeg.wasm hue rendering—zero uploads"
+    },
+    {
+      "aspect": "Full Workflow Integration",
+      "from": "Re-importing graded clips into another app to trim or layer audio",
+      "to": "Use /app/hue-shift for fast standalone exports or chain directly into /editor"
+    }
+  ],
+  "pitfalls": [
+    "Large hue rotations (±90° to 180°) shift skin tones dramatically; keep subtle corrections between -25° and +25° for natural footage.",
+    "High saturation (> 1.5x) combined with neon hue shifts can clip bright highlights; check the live preview before exporting.",
+    "If you only want to warm shadows or cool midtones without rotating all hues globally, use /app/color-balance instead."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video locally",
+      "text": "Open /app/hue-shift and drop an MP4, MOV, or WebM clip—your file stays strictly on your device."
+    },
+    {
+      "name": "Pick a preset or dial in hue and saturation",
+      "text": "Click Warm Shift, Cool Teal, Cyber Neon, or Color Invert, or adjust Hue Rotation (-180° to +180°) and Saturation while watching the real-time preview."
+    },
+    {
+      "name": "Export privately in your browser",
+      "text": "Click Process Video to run FFmpeg's hue filter locally and download a clean, watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Hue Shift preserve my original audio track?",
+      "answer": "Yes. ClipSafe applies the FFmpeg hue video filter while preserving your audio track cleanly in the exported MP4 or WebM file."
+    },
+    {
+      "question": "What is the difference between Hue Shift and Color Balance?",
+      "answer": "Hue Shift rotates every color around the color wheel by a fixed degree angle, while Color Balance adjusts Red, Green, and Blue independently in shadows and midtones."
+    },
+    {
+      "question": "Can I shift video hue completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded, all previewing and FFmpeg.wasm encoding run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/hue-shift",
+    "/app/color-balance",
+    "/editor",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges",
+  "routeType": "guides",
+  "slug": "select-all-clips-on-video-track-and-jump-to-clip-edges",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/trim",
+  "secondaryCtaLabel": "Quick Standalone Trim",
+  "title": "Select All Clips on a Video Track & Jump to Clip Edges in Browser | ClipSafe",
+  "description": "Select every clip on an unlocked timeline track in one click and jump the playhead directly to any clip's exact start or end timestamp—100% locally in your browser.",
+  "h1": "Select All Clips on a Track & Jump to Clip Start or End in Your Browser",
+  "subtitle": "Speed up bulk track edits, color-label batches, and frame-accurate cut reviews with one-click Select Track Clips and Jump to Start / Jump to End controls—zero uploads required.",
+  "directAnswer": "In ClipSafe's /editor Inspector (Timing & Trim section), click Jump to Start or Jump to End to snap the playhead to the exact start or end timestamp of the selected clip, or click Select Track Clips to select every clip on that unlocked track in timeline order for bulk muting, disabling, color labeling, or deletion.",
+  "sourceFormat": "Multi-Clip Timeline Tracks (Video, Audio, or Text)",
+  "targetFormat": "Batch-Edited Multi-Track Project & Local MP4 / WebM Export",
+  "comparison": [
+    {
+      "aspect": "Whole-Track Clip Selection",
+      "from": "Shift-clicking dozens of B-roll or voiceover segments one by one",
+      "to": "One-click Select Track Clips in Inspector (sorted by timeline start time, with locked-track protection)"
+    },
+    {
+      "aspect": "Exact Clip Edge Navigation",
+      "from": "Zooming in and scrubbing manually to land on a clip's exact in or out frame",
+      "to": "One-click Jump to Start and Jump to End buttons in Inspector Timing & Trim"
+    },
+    {
+      "aspect": "Local-First Performance",
+      "from": "Lagging cloud editors that re-sync selections over the network",
+      "to": "Instant client-side Zustand state updates with zero extra playback renders and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Select Track Clips is intentionally disabled when a track is locked or contains only 1 clip—unlock the track first if you want to batch-edit its clips.",
+    "Use Jump to End right before importing or pasting a new clip at the playhead to avoid accidental 1-frame overlaps or gaps.",
+    "Once all clips on a track are selected, the Multi-Clip Inspector Card lets you mute, disable, color-label, or paste attributes across every clip in a single undoable step."
+  ],
+  "howTo": [
+    {
+      "name": "Select any clip on your target track",
+      "text": "Open /editor and click any clip on a video, audio, or text track to reveal its Timing & Trim controls in the Inspector."
+    },
+    {
+      "name": "Jump to exact clip boundaries",
+      "text": "Click Jump to Start or Jump to End to move the playhead to the clip's exact start or end timecode for frame-accurate inspection or splitting."
+    },
+    {
+      "name": "Batch-select the entire track",
+      "text": "Click Select Track Clips to select every clip on that track in chronological order, then apply bulk edits or export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What happens if I try to select clips on a locked track?",
+      "answer": "Locked tracks are protected from accidental edits. Select Track Clips stays disabled for locked tracks and announces that the track is locked."
+    },
+    {
+      "question": "Does Jump to End account for clip duration precision?",
+      "answer": "Yes. ClipSafe rounds the target timestamp to millisecond precision (3 decimal places) so the playhead lands cleanly on the clip's out edge."
+    },
+    {
+      "question": "Can I combine Select Track Clips with bulk mute or color labels?",
+      "answer": "Yes. Selecting multiple clips immediately opens the Multi-Clip Selection Inspector Card for one-click bulk mute, bypass, color labels, attribute paste, or ripple delete."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clean-up-empty-tracks-in-browser-video-timeline",
+    "/guides/snap-and-align-video-clips-to-playhead-in-browser",
+    "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks"
+  ]
+}

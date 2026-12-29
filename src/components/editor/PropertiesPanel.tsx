@@ -382,7 +382,7 @@ export function PropertiesPanel() {
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, clearClipFilters, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
     duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
-    closeGapBeforeClip, closeAllGapsOnTrack,
+    closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack,
     deleteSelected, rippleDeleteSelected, clearSelection,
   } = useEditorStore(
     useShallow((s) => ({
@@ -415,6 +415,8 @@ export function PropertiesPanel() {
       applyTextPresetToClip: s.applyTextPresetToClip,
       closeGapBeforeClip: s.closeGapBeforeClip,
       closeAllGapsOnTrack: s.closeAllGapsOnTrack,
+      setPlayhead: s.setPlayhead,
+      selectClipsOnTrack: s.selectClipsOnTrack,
       deleteSelected: s.deleteSelected,
       rippleDeleteSelected: s.rippleDeleteSelected,
       clearSelection: s.clearSelection,
@@ -1388,8 +1390,59 @@ export function PropertiesPanel() {
               selectedClip.type !== 'text' && selectedClip.type !== 'image';
             const currentSpeed = clampClipSpeed(selectedClip.speed);
 
+            const roundTime = (value: number) => Math.round(value * 1000) / 1000;
+
             return (
               <div className="space-y-2.5">
+                <div
+                  role="group"
+                  aria-label="Jump to clip edges or select track clips"
+                  className="flex flex-wrap items-center gap-1"
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="jump-to-clip-start-btn"
+                    title="Move playhead to the start of this clip"
+                    aria-label="Jump to Start"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => setPlayhead(roundTime(selectedClip.startOnTimeline))}
+                  >
+                    Jump to Start
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="jump-to-clip-end-btn"
+                    title="Move playhead to the end of this clip"
+                    aria-label="Jump to End"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => setPlayhead(roundTime(selectedClip.startOnTimeline + selectedClip.duration))}
+                  >
+                    Jump to End
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isLocked || sameTrackClips.length <= 1}
+                    data-testid="select-track-clips-btn"
+                    title="Select all clips on this track"
+                    aria-label="Select Track Clips"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => {
+                      const count = selectClipsOnTrack(selectedClip.trackId);
+                      if (count > 0) {
+                        toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on track`);
+                      }
+                    }}
+                  >
+                    Select Track Clips
+                  </Button>
+                </div>
+
                 <PlayheadTrimButtons
                   clipId={clipId}
                   startOnTimeline={selectedClip.startOnTimeline}

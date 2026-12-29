@@ -493,7 +493,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Warm Sunset', values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 } },
       { label: 'Cool Moonlight', values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 } },
       { label: 'Matrix Green', values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 } },
+      { label: 'Teal & Orange', values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 } },
     ],
+    getLiveStatus: (p) => {
+      const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
+      const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
+      const bs = clampNum(p.bs, 0, -0.5, 0.5, 2);
+      const rm = clampNum(p.rm, 0, -0.5, 0.5, 2);
+      const gm = clampNum(p.gm, 0, -0.5, 0.5, 2);
+      const bm = clampNum(p.bm, 0, -0.5, 0.5, 2);
+      const fmt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
+      const isNeutral = [rs, gs, bs, rm, gm, bm].every((v) => Math.abs(v) < 0.005);
+      const cast = isNeutral
+        ? 'Neutral'
+        : rm - bm > 0.15 && bs - rs > 0.15
+          ? 'Teal & Orange'
+          : rs + rm > bs + bm + 0.12
+            ? 'Warm Cast'
+            : bs + bm > rs + rm + 0.12
+              ? 'Cool Cast'
+              : gs + gm > 0.12
+                ? 'Green Tint'
+                : 'Custom Balance';
+      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast})`;
+    },
     buildArgs: (p, ext) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
       const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
@@ -516,6 +539,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Warm Shift', values: { angle: 20, saturation: 1.15 } },
+      { label: 'Cool Teal', values: { angle: -35, saturation: 1.1 } },
+      { label: 'Cyber Neon', values: { angle: 120, saturation: 1.6 } },
+      { label: 'Color Invert', values: { angle: 180, saturation: 1.0 } },
+    ],
+    getLiveStatus: (p) => {
+      const angle = clampNum(p.angle, 45, -180, 180, 0);
+      const sat = clampNum(p.saturation, 1.0, 0, 2.5, 2);
+      const sign = angle > 0 ? '+' : '';
+      const satPct = Math.round(sat * 100);
+      const look =
+        angle === 0 && Math.abs(sat - 1) < 0.02
+          ? 'Original Colors'
+          : Math.abs(angle) >= 150
+            ? 'Color Invert'
+            : angle > 0 && angle <= 45
+              ? 'Warm Shift'
+              : angle < 0 && angle >= -60
+                ? 'Cool Teal'
+                : 'Creative Shift';
+      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look})`;
+    },
     getPreviewStyle: (p) => ({
       filter: `hue-rotate(${clampNum(p.angle, 45, -180, 180, 0)}deg) saturate(${clampNum(p.saturation, 1.0, 0, 2.5, 2)})`,
     }),

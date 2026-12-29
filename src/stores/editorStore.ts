@@ -267,6 +267,7 @@ interface EditorState {
   resetAllTrackVolumes: () => number;
   unlockAllTracks: () => number;
   showAllTracks: () => number;
+  removeEmptyTracks: () => number;
   toggleTrackLock: (id: string) => void;
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
@@ -295,6 +296,7 @@ interface EditorState {
   splitClipAtPlayhead: () => void;
   splitAllAtPlayhead: () => number;
   selectClipsFromPlayhead: (trackId?: string) => number;
+  selectClipsOnTrack: (trackId: string) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -930,6 +932,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Shown ${hiddenCount} hidden ${hiddenCount === 1 ? 'track' : 'tracks'}`,
     }));
     return hiddenCount;
+  },
+
+  removeEmptyTracks: () => {
+    const s = get();
+    if (s.tracks.length <= 1) return 0;
+    const nonEmptyTrackIds = new Set(Object.values(s.clips).map((c) => c.trackId));
+    const removableIds = new Set<string>();
+    let remainingCount = s.tracks.length;
+    for (let i = s.tracks.length - 1; i >= 0; i -= 1) {
+      if (remainingCount <= 1) break;
+      const track = s.tracks[i];
+      if (!track.locked && !nonEmptyTrackIds.has(track.id)) {
+        removableIds.add(track.id);
+        remainingCount -= 1;
+      }
+    }
+    if (removableIds.size === 0) return 0;
+    const removedCount = removableIds.size;
+    s.pushHistory(`Remove ${removedCount} empty ${removedCount === 1 ? 'track' : 'tracks'}`);
+    set((st) => ({
+      tracks: st.tracks.filter((t) => !removableIds.has(t.id)),
+      liveAnnouncement: `Removed ${removedCount} empty ${removedCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return removedCount;
   },
 
   toggleTrackLock: (id) => set((s) => ({
@@ -1833,6 +1859,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         ids.length > 0
           ? `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} from playhead forward`
           : 'No unlocked clips at or after playhead',
+    });
+    return ids.length;
+  },
+
+  selectClipsOnTrack: (trackId) => {
+    const s = get();
+    const track = s.tracks.find((t) => t.id === trackId);
+    if (!track) return 0;
+    if (track.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return 0;
+    }
+    const matching = Object.values(s.clips)
+      .filter((c) => c.trackId === trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+    if (matching.length === 0) return 0;
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on ${track.label}`,
     });
     return ids.length;
   },

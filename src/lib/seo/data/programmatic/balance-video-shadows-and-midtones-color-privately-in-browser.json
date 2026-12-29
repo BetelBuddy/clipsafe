@@ -1,0 +1,73 @@
+{
+  "path": "/guides/balance-video-shadows-and-midtones-color-privately-in-browser",
+  "routeType": "guides",
+  "slug": "balance-video-shadows-and-midtones-color-privately-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-balance",
+  "ctaLabel": "Open Color Balance Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Balance Video Shadows & Midtones Color Privately in Browser (Free, No Upload) | ClipSafe",
+  "description": "Correct color casts or grade shadows and midtones with RGB Color Balance right in your browser—featuring 4 one-click presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) and zero uploads.",
+  "h1": "Balance Video Shadows and Midtones Privately in Your Browser",
+  "subtitle": "Fix white-balance casts or apply cinematic Teal & Orange, Warm Sunset, Cool Moonlight, or Matrix Green looks with live RGB status feedback—100% locally via FFmpeg.wasm.",
+  "directAnswer": "To adjust RGB color balance in video shadows and midtones without uploading footage, open ClipSafe's /app/color-balance tool, select one of 4 presets (Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange) or fine-tune Shadow/Midtone Red, Green, and Blue sliders, and render locally in your browser.",
+  "sourceFormat": "Color-Cast or Ungraded MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Color-Balanced H.264 MP4 or WebM Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Split-Toning Presets & Live Readout",
+      "from": "Balancing 6 raw RGB sliders blind without knowing overall tonal cast",
+      "to": "4 one-click presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) plus live Shadows/Midtones RGB status readout"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading client interviews or personal clips to online color graders",
+      "to": "100% local FFmpeg.wasm colorbalance filter execution—works offline with zero watermarks"
+    },
+    {
+      "aspect": "Precision Shadow & Midtone Control",
+      "from": "Flat global tint filters that muddy dark shadows",
+      "to": "Independent Red, Green, and Blue channels for Shadows and Midtones (-0.50 to +0.50)"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing all three RGB sliders in the same direction—that shifts brightness rather than color cast; balance opposing channels (e.g., +Red / -Blue for warmth).",
+    "For fluorescent green indoor lighting, reduce Midtone Green slightly (-0.06 to -0.12) and nudge Midtone Red slightly positive.",
+    "Keep CRF at 18–22 so subtle shadow gradients do not band after H.264 encoding."
+  ],
+  "howTo": [
+    {
+      "name": "Open your clip locally",
+      "text": "Launch /app/color-balance and drop your video file—nothing is uploaded to any server."
+    },
+    {
+      "name": "Choose a preset or fine-tune RGB channels",
+      "text": "Apply Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange, or dial in Shadow and Midtone Red, Green, and Blue sliders while checking the live status readout."
+    },
+    {
+      "name": "Render and save privately",
+      "text": "Click Process Video to run FFmpeg's colorbalance filter locally and save your graded video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I get a cinematic Teal & Orange look in ClipSafe?",
+      "answer": "Click the one-click Teal & Orange preset in /app/color-balance, which cools shadows toward teal/blue while warming midtones toward orange/red."
+    },
+    {
+      "question": "Does Color Balance work on 4K or high-bitrate phone footage?",
+      "answer": "Yes. Everything runs locally in your browser via WebAssembly FFmpeg, limited only by your device's available memory."
+    },
+    {
+      "question": "Is my footage ever sent to a server?",
+      "answer": "No. ClipSafe processes all video frames locally inside your browser tab with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-balance",
+    "/app/hue-shift",
+    "/editor",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}

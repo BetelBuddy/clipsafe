@@ -1142,5 +1142,49 @@
     "subtitle": "Protect finished dialogue or B-roll layers with track locks, declutter previews by hiding overlay tracks, and restore everything in one undoable click.",
     "sourceFormat": "Multi-Layer Video, Overlay, Text, and Audio Timeline Projects",
     "targetFormat": "Clean, Organized Multi-Track Timeline & Local MP4 Export"
+  },
+  {
+    "path": "/guides/shift-video-hue-and-color-wheel-online-privately",
+    "routeType": "guides",
+    "slug": "shift-video-hue-and-color-wheel-online-privately",
+    "title": "Shift Video Hue & Rotate Color Wheel Online Privately (Free, No Upload) | ClipSafe",
+    "description": "Rotate video hue across the full -180° to +180° color wheel and fine-tune saturation in your browser with 4 one-click presets (Warm Shift, Cool Teal, Cyber Neon, Color Invert) and zero file uploads.",
+    "h1": "Shift Video Hue & Rotate the Color Wheel Privately in Your Browser",
+    "subtitle": "Warm up skin tones, push stylized teal or neon looks, or invert hues with real-time preview, one-click presets, and polite live status readouts—100% locally with zero uploads.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Hue-Shifted H.264 MP4 or WebM Video (Zero Uploads, Zero Watermarks)"
+  },
+  {
+    "path": "/guides/balance-video-shadows-and-midtones-color-privately-in-browser",
+    "routeType": "guides",
+    "slug": "balance-video-shadows-and-midtones-color-privately-in-browser",
+    "title": "Balance Video Shadows & Midtones Color Privately in Browser (Free, No Upload) | ClipSafe",
+    "description": "Correct color casts or grade shadows and midtones with RGB Color Balance right in your browser—featuring 4 one-click presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) and zero uploads.",
+    "h1": "Balance Video Shadows and Midtones Privately in Your Browser",
+    "subtitle": "Fix white-balance casts or apply cinematic Teal & Orange, Warm Sunset, Cool Moonlight, or Matrix Green looks with live RGB status feedback—100% locally via FFmpeg.wasm.",
+    "sourceFormat": "Color-Cast or Ungraded MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Color-Balanced H.264 MP4 or WebM Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges",
+    "routeType": "guides",
+    "slug": "select-all-clips-on-video-track-and-jump-to-clip-edges",
+    "title": "Select All Clips on a Video Track & Jump to Clip Edges in Browser | ClipSafe",
+    "description": "Select every clip on an unlocked timeline track in one click and jump the playhead directly to any clip's exact start or end timestamp—100% locally in your browser.",
+    "h1": "Select All Clips on a Track & Jump to Clip Start or End in Your Browser",
+    "subtitle": "Speed up bulk track edits, color-label batches, and frame-accurate cut reviews with one-click Select Track Clips and Jump to Start / Jump to End controls—zero uploads required.",
+    "sourceFormat": "Multi-Clip Timeline Tracks (Video, Audio, or Text)",
+    "targetFormat": "Batch-Edited Multi-Track Project & Local MP4 / WebM Export"
+  },
+  {
+    "path": "/guides/clean-up-empty-tracks-in-browser-video-timeline",
+    "routeType": "guides",
+    "slug": "clean-up-empty-tracks-in-browser-video-timeline",
+    "title": "Clean Up & Remove Empty Tracks in Browser Video Timeline | ClipSafe",
+    "description": "Remove unused empty tracks from your multi-track video timeline in one undoable click—preserving locked tracks and always keeping at least one track, 100% locally in your browser.",
+    "h1": "Clean Up and Remove Empty Tracks in Your Browser Video Timeline",
+    "subtitle": "Declutter sprawling multi-layer edits after moving or deleting clips with one-click, single-step undoable Remove Empty Tracks—while keeping locked tracks safe.",
+    "sourceFormat": "Cluttered Multi-Track Timeline with Unused Empty Layers",
+    "targetFormat": "Streamlined Multi-Track Timeline & Local MP4 / WebM Export"
   }
 ]

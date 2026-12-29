@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -77,11 +77,17 @@ export function ToolBarOverflowMenu({
       hasModifiedTrackVolume: s.tracks.some((t) => (t.volume ?? 1) !== 1),
       hasLockedTrack: s.tracks.some((t) => Boolean(t.locked)),
       hasHiddenTrack: s.tracks.some((t) => t.visible === false),
+      hasRemovableEmptyTrack: (() => {
+        if (s.tracks.length <= 1) return false;
+        const nonEmpty = new Set(Object.values(s.clips).map((c) => c.trackId));
+        return s.tracks.some((t) => !t.locked && !nonEmpty.has(t.id));
+      })(),
       clearAllTrackSolos: s.clearAllTrackSolos,
       unmuteAllTracks: s.unmuteAllTracks,
       resetAllTrackVolumes: s.resetAllTrackVolumes,
       unlockAllTracks: s.unlockAllTracks,
       showAllTracks: s.showAllTracks,
+      removeEmptyTracks: s.removeEmptyTracks,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -227,6 +233,12 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => showAllTracks()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Show All Tracks
+        </DropdownMenuItem>
+      )}
+      {hasRemovableEmptyTrack && (
+        <DropdownMenuItem onSelect={() => removeEmptyTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Remove Empty Tracks
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

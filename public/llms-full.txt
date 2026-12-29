@@ -550,6 +550,22 @@ In ClipSafe's /editor, park the playhead at your target beat or edit point, sele
 URL: https://clipsafe-edit.vercel.app/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks
 In ClipSafe's /editor, toggle individual track lock and eye visibility icons on each track header to protect finished cuts or isolate layers during review. Whenever you need to reset the whole timeline, open the Toolbar Overflow Menu and click Unlock All Tracks or Show All Tracks—both actions record a single undo snapshot.
 
+### Shift Video Hue & Rotate the Color Wheel Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/shift-video-hue-and-color-wheel-online-privately
+To shift a video's hue without uploading it to a cloud server, open ClipSafe's /app/hue-shift tool, pick a one-click preset (Warm Shift, Cool Teal, Cyber Neon, or Color Invert) or drag the -180° to +180° Hue Rotation and Saturation sliders, verify the live preview and status summary, and export locally with FFmpeg.wasm.
+
+### Balance Video Shadows and Midtones Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/balance-video-shadows-and-midtones-color-privately-in-browser
+To adjust RGB color balance in video shadows and midtones without uploading footage, open ClipSafe's /app/color-balance tool, select one of 4 presets (Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange) or fine-tune Shadow/Midtone Red, Green, and Blue sliders, and render locally in your browser.
+
+### Select All Clips on a Track & Jump to Clip Start or End in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/select-all-clips-on-video-track-and-jump-to-clip-edges
+In ClipSafe's /editor Inspector (Timing & Trim section), click Jump to Start or Jump to End to snap the playhead to the exact start or end timestamp of the selected clip, or click Select Track Clips to select every clip on that unlocked track in timeline order for bulk muting, disabling, color labeling, or deletion.
+
+### Clean Up and Remove Empty Tracks in Your Browser Video Timeline
+URL: https://clipsafe-edit.vercel.app/guides/clean-up-empty-tracks-in-browser-video-timeline
+To remove unused empty tracks in ClipSafe's /editor, open the Toolbar Overflow Menu and click Remove Empty Tracks. ClipSafe removes all unlocked tracks containing zero clips in a single undoable history snapshot, while preserving locked tracks and always keeping at least one track.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
