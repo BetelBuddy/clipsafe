@@ -572,8 +572,17 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
     presets: [
       { label: 'Instagram Bounce', values: { loops: 2, speed: 1.5 } },
       { label: 'Smooth Single', values: { loops: 1, speed: 1 } },
+      { label: 'Slow-Mo Dream', values: { loops: 2, speed: 0.75 } },
       { label: 'Hyper 4× Loop', values: { loops: 4, speed: 2 } },
     ],
+    getLiveStatus: (p, ctx) => {
+      const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
+      const speed = clampNum(p.speed, 1.25, 0.5, 3, 2);
+      const passes = loops * 2;
+      const estDuration =
+        ctx.duration > 0 ? ` · Est. ${((ctx.duration * passes) / speed).toFixed(1)}s output` : '';
+      return `Boomerang: ${loops} ${loops === 1 ? 'cycle' : 'cycles'} (${passes} passes) · ${speed.toFixed(2)}× speed${estDuration}`;
+    },
     buildArgs: (p, ext) => {
       const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
       const speed = clampNum(p.speed, 1.25, 0.5, 3, 2);

@@ -726,6 +726,22 @@ Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your video, choose one o
 URL: https://clipsafe-edit.vercel.app/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately
 Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your video clip, select one of 4 presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal), verify the motion style, zoom depth, and output resolution in the live status readout, and render locally with FFmpeg.wasm—no uploads.
 
+### Select Clips with Audio Fades or Trimmed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Audio Fades or Select Trimmed Clips. ClipSafe highlights every matching unlocked clip chronologically by start time and track order, skips locked tracks automatically, pushes zero undo snapshots, and announces the count via a polite live region.
+
+### Reset All Clip Rotations to 0° in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-rotations-to-zero-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Rotations. ClipSafe resets transform.rotation to 0° on every unlocked clip with a non-zero rotation (> 0.005°), preserves position, scale, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Add Tilt Shift Miniature Effect to Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-tilt-shift-miniature-effect-to-video-online-privately
+Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV, or WebM video, choose one of 4 one-click presets (City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus) or fine-tune Focus Band Center, Sharp Band Height, Blur Radius, and Toy Saturation Boost, and export locally with zero cloud uploads.
+
+### Make a Boomerang Forward-and-Reverse Loop Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/make-boomerang-loop-video-online-privately
+Open ClipSafe's Boomerang tool (/app/boomerang), load your short clip, pick one of 4 one-click presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop) or tune Bounce Cycles (1–5) and Bounce Speed (0.5×–3×), check the live projected duration readout, and export locally with zero cloud uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

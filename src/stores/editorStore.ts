@@ -97,6 +97,10 @@ export function hasModifiedClipOpacity(clip: Clip): boolean {
   return Math.abs((clip.opacity ?? 1) - 1) > 0.005;
 }
 
+export function hasModifiedClipRotation(clip: Clip): boolean {
+  return Math.abs(clip.transform?.rotation ?? 0) > 0.005;
+}
+
 export function hasModifiedClipTransform(clip: Clip): boolean {
   if ((clip.opacity ?? 1) !== 1) return true;
   const t = clip.transform;
@@ -391,6 +395,9 @@ interface EditorState {
   selectImageClips: () => number;
   resetAllClipTrims: () => number;
   resetAllClipOpacities: () => number;
+  selectClipsWithAudioFades: () => number;
+  selectTrimmedClips: () => number;
+  resetAllClipRotations: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -3146,6 +3153,94 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return {
         clips: nextClips,
         liveAnnouncement: `Reset opacity on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
+  selectClipsWithAudioFades: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const fadeClips = Object.values(s.clips)
+      .filter(
+        (c) =>
+          !lockedTrackIds.has(c.trackId) &&
+          ((c.fadeIn ?? 0) > 0.005 || (c.fadeOut ?? 0) > 0.005),
+      )
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (fadeClips.length === 0) {
+      set({ liveAnnouncement: 'No clips with audio fades on unlocked tracks' });
+      return 0;
+    }
+    const ids = fadeClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with audio fades`,
+    });
+    return ids.length;
+  },
+
+  selectTrimmedClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const trimmedClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && isClipTrimmed(c, s.mediaFiles))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (trimmedClips.length === 0) {
+      set({ liveAnnouncement: 'No trimmed clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = trimmedClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} trimmed ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  resetAllClipRotations: () => {
+    const state = get();
+    const lockedTrackIds = new Set(state.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [cid, clip] of Object.entries(state.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) continue;
+      if (hasModifiedClipRotation(clip)) targetIds.add(cid);
+    }
+    if (targetIds.size === 0) return 0;
+
+    const count = targetIds.size;
+    state.pushHistory(`Reset rotation on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      for (const [cid, c] of Object.entries(s.clips)) {
+        nextClips[cid] = targetIds.has(cid)
+          ? {
+              ...c,
+              transform: {
+                ...DEFAULT_CLIP_TRANSFORM,
+                ...c.transform,
+                rotation: 0,
+              },
+            }
+          : c;
+      }
+      return {
+        clips: nextClips,
+        liveAnnouncement: `Reset rotation on ${count} ${count === 1 ? 'clip' : 'clips'}`,
       };
     });
     return count;

@@ -1029,6 +1029,19 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'City Diorama', values: { focusPos: 50, bandHeight: 30, blur: 10, saturation: 1.35 } },
+      { label: 'Toy Town Strong', values: { focusPos: 55, bandHeight: 20, blur: 18, saturation: 1.6 } },
+      { label: 'Subtle Shallow DOF', values: { focusPos: 50, bandHeight: 45, blur: 6, saturation: 1.1 } },
+      { label: 'Horizon Focus', values: { focusPos: 35, bandHeight: 25, blur: 12, saturation: 1.3 } },
+    ],
+    getLiveStatus: (p) => {
+      const center = clampNum(p.focusPos, 50, 20, 80, 0);
+      const band = clampNum(p.bandHeight, 30, 15, 60, 0);
+      const r = clampNum(p.blur, 10, 3, 25, 0);
+      const sat = clampNum(p.saturation, 1.35, 1, 2, 2);
+      return `Tilt Shift: Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}×`;
+    },
     buildArgs: (p, ext) => {
       const center = clampNum(p.focusPos, 50, 20, 80, 0) / 100;
       const half = (clampNum(p.bandHeight, 30, 15, 60, 0) / 100) / 2;
