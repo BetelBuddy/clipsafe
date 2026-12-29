@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore } from '@/stores/editorStore';
+import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
@@ -65,6 +65,17 @@ export function ExportModal({ onClose }: Props) {
   const clipList = useMemo(() => Object.values(clips), [clips]);
   const firstClip = clipList.find((c) => c.sourceFileId) || clipList[0];
   const media = firstClip ? mediaFiles.find((m) => m.id === firstClip.sourceFileId) : null;
+  const offlineMediaNames = useMemo(() => {
+    const names = new Set<string>();
+    for (const clip of clipList) {
+      if (clip.type === 'text' || !clip.sourceFileId) continue;
+      const source = mediaFiles.find((m) => m.id === clip.sourceFileId);
+      if (!source || isMediaFileOffline(source)) {
+        names.add(source?.name || clip.sourceFileName || clip.label || clip.sourceFileId);
+      }
+    }
+    return Array.from(names);
+  }, [clipList, mediaFiles]);
 
   const applySocialPreset = (preset: SocialExportPreset) => {
     setActivePresetId(preset.id);
@@ -120,13 +131,21 @@ export function ExportModal({ onClose }: Props) {
   };
 
   const handleExport = async () => {
-    if (clipList.length === 0 || !media) {
+    if (offlineMediaNames.length > 0) {
+      const msg = `Cannot export while ${offlineMediaNames.length} media ${offlineMediaNames.length === 1 ? 'file is' : 'files are'} offline (${offlineMediaNames.join(', ')}). Relink missing media in the Media Bin first.`;
+      setValidationError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (clipList.length === 0 || !media || !media.file) {
       const msg = 'Add a media clip to the timeline before exporting.';
       setValidationError(msg);
       toast.error(msg);
       return;
     }
 
+    const primaryFile = media.file;
     setValidationError(null);
     setExporting(true);
     setExportError(null);
@@ -144,13 +163,14 @@ export function ExportModal({ onClose }: Props) {
           for (let i = 0; i < inputClipIds.length; i++) {
             const c = clips[inputClipIds[i]];
             const clipMedia = c ? mediaFiles.find((m) => m.id === c.sourceFileId) : media;
+            const inputFile = clipMedia?.file ?? primaryFile;
             const targetName = `input${i}`;
             trackFile(targetName);
-            await ffmpeg.writeFile(targetName, await fetchFile((clipMedia ?? media).file));
+            await ffmpeg.writeFile(targetName, await fetchFile(inputFile));
           }
         } else {
           trackFile('input');
-          await ffmpeg.writeFile('input', await fetchFile(media.file));
+          await ffmpeg.writeFile('input', await fetchFile(primaryFile));
         }
 
         if (virtualFiles.length > 0) {
@@ -322,6 +342,17 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
+        {offlineMediaNames.length > 0 && (
+          <div
+            role="alert"
+            data-testid="export-offline-media-warning"
+            className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
+          >
+            <strong>Missing Media ({offlineMediaNames.length}):</strong> Relink{' '}
+            {offlineMediaNames.join(', ')} in the Media Bin before exporting.
+          </div>
+        )}
+
         {validationError && (
           <div
             id={validationErrorId}
@@ -352,7 +383,7 @@ export function ExportModal({ onClose }: Props) {
           <Button
             size="sm"
             onClick={handleExport}
-            disabled={exporting || clipList.length === 0}
+            disabled={exporting || clipList.length === 0 || offlineMediaNames.length > 0}
             aria-describedby={validationError ? validationErrorId : undefined}
             className="gap-1.5 text-xs"
           >

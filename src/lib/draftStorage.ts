@@ -227,7 +227,7 @@ export async function saveDraft(payload: DraftSavePayload): Promise<number> {
 
       // Persist newly added media blobs
       for (const media of payload.mediaFiles) {
-        if (!existingKeySet.has(media.id)) {
+        if (!existingKeySet.has(media.id) && media.file) {
           const blobRecord: PersistedMediaBlobRecord = {
             id: media.id,
             blob: media.file,
@@ -262,8 +262,8 @@ export async function saveDraft(payload: DraftSavePayload): Promise<number> {
           type: m.type,
           addedAt: m.addedAt,
           thumbnailUrl: m.thumbnailUrl,
-          mimeType: m.file.type,
-          lastModified: m.file.lastModified,
+          mimeType: m.file?.type ?? '',
+          lastModified: m.file?.lastModified ?? 0,
         })),
       };
 

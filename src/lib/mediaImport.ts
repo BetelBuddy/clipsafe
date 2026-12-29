@@ -180,7 +180,7 @@ export function rehydrateMediaFile(file: File, metadata: PersistedMediaMetadata)
   };
 }
 
-export async function buildMediaFile(file: File): Promise<MediaFile> {
+export async function buildMediaFile(file: File, existingId?: string): Promise<MediaFile> {
   const url = URL.createObjectURL(file);
   const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|aac|flac|m4a)$/i.test(file.name);
   const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
@@ -228,7 +228,7 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     thumbnailUrl = url;
   }
 
-  const id = crypto.randomUUID();
+  const id = existingId || crypto.randomUUID();
   const mediaFile: MediaFile = {
     id,
     file,
@@ -241,6 +241,7 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     type,
     addedAt: Date.now(),
     thumbnailUrl,
+    isOffline: false,
   };
 
   // Trigger waveform peak extraction asynchronously so media import & timeline

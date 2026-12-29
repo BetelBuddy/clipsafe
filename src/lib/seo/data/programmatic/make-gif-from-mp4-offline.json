@@ -1,0 +1,83 @@
+{
+  "path": "/guides/make-gif-from-mp4-offline",
+  "routeType": "guides",
+  "slug": "make-gif-from-mp4-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/gif",
+  "ctaLabel": "Open Private GIF Maker",
+  "secondaryCtaPath": "/convert/mp4-to-gif",
+  "secondaryCtaLabel": "Open MP4 to GIF Converter",
+  "title": "Make GIF from MP4 Offline in Your Browser (Free, No Upload) | ClipSafe",
+  "description": "Turn MP4, MOV, or WebM clips into crisp, looping animated GIFs 100% locally and offline in your browser with FFmpeg palettegen/paletteuse—zero uploads, zero watermarks.",
+  "h1": "Make an Animated GIF from MP4 Offline in Your Browser",
+  "subtitle": "Create sharp, lightweight looping GIFs with custom FPS, width, and palette optimization using local FFmpeg.wasm—even without an internet connection.",
+  "directAnswer": "ClipSafe turns MP4, MOV, and WebM video clips into crisp animated GIFs directly inside your browser using FFmpeg's two-pass palettegen/paletteuse optimization—completely locally and offline with zero uploads, no account, and zero watermarks.",
+  "sourceFormat": "MP4 / MOV / WebM Video Clip",
+  "targetFormat": "Palette-Optimized Animated GIF (Offline)",
+  "comparison": [
+    {
+      "aspect": "Color Quality & Banding",
+      "from": "Cheap online GIF makers use a fixed 256-color table that causes blocky banding",
+      "to": "Uses FFmpeg palettegen + paletteuse for a custom per-clip 256-color palette"
+    },
+    {
+      "aspect": "Offline & Privacy Support",
+      "from": "Uploads confidential product demos or internal UI captures to public GIF hosts",
+      "to": "100% local browser execution via FFmpeg.wasm — works offline as an installed PWA"
+    },
+    {
+      "aspect": "File Size Control",
+      "from": "Produces bloated 30 MB GIFs that fail to embed in GitHub PRs, Slack, or Notion",
+      "to": "Lets you dial in exact FPS (10–15 fps), width (480px–720px), and trim range locally"
+    },
+    {
+      "aspect": "Watermarks & Branding",
+      "from": "Stamps corner logos onto every free GIF export",
+      "to": "Zero watermarks, free and open-source (MIT) forever"
+    }
+  ],
+  "pitfalls": [
+    "Keep GIFs short (2–8 seconds), 10–15 fps, and 480–640 px wide so file sizes stay under GitHub's 10 MB and Slack's preview limits.",
+    "Trim your MP4 clip to the exact loop moment first (/app/trim) before generating the GIF to save both memory and export time.",
+    "For crisp UI/product walkthrough GIFs, avoid scaling down to odd pixel widths—pick standard even widths like 480 px, 640 px, or 720 px."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe GIF Maker",
+      "text": "Go to /app/gif or /convert/mp4-to-gif in your browser (works offline once cached as a PWA)."
+    },
+    {
+      "name": "Drop your local MP4 clip",
+      "text": "Choose an MP4, MOV, or WebM recording from your computer. Zero files are uploaded."
+    },
+    {
+      "name": "Set frame rate, width, and time range",
+      "text": "Pick 10–15 fps and 480–640 px width for the best balance of smoothness and compact size."
+    },
+    {
+      "name": "Generate and download your GIF offline",
+      "text": "Click convert to run local FFmpeg palette optimization and save your watermark-free .gif."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I really make a GIF from an MP4 completely offline?",
+      "answer": "Yes. ClipSafe bundles its FFmpeg.wasm engine and app shell locally as a Progressive Web App (PWA), so once loaded you can convert MP4 clips to animated GIFs with Wi-Fi turned off."
+    },
+    {
+      "question": "What FPS and width should I use for GitHub PR or Slack GIFs?",
+      "answer": "12–15 fps at 480–640 px width produces crisp UI walkthrough GIFs that stay compact and load quickly in GitHub Pull Requests, Slack, Jira, and Notion."
+    },
+    {
+      "question": "Does ClipSafe upload my screen recording to create the GIF?",
+      "answer": "Never. All frame decoding, palette generation, and GIF encoding happen locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/gif",
+    "/convert/mp4-to-gif",
+    "/app/trim",
+    "/guides/trim-and-cut-mp4-without-re-encoding",
+    "/guides/edit-video-offline-in-browser"
+  ]
+}

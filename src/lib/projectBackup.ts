@@ -494,10 +494,49 @@ export async function importProjectBackupToIndexedDB(
     updatedAt: Date.now(),
   };
 
+  const now = Date.now();
+  const placeholderMap = new Map<string, MediaFile>();
+  for (const entry of backup.mediaManifest) {
+    placeholderMap.set(entry.id, {
+      id: entry.id,
+      file: undefined,
+      url: '',
+      name: entry.name,
+      duration: entry.duration,
+      width: entry.width,
+      height: entry.height,
+      size: 0,
+      type: entry.type,
+      addedAt: now,
+      isOffline: true,
+    });
+  }
+  for (const clip of Object.values(backup.clips)) {
+    if (clip.type === 'text' || !clip.sourceFileId) continue;
+    if (!placeholderMap.has(clip.sourceFileId)) {
+      const inferredType: MediaFile['type'] =
+        clip.type === 'audio' ? 'audio' : clip.type === 'image' ? 'image' : 'video';
+      placeholderMap.set(clip.sourceFileId, {
+        id: clip.sourceFileId,
+        file: undefined,
+        url: '',
+        name: clip.sourceFileName || `Missing media (${clip.sourceFileId.slice(0, 8)})`,
+        duration: clip.sourceDuration || clip.duration || 0,
+        width: 0,
+        height: 0,
+        size: 0,
+        type: inferredType,
+        addedAt: now,
+        isOffline: true,
+      });
+    }
+  }
+  const offlinePlaceholders = Array.from(placeholderMap.values());
+
   const savedAt = await saveProjectToIndexedDB(
     projectId,
     state,
-    [],
+    offlinePlaceholders,
     backup.keyframes,
     backup.captions,
     backup.captionSourceClipId,

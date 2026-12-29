@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useCallback, useMemo, memo, lazy, Suspense
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
+  isMediaFileOffline,
   ASPECT_RATIO_DIMENSIONS,
   DEFAULT_CLIP_TRANSFORM,
   type AspectRatio,
@@ -289,7 +290,7 @@ export function PreviewPlayer() {
 
   const fallbackMedia = useMemo(() => {
     if (hasClips) return null;
-    return mediaFiles.find((m) => m.type === 'video' || m.type === 'image') || null;
+    return mediaFiles.find((m) => !isMediaFileOffline(m) && (m.type === 'video' || m.type === 'image')) || null;
   }, [hasClips, mediaFiles]);
 
   const primaryVisualClip: Clip | null = useMemo(() => {
@@ -452,12 +453,13 @@ export function PreviewPlayer() {
           vignetteEl.style.background = computeVignetteBackground(effects.vignetteIntensity);
         }
 
-        if (active.media?.type !== 'video') continue;
+        if (active.media?.type !== 'video' || isMediaFileOffline(active.media)) continue;
         activeVisualIds.add(active.clip.id);
         syncClipAudio(videoElsRef.current.get(active.clip.id), active, kfProps);
       }
 
       for (const active of evalState.audioClips) {
+        if (!active.media || isMediaFileOffline(active.media)) continue;
         activeAudioIds.add(active.clip.id);
         syncClipAudio(
           audioElsRef.current.get(active.clip.id),
@@ -803,6 +805,19 @@ export function PreviewPlayer() {
               {visibleVisualClips.map((active) => {
                 const media = active.media;
                 if (!media) return null;
+                if (isMediaFileOffline(media)) {
+                  return (
+                    <div
+                      key={active.clip.id}
+                      data-testid={`preview-offline-clip-${active.clip.id}`}
+                      className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/95 text-amber-300 px-4 text-center gap-1"
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-wider">Media Offline</span>
+                      <span className="text-3xs text-zinc-300 truncate max-w-full">{media.name}</span>
+                      <span className="text-3xs text-zinc-400">Relink in Media Bin to restore preview</span>
+                    </div>
+                  );
+                }
                 const kfProps = getClipKeyframeProps(active.clip.id, playheadAtChange);
                 const effects = buildClipVisualEffects(active.clip, playheadAtChange, kfProps);
                 const combinedTransform = computeClipCombinedTransform(active.clip, effects.transform) || undefined;
@@ -882,7 +897,7 @@ export function PreviewPlayer() {
 
               {/* Hidden audio-only elements for active audio tracks */}
               {evaluation.audioClips.map((active) =>
-                active.media ? (
+                active.media && !isMediaFileOffline(active.media) ? (
                   <audio
                     key={active.clip.id}
                     ref={(el) => {

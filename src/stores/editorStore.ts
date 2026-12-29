@@ -96,7 +96,7 @@ export interface Track {
 
 export interface MediaFile {
   id: string;
-  file: File;
+  file?: File;
   url: string;
   name: string;
   duration: number;
@@ -107,6 +107,14 @@ export interface MediaFile {
   addedAt: number;
   thumbnailUrl?: string;
   waveform?: number[];
+  isOffline?: boolean;
+}
+
+export function isMediaFileOffline(
+  media: Pick<MediaFile, 'isOffline' | 'url' | 'file'> | null | undefined,
+): boolean {
+  if (!media) return true;
+  return Boolean(media.isOffline || !media.url || !media.file);
 }
 
 export interface BeatMarker {
@@ -177,6 +185,8 @@ interface EditorState {
   addMediaFile: (file: MediaFile) => void;
   setMediaWaveform: (mediaId: string, waveform: number[]) => void;
   removeMediaFile: (id: string) => void;
+  relinkMediaFile: (mediaId: string, file: File) => Promise<boolean>;
+  relinkMediaFiles: (files: File[]) => Promise<{ relinkedIds: string[]; unmatchedFiles: File[] }>;
   importAndAddToTimeline: (file: MediaFile) => string;
   importMediaBatchToTimeline: (mediaList: MediaFile[]) => void;
   addMediaToTimeline: (mediaId: string) => void;
@@ -193,6 +203,7 @@ interface EditorState {
   updateClipTransform: (id: string, transform: Partial<ClipTransform>) => void;
   removeClip: (id: string) => void;
   rippleDeleteClip: (id: string) => void;
+  rippleDeleteSelected: () => void;
   moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: HistoryOption) => void;
   trimClipLeft: (id: string, newStart: number, recordHistory?: HistoryOption) => void;
   trimClipRight: (id: string, newDuration: number, recordHistory?: HistoryOption) => void;
@@ -222,6 +233,7 @@ interface EditorState {
   stepFrame: (frames: number) => void;
   setPlaying: (v: boolean) => void;
   setZoom: (z: number) => void;
+  zoomToFit: (viewportWidth?: number) => void;
   setDuration: (d: number) => void;
   setPlaybackRate: (r: number) => void;
   selectClip: (id: string, multi?: boolean) => void;
@@ -410,6 +422,79 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     void deleteProjectMediaBlob(id);
     set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
+  },
+
+  relinkMediaFile: async (mediaId, file) => {
+    const existing = get().mediaFiles.find((f) => f.id === mediaId);
+    if (!existing) return false;
+
+    const { buildMediaFile } = await import('@/lib/mediaImport');
+    const hydrated = await buildMediaFile(file, mediaId);
+
+    const current = get().mediaFiles.find((f) => f.id === mediaId);
+    if (!current) {
+      if (hydrated.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(hydrated.url);
+      }
+      return false;
+    }
+
+    if (current.url.startsWith('blob:') && current.url !== hydrated.url && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(current.url);
+    }
+
+    const relinked: MediaFile = {
+      ...hydrated,
+      id: mediaId,
+      isOffline: false,
+      duration: hydrated.duration > 0 ? hydrated.duration : current.duration,
+      width: hydrated.width > 0 ? hydrated.width : current.width,
+      height: hydrated.height > 0 ? hydrated.height : current.height,
+    };
+
+    set((s) => ({
+      mediaFiles: s.mediaFiles.map((item) => (item.id === mediaId ? relinked : item)),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Relinked ${relinked.name}`,
+    }));
+    return true;
+  },
+
+  relinkMediaFiles: async (files) => {
+    const offlineItems = get().mediaFiles.filter((m) => isMediaFileOffline(m));
+    const matchedIds = new Set<string>();
+    const relinkedIds: string[] = [];
+    const unmatchedFiles: File[] = [];
+
+    for (const file of files) {
+      const exactMatch = offlineItems.find(
+        (m) => !matchedIds.has(m.id) && m.name === file.name,
+      );
+      const caseMatch =
+        exactMatch ??
+        offlineItems.find(
+          (m) => !matchedIds.has(m.id) && m.name.toLowerCase() === file.name.toLowerCase(),
+        );
+      if (caseMatch) {
+        matchedIds.add(caseMatch.id);
+        const ok = await get().relinkMediaFile(caseMatch.id, file);
+        if (ok) {
+          relinkedIds.push(caseMatch.id);
+        } else {
+          unmatchedFiles.push(file);
+        }
+      } else {
+        unmatchedFiles.push(file);
+      }
+    }
+
+    if (relinkedIds.length > 0) {
+      get().announce(
+        `Relinked ${relinkedIds.length} missing media ${relinkedIds.length === 1 ? 'file' : 'files'}`,
+      );
+    }
+
+    return { relinkedIds, unmatchedFiles };
   },
 
   importAndAddToTimeline: (media) => {
@@ -826,6 +911,48 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  rippleDeleteSelected: () => {
+    const s = get();
+    if (s.selection.length === 0) return;
+    if (s.selection.length === 1) {
+      s.rippleDeleteClip(s.selection[0]);
+      return;
+    }
+
+    const unlockedSelected = s.selection
+      .map((id) => s.clips[id])
+      .filter((clip): clip is Clip => {
+        if (!clip) return false;
+        const track = s.tracks.find((t) => t.id === clip.trackId);
+        return !track?.locked;
+      });
+    if (unlockedSelected.length === 0) return;
+
+    s.pushHistory('Ripple delete clips');
+    const removedIds = new Set(unlockedSelected.map((c) => c.id));
+    set((st) => {
+      const nextClips: Record<string, Clip> = {};
+      for (const [cid, c] of Object.entries(st.clips)) {
+        if (removedIds.has(cid)) continue;
+        let shift = 0;
+        for (const removed of unlockedSelected) {
+          if (
+            removed.trackId === c.trackId &&
+            c.startOnTimeline >= removed.startOnTimeline + removed.duration - 0.001
+          ) {
+            shift += removed.duration;
+          }
+        }
+        nextClips[cid] =
+          shift > 0 ? { ...c, startOnTimeline: Math.max(0, c.startOnTimeline - shift) } : c;
+      }
+      return {
+        clips: nextClips,
+        selection: st.selection.filter((id) => Boolean(nextClips[id])),
+      };
+    });
+  },
+
   moveClip: (id, newStart, newTrackId, recordHistory = true) => {
     const clampedStart = Math.max(0, newStart);
     const record = shouldRecordHistory(recordHistory, true);
@@ -1234,10 +1361,34 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   stepFrame: (frames) => {
     const s = get();
     const step = frames / (s.fps || 30);
-    set({ playhead: Math.max(0, s.playhead + step), isPlaying: false });
+    const maxTime = Math.max(0, s.duration || 0);
+    set({
+      playhead: Math.max(0, Math.min(maxTime, s.playhead + step)),
+      isPlaying: false,
+    });
   },
   setPlaying: (v) => set({ isPlaying: v }),
   setZoom: (z) => set({ zoom: Math.max(10, Math.min(500, z)) }),
+  zoomToFit: (viewportWidth) => {
+    const s = get();
+    const TRACK_HEADER_PX = 148;
+    const PADDING_PX = 32;
+    let availableWidth = viewportWidth;
+    if (availableWidth === undefined && typeof document !== 'undefined') {
+      const el = document.querySelector<HTMLElement>('[data-timeline-viewport="true"]');
+      if (el && el.clientWidth > TRACK_HEADER_PX + PADDING_PX) {
+        availableWidth = el.clientWidth - TRACK_HEADER_PX - PADDING_PX;
+        el.scrollLeft = 0;
+      }
+    }
+    const width = availableWidth && Number.isFinite(availableWidth) && availableWidth > 0 ? availableWidth : 800;
+    const targetDuration = Math.max(1, Number.isFinite(s.duration) && s.duration > 0 ? s.duration : 60);
+    const nextZoom = Math.max(10, Math.min(500, Number((width / targetDuration).toFixed(2))));
+    set({
+      zoom: nextZoom,
+      liveAnnouncement: `Zoomed timeline to fit (${Math.round(nextZoom)} px/s)`,
+    });
+  },
   setDuration: (d) => set({ duration: Math.max(10, d) }),
   setPlaybackRate: (r) => set({ playbackRate: r }),
 

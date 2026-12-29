@@ -1370,6 +1370,7 @@ export function Timeline() {
       <div
         className="flex-1 overflow-auto relative"
         ref={scrollRef}
+        data-timeline-viewport="true"
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
         onWheel={handleWheel}

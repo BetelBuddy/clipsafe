@@ -16,18 +16,21 @@ export const SHORTCUTS = [
   { keys: ['L'], action: 'Play forward (tap for speed)' },
   { keys: ['S'], action: 'Split clip at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
+  { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
   { keys: ['Ctrl', 'D'], action: 'Duplicate selected' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
   { keys: ['Ctrl', 'A'], action: 'Select all clips' },
   { keys: ['O'], action: 'Open file picker' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
+  { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
   { keys: ['Alt', '← / →'], action: 'Nudge focused clip left / right' },
   { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
   { keys: ['-'], action: 'Zoom out timeline' },
+  { keys: ['Shift', 'Z'], action: 'Zoom timeline to fit project' },
   { keys: ['Home'], action: 'Go to start' },
   { keys: ['End'], action: 'Go to end' },
   { keys: ['Ctrl', 'Enter'], action: 'Start processing' },
@@ -153,10 +156,36 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // Shift+Delete/Backspace — ripple delete selected clip(s)
+      if (e.shiftKey && !ctrl && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault();
+        store.rippleDeleteSelected();
+        return;
+      }
+
       // Delete/Backspace — delete selected
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         store.deleteSelected();
+        return;
+      }
+
+      // , and . — step backward / forward by exactly 1 frame (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && e.key === ',') {
+        e.preventDefault();
+        store.stepFrame(-1);
+        return;
+      }
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && e.key === '.') {
+        e.preventDefault();
+        store.stepFrame(1);
+        return;
+      }
+
+      // Shift+Z — zoom timeline to fit full project duration
+      if (e.shiftKey && !ctrl && !e.altKey && key === 'z') {
+        e.preventDefault();
+        store.zoomToFit();
         return;
       }
 

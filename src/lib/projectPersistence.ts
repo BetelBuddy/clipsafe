@@ -32,7 +32,7 @@ interface StoredProjectRecord {
 interface StoredMediaRecord {
   id: string;
   projectId: string;
-  file: Blob;
+  file?: Blob;
   name: string;
   mimeType: string;
   duration: number;
@@ -43,6 +43,7 @@ interface StoredMediaRecord {
   addedAt: number;
   thumbnailUrl?: string;
   waveform?: number[];
+  isOffline?: boolean;
 }
 
 export interface ProjectSummary extends DraftSummary {
@@ -220,16 +221,19 @@ export async function saveProjectToIndexedDB(
     }
   }
 
-  // Persist deduplicated media blobs (and update newly hydrated waveform/thumbnail metadata)
+  // Persist deduplicated media blobs (including offline placeholders and relink upgrades)
   for (const m of mediaFiles) {
     const existing = existingMediaMap.get(m.id);
-    if (!existing) {
+    const isOffline = Boolean(m.isOffline || !m.file);
+    const existingOffline = Boolean(!existing || existing.isOffline || !(existing.file instanceof Blob));
+
+    if (!existing || (!isOffline && existingOffline)) {
       const record: StoredMediaRecord = {
         id: m.id,
         projectId,
-        file: m.file,
+        file: isOffline ? undefined : m.file,
         name: m.name,
-        mimeType: m.file.type || 'application/octet-stream',
+        mimeType: !isOffline && m.file ? m.file.type || 'application/octet-stream' : '',
         duration: m.duration,
         width: m.width,
         height: m.height,
@@ -238,6 +242,7 @@ export async function saveProjectToIndexedDB(
         addedAt: m.addedAt,
         thumbnailUrl: m.thumbnailUrl,
         waveform: m.waveform,
+        isOffline,
       };
       await mediaStore.put(record);
     } else if (
@@ -325,9 +330,29 @@ export async function loadProjectFromIndexedDB(projectId: string): Promise<Loade
     if (!record || !record.state) return null;
 
     const mediaFiles: MediaFile[] = [];
+    const loadedMediaIds = new Set<string>();
     for (const mediaId of record.mediaIds || []) {
       const m = (await db.get(MEDIA_STORE, mediaId)) as StoredMediaRecord | undefined;
-      if (!m || !(m.file instanceof Blob)) continue;
+      if (!m) continue;
+      loadedMediaIds.add(m.id);
+      if (m.isOffline || !(m.file instanceof Blob)) {
+        mediaFiles.push({
+          id: m.id,
+          file: undefined,
+          url: '',
+          name: m.name,
+          duration: m.duration,
+          width: m.width,
+          height: m.height,
+          size: m.size || 0,
+          type: m.type,
+          addedAt: m.addedAt,
+          thumbnailUrl: m.thumbnailUrl,
+          waveform: m.waveform,
+          isOffline: true,
+        });
+        continue;
+      }
       const file = m.file instanceof File && m.file.name === m.name
         ? m.file
         : new File([m.file], m.name, { type: m.mimeType });
@@ -345,6 +370,31 @@ export async function loadProjectFromIndexedDB(projectId: string): Promise<Loade
         addedAt: m.addedAt,
         thumbnailUrl: m.thumbnailUrl,
         waveform: m.waveform,
+        isOffline: false,
+      });
+    }
+
+    // Preserve offline placeholders for any non-text timeline clips whose source media
+    // is missing from IndexedDB (e.g., backups imported before placeholder storage).
+    for (const clip of Object.values(record.state.clips || {})) {
+      if (clip.type === 'text' || !clip.sourceFileId || loadedMediaIds.has(clip.sourceFileId)) {
+        continue;
+      }
+      loadedMediaIds.add(clip.sourceFileId);
+      const inferredType: MediaFile['type'] =
+        clip.type === 'audio' ? 'audio' : clip.type === 'image' ? 'image' : 'video';
+      mediaFiles.push({
+        id: clip.sourceFileId,
+        file: undefined,
+        url: '',
+        name: clip.sourceFileName || `Missing media (${clip.sourceFileId.slice(0, 8)})`,
+        duration: clip.sourceDuration || clip.duration || 0,
+        width: 0,
+        height: 0,
+        size: 0,
+        type: inferredType,
+        addedAt: record.state.updatedAt || Date.now(),
+        isOffline: true,
       });
     }
 

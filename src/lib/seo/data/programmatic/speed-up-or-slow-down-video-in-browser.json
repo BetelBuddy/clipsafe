@@ -1,0 +1,83 @@
+{
+  "path": "/guides/speed-up-or-slow-down-video-in-browser",
+  "routeType": "guides",
+  "slug": "speed-up-or-slow-down-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/speed-change",
+  "ctaLabel": "Open Private Speed Changer",
+  "secondaryCtaPath": "/app/slow-motion",
+  "secondaryCtaLabel": "Open Slow Motion Tool",
+  "title": "Speed Up or Slow Down Video in Your Browser (Free, No Upload) | ClipSafe",
+  "description": "Change video playback speed from 0.25x slow motion to 4x time-lapse directly in your browser using local FFmpeg.wasm—with synced audio pitch, zero uploads, and no watermarks.",
+  "h1": "Speed Up or Slow Down Video in Your Browser (0.25×–4×)",
+  "subtitle": "Create smooth slow-motion replays or snappy 2×–4× time-lapses locally with FFmpeg.wasm—keeping audio synchronized and footage 100% private.",
+  "directAnswer": "ClipSafe speeds up or slows down MP4, MOV, and WebM videos from 0.25× to 4× directly inside your browser using local FFmpeg.wasm setpts and chained atempo audio filters—with zero uploads, no account, and no watermarks. Adjust whole clips in Speed Change or per-clip speed in the Multi-Track Editor.",
+  "sourceFormat": "Normal 1× Video Clip",
+  "targetFormat": "Slow-Motion (0.25×–0.75×) or Fast-Forward (1.25×–4×) MP4",
+  "comparison": [
+    {
+      "aspect": "Upload Wait & Privacy",
+      "from": "Must upload large 60fps/120fps camera clips to a cloud server before changing speed",
+      "to": "Processes locally in browser memory via FFmpeg.wasm — zero uploads, works offline"
+    },
+    {
+      "aspect": "Audio Synchronization",
+      "from": "Drops audio completely or causes audio/video drift at 0.25× or 4×",
+      "to": "Chains FFmpeg atempo filters automatically to keep audio aligned with video"
+    },
+    {
+      "aspect": "Precision & Per-Clip Control",
+      "from": "Only changes the entire video at one fixed rate",
+      "to": "Use /app/speed-change for quick full-clip speed or /editor to split and vary speed per segment"
+    },
+    {
+      "aspect": "Cost & Watermarks",
+      "from": "Watermarks exports or paywalls HD slow-motion rendering",
+      "to": "100% free, open-source (MIT), zero watermarks at full resolution"
+    }
+  ],
+  "pitfalls": [
+    "For silky-smooth slow motion (0.5× or 0.25×), start with footage recorded at 60 fps or 120 fps so slowed frames stay fluid.",
+    "When speeding up tutorials or screen recordings above 2×, consider muting the original audio and recording or layering a clean voiceover in the Editor.",
+    "If you only want one dramatic slow-motion highlight inside a longer clip, use the Editor (/editor), press S to split the clip, and adjust speed only on the middle segment."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Speed Change or Slow Motion",
+      "text": "Launch /app/speed-change for 0.25×–4× adjustments, or /app/slow-motion for dedicated slow-motion presets."
+    },
+    {
+      "name": "Load your local video clip",
+      "text": "Drop any MP4, MOV, or WebM file from your device. Processing stays 100% private in your browser."
+    },
+    {
+      "name": "Pick your target playback multiplier",
+      "text": "Select 0.25× or 0.5× for slow motion, or 1.5×, 2×, 3×, or 4× for fast-forward and time-lapses."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Run local FFmpeg.wasm processing and download your speed-adjusted MP4 with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does speeding up or slowing down a video keep the audio in sync?",
+      "answer": "Yes. ClipSafe pairs FFmpeg's video setpts filter with chained atempo audio filters so speech and sound effects stay synchronized across 0.25× to 4× speed changes."
+    },
+    {
+      "question": "Can I slow down just one part of a video?",
+      "answer": "Yes. Open the ClipSafe Multi-Track Editor (/editor), scrub to the start and end of the moment you want to slow down, press S to split, and set that clip's speed in the Inspector."
+    },
+    {
+      "question": "Is my video uploaded when I change playback speed?",
+      "answer": "Never. All decoding, frame timing, audio tempo scaling, and MP4 encoding happen locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/speed-change",
+    "/app/slow-motion",
+    "/editor",
+    "/guides/trim-and-cut-mp4-without-re-encoding",
+    "/guides/edit-video-offline-in-browser"
+  ]
+}

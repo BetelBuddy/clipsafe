@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore } from '@/stores/editorStore';
+import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
-import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles, Sparkles, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -17,21 +17,76 @@ import { toast } from 'sonner';
 type SortMode = 'name' | 'date' | 'size' | 'duration';
 
 export function MediaBin() {
-  const { mediaFiles, removeMediaFile, importMediaBatchToTimeline, addMediaToTimeline, addTextClip } = useEditorStore(
+  const {
+    mediaFiles,
+    removeMediaFile,
+    relinkMediaFile,
+    relinkMediaFiles,
+    importMediaBatchToTimeline,
+    addMediaToTimeline,
+    addTextClip,
+  } = useEditorStore(
     useShallow((s) => ({
       mediaFiles: s.mediaFiles,
       removeMediaFile: s.removeMediaFile,
+      relinkMediaFile: s.relinkMediaFile,
+      relinkMediaFiles: s.relinkMediaFiles,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
       addMediaToTimeline: s.addMediaToTimeline,
       addTextClip: s.addTextClip,
     }))
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const relinkSingleInputRef = useRef<HTMLInputElement>(null);
+  const relinkAllInputRef = useRef<HTMLInputElement>(null);
+  const relinkTargetIdRef = useRef<string | null>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortMode>('date');
   const [gridView, setGridView] = useState(true);
   const [showImportModal, setShowImportModal] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
+  const [relinkStatus, setRelinkStatus] = useState<string>('');
+
+  const offlineMedia = useMemo(
+    () => mediaFiles.filter((m) => isMediaFileOffline(m)),
+    [mediaFiles],
+  );
+
+  const handleRelinkSingle = useCallback(
+    async (files: FileList | null) => {
+      const targetId = relinkTargetIdRef.current;
+      relinkTargetIdRef.current = null;
+      if (!targetId || !files || files.length === 0) return;
+      const file = files[0];
+      const ok = await relinkMediaFile(targetId, file);
+      if (ok) {
+        const msg = `Relinked "${file.name}"`;
+        setRelinkStatus(msg);
+        toast.success(msg);
+      } else {
+        toast.error(`Could not relink "${file.name}"`);
+      }
+    },
+    [relinkMediaFile],
+  );
+
+  const handleRelinkAll = useCallback(
+    async (files: FileList | null) => {
+      if (!files || files.length === 0) return;
+      const list = Array.from(files);
+      const { relinkedIds, unmatchedFiles } = await relinkMediaFiles(list);
+      if (relinkedIds.length > 0) {
+        const msg = `Relinked ${relinkedIds.length} missing media ${relinkedIds.length === 1 ? 'file' : 'files'}`;
+        setRelinkStatus(msg);
+        toast.success(msg);
+      } else if (unmatchedFiles.length > 0) {
+        const msg = 'No selected files matched the missing media filenames. Use "Relink File" on an item to pick any replacement.';
+        setRelinkStatus(msg);
+        toast.warning(msg);
+      }
+    },
+    [relinkMediaFiles],
+  );
 
   const handleTrySampleVideo = useCallback(async () => {
     if (loadingSample) return;
@@ -95,6 +150,7 @@ export function MediaBin() {
 
   const guardCandidate = useMemo(() => {
     for (const item of mediaFiles) {
+      if (isMediaFileOffline(item)) continue;
       const decodeFailed = item.type === 'video' && item.duration === 0 && item.width === 0;
       if (evaluateFileSizeGuard(item) || evaluateFormatDecodeGuidance(item, { decodeFailed })) {
         return { item, decodeFailed };
@@ -147,7 +203,59 @@ export function MediaBin() {
           className="hidden"
           onChange={(e) => { handleFiles(e.target.files); e.currentTarget.value = ''; }}
         />
+        <input
+          ref={relinkSingleInputRef}
+          data-testid="relink-single-media-input"
+          type="file"
+          accept="video/*,audio/*,image/*"
+          className="hidden"
+          onChange={(e) => { void handleRelinkSingle(e.target.files); e.currentTarget.value = ''; }}
+        />
+        <input
+          ref={relinkAllInputRef}
+          data-testid="relink-all-media-input"
+          type="file"
+          multiple
+          accept="video/*,audio/*,image/*"
+          className="hidden"
+          onChange={(e) => { void handleRelinkAll(e.target.files); e.currentTarget.value = ''; }}
+        />
       </div>
+
+      {offlineMedia.length > 0 && (
+        <div
+          data-testid="media-bin-missing-banner"
+          className="px-2.5 py-2 border-b border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-1.5 min-w-0 text-amber-700 dark:text-amber-300">
+            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+            <span className="text-3xs font-semibold truncate">
+              Missing Media ({offlineMedia.length})
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => relinkAllInputRef.current?.click()}
+            className="min-h-6 h-6 px-2 text-3xs gap-1 flex-shrink-0 border-amber-500/40"
+          >
+            <RefreshCw className="w-3 h-3" aria-hidden="true" />
+            Relink All...
+          </Button>
+        </div>
+      )}
+
+      {relinkStatus && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="relink-status-message"
+          className="px-2.5 py-1 border-b border-border bg-muted/30 text-3xs text-foreground"
+        >
+          {relinkStatus}
+        </div>
+      )}
 
       {mediaFiles.length > 0 && (
         <div className="px-2 py-1.5 flex gap-1 border-b border-border">
@@ -219,15 +327,31 @@ export function MediaBin() {
           </div>
         ) : gridView ? (
           <div className="p-2 grid grid-cols-2 gap-1.5">
-            {filtered.map((f) => (
+            {filtered.map((f) => {
+              const offline = isMediaFileOffline(f);
+              return (
               <div
                 key={f.id}
-                className="rounded-md border border-border overflow-hidden cursor-grab hover:border-primary/50 transition-colors group relative bg-background/40"
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('media-id', f.id)}
+                className={`rounded-md border overflow-hidden transition-colors group relative bg-background/40 ${
+                  offline
+                    ? 'border-amber-500/60 bg-amber-500/5'
+                    : 'border-border cursor-grab hover:border-primary/50'
+                }`}
+                draggable={!offline}
+                onDragStart={(e) => { if (!offline) e.dataTransfer.setData('media-id', f.id); }}
               >
                 <div className="aspect-video bg-surface-elevated flex items-center justify-center overflow-hidden relative">
-                  {f.thumbnailUrl ? (
+                  {offline ? (
+                    <div className="flex flex-col items-center justify-center gap-1 px-1 text-amber-600 dark:text-amber-300">
+                      <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                      <span
+                        data-testid={`media-offline-badge-${f.id}`}
+                        className="text-3xs font-semibold uppercase tracking-wide"
+                      >
+                        Missing
+                      </span>
+                    </div>
+                  ) : f.thumbnailUrl ? (
                     <img src={f.thumbnailUrl} className="w-full h-full object-cover" alt={f.name} />
                   ) : f.waveform && f.waveform.length > 0 ? (
                     <div className="w-full h-full px-2 py-2 flex items-end gap-px">
@@ -250,48 +374,105 @@ export function MediaBin() {
                     onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
                     aria-label={`Remove ${f.name}`}
                     title={`Remove ${f.name}`}
-                    className="absolute top-1.5 right-1.5 h-5 w-5 rounded bg-background/80 hover:bg-background/95 text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-2.5"
+                    className="absolute top-1.5 right-1.5 h-6 w-6 rounded bg-background/80 hover:bg-background/95 text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-2.5"
                   >
                     <Trash2 aria-hidden="true" />
                   </Button>
                 </div>
                 <div className="px-1.5 py-1 flex items-center gap-1">
                   <span className="text-3xs truncate flex-1" title={f.name}>{f.name}</span>
+                  {offline ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-6 h-6 px-1.5 text-3xs gap-1 flex-shrink-0 border-amber-500/50"
+                      aria-label={`Relink ${f.name}`}
+                      title={`Relink ${f.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        relinkTargetIdRef.current = f.id;
+                        relinkSingleInputRef.current?.click();
+                      }}
+                    >
+                      <RefreshCw className="w-2.5 h-2.5" aria-hidden="true" />
+                      Relink File
+                    </Button>
+                  ) : (
+                    <IconButton
+                      variant="secondary"
+                      className="h-6 w-6 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
+                      aria-label={`Add ${f.name} to timeline`}
+                      title="Add to timeline"
+                      onClick={(e) => { e.stopPropagation(); addMediaToTimeline(f.id); }}
+                    >
+                      <Plus className="w-3 h-3" aria-hidden="true" />
+                    </IconButton>
+                  )}
+                </div>
+              </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-2 space-y-0.5">
+            {filtered.map((f) => {
+              const offline = isMediaFileOffline(f);
+              return (
+              <div
+                key={f.id}
+                className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs transition-colors group min-w-0 ${
+                  offline ? 'bg-amber-500/10 border border-amber-500/40' : 'hover:bg-muted/50 cursor-grab'
+                }`}
+                draggable={!offline}
+                onDragStart={(e) => { if (!offline) e.dataTransfer.setData('media-id', f.id); }}
+              >
+                <span className="flex-shrink-0">
+                  {offline ? (
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                  ) : (
+                    <TypeIcon type={f.type} />
+                  )}
+                </span>
+                <span className="truncate flex-1 min-w-0 w-0" title={f.name}>{f.name}</span>
+                {offline && (
+                  <span
+                    data-testid={`media-offline-badge-${f.id}`}
+                    className="text-3xs font-semibold uppercase text-amber-700 dark:text-amber-300 flex-shrink-0"
+                  >
+                    Missing
+                  </span>
+                )}
+                {f.duration > 0 && <span className="text-muted-foreground font-mono text-3xs flex-shrink-0 whitespace-nowrap">{formatTime(f.duration)}</span>}
+                {!offline && <span className="text-muted-foreground text-3xs flex-shrink-0 whitespace-nowrap">{formatBytes(f.size)}</span>}
+                {offline ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-6 h-6 px-2 text-3xs gap-1 flex-shrink-0 border-amber-500/50"
+                    aria-label={`Relink ${f.name}`}
+                    title={`Relink ${f.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      relinkTargetIdRef.current = f.id;
+                      relinkSingleInputRef.current?.click();
+                    }}
+                  >
+                    <RefreshCw className="w-2.5 h-2.5" aria-hidden="true" />
+                    Relink File
+                  </Button>
+                ) : (
                   <IconButton
                     variant="secondary"
-                    className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
+                    className="h-6 w-6 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
                     aria-label={`Add ${f.name} to timeline`}
                     title="Add to timeline"
                     onClick={(e) => { e.stopPropagation(); addMediaToTimeline(f.id); }}
                   >
                     <Plus className="w-3 h-3" aria-hidden="true" />
                   </IconButton>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="p-2 space-y-0.5">
-            {filtered.map((f) => (
-              <div
-                key={f.id}
-                className="flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs hover:bg-muted/50 transition-colors group cursor-grab min-w-0"
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('media-id', f.id)}
-              >
-                <span className="flex-shrink-0"><TypeIcon type={f.type} /></span>
-                <span className="truncate flex-1 min-w-0 w-0" title={f.name}>{f.name}</span>
-                {f.duration > 0 && <span className="text-muted-foreground font-mono text-3xs flex-shrink-0 whitespace-nowrap">{formatTime(f.duration)}</span>}
-                <span className="text-muted-foreground text-3xs flex-shrink-0 whitespace-nowrap">{formatBytes(f.size)}</span>
-                <IconButton
-                  variant="secondary"
-                  className="h-5 w-5 flex-shrink-0 hover:bg-primary hover:text-primary-foreground"
-                  aria-label={`Add ${f.name} to timeline`}
-                  title="Add to timeline"
-                  onClick={(e) => { e.stopPropagation(); addMediaToTimeline(f.id); }}
-                >
-                  <Plus className="w-3 h-3" aria-hidden="true" />
-                </IconButton>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
@@ -299,12 +480,13 @@ export function MediaBin() {
                   onClick={(e) => { e.stopPropagation(); removeMediaFile(f.id); }}
                   aria-label={`Remove ${f.name}`}
                   title={`Remove ${f.name}`}
-                  className="h-5 w-5 flex-shrink-0 rounded text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-3"
+                  className="h-6 w-6 flex-shrink-0 rounded text-destructive hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [&_svg]:size-3"
                 >
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </ScrollArea>

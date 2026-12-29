@@ -262,5 +262,49 @@
     "subtitle": "Join multiple MP4, MOV, and screen-recording clips into a single seamless video in your browser—with zero server uploads and zero watermarks.",
     "sourceFormat": "Multiple Separate Video Clips",
     "targetFormat": "Single Merged MP4 Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/rotate-or-flip-video-online-privately",
+    "routeType": "guides",
+    "slug": "rotate-or-flip-video-online-privately",
+    "title": "Rotate or Flip Video Online Privately (Free, No Upload) | ClipSafe",
+    "description": "Rotate sideways phone videos 90°, 180°, or 270° or mirror/flip clips horizontally or vertically 100% locally in your browser with FFmpeg.wasm. Zero uploads, zero watermarks.",
+    "h1": "Rotate or Flip Video Online Privately in Your Browser",
+    "subtitle": "Fix sideways iPhone/Android recordings or mirror selfie clips horizontally and vertically with local FFmpeg.wasm—without uploading private footage.",
+    "sourceFormat": "Sideways or Mirrored MP4 / MOV Video",
+    "targetFormat": "Correctly Oriented MP4 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/speed-up-or-slow-down-video-in-browser",
+    "routeType": "guides",
+    "slug": "speed-up-or-slow-down-video-in-browser",
+    "title": "Speed Up or Slow Down Video in Your Browser (Free, No Upload) | ClipSafe",
+    "description": "Change video playback speed from 0.25x slow motion to 4x time-lapse directly in your browser using local FFmpeg.wasm—with synced audio pitch, zero uploads, and no watermarks.",
+    "h1": "Speed Up or Slow Down Video in Your Browser (0.25×–4×)",
+    "subtitle": "Create smooth slow-motion replays or snappy 2×–4× time-lapses locally with FFmpeg.wasm—keeping audio synchronized and footage 100% private.",
+    "sourceFormat": "Normal 1× Video Clip",
+    "targetFormat": "Slow-Motion (0.25×–0.75×) or Fast-Forward (1.25×–4×) MP4"
+  },
+  {
+    "path": "/guides/convert-mov-to-mp4-without-uploading",
+    "routeType": "guides",
+    "slug": "convert-mov-to-mp4-without-uploading",
+    "title": "Convert MOV to MP4 Without Uploading (Free, Private, Offline) | ClipSafe",
+    "description": "Convert Apple QuickTime and iPhone .mov videos to universal H.264/AAC .mp4 files 100% locally in your browser using FFmpeg.wasm. Zero server uploads, no file-count limits, no watermarks.",
+    "h1": "Convert MOV to MP4 Without Uploading (100% Local)",
+    "subtitle": "Turn iPhone, macOS QuickTime, and screen-recorded .mov files into universally playable .mp4 videos directly in your browser—with zero cloud uploads.",
+    "sourceFormat": "Apple QuickTime / iPhone .MOV",
+    "targetFormat": "Universal H.264/AAC .MP4 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/make-gif-from-mp4-offline",
+    "routeType": "guides",
+    "slug": "make-gif-from-mp4-offline",
+    "title": "Make GIF from MP4 Offline in Your Browser (Free, No Upload) | ClipSafe",
+    "description": "Turn MP4, MOV, or WebM clips into crisp, looping animated GIFs 100% locally and offline in your browser with FFmpeg palettegen/paletteuse—zero uploads, zero watermarks.",
+    "h1": "Make an Animated GIF from MP4 Offline in Your Browser",
+    "subtitle": "Create sharp, lightweight looping GIFs with custom FPS, width, and palette optimization using local FFmpeg.wasm—even without an internet connection.",
+    "sourceFormat": "MP4 / MOV / WebM Video Clip",
+    "targetFormat": "Palette-Optimized Animated GIF (Offline)"
   }
 ]

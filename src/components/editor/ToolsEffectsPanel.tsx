@@ -299,8 +299,8 @@ export function ToolsEffectsPanel() {
       return;
     }
     const media = mediaFiles.find((m) => m.id === selectedClip.sourceFileId);
-    if (!media) {
-      toast.error('This clip has no source media file to send to FFmpeg tools.');
+    if (!media || !media.file) {
+      toast.error('Relink this clip’s missing source media in the Media Bin before running FFmpeg tools.');
       return;
     }
     useVideoStore.getState().setFile(media.file, {

@@ -183,6 +183,9 @@ export function BatchExportModal({ onClose }: Props) {
     const sessionResult = await runFFmpegSession(
       { label: `Exporting ${platforms.length} format(s)...`, showOverlay: false },
       async ({ ffmpeg, trackFile, exec }) => {
+        if (!media.file) {
+          throw new Error('Source media file is offline. Relink missing media before exporting.');
+        }
         trackFile('input');
         await ffmpeg.writeFile('input', await fetchFile(media.file));
 

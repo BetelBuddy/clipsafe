@@ -381,7 +381,15 @@ describe('Wave 14: Portable Project JSON Backup & Restore + ProjectsModal UI', (
     expect(loaded).not.toBeNull();
     expect(loaded?.state.projectName).toBe('Travel Reel');
     expect(Object.keys(loaded?.state.clips ?? {})).toEqual(['c1']);
-    expect(loaded?.mediaFiles).toEqual([]);
+    expect(loaded?.mediaFiles).toHaveLength(1);
+    expect(loaded?.mediaFiles[0]).toMatchObject({
+      id: 'm1',
+      name: 'broll-drone.mp4',
+      type: 'video',
+      isOffline: true,
+      url: '',
+      file: undefined,
+    });
   });
 
   it('supports Export JSON and Import Project JSON controls in ProjectsModal with missing-media notice', async () => {
