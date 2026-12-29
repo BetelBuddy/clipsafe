@@ -217,6 +217,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Quick Black (0.5s)', values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true } },
+      { label: 'Cinema Black (1.5s)', values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true } },
+      { label: 'White Flash (1.0s)', values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true } },
+      { label: 'Fade Out Only (2.0s)', values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
+      const d = clampNum(p.duration, 1.5, 0.2, 8, 1);
+      const rawColor = String(p.color ?? '#000000').trim().toLowerCase();
+      const colorLabel =
+        rawColor === '#000000' || rawColor === 'black'
+          ? 'Black'
+          : rawColor === '#ffffff' || rawColor === 'white'
+            ? 'White'
+            : sanitizeColor(rawColor, 'black');
+      const modeLabel =
+        type === 'in'
+          ? 'Fade In Only'
+          : type === 'out'
+            ? 'Fade Out Only'
+            : 'Fade In & Out';
+      const audioLabel = p.fadeAudio ? 'Audio Synced' : 'Video Only';
+      const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
+      return `${modeLabel} · ${d.toFixed(1)}s · Color: ${colorLabel} · ${audioLabel}${durationNote}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
       const d = clampNum(p.duration, 1.5, 0.2, 8, 2);

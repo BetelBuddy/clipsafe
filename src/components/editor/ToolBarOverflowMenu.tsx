@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
 } from '@/components/ui/dropdown-menu';
-import { useEditorStore } from '@/stores/editorStore';
+import { hasModifiedClipTransform, useEditorStore } from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasColorLabeledUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, unmuteAllClips, clearAllClipColorLabels, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -111,6 +111,18 @@ export function ToolBarOverflowMenu({
           (c) => !lockedIds.has(c.trackId) && Boolean(c.colorLabel && c.colorLabel !== 'default'),
         );
       })(),
+      hasTransitionUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && Boolean(c.transitionIn || c.transitionOut),
+        );
+      })(),
+      hasModifiedTransformUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipTransform(c),
+        );
+      })(),
       hasUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
@@ -125,8 +137,11 @@ export function ToolBarOverflowMenu({
       resetAllClipSpeeds: s.resetAllClipSpeeds,
       selectDisabledClips: s.selectDisabledClips,
       clearAllClipFilters: s.clearAllClipFilters,
+      selectClipsWithFilters: s.selectClipsWithFilters,
       unmuteAllClips: s.unmuteAllClips,
       clearAllClipColorLabels: s.clearAllClipColorLabels,
+      clearAllTransitions: s.clearAllTransitions,
+      resetAllClipTransforms: s.resetAllClipTransforms,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -305,6 +320,12 @@ export function ToolBarOverflowMenu({
         </DropdownMenuItem>
       )}
       {hasFilteredUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithFilters()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Filters
+        </DropdownMenuItem>
+      )}
+      {hasFilteredUnlockedClip && (
         <DropdownMenuItem onSelect={() => clearAllClipFilters()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Clear All Clip Filters
@@ -320,6 +341,18 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => clearAllClipColorLabels()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Clear All Color Labels
+        </DropdownMenuItem>
+      )}
+      {hasTransitionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllTransitions()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Transitions
+        </DropdownMenuItem>
+      )}
+      {hasModifiedTransformUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipTransforms()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Transforms
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

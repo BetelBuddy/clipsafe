@@ -1406,5 +1406,49 @@
     "subtitle": "Give modern footage warm heirloom character with Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment presets—featuring instant preview, live status readout, and zero uploads.",
     "sourceFormat": "Color MP4, MOV, WebM, or MKV Video Footage",
     "targetFormat": "Warm Antique Sepia-Toned Video Output (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-all-transitions-and-reset-transforms-browser-video-editor",
+    "routeType": "guides",
+    "slug": "clear-all-transitions-and-reset-transforms-browser-video-editor",
+    "title": "Clear All Transitions & Reset Clip Transforms in Browser Editor | ClipSafe",
+    "description": "Strip transitions or reset position, scale, rotation, flip, and opacity across every unlocked timeline clip in one undoable click inside ClipSafe—preserving locked tracks with zero uploads.",
+    "h1": "Clear All Transitions & Reset All Clip Transforms in One Click",
+    "subtitle": "Clean up experimental crossfades, zooms, flips, and opacity tweaks across multi-track timelines in a single undoable snapshot while keeping locked tracks completely untouched—100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Transitions, Pan/Zoom Transforms, or Opacity Edits",
+    "targetFormat": "Clean, Reset Sequence Ready for Re-Framing or Final Polish (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-clips-with-filters-in-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-with-filters-in-browser-video-editor",
+    "title": "Select All Clips with Filters in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked timeline clip that has color or visual filters applied in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+    "h1": "Select All Clips with Filters Across Your Timeline in One Click",
+    "subtitle": "Instantly audit graded, blurred, or stylized clips across multi-track timelines in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Graded, Blurred, or Stylized Clips",
+    "targetFormat": "Chronological Selection of Filtered Clips Ready for Bulk Review (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-audio-video-sync-delay-in-video-online-privately",
+    "routeType": "guides",
+    "slug": "fix-audio-video-sync-delay-in-video-online-privately",
+    "title": "Fix Audio Video Sync Delay Online Privately (No Upload) | ClipSafe",
+    "description": "Shift audio forward or backward in milliseconds to fix Bluetooth lag and lip-sync drift in MP4, MOV, and WebM videos locally in your browser with 4 presets and live readout—zero uploads.",
+    "h1": "Fix Audio & Video Lip-Sync Delay Online — 100% Privately",
+    "subtitle": "Advance or delay out-of-sync dialogue with Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), and Heavy Drift (+300 ms) presets—copying video streams with zero uploads.",
+    "sourceFormat": "Out-of-Sync MP4, MOV, WebM, or MKV Video with Lip-Sync Drift",
+    "targetFormat": "Lip-Synced Video Output with Untouched Video Quality (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-fade-in-and-fade-out-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-fade-in-and-fade-out-to-video-online-privately",
+    "title": "Add Video Fade In & Fade Out Online Privately (No Upload) | ClipSafe",
+    "description": "Add smooth fade-in and fade-out transitions with synced audio fades to MP4, MOV, and WebM videos locally in your browser using 4 curated presets and live readout—zero uploads.",
+    "h1": "Add Smooth Fade In & Fade Out to Video Online — 100% Privately",
+    "subtitle": "Polish video openings and endings with Quick Black (0.5s), Cinema Black (1.5s), White Flash (1.0s), and Fade Out Only (2.0s) presets—complete with synced audio fades and zero uploads.",
+    "sourceFormat": "Abruptly Starting or Ending MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Polished Video with Smooth Visual & Synced Audio Fades (Zero Uploads)"
   }
 ]

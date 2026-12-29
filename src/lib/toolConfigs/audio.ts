@@ -624,6 +624,33 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'delayMs', label: 'Audio Offset (+ delays, - advances)', type: 'slider', defaultValue: 250, min: -2000, max: 2000, step: 25, unit: 'ms' },
       AUDIO_BITRATE_PARAM,
     ],
+    presets: [
+      { label: 'Bluetooth Sync (-200 ms)', values: { delayMs: -200 } },
+      { label: 'Subtle Advance (-100 ms)', values: { delayMs: -100 } },
+      { label: 'Slight Delay (+100 ms)', values: { delayMs: 100 } },
+      { label: 'Heavy Drift (+300 ms)', values: { delayMs: 300 } },
+    ],
+    getLiveStatus: (p) => {
+      const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));
+      const bitrate = safeBitrate(p.bitrate);
+      const sign = d > 0 ? `+${d}` : `${d}`;
+      const direction =
+        d === 0
+          ? 'No Offset'
+          : d < 0
+            ? 'Advance Audio'
+            : 'Delay Audio';
+      const absMs = Math.abs(d);
+      const profile =
+        absMs === 0
+          ? 'Original Sync'
+          : absMs <= 125
+            ? 'Fine Lip-Sync'
+            : absMs <= 250
+              ? 'Bluetooth / Wireless Sync'
+              : 'Heavy Drift Correction';
+      return `Audio Offset: ${sign} ms (${direction} · ${profile}) · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));
       if (d >= 0) {

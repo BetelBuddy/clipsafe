@@ -646,6 +646,22 @@ Open ClipSafe's /app/stereo-widen tool, drop your video or audio file, and pick 
 URL: https://clipsafe-edit.vercel.app/guides/add-sepia-tone-filter-to-video-online-privately
 Open ClipSafe's /app/sepia tool, load your video, and click one of 4 curated sepia presets: Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment. Inspect the real-time preview and polite live status readout, then export locally in your browser via FFmpeg.wasm with zero uploads.
 
+### Clear All Transitions & Reset All Clip Transforms in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-transitions-and-reset-transforms-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Transitions or Reset All Clip Transforms. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.
+
+### Select All Clips with Filters Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-filters-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Filters. ClipSafe selects every unlocked clip with one or more active filters in chronological timeline order, skips locked tracks, keeps your undo stack untouched, and announces the selected count via a polite live region.
+
+### Fix Audio & Video Lip-Sync Delay Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/fix-audio-video-sync-delay-in-video-online-privately
+Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your video, choose one of 4 one-click presets (Bluetooth Sync -200 ms, Subtle Advance -100 ms, Slight Delay +100 ms, or Heavy Drift +300 ms) or fine-tune the millisecond slider, and export locally. ClipSafe copies the video stream untouched while shifting audio with FFmpeg WebAssembly—zero files ever leave your device.
+
+### Add Smooth Fade In & Fade Out to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-fade-in-and-fade-out-to-video-online-privately
+Open ClipSafe's Fade In / Out tool (/app/fade), drop your video, select one of 4 accessible presets (Quick Black 0.5s, Cinema Black 1.5s, White Flash 1.0s, or Fade Out Only 2.0s), and export locally. ClipSafe synchronizes visual and audio fades automatically via FFmpeg WebAssembly with zero cloud uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

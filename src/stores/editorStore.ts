@@ -93,6 +93,20 @@ export const DEFAULT_CLIP_TRANSFORM: ClipTransform = {
   flipV: false,
 };
 
+export function hasModifiedClipTransform(clip: Clip): boolean {
+  if ((clip.opacity ?? 1) !== 1) return true;
+  const t = clip.transform;
+  if (!t) return false;
+  return (
+    (t.x ?? 0) !== 0 ||
+    (t.y ?? 0) !== 0 ||
+    (t.scale ?? 1) !== 1 ||
+    (t.rotation ?? 0) !== 0 ||
+    Boolean(t.flipH) ||
+    Boolean(t.flipV)
+  );
+}
+
 export interface TextClipConfig {
   text: string;
   fontSize: number;
@@ -305,6 +319,9 @@ interface EditorState {
   unmuteAllClips: () => number;
   clearAllClipColorLabels: () => number;
   selectClipsByColorLabel: (colorLabel: ClipColorLabel) => number;
+  clearAllTransitions: () => number;
+  resetAllClipTransforms: () => number;
+  selectClipsWithFilters: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2622,6 +2639,93 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({
       selection: ids,
       liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with ${colorLabel} color label`,
+    });
+    return ids.length;
+  },
+
+  clearAllTransitions: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && (clip.transitionIn || clip.transitionOut)) {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Clear transitions from ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          targetIds.has(id)
+            ? [
+                id,
+                {
+                  ...clip,
+                  transitionIn: undefined,
+                  transitionOut: undefined,
+                  transitionDuration: undefined,
+                },
+              ]
+            : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Cleared transitions from ${count} ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
+  },
+
+  resetAllClipTransforms: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && hasModifiedClipTransform(clip)) {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Reset transforms on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          targetIds.has(id)
+            ? [
+                id,
+                {
+                  ...clip,
+                  transform: { ...DEFAULT_CLIP_TRANSFORM },
+                  opacity: 1,
+                },
+              ]
+            : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Reset transforms on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
+  },
+
+  selectClipsWithFilters: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const filteredClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && Array.isArray(c.filters) && c.filters.length > 0)
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (filteredClips.length === 0) return 0;
+    const ids = filteredClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with filters`,
     });
     return ids.length;
   },

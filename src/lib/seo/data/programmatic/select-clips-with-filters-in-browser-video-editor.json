@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-with-filters-in-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-with-filters-in-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/clear-all-transitions-and-reset-transforms-browser-video-editor",
+  "secondaryCtaLabel": "Clear Transitions & Reset Transforms Guide",
+  "title": "Select All Clips with Filters in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked timeline clip that has color or visual filters applied in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+  "h1": "Select All Clips with Filters Across Your Timeline in One Click",
+  "subtitle": "Instantly audit graded, blurred, or stylized clips across multi-track timelines in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Filters. ClipSafe selects every unlocked clip with one or more active filters in chronological timeline order, skips locked tracks, keeps your undo stack untouched, and announces the selected count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Graded, Blurred, or Stylized Clips",
+  "targetFormat": "Chronological Selection of Filtered Clips Ready for Bulk Review (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Graded or Filtered Clips",
+      "from": "Clicking through dozens of clips across V1–V4 to see which ones still carry color looks or blur filters",
+      "to": "Click Select Clips with Filters once in the Editor Tools menu to highlight every filtered unlocked clip chronologically"
+    },
+    {
+      "aspect": "Clean Undo Stack",
+      "from": "Selection tools that accidentally push history entries and clutter Ctrl/Cmd+Z",
+      "to": "Select Clips with Filters is selection-only and never pushes an undo snapshot"
+    },
+    {
+      "aspect": "Fast Bulk Follow-Up",
+      "from": "Applying color labels, disabling, or copying attributes to filtered clips one by one",
+      "to": "Use the multi-clip selection Inspector card immediately after selecting to label, bypass, or clear filters in bulk"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips with Filters only appears in the Editor Tools overflow menu when at least one unlocked clip has at least one active filter.",
+    "Clips on locked tracks are skipped automatically so you never accidentally bulk-edit protected footage.",
+    "If you want to strip all filters immediately instead of inspecting them first, use Clear All Clip Filters right next to it in the same menu."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools button in ClipSafe's top timeline toolbar while editing your sequence."
+    },
+    {
+      "name": "Click Select Clips with Filters",
+      "text": "Choose Select Clips with Filters to select every unlocked clip with active filters sorted by start time and track order."
+    },
+    {
+      "name": "Review or bulk-edit in the Inspector",
+      "text": "Inspect the selected clips or apply bulk actions like color labeling, bypassing, or clearing filters—100% locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Clips with Filters push an entry to the undo stack?",
+      "answer": "No. It is a selection-only action, so your undo and redo history remain completely untouched."
+    },
+    {
+      "question": "In what order are filtered clips selected?",
+      "answer": "Clips are sorted chronologically by timeline start time, then by track order, with the earliest filtered clip set as the primary selection."
+    },
+    {
+      "question": "Are filtered clips on locked tracks included?",
+      "answer": "No. Locked tracks are always skipped so protected clips cannot be accidentally modified."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-all-transitions-and-reset-transforms-browser-video-editor",
+    "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+    "/guides/select-clips-by-color-label-in-browser-video-editor"
+  ]
+}
