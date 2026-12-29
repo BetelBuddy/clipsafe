@@ -15,7 +15,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
 } from '@/components/ui/dropdown-menu';
-import { hasModifiedClipTransform, useEditorStore } from '@/stores/editorStore';
+import {
+  hasActiveClipTransition,
+  hasAnyUnlockedTimelineGap,
+  hasModifiedClipTransform,
+  useEditorStore,
+} from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -57,8 +62,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, hasModifiedClipVolumeUnlocked, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, hasModifiedClipVolumeUnlocked, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, selectClipsWithTransitions, selectClipsWithModifiedSpeed, closeAllGapsAllTracks, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -90,7 +95,7 @@ export function ToolBarOverflowMenu({
       hasModifiedClipSpeed: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some(
-          (c) => !lockedIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) > 0.001,
+          (c) => !lockedIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) > 0.005,
         );
       })(),
       hasFilteredUnlockedClip: (() => {
@@ -132,7 +137,7 @@ export function ToolBarOverflowMenu({
       hasTransitionUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some(
-          (c) => !lockedIds.has(c.trackId) && Boolean(c.transitionIn || c.transitionOut),
+          (c) => !lockedIds.has(c.trackId) && hasActiveClipTransition(c),
         );
       })(),
       hasModifiedTransformUnlockedClip: (() => {
@@ -141,6 +146,7 @@ export function ToolBarOverflowMenu({
           (c) => !lockedIds.has(c.trackId) && hasModifiedClipTransform(c),
         );
       })(),
+      hasUnlockedTimelineGap: hasAnyUnlockedTimelineGap(s.tracks, s.clips),
       hasUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
@@ -158,6 +164,9 @@ export function ToolBarOverflowMenu({
       selectClipsWithFilters: s.selectClipsWithFilters,
       unmuteAllClips: s.unmuteAllClips,
       selectMutedClips: s.selectMutedClips,
+      selectClipsWithTransitions: s.selectClipsWithTransitions,
+      selectClipsWithModifiedSpeed: s.selectClipsWithModifiedSpeed,
+      closeAllGapsAllTracks: s.closeAllGapsAllTracks,
       clearAllAudioFades: s.clearAllAudioFades,
       resetAllClipVolumes: s.resetAllClipVolumes,
       clearAllClipColorLabels: s.clearAllClipColorLabels,
@@ -335,6 +344,12 @@ export function ToolBarOverflowMenu({
         </DropdownMenuItem>
       )}
       {hasModifiedClipSpeed && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedSpeed()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Speed-Adjusted Clips
+        </DropdownMenuItem>
+      )}
+      {hasModifiedClipSpeed && (
         <DropdownMenuItem onSelect={() => resetAllClipSpeeds()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Reset All Clip Speeds
@@ -383,9 +398,21 @@ export function ToolBarOverflowMenu({
         </DropdownMenuItem>
       )}
       {hasTransitionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithTransitions()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Transitions
+        </DropdownMenuItem>
+      )}
+      {hasTransitionUnlockedClip && (
         <DropdownMenuItem onSelect={() => clearAllTransitions()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Clear All Transitions
+        </DropdownMenuItem>
+      )}
+      {hasUnlockedTimelineGap && (
+        <DropdownMenuItem onSelect={() => closeAllGapsAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Close All Timeline Gaps
         </DropdownMenuItem>
       )}
       {hasModifiedTransformUnlockedClip && (

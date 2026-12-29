@@ -743,9 +743,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Fine 35mm', values: { strength: 10, flags: 't+u' } },
+      { label: 'Soft Documentary', values: { strength: 14, flags: 't+a' } },
       { label: 'Classic 16mm', values: { strength: 22, flags: 't' } },
       { label: 'Heavy Gritty', values: { strength: 40, flags: 't' } },
     ],
+    getLiveStatus: (p) => {
+      const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
+      const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');
+      const characterLabel =
+        flags === 't'
+          ? 'Gritty Fine (16mm)'
+          : flags === 't+a'
+            ? 'Averaged Soft'
+            : 'Organic Uniform (35mm)';
+      const profile =
+        strength <= 12
+          ? 'Fine 35mm'
+          : strength <= 18
+            ? 'Soft Documentary'
+            : strength <= 30
+              ? 'Classic 16mm'
+              : 'Heavy Gritty';
+      return `Grain Strength: ${strength} · ${characterLabel} (${profile})`;
+    },
     buildArgs: (p, ext) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
       const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');

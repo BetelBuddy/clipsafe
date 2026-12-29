@@ -107,6 +107,36 @@ export function hasModifiedClipTransform(clip: Clip): boolean {
   );
 }
 
+export function hasActiveClipTransition(clip: Clip): boolean {
+  const trIn = clip.transitionIn?.trim();
+  const trOut = clip.transitionOut?.trim();
+  return Boolean((trIn && trIn !== 'none') || (trOut && trOut !== 'none'));
+}
+
+export function hasAnyUnlockedTimelineGap(tracks: Track[], clips: Record<string, Clip>): boolean {
+  const unlockedTrackIds = new Set(tracks.filter((t) => !t.locked).map((t) => t.id));
+  if (unlockedTrackIds.size === 0) return false;
+  const clipsByTrack = new Map<string, Clip[]>();
+  for (const clip of Object.values(clips)) {
+    if (!unlockedTrackIds.has(clip.trackId)) continue;
+    const list = clipsByTrack.get(clip.trackId);
+    if (list) list.push(clip);
+    else clipsByTrack.set(clip.trackId, [clip]);
+  }
+  for (const trackClips of clipsByTrack.values()) {
+    trackClips.sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+    let cursor = 0;
+    for (const c of trackClips) {
+      const targetStart = Number(cursor.toFixed(3));
+      if (Math.abs(c.startOnTimeline - targetStart) > 0.005) {
+        return true;
+      }
+      cursor += c.duration;
+    }
+  }
+  return false;
+}
+
 export interface TextClipConfig {
   text: string;
   fontSize: number;
@@ -325,6 +355,9 @@ interface EditorState {
   clearAllAudioFades: () => number;
   resetAllClipVolumes: () => number;
   selectMutedClips: () => number;
+  selectClipsWithTransitions: () => number;
+  selectClipsWithModifiedSpeed: () => number;
+  closeAllGapsAllTracks: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2816,6 +2849,108 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Selected ${ids.length} muted ${ids.length === 1 ? 'clip' : 'clips'}`,
     });
     return ids.length;
+  },
+
+  selectClipsWithTransitions: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const transitionClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && hasActiveClipTransition(c))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (transitionClips.length === 0) {
+      set({ liveAnnouncement: 'No clips with transitions on unlocked tracks' });
+      return 0;
+    }
+    const ids = transitionClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with transitions`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithModifiedSpeed: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const speedClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) > 0.005)
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (speedClips.length === 0) {
+      set({ liveAnnouncement: 'No speed-adjusted clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = speedClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} speed-adjusted ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  closeAllGapsAllTracks: () => {
+    const state = get();
+    const unlockedTracks = state.tracks.filter((t) => !t.locked);
+    if (unlockedTracks.length === 0) return 0;
+
+    const nextStarts = new Map<string, number>();
+    let shiftedCount = 0;
+    let compactedTracks = 0;
+
+    for (const track of unlockedTracks) {
+      const trackClips = Object.values(state.clips)
+        .filter((c) => c.trackId === track.id)
+        .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+      if (trackClips.length === 0) continue;
+
+      let cursor = 0;
+      let trackChanged = false;
+      for (const c of trackClips) {
+        const targetStart = Number(cursor.toFixed(3));
+        if (Math.abs(c.startOnTimeline - targetStart) > 0.005) {
+          trackChanged = true;
+          shiftedCount += 1;
+        }
+        nextStarts.set(c.id, targetStart);
+        cursor += c.duration;
+      }
+      if (trackChanged) compactedTracks += 1;
+    }
+
+    if (shiftedCount === 0) return 0;
+
+    state.pushHistory(
+      `Close all gaps across ${compactedTracks} unlocked ${compactedTracks === 1 ? 'track' : 'tracks'}`,
+    );
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [cid, c] of Object.entries(s.clips)) {
+        const packedStart = nextStarts.get(cid);
+        const nextClip = packedStart !== undefined ? { ...c, startOnTimeline: packedStart } : c;
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+      return {
+        clips: nextClips,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Closed gaps across ${compactedTracks} unlocked ${compactedTracks === 1 ? 'track' : 'tracks'}`,
+      };
+    });
+    return shiftedCount;
   },
 
   copyClipAttributes: (clipId) => {

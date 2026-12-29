@@ -1494,5 +1494,49 @@
     "subtitle": "Transform footage with Classic Negative, High-Contrast Negative, X-Ray Monochrome, and Soft Film Negative presets—complete with live preview and zero cloud uploads.",
     "sourceFormat": "MP4, MOV, WebM, or MKV Video",
     "targetFormat": "Inverted Full-Color or X-Ray Monochrome Negative Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-clips-with-transitions-and-speed-changes-browser-editor",
+    "routeType": "guides",
+    "slug": "select-clips-with-transitions-and-speed-changes-browser-editor",
+    "title": "Select Clips with Transitions or Speed Changes in Browser Editor | ClipSafe",
+    "description": "Select every unlocked clip with active transitions or modified playback speed in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+    "h1": "Select All Clips with Transitions or Modified Speed in One Click",
+    "subtitle": "Audit every crossfade, wipe, slow-motion, or timelapse clip across multi-track timelines in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Transition or Speed-Adjusted Clips",
+    "targetFormat": "Chronological Selection Ready for Bulk Inspection or Reset (Zero Uploads)"
+  },
+  {
+    "path": "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+    "routeType": "guides",
+    "slug": "close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+    "title": "Close All Timeline Gaps Across Every Track in Browser Editor | ClipSafe",
+    "description": "Eliminate empty black-frame gaps across every unlocked video and audio track in a single undoable click inside ClipSafe—preserving locked tracks with zero uploads.",
+    "h1": "Close All Timeline Gaps Across Every Unlocked Track in One Click",
+    "subtitle": "Pack every unlocked track flush from 00:00 in chronological order in one single-snapshot undoable pass while keeping locked tracks completely untouched—100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Empty Gaps After Cuts or Deletions",
+    "targetFormat": "Tightly Packed Gap-Free Sequence Ready for Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-audio-visualizer-waveform-spectrum-video-online-privately",
+    "routeType": "guides",
+    "slug": "create-audio-visualizer-waveform-spectrum-video-online-privately",
+    "title": "Create Audio Visualizer Waveform & Spectrum Video Online (No Upload) | ClipSafe",
+    "description": "Turn podcasts, voiceovers, or music into animated MP4 waveform videos, frequency spectrum bars, or static waveform PNGs locally in your browser with 4 presets and zero uploads.",
+    "h1": "Create Audio Visualizer Waveform & Spectrum Videos Online — 100% Privately",
+    "subtitle": "Generate shareable audiograms with Podcast Waveform (16:9), Music Spectrum (1080p), Square Social Wave, and Static Waveform PNG presets—rendered locally via FFmpeg.wasm with zero cloud uploads.",
+    "sourceFormat": "MP3, WAV, M4A, AAC, FLAC, or MP4 Audio/Video File",
+    "targetFormat": "Animated Waveform MP4, Frequency Spectrum MP4, or Static Waveform PNG (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-film-grain-16mm-35mm-texture-to-video-online-privately",
+    "title": "Add 16mm & 35mm Film Grain Texture to Video Online (No Upload) | ClipSafe",
+    "description": "Add organic temporal 35mm or gritty 16mm film grain texture to digital video locally in your browser with 4 curated presets and a live strength readout—zero uploads.",
+    "h1": "Add Organic 16mm & 35mm Film Grain Texture to Video Online — 100% Privately",
+    "subtitle": "Give clean digital footage authentic analog texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets—processed locally via FFmpeg.wasm with zero cloud uploads.",
+    "sourceFormat": "Clean Digital MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Analog-Textured 16mm or 35mm Film Grain Video (Zero Uploads)"
   }
 ]

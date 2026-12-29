@@ -278,6 +278,26 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'color', label: 'Wave Color', type: 'color', defaultValue: '#3b82f6' },
       QUALITY_CRF_PARAM,
     ],
+    presets: [
+      { label: 'Podcast Waveform (16:9)', values: { mode: 'showwaves', width: 1280, height: 400, color: '#3b82f6' } },
+      { label: 'Music Spectrum (1080p)', values: { mode: 'showfreqs', width: 1920, height: 600, color: '#ec4899' } },
+      { label: 'Square Social Wave', values: { mode: 'showwaves', width: 1080, height: 1080, color: '#10b981' } },
+      { label: 'Static Waveform PNG', values: { mode: 'showwavespic', width: 1600, height: 320, color: '#f59e0b' } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = p.mode === 'showfreqs' || p.mode === 'showwavespic' ? p.mode : 'showwaves';
+      const w = ensureEven(sanitizeNumber(p.width, 1280, 320, 1920), 320);
+      const h = ensureEven(sanitizeNumber(p.height, 400, 120, 1080), 120);
+      const rawColor = String(p.color ?? '#3b82f6').trim();
+      const colorLabel = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor.toLowerCase() : '#3b82f6';
+      const styleLabel =
+        mode === 'showfreqs'
+          ? 'Frequency Spectrum (MP4)'
+          : mode === 'showwavespic'
+            ? 'Static Waveform (PNG)'
+            : 'Animated Waveform (MP4)';
+      return `Style: ${styleLabel} · ${w}×${h}px · Color: ${colorLabel}`;
+    },
     buildArgs: (p, ext) => {
       const w = ensureEven(sanitizeNumber(p.width, 1280, 320, 1920), 320);
       const h = ensureEven(sanitizeNumber(p.height, 400, 120, 1080), 120);

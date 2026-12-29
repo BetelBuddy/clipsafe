@@ -678,6 +678,22 @@ Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your audio or 
 URL: https://clipsafe-edit.vercel.app/guides/invert-video-colors-negative-effect-online-privately
 Open ClipSafe's Invert / Negative tool (/app/invert), drop your video, choose one of 4 one-click presets (Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative) or adjust the mode and contrast slider, preview the effect in real time, and export locally via FFmpeg WebAssembly—zero files ever leave your device.
 
+### Select All Clips with Transitions or Modified Speed in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-transitions-and-speed-changes-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Transitions or Select Speed-Adjusted Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, skips locked tracks automatically, preserves your undo stack, and announces the selected count via a polite live region.
+
+### Close All Timeline Gaps Across Every Unlocked Track in One Click
+URL: https://clipsafe-edit.vercel.app/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Close All Timeline Gaps. ClipSafe packs every unlocked track's clips flush from 00:00 in chronological order in a single undoable snapshot, leaves locked tracks untouched, recalculates total project duration cleanly, and announces how many unlocked tracks were compacted.
+
+### Create Audio Visualizer Waveform & Spectrum Videos Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/create-audio-visualizer-waveform-spectrum-video-online-privately
+Open ClipSafe's Audio Visualizer tool (/app/audio-visualizer), load your MP3, WAV, M4A, or MP4 file locally, and pick one of 4 accessible presets—Podcast Waveform (16:9), Music Spectrum (1080p), Square Social Wave, or Static Waveform PNG. ClipSafe shows a live style, resolution, and color status readout and renders your MP4 video or PNG waveform directly in your browser with zero uploads.
+
+### Add Organic 16mm & 35mm Film Grain Texture to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately
+Open ClipSafe's Film Grain tool (/app/film-grain), load your MP4, MOV, or WebM video locally, and pick one of 4 curated presets—Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty. ClipSafe displays a live grain strength and character readout and applies FFmpeg temporal noise locally in your browser without uploading your footage.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
