@@ -14,13 +14,18 @@ import {
   sanitizeOption,
   withEvenDimensions,
 } from './videoFilterHelpers';
+import {
+  AUDIO_EXTRACT_PRESETS,
+  formatAudioExtractStatus,
+} from '@/lib/audioExtractPresets';
+import type { AudioExtractFormat } from '@/lib/standaloneToolBuilders';
 
 const SOCIAL_FPS_OPTIONS = ['24', '30', '60'] as const;
 const SOCIAL_FORMAT_OPTIONS = ['mp4', 'mov'] as const;
 const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
 
 const ALLOWED_SPEED_PRESETS = new Set(['fast', 'medium', 'slow']);
-const ALLOWED_AUDIO_BITRATES = new Set(['128k', '192k', '320k']);
+const ALLOWED_AUDIO_BITRATES = new Set(['96k', '128k', '192k', '256k', '320k']);
 const ALLOWED_AUDIO_SAMPLE_RATES = new Set(['44100', '48000']);
 
 function makeSocialPreset(spec: {
@@ -249,7 +254,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'OGG Vorbis (Open Format)', value: 'ogg' },
       ] },
       { id: 'bitrate', label: 'Audio Bitrate (higher = cleaner sound, 192 kbps recommended)', type: 'select', defaultValue: '192k', options: [
-        { label: '128 kbps', value: '128k' },
+        { label: '96 kbps (Voice Note)', value: '96k' },
+        { label: '128 kbps (Podcast)', value: '128k' },
         { label: '192 kbps (Recommended)', value: '192k' },
         { label: '320 kbps (Maximum)', value: '320k' },
       ] },
@@ -258,6 +264,20 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '48 kHz (Video / Broadcast)', value: '48000' },
       ] },
     ],
+    presets: AUDIO_EXTRACT_PRESETS.map((preset) => ({
+      id: preset.id,
+      label: preset.label,
+      description: preset.description,
+      values: { format: preset.format, bitrate: preset.bitrate },
+    })),
+    getLiveStatus: (p, ctx) => {
+      const fmt = (['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(String(p.format))
+        ? String(p.format)
+        : 'mp3') as AudioExtractFormat;
+      const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
+      const sr = Number(p.sampleRate) || 44100;
+      return formatAudioExtractStatus(fmt, br, ctx.duration, sr);
+    },
     buildArgs: (p) => {
       const fmt = String(p.format || 'mp3');
       const sr = ALLOWED_AUDIO_SAMPLE_RATES.has(String(p.sampleRate)) ? String(p.sampleRate) : '44100';

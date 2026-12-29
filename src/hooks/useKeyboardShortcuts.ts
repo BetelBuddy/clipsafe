@@ -16,6 +16,10 @@ export const SHORTCUTS = [
   { keys: ['K'], action: 'Shuttle pause & reset speed (1x)' },
   { keys: ['L'], action: 'Shuttle forward (1x / 2x / 4x)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['Q'], action: 'Ripple trim clip start to playhead' },
+  { keys: ['W'], action: 'Ripple trim clip end to playhead' },
+  { keys: ['['], action: 'Trim clip start to playhead' },
+  { keys: [']'], action: 'Trim clip end to playhead' },
   { keys: ['I'], action: 'Set In point at playhead (Editor)' },
   { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
   { keys: ['Alt', 'X'], action: 'Clear In/Out export range' },
@@ -138,6 +142,30 @@ export function useKeyboardShortcuts() {
       if (singleCharShortcutsEnabled && key === 's' && !ctrl) {
         e.preventDefault();
         store.splitClipAtPlayhead();
+        return;
+      }
+
+      // Q / W — ripple trim clip start / end to playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'q' && !ctrl && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        store.trimClipStartToPlayhead(undefined, true);
+        return;
+      }
+      if (singleCharShortcutsEnabled && key === 'w' && !ctrl && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        store.trimClipEndToPlayhead(undefined, true);
+        return;
+      }
+
+      // [ / ] — trim clip start / end to playhead without ripple (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === '[' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.trimClipStartToPlayhead(undefined, false);
+        return;
+      }
+      if (singleCharShortcutsEnabled && e.key === ']' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.trimClipEndToPlayhead(undefined, false);
         return;
       }
 

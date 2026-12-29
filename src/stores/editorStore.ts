@@ -277,6 +277,8 @@ interface EditorState {
   moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: HistoryOption) => void;
   trimClipLeft: (id: string, newStart: number, recordHistory?: HistoryOption) => void;
   trimClipRight: (id: string, newDuration: number, recordHistory?: HistoryOption) => void;
+  trimClipStartToPlayhead: (clipId?: string, ripple?: boolean) => boolean;
+  trimClipEndToPlayhead: (clipId?: string, ripple?: boolean) => boolean;
   nudgeClip: (id: string, deltaSeconds: number) => void;
   trimClipEdge: (id: string, edge: 'left' | 'right', deltaSeconds: number) => void;
   moveClipToAdjacentTrack: (id: string, direction: 'up' | 'down') => void;
@@ -289,6 +291,8 @@ interface EditorState {
     ripple?: boolean,
   ) => number;
   setClipColorLabel: (clipId: string, colorLabel: ClipColorLabel) => void;
+  setSelectedClipsColorLabel: (colorLabel: ClipColorLabel) => number;
+  setSelectedClipsMuted: (muted: boolean) => number;
   toggleSelectedClipsDisabled: () => void;
   copyClipAttributes: (clipId?: string) => boolean;
   pasteClipAttributes: (targetClipIds?: string[]) => number;
@@ -1579,6 +1583,218 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }));
   },
 
+  trimClipStartToPlayhead: (clipId, ripple = false) => {
+    const state = get();
+    const currentTime = state.playhead;
+    let targetClip: Clip | undefined;
+    if (clipId) {
+      targetClip = Object.hasOwn(state.clips, clipId) ? state.clips[clipId] : undefined;
+    } else if (state.selection.length === 1) {
+      const selId = state.selection[0];
+      targetClip = Object.hasOwn(state.clips, selId) ? state.clips[selId] : undefined;
+    } else {
+      targetClip = Object.values(state.clips).find((c) => {
+        const t = state.tracks.find((tr) => tr.id === c.trackId);
+        return (
+          !t?.locked &&
+          currentTime > c.startOnTimeline + 0.0005 &&
+          currentTime < c.startOnTimeline + c.duration - 0.1
+        );
+      });
+    }
+    if (!targetClip) return false;
+
+    const track = state.tracks.find((t) => t.id === targetClip!.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return false;
+    }
+
+    const oldStart = targetClip.startOnTimeline;
+    const oldEnd = oldStart + targetClip.duration;
+    if (!(currentTime > oldStart + 0.0005 && currentTime < oldEnd - 0.1)) {
+      return false;
+    }
+
+    const delta = Number((currentTime - oldStart).toFixed(3));
+    const newDuration = Number((targetClip.duration - delta).toFixed(3));
+    if (delta <= 0 || newDuration < 0.1) return false;
+
+    const targetId = targetClip.id;
+    let didTrim = false;
+
+    set((s) => {
+      const current = Object.hasOwn(s.clips, targetId) ? s.clips[targetId] : undefined;
+      if (!current) return s;
+      const currentTrack = s.tracks.find((t) => t.id === current.trackId);
+      if (currentTrack?.locked) return s;
+
+      const speed = clampClipSpeed(current.speed);
+      const isMediaClip = current.type === 'video' || current.type === 'audio';
+      const maxSource =
+        isMediaClip && current.sourceDuration && Number.isFinite(current.sourceDuration) && current.sourceDuration > 0
+          ? current.sourceDuration
+          : Infinity;
+
+      const nextTrimStart = isMediaClip
+        ? Math.min(maxSource, Number((current.trimStart + delta * speed).toFixed(3)))
+        : current.trimStart;
+      const nextTrimEnd = isMediaClip
+        ? Math.min(maxSource, Number((nextTrimStart + newDuration * speed).toFixed(3)))
+        : current.trimEnd;
+
+      const updatedClip: Clip = {
+        ...current,
+        startOnTimeline: ripple ? current.startOnTimeline : Number(currentTime.toFixed(3)),
+        trimStart: nextTrimStart,
+        trimEnd: nextTrimEnd,
+        duration: newDuration,
+      };
+
+      const historyPatch = buildHistoryState(
+        s,
+        ripple ? 'Ripple trim clip start to playhead' : 'Trim clip start to playhead',
+      );
+
+      const currentOldEnd = current.startOnTimeline + current.duration;
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 10;
+
+      for (const [cid, existing] of Object.entries(s.clips)) {
+        let nextClip: Clip;
+        if (cid === targetId) {
+          nextClip = updatedClip;
+        } else if (
+          ripple &&
+          existing.trackId === current.trackId &&
+          existing.startOnTimeline >= currentOldEnd - 0.001
+        ) {
+          nextClip = {
+            ...existing,
+            startOnTimeline: Math.max(0, Number((existing.startOnTimeline - delta).toFixed(3))),
+          };
+        } else {
+          nextClip = existing;
+        }
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+
+      didTrim = true;
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        duration: ripple ? Math.max(10, Number(maxEnd.toFixed(3))) : Math.max(s.duration, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `${ripple ? 'Ripple trimmed' : 'Trimmed'} start of ${current.label} to playhead`,
+      };
+    });
+
+    return didTrim;
+  },
+
+  trimClipEndToPlayhead: (clipId, ripple = false) => {
+    const state = get();
+    const currentTime = state.playhead;
+    let targetClip: Clip | undefined;
+    if (clipId) {
+      targetClip = Object.hasOwn(state.clips, clipId) ? state.clips[clipId] : undefined;
+    } else if (state.selection.length === 1) {
+      const selId = state.selection[0];
+      targetClip = Object.hasOwn(state.clips, selId) ? state.clips[selId] : undefined;
+    } else {
+      targetClip = Object.values(state.clips).find((c) => {
+        const t = state.tracks.find((tr) => tr.id === c.trackId);
+        return (
+          !t?.locked &&
+          currentTime > c.startOnTimeline + 0.1 &&
+          currentTime < c.startOnTimeline + c.duration - 0.0005
+        );
+      });
+    }
+    if (!targetClip) return false;
+
+    const track = state.tracks.find((t) => t.id === targetClip!.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return false;
+    }
+
+    const oldStart = targetClip.startOnTimeline;
+    const oldEnd = oldStart + targetClip.duration;
+    if (!(currentTime > oldStart + 0.1 && currentTime < oldEnd - 0.0005)) {
+      return false;
+    }
+
+    const newDuration = Number((currentTime - oldStart).toFixed(3));
+    const removed = Number((oldEnd - currentTime).toFixed(3));
+    if (newDuration < 0.1 || removed <= 0) return false;
+
+    const targetId = targetClip.id;
+    let didTrim = false;
+
+    set((s) => {
+      const current = Object.hasOwn(s.clips, targetId) ? s.clips[targetId] : undefined;
+      if (!current) return s;
+      const currentTrack = s.tracks.find((t) => t.id === current.trackId);
+      if (currentTrack?.locked) return s;
+
+      const speed = clampClipSpeed(current.speed);
+      const isMediaClip = current.type === 'video' || current.type === 'audio';
+      const maxSource =
+        isMediaClip && current.sourceDuration && Number.isFinite(current.sourceDuration) && current.sourceDuration > 0
+          ? current.sourceDuration
+          : Infinity;
+      const nextTrimEnd = isMediaClip
+        ? Math.min(maxSource, Number((current.trimStart + newDuration * speed).toFixed(3)))
+        : current.trimEnd;
+
+      const updatedClip: Clip = {
+        ...current,
+        duration: newDuration,
+        trimEnd: nextTrimEnd,
+      };
+
+      const historyPatch = buildHistoryState(
+        s,
+        ripple ? 'Ripple trim clip end to playhead' : 'Trim clip end to playhead',
+      );
+
+      const currentOldEnd = current.startOnTimeline + current.duration;
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 10;
+
+      for (const [cid, existing] of Object.entries(s.clips)) {
+        let nextClip: Clip;
+        if (cid === targetId) {
+          nextClip = updatedClip;
+        } else if (
+          ripple &&
+          existing.trackId === current.trackId &&
+          existing.startOnTimeline >= currentOldEnd - 0.001
+        ) {
+          nextClip = {
+            ...existing,
+            startOnTimeline: Math.max(0, Number((existing.startOnTimeline - removed).toFixed(3))),
+          };
+        } else {
+          nextClip = existing;
+        }
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+
+      didTrim = true;
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        duration: ripple ? Math.max(10, Number(maxEnd.toFixed(3))) : Math.max(s.duration, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `${ripple ? 'Ripple trimmed' : 'Trimmed'} end of ${current.label} to playhead`,
+      };
+    });
+
+    return didTrim;
+  },
+
   applySilenceCuts: (clipId, keepSegments, ripple = true) => {
     const state = get();
     const clip = state.clips[clipId];
@@ -1721,6 +1937,84 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         liveAnnouncement: `Set ${current.label} color label to ${colorLabel}`,
       };
     });
+  },
+
+  setSelectedClipsColorLabel: (colorLabel) => {
+    if (!VALID_CLIP_COLOR_LABEL_SET.has(colorLabel)) return 0;
+    const state = get();
+    if (state.selection.length === 0) return 0;
+
+    let updatedCount = 0;
+    set((s) => {
+      const targetIds = s.selection.filter((id) => {
+        if (!Object.hasOwn(s.clips, id)) return false;
+        const c = s.clips[id];
+        if (!c) return false;
+        const track = s.tracks.find((t) => t.id === c.trackId);
+        if (track?.locked) return false;
+        return (c.colorLabel ?? 'default') !== colorLabel;
+      });
+      if (targetIds.length === 0) return s;
+
+      const historyPatch = buildHistoryState(s, `Set clip color label to ${colorLabel}`);
+      const nextClips: Record<string, Clip> = { ...s.clips };
+      for (const id of targetIds) {
+        const existing = nextClips[id];
+        if (!existing) continue;
+        nextClips[id] = {
+          ...existing,
+          colorLabel,
+        };
+      }
+      updatedCount = targetIds.length;
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        liveAnnouncement: `Set color label to ${colorLabel} on ${updatedCount} ${updatedCount === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+
+    return updatedCount;
+  },
+
+  setSelectedClipsMuted: (muted) => {
+    const state = get();
+    if (state.selection.length === 0) return 0;
+
+    let updatedCount = 0;
+    set((s) => {
+      const targetIds = s.selection.filter((id) => {
+        if (!Object.hasOwn(s.clips, id)) return false;
+        const c = s.clips[id];
+        if (!c) return false;
+        const track = s.tracks.find((t) => t.id === c.trackId);
+        if (track?.locked) return false;
+        return Boolean(c.muted) !== muted;
+      });
+      if (targetIds.length === 0) return s;
+
+      const historyPatch = buildHistoryState(
+        s,
+        muted ? 'Mute selected clips' : 'Unmute selected clips',
+      );
+      const nextClips: Record<string, Clip> = { ...s.clips };
+      for (const id of targetIds) {
+        const existing = nextClips[id];
+        if (!existing) continue;
+        nextClips[id] = {
+          ...existing,
+          muted,
+        };
+      }
+      updatedCount = targetIds.length;
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        liveAnnouncement: `${muted ? 'Muted' : 'Unmuted'} ${updatedCount} ${updatedCount === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+
+    return updatedCount;
   },
 
   toggleSelectedClipsDisabled: () => {

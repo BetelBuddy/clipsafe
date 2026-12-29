@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useState } from 'react';
+import { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
@@ -19,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
-  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, ClipboardCopy, ClipboardPaste, VolumeX, Scissors, EyeOff, Eye,
+  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, ClipboardCopy, ClipboardPaste, VolumeX, Volume2, Scissors, EyeOff, Eye, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -243,14 +243,115 @@ const AVAILABLE_FILTERS: Array<{
   { type: 'pixelate', label: 'Pixelate', defaults: { size: 10 } },
 ];
 
+interface PlayheadTrimButtonsProps {
+  clipId: string;
+  startOnTimeline: number;
+  duration: number;
+  isLocked: boolean;
+}
+
+function PlayheadTrimButtons({
+  clipId,
+  startOnTimeline,
+  duration,
+  isLocked,
+}: PlayheadTrimButtonsProps) {
+  const startBtnRef = useRef<HTMLButtonElement | null>(null);
+  const endBtnRef = useRef<HTMLButtonElement | null>(null);
+  const { trimClipStartToPlayhead, trimClipEndToPlayhead } = useEditorStore(
+    useShallow((s) => ({
+      trimClipStartToPlayhead: s.trimClipStartToPlayhead,
+      trimClipEndToPlayhead: s.trimClipEndToPlayhead,
+    })),
+  );
+
+  const initialPlayhead = useEditorStore.getState().playhead;
+  const initialCanTrimStart =
+    !isLocked &&
+    initialPlayhead > startOnTimeline + 0.0005 &&
+    initialPlayhead < startOnTimeline + duration - 0.1;
+  const initialCanTrimEnd =
+    !isLocked &&
+    initialPlayhead > startOnTimeline + 0.1 &&
+    initialPlayhead < startOnTimeline + duration - 0.0005;
+
+  useEffect(() => {
+    const syncDisabled = (playhead: number) => {
+      const canStart =
+        !isLocked &&
+        playhead > startOnTimeline + 0.0005 &&
+        playhead < startOnTimeline + duration - 0.1;
+      const canEnd =
+        !isLocked &&
+        playhead > startOnTimeline + 0.1 &&
+        playhead < startOnTimeline + duration - 0.0005;
+      if (startBtnRef.current) startBtnRef.current.disabled = !canStart;
+      if (endBtnRef.current) endBtnRef.current.disabled = !canEnd;
+    };
+
+    syncDisabled(useEditorStore.getState().playhead);
+    return useEditorStore.subscribe((state, prev) => {
+      if (state.playhead !== prev.playhead) {
+        syncDisabled(state.playhead);
+      }
+    });
+  }, [startOnTimeline, duration, isLocked]);
+
+  return (
+    <div
+      role="group"
+      aria-label="Trim clip to playhead"
+      className="flex flex-wrap items-center gap-1"
+    >
+      <Button
+        ref={startBtnRef}
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={!initialCanTrimStart}
+        data-testid="trim-start-to-playhead-btn"
+        title="Trim clip start to playhead ([) — press Q for ripple trim"
+        aria-label="Trim Start to Playhead"
+        className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+        onClick={() => {
+          if (trimClipStartToPlayhead(clipId, false)) {
+            toast.success('Trimmed clip start to playhead');
+          }
+        }}
+      >
+        Trim Start ([)
+      </Button>
+      <Button
+        ref={endBtnRef}
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={!initialCanTrimEnd}
+        data-testid="trim-end-to-playhead-btn"
+        title="Trim clip end to playhead (]) — press W for ripple trim"
+        aria-label="Trim End to Playhead"
+        className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+        onClick={() => {
+          if (trimClipEndToPlayhead(clipId, false)) {
+            toast.success('Trimmed clip end to playhead');
+          }
+        }}
+      >
+        Trim End (])
+      </Button>
+    </div>
+  );
+}
+
 export function PropertiesPanel() {
   const baseId = useId();
   const {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
-    duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
+    duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
     closeGapBeforeClip, closeAllGapsOnTrack,
+    deleteSelected, rippleDeleteSelected, clearSelection,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -272,6 +373,8 @@ export function PropertiesPanel() {
       duplicateClip: s.duplicateClip,
       detachAudioFromClip: s.detachAudioFromClip,
       setClipColorLabel: s.setClipColorLabel,
+      setSelectedClipsColorLabel: s.setSelectedClipsColorLabel,
+      setSelectedClipsMuted: s.setSelectedClipsMuted,
       toggleSelectedClipsDisabled: s.toggleSelectedClipsDisabled,
       copiedClipAttributes: s.copiedClipAttributes,
       copyClipAttributes: s.copyClipAttributes,
@@ -279,6 +382,9 @@ export function PropertiesPanel() {
       applyTextPresetToClip: s.applyTextPresetToClip,
       closeGapBeforeClip: s.closeGapBeforeClip,
       closeAllGapsOnTrack: s.closeAllGapsOnTrack,
+      deleteSelected: s.deleteSelected,
+      rippleDeleteSelected: s.rippleDeleteSelected,
+      clearSelection: s.clearSelection,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
@@ -288,50 +394,230 @@ export function PropertiesPanel() {
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
 
   if (!selectedClip) {
-    const hasUnlockedSelection = selection.some((id) => {
-      const c = clips[id];
-      if (!c) return false;
-      return !tracks.find((t) => t.id === c.trackId)?.locked;
-    });
+    if (selection.length === 0) {
+      return (
+        <div className="h-full flex flex-col bg-card">
+          <div className="px-3 py-2 border-b border-border">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Inspector</span>
+          </div>
+          <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground text-xs px-4 text-center">
+            <span>Select a clip on the timeline to inspect transform, audio, filters, and keyframes.</span>
+          </div>
+        </div>
+      );
+    }
+
+    const selectedClipItems = selection
+      .map((id) => (Object.hasOwn(clips, id) ? clips[id] : undefined))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    const unlockedClips = selectedClipItems.filter(
+      (c) => !tracks.find((t) => t.id === c.trackId)?.locked,
+    );
+    const lockedCount = selectedClipItems.length - unlockedClips.length;
+    const hasUnlockedSelection = unlockedClips.length > 0;
+    const combinedDuration = selectedClipItems.reduce((sum, c) => sum + (c.duration || 0), 0);
+    const allUnlockedMuted = hasUnlockedSelection && unlockedClips.every((c) => Boolean(c.muted));
+    const allUnlockedDisabled = hasUnlockedSelection && unlockedClips.every((c) => Boolean(c.disabled));
+    const sharedColorLabel: ClipColorLabel | null =
+      hasUnlockedSelection &&
+      unlockedClips.every((c) => (c.colorLabel ?? 'default') === (unlockedClips[0].colorLabel ?? 'default'))
+        ? (unlockedClips[0].colorLabel ?? 'default')
+        : null;
+
     return (
       <div className="h-full flex flex-col bg-card">
-        <div className="px-3 py-2 border-b border-border">
+        <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Inspector</span>
+          <span className="text-3xs font-mono text-muted-foreground uppercase">MULTI</span>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground text-xs px-4 text-center">
-          <span>
-            {selection.length === 0
-              ? 'Select a clip on the timeline to inspect transform, audio, filters, and keyframes.'
-              : `${selection.length} clips selected`}
-          </span>
-          {selection.length > 1 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!copiedClipAttributes || !hasUnlockedSelection}
-              data-testid="paste-attributes-btn"
-              className="h-7 min-h-[24px] min-w-[24px] px-2.5 text-3xs gap-1"
-              title="Paste copied attributes to selected unlocked clips (Ctrl/Cmd+Shift+V)"
-              aria-label="Paste Attributes"
-              onClick={() => {
-                const count = pasteClipAttributes();
-                if (count > 0) {
-                  const msg = `Pasted attributes to ${count} ${count === 1 ? 'clip' : 'clips'}`;
-                  setAttributeFeedback(msg);
-                  toast.success(msg);
-                }
-              }}
-            >
-              <ClipboardPaste className="w-3 h-3" aria-hidden="true" />
-              Paste Attributes
-            </Button>
-          )}
-          {attributeFeedback && (
-            <span role="status" aria-live="polite" data-testid="clip-attributes-status" className="text-3xs text-foreground">
-              {attributeFeedback}
-            </span>
-          )}
+
+        <div className="flex-1 p-3 overflow-y-auto space-y-3 text-xs">
+          <div
+            data-testid="multi-clip-selection-card"
+            className="rounded-md border border-border bg-muted/20 p-3 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-foreground" data-testid="multi-clip-count">
+                  {selection.length} clips selected
+                </p>
+                <p className="text-3xs font-mono text-muted-foreground" data-testid="multi-clip-duration">
+                  Combined duration: {formatTimingValue(combinedDuration)}s
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-testid="multi-clear-selection-btn"
+                aria-label="Clear Selection"
+                title="Clear selection (Esc)"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                onClick={() => clearSelection()}
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+                Clear Selection
+              </Button>
+            </div>
+
+            {lockedCount > 0 && (
+              <div
+                role="status"
+                data-testid="multi-locked-note"
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 text-3xs"
+              >
+                <Lock className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+                <span>
+                  {lockedCount} {lockedCount === 1 ? 'clip' : 'clips'} on locked tracks will be skipped
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant={allUnlockedMuted ? 'secondary' : 'outline'}
+                size="sm"
+                disabled={!hasUnlockedSelection}
+                aria-pressed={allUnlockedMuted}
+                data-testid="multi-mute-btn"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                onClick={() => {
+                  const nextMuted = !allUnlockedMuted;
+                  const count = setSelectedClipsMuted(nextMuted);
+                  if (count > 0) {
+                    const msg = `${nextMuted ? 'Muted' : 'Unmuted'} ${count} ${count === 1 ? 'clip' : 'clips'}`;
+                    setAttributeFeedback(msg);
+                    toast.success(msg);
+                  }
+                }}
+              >
+                {allUnlockedMuted ? (
+                  <Volume2 className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="w-3 h-3" aria-hidden="true" />
+                )}
+                {allUnlockedMuted ? 'Unmute All' : 'Mute All'}
+              </Button>
+
+              <Button
+                type="button"
+                variant={allUnlockedDisabled ? 'secondary' : 'outline'}
+                size="sm"
+                disabled={!hasUnlockedSelection}
+                aria-pressed={allUnlockedDisabled}
+                data-testid="multi-disable-btn"
+                title="Disable / Enable selected unlocked clips (Shift+E)"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                onClick={() => toggleSelectedClipsDisabled()}
+              >
+                {allUnlockedDisabled ? (
+                  <Eye className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="w-3 h-3" aria-hidden="true" />
+                )}
+                {allUnlockedDisabled ? 'Enable All' : 'Disable All'}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!copiedClipAttributes || !hasUnlockedSelection}
+                data-testid="paste-attributes-btn"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                title="Paste copied attributes to selected unlocked clips (Ctrl/Cmd+Shift+V)"
+                aria-label="Paste Attributes"
+                onClick={() => {
+                  const count = pasteClipAttributes();
+                  if (count > 0) {
+                    const msg = `Pasted attributes to ${count} ${count === 1 ? 'clip' : 'clips'}`;
+                    setAttributeFeedback(msg);
+                    toast.success(msg);
+                  }
+                }}
+              >
+                <ClipboardPaste className="w-3 h-3" aria-hidden="true" />
+                Paste Attributes
+              </Button>
+            </div>
+
+            <div className="space-y-1.5 pt-2 border-t border-border/60">
+              <span className="text-3xs font-normal text-muted-foreground block">Color Label</span>
+              <div
+                role="group"
+                aria-label="Bulk clip color label"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {CLIP_COLOR_LABEL_SWATCHES.map((swatch) => {
+                  const isActive = sharedColorLabel === swatch.value;
+                  return (
+                    <button
+                      key={swatch.value}
+                      type="button"
+                      disabled={!hasUnlockedSelection}
+                      aria-label={`Set color label to ${swatch.name}`}
+                      aria-pressed={isActive}
+                      data-testid={`multi-color-label-${swatch.value}`}
+                      title={swatch.value === 'default' ? 'Clear color label' : swatch.name}
+                      onClick={() => {
+                        const count = setSelectedClipsColorLabel(swatch.value);
+                        if (count > 0) {
+                          const msg = `Updated color label on ${count} ${count === 1 ? 'clip' : 'clips'}`;
+                          setAttributeFeedback(msg);
+                        }
+                      }}
+                      className={cn(
+                        'h-6 w-6 min-h-[24px] min-w-[24px] rounded-full border flex items-center justify-center transition-colors disabled:opacity-50',
+                        isActive ? 'border-primary ring-2 ring-ring' : 'border-border hover:border-foreground/50',
+                      )}
+                    >
+                      <span className={cn('w-3.5 h-3.5 rounded-full block', swatch.swatchClass)} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/60">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!hasUnlockedSelection}
+                data-testid="multi-delete-btn"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1 text-destructive hover:text-destructive"
+                onClick={() => deleteSelected()}
+              >
+                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                Delete Selected
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!hasUnlockedSelection}
+                data-testid="multi-ripple-delete-btn"
+                title="Ripple delete selected unlocked clips (Shift+Del)"
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1 text-destructive hover:text-destructive"
+                onClick={() => rippleDeleteSelected()}
+              >
+                <Scissors className="w-3 h-3" aria-hidden="true" />
+                Ripple Delete
+              </Button>
+            </div>
+
+            {attributeFeedback && (
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="clip-attributes-status"
+                className="text-3xs text-foreground"
+              >
+                {attributeFeedback}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -967,6 +1253,13 @@ export function PropertiesPanel() {
 
             return (
               <div className="space-y-2.5">
+                <PlayheadTrimButtons
+                  clipId={clipId}
+                  startOnTimeline={selectedClip.startOnTimeline}
+                  duration={selectedClip.duration}
+                  isLocked={isLocked}
+                />
+
                 <div className="space-y-1.5">
                   <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block">Speed: {currentSpeed.toFixed(2)}×</Label>
                   {isSpeedPresetEligible && (

@@ -832,7 +832,7 @@ export function buildAudioExtractArgs(
   format: AudioExtractFormat,
   bitrate = '192k'
 ): { args: string[]; outputFileName: string } {
-  const safeBitrate = ['128k', '192k', '256k', '320k'].includes(bitrate) ? bitrate : '192k';
+  const safeBitrate = ['96k', '128k', '192k', '256k', '320k'].includes(bitrate) ? bitrate : '192k';
   const outputFileName = `extracted_audio.${format}`;
   const codecMap: Record<AudioExtractFormat, string[]> = {
     mp3: ['-vn', '-c:a', 'libmp3lame', '-b:a', safeBitrate],

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+  "routeType": "guides",
+  "slug": "ripple-trim-and-cut-video-with-keyboard-shortcuts",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open AI Video Editor",
+  "secondaryCtaPath": "/app/trim",
+  "secondaryCtaLabel": "Open Quick Trim Tool",
+  "title": "Ripple Trim & Cut Video with Keyboard Shortcuts in Browser (Q/W, [/], J/K/L) | ClipSafe",
+  "description": "Edit videos at NLE speed directly in your browser using Q/W ripple top-and-tail trim to playhead, [/] non-ripple trim, S split, J/K/L shuttle playback, and single-step undo—100% private with zero uploads.",
+  "h1": "Ripple Trim & Cut Video with Keyboard Shortcuts in Your Browser",
+  "subtitle": "Trim clip starts and ends directly to the playhead with Q/W (ripple) or [/] (leave gap), scrub with J/K/L, and undo every edit in one step—no software install or cloud upload.",
+  "directAnswer": "ClipSafe's browser-based AI Video Editor (/editor) brings desktop NLE top-and-tail trimming shortcuts to the web with zero uploads. Position the playhead inside any unlocked clip and press Q to ripple-trim the clip start to the playhead (closing the gap automatically), W to ripple-trim the clip end to the playhead, or [ and ] to trim start/end in place without shifting downstream clips. Pair Q/W with J/K/L shuttle playback, S to split, Shift+Del to ripple delete, and Ctrl/Cmd+Z for instant single-step undo.",
+  "sourceFormat": "Any MP4, MOV, WebM, MKV, or Audio Track on the Timeline",
+  "targetFormat": "Tightly Cut MP4, WebM, or Audio Export with Zero Dead Air (No Upload)",
+  "comparison": [
+    {
+      "aspect": "Top/Tail Trimming Speed",
+      "from": "Splitting a clip, selecting the leftover tail, deleting it, and manually dragging downstream clips to close the gap (4–5 clicks per cut)",
+      "to": "Single-keystroke Q (ripple trim start) and W (ripple trim end) trim directly to the playhead and shift downstream clips automatically in one undoable action"
+    },
+    {
+      "aspect": "Gap-Preserving vs Ripple Cuts",
+      "from": "Accidentally shifting synchronized B-roll or audio tracks when you only wanted to shorten one clip edge",
+      "to": "Use [ and ] for in-place top/tail trims that leave gaps intact, or Q and W for ripple trims scoped safely to unlocked tracks"
+    },
+    {
+      "aspect": "Accessibility & Safety",
+      "from": "Single-key shortcuts accidentally firing while typing text overlays or clobbering locked music beds",
+      "to": "Locked-track guards protect background tracks, form-input guards prevent accidental triggers, and WCAG 2.1.4 lets you toggle single-key shortcuts anytime"
+    }
+  ],
+  "pitfalls": [
+    "Always leave at least 0.1 seconds of clip duration between the playhead and the opposite clip edge—ClipSafe automatically blocks trims that would collapse a clip below 0.1s.",
+    "Lock your background music or narration track before using Q/W ripple trims if you want dialogue and music timing to stay anchored while cutting video A-roll.",
+    "Press ? inside /editor to inspect all keyboard shortcuts or toggle single-character shortcuts on/off for WCAG 2.1.4 accessibility compliance."
+  ],
+  "howTo": [
+    {
+      "name": "Load footage onto the timeline",
+      "text": "Open /editor and drop your MP4, MOV, or WebM clips—everything stays 100% local in your browser with IndexedDB autosave."
+    },
+    {
+      "name": "Scrub with J/K/L and trim with Q/W or [/]",
+      "text": "Use J, K, and L to shuttle through footage, pause at your exact cut point, and press Q (ripple trim start), W (ripple trim end), or [ / ] (trim without ripple)."
+    },
+    {
+      "name": "Refine and export locally",
+      "text": "Use Inspector Timing & Trim buttons for mouse-driven playhead trims, undo anytime with Ctrl/Cmd+Z, and export directly with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Q/W and [/] in ClipSafe?",
+      "answer": "Q and W perform ripple trims to the playhead—trimming the start or end of the clip and shifting all downstream clips on the same unlocked track left to close the gap. [ and ] trim the clip start or end to the playhead without shifting downstream clips."
+    },
+    {
+      "question": "Do Q/W ripple trims affect clips on locked tracks?",
+      "answer": "No. ClipSafe checks track locks before applying any trim or ripple shift. Locked tracks are completely protected and announced politely."
+    },
+    {
+      "question": "Can I undo a ripple trim in one step?",
+      "answer": "Yes. Both the clip trim and any downstream ripple shifts are recorded in a single undo history snapshot, so Ctrl/Cmd+Z restores the exact previous timeline state."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/trim",
+    "/guides/split-and-rearrange-video-scenes-without-uploading",
+    "/guides/batch-edit-multiple-video-clips-in-browser"
+  ]
+}

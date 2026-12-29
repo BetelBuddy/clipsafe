@@ -878,5 +878,49 @@
     "subtitle": "Cut, color-grade, add transitions, jump to clips or chapters with Ctrl/Cmd+Shift+F, and export locally with FFmpeg.wasm—your 4K footage never leaves your machine.",
     "sourceFormat": "Large 4K (3840×2160) or 1080p MP4 / MOV / WebM Footage",
     "targetFormat": "Edited 4K / 1080p MP4, WebM, or Audio Export (Zero Cloud Uploads)"
+  },
+  {
+    "path": "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+    "routeType": "guides",
+    "slug": "ripple-trim-and-cut-video-with-keyboard-shortcuts",
+    "title": "Ripple Trim & Cut Video with Keyboard Shortcuts in Browser (Q/W, [/], J/K/L) | ClipSafe",
+    "description": "Edit videos at NLE speed directly in your browser using Q/W ripple top-and-tail trim to playhead, [/] non-ripple trim, S split, J/K/L shuttle playback, and single-step undo—100% private with zero uploads.",
+    "h1": "Ripple Trim & Cut Video with Keyboard Shortcuts in Your Browser",
+    "subtitle": "Trim clip starts and ends directly to the playhead with Q/W (ripple) or [/] (leave gap), scrub with J/K/L, and undo every edit in one step—no software install or cloud upload.",
+    "sourceFormat": "Any MP4, MOV, WebM, MKV, or Audio Track on the Timeline",
+    "targetFormat": "Tightly Cut MP4, WebM, or Audio Export with Zero Dead Air (No Upload)"
+  },
+  {
+    "path": "/guides/batch-edit-multiple-video-clips-in-browser",
+    "routeType": "guides",
+    "slug": "batch-edit-multiple-video-clips-in-browser",
+    "title": "Batch Edit Multiple Video Clips in Browser Free (Multi-Select, Mute, Color Labels) | ClipSafe",
+    "description": "Select multiple timeline clips in your browser to mute/unmute all, disable/enable, assign color labels, paste copied color/transform attributes, or ripple delete in a single undoable step—100% private.",
+    "h1": "Batch Edit Multiple Video Clips in Your Browser (No Upload)",
+    "subtitle": "Multi-select timeline clips to bulk mute, disable, color-label, paste attributes, or ripple delete in one click—while automatically skipping locked tracks.",
+    "sourceFormat": "Multiple Video, Audio, Image, or Text Clips on Multi-Track Timeline",
+    "targetFormat": "Uniformly Styled, Organized, and Export-Ready Multi-Clip Project"
+  },
+  {
+    "path": "/guides/convert-video-to-podcast-mp3-or-wav-offline",
+    "routeType": "guides",
+    "slug": "convert-video-to-podcast-mp3-or-wav-offline",
+    "title": "Convert Video to Podcast MP3, M4A, or Lossless WAV Offline Free (Presets) | ClipSafe",
+    "description": "Convert MP4, MOV, and MKV recordings into Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV directly in your browser with live estimated file-size readouts and zero uploads.",
+    "h1": "Convert Video to Podcast MP3 or Lossless WAV Offline",
+    "subtitle": "Pick a one-click preset—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—check the live estimated size, and extract locally.",
+    "sourceFormat": "MP4, MOV, MKV, WebM, or Screen/Zoom Video Recordings",
+    "targetFormat": "Podcast MP3 (128k), Studio MP3 (320k), Voice Note M4A (96k), or Lossless WAV"
+  },
+  {
+    "path": "/guides/split-and-rearrange-video-scenes-without-uploading",
+    "routeType": "guides",
+    "slug": "split-and-rearrange-video-scenes-without-uploading",
+    "title": "Split & Rearrange Video Scenes Without Uploading (Free Browser Timeline) | ClipSafe",
+    "description": "Split long videos into scenes with S, ripple-trim dead air with Q/W, drag clips into a new order, close timeline gaps in one click, and export MP4/WebM privately in your browser with zero uploads.",
+    "h1": "Split & Rearrange Video Scenes Without Uploading",
+    "subtitle": "Cut a single recording into scenes, reorder clips on a multi-track timeline, close gaps automatically, and export locally with zero watermarks.",
+    "sourceFormat": "Long MP4, MOV, WebM, or Screen Recording with Multiple Takes",
+    "targetFormat": "Cleanly Reordered & Transition-Polished MP4 / WebM Video (Zero Uploads)"
   }
 ]

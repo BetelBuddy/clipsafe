@@ -12,6 +12,10 @@ import {
   buildAudioReplaceArgs,
   type AudioExtractFormat,
 } from '@/lib/standaloneToolBuilders';
+import {
+  AUDIO_EXTRACT_PRESETS,
+  formatAudioExtractStatus,
+} from '@/lib/audioExtractPresets';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
@@ -230,6 +234,45 @@ export default function AudioTool() {
           <TabsContent value="extract" className="space-y-4">
             <div className="rounded-lg bg-card border border-border p-4 space-y-4">
               <p className="text-sm text-muted-foreground">Extract audio to a separate file</p>
+
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Quick Presets</p>
+                <div
+                  role="group"
+                  aria-label="Extract audio presets"
+                  className="flex flex-wrap gap-2"
+                >
+                  {AUDIO_EXTRACT_PRESETS.map((preset) => {
+                    const isLossless = preset.format === 'wav' || preset.format === 'flac';
+                    const isActive =
+                      audioFormat === preset.format &&
+                      (isLossless || extractBitrate === preset.bitrate);
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        data-testid={`audio-extract-preset-${preset.id}`}
+                        title={preset.description}
+                        onClick={() => {
+                          setAudioFormat(preset.format);
+                          if (!isLossless) {
+                            setExtractBitrate(preset.bitrate);
+                          }
+                        }}
+                        className={`min-h-[24px] min-w-[24px] px-3 py-1.5 rounded-md text-xs border transition-colors ${
+                          isActive
+                            ? 'border-primary bg-primary/10 text-primary font-medium'
+                            : 'border-border bg-surface-elevated text-foreground hover:border-primary/60'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <ToggleGroup
                 type="single"
                 variant="unstyled"
@@ -258,14 +301,15 @@ export default function AudioTool() {
               </ToggleGroup>
 
               {audioFormat !== 'wav' && audioFormat !== 'flac' && (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-muted-foreground">Bitrate:</span>
-                  {['128k', '192k', '256k', '320k'].map((br) => (
+                  {['96k', '128k', '192k', '256k', '320k'].map((br) => (
                     <button
                       key={br}
                       type="button"
+                      aria-pressed={extractBitrate === br}
                       onClick={() => setExtractBitrate(br)}
-                      className={`px-2.5 py-1 rounded border font-mono ${
+                      className={`min-h-[24px] min-w-[24px] px-2.5 py-1 rounded border font-mono ${
                         extractBitrate === br
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border text-muted-foreground'
@@ -276,6 +320,15 @@ export default function AudioTool() {
                   ))}
                 </div>
               )}
+
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="audio-extract-live-status"
+                className="text-xs font-mono text-muted-foreground rounded-md border border-border bg-surface-elevated px-3 py-2"
+              >
+                {formatAudioExtractStatus(audioFormat, extractBitrate, fileDuration)}
+              </p>
 
               <Button
                 onClick={handleExtractAudio}
