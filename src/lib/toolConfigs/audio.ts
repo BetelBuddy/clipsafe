@@ -376,6 +376,32 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'balance', label: 'Left/Right Balance', type: 'slider', defaultValue: 0, min: -0.5, max: 0.5, step: 0.05 },
       AUDIO_BITRATE_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Room (1.3×)', values: { width: 1.3, balance: 0 } },
+      { label: 'Wide Cinema (1.8×)', values: { width: 1.8, balance: 0 } },
+      { label: 'Ultra Wide (2.4×)', values: { width: 2.4, balance: 0 } },
+      { label: 'Focused Narrow (0.5×)', values: { width: 0.5, balance: 0 } },
+    ],
+    getLiveStatus: (p) => {
+      const width = sanitizeNumber(p.width, 1.6, 0.2, 3);
+      const balance = sanitizeNumber(p.balance, 0, -0.5, 0.5);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        width <= 0.7
+          ? 'Focused Narrow'
+          : width <= 1.45
+            ? 'Subtle Room'
+            : width <= 2.1
+              ? 'Wide Cinema'
+              : 'Ultra Wide';
+      const balanceLabel =
+        Math.abs(balance) < 0.01
+          ? 'Center'
+          : balance < 0
+            ? `Left ${Math.round(Math.abs(balance) * 100)}%`
+            : `Right ${Math.round(balance * 100)}%`;
+      return `Stereo Width: ${width.toFixed(1)}× (${profile}) · Balance: ${balanceLabel} · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const width = sanitizeNumber(p.width, 1.6, 0.2, 3);
       const balance = sanitizeNumber(p.balance, 0, -0.5, 0.5);

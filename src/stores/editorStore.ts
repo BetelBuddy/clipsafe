@@ -303,6 +303,8 @@ interface EditorState {
   selectDisabledClips: () => number;
   clearAllClipFilters: () => number;
   unmuteAllClips: () => number;
+  clearAllClipColorLabels: () => number;
+  selectClipsByColorLabel: (colorLabel: ClipColorLabel) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2576,6 +2578,52 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Unmuted ${count} ${count === 1 ? 'clip' : 'clips'}`,
     }));
     return count;
+  },
+
+  clearAllClipColorLabels: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && clip.colorLabel && clip.colorLabel !== 'default') {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Clear color labels from ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          targetIds.has(id) ? [id, { ...clip, colorLabel: undefined }] : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Cleared color labels from ${count} ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
+  },
+
+  selectClipsByColorLabel: (colorLabel) => {
+    if (!VALID_CLIP_COLOR_LABEL_SET.has(colorLabel)) return 0;
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matchingClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && (c.colorLabel ?? 'default') === colorLabel)
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matchingClips.length === 0) return 0;
+    const ids = matchingClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with ${colorLabel} color label`,
+    });
+    return ids.length;
   },
 
   copyClipAttributes: (clipId) => {

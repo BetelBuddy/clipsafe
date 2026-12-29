@@ -630,6 +630,22 @@ Open ClipSafe's /app/treble-boost tool, drop your video or audio file, and selec
 URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-black-and-white-monochrome-online-privately
 Open ClipSafe's /app/bw tool, load your video, and pick one of 4 curated monochrome presets: Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary. Fine-tune contrast, brightness, and optional film grain with live preview and status readout, then export locally in your browser via FFmpeg.wasm.
 
+### Select All Clips with the Same Color Label in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-by-color-label-in-browser-video-editor
+Select any color-labeled clip in ClipSafe's timeline editor (/editor), open the Inspector's Color Label section, and click Select Same Color. ClipSafe immediately selects every unlocked clip sharing that color label in chronological timeline order, skipping locked tracks without adding an undo entry.
+
+### Clear All Clip Color Labels Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-clip-color-labels-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Clear All Color Labels. ClipSafe clears color labels from every unlocked clip in one undoable step, preserves labels on locked tracks, and announces the cleared clip count via a polite live region.
+
+### Widen Stereo Audio Soundstage in Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/widen-stereo-audio-soundstage-in-video-online-privately
+Open ClipSafe's /app/stereo-widen tool, drop your video or audio file, and pick one of 4 curated stereo presets: Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×). Check the polite live status readout for width, L/R balance, and bitrate, then export locally via FFmpeg.wasm with the video stream copied untouched.
+
+### Add a Sepia Tone Filter to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-sepia-tone-filter-to-video-online-privately
+Open ClipSafe's /app/sepia tool, load your video, and click one of 4 curated sepia presets: Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment. Inspect the real-time preview and polite live status readout, then export locally in your browser via FFmpeg.wasm with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

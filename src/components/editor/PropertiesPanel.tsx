@@ -380,7 +380,7 @@ export function PropertiesPanel() {
   const {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, clearClipFilters, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
-    duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
+    duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, selectClipsByColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
     closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack, setInOutToClip, resetClipTrim,
     deleteSelected, rippleDeleteSelected, clearSelection,
@@ -407,6 +407,7 @@ export function PropertiesPanel() {
       detachAudioFromClip: s.detachAudioFromClip,
       setClipColorLabel: s.setClipColorLabel,
       setSelectedClipsColorLabel: s.setSelectedClipsColorLabel,
+      selectClipsByColorLabel: s.selectClipsByColorLabel,
       setSelectedClipsMuted: s.setSelectedClipsMuted,
       toggleSelectedClipsDisabled: s.toggleSelectedClipsDisabled,
       copiedClipAttributes: s.copiedClipAttributes,
@@ -2051,9 +2052,24 @@ export function PropertiesPanel() {
 
         {/* Clip color label */}
         <div className="pt-2 border-t border-border/60">
-          <span id={`${baseId}-color-label`} className="text-3xs font-semibold uppercase text-muted-foreground block mb-1.5">
-            Color Label
-          </span>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span id={`${baseId}-color-label`} className="text-3xs font-semibold uppercase text-muted-foreground">
+              Color Label
+            </span>
+            {activeColorLabel !== 'default' && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-testid="select-same-color-btn"
+                aria-label={`Select all unlocked clips with ${activeColorLabel} color label`}
+                className="h-6 min-h-[24px] px-1.5 text-3xs text-muted-foreground hover:text-foreground"
+                onClick={() => selectClipsByColorLabel(activeColorLabel)}
+              >
+                Select Same Color
+              </Button>
+            )}
+          </div>
           <div
             role="group"
             aria-labelledby={`${baseId}-color-label`}

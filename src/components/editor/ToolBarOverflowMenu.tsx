@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, unmuteAllClips, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasColorLabeledUnlockedClip, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, unmuteAllClips, clearAllClipColorLabels, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -105,6 +105,12 @@ export function ToolBarOverflowMenu({
           (c) => !lockedIds.has(c.trackId) && c.muted === true,
         );
       })(),
+      hasColorLabeledUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && Boolean(c.colorLabel && c.colorLabel !== 'default'),
+        );
+      })(),
       hasUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
@@ -120,6 +126,7 @@ export function ToolBarOverflowMenu({
       selectDisabledClips: s.selectDisabledClips,
       clearAllClipFilters: s.clearAllClipFilters,
       unmuteAllClips: s.unmuteAllClips,
+      clearAllClipColorLabels: s.clearAllClipColorLabels,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -307,6 +314,12 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => unmuteAllClips()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Unmute All Clips
+        </DropdownMenuItem>
+      )}
+      {hasColorLabeledUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllClipColorLabels()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Color Labels
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

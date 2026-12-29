@@ -462,6 +462,26 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Warm Nostalgia', values: { intensity: 0.45, contrast: 1.0 } },
+      { label: 'Classic Antique', values: { intensity: 0.85, contrast: 1.05 } },
+      { label: 'Deep Daguerreotype', values: { intensity: 1.0, contrast: 1.3 } },
+      { label: 'Soft Parchment', values: { intensity: 0.65, contrast: 0.9 } },
+    ],
+    getLiveStatus: (p) => {
+      const intensity = clampNum(p.intensity, 0.85, 0.1, 1, 2);
+      const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const pct = Math.round(intensity * 100);
+      const profile =
+        intensity >= 0.95 && contrast >= 1.2
+          ? 'Deep Daguerreotype'
+          : intensity <= 0.5
+            ? 'Warm Nostalgia'
+            : contrast <= 0.95
+              ? 'Soft Parchment'
+              : 'Classic Antique';
+      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}×`;
+    },
     getPreviewStyle: (p) => ({
       filter: `sepia(${clampNum(p.intensity, 0.85, 0.1, 1, 2)}) contrast(${clampNum(p.contrast, 1.05, 0.7, 1.6, 2)})`,
     }),
