@@ -1,0 +1,73 @@
+{
+  "path": "/guides/center-aspect-crop-vertical-square-video-online-privately",
+  "routeType": "guides",
+  "slug": "center-aspect-crop-vertical-square-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/smart-crop-ai",
+  "ctaLabel": "Open Center Aspect Crop Tool",
+  "secondaryCtaPath": "/guides/apply-chromatic-aberration-rgb-split-video-online-privately",
+  "secondaryCtaLabel": "Read Chromatic Aberration Guide",
+  "title": "Center Aspect Crop Video to 9:16, 4:5, or 1:1 Online Privately | ClipSafe",
+  "description": "Crop widescreen 16:9 footage into crisp 9:16 vertical, 4:5 portrait, or 1:1 square videos with adjustable horizontal subject focus—100% locally in your browser with FFmpeg.wasm.",
+  "h1": "Center Aspect Crop Video to 9:16 Vertical, 4:5 Portrait, or 1:1 Square Privately",
+  "subtitle": "Repurpose landscape recordings for TikTok, Instagram Reels, Shorts, and square feeds with 4 one-click aspect presets, horizontal focus offset, and zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video, and pick one of 4 curated presets—TikTok / Reels Center (9:16), Instagram Portrait (4:5), Square Feed Center (1:1), or Vertical Left Subject (9:16)—then adjust the Horizontal Focus slider (0%–100%) if your subject is off-center. ClipSafe renders an even-pixel FFmpeg crop locally in your browser.",
+  "sourceFormat": "16:9 Widescreen or Any Aspect Ratio MP4, MOV, or WebM Video",
+  "targetFormat": "9:16 Vertical, 4:5 Portrait, or 1:1 Square Cropped Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Off-Center Subjects",
+      "from": "Center-only croppers that slice off speakers seated on the left or right third",
+      "to": "Configurable 0%–100% Horizontal Focus slider plus one-click Vertical Left Subject (9:16) preset"
+    },
+    {
+      "aspect": "Social Platform Aspect Ratios",
+      "from": "Manually calculating pixel crop widths and X offsets for every platform",
+      "to": "4 curated presets covering 9:16 TikTok/Reels, 4:5 Instagram Portrait, and 1:1 Square Feed"
+    },
+    {
+      "aspect": "Privacy & Encoding",
+      "from": "Uploading private podcasts or client footage to cloud reframing apps",
+      "to": "100% client-side FFmpeg.wasm crop with even-pixel H.264/WebM output and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "If your subject sits on the left or right third of a wide shot, use the Horizontal Focus slider (e.g. 30% for Left Third or 70% for Right Third) to keep them centered in the vertical frame.",
+    "Always verify the live status readout to confirm your target aspect ratio, horizontal focus region, and CRF quality before rendering.",
+    "For videos with moving subjects that pan across the frame, try ClipSafe's Auto Reframe tool (/app/auto-reframe) or keyframed transforms in the Timeline Editor."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Center Aspect Crop",
+      "text": "Open /app/smart-crop-ai and load your MP4, MOV, or WebM clip directly in your browser—no files leave your device."
+    },
+    {
+      "name": "Pick an aspect ratio preset and subject focus",
+      "text": "Select TikTok / Reels Center (9:16), Instagram Portrait (4:5), Square Feed Center (1:1), or Vertical Left Subject (9:16), and fine-tune Horizontal Focus if needed."
+    },
+    {
+      "name": "Export locally without watermarks",
+      "text": "Click Process Video to run the even-pixel FFmpeg crop locally, preview your framed output, and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Center Aspect Crop distort or stretch my video?",
+      "answer": "No. It preserves your original pixel aspect ratio (setsar=1) and crops cleanly to the target ratio without stretching."
+    },
+    {
+      "question": "How do I crop a speaker who is not in the dead center?",
+      "answer": "Adjust the Subject Horizontal Focus slider (0% = far left, 50% = center, 100% = far right) or click the Vertical Left Subject (9:16) preset."
+    },
+    {
+      "question": "Is my video uploaded anywhere?",
+      "answer": "No. All video decoding, cropping, and encoding execute 100% locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/smart-crop-ai",
+    "/guides/apply-chromatic-aberration-rgb-split-video-online-privately",
+    "/guides/dynamic-subject-zoom-punch-in-video-online-privately",
+    "/editor"
+  ]
+}

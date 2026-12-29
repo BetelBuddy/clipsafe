@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-long-clips-over-10-seconds-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-long-clips-over-10-seconds-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-audio-clips-and-non-solo-track-clips-browser-editor",
+  "secondaryCtaLabel": "Read Audio & Non-Solo Track Selection Guide",
+  "title": "Delete Long Clips (≥10s) in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove long unedited takes and raw B-roll clips (≥10s) across unlocked tracks in one undoable snapshot while protecting locked tracks—100% locally in your browser.",
+  "h1": "Delete Long Clips (≥10s) in Your Browser Video Editor in One Undoable Click",
+  "subtitle": "Clearing out uncut raw takes, screen-recording tails, or long placeholder clips? Remove every unlocked clip 10 seconds or longer in a single undoable snapshot while keeping locked tracks untouched.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), click the Editor Tools overflow menu, and choose Delete Long Clips (≥10s) (N). ClipSafe removes every unlocked clip with duration ≥ 10 seconds, skips locked tracks, cleans removed IDs from your selection, recalculates timeline duration, and pushes one single undoable snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.",
+  "sourceFormat": "Multi-Track Timeline Containing Uncut Raw Takes & Long Clips (≥10s)",
+  "targetFormat": "Tightly Edited Timeline with Long Clips Removed and Single-Step Undo/Redo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Long Raw Takes",
+      "from": "Scrolling across the timeline to locate and delete every 10s+ raw recording individually",
+      "to": "One-click Delete Long Clips (≥10s) (N) removes all unlocked long clips simultaneously"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally deleting long background music beds or master voiceover tracks",
+      "to": "Strictly skips locked tracks so locked music beds and dialogue stems stay safe"
+    },
+    {
+      "aspect": "Single-Snapshot Undo / Redo",
+      "from": "Pressing Ctrl/Cmd+Z repeatedly to undo multi-clip cleanup",
+      "to": "One single undoable snapshot restores exact clips, selection, and project duration"
+    }
+  ],
+  "pitfalls": [
+    "Lock your background music or master narration tracks first if they contain clips ≥ 10 seconds that you want to keep.",
+    "Preview which clips qualify before deleting by clicking Select Long Clips (≥10s) (N) right above Delete Long Clips (≥10s) (N).",
+    "Delete Long Clips (≥10s) (N) is shown conditionally only when at least one unlocked clip ≥ 10 seconds exists."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with long clips you want to preserve",
+      "text": "Click the Lock icon on music, ambience, or main interview tracks whose long clips should stay on the timeline."
+    },
+    {
+      "name": "Run Delete Long Clips (≥10s) from Editor Tools",
+      "text": "Open the Editor Tools overflow menu, optionally inspect matches with Select Long Clips (≥10s) (N), then click Delete Long Clips (≥10s) (N)."
+    },
+    {
+      "name": "Undo or Redo in a single step",
+      "text": "Press Ctrl/Cmd+Z anytime to restore all removed long clips, your previous selection, and exact timeline duration in one step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Long Clips (≥10s) touch locked tracks?",
+      "answer": "No. Any track with Lock enabled is completely skipped, protecting your long music beds and narration stems."
+    },
+    {
+      "question": "Is Delete Long Clips (≥10s) undoable in a single step?",
+      "answer": "Yes. ClipSafe pushes exactly one history snapshot before deletion, so Undo and Redo restore exact clips, selection, and duration."
+    },
+    {
+      "question": "What happens if no unlocked clips are 10 seconds or longer?",
+      "answer": "The action cleanly returns 0 without pushing to undo history or modifying your project."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-short-clips-under-1-second-browser-video-editor",
+    "/guides/select-audio-clips-and-non-solo-track-clips-browser-editor",
+    "/guides/delete-clips-outside-in-out-range-browser-video-editor"
+  ]
+}

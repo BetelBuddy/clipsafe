@@ -791,10 +791,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'Subtle Lens', values: { rh: 3, bh: -3, rv: 0 } },
-      { label: 'Music Video', values: { rh: 10, bh: -10, rv: 3 } },
-      { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6 } },
+      { label: 'Subtle Lens', values: { rh: 3, bh: -3, rv: 0, crf: 20 } },
+      { label: 'Retro VHS Fringe', values: { rh: 6, bh: -6, rv: 2, crf: 20 } },
+      { label: 'Music Video', values: { rh: 10, bh: -10, rv: 3, crf: 19 } },
+      { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6, crf: 18 } },
     ],
+    getLiveStatus: (p) => {
+      const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
+      const bh = Math.round(clampNum(p.bh, -8, -30, 30, 0));
+      const rv = Math.round(clampNum(p.rv, 2, -15, 15, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const maxShift = Math.max(Math.abs(rh), Math.abs(bh));
+      const tierKey = maxShift <= 4 ? 'subtle' : maxShift >= 16 ? 'extreme' : 'bold';
+      const tierLabels = new Map<string, string>([
+        ['subtle', 'Subtle Lens'],
+        ['bold', 'Bold Fringe'],
+        ['extreme', 'Extreme 3D'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Bold Fringe';
+      const fmtSigned = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+      return `Chromatic Aberration · Red ${fmtSigned(rh)}px / Blue ${fmtSigned(bh)}px · Vertical ${fmtSigned(rv)}px (${tierLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
       const bh = Math.round(clampNum(p.bh, -8, -30, 30, 0));

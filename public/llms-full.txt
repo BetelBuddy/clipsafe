@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 436 static SEO/AEO routes (203 tools across 15 categories + 224 local workflow guides)
+Prerendered Coverage: 440 static SEO/AEO routes (203 tools across 15 categories + 228 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1030,6 +1030,22 @@ Open ClipSafe's Halftone Print tool (/app/halftone), drop in your video, pick on
 ### Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/dynamic-subject-zoom-punch-in-video-online-privately
 Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop in your video, pick one of 4 one-click presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—verify the live zoom factor and X/Y anchor readout, and export locally via FFmpeg.wasm Lanczos scaling with zero uploads.
+
+### Select Clips With Audio and Non-Solo Track Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-audio-clips-and-non-solo-track-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), click the Editor Tools overflow menu, and choose Select Clips With Audio (N) or Select Non-Solo Track Clips (N). Both actions are selection-only complements to Select Silent / Muted Clips and Select Clips on Solo Tracks—skipping locked tracks, sorting deterministically by track order, timeline start, and ID, and preserving your undo history.
+
+### Delete Long Clips (≥10s) in Your Browser Video Editor in One Undoable Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-long-clips-over-10-seconds-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), click the Editor Tools overflow menu, and choose Delete Long Clips (≥10s) (N). ClipSafe removes every unlocked clip with duration ≥ 10 seconds, skips locked tracks, cleans removed IDs from your selection, recalculates timeline duration, and pushes one single undoable snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.
+
+### Apply Chromatic Aberration (RGB Channel Split) to Video Online Without Uploading
+URL: https://clipsafe-edit.vercel.app/guides/apply-chromatic-aberration-rgb-split-video-online-privately
+Open ClipSafe's Chromatic Aberration tool (/app/chromatic-aberration), drop your video, and click one of 4 curated presets—Subtle Lens, Retro VHS Fringe, Music Video, or Extreme 3D—or fine-tune Red/Blue horizontal shift and vertical fringe sliders. ClipSafe renders the FFmpeg rgbashift filter locally via WebAssembly with zero file uploads.
+
+### Center Aspect Crop Video to 9:16 Vertical, 4:5 Portrait, or 1:1 Square Privately
+URL: https://clipsafe-edit.vercel.app/guides/center-aspect-crop-vertical-square-video-online-privately
+Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video, and pick one of 4 curated presets—TikTok / Reels Center (9:16), Instagram Portrait (4:5), Square Feed Center (1:1), or Vertical Left Subject (9:16)—then adjust the Horizontal Focus slider (0%–100%) if your subject is off-center. ClipSafe renders an even-pixel FFmpeg crop locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

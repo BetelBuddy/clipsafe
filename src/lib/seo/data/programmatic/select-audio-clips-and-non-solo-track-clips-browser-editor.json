@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-audio-clips-and-non-solo-track-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "select-audio-clips-and-non-solo-track-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-long-clips-over-10-seconds-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Long Clips (≥10s) Guide",
+  "title": "Select Clips With Audio & Non-Solo Track Clips in Browser Editor | ClipSafe",
+  "description": "Select every unlocked clip with active audible sound or every clip on non-solo tracks in deterministic chronological order without touching undo history—100% locally in your browser.",
+  "h1": "Select Clips With Audio and Non-Solo Track Clips in Your Browser Video Editor",
+  "subtitle": "Need to batch-level every audible video and audio clip, or isolate every clip outside your soloed stem? Select them in one click with locked-track protection and zero uploads.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), click the Editor Tools overflow menu, and choose Select Clips With Audio (N) or Select Non-Solo Track Clips (N). Both actions are selection-only complements to Select Silent / Muted Clips and Select Clips on Solo Tracks—skipping locked tracks, sorting deterministically by track order, timeline start, and ID, and preserving your undo history.",
+  "sourceFormat": "Multi-Track Timeline Mixing Audible Clips, Silent/Text Overlays, and Soloed vs Non-Solo Tracks",
+  "targetFormat": "Clean Multi-Clip Selection Ready for Bulk Volume, Fades, Color Labels, or Cleanup (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Isolating Audible Clips",
+      "from": "Shift-clicking every unmuted video and audio clip while carefully avoiding text, images, muted clips, and 0% volume clips",
+      "to": "One-click Select Clips With Audio (N) grabs every unlocked audible clip instantly"
+    },
+    {
+      "aspect": "Isolating Non-Solo Tracks",
+      "from": "Manually selecting every background or B-roll track whenever a dialogue track is soloed",
+      "to": "One-click Select Non-Solo Track Clips (N) selects every unlocked clip on non-solo tracks in track/time order"
+    },
+    {
+      "aspect": "Undo History & Locked Tracks",
+      "from": "Polluting Ctrl/Cmd+Z history with selection steps or accidentally selecting locked tracks",
+      "to": "Selection-only (0 history entries pushed) and strictly skips locked tracks"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips With Audio (N) excludes text clips, image clips, muted clips, and clips whose volume is effectively 0% (≤0.005).",
+    "Both menu items appear conditionally only when at least one matching unlocked clip exists on the timeline.",
+    "Locked tracks are always skipped so reference dialogue or music stems stay protected."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Inside ClipSafe's Timeline Editor (/editor), click the overflow menu button in the top toolbar."
+    },
+    {
+      "name": "Select Clips With Audio (N) or Non-Solo Track Clips (N)",
+      "text": "Click Select Clips With Audio (N) to highlight all unlocked audible clips, or Select Non-Solo Track Clips (N) to highlight all unlocked clips on tracks where Solo is off."
+    },
+    {
+      "name": "Apply bulk edits from the Multi-Clip Inspector",
+      "text": "Use the Inspector card to adjust volume, apply color labels, mute/unmute, or delete the selected clips in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Clips With Audio include video clips that have sound?",
+      "answer": "Yes. It selects all unlocked video and audio clips that are not muted and have positive volume (>0.5%), while skipping text, image, muted, and zero-volume clips."
+    },
+    {
+      "question": "Does Select Non-Solo Track Clips alter my undo history?",
+      "answer": "No. Both Select Clips With Audio and Select Non-Solo Track Clips are strictly selection-only and never push entries onto the undo stack."
+    },
+    {
+      "question": "What happens if no unlocked clips match?",
+      "answer": "Both actions cleanly return 0, preserve your existing selection, and emit a polite screen-reader announcement."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-long-clips-over-10-seconds-browser-video-editor",
+    "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+    "/guides/select-clips-on-muted-and-solo-tracks-browser-editor"
+  ]
+}
