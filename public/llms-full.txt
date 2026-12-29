@@ -12,7 +12,7 @@ ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video edit
 - **Zero-Key On-Device Whisper Auto-Captions & SRT**: Available by default in the Video Editor (`/editor`), Captions Pro (`/app/captions-pro`), and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
 - **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
 - **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in in both the Editor and standalone SmartCrop tool.
-- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
+- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, one-click Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
 - **Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
 - **WCAG 2.2 AA Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI (24×24px interactive targets, skip-to-content landmarks, reduced-motion support, single-character shortcut toggle, route-level ErrorBoundary resilience) and ultra-lightweight offline PWA (~430 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
@@ -261,6 +261,22 @@ ClipSafe removes the audio track from MP4, MOV, MKV, and WebM videos directly in
 ### Convert WebM to MP4 Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/convert-webm-to-mp4-in-browser
 ClipSafe converts WebM (VP8/VP9 + Opus) videos into universally playable H.264/AAC MP4 files directly inside your browser using local FFmpeg.wasm—with zero server uploads, no file-count limits, no watermarks, and full offline PWA support.
+
+### Detach Audio from Video in Your Browser (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/detach-audio-from-video-in-browser
+ClipSafe's multi-track browser video editor lets you detach audio from any video clip in one click: select a video clip, click Detach Audio in the Inspector, and ClipSafe mutes the original video clip while placing a synced audio clip on an unlocked audio track with identical trims, timing, speed, and fades—fully undoable in a single step and 100% private with zero uploads.
+
+### Extract a Thumbnail Frame from Video Free (Lossless PNG)
+URL: https://clipsafe-edit.vercel.app/guides/extract-thumbnail-frame-from-video-free
+ClipSafe lets you extract a crisp, lossless PNG thumbnail frame from any MP4, MOV, or WebM video directly in your browser: scrub or step 1 frame at a time with , and ., click the playhead timecode to jump to an exact timestamp (MM:SS or HH:MM:SS:FF), and click the Snapshot camera button to download a full-resolution PNG—100% locally with zero uploads.
+
+### Resize Video to 1080p or 720p Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/resize-video-to-1080p-or-720p-offline
+ClipSafe's Resize tool (/app/resize) scales 4K, 1440p, or non-standard videos to crisp 1080p (1920×1080), 720p (1280×720), 480p, or custom dimensions 100% locally in your browser via FFmpeg.wasm—preserving aspect ratio automatically, working offline as a lightweight PWA, and never uploading your footage.
+
+### Loop a Video Online Without Watermarks (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/loop-video-online-without-watermark
+ClipSafe's Loop tool (/app/loop) repeats any MP4, MOV, or WebM clip seamlessly (2×, 3×, 5×, or custom counts) 100% locally in your browser using FFmpeg.wasm—with zero uploads and zero watermarks. Need custom pacing or transitions between repeats? Open the multi-track Editor (/editor) and press Ctrl/Cmd+D to duplicate clips end-to-end.
 
 ## Complete Tool Catalog (203 Tools)
 

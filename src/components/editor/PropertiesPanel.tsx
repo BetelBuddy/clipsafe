@@ -1,6 +1,11 @@
 import { useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore, DEFAULT_CLIP_TRANSFORM, type TextClipConfig } from '@/stores/editorStore';
+import {
+  useEditorStore,
+  isMediaFileOffline,
+  DEFAULT_CLIP_TRANSFORM,
+  type TextClipConfig,
+} from '@/stores/editorStore';
 import { KeyframePropertyEditor } from './KeyframeTimeline';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,7 +17,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
-  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock,
+  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, VolumeX,
 } from 'lucide-react';
 import {
   clampTransitionDuration,
@@ -66,13 +71,15 @@ const AVAILABLE_FILTERS: Array<{
 export function PropertiesPanel() {
   const baseId = useId();
   const {
-    selection, clips, tracks, toggleTrackLock, updateClip, updateClipTransform,
+    selection, clips, tracks, mediaFiles, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
+    duplicateClip, detachAudioFromClip,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
       clips: s.clips,
       tracks: s.tracks,
+      mediaFiles: s.mediaFiles,
       toggleTrackLock: s.toggleTrackLock,
       updateClip: s.updateClip,
       updateClipTransform: s.updateClipTransform,
@@ -82,6 +89,8 @@ export function PropertiesPanel() {
       setClipVolume: s.setClipVolume,
       setClipSpeed: s.setClipSpeed,
       setClipTransition: s.setClipTransition,
+      duplicateClip: s.duplicateClip,
+      detachAudioFromClip: s.detachAudioFromClip,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
@@ -105,6 +114,8 @@ export function PropertiesPanel() {
   const transform = selectedClip.transform || DEFAULT_CLIP_TRANSFORM;
   const clipTrack = tracks.find((t) => t.id === selectedClip.trackId);
   const isLocked = Boolean(clipTrack?.locked);
+  const clipMedia = mediaFiles.find((m) => m.id === selectedClip.sourceFileId);
+  const isClipMediaOffline = isMediaFileOffline(clipMedia);
 
   return (
     <div className="h-full flex flex-col bg-card">
@@ -153,6 +164,42 @@ export function PropertiesPanel() {
             onChange={(e) => updateClip(clipId, { label: e.target.value }, false)}
             className="h-7 text-xs"
           />
+        </div>
+
+        {/* Pro NLE Clip Actions */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isLocked}
+            className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+            title="Duplicate clip (Ctrl/Cmd+D)"
+            aria-label="Duplicate clip"
+            onClick={() => duplicateClip(clipId)}
+          >
+            <Copy className="w-3 h-3" aria-hidden="true" />
+            Duplicate
+          </Button>
+          {selectedClip.type === 'video' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isLocked || isClipMediaOffline}
+              className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+              title={
+                isClipMediaOffline
+                  ? 'Relink offline media before detaching audio'
+                  : 'Detach audio onto an unlocked audio track and mute video clip'
+              }
+              aria-label="Detach audio from clip"
+              onClick={() => detachAudioFromClip(clipId)}
+            >
+              <VolumeX className="w-3 h-3" aria-hidden="true" />
+              Detach Audio
+            </Button>
+          )}
         </div>
 
         {/* Text Clip Editor (all 8 TextClipConfig fields) */}

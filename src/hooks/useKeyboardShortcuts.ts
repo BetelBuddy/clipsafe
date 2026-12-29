@@ -19,7 +19,7 @@ export const SHORTCUTS = [
   { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
-  { keys: ['Ctrl', 'D'], action: 'Duplicate selected' },
+  { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
   { keys: ['Ctrl', 'A'], action: 'Select all clips' },
@@ -198,10 +198,14 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Ctrl+D — duplicate
+      // Ctrl+D / Cmd+D — duplicate selected clip(s)
       if (ctrl && key === 'd') {
         e.preventDefault();
-        store.duplicateSelected();
+        if (store.selection.length === 1) {
+          store.duplicateClip(store.selection[0]);
+        } else {
+          store.duplicateSelected();
+        }
         return;
       }
 

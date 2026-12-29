@@ -1140,7 +1140,7 @@ const SnapGuideLine = memo(function SnapGuideLine({
 export function Timeline() {
   const {
     tracks, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
-    selectedClipId, clearSelection, splitClipAtPlayhead, duplicateSelected,
+    selectedClipId, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
   } = useEditorStore(
@@ -1156,6 +1156,7 @@ export function Timeline() {
       selectedClipId: s.selection.length === 1 && s.clips[s.selection[0]] ? s.selection[0] : null,
       clearSelection: s.clearSelection,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
+      duplicateClip: s.duplicateClip,
       duplicateSelected: s.duplicateSelected,
       deleteSelected: s.deleteSelected,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
@@ -1386,6 +1387,16 @@ export function Timeline() {
               onClick={() => trimClipEdge(selectedClipId, 'right', -0.5)}
             >
               <ArrowLeftToLine className="w-3 h-3" aria-hidden="true" />
+            </IconButton>
+            <div className="w-px h-3.5 bg-border mx-0.5" />
+            <IconButton
+              variant="ghost"
+              className="h-6 w-6"
+              aria-label="Duplicate selected clip"
+              title="Duplicate clip (Ctrl/Cmd+D)"
+              onClick={() => duplicateClip(selectedClipId)}
+            >
+              <Copy className="w-3 h-3" aria-hidden="true" />
             </IconButton>
           </div>
         )}

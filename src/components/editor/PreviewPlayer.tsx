@@ -12,7 +12,7 @@ import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import {
   Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
-  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2,
+  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2, Camera,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -137,16 +137,71 @@ const PreviewScrubSlider = memo(function PreviewScrubSlider({
 const PreviewTimecode = memo(function PreviewTimecode({
   effectiveDuration,
   fps,
+  setPlayhead,
 }: {
   effectiveDuration: number;
   fps: number;
+  setPlayhead: (t: number) => void;
 }) {
   const playhead = useEditorStore((s) => s.playhead);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const openEditor = () => {
+    setDraft(formatTimecode(playhead));
+    setEditing(true);
+  };
+
+  const commitTimecode = async () => {
+    const raw = draft;
+    setEditing(false);
+    try {
+      const { parseTimecodeInput } = await import('@/lib/frameSnapshot');
+      const parsed = parseTimecodeInput(raw, fps, effectiveDuration);
+      if (parsed !== null) {
+        setPlayhead(parsed);
+      }
+    } catch {
+      // Ignore lazy-load failure
+    }
+  };
+
   return (
     <>
-      <span id="timecode-display" data-testid="preview-timecode" className="font-mono text-3xs text-muted-foreground ml-1">
-        {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
-      </span>
+      {editing ? (
+        <input
+          type="text"
+          data-testid="timecode-jump-input"
+          aria-label="Jump to timecode"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => setEditing(false)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void commitTimecode();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              setEditing(false);
+            }
+          }}
+          autoFocus
+          className="h-6 min-h-[24px] w-28 ml-1 px-1.5 rounded border border-primary bg-background font-mono text-3xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        />
+      ) : (
+        <button
+          type="button"
+          id="timecode-display"
+          data-testid="preview-timecode"
+          aria-label="Jump to timecode"
+          title="Click to jump to timecode (SS, MM:SS, HH:MM:SS, or HH:MM:SS:FF)"
+          onClick={openEditor}
+          className="min-h-[24px] min-w-[24px] px-1 ml-1 rounded font-mono text-3xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {formatTimecode(playhead)} <span className="opacity-50">/ {formatTimecode(effectiveDuration)}</span>
+        </button>
+      )}
       <span id="timecode-frame" className="font-mono text-3xs text-muted-foreground/70 hidden sm:inline">
         · F{Math.floor(playhead * fps)}
       </span>
@@ -234,6 +289,8 @@ export function PreviewPlayer() {
   const [editingTextClipId, setEditingTextClipId] = useState<string | null>(null);
   const [editingTextDraft, setEditingTextDraft] = useState('');
   const [loadingSample, setLoadingSample] = useState(false);
+  const [capturingSnapshot, setCapturingSnapshot] = useState(false);
+  const [snapshotStatus, setSnapshotStatus] = useState('');
 
   const handleTrySampleVideo = useCallback(async () => {
     if (loadingSample) return;
@@ -424,7 +481,7 @@ export function PreviewPlayer() {
           active.sourceTime,
           active.clip.speed,
           baseVol * computeClipAudioFadeMultiplier(active.clip, currentPlayhead),
-          isTrackAudioMuted(active.track.id),
+          isTrackAudioMuted(active.track.id) || Boolean(active.clip.muted),
           currentRate,
           playing,
           timestamp,
@@ -708,6 +765,53 @@ export function PreviewPlayer() {
     }
     stageRef.current?.requestFullscreen().catch(() => {});
   }, []);
+
+  const handleCaptureSnapshot = useCallback(async () => {
+    if (capturingSnapshot) return;
+    setCapturingSnapshot(true);
+    try {
+      const activeVideoEl = primaryVisualClip
+        ? videoElsRef.current.get(primaryVisualClip.id) ?? null
+        : fallbackVideoRef.current;
+
+      const {
+        captureVideoFrameToPngBlob,
+        downloadPngBlob,
+        formatSnapshotTimecode,
+      } = await import('@/lib/frameSnapshot');
+
+      const blob = await captureVideoFrameToPngBlob(activeVideoEl, {
+        filter: activeVideoEl?.style.filter || undefined,
+      });
+
+      if (!blob) {
+        const msg = 'No active video frame available to capture';
+        setSnapshotStatus(msg);
+        toast.error(msg);
+        return;
+      }
+
+      const state = useEditorStore.getState();
+      const tc = formatSnapshotTimecode(state.playhead);
+      const filename = `${state.projectName || 'clipsafe'}-frame-${tc}.png`;
+      const downloaded = downloadPngBlob(blob, filename);
+      if (downloaded) {
+        const msg = `Saved PNG frame snapshot (${tc})`;
+        setSnapshotStatus(msg);
+        toast.success(msg);
+      } else {
+        const msg = 'Could not download frame snapshot';
+        setSnapshotStatus(msg);
+        toast.error(msg);
+      }
+    } catch {
+      const msg = 'Failed to capture video frame';
+      setSnapshotStatus(msg);
+      toast.error(msg);
+    } finally {
+      setCapturingSnapshot(false);
+    }
+  }, [capturingSnapshot, primaryVisualClip]);
 
   const showBlackFrame =
     hasClips &&
@@ -1149,9 +1253,15 @@ export function PreviewPlayer() {
               <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
 
-            <PreviewTimecode effectiveDuration={effectiveDuration} fps={fps} />
+            <PreviewTimecode effectiveDuration={effectiveDuration} fps={fps} setPlayhead={setPlayhead} />
 
             <div className="flex-1" />
+
+            {snapshotStatus && (
+              <span role="status" aria-live="polite" className="sr-only">
+                {snapshotStatus}
+              </span>
+            )}
 
             {shuttleIndicator && (
               <span
@@ -1190,6 +1300,17 @@ export function PreviewPlayer() {
                 aria-valuetext={`${Math.round(muted ? 0 : volume * 100)}%`}
               />
             </div>
+
+            <IconButton
+              variant="ghost"
+              className="h-7 w-7 min-h-[24px] min-w-[24px]"
+              aria-label="Capture current frame as PNG"
+              title="Snapshot current frame as PNG"
+              disabled={capturingSnapshot}
+              onClick={() => void handleCaptureSnapshot()}
+            >
+              <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
 
             <IconButton variant="ghost" className="h-7 w-7" aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>
               {isFullscreen ? <Minimize className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize className="w-3.5 h-3.5" aria-hidden="true" />}

@@ -81,6 +81,7 @@ export interface Clip {
   label: string;
   opacity: number;
   volume: number;
+  muted?: boolean;
   speed: number;
   fadeIn?: number;
   fadeOut?: number;
@@ -225,6 +226,8 @@ interface EditorState {
   selectAdjacentClip: (direction: 'prev' | 'next') => void;
   announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
+  detachAudioFromClip: (clipId: string) => string | null;
+  duplicateClip: (clipId: string) => string | null;
   duplicateSelected: () => void;
   deleteSelected: () => void;
   selectAll: () => void;
@@ -1233,9 +1236,144 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }));
   },
 
+  detachAudioFromClip: (clipId) => {
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip || clip.type !== 'video') return null;
+    const sourceTrack = state.tracks.find((t) => t.id === clip.trackId);
+    if (sourceTrack?.locked) return null;
+    const media = state.mediaFiles.find((m) => m.id === clip.sourceFileId);
+    if (isMediaFileOffline(media)) return null;
+
+    const audioClipId = genId();
+    const detachedVolume =
+      Number.isFinite(clip.volume) && clip.volume > 0
+        ? Math.min(2, clip.volume)
+        : 1;
+
+    set((s) => {
+      const current = s.clips[clipId];
+      if (!current || current.type !== 'video') return s;
+      const historyPatch = buildHistoryState(s, 'Detach audio');
+      const nextTracks = cloneTracks(s.tracks);
+      let audioTrack = nextTracks.find((t) => t.type === 'audio' && !t.locked);
+      if (!audioTrack) {
+        const count = nextTracks.filter((t) => t.type === 'audio').length + 1;
+        audioTrack = {
+          id: genId(),
+          type: 'audio',
+          label: `${defaultTrackPrefix('audio')}${count}`,
+          muted: false,
+          solo: false,
+          locked: false,
+          visible: true,
+          height: defaultTrackHeight('audio'),
+        };
+        nextTracks.push(audioTrack);
+      }
+
+      const mutedVideoClip: Clip = {
+        ...current,
+        muted: true,
+        volume: 0,
+      };
+
+      const detachedAudioClip: Clip = {
+        id: audioClipId,
+        trackId: audioTrack.id,
+        type: 'audio',
+        sourceFileId: current.sourceFileId,
+        sourceFileName: current.sourceFileName,
+        startOnTimeline: current.startOnTimeline,
+        trimStart: current.trimStart,
+        trimEnd: current.trimEnd,
+        duration: current.duration,
+        sourceDuration: current.sourceDuration,
+        filters: [],
+        color: 'hsl(142 71% 45%)',
+        label: `${current.label} (Audio)`,
+        opacity: 1,
+        volume: detachedVolume,
+        muted: false,
+        speed: current.speed,
+        fadeIn: current.fadeIn ?? 0,
+        fadeOut: current.fadeOut ?? 0,
+        transform: { ...DEFAULT_CLIP_TRANSFORM },
+      };
+
+      const nextDuration = Math.max(
+        s.duration,
+        detachedAudioClip.startOnTimeline + detachedAudioClip.duration + 10,
+      );
+
+      return {
+        ...historyPatch,
+        tracks: nextTracks,
+        clips: {
+          ...s.clips,
+          [clipId]: mutedVideoClip,
+          [audioClipId]: detachedAudioClip,
+        },
+        selection: [audioClipId],
+        duration: nextDuration,
+        liveAnnouncement: `Detached audio from ${current.label} onto track ${audioTrack.label}`,
+      };
+    });
+
+    return audioClipId;
+  },
+
+  duplicateClip: (clipId) => {
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip) return null;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return null;
+
+    const newId = genId();
+    set((s) => {
+      const current = s.clips[clipId];
+      if (!current) return s;
+      const currentTrack = s.tracks.find((t) => t.id === current.trackId);
+      if (currentTrack?.locked) return s;
+
+      const historyPatch = buildHistoryState(s, 'Duplicate clip');
+      const cloned: Clip = {
+        ...current,
+        id: newId,
+        startOnTimeline: current.startOnTimeline + current.duration,
+        filters: current.filters.map((f) => ({
+          ...f,
+          id: genId(),
+          params: { ...f.params },
+        })),
+        transform: current.transform ? { ...current.transform } : undefined,
+        textContent: current.textContent ? { ...current.textContent } : undefined,
+      };
+      const nextDuration = Math.max(
+        s.duration,
+        cloned.startOnTimeline + cloned.duration + 10,
+      );
+
+      return {
+        ...historyPatch,
+        clips: { ...s.clips, [newId]: cloned },
+        selection: [newId],
+        duration: nextDuration,
+        liveAnnouncement: `Duplicated ${current.label}`,
+      };
+    });
+
+    return newId;
+  },
+
   duplicateSelected: () => {
     const s = get();
     if (s.selection.length === 0) return;
+    if (s.selection.length === 1) {
+      s.duplicateClip(s.selection[0]);
+      return;
+    }
     const unlockedClips = s.selection
       .map((id) => s.clips[id])
       .filter((clip): clip is Clip => {
@@ -1248,17 +1386,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     s.pushHistory('Duplicate clips');
     const newClips: Record<string, Clip> = {};
     const newSelection: string[] = [];
+    let maxEnd = s.duration;
     for (const clip of unlockedClips) {
       const newId = genId();
+      const startOnTimeline = clip.startOnTimeline + clip.duration;
       newClips[newId] = {
         ...clip,
         id: newId,
-        startOnTimeline: clip.startOnTimeline + clip.duration + 0.2,
+        startOnTimeline,
         filters: clip.filters.map((f) => ({ ...f, id: genId(), params: { ...f.params } })),
+        transform: clip.transform ? { ...clip.transform } : undefined,
+        textContent: clip.textContent ? { ...clip.textContent } : undefined,
       };
+      maxEnd = Math.max(maxEnd, startOnTimeline + clip.duration + 10);
       newSelection.push(newId);
     }
-    set((st) => ({ clips: { ...st.clips, ...newClips }, selection: newSelection }));
+    set((st) => ({
+      clips: { ...st.clips, ...newClips },
+      selection: newSelection,
+      duration: maxEnd,
+    }));
   },
 
   deleteSelected: () => {

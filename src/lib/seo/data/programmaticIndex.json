@@ -350,5 +350,49 @@
     "subtitle": "Turn Chrome screen recordings and VP8/VP9 .webm files into universally compatible H.264/AAC .mp4 videos—100% locally with zero uploads.",
     "sourceFormat": "WebM (VP8 / VP9 + Opus)",
     "targetFormat": "Universal MP4 (H.264 + AAC, Zero Uploads)"
+  },
+  {
+    "path": "/guides/detach-audio-from-video-in-browser",
+    "routeType": "guides",
+    "slug": "detach-audio-from-video-in-browser",
+    "title": "Detach Audio from Video in Your Browser Free (No Upload, Multi-Track) | ClipSafe",
+    "description": "Separate the audio track from any video clip onto its own unlocked timeline audio track in one click—muting the video clip while keeping trims, speed, and fades synced. 100% browser-local with zero uploads.",
+    "h1": "Detach Audio from Video in Your Browser (100% Private)",
+    "subtitle": "Split video sound onto an independent timeline audio track for J-cuts, L-cuts, voiceover mixing, and fades—without uploading your footage.",
+    "sourceFormat": "Muxed Video Clip (Video + Audio)",
+    "targetFormat": "Muted Video Clip + Independent Audio Track Clip"
+  },
+  {
+    "path": "/guides/extract-thumbnail-frame-from-video-free",
+    "routeType": "guides",
+    "slug": "extract-thumbnail-frame-from-video-free",
+    "title": "Extract Thumbnail Frame from Video Free (Lossless PNG, No Upload) | ClipSafe",
+    "description": "Grab a full-resolution, lossless PNG frame snapshot at the exact playhead timestamp in your browser—with 1-frame stepping (, / .) and click-to-jump timecode input. Zero uploads, no watermarks.",
+    "h1": "Extract a Thumbnail Frame from Video Free (Lossless PNG)",
+    "subtitle": "Step frame-by-frame or jump to an exact timecode and download a crisp, full-resolution PNG still directly from your browser.",
+    "sourceFormat": "MP4 / MOV / WebM Video Frame",
+    "targetFormat": "Full-Resolution Lossless PNG Snapshot"
+  },
+  {
+    "path": "/guides/resize-video-to-1080p-or-720p-offline",
+    "routeType": "guides",
+    "slug": "resize-video-to-1080p-or-720p-offline",
+    "title": "Resize Video to 1080p or 720p Offline Free (No Upload, Private) | ClipSafe",
+    "description": "Downscale 4K or oversized videos to crisp 1080p (1920×1080), 720p (1280×720), or custom dimensions offline in your browser with local FFmpeg.wasm. Zero uploads, zero watermarks.",
+    "h1": "Resize Video to 1080p or 720p Offline in Your Browser",
+    "subtitle": "Scale 4K camera clips and screen recordings to clean 1080p, 720p, or custom resolutions locally with FFmpeg.wasm—even without internet.",
+    "sourceFormat": "4K / Oversized MP4, MOV, or WebM",
+    "targetFormat": "1080p (1920×1080) or 720p (1280×720) MP4"
+  },
+  {
+    "path": "/guides/loop-video-online-without-watermark",
+    "routeType": "guides",
+    "slug": "loop-video-online-without-watermark",
+    "title": "Loop Video Online Without Watermark (Free, No Upload, Private) | ClipSafe",
+    "description": "Repeat any MP4, MOV, or WebM clip 2×, 3×, 5×, or custom loop counts cleanly in your browser with local FFmpeg.wasm—or duplicate clips with Ctrl/Cmd+D in the multi-track Editor. Zero uploads, zero watermarks.",
+    "h1": "Loop a Video Online Without Watermarks (100% Private)",
+    "subtitle": "Repeat short clips seamlessly for Reels, Shorts, product demos, and ambient backgrounds directly in your browser with zero uploads.",
+    "sourceFormat": "Short Video Clip (MP4 / MOV / WebM)",
+    "targetFormat": "Seamless Looped MP4 Video (No Watermark)"
   }
 ]
