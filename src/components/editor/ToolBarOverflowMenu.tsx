@@ -33,6 +33,10 @@ import {
   getTransitionPreset,
   type TransitionPresetId,
 } from '@/lib/transitionCurves';
+import {
+  computeMediaBinStats,
+  type OrganizerTrack,
+} from '@/lib/mediaBinOrganizer';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
@@ -115,6 +119,29 @@ function toGapCleanerTracks(
   }));
 }
 
+function toOrganizerTracks(
+  tracks: readonly { id: string; label?: string }[],
+  clips: Record<string, { id: string; trackId: string; sourceFileId?: string }>,
+): OrganizerTrack[] {
+  const clipsByTrack = new Map<string, Array<{ id: string; mediaId?: string }>>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push({
+      id: clip.id,
+      mediaId: clip.sourceFileId,
+    });
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
 export function ToolBarOverflowMenu({
   isCloudAiActive,
   onTogglePlay,
@@ -132,6 +159,7 @@ export function ToolBarOverflowMenu({
   const [selectedTransitionPresetId, setSelectedTransitionPresetId] =
     useState<TransitionPresetId>('film-dissolve');
   const [transitionFeedback, setTransitionFeedback] = useState<string>('');
+  const [mediaBinCleanupFeedback, setMediaBinCleanupFeedback] = useState<string>('');
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
@@ -144,6 +172,7 @@ export function ToolBarOverflowMenu({
     setClipChromaKey, setClipShapeMask, applySmartReframeToClip,
     gapCleanerTotalGaps, gapCleanerUnlockedGaps, gapCleanerGapDurationSec, gapCleanerFlashFrames, gapCleanerUnlockedFlashFrames, gapCleanerHeadline,
     transitionReadyCutCount, transitionSkippedShortCount, transitionLockedTrackCount,
+    mediaBinTotalCount, mediaBinUsedCount, mediaBinUnusedCount, mediaBinUnusedDurationSec, mediaBinSummary,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -795,6 +824,10 @@ export function ToolBarOverflowMenu({
         const unlockedGaps = allGaps.filter((g) => !g.locked).length;
         const unlockedFlash = allFlash.filter((f) => !f.locked).length;
         const transitionPlan = computeAdjacentTransitionPlan(cleanerTracks, 'film-dissolve');
+        const mediaStats = computeMediaBinStats(
+          s.mediaFiles,
+          toOrganizerTracks(s.tracks, s.clips),
+        );
         return {
           gapCleanerTotalGaps: report.totalGaps,
           gapCleanerUnlockedGaps: unlockedGaps,
@@ -805,6 +838,11 @@ export function ToolBarOverflowMenu({
           transitionReadyCutCount: transitionPlan.appliedCount,
           transitionSkippedShortCount: transitionPlan.skippedShortCount,
           transitionLockedTrackCount: transitionPlan.skippedLockedTrackIds.length,
+          mediaBinTotalCount: mediaStats.totalCount,
+          mediaBinUsedCount: mediaStats.usedCount,
+          mediaBinUnusedCount: mediaStats.unusedCount,
+          mediaBinUnusedDurationSec: mediaStats.unusedDurationSec,
+          mediaBinSummary: mediaStats.summary,
         };
       })(),
     })),
@@ -1168,6 +1206,22 @@ export function ToolBarOverflowMenu({
       liveAnnouncement: message,
     });
     setTransitionFeedback(message);
+    toast.success(message);
+  };
+
+  const handleCleanUnusedMediaBin = () => {
+    const removed = removeUnusedMedia();
+    if (removed === 0) {
+      const noOpMessage = 'No unused media assets to remove';
+      setMediaBinCleanupFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+    const assetWord = removed === 1 ? 'asset' : 'assets';
+    const message = `Removed ${removed} unused media ${assetWord}`;
+    setMediaBinCleanupFeedback(message);
+    useEditorStore.setState({ liveAnnouncement: message });
     toast.success(message);
   };
 
@@ -2475,6 +2529,37 @@ export function ToolBarOverflowMenu({
         >
           <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Apply to Adjacent Cuts{transitionReadyCutCount > 0 ? ` (${transitionReadyCutCount})` : ''}
+        </DropdownMenuItem>
+      </div>
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="media-bin-cleanup-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Media Bin Smart Cleanup
+        </DropdownMenuLabel>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="media-bin-cleanup-status"
+          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+        >
+          {mediaBinCleanupFeedback || mediaBinSummary}
+          {!mediaBinCleanupFeedback && mediaBinTotalCount > 0 && (
+            <span className="block text-[10px] opacity-80">
+              {mediaBinUsedCount} in timeline · {mediaBinUnusedCount} unused
+              {mediaBinUnusedDurationSec > 0 ? ` (${mediaBinUnusedDurationSec}s)` : ''}
+            </span>
+          )}
+        </div>
+        <DropdownMenuItem
+          disabled={mediaBinUnusedCount === 0}
+          onSelect={handleCleanUnusedMediaBin}
+          data-testid="media-bin-remove-unused"
+          aria-label="Remove Unused Media"
+        >
+          <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clean Up Unused Assets{mediaBinUnusedCount > 0 ? ` (${mediaBinUnusedCount})` : ''}
         </DropdownMenuItem>
       </div>
 
