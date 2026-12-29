@@ -27,6 +27,8 @@ export const SHORTCUTS = [
   { keys: ['I'], action: 'Set In point at playhead (Editor)' },
   { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
   { keys: ['Alt', 'X'], action: 'Clear In/Out export range' },
+  { keys: [';'], action: 'Lift In/Out range (leave gap)' },
+  { keys: ["'"], action: 'Extract In/Out range (ripple close gap)' },
   { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
@@ -251,8 +253,26 @@ export function useKeyboardShortcuts() {
       // Alt+X — clear In/Out export range
       if (e.altKey && !ctrl && key === 'x') {
         e.preventDefault();
-        store.clearInOutRange();
+        store.clearInOutPoints();
         return;
+      }
+
+      // ; — Pro NLE Lift In/Out range (leaves gap; WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === ';' && !ctrl && !e.altKey && !e.shiftKey) {
+        if (store.inPoint !== null && store.outPoint !== null && store.outPoint > store.inPoint) {
+          e.preventDefault();
+          store.liftRange(store.inPoint, store.outPoint);
+          return;
+        }
+      }
+
+      // ' — Pro NLE Extract In/Out range (closes gap via ripple; WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === "'" && !ctrl && !e.altKey && !e.shiftKey) {
+        if (store.inPoint !== null && store.outPoint !== null && store.outPoint > store.inPoint) {
+          e.preventDefault();
+          store.extractRange(store.inPoint, store.outPoint);
+          return;
+        }
       }
 
       // Shift+Delete/Backspace — ripple delete selected clip(s)

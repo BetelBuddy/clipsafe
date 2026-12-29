@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatTimecode } from '@/lib/formatBytes';
+import { computeMulticamAlignment } from '@/lib/multicamSync';
 import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
@@ -84,6 +85,7 @@ export function ToolBarOverflowMenu({
     hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, unmutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, withAudioUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, visibleTrackClipsCount, mutedTrackClipsCount, unmutedTrackClipsCount, soloTrackClipsCount, nonSoloTrackClipsCount, offlineMediaClipsCount, onlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
     selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
+    syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -673,6 +675,11 @@ export function ToolBarOverflowMenu({
       })(),
       createCompoundClip: s.createCompoundClip,
       breakApartCompoundClip: s.breakApartCompoundClip,
+      syncMulticamClips: s.syncMulticamClips,
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+      liftRange: s.liftRange,
+      extractRange: s.extractRange,
     })),
   );
 
@@ -697,6 +704,46 @@ export function ToolBarOverflowMenu({
     }
     return count;
   });
+
+  const handleSyncMulticamAngles = () => {
+    const state = useEditorStore.getState();
+    const lockedIds = new Set(state.tracks.filter((t) => t.locked).map((t) => t.id));
+    const mediaById = new Map(state.mediaFiles.map((m) => [m.id, m]));
+    const selectedClips = state.selection
+      .filter((id) => Object.hasOwn(state.clips, id))
+      .map((id) => state.clips[id])
+      .filter((c) => !lockedIds.has(c.trackId));
+    if (selectedClips.length < 2) return;
+
+    const tracks = selectedClips.map((c) => {
+      const media = c.sourceFileId ? mediaById.get(c.sourceFileId) : undefined;
+      const wf = Array.isArray(media?.waveform) && media.waveform.length > 0
+        ? Float32Array.from(media.waveform)
+        : new Float32Array(0);
+      return {
+        clipId: c.id,
+        startTime: c.startOnTimeline,
+        envelope: wf,
+      };
+    });
+
+    const alignment = computeMulticamAlignment(tracks, 0.05, 15);
+    const offsetEntries: Array<[string, number]> = alignment.map((r) => [r.clipId, r.deltaSeconds]);
+    const offsetsByClipId = Object.fromEntries(offsetEntries);
+    const moved = syncMulticamClips(
+      selectedClips.map((c) => c.id),
+      offsetsByClipId,
+    );
+    const message =
+      moved > 0
+        ? `Synced ${selectedClips.length} multi-cam angles`
+        : `Multi-cam angles (${selectedClips.length}) are already aligned`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
+
+  const hasValidThreePointRange =
+    inPoint !== null && outPoint !== null && outPoint > inPoint;
 
   const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
     const state = useEditorStore.getState();
@@ -856,6 +903,42 @@ export function ToolBarOverflowMenu({
         Split all tracks at playhead
         <DropdownMenuShortcut>⇧⌘K</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {selectedUnlockedClipsCount >= 2 && (
+        <DropdownMenuItem onSelect={handleSyncMulticamAngles}>
+          <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Sync Multi-Cam Angles ({selectedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasValidThreePointRange && (
+        <>
+          <DropdownMenuItem
+            onSelect={() => {
+              if (inPoint === null || outPoint === null) return;
+              const affected = liftRange(inPoint, outPoint);
+              if (affected > 0) {
+                toast.success(`Lifted In/Out range across ${affected} ${affected === 1 ? 'clip' : 'clips'}`);
+              }
+            }}
+          >
+            <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+            Lift In/Out Range
+            <DropdownMenuShortcut>;</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              if (inPoint === null || outPoint === null) return;
+              const affected = extractRange(inPoint, outPoint);
+              if (affected > 0) {
+                toast.success(`Extracted In/Out range and closed gap`);
+              }
+            }}
+          >
+            <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+            Extract In/Out Range
+            <DropdownMenuShortcut>&apos;</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </>
+      )}
       {selectedUnlockedClipsCount >= 2 && (
         <DropdownMenuItem
           onSelect={() => {

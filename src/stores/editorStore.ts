@@ -466,6 +466,8 @@ interface EditorState {
   skimmerTime: number | null;
   skimmerEnabled: boolean;
   proxyMode: boolean;
+  activeMulticamAngle: number;
+  gangSyncEnabled: boolean;
   // Named timeline chapter markers
   chapters: TimelineChapter[];
   // In/Out export range markers (seconds, null when unset)
@@ -694,6 +696,15 @@ interface EditorState {
   rollEdit: (leftClipId: string, rightClipId: string, deltaSec: number) => boolean;
   createCompoundClip: (clipIds?: string[], name?: string) => string | null;
   breakApartCompoundClip: (compoundClipId: string) => number;
+  // Multi-cam sync & angle switching
+  syncMulticamClips: (clipIds: string[], offsetsByClipId: Record<string, number>) => number;
+  setActiveMulticamAngle: (angleIndex: number) => void;
+  // Pro 3-point editing & Source/Program gang sync
+  clearInOutPoints: () => void;
+  liftRange: (start: number, end: number) => number;
+  extractRange: (start: number, end: number) => number;
+  insertGapOrRippleShift: (atTime: number, duration: number) => number;
+  toggleGangSync: () => void;
   // Chapters
   addChapter: (time: number, label?: string, color?: string) => string;
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
@@ -895,6 +906,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   skimmerTime: null,
   skimmerEnabled: true,
   proxyMode: false,
+  activeMulticamAngle: 0,
+  gangSyncEnabled: false,
   chapters: [],
   inPoint: null,
   outPoint: null,
@@ -6381,6 +6394,351 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  clearInOutPoints: () => {
+    get().clearInOutRange();
+  },
+
+  toggleGangSync: () => {
+    const next = !get().gangSyncEnabled;
+    set({
+      gangSyncEnabled: next,
+      liveAnnouncement: next
+        ? 'Source/Program Gang Sync enabled'
+        : 'Source/Program Gang Sync disabled',
+    });
+  },
+
+  setActiveMulticamAngle: (angleIndex) => {
+    if (!Number.isFinite(angleIndex)) return;
+    const clamped = Math.max(0, Math.min(15, Math.trunc(angleIndex)));
+    if (get().activeMulticamAngle === clamped) return;
+    set({
+      activeMulticamAngle: clamped,
+      liveAnnouncement: `Switched to Multi-Cam Angle ${clamped + 1}`,
+    });
+  },
+
+  syncMulticamClips: (clipIds, offsetsByClipId) => {
+    const s = get();
+    if (!Array.isArray(clipIds) || clipIds.length === 0 || !offsetsByClipId) {
+      return 0;
+    }
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const offsetMap = new Map<string, number>();
+    for (const [id, rawOffset] of Object.entries(offsetsByClipId)) {
+      if (Object.hasOwn(offsetsByClipId, id) && Number.isFinite(rawOffset)) {
+        offsetMap.set(id, rawOffset);
+      }
+    }
+
+    const seen = new Set<string>();
+    const targetClips: Clip[] = [];
+    for (const id of clipIds) {
+      if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+      seen.add(id);
+      const clip = s.clips[id];
+      if (!clip || lockedTrackIds.has(clip.trackId)) continue;
+      targetClips.push(clip);
+    }
+
+    if (targetClips.length === 0) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const rawTargets = targetClips.map((clip) => {
+      const offset = offsetMap.get(clip.id) ?? 0;
+      return {
+        clip,
+        rawStart: clip.startOnTimeline + offset,
+      };
+    });
+
+    let minStart = Infinity;
+    for (const item of rawTargets) {
+      if (item.rawStart < minStart) {
+        minStart = item.rawStart;
+      }
+    }
+    const groupShift = Number.isFinite(minStart) && minStart < 0 ? -minStart : 0;
+
+    const nextClipMap = new Map<string, Clip>(Object.entries(s.clips));
+    let movedCount = 0;
+
+    for (const item of rawTargets) {
+      const alignedStart = Math.max(0, round3(item.rawStart + groupShift));
+      if (Math.abs(alignedStart - item.clip.startOnTimeline) > 1e-6) {
+        movedCount += 1;
+        nextClipMap.set(item.clip.id, {
+          ...cloneSingleClip(item.clip),
+          startOnTimeline: alignedStart,
+        });
+      }
+    }
+
+    if (movedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Sync multi-cam clips');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Synced ${targetClips.length} multi-cam ${targetClips.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return movedCount;
+  },
+
+  liftRange: (start, end) => {
+    const s = get();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    const rangeStart = Math.max(0, Math.min(start, end));
+    const rangeEnd = Math.max(0, Math.max(start, end));
+    if (rangeEnd - rangeStart <= 1e-6) return 0;
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const nextClipMap = new Map<string, Clip>();
+    const removedIds = new Set<string>();
+    let affectedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      const clipStart = clip.startOnTimeline;
+      const clipEnd = clipStart + Math.max(0, clip.duration);
+      const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+      if (clipEnd <= rangeStart + 1e-6 || clipStart >= rangeEnd - 1e-6) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      affectedCount += 1;
+
+      if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        removedIds.add(id);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        const rightDur = round3(clipEnd - rangeEnd);
+        const leftClip: Clip = {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        };
+        const rightId = genId();
+        const rightClip: Clip = {
+          ...cloneSingleClip(clip),
+          id: rightId,
+          startOnTimeline: round3(rangeEnd),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        };
+        nextClipMap.set(id, leftClip);
+        nextClipMap.set(rightId, rightClip);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        });
+        continue;
+      }
+
+      const rightDur = round3(clipEnd - rangeEnd);
+      nextClipMap.set(id, {
+        ...cloneSingleClip(clip),
+        startOnTimeline: round3(rangeEnd),
+        trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+        duration: rightDur,
+      });
+    }
+
+    if (affectedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Lift range');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && nextClipMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Lifted ${round3(rangeEnd - rangeStart)}s range across ${affectedCount} ${affectedCount === 1 ? 'clip' : 'clips'}`,
+    });
+    return affectedCount;
+  },
+
+  extractRange: (start, end) => {
+    const s = get();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    const rangeStart = Math.max(0, Math.min(start, end));
+    const rangeEnd = Math.max(0, Math.max(start, end));
+    const gap = rangeEnd - rangeStart;
+    if (gap <= 1e-6) return 0;
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const nextClipMap = new Map<string, Clip>();
+    const removedIds = new Set<string>();
+    let affectedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      const clipStart = clip.startOnTimeline;
+      const clipEnd = clipStart + Math.max(0, clip.duration);
+      const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+      if (clipEnd <= rangeStart + 1e-6) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      if (clipStart >= rangeEnd - 1e-6) {
+        affectedCount += 1;
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: Math.max(0, round3(clipStart - gap)),
+        });
+        continue;
+      }
+
+      affectedCount += 1;
+
+      if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        removedIds.add(id);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        const rightDur = round3(clipEnd - rangeEnd);
+        const leftClip: Clip = {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        };
+        const rightId = genId();
+        const rightClip: Clip = {
+          ...cloneSingleClip(clip),
+          id: rightId,
+          startOnTimeline: round3(rangeStart),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        };
+        nextClipMap.set(id, leftClip);
+        nextClipMap.set(rightId, rightClip);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        });
+        continue;
+      }
+
+      const rightDur = round3(clipEnd - rangeEnd);
+      nextClipMap.set(id, {
+        ...cloneSingleClip(clip),
+        startOnTimeline: round3(rangeStart),
+        trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+        duration: rightDur,
+      });
+    }
+
+    if (affectedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Extract range');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && nextClipMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Extracted ${round3(gap)}s range and closed gap across ${affectedCount} ${affectedCount === 1 ? 'clip' : 'clips'}`,
+    });
+    return affectedCount;
+  },
+
+  insertGapOrRippleShift: (atTime, duration) => {
+    const s = get();
+    if (!Number.isFinite(atTime) || !Number.isFinite(duration) || duration <= 1e-6) {
+      return 0;
+    }
+    const pivot = Math.max(0, atTime);
+    const shift = Math.round(duration * 1000) / 1000;
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const nextClipMap = new Map<string, Clip>();
+    let shiftedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && clip.startOnTimeline >= pivot - 1e-6) {
+        shiftedCount += 1;
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: round3(clip.startOnTimeline + shift),
+        });
+      } else {
+        nextClipMap.set(id, clip);
+      }
+    }
+
+    if (shiftedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Insert gap');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Inserted ${shift}s gap at ${formatChapterTimestamp(pivot)} (shifted ${shiftedCount} ${shiftedCount === 1 ? 'clip' : 'clips'})`,
+    });
+    return shiftedCount;
+  },
+
   setActiveTool: (tool) => {
     if (!VALID_EDITOR_TOOL_MODE_SET.has(tool)) return;
     const prev = get().activeTool;
@@ -6949,6 +7307,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       skimmerTime: null,
       skimmerEnabled: true,
       proxyMode: false,
+      activeMulticamAngle: 0,
+      gangSyncEnabled: false,
       chapters: [],
       inPoint: null,
       outPoint: null,

@@ -86,7 +86,17 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const [showScopes, setShowScopes] = useState<boolean>(initialState.presetId === 'color');
   const [showAudioMeter, setShowAudioMeter] = useState<boolean>(initialState.presetId === 'audio');
   const [showKeyframeGraph, setShowKeyframeGraph] = useState<boolean>(false);
-  const { proxyMode, toggleProxyMode, readyProxyCount, generatingProxyCount } = useEditorStore(
+  const {
+    proxyMode,
+    toggleProxyMode,
+    readyProxyCount,
+    generatingProxyCount,
+    gangSyncEnabled,
+    toggleGangSync,
+    inPoint,
+    outPoint,
+    clearInOutPoints,
+  } = useEditorStore(
     useShallow((s) => {
       let ready = 0;
       let generating = 0;
@@ -99,6 +109,11 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         toggleProxyMode: s.toggleProxyMode,
         readyProxyCount: ready,
         generatingProxyCount: generating,
+        gangSyncEnabled: s.gangSyncEnabled,
+        toggleGangSync: s.toggleGangSync,
+        inPoint: s.inPoint,
+        outPoint: s.outPoint,
+        clearInOutPoints: s.clearInOutPoints,
       };
     }),
   );
@@ -465,6 +480,47 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           >
             <span>Meter</span>
           </button>
+          <button
+            type="button"
+            data-testid="gang-sync-toggle"
+            aria-pressed={gangSyncEnabled}
+            aria-label={
+              gangSyncEnabled
+                ? 'Disable Source/Program Gang Sync'
+                : 'Enable Source/Program Gang Sync'
+            }
+            title="Toggle Source/Program dual-monitor gang sync"
+            onClick={toggleGangSync}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              gangSyncEnabled
+                ? 'border-primary/60 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>Gang Sync</span>
+          </button>
+          {(inPoint !== null || outPoint !== null) && (
+            <span
+              data-testid="studio-inout-badge"
+              className="h-6 px-2 rounded border border-primary/40 bg-primary/10 text-3xs font-mono text-foreground inline-flex items-center gap-1.5"
+            >
+              <span>
+                In {inPoint !== null ? `${inPoint.toFixed(1)}s` : '—'} / Out{' '}
+                {outPoint !== null ? `${outPoint.toFixed(1)}s` : '—'}
+              </span>
+              <button
+                type="button"
+                data-testid="clear-inout-badge-btn"
+                aria-label="Clear In/Out points"
+                title="Clear In/Out points (Alt+X)"
+                onClick={clearInOutPoints}
+                className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded px-0.5"
+              >
+                ×
+              </button>
+            </span>
+          )}
           <button
             type="button"
             data-testid="proxy-mode-toggle"
