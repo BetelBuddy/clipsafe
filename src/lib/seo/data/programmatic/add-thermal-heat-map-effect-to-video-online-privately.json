@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-thermal-heat-map-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-thermal-heat-map-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/thermal",
+  "ctaLabel": "Open Thermal / Heat Map Tool",
+  "secondaryCtaPath": "/guides/upscale-video-2x-lanczos-presets-online-privately",
+  "secondaryCtaLabel": "Upscale Video 2× with Presets Guide",
+  "title": "Add Thermal Heat Map Effect to Video Online Privately | ClipSafe",
+  "description": "Transform video luminance into false-color infrared heat-map palettes with 4 curated presets (Classic Inferno, Infrared Magma, High-Contrast Plasma, Scientific Viridis) and live status readouts—100% locally in your browser.",
+  "h1": "Add a Thermal Heat Map Effect to Video Privately in Your Browser",
+  "subtitle": "Convert any clip into false-color infrared thermal imaging using 4 one-click palette & contrast presets and a live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video, and click one of 4 curated presets—Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—while checking the live status readout for palette and contrast tier. ClipSafe renders the false-color thermal video 100% locally in your browser via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Standard Daytime, Nighttime, or Action Video Clip (MP4, MOV, WebM)",
+  "targetFormat": "False-Color Infrared Thermal Heat-Map Video (Inferno, Magma, Plasma, Viridis, Turbo — 100% Local)",
+  "comparison": [
+    {
+      "aspect": "Fast Palette Selection",
+      "from": "Guessing FFmpeg pseudocolor palette names and contrast values manually",
+      "to": "4 one-click aria-pressed presets (Classic Inferno, Infrared Magma, High-Contrast Plasma, Scientific Viridis) with instant live readout"
+    },
+    {
+      "aspect": "Privacy & File Handling",
+      "from": "Uploading raw footage to cloud filter apps with file-size limits or watermarks",
+      "to": "100% client-side FFmpeg.wasm processing—your video never leaves your device"
+    },
+    {
+      "aspect": "Contrast Calibration",
+      "from": "Flat or clipped false-color heat maps without feedback before rendering",
+      "to": "Live status readout reports exact palette name, contrast multiplier, and heat intensity tier before export"
+    }
+  ],
+  "pitfalls": [
+    "Very dark or flat-lit clips benefit from Infrared Magma (1.35×) or High-Contrast Plasma (1.55×) to separate warm highlights from cool shadows.",
+    "Scientific Viridis uses a perceptually uniform blue-to-yellow gradient ideal for technical explainers and data-style visuals.",
+    "Even-dimension enforcement is applied automatically so H.264/MP4 playback remains compatible across all players."
+  ],
+  "howTo": [
+    {
+      "name": "Open Thermal / Heat Map in ClipSafe",
+      "text": "Navigate to /app/thermal and drop or select your MP4, MOV, or WebM video."
+    },
+    {
+      "name": "Pick a curated thermal preset",
+      "text": "Click Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis and verify the live status readout."
+    },
+    {
+      "name": "Fine-tune contrast and export locally",
+      "text": "Adjust Thermal Contrast if needed, then render and download your thermal video with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which thermal heat-map presets are included in ClipSafe?",
+      "answer": "ClipSafe includes 4 one-click presets: Classic Inferno (1.15× contrast), Infrared Magma (1.35×), High-Contrast Plasma (1.55×), and Scientific Viridis (1.05×), plus manual Turbo palette access."
+    },
+    {
+      "question": "Are my videos uploaded to a server to apply the thermal effect?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm locally inside your browser so your footage stays private on your device."
+    },
+    {
+      "question": "Does the thermal tool keep the original audio track?",
+      "answer": "Yes. Audio is preserved alongside the processed false-color thermal video stream."
+    }
+  ],
+  "relatedPaths": [
+    "/app/thermal",
+    "/guides/add-night-vision-effect-to-video-online-privately",
+    "/guides/apply-duotone-color-effect-to-video-online-privately",
+    "/editor"
+  ]
+}

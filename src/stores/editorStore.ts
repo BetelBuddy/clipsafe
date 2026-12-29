@@ -113,6 +113,10 @@ export function hasModifiedClipFlip(clip: Clip): boolean {
   return Boolean(clip.transform?.flipH) || Boolean(clip.transform?.flipV);
 }
 
+export function hasModifiedClipVolume(clip: Clip): boolean {
+  return Math.abs((clip.volume ?? 1) - 1) > 0.005;
+}
+
 export function hasModifiedClipTransform(clip: Clip): boolean {
   if ((clip.opacity ?? 1) !== 1) return true;
   const t = clip.transform;
@@ -418,6 +422,8 @@ interface EditorState {
   resetAllClipPositions: () => number;
   selectFlippedClips: () => number;
   resetAllClipFlips: () => number;
+  selectClipsWithColorLabels: () => number;
+  selectClipsWithModifiedVolume: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2863,7 +2869,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
     const targetIds = new Set<string>();
     for (const [id, clip] of Object.entries(s.clips)) {
-      if (!lockedTrackIds.has(clip.trackId) && (clip.volume ?? 1) !== 1) {
+      if (!lockedTrackIds.has(clip.trackId) && hasModifiedClipVolume(clip)) {
         targetIds.add(id);
       }
     }
@@ -3493,6 +3499,56 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       };
     });
     return count;
+  },
+
+  selectClipsWithColorLabels: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const labeledClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && Boolean(c.colorLabel && c.colorLabel !== 'default'))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (labeledClips.length === 0) {
+      set({ liveAnnouncement: 'No color-labeled clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = labeledClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} color-labeled ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithModifiedVolume: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const modifiedVolumeClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && hasModifiedClipVolume(c))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (modifiedVolumeClips.length === 0) {
+      set({ liveAnnouncement: 'No clips with modified volume on unlocked tracks' });
+      return 0;
+    }
+    const ids = modifiedVolumeClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with modified volume`,
+    });
+    return ids.length;
   },
 
   copyClipAttributes: (clipId) => {

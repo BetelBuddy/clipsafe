@@ -1802,5 +1802,49 @@
     "subtitle": "Turn any timestamp into a smooth 24/30/60fps held still-frame video clip using 4 curated duration & frame-rate presets and an instant live frame-count readout—zero uploads.",
     "sourceFormat": "Any Video Clip with a Moment to Pause or Hold (MP4, MOV, WebM)",
     "targetFormat": "Held Still-Frame Video Clip at 24fps, 30fps, or 60fps (100% Local)"
+  },
+  {
+    "path": "/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-color-labeled-and-modified-volume-clips-browser-video-editor",
+    "title": "Select Color-Labeled & Modified Volume Clips in Browser Video Editor | ClipSafe",
+    "description": "Select every color-labeled clip or every clip with non-100% volume on unlocked tracks chronologically in one click inside ClipSafe—with live counts, toast feedback, and zero undo clutter.",
+    "h1": "Select Color-Labeled & Modified Volume Clips in One Click",
+    "subtitle": "Audit every unlocked clip carrying a custom color label or adjusted volume gain across multi-track timelines in chronological order—selection-only so your undo stack stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Color-Coded B-Roll, Dialogue, or Gain-Adjusted Clips",
+    "targetFormat": "Chronological Selection of Color-Labeled or Modified-Volume Unlocked Clips (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-in-out-export-range-browser-video-editor",
+    "routeType": "guides",
+    "slug": "clear-in-out-export-range-browser-video-editor",
+    "title": "Clear In/Out Export Range in Browser Video Editor | ClipSafe",
+    "description": "Clear timeline In and Out export range markers in one click from ClipSafe's Editor Tools menu with toast confirmation and single-step undo—100% locally in your browser.",
+    "h1": "Clear Timeline In/Out Export Range in One Click",
+    "subtitle": "Reset active In and Out loop or export range markers back to full-timeline export from the Editor Tools overflow menu with instant toast feedback and single-step undo, zero uploads.",
+    "sourceFormat": "Timeline with Active In/Out Loop or Partial Export Markers",
+    "targetFormat": "Cleared Full-Timeline Export Range (Single-Step Undo, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-thermal-heat-map-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-thermal-heat-map-effect-to-video-online-privately",
+    "title": "Add Thermal Heat Map Effect to Video Online Privately | ClipSafe",
+    "description": "Transform video luminance into false-color infrared heat-map palettes with 4 curated presets (Classic Inferno, Infrared Magma, High-Contrast Plasma, Scientific Viridis) and live status readouts—100% locally in your browser.",
+    "h1": "Add a Thermal Heat Map Effect to Video Privately in Your Browser",
+    "subtitle": "Convert any clip into false-color infrared thermal imaging using 4 one-click palette & contrast presets and a live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Standard Daytime, Nighttime, or Action Video Clip (MP4, MOV, WebM)",
+    "targetFormat": "False-Color Infrared Thermal Heat-Map Video (Inferno, Magma, Plasma, Viridis, Turbo — 100% Local)"
+  },
+  {
+    "path": "/guides/upscale-video-2x-lanczos-presets-online-privately",
+    "routeType": "guides",
+    "slug": "upscale-video-2x-lanczos-presets-online-privately",
+    "title": "Upscale Video 2x with Lanczos & Spline Presets Online Privately | ClipSafe",
+    "description": "Upscale video resolution 1.5×, 2×, or 3× with Lanczos, Bicubic, or Spline interpolation and post-scale sharpening using 4 curated presets and a live output-resolution readout—100% locally in your browser.",
+    "h1": "Upscale Video 2× Locally with Lanczos & Spline Presets",
+    "subtitle": "Double or triple clip resolution with crisp Lanczos or smooth Spline scaling and controlled unsharp detail recovery using 4 one-click presets and an instant target-resolution readout—zero uploads.",
+    "sourceFormat": "SD, 720p, 1080p, or Low-Resolution Screen Recording (MP4, MOV, WebM)",
+    "targetFormat": "1.5×, 2×, or 3× Upscaled Video with Lanczos/Bicubic/Spline Scaling & Optional Sharpening (100% Local)"
   }
 ]

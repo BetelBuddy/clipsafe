@@ -1,0 +1,73 @@
+{
+  "path": "/guides/upscale-video-2x-lanczos-presets-online-privately",
+  "routeType": "guides",
+  "slug": "upscale-video-2x-lanczos-presets-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/scale-2x",
+  "ctaLabel": "Open Scale 2x / Upscale Tool",
+  "secondaryCtaPath": "/guides/add-thermal-heat-map-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Thermal / Heat Map Effect Guide",
+  "title": "Upscale Video 2x with Lanczos & Spline Presets Online Privately | ClipSafe",
+  "description": "Upscale video resolution 1.5×, 2×, or 3× with Lanczos, Bicubic, or Spline interpolation and post-scale sharpening using 4 curated presets and a live output-resolution readout—100% locally in your browser.",
+  "h1": "Upscale Video 2× Locally with Lanczos & Spline Presets",
+  "subtitle": "Double or triple clip resolution with crisp Lanczos or smooth Spline scaling and controlled unsharp detail recovery using 4 one-click presets and an instant target-resolution readout—zero uploads.",
+  "directAnswer": "Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your video, and choose one of 4 curated presets—1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail. The live status readout immediately shows your projected even-rounded output resolution, scaling kernel, and sharpening strength, and FFmpeg.wasm upscales your clip 100% locally with zero uploads.",
+  "sourceFormat": "SD, 720p, 1080p, or Low-Resolution Screen Recording (MP4, MOV, WebM)",
+  "targetFormat": "1.5×, 2×, or 3× Upscaled Video with Lanczos/Bicubic/Spline Scaling & Optional Sharpening (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Choosing Scaling Kernel & Sharpening",
+      "from": "Manually combining FFmpeg scale flags and unsharp parameters by trial and error",
+      "to": "4 curated presets (1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, 3× Max Detail) with live projected output resolution"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading private clips to paid cloud upscalers with queues and watermarks",
+      "to": "100% browser-local FFmpeg.wasm upscaling—zero uploads, zero watermarks"
+    },
+    {
+      "aspect": "Codec-Safe Dimensions",
+      "from": "Odd pixel dimensions breaking H.264/MP4 playback after fractional 1.5× scaling",
+      "to": "Automatic even-pixel rounding shown directly in the live status readout before export"
+    }
+  ],
+  "pitfalls": [
+    "3× scaling on 1080p footage produces 5760×3240 frames, which uses significantly more memory in browser WASM—use 1.5× or 2× for large sources.",
+    "Lanczos with moderate sharpening (0.4) is ideal for screen recordings and sharp graphics, while 2× Smooth Spline avoids ringing halos on soft film footage.",
+    "Check the live status readout to confirm the exact projected pixel dimensions before starting the render."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip in Scale 2x / Upscale",
+      "text": "Open /app/scale-2x in ClipSafe and drop your video file to inspect its source dimensions."
+    },
+    {
+      "name": "Select a curated upscale preset",
+      "text": "Click 1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail and verify the live projected resolution."
+    },
+    {
+      "name": "Export locally in your browser",
+      "text": "Fine-tune post-scale sharpening if desired, then render and download your upscaled video privately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which upscale presets are available in ClipSafe Scale 2x?",
+      "answer": "ClipSafe provides 4 one-click presets: 1.5× Gentle Boost (Bicubic, 0.2 sharpen), 2× Crisp Lanczos (0.4 sharpen), 2× Smooth Spline (0.1 sharpen), and 3× Max Detail (Lanczos, 0.8 sharpen)."
+    },
+    {
+      "question": "Does the live status readout calculate exact output pixels?",
+      "answer": "Yes. Once your video is loaded, the polite role='status' readout displays the exact even-rounded output width and height (for example, 1920×1080 → 3840×2160 at 2×)."
+    },
+    {
+      "question": "Are my videos uploaded anywhere during upscaling?",
+      "answer": "No. All scaling and sharpening run locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/scale-2x",
+    "/guides/create-freeze-frame-video-presets-online-privately",
+    "/guides/add-thermal-heat-map-effect-to-video-online-privately",
+    "/editor"
+  ]
+}

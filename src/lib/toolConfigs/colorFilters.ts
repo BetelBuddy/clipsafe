@@ -832,6 +832,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Classic Inferno', values: { preset: 'inferno', contrast: 1.15 } },
+      { label: 'Infrared Magma', values: { preset: 'magma', contrast: 1.35 } },
+      { label: 'High-Contrast Plasma', values: { preset: 'plasma', contrast: 1.55 } },
+      { label: 'Scientific Viridis', values: { preset: 'viridis', contrast: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const palette = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
+      const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);
+      const paletteLabels = new Map<string, string>([
+        ['inferno', 'Inferno'],
+        ['magma', 'Magma'],
+        ['plasma', 'Plasma'],
+        ['viridis', 'Viridis'],
+        ['turbo', 'Turbo'],
+      ]);
+      const paletteName = paletteLabels.get(palette) ?? 'Inferno';
+      const intensity =
+        contrast >= 1.5 ? 'High Contrast' : contrast <= 0.9 ? 'Soft Heat' : 'Balanced Heat';
+      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity})`;
+    },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
       const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);

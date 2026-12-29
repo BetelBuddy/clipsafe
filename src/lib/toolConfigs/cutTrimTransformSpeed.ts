@@ -389,6 +389,36 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: '1.5× Gentle Boost', values: { factor: '1.5', algorithm: 'bicubic', sharpen: 0.2 } },
+      { label: '2× Crisp Lanczos', values: { factor: '2', algorithm: 'lanczos', sharpen: 0.4 } },
+      { label: '2× Smooth Spline', values: { factor: '2', algorithm: 'spline', sharpen: 0.1 } },
+      { label: '3× Max Detail', values: { factor: '3', algorithm: 'lanczos', sharpen: 0.8 } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const factorKey = sanitizeOption(p.factor, ['1.5', '2', '3'] as const, '2');
+      const factorMap = new Map<string, number>([
+        ['1.5', 1.5],
+        ['2', 2],
+        ['3', 3],
+      ]);
+      const factor = factorMap.get(factorKey) ?? 2;
+      const algKey = sanitizeOption(p.algorithm, ['lanczos', 'bicubic', 'spline'] as const, 'lanczos');
+      const algLabels = new Map<string, string>([
+        ['lanczos', 'Lanczos'],
+        ['bicubic', 'Bicubic'],
+        ['spline', 'Spline'],
+      ]);
+      const algName = algLabels.get(algKey) ?? 'Lanczos';
+      const sharp = clampNum(p.sharpen, 0.4, 0, 2, 1);
+      const sharpLabel = sharp > 0 ? `${sharp.toFixed(1)} sharpen` : 'No sharpen';
+      if (ctx.width > 0 && ctx.height > 0) {
+        const outW = Math.max(2, Math.trunc((ctx.width * factor) / 2) * 2);
+        const outH = Math.max(2, Math.trunc((ctx.height * factor) / 2) * 2);
+        return `Upscale ${factorKey}× · ${outW}×${outH} · ${algName} · ${sharpLabel}`;
+      }
+      return `Upscale ${factorKey}× · ${algName} · ${sharpLabel}`;
+    },
     buildArgs: (p, ext) => {
       const f = Number(sanitizeOption(p.factor, ['1.5', '2', '3'] as const, '2'));
       const alg = sanitizeOption(p.algorithm, ['lanczos', 'bicubic', 'spline'] as const, 'lanczos');

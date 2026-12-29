@@ -790,6 +790,22 @@ Open ClipSafe's standalone Night Vision tool (/app/night-vision), load your vide
 URL: https://clipsafe-edit.vercel.app/guides/create-freeze-frame-video-presets-online-privately
 Open ClipSafe's standalone Freeze Frame tool (/app/freeze-frame), load your video locally, set the exact Capture Timestamp, and choose one of 4 one-click presets—Quick Pause (2s), Cinema Hold (3s / 24fps), Title Card (5s / 30fps), or Smooth 60fps Hold (4s). The live status readout confirms the capture time, hold duration, output FPS, and total rendered frames before exporting 100% locally via FFmpeg.wasm.
 
+### Select Color-Labeled & Modified Volume Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Color-Labeled Clips (N) or Select Modified Volume Clips (N). ClipSafe highlights every matching unlocked clip chronologically by timeline start time, track order, and clip ID, skips locked tracks, shows a live matching count and toast confirmation, and leaves your undo history untouched.
+
+### Clear Timeline In/Out Export Range in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-in-out-export-range-browser-video-editor
+When an In point or Out point is active on ClipSafe's timeline (/editor), open the Editor Tools overflow menu and click Clear In/Out Range (or press Alt+X). ClipSafe clears both markers in a single undoable step, announces the change, and shows a toast confirmation so your next export covers the full timeline.
+
+### Add a Thermal Heat Map Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-thermal-heat-map-effect-to-video-online-privately
+Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video, and click one of 4 curated presets—Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—while checking the live status readout for palette and contrast tier. ClipSafe renders the false-color thermal video 100% locally in your browser via FFmpeg.wasm with zero uploads.
+
+### Upscale Video 2× Locally with Lanczos & Spline Presets
+URL: https://clipsafe-edit.vercel.app/guides/upscale-video-2x-lanczos-presets-online-privately
+Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your video, and choose one of 4 curated presets—1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail. The live status readout immediately shows your projected even-rounded output resolution, scaling kernel, and sharpening strength, and FFmpeg.wasm upscales your clip 100% locally with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

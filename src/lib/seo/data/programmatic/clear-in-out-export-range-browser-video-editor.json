@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-in-out-export-range-browser-video-editor",
+  "routeType": "guides",
+  "slug": "clear-in-out-export-range-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor",
+  "secondaryCtaLabel": "Select Color-Labeled & Modified Volume Clips Guide",
+  "title": "Clear In/Out Export Range in Browser Video Editor | ClipSafe",
+  "description": "Clear timeline In and Out export range markers in one click from ClipSafe's Editor Tools menu with toast confirmation and single-step undo—100% locally in your browser.",
+  "h1": "Clear Timeline In/Out Export Range in One Click",
+  "subtitle": "Reset active In and Out loop or export range markers back to full-timeline export from the Editor Tools overflow menu with instant toast feedback and single-step undo, zero uploads.",
+  "directAnswer": "When an In point or Out point is active on ClipSafe's timeline (/editor), open the Editor Tools overflow menu and click Clear In/Out Range (or press Alt+X). ClipSafe clears both markers in a single undoable step, announces the change, and shows a toast confirmation so your next export covers the full timeline.",
+  "sourceFormat": "Timeline with Active In/Out Loop or Partial Export Markers",
+  "targetFormat": "Cleared Full-Timeline Export Range (Single-Step Undo, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Partial Export Ranges",
+      "from": "Forgetting an active In/Out range is set and accidentally exporting only a short section of the timeline",
+      "to": "Clear In/Out Range appears conditionally in Editor Tools whenever In or Out is set, giving a clear visual cue and one-click reset"
+    },
+    {
+      "aspect": "Keyboard & Mouse Accessibility",
+      "from": "Remembering hidden shortcut keys like Alt+X without a discoverable menu item",
+      "to": "Accessible directly inside Editor Tools with toast confirmation alongside the Alt+X keyboard shortcut"
+    },
+    {
+      "aspect": "Undo Safety",
+      "from": "Losing carefully placed In/Out timestamps permanently after clearing",
+      "to": "Recorded as a single undo snapshot so Ctrl/Cmd+Z restores your exact In and Out markers immediately"
+    }
+  ],
+  "pitfalls": [
+    "Clear In/Out Range only appears in Editor Tools when either inPoint or outPoint is currently set on the timeline.",
+    "Pressing Ctrl/Cmd+Z immediately after clearing restores the exact previous In/Out timestamps.",
+    "Setting a new In/Out range to a single clip is still available one click away in the clip Inspector."
+  ],
+  "howTo": [
+    {
+      "name": "Verify an In or Out point is active",
+      "text": "When either an In point (I) or Out point (O) is set, the timeline highlights the active export range."
+    },
+    {
+      "name": "Open Editor Tools and click Clear In/Out Range",
+      "text": "Open the Editor Tools overflow menu in /editor and select Clear In/Out Range (or press Alt+X)."
+    },
+    {
+      "name": "Export the full timeline or undo if needed",
+      "text": "Both markers reset immediately with toast confirmation; press Ctrl/Cmd+Z if you want the range back."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Clear In/Out Range work if only an In point or only an Out point is set?",
+      "answer": "Yes. The menu item appears whenever either inPoint or outPoint is non-null and clears both back to unset."
+    },
+    {
+      "question": "Can I undo Clear In/Out Range?",
+      "answer": "Yes. Clearing the In/Out range pushes a single undo snapshot so Ctrl/Cmd+Z restores your exact markers."
+    },
+    {
+      "question": "Does clearing In/Out points delete any clips or chapters?",
+      "answer": "No. It only clears the timeline In and Out range markers while leaving all clips, tracks, and chapters untouched."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-clip-section-in-out-range-browser",
+    "/guides/set-in-out-export-range-to-single-clip-in-browser",
+    "/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor"
+  ]
+}
