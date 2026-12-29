@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 472 static SEO/AEO routes (203 tools across 15 categories + 260 local workflow guides)
+Prerendered Coverage: 476 static SEO/AEO routes (203 tools across 15 categories + 264 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1174,6 +1174,22 @@ Open the Toolbar Overflow Menu in ClipSafe's Pro-NLE Editor (/editor) and click 
 ### Route Audio Stems & Dialogue / Music / SFX Submix Buses Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor
 Open the Audio Mixer inside ClipSafe's Pro-NLE Editor (/editor) to access the Submix Buses & Stems panel. ClipSafe organizes your audio-capable tracks into Dialogue, Music, and SFX submix buses with Solo (S) and Mute (M) toggles, honors solo precedence and master mute in effective linear gain calculations, and updates a live stem export summary showing active stem roles—100% locally with zero uploads.
+
+### Compare Color Grades With Before / After Split-Screen Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/compare-color-grade-before-after-split-screen-browser-editor
+Open the Video Scopes panel inside ClipSafe's Pro-NLE Editor (/editor) to access Look Presets & Before/After Split. Pick from four curated looks—Rec.709 Neutral, Cinema Teal & Orange, Documentary Natural, or Noir Monochrome—and toggle Before / After Split to compare your ungraded source against the graded image with live Waveform and Vectorscope readouts, 100% locally with zero uploads.
+
+### Validate & Auto-Fix SRT and WebVTT Subtitle Timing Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately
+Open the Caption Style panel inside ClipSafe's Pro-NLE Editor (/editor) to access Subtitle QC & Auto-Timing. ClipSafe validates every cue for invalid ranges, overlapping timestamps, reading speed above 20 CPS, lines longer than 42 characters, and micro-durations under 0.7 seconds—then lets you repair overlaps and minimum durations in one click and export clean SRT or WebVTT files 100% locally with zero uploads.
+
+### Create Broadcast Lower-Thirds & Scrolling End Credits Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-broadcast-lower-thirds-and-scrolling-credits-browser
+Open ClipSafe's Lower Third tool (/app/lower-third) or Scrolling Text tool (/app/scrolling-text) to apply broadcast-ready titles without uploading your footage. Pick from curated presets—such as Broadcast News, Documentary Minimal, Corporate Speaker, or Social Creator for lower-thirds, and Cinema End Credits, News Ticker Crawl, Fast Social Crawl, or Subtle Disclaimer for scrolling text—then render directly in your browser via FFmpeg.wasm.
+
+### Build Validated YouTube Chapter Timestamps & Podcast Chapters Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/build-youtube-chapter-timestamps-and-podcast-chapters-browser
+Open ClipSafe's Pro-NLE Editor (/editor), press M to drop named chapter markers along your timeline, and open Export Project to access the Chapter Exporter. ClipSafe automatically validates YouTube's 00:00 first-chapter and 10-second minimum spacing rules, then generates copy-ready YouTube description timestamps, Podcasting 2.0 JSON (version 1.2.0), and HTML5 WebVTT chapter tracks 100% locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

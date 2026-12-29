@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-broadcast-lower-thirds-and-scrolling-credits-browser",
+  "routeType": "guides",
+  "slug": "create-broadcast-lower-thirds-and-scrolling-credits-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/lower-third",
+  "ctaLabel": "Open Lower-Third & Credits Tools",
+  "secondaryCtaPath": "/app/scrolling-text",
+  "secondaryCtaLabel": "Open Scrolling Text Tool",
+  "title": "Create Broadcast Lower-Thirds & Scrolling Credits in Browser | ClipSafe",
+  "description": "Add broadcast news lower-thirds, speaker name plates, cinema end credits, and news ticker crawls to any video using curated presets directly in your browser—100% locally with zero uploads.",
+  "h1": "Create Broadcast Lower-Thirds & Scrolling End Credits Privately in Your Browser",
+  "subtitle": "Stamp crisp speaker name plates, documentary lower-third bars, movie end-credit rolls, and horizontal news tickers onto MP4/MOV/WebM videos using ClipSafe's preset-driven local tools.",
+  "directAnswer": "Open ClipSafe's Lower Third tool (/app/lower-third) or Scrolling Text tool (/app/scrolling-text) to apply broadcast-ready titles without uploading your footage. Pick from curated presets—such as Broadcast News, Documentary Minimal, Corporate Speaker, or Social Creator for lower-thirds, and Cinema End Credits, News Ticker Crawl, Fast Social Crawl, or Subtle Disclaimer for scrolling text—then render directly in your browser via FFmpeg.wasm.",
+  "sourceFormat": "Interview, Documentary, Podcast, or Event Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "MP4 Video With Burned-In Broadcast Lower-Third Bar or Smooth Scrolling Credits (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Lower-Third Styling",
+      "from": "Manually positioning title and subtitle coordinates and guessing background box opacity",
+      "to": "4 curated lower-third presets (Broadcast News, Documentary Minimal, Corporate Speaker, Social Creator) with live status summaries"
+    },
+    {
+      "aspect": "Credits & Tickers",
+      "from": "Hand-writing complex FFmpeg drawtext scroll expressions for vertical rolls or horizontal crawls",
+      "to": "4 curated scrolling presets (Cinema End Credits, News Ticker Crawl, Fast Social Crawl, Subtle Disclaimer) with smooth pixel-per-second pacing"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Uploading client interviews to online title generators that add watermarks or require accounts",
+      "to": "100% local browser processing with zero watermarks, zero sign-up, and zero file uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep lower-third text inside the 80% broadcast title-safe area so player controls and social UI overlays never cover speaker names.",
+    "Use a moderate scroll speed (60–85 px/s) for Cinema End Credits so viewers can read multi-line roles comfortably at 30 fps or 60 fps.",
+    "Pair translucent dark backing bars with crisp white or high-contrast accent text when overlaying titles over bright outdoor footage."
+  ],
+  "howTo": [
+    {
+      "name": "Open Lower Third or Scrolling Text in ClipSafe",
+      "text": "Navigate to /app/lower-third for speaker name plates or /app/scrolling-text for end credits and news tickers, then drop your local video file."
+    },
+    {
+      "name": "Select a curated broadcast preset",
+      "text": "Click one of the four aria-pressed presets to configure bar height, scroll direction, speed, font size, and start/end timing automatically."
+    },
+    {
+      "name": "Review the live summary and render locally",
+      "text": "Check the polite live status readout for timing and placement details, then click Process to render your finished MP4 100% in-browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I control when a lower-third appears and disappears on screen?",
+      "answer": "Yes. ClipSafe's Lower Third tool lets you set exact start and end timestamps (in seconds) along with bar height, font size, and box opacity."
+    },
+    {
+      "question": "Does Scrolling Text support both vertical end credits and horizontal news tickers?",
+      "answer": "Yes. You can switch between bottom-to-top vertical rolls (Cinema End Credits) and right-to-left horizontal crawls (News Ticker Crawl) in one click."
+    },
+    {
+      "question": "Are my videos uploaded to a server when adding lower-thirds or credits?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm locally on your device, so confidential interviews and unreleased cuts stay private."
+    }
+  ],
+  "relatedPaths": [
+    "/app/lower-third",
+    "/app/scrolling-text",
+    "/guides/add-lower-third-titles-to-video-online-free",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor"
+  ]
+}

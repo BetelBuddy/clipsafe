@@ -1,0 +1,73 @@
+{
+  "path": "/guides/build-youtube-chapter-timestamps-and-podcast-chapters-browser",
+  "routeType": "guides",
+  "slug": "build-youtube-chapter-timestamps-and-podcast-chapters-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Chapter Marker Exporter",
+  "secondaryCtaPath": "/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor",
+  "secondaryCtaLabel": "Read Chapter Formats Guide",
+  "title": "Build YouTube Chapter Timestamps & Podcast Chapters in Browser | ClipSafe",
+  "description": "Drop chapter markers on your timeline with M, auto-validate YouTube's 00:00 intro and 10-second spacing rules, and export YouTube descriptions, Podcasting 2.0 JSON, and WebVTT chapters locally.",
+  "h1": "Build Validated YouTube Chapter Timestamps & Podcast Chapters Privately in Your Browser",
+  "subtitle": "Pin named chapters directly to your multi-track timeline, catch missing 00:00 intros or sub-10-second gaps before publishing, and export YouTube, Podcast 2.0 JSON, and WebVTT chapters with zero uploads.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor), press M to drop named chapter markers along your timeline, and open Export Project to access the Chapter Exporter. ClipSafe automatically validates YouTube's 00:00 first-chapter and 10-second minimum spacing rules, then generates copy-ready YouTube description timestamps, Podcasting 2.0 JSON (version 1.2.0), and HTML5 WebVTT chapter tracks 100% locally with zero uploads.",
+  "sourceFormat": "Long-Form YouTube Video, Webinar, or Podcast Timeline in ClipSafe Editor",
+  "targetFormat": "Validated YouTube Description Timestamps, Podcasting 2.0 JSON, and WebVTT Chapters (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "YouTube Chapter Compliance",
+      "from": "Typing timestamps by hand only to discover YouTube ignored all chapters due to a missing 00:00 intro or an 8-second gap",
+      "to": "Automatic YouTube validation ensuring an initial 00:00 chapter, ascending order, and >= 10-second spacing"
+    },
+    {
+      "aspect": "Multi-Channel Publishing",
+      "from": "Reformatting timestamps three separate times for YouTube descriptions, podcast RSS feeds, and HTML5 web players",
+      "to": "One-click export to YouTube Description text, Podcasting 2.0 JSON 1.2.0, and WebVTT (.vtt) from the same timeline markers"
+    },
+    {
+      "aspect": "Timeline Navigation",
+      "from": "Scrubbing blindly across a 45-minute timeline to locate topic transitions",
+      "to": "Instant Alt+ArrowLeft / Alt+ArrowRight chapter jumping and clip snapping directly to chapter pins"
+    }
+  ],
+  "pitfalls": [
+    "YouTube requires at least three chapters, a first chapter starting at 00:00, and at least 10 seconds between consecutive chapters—ClipSafe's chapter exporter flags these automatically.",
+    "Use concise, keyword-clear chapter titles (under 50 characters) so both viewers and search engines can scan key moments easily.",
+    "Export Podcasting 2.0 JSON alongside your MP3/WAV audio stem so modern podcast apps display clickable chapter navigation."
+  ],
+  "howTo": [
+    {
+      "name": "Mark chapters while editing your timeline",
+      "text": "Move the playhead to each topic boundary in ClipSafe Editor (/editor) and press M to drop and name a chapter marker."
+    },
+    {
+      "name": "Jump and refine chapter boundaries",
+      "text": "Use Alt+ArrowLeft and Alt+ArrowRight to hop between chapter pins and snap clips cleanly to chapter boundaries."
+    },
+    {
+      "name": "Export YouTube, Podcast 2.0, or WebVTT chapters",
+      "text": "Open Export Project and copy or download validated YouTube timestamps, Podcasting 2.0 JSON, or WebVTT chapter files locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why did YouTube not show my chapters?",
+      "answer": "YouTube hides chapters if the first timestamp is not 00:00, if there are fewer than three chapters, or if any chapter is shorter than 10 seconds. ClipSafe checks these rules automatically."
+    },
+    {
+      "question": "What version of Podcasting 2.0 JSON does ClipSafe export?",
+      "answer": "ClipSafe exports standards-compliant Podcasting 2.0 Chapters JSON (version 1.2.0) with finite startTime seconds and sanitized chapter titles."
+    },
+    {
+      "question": "Do I need an account or cloud upload to build chapter timestamps?",
+      "answer": "No. Your video, timeline markers, and chapter exports stay 100% local in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor",
+    "/guides/add-chapters-and-timestamps-to-video",
+    "/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately"
+  ]
+}

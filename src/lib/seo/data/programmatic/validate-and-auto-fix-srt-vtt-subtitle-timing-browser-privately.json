@@ -1,0 +1,73 @@
+{
+  "path": "/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately",
+  "routeType": "guides",
+  "slug": "validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Subtitle QC & Auto-Timing",
+  "secondaryCtaPath": "/guides/karaoke-word-highlight-captions-burn-in-browser-privately",
+  "secondaryCtaLabel": "Read Karaoke Burn-In Captions Guide",
+  "title": "Validate & Auto-Fix SRT/VTT Subtitle Timing in Browser Privately | ClipSafe",
+  "description": "Detect overlapping subtitle cues, excessive reading speed (CPS > 20), long lines (> 42 chars), and micro-durations (< 0.7s), auto-fix timing in 1 click, and export clean SRT or WebVTT locally—zero uploads.",
+  "h1": "Validate & Auto-Fix SRT and WebVTT Subtitle Timing Privately in Your Browser",
+  "subtitle": "Run broadcast-grade subtitle QC inside ClipSafe's Caption Style panel to catch overlaps, high CPS, and short cues, repair timing gaps automatically, and export compliant .srt or .vtt files locally.",
+  "directAnswer": "Open the Caption Style panel inside ClipSafe's Pro-NLE Editor (/editor) to access Subtitle QC & Auto-Timing. ClipSafe validates every cue for invalid ranges, overlapping timestamps, reading speed above 20 CPS, lines longer than 42 characters, and micro-durations under 0.7 seconds—then lets you repair overlaps and minimum durations in one click and export clean SRT or WebVTT files 100% locally with zero uploads.",
+  "sourceFormat": "Whisper Auto-Captions or Imported SRT / WebVTT Subtitle Cues",
+  "targetFormat": "Broadcast-Validated, Overlap-Free .srt and .vtt Subtitle Files (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Overlap & Gap Repair",
+      "from": "Hunting through hundreds of raw SRT timestamps by hand to fix flashing overlapping captions",
+      "to": "One-click Auto-Fix Timing that sorts cues ascending, clamps invalid ranges, and enforces a clean 40 ms minimum gap"
+    },
+    {
+      "aspect": "Readability QC",
+      "from": "Publishing captions that flash on screen for 0.2s or exceed 30 characters per second",
+      "to": "Live validation badge flagging CPS > 20, lines > 42 chars, and durations < 0.7s with instant status feedback"
+    },
+    {
+      "aspect": "Multi-Platform Delivery",
+      "from": "Manually converting comma decimals in SRT to dot decimals and WEBVTT headers for web players",
+      "to": "One-click Export SRT (HH:MM:SS,mmm) and Export VTT (WEBVTT HH:MM:SS.mmm) with control characters stripped cleanly"
+    }
+  ],
+  "pitfalls": [
+    "Always re-check the live validation badge after Auto-Fix Timing: timing overlaps and micro-durations are repaired automatically, while lines over 42 characters should be split for broadcast legibility.",
+    "Use WebVTT (.vtt) for HTML5 web players and LMS platforms, and SubRip (.srt) for YouTube, Premiere Pro, DaVinci Resolve, and social media uploads.",
+    "Keep reading speed at or below 20 characters per second (CPS) so mobile viewers can read captions comfortably without pausing."
+  ],
+  "howTo": [
+    {
+      "name": "Open Caption Style in ClipSafe Editor",
+      "text": "Generate on-device Whisper captions or load your subtitle cues in ClipSafe Editor (/editor), then open the lazy-loaded Caption Style panel."
+    },
+    {
+      "name": "Inspect the live Subtitle QC badge and click Auto-Fix Timing",
+      "text": "Review the live Passed or N issues badge in Subtitle QC & Auto-Timing, then click Auto-Fix Timing to resolve overlaps (0.04s gap) and extend micro-durations (>= 0.7s)."
+    },
+    {
+      "name": "Export clean SRT or WebVTT",
+      "text": "Click Export SRT or Export VTT to download standards-compliant subtitle files directly from your browser with zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What subtitle QC rules does ClipSafe check by default?",
+      "answer": "ClipSafe checks for invalid ranges (end <= start or non-finite), overlapping consecutive cues, reading speed above 20 characters per second (CPS), lines exceeding 42 characters, and cue durations shorter than 0.7 seconds."
+    },
+    {
+      "question": "How does Auto-Fix Timing repair overlapping cues?",
+      "answer": "Auto-Fix Timing sorts cues ascending, clamps negative or non-finite timestamps, shifts overlapping cues forward with a 0.04-second minimum gap, and extends short cues to at least 0.7 seconds wherever room exists."
+    },
+    {
+      "question": "Does ClipSafe upload my transcript or subtitle file to validate it?",
+      "answer": "No. Validation, auto-timing repair, and SRT/VTT export all run in a pure zero-dependency browser module with zero network requests."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/karaoke-word-highlight-captions-burn-in-browser-privately",
+    "/guides/export-srt-and-vtt-subtitles-from-video-in-browser",
+    "/guides/burn-srt-subtitles-into-mp4-privately"
+  ]
+}

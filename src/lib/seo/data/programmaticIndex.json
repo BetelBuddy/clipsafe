@@ -2858,5 +2858,49 @@
     "subtitle": "Isolate Dialogue, Music, and SFX submix buses with broadcast-style Solo (S) and Mute (M) controls and plan clean multi-stem deliverables inside ClipSafe's lazy-loaded Audio Mixer.",
     "sourceFormat": "Multi-Track Video & Audio Timeline (Dialogue, Voiceover, Music Beds, SFX Tracks)",
     "targetFormat": "Clean Dialogue, Music & SFX Submix Bus Mix and Active Stem Export Plan (Zero Uploads)"
+  },
+  {
+    "path": "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+    "routeType": "guides",
+    "slug": "compare-color-grade-before-after-split-screen-browser-editor",
+    "title": "Compare Color Grade Before & After Split-Screen in Browser Editor | ClipSafe",
+    "description": "Preview Cinema Teal & Orange, Documentary Natural, Noir Monochrome, and Rec.709 Neutral color looks with an interactive before/after split-screen wipe directly in your browser—zero uploads.",
+    "h1": "Compare Color Grades With Before / After Split-Screen Privately in Your Browser",
+    "subtitle": "Audition curated film look presets side-by-side against your original ungraded footage using CSS inset split-screen wiping and live Video Scopes inside ClipSafe's Pro-NLE Editor.",
+    "sourceFormat": "Ungraded Local Video Footage (MP4, MOV, WebM, MKV, Log/Rec.709)",
+    "targetFormat": "Graded Video Preview & Export With Before/After Split-Screen Verification (Zero Uploads)"
+  },
+  {
+    "path": "/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately",
+    "routeType": "guides",
+    "slug": "validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately",
+    "title": "Validate & Auto-Fix SRT/VTT Subtitle Timing in Browser Privately | ClipSafe",
+    "description": "Detect overlapping subtitle cues, excessive reading speed (CPS > 20), long lines (> 42 chars), and micro-durations (< 0.7s), auto-fix timing in 1 click, and export clean SRT or WebVTT locally—zero uploads.",
+    "h1": "Validate & Auto-Fix SRT and WebVTT Subtitle Timing Privately in Your Browser",
+    "subtitle": "Run broadcast-grade subtitle QC inside ClipSafe's Caption Style panel to catch overlaps, high CPS, and short cues, repair timing gaps automatically, and export compliant .srt or .vtt files locally.",
+    "sourceFormat": "Whisper Auto-Captions or Imported SRT / WebVTT Subtitle Cues",
+    "targetFormat": "Broadcast-Validated, Overlap-Free .srt and .vtt Subtitle Files (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-broadcast-lower-thirds-and-scrolling-credits-browser",
+    "routeType": "guides",
+    "slug": "create-broadcast-lower-thirds-and-scrolling-credits-browser",
+    "title": "Create Broadcast Lower-Thirds & Scrolling Credits in Browser | ClipSafe",
+    "description": "Add broadcast news lower-thirds, speaker name plates, cinema end credits, and news ticker crawls to any video using curated presets directly in your browser—100% locally with zero uploads.",
+    "h1": "Create Broadcast Lower-Thirds & Scrolling End Credits Privately in Your Browser",
+    "subtitle": "Stamp crisp speaker name plates, documentary lower-third bars, movie end-credit rolls, and horizontal news tickers onto MP4/MOV/WebM videos using ClipSafe's preset-driven local tools.",
+    "sourceFormat": "Interview, Documentary, Podcast, or Event Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "MP4 Video With Burned-In Broadcast Lower-Third Bar or Smooth Scrolling Credits (Zero Uploads)"
+  },
+  {
+    "path": "/guides/build-youtube-chapter-timestamps-and-podcast-chapters-browser",
+    "routeType": "guides",
+    "slug": "build-youtube-chapter-timestamps-and-podcast-chapters-browser",
+    "title": "Build YouTube Chapter Timestamps & Podcast Chapters in Browser | ClipSafe",
+    "description": "Drop chapter markers on your timeline with M, auto-validate YouTube's 00:00 intro and 10-second spacing rules, and export YouTube descriptions, Podcasting 2.0 JSON, and WebVTT chapters locally.",
+    "h1": "Build Validated YouTube Chapter Timestamps & Podcast Chapters Privately in Your Browser",
+    "subtitle": "Pin named chapters directly to your multi-track timeline, catch missing 00:00 intros or sub-10-second gaps before publishing, and export YouTube, Podcast 2.0 JSON, and WebVTT chapters with zero uploads.",
+    "sourceFormat": "Long-Form YouTube Video, Webinar, or Podcast Timeline in ClipSafe Editor",
+    "targetFormat": "Validated YouTube Description Timestamps, Podcasting 2.0 JSON, and WebVTT Chapters (Zero Uploads)"
   }
 ]
