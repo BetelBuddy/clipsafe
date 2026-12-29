@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-offline-media-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-offline-media-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Unkeyframed & Normal-Speed Guide",
+  "title": "Delete Offline Media Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove all unlocked clips referencing missing or offline media in one undoable snapshot while preserving online clips, text titles, and locked tracks locally.",
+  "h1": "Delete Offline Media Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Imported a portable .clipsafe.json project backup with missing source files you no longer need? Clear every unlocked offline-media clip in a single undoable snapshot while keeping online clips, text overlays, and locked tracks intact.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Offline Media Clips (N). ClipSafe removes every unlocked non-text clip whose backing media is offline or missing in one atomic undoable snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.",
+  "sourceFormat": "Restored Multi-Track Project Containing Missing or Unlinked Offline Media Clips",
+  "targetFormat": "Clean Timeline with Only Online Media & Text Clips and Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Cleaning Up Unneeded Offline Clips",
+      "from": "Hunting down missing-media placeholders across multiple tracks and deleting them manually",
+      "to": "One-click Delete Offline Media Clips (N) with live unlocked offline count in Editor Tools"
+    },
+    {
+      "aspect": "Protecting Text & Locked Tracks",
+      "from": "Risking accidental deletion of text overlays or locked reference tracks",
+      "to": "Strictly skips text clips, online clips, and clips on locked tracks"
+    },
+    {
+      "aspect": "Single-Snapshot Undo Safety",
+      "from": "Pressing Undo repeatedly if you decide to relink those files instead",
+      "to": "One Ctrl/Cmd+Z restores exact clips, selection, and timeline duration"
+    }
+  ],
+  "pitfalls": [
+    "Text clips do not require a backing media file and are always preserved by Delete Offline Media Clips (N).",
+    "Clips on locked tracks are skipped—lock any track whose offline clips you still plan to relink later.",
+    "When 0 unlocked offline-media clips exist, the menu item hides automatically and removeOfflineMediaClips() no-ops returning 0 without pushing undo history."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any tracks you want to relink later",
+      "text": "In ClipSafe Editor (/editor), lock any track containing offline placeholders that you prefer to keep for relinking."
+    },
+    {
+      "name": "Click Delete Offline Media Clips (N) in Editor Tools",
+      "text": "Open the Editor Tools overflow menu and select Delete Offline Media Clips (N) to remove all unlocked offline-media clips in one undoable step."
+    },
+    {
+      "name": "Undo anytime with Ctrl/Cmd+Z",
+      "text": "Changed your mind and found the missing files? Press Ctrl/Cmd+Z to restore every deleted clip, selection, and timeline duration immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Offline Media Clips delete text titles or captions?",
+      "answer": "No. Text clips have no external media dependency and are always preserved alongside all online video, audio, and image clips."
+    },
+    {
+      "question": "Can I undo Delete Offline Media Clips in one step?",
+      "answer": "Yes. All unlocked offline-media clips are removed in a single history snapshot so Undo/Redo restores exact clips, selection, and duration."
+    },
+    {
+      "question": "Does ClipSafe upload my project or media files?",
+      "answer": "Never. All project cleanup, relinking, and rendering happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+    "/guides/delete-all-video-clips-browser-video-editor",
+    "/guides/delete-all-audio-clips-browser-video-editor"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 416 static SEO/AEO routes (203 tools across 15 categories + 204 local workflow guides)
+Prerendered Coverage: 420 static SEO/AEO routes (203 tools across 15 categories + 208 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -950,6 +950,22 @@ Open ClipSafe's Social Thumbnail Generator (/app/thumbnail-generator), drop your
 ### Apply Cinematic Tone Curves Color Grading to Video Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/apply-cinematic-tone-curves-color-grading-video-online-privately
 Open ClipSafe's Tone Curves tool (/app/curves), drop your video, and click one of 4 curated aria-pressed presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—then fine-tune the Saturation slider (0.2×–2.0×) while watching the polite live status readout. ClipSafe runs FFmpeg's curves and eq filters 100% locally in your browser with zero uploads and zero watermarks.
+
+### Select Unkeyframed & Normal-Speed Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unkeyframed Clips (N) to highlight every unlocked clip with zero keyframes, or Select Normal-Speed Clips (N) to highlight every unlocked clip within ±0.005 of 1.0× speed. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.
+
+### Delete Offline Media Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-offline-media-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Offline Media Clips (N). ClipSafe removes every unlocked non-text clip whose backing media is offline or missing in one atomic undoable snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Auto Color Correct Flat or Washed-Out Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/auto-color-correct-video-histogram-online-privately
+Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets—Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. ClipSafe runs FFmpeg.wasm histeq histogram equalization and natural vibrance enhancement locally on your device with a polite live status readout and zero watermarks.
+
+### Create Mirror & Kaleidoscope Symmetry Videos Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/create-mirror-kaleidoscope-symmetry-video-online-privately
+Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video clip, and click one of 4 curated presets—Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad. ClipSafe crops, flips, and stacks your video locally via FFmpeg.wasm with even-pixel alignment, polite live status readouts, zero uploads, and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

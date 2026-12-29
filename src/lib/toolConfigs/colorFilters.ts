@@ -363,6 +363,23 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Left → Right Mirror', values: { direction: 'left-right', crf: 22 } },
+      { label: 'Top → Bottom Reflection', values: { direction: 'top-bottom', crf: 22 } },
+      { label: '4-Way Kaleidoscope', values: { direction: 'quad', crf: 22 } },
+      { label: 'Crisp Master Quad', values: { direction: 'quad', crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
+      const crf = Math.round(clampNum(p.crf, 22, 16, 35, 0));
+      const dirLabels = new Map<string, string>([
+        ['left-right', 'Left → Right Mirror'],
+        ['top-bottom', 'Top → Bottom Mirror'],
+        ['quad', '4-Way Kaleidoscope Quad'],
+      ]);
+      const dirLabel = dirLabels.get(dir) ?? 'Left → Right Mirror';
+      return `Mirror Symmetry · ${dirLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
       let fc = '[0:v]crop=trunc(iw/4)*2:trunc(ih/2)*2:0:0,split[l][r];[r]hflip[rf];[l][rf]hstack';

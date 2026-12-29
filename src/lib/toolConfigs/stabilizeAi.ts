@@ -354,6 +354,19 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Recovery', values: { strength: 0.15, saturation: 1.04 } },
+      { label: 'Balanced Daylight', values: { strength: 0.3, saturation: 1.12 } },
+      { label: 'Vivid Punch', values: { strength: 0.55, saturation: 1.28 } },
+      { label: 'Rescue Flat Log', values: { strength: 0.75, saturation: 1.36 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 0.9, 2);
+      const sat = clampNum(p.saturation, 1.12, 0.7, 1.6, 2);
+      const profile =
+        strength >= 0.65 ? 'Strong Rescue' : strength >= 0.4 ? 'Vivid Boost' : 'Natural Balance';
+      return `Auto Color Correct · ${profile} (${Math.round(strength * 100)}% equalization) · Vibrance ${sat.toFixed(2)}×`;
+    },
     buildArgs: (p, ext) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 0.9, 2);
       const sat = clampNum(p.saturation, 1.12, 0.7, 1.6, 2);

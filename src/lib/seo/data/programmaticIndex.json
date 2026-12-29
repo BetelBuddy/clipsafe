@@ -2242,5 +2242,49 @@
     "subtitle": "Shape shadows, midtones, and highlights in seconds using FFmpeg studio tone curves and 4 curated presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) — zero uploads and zero watermarks.",
     "sourceFormat": "Flat, Log-Like, or Unstyled MP4, MOV, or WebM Video Footage",
     "targetFormat": "Studio Tone-Curve Color-Graded Video with Custom Saturation (100% Local)"
+  },
+  {
+    "path": "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+    "title": "Select Unkeyframed & Normal-Speed Clips in Browser Video Editor | ClipSafe",
+    "description": "Highlight every unlocked clip with zero keyframes or at default 1.0x speed in one click—deterministically ordered, locked-track safe, with zero undo clutter.",
+    "h1": "Select Unkeyframed & Normal-Speed Clips in Your Browser Video Editor",
+    "subtitle": "Auditing motion animations or speed-ramped edits across a dense timeline? Select every unlocked unkeyframed clip or normal-speed (1.0×) clip in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline Mixing Keyframed Motion Clips, Speed-Ramped B-Roll & Plain 1× Footage",
+    "targetFormat": "Clean Batch Selection Ready for Motion Keyframes or Speed Adjustments (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-offline-media-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-offline-media-clips-browser-video-editor",
+    "title": "Delete Offline Media Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove all unlocked clips referencing missing or offline media in one undoable snapshot while preserving online clips, text titles, and locked tracks locally.",
+    "h1": "Delete Offline Media Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Imported a portable .clipsafe.json project backup with missing source files you no longer need? Clear every unlocked offline-media clip in a single undoable snapshot while keeping online clips, text overlays, and locked tracks intact.",
+    "sourceFormat": "Restored Multi-Track Project Containing Missing or Unlinked Offline Media Clips",
+    "targetFormat": "Clean Timeline with Only Online Media & Text Clips and Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-color-correct-video-histogram-online-privately",
+    "routeType": "guides",
+    "slug": "auto-color-correct-video-histogram-online-privately",
+    "title": "Auto Color Correct Flat Video Online Privately (4 Presets) | ClipSafe",
+    "description": "Automatically expand washed-out tonal range and restore natural vibrance with FFmpeg histogram equalization and 4 one-click presets—100% locally in your browser.",
+    "h1": "Auto Color Correct Flat or Washed-Out Video Online — 100% Privately",
+    "subtitle": "Fix dull smartphone footage, overcast outdoor clips, and flat log recordings in seconds with 4 curated presets (Subtle Recovery, Balanced Daylight, Vivid Punch, Rescue Flat Log) and live equalization status—zero uploads.",
+    "sourceFormat": "Flat, Overcast, Low-Contrast, or Log MP4, MOV, or WebM Video Footage",
+    "targetFormat": "Histogram-Balanced, Naturally Vibrant Video Exported Locally (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-mirror-kaleidoscope-symmetry-video-online-privately",
+    "routeType": "guides",
+    "slug": "create-mirror-kaleidoscope-symmetry-video-online-privately",
+    "title": "Create Mirror & Kaleidoscope Symmetry Video Online Privately | ClipSafe",
+    "description": "Build left/right mirror, top/bottom reflection, or 4-way kaleidoscope quad video effects in your browser with 4 presets and live quality readouts—zero uploads.",
+    "h1": "Create Mirror & Kaleidoscope Symmetry Videos Online — 100% Privately",
+    "subtitle": "Turn dance clips, music visuals, and travel shots into hypnotic Left → Right, Top → Bottom, or 4-Way Kaleidoscope reflections with 4 one-click presets and live CRF quality readouts—100% locally in your browser.",
+    "sourceFormat": "Standard MP4, MOV, or WebM Video Clip (Dance, Music Visual, Travel, or Abstract B-Roll)",
+    "targetFormat": "Symmetrical Mirror or 4-Way Kaleidoscope Video Exported Locally (Zero Uploads)"
   }
 ]

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/auto-color-correct-video-histogram-online-privately",
+  "routeType": "guides",
+  "slug": "auto-color-correct-video-histogram-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-color-correct-ai",
+  "ctaLabel": "Open Auto Color Correct Tool",
+  "secondaryCtaPath": "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+  "secondaryCtaLabel": "Read Tone Curves Color Grading Guide",
+  "title": "Auto Color Correct Flat Video Online Privately (4 Presets) | ClipSafe",
+  "description": "Automatically expand washed-out tonal range and restore natural vibrance with FFmpeg histogram equalization and 4 one-click presets—100% locally in your browser.",
+  "h1": "Auto Color Correct Flat or Washed-Out Video Online — 100% Privately",
+  "subtitle": "Fix dull smartphone footage, overcast outdoor clips, and flat log recordings in seconds with 4 curated presets (Subtle Recovery, Balanced Daylight, Vivid Punch, Rescue Flat Log) and live equalization status—zero uploads.",
+  "directAnswer": "Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets—Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. ClipSafe runs FFmpeg.wasm histeq histogram equalization and natural vibrance enhancement locally on your device with a polite live status readout and zero watermarks.",
+  "sourceFormat": "Flat, Overcast, Low-Contrast, or Log MP4, MOV, or WebM Video Footage",
+  "targetFormat": "Histogram-Balanced, Naturally Vibrant Video Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Fast Tonal Recovery",
+      "from": "Manually tweaking exposure, contrast, and saturation sliders across multiple passes",
+      "to": "4 curated aria-pressed presets (Subtle Recovery, Balanced Daylight, Vivid Punch, Rescue Flat Log)"
+    },
+    {
+      "aspect": "Live Parameter Visibility",
+      "from": "Guessing how aggressive equalization and vibrance settings will look",
+      "to": "Polite role=\"status\" readout showing equalization strength percentage and vibrance multiplier"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading gigabytes of raw camera footage to cloud auto-color servers",
+      "to": "100% browser-side FFmpeg.wasm processing with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Balanced Daylight (30% equalization, 1.12× vibrance) for everyday phone or webcam footage before stepping up to Rescue Flat Log.",
+    "High equalization strengths can amplify shadow noise on dark night clips—pair with Subtle Recovery (15%) for low-light scenes.",
+    "Because processing runs locally via FFmpeg.wasm, large 4K clips stay completely private on your machine without cloud transfer waits."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Auto Color Correct",
+      "text": "Open /app/auto-color-correct-ai and drop any MP4, MOV, WebM, or MKV clip directly into your browser."
+    },
+    {
+      "name": "Pick one of 4 curated color recovery presets",
+      "text": "Select Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log and verify the live equalization and vibrance status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Run FFmpeg.wasm locally and save your color-corrected video with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Auto Color Correct work?",
+      "answer": "It combines FFmpeg's histeq histogram equalization filter to expand compressed shadows and highlights with an eq saturation vibrance pass, all executed locally in WebAssembly."
+    },
+    {
+      "question": "Which preset should I choose for flat log camera footage?",
+      "answer": "Choose Rescue Flat Log (75% equalization, 1.36× vibrance) for very flat log profiles, or Vivid Punch (55% equalization, 1.28× vibrance) for moderately flat footage."
+    },
+    {
+      "question": "Are my videos uploaded to a server?",
+      "answer": "No. Every frame is processed 100% locally in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-color-correct-ai",
+    "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+    "/guides/create-mirror-kaleidoscope-symmetry-video-online-privately",
+    "/editor"
+  ]
+}

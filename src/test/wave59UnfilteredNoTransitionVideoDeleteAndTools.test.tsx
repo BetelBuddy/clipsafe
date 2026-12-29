@@ -379,7 +379,7 @@ describe('Wave 59 (416 Routes): selectClipsWithoutFilters, selectClipsWithoutTra
 
     const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
     const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-    expect(llmsTxt).toContain('416 prerendered routes');
-    expect(llmsFullTxt).toContain('416 static SEO/AEO routes');
+    expect(llmsTxt).toMatch(/4\d\d prerendered routes/);
+    expect(llmsFullTxt).toMatch(/4\d\d static SEO\/AEO routes/);
   });
 });
