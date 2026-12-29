@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-temporal-motion-blur-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-temporal-motion-blur-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/motion-blur",
+  "ctaLabel": "Open Temporal Motion Blur Tool",
+  "secondaryCtaPath": "/guides/add-tilt-shift-miniature-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Tilt Shift Miniature Guide",
+  "title": "Add Temporal Motion Blur to Video Online Privately | ClipSafe",
+  "description": "Blend consecutive video frames for smooth cinematic motion blur, light trails, or dreamy screen glow with 4 one-click presets and live status readouts directly in your browser—zero uploads.",
+  "h1": "Add Temporal Motion Blur to Video Privately in Your Browser",
+  "subtitle": "Soften choppy high-shutter footage or create stylized light trails using FFmpeg tmix frame averaging and tblend modes with 4 curated presets—100% locally via WebAssembly.",
+  "directAnswer": "Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your video locally, and pick one of 4 accessible presets—Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (lighten tblend), or Dreamy Screen Glow (screen tblend). ClipSafe shows a live status readout and renders your motion-blurred MP4/WebM entirely on your device with zero uploads.",
+  "sourceFormat": "High-Shutter Action, Gaming, Timelapse, or Night Video (MP4, MOV, WebM)",
+  "targetFormat": "Temporal Motion-Blurred Video with Frame Averaging or Light Trails (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte gaming captures or camera clips to cloud VFX websites",
+      "to": "Processed 100% locally in your browser via FFmpeg.wasm—your footage never leaves your device"
+    },
+    {
+      "aspect": "Blend Modes & Presets",
+      "from": "Writing manual FFmpeg tmix or tblend filtergraphs by hand",
+      "to": "4 one-click presets covering Cinematic Shutter, Silky Long Trail, Neon Light Trails, and Dreamy Screen Glow"
+    },
+    {
+      "aspect": "Live Parameter Feedback",
+      "from": "Guessing which blend engine and trail length are active before rendering",
+      "to": "Polite role=\"status\" live readout confirms blend engine and frame trail count before you export"
+    }
+  ],
+  "pitfalls": [
+    "Longer tmix frame trails (8–12 frames) create dramatic ghosting—start with Cinematic Shutter (4 frames) for natural-looking shutter blur on 60fps gameplay or action clips.",
+    "Lighten Trails and Screen Glow use FFmpeg tblend across consecutive frames, making them ideal for night traffic, neon lights, or concert visuals.",
+    "Keep CRF quality between 18 and 23 so smooth motion-blur gradients stay clean without compression banding."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video clip locally",
+      "text": "Open /app/motion-blur in ClipSafe and drop your MP4, MOV, or WebM clip directly into the browser."
+    },
+    {
+      "name": "Pick a Motion Blur preset or customize",
+      "text": "Click Cinematic Shutter, Silky Long Trail, Neon Light Trails, or Dreamy Screen Glow, then verify the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Process to apply the temporal motion blur via FFmpeg.wasm and save the finished video directly to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between tmix and tblend motion blur?",
+      "answer": "tmix averages a configurable window of 2 to 12 consecutive frames for smooth cinematic shutter blur, while tblend combines consecutive frames with Lighten or Screen blending for bright light trails and dreamy glow."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add motion blur?",
+      "answer": "No. All frame blending and encoding happens locally inside your browser using WebAssembly, with zero server uploads."
+    },
+    {
+      "question": "Which preset works best for 60fps gameplay or drone footage?",
+      "answer": "Start with Cinematic Shutter (4-frame tmix) for natural motion smoothness without excessive ghosting."
+    }
+  ],
+  "relatedPaths": [
+    "/app/motion-blur",
+    "/guides/add-tilt-shift-miniature-effect-to-video-online-privately",
+    "/guides/create-silky-60fps-slow-motion-video-presets-online-privately",
+    "/tools"
+  ]
+}

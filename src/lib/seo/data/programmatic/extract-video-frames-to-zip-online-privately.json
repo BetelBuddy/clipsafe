@@ -1,0 +1,73 @@
+{
+  "path": "/guides/extract-video-frames-to-zip-online-privately",
+  "routeType": "guides",
+  "slug": "extract-video-frames-to-zip-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/extract-frames",
+  "ctaLabel": "Open Extract Frames (ZIP)",
+  "secondaryCtaPath": "/app/apng",
+  "secondaryCtaLabel": "Open APNG Maker",
+  "title": "Extract Video Frames to ZIP Online Privately | ClipSafe",
+  "description": "Extract PNG or JPEG image sequences from any video into a single downloadable ZIP archive using 4 curated presets (Storyboard 0.5 fps, 1 Frame/Sec PNG, Action Burst 4 fps, Compact Web 2 fps)—100% locally.",
+  "h1": "Extract Video Frames to a ZIP Archive Privately in Your Browser",
+  "subtitle": "Export crisp lossless PNG or lightweight JPEG image sequences at your exact FPS and resolution with 4 accessible one-click presets and a live status readout—packaged locally into a ZIP with zero uploads.",
+  "directAnswer": "Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video clip, and choose one of 4 one-click presets—Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG)—then click Extract Frames to ZIP to download every frame packaged locally in a single archive.",
+  "sourceFormat": "Any Video Clip, Screen Recording, Animation, or Footage (MP4, MOV, WebM)",
+  "targetFormat": "Sequentially Numbered PNG or JPEG Frames Packaged in extracted_frames.zip (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Extraction Presets",
+      "from": "Manually tuning FPS decimals, width scaling, and image format for every storyboard or dataset export",
+      "to": "4 curated aria-pressed presets (Storyboard 0.5 fps JPG, 1 Frame / Sec PNG, Action Burst 4 fps PNG, Compact Web 2 fps JPG)"
+    },
+    {
+      "aspect": "Live Export Readout",
+      "from": "Uncertain whether output frames will be resized or exported as PNG vs JPEG before running FFmpeg",
+      "to": "Polite role=\"status\" readout displays exact FPS, Lossless PNG vs JPEG format, max pixel width, and ZIP packaging"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading unreleased product demos or confidential recordings to online frame extractors",
+      "to": "100% client-side FFmpeg.wasm frame extraction and in-browser ZIP packaging—zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "High extraction rates (4–10 fps) on long videos can produce hundreds of uncompressed PNG frames—use Storyboard (0.5 fps JPG) or Compact Web (2 fps JPG) for fast, lightweight archives.",
+    "Set Max Width to 0 (as in the 1 Frame / Sec PNG preset) when you need pixel-exact original source resolution.",
+    "All frames are named sequentially (frame_0001.png, frame_0002.png, …) so they sort cleanly in design tools, slide decks, and ML pipelines."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video clip",
+      "text": "Open /app/extract-frames and drop your video. Nothing is uploaded—the file stays in browser memory."
+    },
+    {
+      "name": "Choose an extraction preset",
+      "text": "Select Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG), or adjust FPS, format, and max width manually."
+    },
+    {
+      "name": "Extract and download your ZIP",
+      "text": "Click Extract Frames to ZIP to preview extracted frames and download the complete extracted_frames.zip archive."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I extract video frames as PNG or JPEG?",
+      "answer": "Choose PNG (Lossless) for UI captures, thumbnails, and pixel-accurate stills, or JPEG for smaller ZIP archives when building storyboards or contact sheets."
+    },
+    {
+      "question": "Can I keep the original video resolution when extracting frames?",
+      "answer": "Yes. Leave Max Width at 0 px (or click the 1 Frame / Sec (PNG) preset) to preserve the exact source width and height."
+    },
+    {
+      "question": "Is there a server upload limit when extracting frames in ClipSafe?",
+      "answer": "No files are ever uploaded to a server. Frame extraction and ZIP bundling run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/extract-frames",
+    "/app/apng",
+    "/app/gif-maker",
+    "/tools"
+  ]
+}

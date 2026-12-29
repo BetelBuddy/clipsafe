@@ -1,0 +1,73 @@
+{
+  "path": "/compress/video-for-discord",
+  "routeType": "compress",
+  "slug": "video-for-discord",
+  "toolKind": "compress",
+  "defaultPreset": "tiny",
+  "title": "Compress Video for Discord (Under 10MB Free, No Upload) | ClipSafe",
+  "description": "Shrink video files to fit Discord's 10MB free upload limit directly in your browser. Zero server uploads, no watermarks, instant H.264 MP4 compression.",
+  "h1": "Compress Video for Discord (Under 10 MB)",
+  "subtitle": "Fit gaming clips and screen recordings under Discord's file limit—100% privately in your browser.",
+  "directAnswer": "Drop your video into ClipSafe's compressor above, select 'Social Media' (720p, ~75% smaller) or 'Max Compression' (480p, ~85% smaller) for Discord's 10 MB limit, and click Compress. FFmpeg.wasm shrinks your video locally on your device with zero uploads.",
+  "sourceFormat": "Original Video (>10 MB)",
+  "targetFormat": "Discord-Ready MP4 (<10 MB)",
+  "comparison": [
+    {
+      "aspect": "Discord Free Limit",
+      "from": "Rejected with 'Your files are too powerful'",
+      "to": "Fits under 10 MB (or 50 MB Nitro Basic)"
+    },
+    {
+      "aspect": "Resolution & Codec",
+      "from": "High-bitrate 1080p/4K raw capture",
+      "to": "Efficient H.264 720p/480p + AAC audio"
+    },
+    {
+      "aspect": "Inline Embed",
+      "from": "Fails or shows broken download box",
+      "to": "Plays inline natively inside Discord channels"
+    }
+  ],
+  "pitfalls": [
+    "Clips longer than 60 seconds may still exceed 10 MB even at 480p—trim to the key highlight first with ClipSafe's Trim tool.",
+    "Discord embeds H.264 MP4 reliably; avoid HEVC/H.265 if friends on Windows/web browsers report black screens."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your gaming or screen clip",
+      "text": "Drag your video into the compressor above."
+    },
+    {
+      "name": "Choose Discord-friendly preset",
+      "text": "'Max Compression' (~85% smaller) is pre-selected for strict 10 MB limits; pick 'Social Media' (~75% smaller) for shorter clips."
+    },
+    {
+      "name": "Compress locally",
+      "text": "Click 'Compress Video'—FFmpeg.wasm re-encodes on your CPU with zero uploads."
+    },
+    {
+      "name": "Upload directly to Discord",
+      "text": "Download the compact .mp4 and share it in Discord with native inline playback."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Discord's free video upload limit?",
+      "answer": "Discord's free tier allows uploads up to 10 MB per file (50 MB with Nitro Basic, 500 MB with Nitro). Compressing to 720p/480p H.264 MP4 usually fits 15–45 second clips under 10 MB."
+    },
+    {
+      "question": "What if my compressed video is still over 10 MB?",
+      "answer": "Trim unnecessary intro/outro seconds with ClipSafe's Trim tool or lower frame rate to 30 FPS with the Frame Rate tool before compressing."
+    },
+    {
+      "question": "Is it safe to compress private clips here?",
+      "answer": "Yes. Your clips never leave your computer."
+    }
+  ],
+  "relatedPaths": [
+    "/compress/video-for-whatsapp",
+    "/compress/video-for-email",
+    "/app/trim",
+    "/app/fps"
+  ]
+}

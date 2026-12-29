@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-all-clip-color-labels-in-browser-video-editor",
+  "routeType": "guides",
+  "slug": "clear-all-clip-color-labels-in-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-by-color-label-in-browser-video-editor",
+  "secondaryCtaLabel": "Select Same Color Guide",
+  "title": "Clear All Clip Color Labels in Browser Video Editor | ClipSafe",
+  "description": "Reset color labels across every unlocked timeline clip in one undoable click inside ClipSafe's Editor Tools overflow menu—preserving locked tracks with zero uploads.",
+  "h1": "Clear All Clip Color Labels Across Your Timeline in One Click",
+  "subtitle": "Clean up rough-cut review tags across multi-track sequences in a single undoable snapshot while keeping locked tracks completely untouched—100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Clear All Color Labels. ClipSafe clears color labels from every unlocked clip in one undoable step, preserves labels on locked tracks, and announces the cleared clip count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Rough-Cut Color Labels",
+  "targetFormat": "Clean Unlabeled Sequence Ready for Final Polish (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Rough-Cut Tags",
+      "from": "Clicking each labeled clip one by one to reset its Color Label swatch back to Default",
+      "to": "Click Clear All Color Labels once in the Editor Tools menu to reset every unlocked clip in a single undoable snapshot"
+    },
+    {
+      "aspect": "Locked-Track Protection",
+      "from": "Global resets that wipe color coding from locked reference or master audio tracks",
+      "to": "Locked tracks are skipped automatically so protected tracks keep their exact color labels"
+    },
+    {
+      "aspect": "Uncluttered UI & One-Step Undo",
+      "from": "Permanent menu clutter and multi-step undo chains after bulk resets",
+      "to": "Clear All Color Labels only appears when unlocked labeled clips exist, and Ctrl/Cmd+Z restores every cleared label in one step"
+    }
+  ],
+  "pitfalls": [
+    "Clear All Color Labels only appears in the Editor Tools overflow menu when at least one unlocked clip has a non-default color label.",
+    "Lock any track whose color labels you want to preserve before running Clear All Color Labels.",
+    "Color labels are separate from Clip Color tints: clearing color labels removes organizational badge tags without changing your custom clip colors."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks whose labels you want to keep",
+      "text": "Toggle the Lock icon on any reference or finished track so its clip color labels remain intact."
+    },
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools menu button in ClipSafe's top toolbar to display conditional bulk timeline actions."
+    },
+    {
+      "name": "Click Clear All Color Labels",
+      "text": "Select Clear All Color Labels to strip color labels from all unlocked clips in one undoable step. Press Ctrl/Cmd+Z anytime to restore them."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Clear All Color Labels if I change my mind?",
+      "answer": "Yes. Clear All Color Labels pushes a single undo snapshot before clearing, so pressing Ctrl/Cmd+Z once restores every clip's prior color label."
+    },
+    {
+      "question": "Does Clear All Color Labels affect clips on locked tracks?",
+      "answer": "No. Every clip on a locked track keeps its existing color label untouched."
+    },
+    {
+      "question": "Does ClipSafe upload my project to perform timeline cleanup?",
+      "answer": "Never. All timeline state, autosaves, and exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-by-color-label-in-browser-video-editor",
+    "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+    "/guides/quick-fade-in-and-fade-out-presets-browser-video-editor"
+  ]
+}

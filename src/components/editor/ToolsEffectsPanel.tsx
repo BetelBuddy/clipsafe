@@ -1,13 +1,16 @@
 import { useState, useMemo, Suspense } from 'react';
 import { TOOLS, CATEGORIES, type ToolDef, type ToolCategory } from '@/lib/toolRegistry';
+import { ToolIcon } from '@/components/ToolIcon';
 import { useEditorStore, type FilterConfig } from '@/stores/editorStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { buildMediaFile } from '@/lib/mediaImport';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Sparkles, Wand2, ExternalLink, X, CheckCircle2, Loader2 } from 'lucide-react';
+import { Search, Sparkles, Wand2, ExternalLink, X, CheckCircle2, Loader2, Type } from 'lucide-react';
+import { TEXT_PRESETS } from '@/lib/textPresets';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -36,6 +39,8 @@ export function getDirectEffectForTool(tool: ToolDef): {
   flipH?: boolean;
   flipV?: boolean;
   rotationDelta?: number;
+  transitionIn?: string;
+  transitionDuration?: number;
 } | null {
   switch (tool.id) {
     case 'blur':
@@ -80,8 +85,33 @@ export function getDirectEffectForTool(tool: ToolDef): {
       return { filter: { type: 'pixelate', label: tool.title, params: { size: 8 } } };
     case 'fade':
     case 'crossfade':
+      return { transitionIn: 'dissolve', transitionDuration: 0.5 };
     case 'fade-black':
-      return { filter: { type: 'fade-in', label: tool.title, params: { duration: 1 } } };
+    case 'fade-black-transition':
+      return { transitionIn: 'fade-black', transitionDuration: 0.5 };
+    case 'fade-white-transition':
+      return { transitionIn: 'fade-white', transitionDuration: 0.5 };
+    case 'wipe-left-transition':
+      return { transitionIn: 'wipe-left', transitionDuration: 0.5 };
+    case 'wipe-right-transition':
+      return { transitionIn: 'wipe-right', transitionDuration: 0.5 };
+    case 'circle-wipe-transition':
+    case 'iris-in-transition':
+      return { transitionIn: 'circle-open', transitionDuration: 0.5 };
+    case 'slide-left-transition':
+    case 'push-transition':
+      return { transitionIn: 'slide-left', transitionDuration: 0.5 };
+    case 'slide-right-transition':
+      return { transitionIn: 'slide-right', transitionDuration: 0.5 };
+    case 'slide-up-transition':
+      return { transitionIn: 'slide-up', transitionDuration: 0.5 };
+    case 'slide-down-transition':
+      return { transitionIn: 'slide-down', transitionDuration: 0.5 };
+    case 'zoom-in-transition':
+    case 'cross-zoom-transition':
+      return { transitionIn: 'zoom-in', transitionDuration: 0.5 };
+    case 'zoom-out-transition':
+      return { transitionIn: 'zoom-out', transitionDuration: 0.5 };
     case 'slow-motion':
       return { speed: 0.5 };
     case 'timelapse':
@@ -111,7 +141,13 @@ function ToolRunnerModal({
   clipId: string;
   onClose: () => void;
 }) {
-  const { outputUrl, outputFileName, resetOutput } = useVideoStore();
+  const { outputUrl, outputFileName, resetOutput } = useVideoStore(
+    useShallow((s) => ({
+      outputUrl: s.outputUrl,
+      outputFileName: s.outputFileName,
+      resetOutput: s.resetOutput,
+    })),
+  );
   const { clips, updateClip, addMediaFile } = useEditorStore();
   const [importingBack, setImportingBack] = useState(false);
 
@@ -155,9 +191,9 @@ function ToolRunnerModal({
       <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2">
-            <tool.icon className="w-4 h-4 text-primary" />
+            <ToolIcon name={tool.icon} className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">ClipSafe Tool: {tool.title}</span>
-            <Badge variant="secondary" className="text-[10px]">Round-Trip Mode</Badge>
+            <Badge variant="secondary" className="text-3xs">Round-Trip Mode</Badge>
           </div>
           <div className="flex items-center gap-2">
             {outputUrl && (
@@ -195,7 +231,9 @@ export function ToolsEffectsPanel() {
     addFilterToClip,
     setClipSpeed,
     setClipVolume,
+    setClipTransition,
     updateClipTransform,
+    addTextPresetClip,
   } = useEditorStore();
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all'>('all');
@@ -232,6 +270,9 @@ export function ToolsEffectsPanel() {
       return;
     }
 
+    if (effect.transitionIn) {
+      setClipTransition(selectedClip.id, 'in', effect.transitionIn, effect.transitionDuration);
+    }
     if (effect.filter) {
       addFilterToClip(selectedClip.id, {
         id: crypto.randomUUID(),
@@ -260,8 +301,8 @@ export function ToolsEffectsPanel() {
       return;
     }
     const media = mediaFiles.find((m) => m.id === selectedClip.sourceFileId);
-    if (!media) {
-      toast.error('This clip has no source media file to send to FFmpeg tools.');
+    if (!media || !media.file) {
+      toast.error('Relink this clip’s missing source media in the Media Bin before running FFmpeg tools.');
       return;
     }
     useVideoStore.getState().setFile(media.file, {
@@ -282,7 +323,7 @@ export function ToolsEffectsPanel() {
           <Wand2 className="w-3.5 h-3.5 text-primary" />
           Effects & Tools
         </span>
-        <Badge variant="secondary" className="text-[9px] px-1.5 h-4">
+        <Badge variant="secondary" className="text-3xs px-1.5 h-4">
           {filteredTools.length}
         </Badge>
       </div>
@@ -300,12 +341,17 @@ export function ToolsEffectsPanel() {
         </div>
 
         {/* Category filter chips */}
-        <div className="flex gap-1 overflow-x-auto pb-1 no-scrollbar">
+        <div
+          role="group"
+          aria-label="Filter effects by category"
+          className="flex gap-1 overflow-x-auto pb-1 no-scrollbar"
+        >
           <button
             type="button"
+            aria-pressed={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
             className={cn(
-              'px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap border transition-colors',
+              'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',
               activeCategory === 'all'
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'border-border text-muted-foreground hover:text-foreground',
@@ -317,9 +363,10 @@ export function ToolsEffectsPanel() {
             <button
               key={cat.id}
               type="button"
+              aria-pressed={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
               className={cn(
-                'px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap border transition-colors',
+                'px-2 py-0.5 rounded-full text-3xs whitespace-nowrap border transition-colors',
                 activeCategory === cat.id
                   ? 'bg-primary text-primary-foreground border-primary'
                   : 'border-border text-muted-foreground hover:text-foreground',
@@ -331,8 +378,42 @@ export function ToolsEffectsPanel() {
         </div>
       </div>
 
+      {/* Quick-Add Text & Title Presets */}
+      <div className="px-2.5 py-2 border-b border-border space-y-1.5 bg-muted/20">
+        <div className="flex items-center justify-between">
+          <span className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+            <Type className="w-3 h-3 text-primary" aria-hidden="true" />
+            Quick-Add Titles
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-label="Quick-add text presets"
+          className="flex flex-wrap gap-1"
+        >
+          {TEXT_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              data-testid={`quick-add-text-${preset.id}`}
+              aria-label={`Add ${preset.label} text preset`}
+              title={preset.description}
+              onClick={() => {
+                const insertedId = addTextPresetClip(preset.id);
+                if (insertedId) {
+                  toast.success(`Added "${preset.label}" at playhead`);
+                }
+              }}
+              className="min-h-[24px] min-w-[24px] px-2 py-0.5 rounded border border-border bg-background hover:border-primary/50 hover:text-foreground text-3xs font-medium text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Active clip target banner */}
-      <div className="px-2.5 py-1.5 bg-muted/30 border-b border-border text-[10px] text-muted-foreground flex items-center justify-between">
+      <div className="px-2.5 py-1.5 bg-muted/30 border-b border-border text-3xs text-muted-foreground flex items-center justify-between">
         <span className="truncate">
           Target: <strong className="text-foreground">{selectedClip ? selectedClip.label : 'No clip selected'}</strong>
         </span>
@@ -350,11 +431,11 @@ export function ToolsEffectsPanel() {
               >
                 <div className="flex items-start gap-2">
                   <div className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <tool.icon className="w-3.5 h-3.5 text-primary" />
+                    <ToolIcon name={tool.icon} className="w-3.5 h-3.5 text-primary" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium truncate">{tool.title}</div>
-                    <p className="text-[10px] text-muted-foreground line-clamp-1">{tool.description}</p>
+                    <p className="text-3xs text-muted-foreground line-clamp-1">{tool.description}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -363,7 +444,7 @@ export function ToolsEffectsPanel() {
                       type="button"
                       size="sm"
                       variant="secondary"
-                      className="h-6 text-[10px] flex-1 gap-1"
+                      className="h-6 text-3xs flex-1 gap-1"
                       onClick={() => handleApplyDirect(tool)}
                     >
                       <Sparkles className="w-2.5 h-2.5" /> Apply to Clip
@@ -373,7 +454,7 @@ export function ToolsEffectsPanel() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className={cn('h-6 text-[10px] gap-1', hasDirect ? 'px-2' : 'flex-1')}
+                    className={cn('h-6 text-3xs gap-1', hasDirect ? 'px-2' : 'flex-1')}
                     onClick={() => handleRunInToolModal(tool)}
                     title="Process clip in full ClipSafe tool and bring result back to timeline"
                   >

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('VideoStabilizeTool');
+const config = STABILIZE_AI_CONFIGS.VideoStabilizeTool;
 
 export default function VideoStabilizeTool() {
   return <GenericFilterTool config={config} />;

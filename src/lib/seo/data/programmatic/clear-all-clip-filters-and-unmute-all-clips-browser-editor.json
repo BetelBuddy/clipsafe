@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+  "secondaryCtaLabel": "Reset All Clip Speeds Guide",
+  "title": "Clear All Clip Filters & Unmute All Clips in Browser Video Editor | ClipSafe",
+  "description": "Remove visual filters across every unlocked timeline clip or unmute all muted clips in one undoable click inside ClipSafe's Editor Tools overflow menu—100% locally in your browser with zero uploads.",
+  "h1": "Clear All Clip Filters & Unmute All Clips in One Click",
+  "subtitle": "Reset experimental color grades and restore accidentally muted B-roll across multi-track timelines in a single undoable step—respecting locked tracks and running 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). When any unlocked clip has active filters, click Clear All Clip Filters to strip every filter in one undoable snapshot. When any unlocked clip is muted, click Unmute All Clips to restore audio on those clips while leaving locked tracks untouched.",
+  "sourceFormat": "Multi-Track Timeline with Filtered or Muted Video & Audio Clips",
+  "targetFormat": "Clean Unfiltered & Unmuted Multi-Track Sequence (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bulk Filter Cleanup",
+      "from": "Selecting each clip one by one in the Inspector to delete temporary blurs, grades, and vignettes",
+      "to": "Click Clear All Clip Filters once in the Editor Tools menu to clear filters on every unlocked clip in a single undoable step"
+    },
+    {
+      "aspect": "Bulk Clip Unmute",
+      "from": "Hunting through dense multi-track sequences to find which individual clips were left muted",
+      "to": "Click Unmute All Clips to unmute every muted clip on unlocked tracks in one undoable snapshot with polite screen-reader feedback"
+    },
+    {
+      "aspect": "Locked-Track Safety & Local Privacy",
+      "from": "Accidental global resets that alter finalized master tracks or require cloud project syncing",
+      "to": "Locked tracks stay 100% protected, Ctrl/Cmd+Z reverts the entire bulk change at once, and all media stays strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Clear All Clip Filters and Unmute All Clips only appear in the Editor Tools menu when at least one unlocked clip has filters or is muted—keeping the menu uncluttered.",
+    "Track-level mute is separate from clip-level mute: if a track header is still muted after unmuting clips, use Unmute All Tracks in the same overflow menu.",
+    "Lock your reference or finished music tracks before running bulk timeline cleanup so their filters and mute states remain untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any tracks you want to protect",
+      "text": "Click the Lock icon on tracks whose filters or mute states should not change during bulk cleanup."
+    },
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools menu button in the top timeline toolbar to reveal conditional bulk actions."
+    },
+    {
+      "name": "Run Clear All Clip Filters or Unmute All Clips",
+      "text": "Click Clear All Clip Filters to strip filters from unlocked clips, or Unmute All Clips to restore muted clips. Press Ctrl/Cmd+Z at any time to undo the entire batch in one step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Clear All Clip Filters or Unmute All Clips in one step?",
+      "answer": "Yes. Both actions push a single history snapshot before modifying clips, so one press of Ctrl/Cmd+Z restores every clip's exact prior filters or mute state."
+    },
+    {
+      "question": "Will Clear All Clip Filters affect clips on locked tracks?",
+      "answer": "No. Both Clear All Clip Filters and Unmute All Clips skip every clip residing on a locked track."
+    },
+    {
+      "question": "Does ClipSafe upload my timeline or media to perform bulk edits?",
+      "answer": "Never. All timeline state, playback, and FFmpeg.wasm exports stay 100% local in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+    "/guides/quick-fade-in-and-fade-out-presets-browser-video-editor",
+    "/guides/quick-clip-volume-presets-browser-video-editor"
+  ]
+}

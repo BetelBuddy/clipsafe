@@ -27,6 +27,44 @@ export default tseslint.config(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXElement[openingElement.name.name=/^(Link|a)$/] JSXElement[openingElement.name.name=/^(Button|IconButton|button)$/]",
+          message:
+            "Do not nest interactive buttons inside links. Use <Button asChild><Link ... /></Button> instead.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name='button'] JSXElement[openingElement.name.name=/^(Link|a)$/]",
+          message: "Do not nest links inside <button>.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name=/^(Button|IconButton)$/]:not(:has(JSXOpeningElement[name.name=/^(Button|IconButton)$/] > JSXAttribute[name.name='asChild'])) JSXElement[openingElement.name.name=/^(Link|a)$/]",
+          message:
+            "Pass `asChild` to <Button> or <IconButton> when wrapping a link so only a single interactive element is rendered.",
+        },
+      ],
+    },
+  },
+  {
+    extends: [js.configs.recommended],
+    files: ["scripts/**/*.mjs", "tools/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      "no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 );

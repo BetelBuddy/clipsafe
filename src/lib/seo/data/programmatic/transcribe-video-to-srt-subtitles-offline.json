@@ -1,0 +1,83 @@
+{
+  "path": "/guides/transcribe-video-to-srt-subtitles-offline",
+  "routeType": "guides",
+  "slug": "transcribe-video-to-srt-subtitles-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/captions-pro",
+  "ctaLabel": "Transcribe Video to SRT Offline",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Auto-Caption in Video Editor",
+  "title": "Transcribe Video to SRT Subtitles Offline Free (On-Device Whisper, No Upload) | ClipSafe",
+  "description": "Transcribe any MP4, MOV, WebM, or audio file into accurate timestamped SRT and VTT subtitles 100% offline in your browser using self-hosted on-device Whisper ONNX (WebGPU & WASM). Zero uploads, zero API keys.",
+  "h1": "Transcribe Video to SRT Subtitles Offline (On-Device Whisper)",
+  "subtitle": "Generate accurate, timestamped .srt subtitle files directly in your browser using local Whisper AI—no cloud uploads, no API keys, and completely private.",
+  "directAnswer": "ClipSafe transcribes video and audio files to timestamped SRT subtitles 100% locally in your browser using self-hosted on-device Whisper ONNX (WebGPU & WebAssembly q8): open /app/captions-pro (or the Captions tab in /editor), drop your MP4, MOV, WebM, MP3, or WAV file, run local Whisper transcription with zero API keys or uploads, edit any cue timing or text, and download a clean .srt file—or burn styled ASS subtitles directly into the video.",
+  "sourceFormat": "Video or Audio File (MP4 / MOV / WebM / MP3 / WAV)",
+  "targetFormat": "Timestamped SubRip (.srt) / WebVTT (.vtt) Subtitles",
+  "comparison": [
+    {
+      "aspect": "100% Offline & Zero Uploads",
+      "from": "Cloud transcription services upload confidential interviews, legal depositions, and meetings to external servers",
+      "to": "Self-hosted on-device Whisper ONNX runs inside your browser with WebGPU/WASM—zero audio ever leaves your machine"
+    },
+    {
+      "aspect": "No API Keys or Per-Minute Billing",
+      "from": "Paid transcription APIs charge per minute and require accounts or credit cards",
+      "to": "Completely free with zero API keys, zero sign-up, and unlimited local transcription"
+    },
+    {
+      "aspect": "Non-Blocking Web Worker Audio Prep",
+      "from": "Browser transcribers freeze the tab while resampling long videos to 16 kHz PCM",
+      "to": "Dedicated Web Worker resamples audio to 16 kHz mono PCM with zero-copy transfer so the UI stays responsive"
+    },
+    {
+      "aspect": "Export SRT or Burn In Immediately",
+      "from": "Separate tools needed to edit typos and burn subtitles into MP4",
+      "to": "Edit timestamps and text inline, export standard .srt, or chain directly into Burn Subtitles / Video Editor"
+    }
+  ],
+  "pitfalls": [
+    "The first time you run on-device Whisper, the quantized model weights cache locally in your browser so subsequent transcriptions work completely offline.",
+    "For noisy recordings, run ClipSafe's Remove Background Noise tool first and use Continue in Tool to pass the cleaned clip straight into Captions Pro.",
+    "Always review proper nouns, technical terms, and punctuation in the cue editor before exporting your final .srt file."
+  ],
+  "howTo": [
+    {
+      "name": "Open Captions Pro or Video Editor",
+      "text": "Launch /app/captions-pro for fast SRT generation, or open /editor to transcribe and style captions on a multi-track timeline."
+    },
+    {
+      "name": "Drop your video or audio file",
+      "text": "Select any MP4, MOV, WebM, MKV, MP3, or WAV file. ClipSafe extracts and resamples 16 kHz mono audio locally in a background Web Worker."
+    },
+    {
+      "name": "Run on-device Whisper transcription",
+      "text": "Click Generate Captions to run self-hosted Whisper ONNX (WebGPU when available, or WebAssembly q8) with zero cloud uploads or API keys."
+    },
+    {
+      "name": "Review cues and download .srt",
+      "text": "Proofread any lines or adjust timestamps, then download the standard .srt subtitle file or burn styled captions into your video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does transcribing video to SRT in ClipSafe really work offline?",
+      "answer": "Yes. After the self-hosted Whisper ONNX model weights are cached in your browser on first use, you can transcribe videos to SRT completely offline with zero network requests."
+    },
+    {
+      "question": "Do I need an OpenAI API key to generate SRT subtitles?",
+      "answer": "No. On-device Whisper is built in and enabled by default with zero API keys required. Optional Cloud BYOK providers are strictly opt-in with explicit consent."
+    },
+    {
+      "question": "Can I use the generated .srt file on YouTube, Premiere, or VLC?",
+      "answer": "Yes. ClipSafe exports standard UTF-8 SubRip (.srt) files with HH:MM:SS,mmm timestamps compatible with YouTube, Premiere Pro, DaVinci Resolve, CapCut, and VLC."
+    }
+  ],
+  "relatedPaths": [
+    "/app/captions-pro",
+    "/editor",
+    "/guides/ai-auto-captions-without-api-key",
+    "/guides/burn-srt-subtitles-into-mp4-privately",
+    "/guides/youtube-transcript-and-clip-extractor"
+  ]
+}

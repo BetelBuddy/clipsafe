@@ -1,0 +1,74 @@
+{
+  "path": "/guides/remove-green-screen-chroma-key-video-online-privately",
+  "routeType": "guides",
+  "slug": "remove-green-screen-chroma-key-video-online-privately",
+  "toolKind": "tool",
+  "toolId": "chroma-key",
+  "ctaPath": "/app/chroma-key",
+  "ctaLabel": "Open Chroma Key Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Timeline Editor",
+  "title": "Remove Green Screen (Chroma Key) from Video Online Privately | ClipSafe",
+  "description": "Key out green or blue screen backgrounds with YUV chromakey or RGB colorkey, edge spill suppression, and one-click presets directly in your browser—zero uploads.",
+  "h1": "Remove Green Screen (Chroma Key) from Video in Your Browser",
+  "subtitle": "Key out green or blue screen backgrounds locally with FFmpeg.wasm using 4 one-click presets, edge spill suppression (despill), and live status readouts—no server uploads.",
+  "directAnswer": "Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your video, choose one of 4 presets (Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key), fine-tune similarity, edge blend, and despill suppression, and export locally via WebAssembly FFmpeg with zero uploads.",
+  "sourceFormat": "Green Screen or Blue Screen Video (MP4, MOV, WebM)",
+  "targetFormat": "Keyed Video with Custom Replacement Background & Despill (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Privacy for Talent & Studio Footage",
+      "from": "Uploading unreleased talking-head or studio green-screen footage to cloud keying servers",
+      "to": "100% client-side FFmpeg.wasm chromakey and colorkey processing—video never leaves your device"
+    },
+    {
+      "aspect": "Fast Presets + Spill Suppression",
+      "from": "Manually guessing similarity, blend, and green spill values from scratch",
+      "to": "4 curated presets (Green Screen → Dark, Blue Screen → White, Studio Soft Key, Flat Graphic RGB Key) with green/blue despill and live status readout"
+    },
+    {
+      "aspect": "YUV vs RGB Keying Modes",
+      "from": "Single-mode keyers that struggle on either camera footage or flat screen-recorded graphics",
+      "to": "Switch between YUV Chroma Key for camera footage and RGB Color Key for sharp graphics"
+    }
+  ],
+  "pitfalls": [
+    "Uneven green-screen lighting benefits from the Studio Soft Key preset (higher similarity 0.28 and blend 0.14) to smooth noisy edges.",
+    "Enable Green Despill or Blue Despill when colored light bounces onto hair or shoulders.",
+    "Use RGB Color Key (Flat Graphic RGB Key preset) for crisp computer-generated overlays with solid background hex colors."
+  ],
+  "howTo": [
+    {
+      "name": "Load your green-screen or blue-screen clip",
+      "text": "Open /app/chroma-key and drop your MP4, MOV, or WebM video—processing stays 100% local in your browser."
+    },
+    {
+      "name": "Pick a Chroma Key preset",
+      "text": "Select Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key, then check the live status readout."
+    },
+    {
+      "name": "Fine-tune and export",
+      "text": "Adjust similarity, blend, despill, and replacement background color if needed, then render and download your keyed video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my green-screen video to a server?",
+      "answer": "No. All FFmpeg chromakey, colorkey, despill, and overlay compositing runs locally in your browser via WebAssembly."
+    },
+    {
+      "question": "When should I use YUV Chroma Key vs RGB Color Key?",
+      "answer": "Use YUV Chroma Key for real-world camera footage with subtle lighting gradients, and RGB Color Key for flat digital graphics or screen recordings."
+    },
+    {
+      "question": "How do I remove green fringing around hair or edges?",
+      "answer": "Keep Color Spill Suppression set to Suppress Green Spill and raise Edge Softness (Blend) slightly—such as with the Studio Soft Key preset."
+    }
+  ],
+  "relatedPaths": [
+    "/app/chroma-key",
+    "/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+    "/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately",
+    "/editor"
+  ]
+}

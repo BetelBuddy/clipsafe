@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clean-microphone-hum-and-background-noise-from-podcasts-offline",
+  "routeType": "guides",
+  "slug": "clean-microphone-hum-and-background-noise-from-podcasts-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/noise-gate",
+  "ctaLabel": "Open Noise Gate Tool",
+  "secondaryCtaPath": "/app/audio",
+  "secondaryCtaLabel": "Open Volume Boost & Audio Tool",
+  "title": "Clean Microphone Hum & Background Noise from Podcasts Offline (Free, No Upload) | ClipSafe",
+  "description": "Silence microphone hiss, AC hum, fan noise, and room tone between spoken words 100% offline in your browser using one-click Light Room Hum, Podcast Voice, Heavy Background Noise, and Aggressive Clean presets.",
+  "h1": "Clean Microphone Hum and Background Noise from Podcasts Offline",
+  "subtitle": "Eliminate AC hum, laptop fan hiss, and room static between sentences using one-click Noise Gate presets and live threshold readouts—powered by local FFmpeg.wasm with zero cloud uploads.",
+  "directAnswer": "ClipSafe removes microphone hum and background room noise from podcasts and videos completely offline in your browser: open /app/noise-gate, drop your MP4, MOV, MP3, or WAV file, choose Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB), verify the live status readout, and process locally with FFmpeg.wasm.",
+  "sourceFormat": "Podcast & Voice Recordings with Hum, Hiss, or Fan Noise (MP4 / MOV / MP3 / WAV)",
+  "targetFormat": "Clean Gated Audio / Video with Preserved Video Stream Copy (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Fast Threshold Tuning",
+      "from": "Guessing raw dB threshold, attack, and release milliseconds by trial and error",
+      "to": "4 one-click presets (Light Room Hum, Podcast Voice, Heavy Background Noise, Aggressive Clean) plus a polite live status readout"
+    },
+    {
+      "aspect": "Video Re-Encoding Overhead",
+      "from": "Re-encoding the entire video stream just to clean up microphone hiss",
+      "to": "FFmpeg agate audio filter with instant video stream copy—zero visual quality loss"
+    },
+    {
+      "aspect": "Confidential Interviews & NDA Audio",
+      "from": "Uploading unreleased podcast episodes or private interviews to cloud AI audio enhancers",
+      "to": "100% offline local browser processing via FFmpeg.wasm—your recordings never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "Start with Light Room Hum (-45 dB) or Podcast Voice (-35 dB) so quiet breaths and soft word endings are not clipped.",
+    "Use Heavy Background Noise (-26 dB) or Aggressive Clean (-18 dB) only when loud fans or street noise sit well above -30 dB.",
+    "After gating room noise, chain into Volume Boost (/app/audio) or Volume Normalize (/app/volume-normalize) to hit -16 LUFS for podcast platforms."
+  ],
+  "howTo": [
+    {
+      "name": "Load your podcast or video recording",
+      "text": "Open /app/noise-gate in ClipSafe and drop your MP4, MOV, WebM, MP3, or WAV recording—everything stays in local browser memory."
+    },
+    {
+      "name": "Pick a one-click Noise Gate preset",
+      "text": "Choose Light Room Hum, Podcast Voice, Heavy Background Noise, or Aggressive Clean and check the live threshold, attack, and release readout."
+    },
+    {
+      "name": "Process offline and optionally boost or normalize",
+      "text": "Click Process to clean the audio via local FFmpeg.wasm, then download immediately or chain into /app/audio for 150%–300% Volume Boost or -16 LUFS Loudnorm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Noise Gate work completely offline without uploading my podcast?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm locally in your browser, so unreleased podcast episodes, voice memos, and interviews never touch an external server."
+    },
+    {
+      "question": "Which preset should I choose for a typical USB podcast microphone?",
+      "answer": "Start with Podcast Voice (-35 dB threshold, 10 ms attack, 150 ms release). If your room is already quiet with only faint hum, use Light Room Hum (-45 dB)."
+    },
+    {
+      "question": "Can I also boost quiet podcast volume after removing noise?",
+      "answer": "Yes. Use /app/audio (Enhance & Mix) with one-click 150% Boost, 200% Loud, 300% Max Boost, or Broadcast Loudnorm (-16 LUFS) presets."
+    }
+  ],
+  "relatedPaths": [
+    "/app/noise-gate",
+    "/app/audio",
+    "/guides/normalize-podcast-and-youtube-audio-lufs-offline",
+    "/guides/remove-background-noise-from-video-free"
+  ]
+}

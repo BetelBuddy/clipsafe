@@ -1,0 +1,83 @@
+{
+  "path": "/guides/convert-avi-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-avi-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Convert AVI to MP4 Locally",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Video Editor",
+  "title": "Convert AVI to MP4 Privately Offline (Free, Zero Upload) | ClipSafe",
+  "description": "Convert legacy .avi videos, camcorder captures, and screen recordings to modern H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no watermarks, works offline.",
+  "h1": "Convert AVI to MP4 Privately Offline (Zero Uploads)",
+  "subtitle": "Turn bulky legacy .avi recordings into universally compatible H.264/AAC MP4 files for iPhone, macOS, browsers, and social apps—100% locally in your browser.",
+  "directAnswer": "ClipSafe converts AVI to MP4 completely privately in your browser with zero uploads and works offline once loaded: open /app/convert, drop your .avi file, choose MP4 (H.264 / AAC), and click Convert. FFmpeg.wasm transcodes your file locally on your own device with no file-size paywalls, no account sign-up, and no watermarks.",
+  "sourceFormat": "AVI Video (Legacy Camcorder, DivX/Xvid, Uncompressed Screen Capture)",
+  "targetFormat": "Universal MP4 (H.264 / AAC — iOS, macOS, Windows, Web Ready)",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Privacy & Offline PWA Support",
+      "from": "Uploading gigabytes of personal family camcorder AVI archives or sensitive lab captures to cloud converters",
+      "to": "100% local FFmpeg.wasm conversion directly in your browser—works completely offline after initial load"
+    },
+    {
+      "aspect": "Modern Device & Browser Playback",
+      "from": "AVI files fail to play in Safari, iPhone Photos, Discord, and mobile messaging apps",
+      "to": "Standard H.264 video + AAC audio MP4 plays everywhere with dramatically smaller file sizes"
+    },
+    {
+      "aspect": "Tool Chaining & Compression",
+      "from": "Downloading converted files and re-uploading to a second site to trim or shrink for email/Discord",
+      "to": "Chain directly with \"Continue in Tool...\" into Compress (10 MB Discord / 25 MB Email presets) or /editor without re-selecting files"
+    },
+    {
+      "aspect": "Cost & Watermarks",
+      "from": "Cloud converters throttle free users with 100 MB caps, queues, and daily conversion limits",
+      "to": "Unlimited local conversions, zero queues, zero watermarks, 100% free & MIT open source"
+    }
+  ],
+  "pitfalls": [
+    "Uncompressed or MJPEG AVI captures can be huge; after converting to MP4, use ClipSafe's Compress tool (/app/compress) if you need to hit an exact 10 MB, 16 MB, or 25 MB sharing cap.",
+    "Some legacy AVI files contain older codecs that browsers cannot preview natively—ClipSafe's FFmpeg.wasm converter can still decode and convert them into playable MP4s.",
+    "Keep the browser tab active during long AVI-to-MP4 transcodes so your browser does not throttle WebAssembly worker performance."
+  ],
+  "howTo": [
+    {
+      "name": "Open the local Video Converter",
+      "text": "Go to /app/convert in any modern desktop browser. Once loaded, ClipSafe can even convert AVI files with your Wi-Fi turned off."
+    },
+    {
+      "name": "Drop your .avi file",
+      "text": "Select or drag-and-drop your .avi recording. The file stays strictly on your machine with zero network uploads."
+    },
+    {
+      "name": "Select MP4 output format",
+      "text": "Choose MP4 (H.264 / AAC) for maximum compatibility across phones, browsers, and editing software."
+    },
+    {
+      "name": "Convert and save locally",
+      "text": "Click Convert to run FFmpeg.wasm locally, then download your MP4 or click Continue in Tool to trim, compress, or caption it immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I convert AVI to MP4 completely offline without internet?",
+      "answer": "Yes. ClipSafe is an offline-capable PWA backed by local FFmpeg.wasm. Once the app and WebAssembly engine are cached in your browser, you can convert AVI to MP4 completely offline."
+    },
+    {
+      "question": "Why won't my .avi file play on iPhone or Mac QuickTime?",
+      "answer": "AVI is a legacy Microsoft container that often wraps codecs like DivX, Xvid, or MJPEG which iOS and macOS do not support natively. Converting to H.264/AAC MP4 fixes playback immediately."
+    },
+    {
+      "question": "Is there a file-size limit or watermark when converting AVI to MP4?",
+      "answer": "No watermarks and no paywalled limits. Everything runs locally in your browser's memory via FFmpeg.wasm, with built-in large-file memory guidance for multi-hundred-MB clips."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/app/compress",
+    "/guides/convert-mkv-to-mp4-privately-in-browser",
+    "/guides/crop-and-zoom-video-in-browser-free",
+    "/offline"
+  ]
+}

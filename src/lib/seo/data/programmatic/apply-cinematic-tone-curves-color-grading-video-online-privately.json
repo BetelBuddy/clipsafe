@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+  "routeType": "guides",
+  "slug": "apply-cinematic-tone-curves-color-grading-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/curves",
+  "ctaLabel": "Open Tone Curves Tool",
+  "secondaryCtaPath": "/guides/turn-video-into-oil-painting-effect-online-privately",
+  "secondaryCtaLabel": "Read Oil Paint Effect Guide",
+  "title": "Apply Cinematic Tone Curves Color Grading to Video Online Privately | ClipSafe",
+  "description": "Grade video with studio FFmpeg tone curves—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—and live saturation readouts 100% locally.",
+  "h1": "Apply Cinematic Tone Curves Color Grading to Video Online — 100% Privately",
+  "subtitle": "Shape shadows, midtones, and highlights in seconds using FFmpeg studio tone curves and 4 curated presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) — zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Tone Curves tool (/app/curves), drop your video, and click one of 4 curated aria-pressed presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—then fine-tune the Saturation slider (0.2×–2.0×) while watching the polite live status readout. ClipSafe runs FFmpeg's curves and eq filters 100% locally in your browser with zero uploads and zero watermarks.",
+  "sourceFormat": "Flat, Log-Like, or Unstyled MP4, MOV, or WebM Video Footage",
+  "targetFormat": "Studio Tone-Curve Color-Graded Video with Custom Saturation (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Fast Color Grading Looks",
+      "from": "Launching heavy desktop color suites just to apply a contrast S-curve or vintage film look",
+      "to": "4 curated one-click presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) plus 7 FFmpeg curve presets"
+    },
+    {
+      "aspect": "Saturation Balance",
+      "from": "Oversaturated skin tones after boosting contrast curves",
+      "to": "Paired Saturation slider (0.20×–2.00×) with polite live status readout showing active curve & saturation"
+    },
+    {
+      "aspect": "Client-Side Privacy",
+      "from": "Uploading client footage or personal videos to cloud color graders",
+      "to": "100% local FFmpeg WebAssembly processing — zero uploads, zero sign-up"
+    }
+  ],
+  "pitfalls": [
+    "Strong Contrast and Cross Process curves naturally boost perceived color saturation—dial Saturation down slightly (0.90×–1.05×) if skin tones look overly vivid.",
+    "Use Bright Airy Lift on underexposed indoor footage to open up midtones without crushing highlights.",
+    "Keep Quality CRF at 18–20 when exporting color-graded footage to avoid gradient banding in skies and shadows."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Tone Curves",
+      "text": "Open ClipSafe's Tone Curves tool (/app/curves) and select or drag in your video locally."
+    },
+    {
+      "name": "Pick a curated preset or curve profile",
+      "text": "Click Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift, or pick any of the 7 FFmpeg curve presets and adjust Saturation."
+    },
+    {
+      "name": "Render and download privately",
+      "text": "Verify the live status readout and export your color-graded MP4, WebM, or MOV video directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What FFmpeg filter powers ClipSafe's Tone Curves tool?",
+      "answer": "It combines FFmpeg's studio curves filter (vintage, strong_contrast, medium_contrast, cross_process, lighter, darker, linear_contrast) with eq=saturation and even-dimension safeguards."
+    },
+    {
+      "question": "Can I combine Tone Curves with other ClipSafe tools?",
+      "answer": "Yes. After rendering, use ClipSafe's Continue in Tool chaining to send your graded clip straight into Sharpen, Vignette, or Compress without re-uploading."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to grade it?",
+      "answer": "Never. All color grading and encoding happen 100% locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/curves",
+    "/guides/generate-youtube-reels-video-thumbnail-online-privately",
+    "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+    "/editor"
+  ]
+}

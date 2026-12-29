@@ -4,10 +4,15 @@
  * and runs transcription in a dedicated Web Worker using @huggingface/transformers.
  */
 
-import { loadFFmpeg, fetchFile } from '@/lib/ffmpeg';
+import { runFFmpegSession, fetchFile } from '@/lib/ffmpeg';
 import type { TranscriptSegment } from './transcriptParser';
-import type { WhisperWorkerRequest, WhisperWorkerResponse } from '@/workers/whisper.worker';
+import type {
+  WhisperWorkerPhase,
+  WhisperWorkerRequest,
+  WhisperWorkerResponse,
+} from '@/workers/whisper.worker';
 import { sanitizeText } from './urlParser';
+import { downmixAndResampleTo16kOffThread } from '@/lib/pcmWorkerClient';
 
 export interface WhisperModelOption {
   id: string;
@@ -56,6 +61,7 @@ export const WHISPER_MODELS: WhisperModelOption[] = [
 ];
 
 export interface WhisperProgressEvent {
+  phase?: WhisperWorkerPhase;
   status: string;
   file?: string;
   progress: number;
@@ -142,7 +148,11 @@ export function mapWhisperChunksToSegments(
 export async function decodeAudioTo16kMono(
   mediaBlob: Blob,
   onStatus?: (status: string) => void,
+  signal?: AbortSignal,
 ): Promise<{ samples: Float32Array; duration: number }> {
+  if (signal?.aborted) {
+    throw new Error('Transcription cancelled');
+  }
   onStatus?.('Decoding audio in browser (16kHz mono)...');
   const arrayBuffer = await mediaBlob.arrayBuffer();
 
@@ -151,88 +161,87 @@ export async function decodeAudioTo16kMono(
     const ctx = new AudioCtx({ sampleRate: 16000 });
     try {
       const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
-      const samples = mixDownToMono(decoded);
+      const channels = extractAudioChannels(decoded);
+      const sourceSampleRate = decoded.sampleRate;
       const duration = decoded.duration;
       await ctx.close();
-      if (decoded.sampleRate === 16000) {
-        return { samples, duration };
-      }
-      const resampled = await resampleFloat32(samples, decoded.sampleRate, 16000);
-      return { samples: resampled, duration };
+      const samples = await downmixAndResampleTo16kOffThread(channels, sourceSampleRate);
+      return { samples, duration };
     } catch {
       await ctx.close();
-      // Try default sample rate AudioContext + OfflineAudioContext resample
+      // Try default sample rate AudioContext + worker downmix/resample
       const defaultCtx = new AudioCtx();
       try {
         const decoded = await defaultCtx.decodeAudioData(arrayBuffer.slice(0));
-        const mono = mixDownToMono(decoded);
+        const channels = extractAudioChannels(decoded);
+        const sourceSampleRate = decoded.sampleRate;
         const duration = decoded.duration;
         await defaultCtx.close();
-        const resampled = await resampleFloat32(mono, decoded.sampleRate, 16000);
-        return { samples: resampled, duration };
+        const samples = await downmixAndResampleTo16kOffThread(channels, sourceSampleRate);
+        return { samples, duration };
       } catch {
         await defaultCtx.close();
         throw new Error('Web Audio decode failed');
       }
     }
   } catch {
+    if (signal?.aborted) {
+      throw new Error('Transcription cancelled');
+    }
     // Fallback to FFmpeg.wasm for exotic containers (e.g. MKV/MOV/FLAC)
     onStatus?.('Decoding audio via FFmpeg.wasm...');
-    const ffmpeg = await loadFFmpeg();
-    const inputName = 'whisper_input';
-    const outputName = 'whisper_16k.f32';
-    await ffmpeg.writeFile(inputName, await fetchFile(mediaBlob));
-    await ffmpeg.exec([
-      '-i', inputName,
-      '-vn',
-      '-ac', '1',
-      '-ar', '16000',
-      '-f', 'f32le',
-      outputName,
-    ]);
-    const raw = (await ffmpeg.readFile(outputName)) as Uint8Array;
-    try { await ffmpeg.deleteFile(inputName); } catch { /* ignore */ }
-    try { await ffmpeg.deleteFile(outputName); } catch { /* ignore */ }
-    const copy = new Uint8Array(raw.byteLength);
-    copy.set(raw);
-    const samples = new Float32Array(copy.buffer);
-    return { samples, duration: samples.length / 16000 };
-  }
-}
+    const stamp = Date.now();
+    const inputName = `whisper_input_${stamp}`;
+    const outputName = `whisper_16k_${stamp}.f32`;
 
-function mixDownToMono(audioBuffer: AudioBuffer): Float32Array {
-  if (audioBuffer.numberOfChannels === 1) {
-    return new Float32Array(audioBuffer.getChannelData(0));
-  }
-  const len = audioBuffer.length;
-  const out = new Float32Array(len);
-  const channels = audioBuffer.numberOfChannels;
-  for (let ch = 0; ch < channels; ch++) {
-    const data = audioBuffer.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      out[i] += data[i] / channels;
+    const result = await runFFmpegSession(
+      {
+        label: 'Decoding audio for Whisper...',
+        showOverlay: false,
+        signal,
+      },
+      async ({ ffmpeg, trackFile, exec }) => {
+        trackFile(inputName);
+        trackFile(outputName);
+
+        await ffmpeg.writeFile(inputName, await fetchFile(mediaBlob));
+        await exec([
+          '-i', inputName,
+          '-vn',
+          '-ac', '1',
+          '-ar', '16000',
+          '-f', 'f32le',
+          outputName,
+        ]);
+        const raw = (await ffmpeg.readFile(outputName)) as Uint8Array;
+        const samples =
+          raw.buffer instanceof ArrayBuffer &&
+          raw.byteOffset === 0 &&
+          raw.byteLength === raw.buffer.byteLength &&
+          raw.byteLength % Float32Array.BYTES_PER_ELEMENT === 0
+            ? new Float32Array(raw.buffer)
+            : new Float32Array(raw.slice().buffer);
+        return { samples, duration: samples.length / 16000 };
+      },
+    );
+
+    if (result.status === 'cancelled') {
+      throw new Error('Transcription cancelled');
     }
+    if (result.status === 'error') {
+      throw new Error(result.error.message || 'FFmpeg audio decoding failed');
+    }
+    return result.data;
   }
-  return out;
 }
 
-async function resampleFloat32(
-  samples: Float32Array,
-  fromRate: number,
-  toRate: number,
-): Promise<Float32Array> {
-  if (fromRate === toRate) return samples;
-  const ratio = fromRate / toRate;
-  const newLength = Math.max(1, Math.round(samples.length / ratio));
-  const out = new Float32Array(newLength);
-  for (let i = 0; i < newLength; i++) {
-    const srcIdx = i * ratio;
-    const low = Math.floor(srcIdx);
-    const high = Math.min(samples.length - 1, low + 1);
-    const frac = srcIdx - low;
-    out[i] = samples[low] * (1 - frac) + samples[high] * frac;
+function extractAudioChannels(audioBuffer: AudioBuffer): Float32Array[] {
+  const channelCount = Math.max(1, audioBuffer.numberOfChannels || 1);
+  const channels: Float32Array[] = [];
+  for (let ch = 0; ch < channelCount; ch++) {
+    channels.push(audioBuffer.getChannelData(ch));
   }
-  return out;
+  return channels;
 }
 
 /**
@@ -312,6 +321,7 @@ export class LocalWhisperClient {
 
         if (msg.type === 'progress') {
           onProgress?.({
+            phase: msg.phase,
             status: msg.status,
             file: msg.file,
             progress: typeof msg.progress === 'number' ? Math.round(msg.progress) : 0,
@@ -322,6 +332,7 @@ export class LocalWhisperClient {
         } else if (msg.type === 'ready') {
           resolvedDevice = msg.device;
           onProgress?.({
+            phase: 'ready',
             status: `Model ready (${msg.device.toUpperCase()})`,
             progress: 100,
             device: msg.device,
@@ -340,16 +351,24 @@ export class LocalWhisperClient {
       worker.addEventListener('error', handleError as EventListener);
       signal?.addEventListener('abort', handleAbort, { once: true });
 
+      const transferAudio =
+        audio.buffer instanceof ArrayBuffer &&
+        audio.byteOffset === 0 &&
+        audio.byteLength === audio.buffer.byteLength
+          ? audio
+          : audio.slice();
+
       const payload: WhisperWorkerRequest = {
         type: 'transcribe',
         requestId,
         modelId,
         device,
-        audio,
+        audio: transferAudio,
         language,
       };
 
-      worker.postMessage(payload);
+      const transfer: Transferable[] = [transferAudio.buffer];
+      worker.postMessage(payload, transfer);
     });
   }
 }

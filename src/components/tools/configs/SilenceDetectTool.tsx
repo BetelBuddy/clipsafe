@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('SilenceDetectTool');
+const config = COMBINE_EXTRACT_CONFIGS.SilenceDetectTool;
 
 export default function SilenceDetectTool() {
   return <GenericFilterTool config={config} />;

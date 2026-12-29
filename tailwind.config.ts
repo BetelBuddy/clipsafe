@@ -15,6 +15,10 @@ export default {
       },
     },
     extend: {
+      fontSize: {
+        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        "3xs": ["0.625rem", { lineHeight: "0.875rem" }],
+      },
       fontFamily: {
         sans: [
           '-apple-system',
@@ -36,6 +40,8 @@ export default {
       },
       colors: {
         border: "hsl(var(--border))",
+        "control-border": "hsl(var(--control-border))",
+        "control-track": "hsl(var(--control-track))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",

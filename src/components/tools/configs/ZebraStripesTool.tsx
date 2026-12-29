@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('ZebraStripesTool');
+const config = PRO_COLOR_CONFIGS.ZebraStripesTool;
 
 export default function ZebraStripesTool() {
   return <GenericFilterTool config={config} />;

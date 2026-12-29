@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-with-transitions-and-speed-changes-browser-editor",
+  "routeType": "guides",
+  "slug": "select-clips-with-transitions-and-speed-changes-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+  "secondaryCtaLabel": "Close All Timeline Gaps Guide",
+  "title": "Select Clips with Transitions or Speed Changes in Browser Editor | ClipSafe",
+  "description": "Select every unlocked clip with active transitions or modified playback speed in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+  "h1": "Select All Clips with Transitions or Modified Speed in One Click",
+  "subtitle": "Audit every crossfade, wipe, slow-motion, or timelapse clip across multi-track timelines in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Transitions or Select Speed-Adjusted Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, skips locked tracks automatically, preserves your undo stack, and announces the selected count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Transition or Speed-Adjusted Clips",
+  "targetFormat": "Chronological Selection Ready for Bulk Inspection or Reset (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Auditing Transitions & Retimed Clips Before Export",
+      "from": "Hunting through every track and clip seam to find active transitions or 0.5x/2x speed tweaks",
+      "to": "Click Select Clips with Transitions or Select Speed-Adjusted Clips once to highlight every matching unlocked clip chronologically"
+    },
+    {
+      "aspect": "Selection-Only Undo Discipline",
+      "from": "Editors that push selection changes onto the undo history stack",
+      "to": "Both selectors are strictly selection-only—zero undo snapshots are pushed so your edit history stays clean"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally selecting protected intro, outro, or locked B-roll tracks",
+      "to": "Locked tracks are always skipped so approved tracks remain untouched"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips with Transitions only appears when at least one unlocked clip has a non-empty, non-'none' transitionIn or transitionOut.",
+    "Select Speed-Adjusted Clips matches unlocked clips whose speed differs from 1.0x by more than 0.005x and hides itself when all unlocked clips are at normal 1x speed.",
+    "Lock finished tracks before running bulk selection if you only want to audit active editing tracks."
+  ],
+  "howTo": [
+    {
+      "name": "Lock finished reference tracks",
+      "text": "Toggle the Lock icon on any track whose transitions or speed ramps should stay excluded from your selection."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Click the Editor Tools overflow menu in ClipSafe's top toolbar and choose Select Clips with Transitions or Select Speed-Adjusted Clips."
+    },
+    {
+      "name": "Review or bulk-edit the selected clips",
+      "text": "Matching unlocked clips are selected in chronological order so you can inspect them, color-label them, or reset them in one click."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Clips with Transitions ignore clips with transition set to 'none'?",
+      "answer": "Yes. Only unlocked clips with an active non-empty, non-'none' transitionIn or transitionOut are selected."
+    },
+    {
+      "question": "Do these selection actions add an entry to my undo history?",
+      "answer": "No. Both Select Clips with Transitions and Select Speed-Adjusted Clips are selection-only actions and never push an undo snapshot."
+    },
+    {
+      "question": "In what order are matching clips selected?",
+      "answer": "Clips are sorted chronologically by timeline start time, then by track order from top to bottom, then by clip ID."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+    "/guides/clear-all-transitions-and-reset-clip-transforms-browser-editor",
+    "/guides/select-muted-clips-in-browser-video-editor"
+  ]
+}

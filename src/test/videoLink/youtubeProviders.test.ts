@@ -146,4 +146,70 @@ describe('youtubeProviders — oEmbed & BYO Piped/Invidious/Cobalt parsing + fal
     expect(segs).toHaveLength(1);
     expect(segs[0].text).toBe('Hello from Piped captions');
   });
+
+  it('filters private/local and credentialed sub-URLs returned by public BYO instances while preserving public proxy subdomains', () => {
+    const result = parsePipedStreamsResponse(
+      {
+        subtitles: [
+          { url: 'https://pipedproxy.kavin.rocks/api/timedtext?lang=en', name: 'English', code: 'en' },
+          { url: 'http://127.0.0.1:8080/internal.vtt', name: 'Loopback', code: 'xx' },
+          { url: 'http://[::ffff:169.254.169.254]/latest/meta-data', name: 'Metadata', code: 'yy' },
+          { url: 'https://user:pass@pipedproxy.kavin.rocks/sub.vtt', name: 'Creds', code: 'zz' },
+        ],
+        audioStreams: [
+          { url: 'https://pipedproxy.kavin.rocks/audio.m4a', mimeType: 'audio/mp4', quality: '128 kbps' },
+          { url: 'http://sub.localhost/private.m4a', mimeType: 'audio/mp4', quality: '64 kbps' },
+          { url: 'http://192.168.1.10/lan.m4a', mimeType: 'audio/mp4', quality: '64 kbps' },
+        ],
+        videoStreams: [],
+      },
+      'https://pipedapi.kavin.rocks',
+    );
+
+    expect(result.captions).toHaveLength(1);
+    expect(result.captions[0].url).toBe('https://pipedproxy.kavin.rocks/api/timedtext?lang=en');
+    expect(result.streams).toHaveLength(1);
+    expect(result.streams[0].url).toBe('https://pipedproxy.kavin.rocks/audio.m4a');
+  });
+
+  it('allows private/local sub-URLs when the user-configured BYO instance is self-hosted locally, but still rejects credentials', () => {
+    const result = parsePipedStreamsResponse(
+      {
+        subtitles: [
+          { url: 'http://localhost:8080/captions/en.vtt', name: 'Local English', code: 'en' },
+          { url: 'http://admin:secret@localhost:8080/captions/cred.vtt', name: 'Creds', code: 'xx' },
+        ],
+        audioStreams: [
+          { url: 'http://192.168.1.50:8081/proxy/audio.m4a', mimeType: 'audio/mp4', quality: '128 kbps' },
+        ],
+        videoStreams: [],
+      },
+      'http://localhost:8080',
+    );
+
+    expect(result.captions).toHaveLength(1);
+    expect(result.captions[0].url).toBe('http://localhost:8080/captions/en.vtt');
+    expect(result.streams).toHaveLength(1);
+    expect(result.streams[0].url).toBe('http://192.168.1.50:8081/proxy/audio.m4a');
+  });
+
+  it('defaults fetchAndParseCaptionTrack to allowPrivateHosts: false unless explicitly opted in', async () => {
+    const vttFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `WEBVTT\n\n00:00.000 --> 00:02.000\nLocal caption`,
+    });
+
+    await expect(
+      fetchAndParseCaptionTrack('http://127.0.0.1:8080/sub.vtt', vttFetch as unknown as typeof fetch),
+    ).rejects.toThrow(/Invalid caption track URL/i);
+    expect(vttFetch).not.toHaveBeenCalled();
+
+    const segs = await fetchAndParseCaptionTrack(
+      'http://127.0.0.1:8080/sub.vtt',
+      vttFetch as unknown as typeof fetch,
+      { allowPrivateHosts: true },
+    );
+    expect(segs).toHaveLength(1);
+    expect(vttFetch).toHaveBeenCalledTimes(1);
+  });
 });

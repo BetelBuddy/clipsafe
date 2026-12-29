@@ -1,0 +1,84 @@
+{
+  "path": "/guides/convert-m4v-or-flv-to-mp4-in-browser",
+  "routeType": "guides",
+  "slug": "convert-m4v-or-flv-to-mp4-in-browser",
+  "toolKind": "tool",
+  "toolId": "convert",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Convert M4V / FLV to MP4",
+  "secondaryCtaPath": "/app/compress",
+  "secondaryCtaLabel": "Compress MP4 Output",
+  "title": "Convert M4V or FLV to MP4 Online Free (No Upload, Private) | ClipSafe",
+  "description": "Convert Apple M4V and legacy Flash FLV video files to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no watermarks, works offline.",
+  "h1": "Convert M4V or FLV to MP4 Privately in Your Browser",
+  "subtitle": "Turn legacy Flash .flv recordings and unencrypted .m4v videos into universally playable H.264/AAC .mp4 files locally—zero server uploads.",
+  "directAnswer": "ClipSafe converts unencrypted M4V and legacy Flash FLV videos to universal MP4 (H.264/AAC) directly in your browser at /app/convert with zero uploads: drop your .m4v or .flv file, select MP4 as the target format, and run local FFmpeg.wasm to transcode or remux into a modern MP4 that plays smoothly on iPhone, Android, Windows, macOS, and social platforms—even offline.",
+  "sourceFormat": "M4V (Unencrypted) or FLV (Flash Video)",
+  "targetFormat": "MP4 (Universal H.264 / AAC)",
+  "comparison": [
+    {
+      "aspect": "Modern Device Compatibility",
+      "from": "Legacy .flv files fail to open in QuickTime, iOS Photos, Premiere, and modern web browsers",
+      "to": "Standard H.264/AAC .mp4 with fast-start metadata plays everywhere natively"
+    },
+    {
+      "aspect": "Zero Upload Privacy",
+      "from": "Uploading archived screen recordings, webinars, or personal home videos to ad-heavy converter sites",
+      "to": "100% client-side FFmpeg.wasm conversion—files never leave your computer"
+    },
+    {
+      "aspect": "Batch Archive Modernization",
+      "from": "Converting dozens of old .flv or .m4v archives one file at a time",
+      "to": "Switch to Batch Mode to convert multiple files sequentially and save them all with Download All"
+    },
+    {
+      "aspect": "Cost & Watermarks",
+      "from": "Paywalled desktop converters or watermarked free tiers",
+      "to": "100% free, open-source, zero watermarks, works offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "DRM-protected iTunes Store .m4v purchases cannot be decoded by FFmpeg; only unencrypted .m4v files (such as HandBrake or camera exports) can be converted.",
+    "Very old Sorenson Spark or VP6 .flv videos require full video re-encoding to H.264, which takes slightly longer than remuxing modern H.264 streams.",
+    "After converting legacy archives to MP4, use ClipSafe's Target-Size Compressor (/app/compress) if you need to share them on Discord, WhatsApp, or Email."
+  ],
+  "howTo": [
+    {
+      "name": "Open the ClipSafe Video Converter",
+      "text": "Navigate to /app/convert in Chrome, Edge, Firefox, or Safari—no account or installation required."
+    },
+    {
+      "name": "Drop your .m4v or .flv file",
+      "text": "Select your local M4V or FLV video (or switch to Batch Mode to queue an entire folder of legacy files)."
+    },
+    {
+      "name": "Choose MP4 output",
+      "text": "Select MP4 (H.264 + AAC) as your target format for maximum compatibility across phones, desktops, and video editors."
+    },
+    {
+      "name": "Convert locally and download",
+      "text": "Click Process to convert via in-browser FFmpeg.wasm and save your clean, watermark-free .mp4 file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can ClipSafe convert DRM-protected Apple M4V files?",
+      "answer": "No. Only unencrypted .m4v files (for example, exports from HandBrake, screen recorders, or cameras) can be converted. FairPlay DRM-encrypted store purchases cannot be decoded."
+    },
+    {
+      "question": "Why won't my old FLV files play on Windows, Mac, or iPhone anymore?",
+      "answer": "Adobe Flash reached end-of-life and modern operating systems dropped native FLV container support. Converting FLV to H.264/AAC MP4 restores universal playback."
+    },
+    {
+      "question": "Are my M4V or FLV files uploaded to a server during conversion?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm directly inside your browser so your archived videos stay 100% private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/convert/avi-to-mp4",
+    "/convert/mkv-to-mp4",
+    "/guides/convert-avi-to-mp4-privately-offline",
+    "/guides/batch-compress-or-convert-videos-offline"
+  ]
+}

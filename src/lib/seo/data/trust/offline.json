@@ -1,0 +1,43 @@
+{
+  "path": "/offline",
+  "slug": "offline",
+  "title": "Use ClipSafe Offline: Edit & Convert Videos Without Internet | ClipSafe",
+  "description": "Learn how to use ClipSafe offline in your browser once loaded. Trim, compress, and convert videos on flights, trains, or air-gapped networks with FFmpeg.wasm.",
+  "h1": "Edit & Convert Videos Completely Offline",
+  "subtitle": "Once loaded into your browser, ClipSafe runs 100% locally—even with Wi-Fi turned off.",
+  "directAnswer": "ClipSafe works offline as an ultra-lightweight PWA (~446 KiB app-shell precache) with Workbox CacheFirst runtime caching for FFmpeg.wasm and self-hosted /onnx/ Whisper assets. Once loaded, all video editing, auto-captioning, filtering, and encoding run 100% locally with zero internet required.",
+  "priority": "0.8",
+  "changefreq": "monthly",
+  "howTo": [
+    {
+      "name": "Open ClipSafe while online",
+      "text": "Visit ClipSafe and open any tool so your browser loads and caches the ~35 MB FFmpeg.wasm engine."
+    },
+    {
+      "name": "Disconnect from the internet",
+      "text": "Enable Airplane Mode or turn off Wi-Fi to prove zero network dependency."
+    },
+    {
+      "name": "Process your videos locally",
+      "text": "Drop video files, apply trims, conversions, or compression presets as normal."
+    },
+    {
+      "name": "Save directly to your device",
+      "text": "Download finished MP4, WebM, GIF, or MP3 files straight from browser memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe really work with no internet connection?",
+      "answer": "Yes. Once the web app and FFmpeg.wasm core (~35 MB) have loaded in your open tab, all video processing executes on your local CPU without any network requests."
+    },
+    {
+      "question": "What happens if I refresh the page while offline?",
+      "answer": "Keep the tab open during flights or offline work. If the browser cache still holds the static assets and Wasm module, reloads can serve from cache, though keeping an open tab guarantees uninterrupted offline use."
+    },
+    {
+      "question": "Do AI transcription or cloud features require internet?",
+      "answer": "Core FFmpeg.wasm video and audio tools (200+ tools: trim, compress, convert, merge, resize, GIF, audio, filters) work 100% offline. Optional external LLM API keys only need internet if you explicitly use cloud AI chat."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/detach-audio-from-video-in-browser",
+  "routeType": "guides",
+  "slug": "detach-audio-from-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor & Detach Audio",
+  "secondaryCtaPath": "/app/audio",
+  "secondaryCtaLabel": "Open Standalone Audio Tool",
+  "title": "Detach Audio from Video in Your Browser Free (No Upload, Multi-Track) | ClipSafe",
+  "description": "Separate the audio track from any video clip onto its own unlocked timeline audio track in one click—muting the video clip while keeping trims, speed, and fades synced. 100% browser-local with zero uploads.",
+  "h1": "Detach Audio from Video in Your Browser (100% Private)",
+  "subtitle": "Split video sound onto an independent timeline audio track for J-cuts, L-cuts, voiceover mixing, and fades—without uploading your footage.",
+  "directAnswer": "ClipSafe's multi-track browser video editor lets you detach audio from any video clip in one click: select a video clip, click Detach Audio in the Inspector, and ClipSafe mutes the original video clip while placing a synced audio clip on an unlocked audio track with identical trims, timing, speed, and fades—fully undoable in a single step and 100% private with zero uploads.",
+  "sourceFormat": "Muxed Video Clip (Video + Audio)",
+  "targetFormat": "Muted Video Clip + Independent Audio Track Clip",
+  "comparison": [
+    {
+      "aspect": "J-Cuts, L-Cuts & Independent Audio Timing",
+      "from": "Audio stays locked to video cuts unless you export and re-import manually",
+      "to": "One-click Detach Audio moves audio onto an unlocked audio track so you can slide, trim, fade, or duplicate it independently"
+    },
+    {
+      "aspect": "Trim, Speed & Fade Fidelity",
+      "from": "Manual audio extraction resets in/out trim points and loses fade envelopes",
+      "to": "Preserves exact start time, duration, trimStart, trimEnd, speed, fade-in, fade-out, and volume automatically"
+    },
+    {
+      "aspect": "Non-Destructive Undo",
+      "from": "Splitting tracks across separate tools cannot be undone cleanly",
+      "to": "Single-step Undo (Ctrl/Cmd+Z) restores the original unmuted video clip and removes the detached audio clip atomically"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Cloud editors upload gigabytes of raw video before letting you separate audio",
+      "to": "100% client-side in your browser with instant waveform visualization and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Unlock your target video track before detaching audio—ClipSafe guards locked tracks from accidental edits.",
+    "If you imported a portable .clipsafe.json backup, relink offline media in the Media Bin first so the audio source is available.",
+    "Use track Solo (S) and Mute (M) buttons on the detached audio track to audition dialogue cleanly against B-roll."
+  ],
+  "howTo": [
+    {
+      "name": "Import your video into ClipSafe Editor",
+      "text": "Open /editor and drop your MP4, MOV, or WebM video onto the timeline—processing stays 100% local in browser memory."
+    },
+    {
+      "name": "Select the video clip",
+      "text": "Click the video clip on the timeline to open its controls in the Inspector panel."
+    },
+    {
+      "name": "Click Detach Audio",
+      "text": "Click Detach Audio in the Inspector. ClipSafe mutes the video clip and creates a synced audio clip on an unlocked audio track."
+    },
+    {
+      "name": "Edit audio independently and export",
+      "text": "Trim, fade, adjust volume, or slide the detached audio clip for J/L-cuts, then export locally with FFmpeg.wasm and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does detaching audio upload my video to a server?",
+      "answer": "No. ClipSafe runs 100% inside your browser. Detaching audio operates instantly on your local timeline state and exports locally via FFmpeg.wasm."
+    },
+    {
+      "question": "Can I undo Detach Audio in one step?",
+      "answer": "Yes. Detach Audio records a single history snapshot, so pressing Ctrl/Cmd+Z immediately unmutes the video clip and removes the detached audio clip."
+    },
+    {
+      "question": "What if I only want to download an MP3 or WAV file from my video?",
+      "answer": "If you want a standalone audio file instead of multi-track timeline editing, open ClipSafe's Audio tool (/app/audio) to extract MP3 or WAV locally in seconds."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio",
+    "/guides/extract-audio-mp3-from-video-in-browser",
+    "/guides/mute-or-remove-audio-from-video-free",
+    "/guides/remove-background-noise-from-video-free"
+  ]
+}

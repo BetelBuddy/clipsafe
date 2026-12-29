@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-flipped-clips-browser-video-editor",
+  "secondaryCtaLabel": "Select Flipped Clips Guide",
+  "title": "Reset All Clip Flips & Clear All Chapters in Browser Video Editor | ClipSafe",
+  "description": "Restore horizontal and vertical flips to normal across unlocked clips while preserving position, scale, rotation, and opacity, or clear all timeline chapter markers in one undoable step in ClipSafe.",
+  "h1": "Reset All Clip Flips & Clear All Chapters in One Click",
+  "subtitle": "Un-flip every unlocked clip back to default orientation without losing X/Y position, scale, rotation, or opacity—and conditionally clear all chapter markers in a single undoable step, 100% locally.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). Click Reset All Clip Flips to set transform.flipH and transform.flipV back to false across every flipped unlocked clip in one undoable snapshot while preserving x, y, scale, rotation, and opacity (skipping locked tracks). When your timeline has chapter markers, Clear All Chapters also appears in Editor Tools to remove all chapters in one undoable step.",
+  "sourceFormat": "Multi-Track Timeline with Flipped Clips or Draft Chapter Markers",
+  "targetFormat": "Normal-Orientation Unlocked Clips & Clean Chapter Track (Single-Step Undo, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Flip Flags Without Losing Transform Edits",
+      "from": "Running a full Reset Transform and losing carefully tuned X/Y position, zoom scale, rotation angle, and opacity",
+      "to": "Click Reset All Clip Flips once—only flipH and flipV reset to false while position, scale, rotation, and opacity stay intact"
+    },
+    {
+      "aspect": "Removing Outdated Chapter Markers",
+      "from": "Deleting chapter markers one by one after re-editing or restructuring a long timeline",
+      "to": "Click conditional Clear All Chapters in Editor Tools to wipe all chapter markers in a single undoable step"
+    },
+    {
+      "aspect": "Single-Snapshot Undo & Locked-Track Protection",
+      "from": "Multi-step manual cleanup that risks touching locked reference tracks",
+      "to": "Both Reset All Clip Flips and Clear All Chapters commit in one undo snapshot (Ctrl/Cmd+Z) and Reset All Clip Flips skips locked tracks"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Flips only appears in Editor Tools when at least one unlocked clip has flipH or flipV enabled, and safely no-ops without pushing history if 0 clips change.",
+    "Clear All Chapters only appears when at least one chapter marker exists on the timeline.",
+    "Lock any track whose mirrored overlays or intentional reflections should remain flipped before running Reset All Clip Flips."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with intentional mirror flips",
+      "text": "Click the Lock button on any track whose horizontal or vertical flip should be preserved."
+    },
+    {
+      "name": "Open Editor Tools in the timeline toolbar",
+      "text": "Open the Editor Tools overflow menu and choose Reset All Clip Flips or Clear All Chapters."
+    },
+    {
+      "name": "Verify or undo in one step",
+      "text": "Unlocked flipped clips return to normal orientation with position, scale, rotation, and opacity preserved, or all chapters clear cleanly; press Ctrl/Cmd+Z anytime to undo."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Flips change clip position, scale, rotation, or opacity?",
+      "answer": "No. Only transform.flipH and transform.flipV are set to false. X/Y position, scale, rotation, and opacity remain untouched."
+    },
+    {
+      "question": "Can I undo Clear All Chapters?",
+      "answer": "Yes. Clear All Chapters pushes a single undo snapshot before clearing the chapter list, so Ctrl/Cmd+Z restores every chapter marker immediately."
+    },
+    {
+      "question": "Why don't I see Clear All Chapters in the Editor Tools menu?",
+      "answer": "The menu item is conditional and only renders when your project currently has at least one chapter marker."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-flipped-clips-browser-video-editor",
+    "/guides/add-chapters-and-timestamps-to-video",
+    "/guides/reset-all-clip-positions-to-center-browser-video-editor"
+  ]
+}

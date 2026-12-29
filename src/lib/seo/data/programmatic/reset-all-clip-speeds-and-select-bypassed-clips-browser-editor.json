@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+  "secondaryCtaLabel": "Re-Enable Bypassed Clips Guide",
+  "title": "Reset All Clip Speeds & Select Bypassed Clips in Browser Video Editor | ClipSafe",
+  "description": "Reset every sped-up or slow-motion clip back to 1x normal speed with automatic duration rescaling, or select all bypassed clips across unlocked tracks in one click—100% locally in your browser.",
+  "h1": "Reset All Clip Speeds & Select Bypassed Clips in One Click",
+  "subtitle": "Clean up multi-track edits fast with ClipSafe's Editor Tools overflow menu—resetting modified clip speeds back to 1x with proportional durations or selecting all bypassed clips for bulk cleanup.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's /editor toolbar and choose Reset All Clip Speeds to restore every non-1x clip on unlocked tracks back to 1x speed (with proportionally recalculated timeline durations) in a single undoable snapshot, or click Select Bypassed Clips to highlight every disabled clip chronologically for bulk enable, re-labeling, or deletion.",
+  "sourceFormat": "Multi-Track Timeline with Variable-Speed & Bypassed Clips",
+  "targetFormat": "Normalized 1x Sequence & Clean Multi-Track Selection (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Global 1x Speed Normalization",
+      "from": "Clicking through dozens of fast-forward or slow-motion clips individually to reset speed and re-check duration",
+      "to": "Single-click Reset All Clip Speeds restores speed to 1x and proportionally rescales every unlocked clip's duration in one undoable snapshot"
+    },
+    {
+      "aspect": "Targeted Bypassed Clip Selection",
+      "from": "Scrolling down long timelines hunting for dimmed disabled clips left behind from A/B cut testing",
+      "to": "Select Bypassed Clips highlights every disabled clip on unlocked tracks in chronological order so you can bulk-delete, re-enable, or color-label them immediately"
+    },
+    {
+      "aspect": "Locked-Track Safety & Undo",
+      "from": "Accidental speed changes on locked reference tracks or destructive bulk edits",
+      "to": "Locked tracks are skipped automatically, menu items appear only when relevant clips exist, and Ctrl/Cmd+Z reverts speed resets in one step"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Speeds only appears in the Editor Tools menu when at least one clip on an unlocked track has a speed other than 1x.",
+    "Select Bypassed Clips only selects disabled clips on unlocked tracks—locked tracks remain protected from selection and batch deletion.",
+    "When resetting 2x or 4x clips back to 1x, clip durations expand proportionally so no footage is cut off."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "In ClipSafe's /editor top toolbar, click the overflow menu button to reveal contextual timeline cleanup actions."
+    },
+    {
+      "name": "Reset all clip speeds or select bypassed clips",
+      "text": "Click Reset All Clip Speeds to normalize all unlocked non-1x clips back to 1x in one undo step, or click Select Bypassed Clips to highlight every disabled clip chronologically."
+    },
+    {
+      "name": "Finish batch edits in the Multi-Clip Inspector",
+      "text": "With bypassed clips selected, use the Multi-Clip Inspector to delete, ripple-delete, re-enable, or color-label them in one click."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Speeds recalculate each clip's timeline duration?",
+      "answer": "Yes. Each reset clip's duration is rescaled proportionally from its previous playback speed back to 1x so slow-motion clips tighten and fast-forward clips expand accurately."
+    },
+    {
+      "question": "Can I undo Reset All Clip Speeds in one step?",
+      "answer": "Yes. ClipSafe pushes a single history snapshot for the entire batch, so pressing Ctrl/Cmd+Z restores every clip's previous speed and duration at once."
+    },
+    {
+      "question": "What happens if a bypassed clip is on a locked track?",
+      "answer": "Both Select Bypassed Clips and Reset All Clip Speeds skip locked tracks so your locked background music or reference video stays untouched."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+    "/guides/invert-clip-selection-batch-cleanup-browser-video-timeline",
+    "/guides/quick-clip-volume-presets-browser-video-editor"
+  ]
+}

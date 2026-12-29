@@ -1,0 +1,83 @@
+{
+  "path": "/guides/rotate-or-flip-video-online-privately",
+  "routeType": "guides",
+  "slug": "rotate-or-flip-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/rotate",
+  "ctaLabel": "Open Private Video Rotator",
+  "secondaryCtaPath": "/app/flip",
+  "secondaryCtaLabel": "Open Video Flip / Mirror Tool",
+  "title": "Rotate or Flip Video Online Privately (Free, No Upload) | ClipSafe",
+  "description": "Rotate sideways phone videos 90°, 180°, or 270° or mirror/flip clips horizontally or vertically 100% locally in your browser with FFmpeg.wasm. Zero uploads, zero watermarks.",
+  "h1": "Rotate or Flip Video Online Privately in Your Browser",
+  "subtitle": "Fix sideways iPhone/Android recordings or mirror selfie clips horizontally and vertically with local FFmpeg.wasm—without uploading private footage.",
+  "directAnswer": "ClipSafe rotates videos by 90°, 180°, or 270° and flips footage horizontally or vertically directly inside your browser using local FFmpeg.wasm—with zero server uploads, no account, and zero watermarks. Your files stay on your device, and you can chain directly into Trim, Compress, or the Multi-Track Editor.",
+  "sourceFormat": "Sideways or Mirrored MP4 / MOV Video",
+  "targetFormat": "Correctly Oriented MP4 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Privacy & Uploads",
+      "from": "Uploads personal phone videos to remote cloud servers just to fix orientation",
+      "to": "Processes 100% locally in browser memory via FFmpeg.wasm — zero bytes uploaded"
+    },
+    {
+      "aspect": "Rotation & Mirroring",
+      "from": "Splits rotate and flip across separate ad-heavy pages with watermarks",
+      "to": "Dedicated Rotate (90°/180°/270°), Flip (horizontal/vertical), and live Editor canvas transforms"
+    },
+    {
+      "aspect": "Metadata vs. Baked Orientation",
+      "from": "Metadata-only rotation flags get ignored by older players and social apps",
+      "to": "Re-orients frames cleanly so the video displays upright on every device and platform"
+    },
+    {
+      "aspect": "Offline & Workflow Chaining",
+      "from": "Requires re-downloading and re-uploading to trim or compress afterward",
+      "to": "Works offline as a PWA and chains directly into Trim, Compress, or Editor via Continue in Tool"
+    }
+  ],
+  "pitfalls": [
+    "Selfie cameras often mirror text on shirts or whiteboards—use Horizontal Flip (/app/flip) rather than Rotate to make text readable again.",
+    "After rotating a 16:9 clip 90° into 9:16 portrait, verify whether your destination platform expects 1080×1920 vertical dimensions.",
+    "If you need custom rotation angles (e.g. straightening a 3° tilted horizon) or animated spin keyframes, open the clip in the ClipSafe Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Rotate or Flip",
+      "text": "Launch /app/rotate to turn sideways videos 90°, 180°, or 270°, or /app/flip to mirror horizontally or vertically."
+    },
+    {
+      "name": "Drop your local MP4, MOV, or WebM file",
+      "text": "Select the video from your device. It loads instantly in browser memory with zero server upload."
+    },
+    {
+      "name": "Choose orientation and preview",
+      "text": "Pick clockwise 90°, counter-clockwise 90°, 180°, or horizontal/vertical mirror."
+    },
+    {
+      "name": "Export locally with zero watermark",
+      "text": "Click process to render with local FFmpeg.wasm and download your upright MP4 immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I rotate a sideways iPhone MOV video without uploading it?",
+      "answer": "Yes. ClipSafe reads your .mov or .mp4 file locally in your browser using FFmpeg.wasm and exports an upright MP4 without sending any video data to a server."
+    },
+    {
+      "question": "What is the difference between rotating and flipping a video?",
+      "answer": "Rotating turns the entire frame clockwise or counter-clockwise (90°, 180°, 270°) to fix sideways recordings. Flipping mirrors the image left-to-right or top-to-bottom to fix backwards selfie text."
+    },
+    {
+      "question": "Does ClipSafe reduce video quality or add a watermark when rotating?",
+      "answer": "ClipSafe never adds a watermark and encodes cleanly with H.264/AAC locally so your rotated video stays sharp and universally playable."
+    }
+  ],
+  "relatedPaths": [
+    "/app/rotate",
+    "/app/flip",
+    "/editor",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+    "/guides/edit-video-offline-in-browser"
+  ]
+}

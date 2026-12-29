@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('Spin360TransitionTool');
+const config = TRANSITIONS_CONFIGS.Spin360TransitionTool;
 
 export default function Spin360TransitionTool() {
   return <GenericFilterTool config={config} />;

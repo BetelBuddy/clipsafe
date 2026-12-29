@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('CaptionOutlineTool');
+const config = TEXT_CAPTIONS_CONFIGS.CaptionOutlineTool;
 
 export default function CaptionOutlineTool() {
   return <GenericFilterTool config={config} />;

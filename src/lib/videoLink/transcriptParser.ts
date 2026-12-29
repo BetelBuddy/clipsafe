@@ -5,7 +5,16 @@
  */
 
 import { classifyWord, type CaptionSegment, type CaptionWord } from '@/stores/captionsStore';
+import {
+  decodeSubtitleEntities,
+  formatSRTTime,
+  formatVTTTime,
+  parseSubtitleBlocks,
+  parseTimestampToSeconds,
+} from '@/lib/subtitleUtils';
 import { sanitizeText } from './urlParser';
+
+export { parseTimestampToSeconds, formatSRTTime, formatVTTTime };
 
 export interface TranscriptSegment {
   id: string;
@@ -43,39 +52,6 @@ function nextSegId(prefix = 'tseg'): string {
   return `${prefix}-${idCounter}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-/**
- * Parse a timestamp string into seconds.
- * Supports:
- * - HH:MM:SS,mmm or HH:MM:SS.mmm
- * - MM:SS,mmm or MM:SS.mmm
- * - HH:MM:SS or MM:SS or M:SS
- */
-export function parseTimestampToSeconds(raw: string): number | null {
-  const cleaned = raw.trim().replace(',', '.');
-  const match = cleaned.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);
-  if (!match) return null;
-  const hours = match[1] ? Number(match[1]) : 0;
-  const minutes = Number(match[2]);
-  const seconds = Number(match[3]);
-  const ms = match[4] ? Number(match[4].padEnd(3, '0')) : 0;
-  if (minutes >= 60 || seconds >= 60) return null;
-  return hours * 3600 + minutes * 60 + seconds + ms / 1000;
-}
-
-export function formatSRTTime(seconds: number): string {
-  const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
-  const totalMs = Math.round(clamped * 1000);
-  const h = Math.floor(totalMs / 3600000);
-  const m = Math.floor((totalMs % 3600000) / 60000);
-  const s = Math.floor((totalMs % 60000) / 1000);
-  const ms = totalMs % 1000;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
-}
-
-export function formatVTTTime(seconds: number): string {
-  return formatSRTTime(seconds).replace(',', '.');
-}
-
 export function formatDisplayTime(seconds: number): string {
   const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
   const totalSec = Math.floor(clamped);
@@ -88,27 +64,17 @@ export function formatDisplayTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&nbsp;/gi, ' ');
-}
-
 function cleanCueText(raw: string): { text: string; speaker?: string } {
   // Extract optional VTT voice tag <v Speaker Name>
   let speaker: string | undefined;
   const voiceMatch = raw.match(/<v(?:\.[^>\s]+)?\s+([^>]+)>/i);
   if (voiceMatch) {
-    speaker = sanitizeText(decodeHtmlEntities(voiceMatch[1]), 60) || undefined;
+    speaker = sanitizeText(decodeSubtitleEntities(voiceMatch[1]), 60) || undefined;
   }
 
   // Remove script/style blocks completely before stripping remaining HTML tags
   const withoutScripts = raw.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
-  const decoded = decodeHtmlEntities(withoutScripts.replace(/<[^>]+>/g, ' '));
+  const decoded = decodeSubtitleEntities(withoutScripts.replace(/<[^>]+>/g, ' ').replace(/[<>]/g, ''));
   let text = sanitizeText(decoded, 2000);
 
   // Extract inline "Speaker 1: Hello" prefix if no voice tag
@@ -127,37 +93,16 @@ function cleanCueText(raw: string): { text: string; speaker?: string } {
  * Parse SRT subtitle content into structured TranscriptSegment[].
  */
 export function parseSRT(content: string): TranscriptSegment[] {
-  const normalized = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-  if (!normalized) return [];
-
-  const blocks = normalized.split(/\n{2,}/);
+  const blocks = parseSubtitleBlocks(content);
   const segments: TranscriptSegment[] = [];
 
   for (const block of blocks) {
-    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-    if (lines.length < 2) continue;
-
-    // Find the line with -->
-    const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
-    if (timeLineIdx === -1) continue;
-
-    const timeMatch = lines[timeLineIdx].match(
-      /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})/,
-    );
-    if (!timeMatch) continue;
-
-    const start = parseTimestampToSeconds(timeMatch[1]);
-    const end = parseTimestampToSeconds(timeMatch[2]);
-    if (start === null || end === null) continue;
-
-    const rawText = lines.slice(timeLineIdx + 1).join(' ');
-    const { text, speaker } = cleanCueText(rawText);
+    const { text, speaker } = cleanCueText(block.rawText);
     if (!text) continue;
-
     segments.push({
       id: nextSegId('srt'),
-      start,
-      end: Math.max(end, start + 0.1),
+      start: block.start,
+      end: block.end,
       text,
       speaker,
     });
@@ -170,45 +115,16 @@ export function parseSRT(content: string): TranscriptSegment[] {
  * Parse WebVTT (.vtt) content into structured TranscriptSegment[].
  */
 export function parseVTT(content: string): TranscriptSegment[] {
-  const normalized = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-  if (!normalized) return [];
-
-  const blocks = normalized.split(/\n{2,}/);
+  const blocks = parseSubtitleBlocks(content);
   const segments: TranscriptSegment[] = [];
 
   for (const block of blocks) {
-    const trimmed = block.trim();
-    if (
-      !trimmed ||
-      trimmed.startsWith('WEBVTT') ||
-      trimmed.startsWith('NOTE') ||
-      trimmed.startsWith('STYLE') ||
-      trimmed.startsWith('REGION')
-    ) {
-      continue;
-    }
-
-    const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
-    const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
-    if (timeLineIdx === -1) continue;
-
-    const timeMatch = lines[timeLineIdx].match(
-      /(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})/,
-    );
-    if (!timeMatch) continue;
-
-    const start = parseTimestampToSeconds(timeMatch[1]);
-    const end = parseTimestampToSeconds(timeMatch[2]);
-    if (start === null || end === null) continue;
-
-    const rawText = lines.slice(timeLineIdx + 1).join(' ');
-    const { text, speaker } = cleanCueText(rawText);
+    const { text, speaker } = cleanCueText(block.rawText);
     if (!text) continue;
-
     segments.push({
       id: nextSegId('vtt'),
-      start,
-      end: Math.max(end, start + 0.1),
+      start: block.start,
+      end: block.end,
       text,
       speaker,
     });

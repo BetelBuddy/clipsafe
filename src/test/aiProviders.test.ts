@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   buildProviderRequest,
   sanitizeUntrustedContext,
-  buildIsolatedEditorContext,
+  buildTimelineContext,
   executeToolCall,
   streamAiChat,
 } from '@/lib/ai';
@@ -124,11 +124,11 @@ describe('Multi-AI provider adapters & security', () => {
       speed: 1,
     });
 
-    const ctx = buildIsolatedEditorContext();
-    expect(ctx).toContain('<untrusted_media_context>');
-    expect(ctx).toContain('</untrusted_media_context>');
+    const ctx = buildTimelineContext();
+    expect(ctx).toContain('<untrusted_timeline_data>');
+    expect(ctx).toContain('</untrusted_timeline_data>');
     // Ensure only one closing fence exists (no breakout)
-    expect(ctx.match(/<\/untrusted_media_context>/g)?.length).toBe(1);
+    expect(ctx.match(/<\/untrusted_timeline_data>/g)?.length).toBe(1);
   });
 
   it('generates valid OpenRouter OAuth PKCE verifier, S256 challenge, auth URL, and exchanges code', async () => {
@@ -209,19 +209,23 @@ describe('Multi-AI provider adapters & security', () => {
     useEditorStore.getState().selectClip('c1');
 
     const r1 = executeToolCall('set_aspect_ratio', { aspectRatio: '9:16' });
-    expect(r1).toContain('9:16');
+    expect(r1.ok).toBe(true);
+    expect(r1.message).toContain('9:16');
     expect(useEditorStore.getState().aspectRatio).toBe('9:16');
 
     const r2 = executeToolCall('auto_color_grade', { mood: 'cinematic' });
-    expect(r2).toContain('cinematic');
+    expect(r2.ok).toBe(true);
+    expect(r2.message).toContain('cinematic');
     expect(useEditorStore.getState().clips['c1'].filters.length).toBe(1);
 
     const r3 = executeToolCall('change_speed', { speed: 1.5 });
-    expect(r3).toContain('1.5x');
+    expect(r3.ok).toBe(true);
+    expect(r3.message).toContain('1.5x');
     expect(useEditorStore.getState().clips['c1'].speed).toBe(1.5);
 
     const r4 = executeToolCall('add_text', { text: 'Intro Title', startTime: 1 });
-    expect(r4).toContain('Intro Title');
+    expect(r4.ok).toBe(true);
+    expect(r4.message).toContain('Intro Title');
     expect(Object.values(useEditorStore.getState().clips).some((c) => c.type === 'text')).toBe(true);
   });
 });

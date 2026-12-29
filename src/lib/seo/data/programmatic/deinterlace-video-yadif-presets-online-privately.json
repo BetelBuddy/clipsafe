@@ -1,0 +1,73 @@
+{
+  "path": "/guides/deinterlace-video-yadif-presets-online-privately",
+  "routeType": "guides",
+  "slug": "deinterlace-video-yadif-presets-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/deinterlace",
+  "ctaLabel": "Open Deinterlace (YADIF) Tool",
+  "secondaryCtaPath": "/guides/add-cartoon-cel-shade-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Cartoon / Cel Shade Guide",
+  "title": "Deinterlace Video (YADIF) with Presets Online Privately | ClipSafe",
+  "description": "Remove horizontal combing lines from broadcast, DVD, or camcorder footage using 4 curated YADIF presets (Standard 1× Auto, Smooth 2× Bob, Broadcast TFF, DV Camcorder BFF) and a live status readout—100% locally.",
+  "h1": "Deinterlace Video (YADIF) Privately with One-Click Presets",
+  "subtitle": "Eliminate jagged interlacing artifacts from DV, VHS, DVD, and 1080i broadcast captures using 4 curated YADIF presets and an instant live readout—processed locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced clip, choose one of 4 one-click presets—Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×)—verify the mode, field order, and frame scope in the live status readout, and export progressive video locally with zero uploads.",
+  "sourceFormat": "Interlaced Broadcast (1080i), DVD (MPEG-2), VHS Capture, or MiniDV Camcorder Video",
+  "targetFormat": "Clean Progressive Video (1× Frame Rate or Smooth 2× Bob 50p/60p — 100% Local)",
+  "comparison": [
+    {
+      "aspect": "Field Order & Bob Mode Setup",
+      "from": "Remembering FFmpeg yadif mode/parity flags (0 vs 1, TFF vs BFF, all vs interlaced)",
+      "to": "Click one of 4 curated presets (Standard 1× Auto, Smooth 2× Bob, Broadcast TFF, DV Camcorder BFF) with a live status readout"
+    },
+    {
+      "aspect": "Motion Fluidity",
+      "from": "Losing half the temporal motion on sports or camcorder footage with basic blending",
+      "to": "Choose Smooth 2× Bob or DV Camcorder BFF (2×) to output one full progressive frame per field (50p/60p)"
+    },
+    {
+      "aspect": "Archival Footage Privacy",
+      "from": "Uploading family VHS transfers or confidential broadcast masters to third-party servers",
+      "to": "Runs 100% locally in your browser via FFmpeg.wasm so archival footage never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Picking the wrong field order (TFF vs BFF) on 2× Bob mode causes stuttery back-and-forth motion; start with Standard 1× (Auto) or Smooth 2× Bob when unsure.",
+    "MiniDV and NTSC DV camcorder tapes are almost always Bottom Field First (BFF), while HD 1080i broadcast captures are typically Top Field First (TFF).",
+    "Deinterlace before scaling or cropping interlaced video so vertical resizing does not bake combing lines into the image."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your interlaced clip into Deinterlace (YADIF)",
+      "text": "Open /app/deinterlace and load your broadcast, DVD, VHS capture, or DV camcorder clip."
+    },
+    {
+      "name": "Select a matching YADIF preset",
+      "text": "Click Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×) and review the live status readout."
+    },
+    {
+      "name": "Export clean progressive video locally",
+      "text": "Pick your output quality and container, then process and download progressive video directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use Smooth 2× Bob instead of Standard 1×?",
+      "answer": "Use Smooth 2× Bob when you want to preserve the fluid 50p/60p motion of live sports, home camcorders, or broadcast video; use Standard 1× to keep the original 25p/30p frame rate."
+    },
+    {
+      "question": "What is the difference between TFF and BFF field order?",
+      "answer": "Top Field First (TFF) is standard for HD 1080i broadcast and most DVDs, whereas Bottom Field First (BFF) is standard for MiniDV and NTSC DV camcorder footage."
+    },
+    {
+      "question": "Does Deinterlace (YADIF) upload my video?",
+      "answer": "No. YADIF runs entirely on-device inside your browser via FFmpeg.wasm with zero file uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/deinterlace",
+    "/guides/add-cartoon-cel-shade-effect-to-video-online-privately",
+    "/guides/upscale-video-2x-lanczos-presets-online-privately",
+    "/tools"
+  ]
+}

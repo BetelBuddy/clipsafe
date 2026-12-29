@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('OverlayBlendTool');
+const config = COMBINE_EXTRACT_CONFIGS.OverlayBlendTool;
 
 export default function OverlayBlendTool() {
   return <GenericFilterTool config={config} />;

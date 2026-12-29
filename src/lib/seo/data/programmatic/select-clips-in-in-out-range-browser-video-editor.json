@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-in-in-out-range-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-in-in-out-range-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/clear-in-out-export-range-browser-video-editor",
+  "secondaryCtaLabel": "Clear In/Out Export Range Guide",
+  "title": "Select Clips in In/Out Range in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip overlapping your active In/Out timeline range chronologically in one click inside ClipSafe—supporting closed, In-only, and Out-only ranges with live counts and zero undo clutter.",
+  "h1": "Select Clips in Your In/Out Timeline Range in One Click",
+  "subtitle": "Isolate every unlocked clip overlapping an active In/Out export or loop range chronologically across multi-track timelines—locked-track safe and selection-only, 100% locally in your browser.",
+  "directAnswer": "Set an In point (I), Out point (O), or both in ClipSafe's timeline editor (/editor), then open Editor Tools and click Select Clips in In/Out Range (N). ClipSafe selects every unlocked clip overlapping the active range chronologically by start time, track order, and clip ID, skips locked tracks, displays a live matching count and toast confirmation, and leaves your undo history untouched.",
+  "sourceFormat": "Multi-Track Timeline with Active In/Out Export or Loop Range",
+  "targetFormat": "Chronological Selection of Unlocked Clips Overlapping the In/Out Range (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Isolating a Section for Bulk Edits",
+      "from": "Zooming out and manually Shift-clicking or marquee-dragging around clips inside your In/Out range across multiple tracks",
+      "to": "Click Select Clips in In/Out Range (N) once to select every unlocked clip overlapping the active In/Out bounds chronologically"
+    },
+    {
+      "aspect": "Open-Ended In-Only or Out-Only Ranges",
+      "from": "Requiring both In and Out markers before range tools activate",
+      "to": "Supports closed [In, Out], open-ended In-only [In, timeline end], and Out-only [0, Out] ranges automatically"
+    },
+    {
+      "aspect": "Locked-Track Safety & Clean Undo Stack",
+      "from": "Accidentally grabbing locked master tracks or polluting undo history with selection operations",
+      "to": "Skips locked tracks automatically and performs a selection-only update without pushing an undo snapshot"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips in In/Out Range (N) appears in Editor Tools only when at least one In or Out bound is active and at least one unlocked clip overlaps the range.",
+    "Clips that merely touch a boundary edge within 5 milliseconds without crossing into the range are excluded to avoid off-by-one frame false positives.",
+    "Clips on locked tracks are skipped intentionally; unlock a track first if you want its overlapping clips included."
+  ],
+  "howTo": [
+    {
+      "name": "Mark your In and/or Out range",
+      "text": "Press I to set an In point, O to set an Out point, or use Set In/Out to Clip on any timeline clip in /editor."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Open the Editor Tools overflow menu and verify the live badge count on Select Clips in In/Out Range (N)."
+    },
+    {
+      "name": "Select and bulk-edit overlapping clips",
+      "text": "Click Select Clips in In/Out Range (N) to highlight all matching unlocked clips chronologically for bulk color labeling, muting, or inspector edits."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Clips in In/Out Range work if only an In point or only an Out point is set?",
+      "answer": "Yes. An In-only range spans from the In point to the end of the timeline, and an Out-only range spans from 00:00 to the Out point."
+    },
+    {
+      "question": "Are partially overlapping clips included?",
+      "answer": "Yes. Any unlocked clip whose timeline span overlaps the active range by more than 5 milliseconds is selected."
+    },
+    {
+      "question": "Does selecting clips in range add an entry to undo history?",
+      "answer": "No. It is a selection-only action, keeping your undo/redo stack focused on actual timeline edits."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-in-out-export-range-browser-video-editor",
+    "/guides/set-in-out-export-range-to-single-clip-in-browser",
+    "/guides/select-and-clear-keyframed-clips-browser-video-editor"
+  ]
+}

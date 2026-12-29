@@ -1,11 +1,32 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
+import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
   buildVideoFilterArgs,
-  FIT_MODE_PARAM,
   OUTPUT_FORMAT_PARAM,
   QUALITY_CRF_PARAM,
 } from './shared';
+import {
+  BLUR_BG_STRENGTH_PARAM,
+  buildBlurPadFilter,
+  clampNum,
+  FIT_MODE_WITH_BLUR_PARAM,
+  sanitizeOption,
+  withEvenDimensions,
+} from './videoFilterHelpers';
+import {
+  AUDIO_EXTRACT_PRESETS,
+  formatAudioExtractStatus,
+} from '@/lib/audioExtractPresets';
+import type { AudioExtractFormat } from '@/lib/standaloneToolBuilders';
+
+const SOCIAL_FPS_OPTIONS = ['24', '30', '60'] as const;
+const SOCIAL_FORMAT_OPTIONS = ['mp4', 'mov'] as const;
+const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
+
+const ALLOWED_SPEED_PRESETS = new Set(['fast', 'medium', 'slow']);
+const ALLOWED_AUDIO_BITRATES = new Set(['96k', '128k', '192k', '256k', '320k']);
+const ALLOWED_AUDIO_SAMPLE_RATES = new Set(['44100', '48000']);
 
 function makeSocialPreset(spec: {
   id: string;
@@ -22,8 +43,9 @@ function makeSocialPreset(spec: {
     description: spec.description,
     badge: `${spec.width}×${spec.height}`,
     params: [
-      FIT_MODE_PARAM,
-      { id: 'bgColor', label: 'Letterbox / Pad Color', type: 'color', defaultValue: '#000000' },
+      FIT_MODE_WITH_BLUR_PARAM,
+      BLUR_BG_STRENGTH_PARAM,
+      { id: 'bgColor', label: 'Letterbox / Pad Color (Pad Mode)', type: 'color', defaultValue: '#000000' },
       { id: 'fps', label: 'Frame Rate', type: 'select', defaultValue: spec.defaultFps, options: [
         { label: '24 fps (Cinematic)', value: '24' },
         { label: '30 fps (Standard Social)', value: '30' },
@@ -36,13 +58,24 @@ function makeSocialPreset(spec: {
       ] },
     ],
     presets: [
+      { label: 'Blurred Background (Social)', values: { fitMode: 'blur-pad', blurStrength: 24, fps: spec.defaultFps } },
       { label: 'Fill & Crop (Full Bleed)', values: { fitMode: 'crop', fps: spec.defaultFps, crf: spec.defaultCrf } },
       { label: 'Fit with Black Bars', values: { fitMode: 'pad', bgColor: '#000000' } },
       { label: 'High Quality (CRF 18)', values: { crf: 18 } },
     ],
     buildArgs: (p, ext) => {
-      const scale = buildFitScaleFilter(spec.width, spec.height, p.fitMode as 'pad' | 'crop' | 'stretch', String(p.bgColor));
-      return buildVideoFilterArgs(`${scale},fps=${p.fps}`, p, ext, { prefix: spec.id });
+      const fitMode = sanitizeOption(p.fitMode, SOCIAL_FIT_MODES, 'pad');
+      const fps = Number(sanitizeOption(p.fps, SOCIAL_FPS_OPTIONS, spec.defaultFps as '24' | '30' | '60'));
+      const format = sanitizeOption(p.format, SOCIAL_FORMAT_OPTIONS, 'mp4');
+      const crf = clampNum(p.crf, spec.defaultCrf, 14, 36, 0);
+      const safeParams = { ...p, format, crf };
+
+      if (fitMode === 'blur-pad') {
+        const fc = buildBlurPadFilter(spec.width, spec.height, clampNum(p.blurStrength, 24, 6, 50, 0), fps);
+        return buildVideoFilterArgs(fc, safeParams, ext, { filterComplex: true, prefix: spec.id });
+      }
+      const scale = buildFitScaleFilter(spec.width, spec.height, fitMode, String(p.bgColor));
+      return buildVideoFilterArgs(`${scale},fps=${fps}`, safeParams, ext, { prefix: spec.id });
     },
   };
 }
@@ -60,19 +93,30 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
     presets: [
-      { label: 'Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
+      { label: 'Tiny Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
       { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
+      { label: 'Smooth Social (720px, 24fps)', values: { width: 720, fps: 24, quality: 85, loop: true } },
+      { label: 'Single-Play Preview (480px, 10fps)', values: { width: 480, fps: 10, quality: 75, loop: false } },
     ],
+    getLiveStatus: (p) => {
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
+      const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
+      const loopLabel = p.loop ? 'Infinite loop' : 'Play once';
+      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality · ${loopLabel}`;
+    },
     buildArgs: (p) => {
-      const w = ensureEven(Number(p.width), 160);
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
+      const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
       return {
         args: [
           '-i', 'input',
-          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-vf', `fps=${fps},scale=${w}:-2:flags=lanczos`,
           '-vcodec', 'libwebp',
           '-lossless', '0',
           '-compression_level', '4',
-          '-q:v', String(p.quality),
+          '-q:v', String(quality),
           '-loop', p.loop ? '0' : '1',
           '-an', '-y', 'output.webp',
         ],
@@ -90,12 +134,25 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1080, step: 32, unit: 'px' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
+    presets: [
+      { label: 'Sticker Loop (12 fps)', values: { fps: 12, width: 320, loop: true } },
+      { label: 'Standard Web (12 fps)', values: { fps: 12, width: 480, loop: true } },
+      { label: 'Smooth HD (24 fps)', values: { fps: 24, width: 720, loop: true } },
+      { label: 'Play Once (15 fps)', values: { fps: 15, width: 480, loop: false } },
+    ],
+    getLiveStatus: (p) => {
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
+      const loopLabel = p.loop ? 'Infinite Loop' : 'Play Once';
+      return `APNG · ${fps} fps · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
+    },
     buildArgs: (p) => {
-      const w = ensureEven(Number(p.width), 160);
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
       return {
         args: [
           '-i', 'input',
-          '-vf', `fps=${p.fps},scale=${w}:-2:flags=lanczos`,
+          '-vf', `fps=${fps},scale=${w}:-2:flags=lanczos`,
           '-f', 'apng',
           '-plays', p.loop ? '0' : '1',
           '-an', '-y', 'output.apng',
@@ -119,10 +176,25 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: [
+      { label: 'Storyboard (0.5 fps JPG)', values: { fps: 0.5, format: 'jpg', width: 1280 } },
+      { label: '1 Frame / Sec (PNG)', values: { fps: 1, format: 'png', width: 0 } },
+      { label: 'Action Burst (4 fps PNG)', values: { fps: 4, format: 'png', width: 1920 } },
+      { label: 'Compact Web (2 fps JPG)', values: { fps: 2, format: 'jpg', width: 720 } },
+    ],
+    getLiveStatus: (p) => {
+      const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
+      const fmt = p.format === 'jpg' ? 'JPEG' : 'Lossless PNG';
+      const resLabel = width > 0 ? `${ensureEven(width, 64)}px max width` : 'Original resolution';
+      return `Frame Export · ${fps.toFixed(1)} fps · ${fmt} · ${resLabel} · ZIP archive`;
+    },
     buildArgs: (p) => {
+      const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
       const imgExt = p.format === 'jpg' ? 'jpg' : 'png';
-      const scalePart = Number(p.width) > 0 ? `,scale=${ensureEven(Number(p.width), 64)}:-2` : '';
-      const args = ['-i', 'input', '-vf', `fps=${p.fps}${scalePart}`];
+      const scalePart = width > 0 ? `,scale=${ensureEven(width, 64)}:-2` : '';
+      const args = ['-i', 'input', '-vf', `fps=${fps}${scalePart}`];
       if (imgExt === 'jpg') args.push('-q:v', '2');
       args.push(`frame_%04d.${imgExt}`);
       return {
@@ -143,8 +215,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'H.264 High-Compression (MP4 — Fastest & Universal)', value: 'h264-max' },
         { label: 'VP8 WebM (Open Royalty-Free Web Codec)', value: 'vp8' },
       ] },
-      { id: 'crf', label: 'Compression Level (CRF)', type: 'slider', defaultValue: 28, min: 18, max: 40, step: 1, unit: 'CRF' },
-      { id: 'speed', label: 'Encoding Effort', type: 'select', defaultValue: 'medium', options: [
+      { id: 'crf', label: 'Compression Level (CRF — lower is sharper, 18–28 recommended)', type: 'slider', defaultValue: 28, min: 18, max: 40, step: 1, unit: 'CRF' },
+      { id: 'speed', label: 'Encoding Preset (slower = smaller file, same quality)', type: 'select', defaultValue: 'medium', options: [
         { label: 'Fast', value: 'fast' },
         { label: 'Balanced (Recommended)', value: 'medium' },
         { label: 'Smaller File (Slower)', value: 'slow' },
@@ -156,15 +228,16 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'WebM VP8', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
     ],
     buildArgs: (p) => {
+      const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
+      const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';
       if (p.encoder === 'vp8') {
-        const crf = Number(p.crf) || 28;
         return {
           args: ['-i', 'input', '-c:v', 'libvpx', '-b:v', `${Math.max(350, (46 - crf) * 70)}k`, '-crf', String(crf), '-c:a', 'libvorbis', '-y', 'encoded.webm'],
           outputFileName: 'encoded.webm',
         };
       }
       return {
-        args: ['-i', 'input', '-c:v', 'libx264', '-crf', String(p.crf), '-preset', String(p.speed), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '128k', '-y', 'encoded.mp4'],
+        args: ['-i', 'input', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', String(crf), '-preset', speed, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '128k', '-y', 'encoded.mp4'],
         outputFileName: 'encoded.mp4',
       };
     },
@@ -186,6 +259,22 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC 320 kbps', value: 'aac' },
       ] },
     ],
+    presets: [
+      { label: 'All-Intra HQ + PCM', values: { profile: 'all-intra-hq', audioCodec: 'pcm' } },
+      { label: 'Fast Proxy 720p + PCM', values: { profile: 'all-intra-proxy', audioCodec: 'pcm' } },
+      { label: 'Near-Lossless CRF 12 + PCM', values: { profile: 'near-lossless', audioCodec: 'pcm' } },
+      { label: 'Compact HQ + AAC 320k', values: { profile: 'all-intra-hq', audioCodec: 'aac' } },
+    ],
+    getLiveStatus: (p) => {
+      const profileLabels = new Map<string, string>([
+        ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
+        ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
+        ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
+      ]);
+      const profileLabel = profileLabels.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
+      const audioLabel = p.audioCodec === 'aac' ? 'AAC 320 kbps' : 'PCM 16-bit WAV';
+      return `Editing Master Export: ${profileLabel} · ${audioLabel}`;
+    },
     buildArgs: (p) => {
       const ac = p.audioCodec === 'pcm' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '320k'];
       if (p.profile === 'all-intra-proxy') {
@@ -196,7 +285,7 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       }
       const crf = p.profile === 'near-lossless' ? '12' : '15';
       return {
-        args: ['-i', 'input', '-c:v', 'libx264', '-intra', '-crf', crf, '-preset', 'fast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_master.mov'],
+        args: ['-i', 'input', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-intra', '-crf', crf, '-preset', 'fast', '-pix_fmt', 'yuv420p', ...ac, '-y', 'editing_master.mov'],
         outputFileName: 'editing_master.mov',
       };
     },
@@ -214,8 +303,9 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC / M4A (Apple & Web)', value: 'aac' },
         { label: 'OGG Vorbis (Open Format)', value: 'ogg' },
       ] },
-      { id: 'bitrate', label: 'Bitrate (Lossy Formats)', type: 'select', defaultValue: '192k', options: [
-        { label: '128 kbps', value: '128k' },
+      { id: 'bitrate', label: 'Audio Bitrate (higher = cleaner sound, 192 kbps recommended)', type: 'select', defaultValue: '192k', options: [
+        { label: '96 kbps (Voice Note)', value: '96k' },
+        { label: '128 kbps (Podcast)', value: '128k' },
         { label: '192 kbps (Recommended)', value: '192k' },
         { label: '320 kbps (Maximum)', value: '320k' },
       ] },
@@ -224,10 +314,24 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '48 kHz (Video / Broadcast)', value: '48000' },
       ] },
     ],
+    presets: AUDIO_EXTRACT_PRESETS.map((preset) => ({
+      id: preset.id,
+      label: preset.label,
+      description: preset.description,
+      values: { format: preset.format, bitrate: preset.bitrate },
+    })),
+    getLiveStatus: (p, ctx) => {
+      const fmt = (['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(String(p.format))
+        ? String(p.format)
+        : 'mp3') as AudioExtractFormat;
+      const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
+      const sr = Number(p.sampleRate) || 44100;
+      return formatAudioExtractStatus(fmt, br, ctx.duration, sr);
+    },
     buildArgs: (p) => {
       const fmt = String(p.format || 'mp3');
-      const sr = String(p.sampleRate || '44100');
-      const br = String(p.bitrate || '192k');
+      const sr = ALLOWED_AUDIO_SAMPLE_RATES.has(String(p.sampleRate)) ? String(p.sampleRate) : '44100';
+      const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
       if (fmt === 'wav') {
         return { args: ['-i', 'input', '-vn', '-c:a', 'pcm_s16le', '-ar', sr, '-y', 'audio.wav'], outputFileName: 'audio.wav' };
       }
@@ -258,10 +362,48 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Top Field First (TFF)', value: '0' },
         { label: 'Bottom Field First (BFF)', value: '1' },
       ] },
+      { id: 'deint', label: 'Frames to Deinterlace', type: 'select', defaultValue: 'all', options: [
+        { label: 'All Frames (Force Deinterlace)', value: 'all' },
+        { label: 'Interlaced Frames Only', value: 'interlaced' },
+      ] },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`yadif=mode=${p.mode}:parity=${p.parity}`, p, ext, { prefix: 'deinterlaced' }),
+    presets: [
+      { label: 'Standard 1× (Auto)', values: { mode: '0', parity: '-1', deint: 'all' } },
+      { label: 'Smooth 2× Bob', values: { mode: '1', parity: '-1', deint: 'all' } },
+      { label: 'Broadcast TFF (1×)', values: { mode: '0', parity: '0', deint: 'all' } },
+      { label: 'DV Camcorder BFF (2×)', values: { mode: '1', parity: '1', deint: 'interlaced' } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
+      const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
+      const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
+      const modeLabels = new Map<string, string>([
+        ['0', 'Send Frame (1× FPS)'],
+        ['1', 'Send Field (2× Bob)'],
+      ]);
+      const parityLabels = new Map<string, string>([
+        ['-1', 'Auto Field Order'],
+        ['0', 'Top Field First (TFF)'],
+        ['1', 'Bottom Field First (BFF)'],
+      ]);
+      const deintLabels = new Map<string, string>([
+        ['all', 'All Frames'],
+        ['interlaced', 'Interlaced Only'],
+      ]);
+      const modeName = modeLabels.get(mode) ?? 'Send Frame (1× FPS)';
+      const parityName = parityLabels.get(parity) ?? 'Auto Field Order';
+      const deintName = deintLabels.get(deint) ?? 'All Frames';
+      return `YADIF · ${modeName} · ${parityName} · ${deintName}`;
+    },
+    buildArgs: (p, ext) => {
+      const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
+      const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
+      const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
+      const vf = withEvenDimensions(`yadif=mode=${mode}:parity=${parity}:deint=${deint}`);
+      return buildVideoFilterArgs(vf, p, ext, { prefix: 'deinterlaced' });
+    },
   },
 
   // ==================== SOCIAL EXPORT ====================
@@ -321,6 +463,7 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'YouTube HD (1280×720)', value: '1280x720' },
         { label: 'Full HD (1920×1080)', value: '1920x1080' },
         { label: 'Square (1080×1080)', value: '1080x1080' },
+        { label: 'Vertical 9:16 (1080×1920)', value: '1080x1920' },
         { label: 'Original Resolution', value: 'original' },
       ] },
       { id: 'format', label: 'Image Format', type: 'select', defaultValue: 'jpg', options: [
@@ -329,16 +472,48 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'enhance', label: 'Boost Thumbnail Pop', type: 'toggle', defaultValue: true },
     ],
+    presets: [
+      { label: 'YouTube HD (16:9)', values: { resolution: '1280x720', format: 'jpg', enhance: true } },
+      { label: 'Full HD 1080p PNG', values: { resolution: '1920x1080', format: 'png', enhance: true } },
+      { label: 'Reels / Shorts (9:16)', values: { resolution: '1080x1920', format: 'jpg', enhance: true } },
+      { label: 'Square Post (1:1)', values: { resolution: '1080x1080', format: 'jpg', enhance: false } },
+    ],
+    getLiveStatus: (p) => {
+      const res = sanitizeOption(
+        p.resolution,
+        ['1280x720', '1920x1080', '1080x1080', '1080x1920', 'original'] as const,
+        '1280x720',
+      );
+      const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
+      const t = clampNum(p.time, 1, 0, 3600, 1);
+      const resLabels = new Map<string, string>([
+        ['1280x720', '1280×720 HD'],
+        ['1920x1080', '1920×1080 Full HD'],
+        ['1080x1080', '1080×1080 Square'],
+        ['1080x1920', '1080×1920 Vertical'],
+        ['original', 'Original Resolution'],
+      ]);
+      const fmtLabels = new Map<string, string>([
+        ['jpg', 'JPEG'],
+        ['png', 'Lossless PNG'],
+      ]);
+      const resLabel = resLabels.get(res) ?? '1280×720 HD';
+      const fmtLabel = fmtLabels.get(ext) ?? 'JPEG';
+      const popLabel = p.enhance ? 'Pop Enhance On' : 'Natural Frame';
+      return `Social Thumbnail · ${resLabel} · ${fmtLabel} @ ${t.toFixed(1)}s · ${popLabel}`;
+    },
     validate: (p) => (Number(p.time) < 0 ? 'Timestamp cannot be negative.' : null),
     buildArgs: (p) => {
-      const ext = p.format === 'png' ? 'png' : 'jpg';
+      const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
+      const res = sanitizeOption(p.resolution, ['1280x720', '1920x1080', '1080x1080', '1080x1920', 'original'] as const, '1280x720');
+      const t = clampNum(p.time, 1, 0, 3600, 3);
       const vfParts: string[] = [];
-      if (p.resolution !== 'original') {
-        const [w, h] = String(p.resolution).split('x').map(Number);
+      if (res !== 'original') {
+        const [w, h] = res.split('x').map(Number);
         vfParts.push(buildFitScaleFilter(w, h, 'crop'));
       }
       if (p.enhance) vfParts.push('eq=contrast=1.08:saturation=1.15,unsharp=5:5:0.7:5:5:0');
-      const args = ['-ss', String(Math.max(0, Number(p.time))), '-i', 'input', '-vframes', '1'];
+      const args = ['-ss', String(t), '-i', 'input', '-vframes', '1'];
       if (vfParts.length > 0) args.push('-vf', vfParts.join(','));
       if (ext === 'jpg') args.push('-q:v', '2');
       args.push('-y', `thumbnail.${ext}`);

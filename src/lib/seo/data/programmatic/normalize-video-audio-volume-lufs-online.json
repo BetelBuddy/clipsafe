@@ -1,0 +1,83 @@
+{
+  "path": "/guides/normalize-video-audio-volume-lufs-online",
+  "routeType": "guides",
+  "slug": "normalize-video-audio-volume-lufs-online",
+  "toolKind": "cta",
+  "ctaPath": "/app/volume-normalize",
+  "ctaLabel": "Normalize Video Audio Now",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Video Editor",
+  "title": "Normalize Video Audio Volume (LUFS) Online Free — No Upload | ClipSafe",
+  "description": "Normalize quiet or uneven video audio to broadcast-standard EBU R128 / LUFS loudness directly in your browser using FFmpeg.wasm loudnorm. Zero uploads, zero watermarks, works offline.",
+  "h1": "Normalize Video Audio Volume (LUFS) Online Without Uploading",
+  "subtitle": "Balance quiet voiceovers and uneven mic levels to consistent YouTube, podcast, and social loudness targets—100% locally in your browser.",
+  "directAnswer": "ClipSafe normalizes video audio loudness directly in your browser with zero uploads: open /app/volume-normalize, drop your MP4, MOV, WebM, or MKV file, and ClipSafe applies FFmpeg.wasm EBU R128 loudnorm processing locally to deliver balanced, distortion-free audio ready for YouTube (-14 LUFS), podcasts (-16 LUFS), or social feeds.",
+  "sourceFormat": "Quiet or Uneven Video Audio (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Loudness-Normalized Video (EBU R128 / LUFS Balanced)",
+  "comparison": [
+    {
+      "aspect": "Perceptual Loudness (LUFS) vs Simple Gain Boost",
+      "from": "Cranking raw volume clips loud peaks and introduces harsh distortion",
+      "to": "FFmpeg EBU R128 loudness normalization raises quiet speech while protecting true peaks from clipping"
+    },
+    {
+      "aspect": "Upload Wait & File Privacy",
+      "from": "Cloud audio normalizers upload multi-gigabyte video files to remote servers",
+      "to": "100% browser-local FFmpeg.wasm processing—your video never leaves your device"
+    },
+    {
+      "aspect": "Chaining with Other Fixes",
+      "from": "Downloading and re-uploading between separate silence, noise, and volume websites",
+      "to": "One-click Continue in Tool chaining to remove silences, trim, or compress right after normalizing"
+    },
+    {
+      "aspect": "Cost & Watermarks",
+      "from": "Limited free minutes or paid tiers for HD video audio mastering",
+      "to": "100% free, open-source, no accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid normalizing a video before removing loud accidental mic bumps—trim or cut abrupt spikes first so loudness calculation stays accurate.",
+    "Target roughly -14 LUFS for YouTube/TikTok/Reels and -16 LUFS for stereo podcasts so platforms do not unexpectedly turn your audio down.",
+    "If background hiss becomes louder after normalization, chain into the Audio Hum/Noise cleanup tools locally."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Volume Normalize",
+      "text": "Navigate to /app/volume-normalize and drop your video file directly into the browser window."
+    },
+    {
+      "name": "Verify your audio preview",
+      "text": "Preview the source clip to confirm the track is decoded cleanly and check for any unwanted intro/outro spikes."
+    },
+    {
+      "name": "Run local FFmpeg.wasm loudness normalization",
+      "text": "Click process to apply FFmpeg EBU R128 loudness normalization locally without uploading a single byte."
+    },
+    {
+      "name": "Download or chain to another tool",
+      "text": "Save your normalized MP4 immediately or click Continue in Tool to compress for Discord/WhatsApp or open in /editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does LUFS audio normalization mean for video?",
+      "answer": "LUFS (Loudness Units relative to Full Scale) measures perceived loudness the way human ears hear it. Normalizing to a consistent LUFS target keeps dialogue clear and prevents sudden volume jumps between clips."
+    },
+    {
+      "question": "Does normalizing audio re-encode or degrade my video quality?",
+      "answer": "ClipSafe preserves crisp video quality while normalizing the audio stream locally via FFmpeg.wasm with zero watermarks."
+    },
+    {
+      "question": "Can I normalize audio volume offline?",
+      "answer": "Yes. Once ClipSafe is loaded or installed as a PWA, /app/volume-normalize works completely offline in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/volume-normalize",
+    "/editor",
+    "/guides/remove-silence-and-pauses-from-video-free",
+    "/guides/combine-audio-and-video-in-browser",
+    "/guides/add-background-music-to-video-offline"
+  ]
+}

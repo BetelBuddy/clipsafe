@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-audio-video-sync-delay-in-video-online-privately",
+  "routeType": "guides",
+  "slug": "fix-audio-video-sync-delay-in-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-delay",
+  "ctaLabel": "Open Audio Sync / Delay Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Timeline Editor",
+  "title": "Fix Audio Video Sync Delay Online Privately (No Upload) | ClipSafe",
+  "description": "Shift audio forward or backward in milliseconds to fix Bluetooth lag and lip-sync drift in MP4, MOV, and WebM videos locally in your browser with 4 presets and live readout—zero uploads.",
+  "h1": "Fix Audio & Video Lip-Sync Delay Online — 100% Privately",
+  "subtitle": "Advance or delay out-of-sync dialogue with Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), and Heavy Drift (+300 ms) presets—copying video streams with zero uploads.",
+  "directAnswer": "Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your video, choose one of 4 one-click presets (Bluetooth Sync -200 ms, Subtle Advance -100 ms, Slight Delay +100 ms, or Heavy Drift +300 ms) or fine-tune the millisecond slider, and export locally. ClipSafe copies the video stream untouched while shifting audio with FFmpeg WebAssembly—zero files ever leave your device.",
+  "sourceFormat": "Out-of-Sync MP4, MOV, WebM, or MKV Video with Lip-Sync Drift",
+  "targetFormat": "Lip-Synced Video Output with Untouched Video Quality (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Fast Lip-Sync Presets",
+      "from": "Guessing raw millisecond values or writing FFmpeg adelay and atrim commands by hand",
+      "to": "Click Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms) and confirm direction in the live status readout"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy",
+      "from": "Re-encoding the entire video track just to nudge audio by 150 ms",
+      "to": "Video stream is copied bit-for-bit while only the audio track is shifted and encoded at 128k, 192k, or 320k"
+    },
+    {
+      "aspect": "100% Private Local Processing",
+      "from": "Uploading screen recordings, interviews, or client footage to cloud sync websites",
+      "to": "Runs completely offline in your browser via FFmpeg.wasm with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use a negative offset (e.g., -200 ms) when audio arrives late behind the speaker's lips (common with Bluetooth earbuds and capture cards).",
+    "Use a positive offset (e.g., +100 ms) when audio plays too early before the visual action.",
+    "Always verify sync on a percussive cue like a hand clap, door shut, or hard consonant ('P'/'B'/'T') after exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Load your out-of-sync video locally",
+      "text": "Open /app/audio-delay and drop your MP4, MOV, or WebM file. It stays entirely in browser memory."
+    },
+    {
+      "name": "Choose a sync preset or fine-tune milliseconds",
+      "text": "Click Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms), or drag the Audio Offset slider in 25 ms increments."
+    },
+    {
+      "name": "Check the live readout and export",
+      "text": "Verify the offset direction and audio bitrate in the live status bar, then export your synced video with the original video stream copied."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does fixing audio delay re-encode my video or reduce visual quality?",
+      "answer": "No. ClipSafe copies the video stream directly without re-encoding, so your original resolution and sharpness stay 100% intact."
+    },
+    {
+      "question": "Should I use a negative or positive offset for Bluetooth audio lag?",
+      "answer": "Use a negative offset such as Bluetooth Sync (-200 ms) to advance late audio earlier so it aligns with lip movement."
+    },
+    {
+      "question": "Can I fix multi-clip audio sync across a full edit?",
+      "answer": "Yes. For multi-track projects or variable drift, open ClipSafe's full Timeline Editor (/editor) to detach and nudge audio tracks freely."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-delay",
+    "/editor",
+    "/guides/add-fade-in-and-fade-out-to-video-online-privately",
+    "/guides/widen-stereo-audio-soundstage-in-video-online-privately"
+  ]
+}

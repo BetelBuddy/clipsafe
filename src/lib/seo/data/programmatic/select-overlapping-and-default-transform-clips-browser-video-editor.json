@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-overlapping-and-default-transform-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-overlapping-and-default-transform-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Long & Untrimmed Clips Guide",
+  "title": "Select Overlapping & Default-Transform Clips in Browser Video Editor | ClipSafe",
+  "description": "Isolate overlapping clips on the same track or select every unlocked clip still at default transform values in one click—deterministically ordered, undo-safe, and 100% local.",
+  "h1": "Select Overlapping & Default-Transform Clips in Your Browser Video Editor",
+  "subtitle": "Catch accidental same-track clip collisions before export, or target untouched default-transform clips for bulk framing—without pushing undo history or touching locked tracks.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Overlapping Clips (N) or Select Default-Transform Clips (N). ClipSafe selects every matching unlocked clip in deterministic track/timeline/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Track Timeline with Overlapping Same-Track Clips or Mixed Framing Transforms",
+  "targetFormat": "Clean Multi-Clip Selection Ready for Collision Cleanup or Bulk Reframing (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Detecting Same-Track Overlaps",
+      "from": "Zooming in across every track to hunt for hidden clips overlapping by a few frames",
+      "to": "One-click Select Overlapping Clips (N) using a strict >5ms overlap check on unlocked tracks"
+    },
+    {
+      "aspect": "Targeting Untouched Default-Transform Clips",
+      "from": "Checking X/Y position, scale, rotation, flip, and opacity on each clip individually",
+      "to": "One-click Select Default-Transform Clips (N) reusing exact transform predicates across unlocked tracks"
+    },
+    {
+      "aspect": "Undo History & Locked Track Safety",
+      "from": "Cluttered undo stacks or accidentally moving clips on locked reference tracks",
+      "to": "Selection-only actions (zero undo history push) that strictly skip locked tracks"
+    }
+  ],
+  "pitfalls": [
+    "Back-to-back touching clips (adjacent within 5ms tolerance) are not flagged as overlapping—only genuine overlaps strictly greater than 5ms on the same unlocked track.",
+    "Clips on different tracks do not count as overlapping, so B-roll overlays above your main video track stay clean.",
+    "Locked tracks are always skipped so your locked master track or reference bed stays untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Open your multi-track project in ClipSafe Editor",
+      "text": "Load your timeline in ClipSafe (/editor) and lock any tracks you want excluded from bulk selection."
+    },
+    {
+      "name": "Run Select Overlapping Clips (N) or Select Default-Transform Clips (N)",
+      "text": "Open the Editor Tools overflow menu and choose Select Overlapping Clips (N) to highlight same-track collisions, or Select Default-Transform Clips (N) to select clips with untouched position, scale, rotation, flip, and opacity."
+    },
+    {
+      "name": "Fix overlaps or apply bulk framing locally",
+      "text": "Nudge or ripple-separate overlapping clips, or use the Inspector to scale and frame your untouched clips in one pass—all locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are adjacent clips touching at the exact same timestamp considered overlapping?",
+      "answer": "No. ClipSafe uses a 5ms epsilon tolerance, so tightly snapped adjacent clips are never falsely flagged as overlapping."
+    },
+    {
+      "question": "What counts as a default-transform clip?",
+      "answer": "An unlocked clip whose X/Y position is 0, scale is 100%, rotation is 0°, horizontal/vertical flips are off, and opacity is 100%."
+    },
+    {
+      "question": "Are my video files uploaded to a server when auditing my timeline?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-all-audio-clips-browser-video-editor",
+    "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+    "/guides/reset-clip-transforms-and-select-filtered-clips-browser-video-editor"
+  ]
+}

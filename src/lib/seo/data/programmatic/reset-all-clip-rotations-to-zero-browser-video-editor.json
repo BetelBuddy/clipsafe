@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-rotations-to-zero-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-rotations-to-zero-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Select Faded & Trimmed Clips Guide",
+  "title": "Reset All Clip Rotations to 0° in Browser Video Editor | ClipSafe",
+  "description": "Restore 0° rotation across every tilted or rotated clip on unlocked tracks in one undoable step—preserving position, scale, flip, opacity, and locked tracks in ClipSafe.",
+  "h1": "Reset All Clip Rotations to 0° in One Click",
+  "subtitle": "Straighten rotated clips across unlocked tracks in a single undoable step while keeping scale, X/Y position, horizontal/vertical flip, opacity, and locked tracks untouched.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Rotations. ClipSafe resets transform.rotation to 0° on every unlocked clip with a non-zero rotation (> 0.005°), preserves position, scale, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Rotated or Tilted Clips",
+  "targetFormat": "Level 0° Unlocked Clips with Preserved Scale, Position, Flip & Opacity (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Straightening Multiple Rotated Clips",
+      "from": "Opening each clip in the Inspector and manually resetting rotation back to 0° one by one",
+      "to": "Click Reset All Clip Rotations once to level every unlocked rotated clip across all tracks"
+    },
+    {
+      "aspect": "Preserving Framing & Opacity",
+      "from": "Resetting the entire transform and losing carefully dialed scale, X/Y framing, flip, or opacity",
+      "to": "Only transform.rotation is restored to 0°—scale, X/Y offset, flipH/flipV, and opacity remain intact"
+    },
+    {
+      "aspect": "Single-Step Undo & Locked-Track Protection",
+      "from": "Multi-step manual resets or accidentally leveling intentionally rotated locked overlays",
+      "to": "All changes commit in one undoable snapshot (Ctrl/Cmd+Z) and locked tracks are skipped"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Rotations only appears in Editor Tools when at least one unlocked clip has a rotation angle exceeding 0.005°.",
+    "Lock any graphic overlay or vertical-to-horizontal clip whose rotation you want to keep before running the bulk reset.",
+    "If you also want to clear scale, X/Y position, flip, and opacity together, use Reset All Clip Transforms instead."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with intentional rotations",
+      "text": "Click the Lock button on any track containing intentionally tilted titles or overlays."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Open the Editor Tools overflow menu and select Reset All Clip Rotations."
+    },
+    {
+      "name": "Verify or undo in one step",
+      "text": "Every unlocked rotated clip returns to 0° while keeping its scale, position, flip, and opacity; press Ctrl/Cmd+Z anytime to undo."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Rotations affect clip scale, position, flip, or opacity?",
+      "answer": "No. Only transform.rotation is set back to 0°. Scale, X/Y position, horizontal/vertical flip, and opacity are preserved."
+    },
+    {
+      "question": "Can I undo Reset All Clip Rotations?",
+      "answer": "Yes. All modified clips are updated inside a single undo history snapshot, so pressing Ctrl/Cmd+Z restores every previous rotation angle at once."
+    },
+    {
+      "question": "What happens if no unlocked clips have a modified rotation?",
+      "answer": "The action safely no-ops without pushing an empty entry onto the undo stack."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+    "/guides/rotate-or-flip-video-online-privately",
+    "/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor"
+  ]
+}

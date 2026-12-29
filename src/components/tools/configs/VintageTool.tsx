@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('VintageTool');
+const config = COLOR_FILTERS_CONFIGS.VintageTool;
 
 export default function VintageTool() {
   return <GenericFilterTool config={config} />;

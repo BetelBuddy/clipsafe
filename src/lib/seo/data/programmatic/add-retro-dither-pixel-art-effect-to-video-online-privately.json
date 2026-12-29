@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-retro-dither-pixel-art-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-retro-dither-pixel-art-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/dither",
+  "ctaLabel": "Open Retro Dither Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Timeline Video Editor",
+  "title": "Add Retro Dither & Pixel-Art Effect to Video Privately | ClipSafe",
+  "description": "Transform any video into retro ordered-dither, 8-bit arcade, or 1-bit newspaper pixel art locally in your browser with 4 curated presets and live CRF status readout.",
+  "h1": "Add a Retro Dither & Pixel-Art Effect to Video Online — 100% Privately",
+  "subtitle": "Give music videos, gaming clips, and lo-fi visuals an authentic ordered-dither palette using 4 one-click presets (Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, 1-Bit Newspaper Lo-Fi)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Retro Dither tool (/app/dither), load your MP4, MOV, WebM, or MKV clip locally, and click one of 4 accessible presets—Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, or 1-Bit Newspaper Lo-Fi. ClipSafe combines nearest-neighbor pixel scaling, uniform dither noise, and color-level quantization via FFmpeg.wasm 100% in your browser with zero uploads.",
+  "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip (Music Videos, Gaming, Lo-Fi Edits)",
+  "targetFormat": "Stylized Retro Ordered-Dither & Pixel-Art Video Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Authentic Retro Pixelation & Dither",
+      "from": "Blurry bilinear downscaling that ruins crisp pixel edges",
+      "to": "Nearest-neighbor pixel scaling + uniform dither noise + limited-palette quantization"
+    },
+    {
+      "aspect": "Curated Era Presets",
+      "from": "Manually balancing palette levels, noise strength, pixel scale, and CRF",
+      "to": "4 one-click presets with live status readout showing palette tier, grain, scale, and CRF"
+    },
+    {
+      "aspect": "Creator Privacy & Speed",
+      "from": "Uploading high-bitrate footage to watermarked cloud filter sites",
+      "to": "100% local browser processing via FFmpeg.wasm with zero watermarks or uploads"
+    }
+  ],
+  "pitfalls": [
+    "High dither grain and crisp pixel edges require lower CRF values (18–20) so H.264 compression preserves the dot pattern cleanly.",
+    "Use 1-Bit Newspaper Lo-Fi (2 levels) for bold monochrome/duotone print graphics, or Classic 16-Bit Dither (4 levels, 2× scale) for nostalgic console visuals.",
+    "ClipSafe automatically ensures even output dimensions so hardware decoders and social platforms play your dithered MP4 reliably."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video clip locally",
+      "text": "Open /app/dither and drop your MP4, MOV, WebM, or MKV clip—processing stays 100% on your device."
+    },
+    {
+      "name": "Choose a retro dither preset",
+      "text": "Click Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, or 1-Bit Newspaper Lo-Fi and fine-tune sliders if desired."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Process to render the dithered pixel-art video in your browser and download the clean, watermark-free export."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Retro Dither keep pixel blocks sharp instead of blurry?",
+      "answer": "ClipSafe uses FFmpeg nearest-neighbor scaling (flags=neighbor) before applying uniform dither grain and palette quantization so every pixel edge stays razor-sharp."
+    },
+    {
+      "question": "Can I combine Retro Dither with other ClipSafe tools?",
+      "answer": "Yes. Use Continue in Tool... after processing to chain your dithered clip into Trim, Resize, GIF Maker, or the multi-track Timeline Editor."
+    },
+    {
+      "question": "Does ClipSafe upload my footage or add a watermark?",
+      "answer": "Never. All rendering runs locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/dither",
+    "/app/solarize",
+    "/editor",
+    "/guides/add-solarize-sabattier-effect-to-video-online-privately"
+  ]
+}

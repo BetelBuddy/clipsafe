@@ -1,5 +1,11 @@
-import type { MediaFile } from '@/stores/editorStore';
+import { useEditorStore, type MediaFile } from '@/stores/editorStore';
 import { classifyWord, type CaptionSegment, type CaptionWord } from '@/stores/captionsStore';
+import {
+  formatVTTTime,
+  groupActiveCaptionWords,
+  parseSubtitleBlocks,
+} from '@/lib/subtitleUtils';
+import { computeWaveformPeaksOffThread } from '@/lib/pcmWorkerClient';
 
 type MetadataLoadStatus = 'loaded' | 'error' | 'timeout';
 
@@ -71,21 +77,14 @@ async function extractWaveformPeaks(file: File, barCount = 48): Promise<number[]
     const ctx = new AudioCtx();
     const buffer = await file.arrayBuffer();
     const decoded = await ctx.decodeAudioData(buffer.slice(0));
-    const channel = decoded.getChannelData(0);
-    const blockSize = Math.max(1, Math.floor(channel.length / barCount));
-    const peaks: number[] = [];
-    for (let i = 0; i < barCount; i++) {
-      let sum = 0;
-      const start = i * blockSize;
-      const end = Math.min(channel.length, start + blockSize);
-      for (let j = start; j < end; j++) {
-        sum += Math.abs(channel[j]);
-      }
-      peaks.push(sum / Math.max(1, end - start));
+    const channels: Float32Array[] = [];
+    const channelCount = Math.max(1, decoded.numberOfChannels || 1);
+    for (let ch = 0; ch < channelCount; ch++) {
+      channels.push(decoded.getChannelData(ch));
     }
     await ctx.close();
-    const max = Math.max(...peaks, 0.001);
-    return peaks.map((p) => Number((p / max).toFixed(2)));
+    const peaks = await computeWaveformPeaksOffThread(channels, barCount);
+    return peaks.length > 0 ? peaks : undefined;
   } catch {
     return undefined;
   }
@@ -96,47 +95,21 @@ export function isSubtitleFile(file: File): boolean {
   return lower.endsWith('.srt') || lower.endsWith('.vtt');
 }
 
-function parseTimestamp(raw: string): number {
-  const clean = raw.trim().replace(',', '.');
-  const parts = clean.split(':').map((p) => parseFloat(p));
-  if (parts.length === 3) {
-    return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
-  }
-  if (parts.length === 2) {
-    return (parts[0] || 0) * 60 + (parts[1] || 0);
-  }
-  return parts[0] || 0;
-}
-
 /** Parse SRT or WebVTT subtitle text into CaptionSegments for the editor */
 export function parseSubtitleText(content: string): CaptionSegment[] {
-  const normalized = content
-    .replace(/\r\n/g, '\n')
-    .replace(/^WEBVTT[^\n]*\n+/i, '')
-    .trim();
+  const blocks = parseSubtitleBlocks(content);
+  if (blocks.length === 0) return [];
 
-  if (!normalized) return [];
-
-  const blocks = normalized.split(/\n{2,}/);
   const words: CaptionWord[] = [];
 
   for (let bIdx = 0; bIdx < blocks.length; bIdx++) {
-    const lines = blocks[bIdx].split('\n').map((l) => l.trim()).filter(Boolean);
-    const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
-    if (timeLineIdx === -1) continue;
-
-    const [rawStart, rawEnd] = lines[timeLineIdx].split('-->').map((s) => s.trim().split(/\s+/)[0]);
-    const start = parseTimestamp(rawStart);
-    const end = Math.max(start + 0.1, parseTimestamp(rawEnd));
-    const text = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
-    if (!text) continue;
-
-    const tokens = text.split(/\s+/).filter(Boolean);
-    const durPerWord = (end - start) / Math.max(1, tokens.length);
+    const block = blocks[bIdx];
+    const tokens = block.text.split(/\s+/).filter(Boolean);
+    const durPerWord = (block.end - block.start) / Math.max(1, tokens.length);
 
     tokens.forEach((token, wIdx) => {
-      const wStart = start + wIdx * durPerWord;
-      const wEnd = start + (wIdx + 1) * durPerWord;
+      const wStart = block.start + wIdx * durPerWord;
+      const wEnd = block.start + (wIdx + 1) * durPerWord;
       words.push({
         id: `sub-${bIdx}-${wIdx}-${crypto.randomUUID().slice(0, 6)}`,
         text: token,
@@ -163,33 +136,15 @@ export function parseSubtitleText(content: string): CaptionSegment[] {
 }
 
 export function generateVTT(segments: CaptionSegment[]): string {
-  const activeWords = segments.flatMap((s) => s.words.filter((w) => !w.deleted && w.type !== 'silence'));
-  if (activeWords.length === 0) return '';
-
-  const formatVTT = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    const ms = Math.round((seconds % 1) * 1000);
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
-  };
+  const groups = groupActiveCaptionWords(segments, { maxGapSeconds: 0.5, maxWordsPerGroup: 12 });
+  if (groups.length === 0) return '';
 
   const cues: string[] = ['WEBVTT\n'];
-  let group: CaptionWord[] = [];
-
-  const flush = () => {
-    if (group.length === 0) return;
-    cues.push(`${formatVTT(group[0].start)} --> ${formatVTT(group[group.length - 1].end)}\n${group.map((w) => w.text).join(' ')}\n`);
-    group = [];
-  };
-
-  for (const w of activeWords) {
-    if (group.length > 0 && (w.start - group[group.length - 1].end > 0.5 || group.length >= 12)) {
-      flush();
-    }
-    group.push(w);
+  for (const group of groups) {
+    cues.push(
+      `${formatVTTTime(group[0].start)} --> ${formatVTTTime(group[group.length - 1].end)}\n${group.map((w) => w.text).join(' ')}\n`,
+    );
   }
-  flush();
 
   return cues.join('\n');
 }
@@ -225,7 +180,7 @@ export function rehydrateMediaFile(file: File, metadata: PersistedMediaMetadata)
   };
 }
 
-export async function buildMediaFile(file: File): Promise<MediaFile> {
+export async function buildMediaFile(file: File, existingId?: string): Promise<MediaFile> {
   const url = URL.createObjectURL(file);
   const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|aac|flac|m4a)$/i.test(file.name);
   const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
@@ -273,11 +228,9 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     thumbnailUrl = url;
   }
 
-  const waveform = type === 'audio' || type === 'video'
-    ? await extractWaveformPeaks(file)
-    : undefined;
-  return {
-    id: crypto.randomUUID(),
+  const id = existingId || crypto.randomUUID();
+  const mediaFile: MediaFile = {
+    id,
     file,
     url,
     name: file.name,
@@ -288,8 +241,26 @@ export async function buildMediaFile(file: File): Promise<MediaFile> {
     type,
     addedAt: Date.now(),
     thumbnailUrl,
-    waveform,
+    isOffline: false,
   };
+
+  // Trigger waveform peak extraction asynchronously so media import & timeline
+  // insertion never block on AudioContext.decodeAudioData for large videos.
+  if (type === 'audio' || type === 'video') {
+    void extractWaveformPeaks(file)
+      .then((peaks) => {
+        if (!peaks || peaks.length === 0) return;
+        const store = useEditorStore.getState();
+        if (store.mediaFiles.some((item) => item.id === id)) {
+          store.setMediaWaveform(id, peaks);
+        }
+      })
+      .catch(() => {
+        // Silently ignore background audio decode errors
+      });
+  }
+
+  return mediaFile;
 }
 
 export async function buildMediaFiles(files: FileList | File[], concurrency = 4): Promise<MediaFile[]> {

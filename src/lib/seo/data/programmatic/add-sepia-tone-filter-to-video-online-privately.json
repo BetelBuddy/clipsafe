@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-sepia-tone-filter-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-sepia-tone-filter-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/sepia",
+  "ctaLabel": "Open Sepia Tone Video Tool",
+  "secondaryCtaPath": "/app/bw",
+  "secondaryCtaLabel": "Open Black & White Tool",
+  "title": "Add Sepia Tone Filter to Video Online Privately | ClipSafe",
+  "description": "Apply warm antique sepia toning to MP4, MOV, and WebM videos locally in your browser with 4 presets (Warm Nostalgia, Classic Antique, Deep Daguerreotype, Soft Parchment), live preview, and zero uploads.",
+  "h1": "Add a Sepia Tone Filter to Video Online — 100% Privately",
+  "subtitle": "Give modern footage warm heirloom character with Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment presets—featuring instant preview, live status readout, and zero uploads.",
+  "directAnswer": "Open ClipSafe's /app/sepia tool, load your video, and click one of 4 curated sepia presets: Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment. Inspect the real-time preview and polite live status readout, then export locally in your browser via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Color MP4, MOV, WebM, or MKV Video Footage",
+  "targetFormat": "Warm Antique Sepia-Toned Video Output (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Curated Sepia Looks",
+      "from": "Harsh 100%-only brown filters that wash out skin tones and details",
+      "to": "One-click Warm Nostalgia (45%), Classic Antique (85%), Deep Daguerreotype (100% high contrast), and Soft Parchment (65%) presets"
+    },
+    {
+      "aspect": "Real-Time Preview & Live Readout",
+      "from": "Waiting on cloud renders to check whether sepia intensity looks too muddy",
+      "to": "Instant CSS sepia/contrast preview paired with a polite live status readout showing profile, sepia percentage, and contrast multiplier"
+    },
+    {
+      "aspect": "True Matrix Blending & Local Privacy",
+      "from": "Uploading personal family archives or wedding clips to third-party servers",
+      "to": "FFmpeg.wasm colorchannelmixer matrix interpolation runs 100% locally on your device with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Full 100% sepia with high contrast (Deep Daguerreotype) works best on bright outdoor footage; for dim indoor clips, choose Warm Nostalgia (45%) or Soft Parchment (65%) to preserve shadow detail.",
+    "Want film grain and edge darkening on top of sepia? Chain your export into ClipSafe's Vintage Film (/app/vintage) or Vignette (/app/vignette) tool.",
+    "Keep Quality CRF around 20–23 for clean tonal gradients across warm brown highlights."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in ClipSafe",
+      "text": "Open /app/sepia and select your MP4, MOV, WebM, or MKV clip directly from your device."
+    },
+    {
+      "name": "Pick a Sepia Tone preset",
+      "text": "Choose Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment and verify the live preview and status readout."
+    },
+    {
+      "name": "Export locally with zero uploads",
+      "text": "Click Process to render your sepia-toned video in-browser with FFmpeg.wasm and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I control how strong the sepia effect is?",
+      "answer": "Yes. ClipSafe linearly interpolates the RGB sepia matrix from 10% to 100% intensity, so you can blend subtle Warm Nostalgia (45%) or go full Deep Daguerreotype (100%)."
+    },
+    {
+      "question": "Does adding a sepia filter keep my video's original audio?",
+      "answer": "Yes. ClipSafe preserves your original audio track while applying the sepia color matrix and contrast adjustment."
+    },
+    {
+      "question": "Are my videos uploaded anywhere when applying sepia?",
+      "answer": "Never. All video decoding, filtering, and encoding run 100% locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sepia",
+    "/app/bw",
+    "/app/vintage",
+    "/guides/convert-video-to-black-and-white-monochrome-online-privately"
+  ]
+}

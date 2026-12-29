@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('BorderFrameTool');
+const config = TEXT_CAPTIONS_CONFIGS.BorderFrameTool;
 
 export default function BorderFrameTool() {
   return <GenericFilterTool config={config} />;

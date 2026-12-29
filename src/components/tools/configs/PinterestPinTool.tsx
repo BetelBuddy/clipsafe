@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('PinterestPinTool');
+const config = FORMAT_SOCIAL_CONFIGS.PinterestPinTool;
 
 export default function PinterestPinTool() {
   return <GenericFilterTool config={config} />;

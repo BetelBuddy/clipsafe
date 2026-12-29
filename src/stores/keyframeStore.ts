@@ -75,9 +75,19 @@ function getKeyframeIndex(keyframes: Keyframe[]): KeyframeIndex {
     propList.push(kf);
   }
 
+  const prevByClip = cachedIndex?.byClip;
   const byClip = new Map<string, readonly Keyframe[]>();
   for (const [clipId, list] of mutableByClip) {
-    byClip.set(clipId, Object.freeze(list));
+    const prevList = prevByClip?.get(clipId);
+    if (
+      prevList &&
+      prevList.length === list.length &&
+      list.every((kf, idx) => prevList[idx] === kf)
+    ) {
+      byClip.set(clipId, prevList);
+    } else {
+      byClip.set(clipId, Object.freeze(list));
+    }
   }
 
   const byClipProperty = new Map<string, Map<string, readonly Keyframe[]>>();
@@ -128,7 +138,7 @@ function cubicBezier(t: number, p: BezierPoints): number {
   return 3*(1-s)*(1-s)*s*y1 + 3*(1-s)*s*s*y2 + s*s*s;
 }
 
-interface KeyframeState {
+export interface KeyframeState {
   keyframes: Keyframe[];
   selectedKeyframeId: string | null;
   
@@ -136,6 +146,7 @@ interface KeyframeState {
   updateKeyframe: (id: string, updates: Partial<Keyframe>) => void;
   removeKeyframe: (id: string) => void;
   removeClipKeyframes: (clipId: string) => void;
+  clearKeyframesForClips: (clipIds: string[]) => number;
   selectKeyframe: (id: string | null) => void;
   
   /** Returns all keyframes for a clip in O(1) time. Returned array is frozen and read-only. */
@@ -145,6 +156,11 @@ interface KeyframeState {
   /** Returns keyframes for a clip property sorted by time in O(1) time. Returned array is frozen and read-only. */
   getPropertyKeyframes: (clipId: string, property: string) => readonly Keyframe[];
   getInterpolatedValue: (clipId: string, property: string, time: number) => number;
+}
+
+/** Stable O(1) clip-scoped keyframe selector that preserves array identity for unaffected clips */
+export function selectClipKeyframes(state: KeyframeState, clipId: string): readonly Keyframe[] {
+  return getKeyframeIndex(state.keyframes).byClip.get(clipId) ?? EMPTY_KEYFRAMES;
 }
 
 export const useKeyframeStore = create<KeyframeState>((set, get) => ({
@@ -169,6 +185,29 @@ export const useKeyframeStore = create<KeyframeState>((set, get) => ({
   removeClipKeyframes: (clipId) => set((s) => ({
     keyframes: s.keyframes.filter(k => k.clipId !== clipId),
   })),
+
+  clearKeyframesForClips: (clipIds) => {
+    if (clipIds.length === 0) return 0;
+    const targetIds = new Set(clipIds);
+    const current = get();
+    const clearedClipIds = new Set<string>();
+    let clearSelection = false;
+    for (let i = 0; i < current.keyframes.length; i++) {
+      const kf = current.keyframes[i];
+      if (targetIds.has(kf.clipId)) {
+        clearedClipIds.add(kf.clipId);
+        if (current.selectedKeyframeId === kf.id) {
+          clearSelection = true;
+        }
+      }
+    }
+    if (clearedClipIds.size === 0) return 0;
+    set((s) => ({
+      keyframes: s.keyframes.filter((k) => !targetIds.has(k.clipId)),
+      selectedKeyframeId: clearSelection ? null : s.selectedKeyframeId,
+    }));
+    return clearedClipIds.size;
+  },
   
   selectKeyframe: (id) => set({ selectedKeyframeId: id }),
   

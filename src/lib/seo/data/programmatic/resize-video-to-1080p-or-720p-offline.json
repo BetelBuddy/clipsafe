@@ -1,0 +1,83 @@
+{
+  "path": "/guides/resize-video-to-1080p-or-720p-offline",
+  "routeType": "guides",
+  "slug": "resize-video-to-1080p-or-720p-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/resize",
+  "ctaLabel": "Open Private Video Resizer (1080p / 720p)",
+  "secondaryCtaPath": "/app/compress",
+  "secondaryCtaLabel": "Compress Video to Target Size",
+  "title": "Resize Video to 1080p or 720p Offline Free (No Upload, Private) | ClipSafe",
+  "description": "Downscale 4K or oversized videos to crisp 1080p (1920×1080), 720p (1280×720), or custom dimensions offline in your browser with local FFmpeg.wasm. Zero uploads, zero watermarks.",
+  "h1": "Resize Video to 1080p or 720p Offline in Your Browser",
+  "subtitle": "Scale 4K camera clips and screen recordings to clean 1080p, 720p, or custom resolutions locally with FFmpeg.wasm—even without internet.",
+  "directAnswer": "ClipSafe's Resize tool (/app/resize) scales 4K, 1440p, or non-standard videos to crisp 1080p (1920×1080), 720p (1280×720), 480p, or custom dimensions 100% locally in your browser via FFmpeg.wasm—preserving aspect ratio automatically, working offline as a lightweight PWA, and never uploading your footage.",
+  "sourceFormat": "4K / Oversized MP4, MOV, or WebM",
+  "targetFormat": "1080p (1920×1080) or 720p (1280×720) MP4",
+  "comparison": [
+    {
+      "aspect": "4K-to-1080p / 720p Downscaling",
+      "from": "Uploading multi-gigabyte 4K footage to cloud resizers takes minutes and hits paywalls",
+      "to": "Resizes directly on your device with FFmpeg.wasm—instant local reads, zero upload bandwidth, and zero file-count caps"
+    },
+    {
+      "aspect": "Aspect Ratio & Even-Dimension Safety",
+      "from": "Manual pixel inputs can stretch faces or fail H.264 encoders on odd pixel heights",
+      "to": "Locks aspect ratio cleanly and aligns dimensions for universal H.264/MP4 playback across iOS, Android, and desktop"
+    },
+    {
+      "aspect": "Offline PWA Reliability",
+      "from": "Online resizers stop working on flights, trains, or restricted corporate networks",
+      "to": "Once loaded, ClipSafe's PWA and cached FFmpeg.wasm engine resize videos completely offline"
+    },
+    {
+      "aspect": "Tool Chaining",
+      "from": "Resizing then compressing for Discord or Email requires re-uploading to a second website",
+      "to": "Click Continue in Tool to pass your resized 720p/1080p output straight into Compress, Trim, or Captions without re-importing"
+    }
+  ],
+  "pitfalls": [
+    "Downscaling 4K footage to 1080p or 720p before sharing often cuts file size by 60–80% while keeping text and UI sharp.",
+    "Always keep aspect ratio locked unless you intentionally want to change framing—for 16:9 to 9:16 social reframing, use Crop or SmartCrop instead.",
+    "If you need to hit an exact upload cap like Discord (10 MB) or Email (25 MB), chain your resized output directly into ClipSafe's Compress tool."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Resize tool",
+      "text": "Navigate to /app/resize in Chrome, Edge, Firefox, or Safari—no account or installation required."
+    },
+    {
+      "name": "Drop your local video file",
+      "text": "Select or drag in your 4K, MOV, MP4, or WebM file. It stays strictly in local browser memory."
+    },
+    {
+      "name": "Choose 1080p, 720p, or custom dimensions",
+      "text": "Pick a standard preset (1920×1080, 1280×720, 854×480) or enter custom width/height with aspect ratio preserved."
+    },
+    {
+      "name": "Process and download offline",
+      "text": "Run FFmpeg.wasm locally and save your resized, watermark-free MP4—or continue directly into Compress or Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I resize a 4K video to 1080p or 720p without an internet connection?",
+      "answer": "Yes. Once ClipSafe and its self-hosted FFmpeg.wasm engine are loaded in your browser, you can resize videos completely offline."
+    },
+    {
+      "question": "Does resizing reduce video file size too?",
+      "answer": "Yes. Downscaling from 4K to 1080p or 720p significantly reduces pixel count and file size. For exact MB targets (Discord 10 MB, Email 25 MB), chain into ClipSafe Compress."
+    },
+    {
+      "question": "Is there any watermark or file upload limit?",
+      "answer": "No. ClipSafe is free, open source, adds zero watermarks, and never uploads files to any server."
+    }
+  ],
+  "relatedPaths": [
+    "/app/resize",
+    "/app/compress",
+    "/guides/compress-large-video-for-discord-and-email",
+    "/guides/crop-video-for-instagram-reels-tiktok",
+    "/guides/edit-video-offline-in-browser"
+  ]
+}

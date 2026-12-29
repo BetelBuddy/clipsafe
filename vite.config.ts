@@ -1,8 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import fs from "node:fs";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { SECURITY_HEADERS } from "./src/lib/securityHeaders";
+import { FFMPEG_CORE_VERSION } from "./src/lib/ffmpegCoreIntegrity";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -12,22 +15,10 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
-    headers: {
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
-    },
+    headers: { ...SECURITY_HEADERS },
   },
   preview: {
-    headers: {
-      'Content-Security-Policy':
-        "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; media-src 'self' blob: data:; img-src 'self' blob: data: https://i.ytimg.com; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' blob: data: https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com https://openrouter.ai https://huggingface.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co https://cdn-lfs-eu-1.huggingface.co https://www.youtube.com https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://inv.nadeko.net https://invidious.nerdvpn.de http://localhost:* http://127.0.0.1:*",
-      'X-Frame-Options': 'DENY',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
-    },
+    headers: { ...SECURITY_HEADERS },
   },
   worker: {
     format: 'es',
@@ -40,6 +31,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "auto",
+      includeManifestIcons: false,
       manifest: {
         name: "ClipSafe — Private Local-First Video Editor",
         short_name: "ClipSafe",
@@ -56,10 +48,122 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2,wasm}"],
-        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+        globPatterns: [
+          "index.html",
+          "favicon-32x32.png",
+          "apple-touch-icon.png",
+          "assets/index-*.css",
+          "assets/index-*.js",
+        ],
+        manifestTransforms: [
+          async (manifestEntries) => {
+            const distIndexPath = path.resolve(__dirname, "dist/index.html");
+            let entryJs: string | null = null;
+            let entryCss: string | null = null;
+            if (fs.existsSync(distIndexPath)) {
+              const html = fs.readFileSync(distIndexPath, "utf-8");
+              const jsMatch = html.match(/<script[^>]+src="\/?(assets\/index-[^"]+\.js)"/);
+              const cssMatch = html.match(/<link[^>]+href="\/?(assets\/index-[^"]+\.css)"/);
+              entryJs = jsMatch?.[1] ?? null;
+              entryCss = cssMatch?.[1] ?? null;
+            }
+            const seen = new Set<string>();
+            const filtered = manifestEntries.filter((entry) => {
+              const normalizedUrl = entry.url.replace(/^\/+/, "");
+              if (seen.has(normalizedUrl)) return false;
+              if (normalizedUrl.endsWith(".wasm") || normalizedUrl === "og-image.png") return false;
+              if (normalizedUrl.endsWith(".html") && normalizedUrl !== "index.html") return false;
+              if (/^assets\/.*\.js$/.test(normalizedUrl) && entryJs && normalizedUrl !== entryJs) {
+                return false;
+              }
+              if (/^assets\/.*\.css$/.test(normalizedUrl) && entryCss && normalizedUrl !== entryCss) {
+                return false;
+              }
+              seen.add(normalizedUrl);
+              return true;
+            });
+            return { manifest: filtered, warnings: [] };
+          },
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && /^\/assets\/[^/]+\.js$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "assets-js",
+              cacheableResponse: { statuses: [200] },
+              expiration: {
+                maxEntries: 120,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin &&
+              (/^\/assets\/[^/]+\.woff2?$/.test(url.pathname) ||
+                /^\/fonts\/[^/]+\.ttf$/.test(url.pathname)),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "fonts-cache",
+              cacheableResponse: { statuses: [200] },
+              expiration: {
+                maxEntries: 30,
+                maxAgeSeconds: 365 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && /^\/ffmpeg\/ffmpeg-core\.(js|wasm)$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: `ffmpeg-core-${FFMPEG_CORE_VERSION}`,
+              cacheableResponse: { statuses: [200] },
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 90 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin &&
+              (/^\/assets\/[^/]+\.wasm$/.test(url.pathname) || url.pathname.startsWith("/onnx/")),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "onnx-wasm-cache",
+              cacheableResponse: { statuses: [200] },
+              expiration: {
+                maxEntries: 16,
+                maxAgeSeconds: 90 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin &&
+              /\.(?:png|webp|svg|ico|jpe?g)$/i.test(url.pathname) &&
+              url.pathname !== "/og-image.png",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "ui-images",
+              cacheableResponse: { statuses: [200] },
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+        ],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/ffmpeg\//],
+        navigateFallbackDenylist: [/^\/ffmpeg\//, /^\/onnx\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

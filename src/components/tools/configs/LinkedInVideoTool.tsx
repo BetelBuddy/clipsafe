@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('LinkedInVideoTool');
+const config = FORMAT_SOCIAL_CONFIGS.LinkedInVideoTool;
 
 export default function LinkedInVideoTool() {
   return <GenericFilterTool config={config} />;

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('SquareExportTool');
+const config = FORMAT_SOCIAL_CONFIGS.SquareExportTool;
 
 export default function SquareExportTool() {
   return <GenericFilterTool config={config} />;

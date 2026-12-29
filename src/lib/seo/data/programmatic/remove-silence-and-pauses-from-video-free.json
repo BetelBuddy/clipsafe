@@ -1,0 +1,83 @@
+{
+  "path": "/guides/remove-silence-and-pauses-from-video-free",
+  "routeType": "guides",
+  "slug": "remove-silence-and-pauses-from-video-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Auto-Cut Silences",
+  "secondaryCtaPath": "/app/remove-silence",
+  "secondaryCtaLabel": "Open Standalone Silence Remover",
+  "title": "Remove Silence and Pauses from Video Free (Auto-Cut Dead Air, No Upload) | ClipSafe",
+  "description": "Automatically detect and cut silent pauses and dead air from talking-head videos, podcasts, and tutorials directly in your browser. Adjust dB threshold, minimum pause length, speech padding, and ripple close gaps with zero uploads.",
+  "h1": "Remove Silence and Pauses from Video Free (Zero Uploads)",
+  "subtitle": "Tighten talking-head videos, tutorials, and podcast recordings in one click by automatically cutting silent dead air—100% locally in your browser.",
+  "directAnswer": "ClipSafe removes silence and awkward pauses from any MP4, MOV, or WebM video completely free in your browser with zero uploads: open /editor, select your video or audio clip, click Remove Silences in the Inspector, tune the dB threshold (-45 to -15 dB), minimum silence duration, and speech padding with a live time-saved preview, and click Apply Cuts to ripple-close every dead-air gap in a single undoable step.",
+  "sourceFormat": "Raw Video or Audio with Dead Air (MP4 / MOV / WebM / WAV)",
+  "targetFormat": "Tightly Paced Video with Silences Auto-Cut (No Watermark)",
+  "comparison": [
+    {
+      "aspect": "One-Click Waveform Auto-Cut vs Manual Scrubbing",
+      "from": "Manually finding and splitting dozens of dead-air pauses takes 15–30 minutes per video",
+      "to": "Instant waveform peak analysis detects every silent run and cuts all pauses in a single undoable action"
+    },
+    {
+      "aspect": "Customizable Threshold, Duration & Speech Padding",
+      "from": "Fixed auto-cut presets clip off quiet word endings or breath intakes",
+      "to": "Real-time sliders for Silence Threshold (dB), Min Silence Duration (s), Speech Padding (s), and Ripple Close Gaps with live savings preview"
+    },
+    {
+      "aspect": "Non-Destructive NLE Controls",
+      "from": "Single-purpose web trimmers force re-uploading if a cut is too aggressive",
+      "to": "Single Ctrl/Cmd+Z undo restores the original clip instantly, plus Shift+E clip bypass and color labels for easy review"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Cloud AI silence removers charge monthly subscriptions and upload raw studio footage",
+      "to": "100% free, zero uploads, zero watermarks, works offline locally via Web Worker PCM & FFmpeg.wasm"
+    }
+  ],
+  "pitfalls": [
+    "Keep Speech Padding between 0.12s and 0.20s so the starts and tails of spoken words sound natural instead of abruptly clipped.",
+    "For rooms with background fan or AC hum, raise the Silence Threshold slightly (around -28 dB to -24 dB) so steady room tone is recognized as silence.",
+    "Use Shift+E to temporarily bypass individual sliced segments during review before exporting your final video."
+  ],
+  "howTo": [
+    {
+      "name": "Import your talking-head or podcast video",
+      "text": "Open /editor and drop your video onto the timeline. ClipSafe extracts waveform peaks locally in a background Web Worker with zero uploads."
+    },
+    {
+      "name": "Open Auto-Cut Silences in the Inspector",
+      "text": "Select your clip and click Remove Silences in the Properties Inspector (or use /app/remove-silence for quick single-file processing)."
+    },
+    {
+      "name": "Dial in threshold, duration, and padding",
+      "text": "Adjust Silence Threshold (default -32 dB), Min Silence Duration (default 0.6s), and Speech Padding (default 0.15s) while watching the live pause count and seconds-saved preview."
+    },
+    {
+      "name": "Apply cuts and export locally",
+      "text": "Click Apply Cuts with Ripple Close Gaps enabled to tighten the timeline in one undoable step, then export via local FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo automatic silence cuts if the threshold was too aggressive?",
+      "answer": "Yes. ClipSafe applies all silence cuts and ripple shifts in a single undoable history snapshot—press Ctrl/Cmd+Z to restore the original uncut clip immediately."
+    },
+    {
+      "question": "Does removing silence upload my video to a server?",
+      "answer": "No. Waveform peak extraction, silence detection, timeline cutting, and final FFmpeg.wasm rendering all run 100% locally inside your browser."
+    },
+    {
+      "question": "What silence threshold should I use for YouTube videos and podcasts?",
+      "answer": "Start with the default -32 dB threshold, 0.6s minimum silence duration, and 0.15s speech padding. If your mic picks up room noise, nudge the threshold toward -26 dB."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/remove-silence",
+    "/guides/normalize-video-audio-volume-lufs-online",
+    "/guides/transcribe-video-to-srt-subtitles-offline",
+    "/guides/combine-audio-and-video-in-browser"
+  ]
+}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ShieldCheck, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
 import NotFound from '@/pages/NotFound';
@@ -7,24 +8,39 @@ import GifMakerTool from '@/pages/GifMakerTool';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
 import {
-  getProgrammaticPageBySlug,
+  SEOFaqSection,
+  SEOHero,
+  SEOHowToSteps,
+  SEOQuickAnswer,
+} from '@/components/seo/SEOSections';
+import programmaticIndex from '@/lib/seo/data/programmaticIndex.json';
+import {
   getProgrammaticPageSEO,
-  PROGRAMMATIC_PAGES,
+  loadProgrammaticPage,
+  type ProgrammaticPageDef,
+  type ProgrammaticPageSummary,
+  type ProgrammaticRouteType,
 } from '@/lib/seo/seoUtils';
+import { Button } from '@/components/ui/button';
 import { getToolById } from '@/lib/toolRegistry';
 
 interface ProgrammaticToolPageProps {
-  routeType: 'convert' | 'compress';
+  routeType: ProgrammaticRouteType;
 }
 
+const programmaticSummaries = programmaticIndex as ProgrammaticPageSummary[];
+
 function resolveRelatedLink(path: string): { path: string; label: string } {
-  const prog = PROGRAMMATIC_PAGES.find((p) => p.path === path);
+  const prog = programmaticSummaries.find((p) => p.path === path);
   if (prog) return { path: prog.path, label: prog.h1 };
   if (path.startsWith('/app/')) {
     const tool = getToolById(path.replace('/app/', ''));
     if (tool) return { path, label: `${tool.title} Tool` };
   }
   const labels: Record<string, string> = {
+    '/editor': 'ClipSafe AI Video Editor',
+    '/tools': 'All 200+ Browser Video & Audio Tools',
+    '/tools/video-link-transcript': 'Video Link Studio (Local Whisper)',
     '/no-upload': 'How No-Upload Processing Works',
     '/is-it-safe': 'Is ClipSafe Safe?',
     '/offline': 'Using ClipSafe Offline',
@@ -36,10 +52,54 @@ function resolveRelatedLink(path: string): { path: string; label: string } {
 
 export default function ProgrammaticToolPage({ routeType }: ProgrammaticToolPageProps) {
   const { slug } = useParams<{ slug: string }>();
-  const page = slug ? getProgrammaticPageBySlug(routeType, slug) : undefined;
+  const summary = slug
+    ? programmaticSummaries.find((p) => p.routeType === routeType && p.slug === slug)
+    : undefined;
 
-  if (!page) {
+  const [page, setPage] = useState<ProgrammaticPageDef | null>(null);
+
+  useEffect(() => {
+    if (!slug || !summary) {
+      setPage(null);
+      return;
+    }
+    let cancelled = false;
+    void loadProgrammaticPage(routeType, slug).then((loaded) => {
+      if (!cancelled) {
+        setPage(loaded ?? null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [routeType, slug, summary]);
+
+  if (!summary) {
     return <NotFound />;
+  }
+
+  if (!page || page.slug !== slug || page.routeType !== routeType) {
+    const initialBreadcrumbs = [
+      { name: 'Home', path: '/' },
+      { name: 'Formats & Guides', path: '/formats' },
+      { name: summary.h1, path: summary.path },
+    ];
+    return (
+      <SEOPageLayout breadcrumbs={initialBreadcrumbs}>
+        <article className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+          <SEOHero
+            size="compact"
+            badgeIcon={<ShieldCheck className="w-3.5 h-3.5" />}
+            badgeText="100% Browser-Side · Zero Uploads · Free & No Watermark"
+            title={summary.h1}
+            subtitle={summary.subtitle}
+          />
+          <div className="rounded-2xl bg-card/70 border border-border p-10 text-center text-sm text-muted-foreground">
+            Loading tool…
+          </div>
+        </article>
+      </SEOPageLayout>
+    );
   }
 
   const seo = getProgrammaticPageSEO(page);
@@ -50,14 +110,13 @@ export default function ProgrammaticToolPage({ routeType }: ProgrammaticToolPage
       <SEOHead seo={seo} />
       <article className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-12">
         {/* Hero Header */}
-        <header className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>100% Browser-Side · Zero Uploads · Free &amp; No Watermark</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{page.h1}</h1>
-          <p className="text-base sm:text-lg text-muted-foreground">{page.subtitle}</p>
-        </header>
+        <SEOHero
+          size="compact"
+          badgeIcon={<ShieldCheck className="w-3.5 h-3.5" />}
+          badgeText="100% Browser-Side · Zero Uploads · Free & No Watermark"
+          title={page.h1}
+          subtitle={page.subtitle}
+        />
 
         {/* Actual Working Embedded Tool right at the top */}
         <section
@@ -71,16 +130,41 @@ export default function ProgrammaticToolPage({ routeType }: ProgrammaticToolPage
             <CompressTool defaultPreset={page.defaultPreset || 'balanced'} embedded />
           )}
           {page.toolKind === 'gif' && <GifMakerTool embedded />}
+          {page.toolKind === 'cta' && (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">
+                  Ready to run this workflow 100% locally in your browser?
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Zero uploads · Zero API keys required · No account or watermark.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button asChild>
+                  <Link to={page.ctaPath || '/editor'}>
+                    {page.ctaLabel || 'Open ClipSafe Editor'}
+                    <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+                {page.secondaryCtaPath && (
+                  <Button asChild variant="outline">
+                    <Link to={page.secondaryCtaPath}>
+                      {page.secondaryCtaLabel || 'Explore Tools'}
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Direct Answer AEO Summary */}
-        <section className="rounded-xl bg-card border border-primary/30 p-6 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Direct Answer</span>
-          </div>
-          <p className="text-sm sm:text-base text-foreground leading-relaxed">{page.directAnswer}</p>
-        </section>
+        <SEOQuickAnswer
+          icon={<Sparkles className="w-3.5 h-3.5" />}
+          label="Direct Answer"
+          answer={page.directAnswer}
+        />
 
         {/* Side-by-Side Comparison */}
         <section className="space-y-4">
@@ -126,38 +210,10 @@ export default function ProgrammaticToolPage({ routeType }: ProgrammaticToolPage
         </section>
 
         {/* Step-by-Step HowTo */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Step-by-Step Guide</h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {page.howTo.map((step, idx) => (
-              <li
-                key={step.name}
-                className="rounded-lg bg-card border border-border p-4 flex items-start gap-3"
-              >
-                <span className="w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">
-                  {idx + 1}
-                </span>
-                <div>
-                  <h3 className="font-semibold text-sm">{step.name}</h3>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <SEOHowToSteps heading="Step-by-Step Guide" steps={page.howTo} />
 
         {/* FAQs */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {page.faqs.map((faq) => (
-              <div key={faq.question} className="rounded-lg bg-card border border-border p-5">
-                <h3 className="font-semibold text-sm sm:text-base">{faq.question}</h3>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <SEOFaqSection faqs={page.faqs} />
 
         {/* Related Tools & Guides */}
         <section className="space-y-4">

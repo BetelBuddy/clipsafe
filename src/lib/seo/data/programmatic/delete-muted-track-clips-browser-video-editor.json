@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-muted-track-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-muted-track-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-hidden-track-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Hidden-Track Clips Guide",
+  "title": "Delete Muted-Track Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove all unlocked clips sitting on muted tracks in one undoable snapshot while preserving unmuted tracks and locked muted tracks—100% locally in your browser.",
+  "h1": "Delete Muted-Track Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Clearing scratch narration, muted scratch audio, or unused music beds parked on muted tracks? Delete every unlocked muted-track clip in a single undoable snapshot while keeping unmuted and locked tracks safe.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted-Track Clips (N). ClipSafe removes every unlocked clip on muted tracks in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves unmuted tracks and locked muted tracks untouched, and runs 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline Containing Unused Scratch Audio or Draft Clips on Muted Tracks",
+  "targetFormat": "Clean Timeline with Unmuted & Locked Tracks Preserved and Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Muted Scratch Lanes",
+      "from": "Manually scrolling through muted audio/video tracks and deleting dozens of scratch clips one by one",
+      "to": "One-click Delete Muted-Track Clips (N) with live unlocked clip count"
+    },
+    {
+      "aspect": "Undo / Redo Safety",
+      "from": "Multi-step deletions that clutter Edit History and risk stale selection IDs or timeline length",
+      "to": "Single-snapshot Undo/Redo restores exact clips, selection, and timeline duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Accidentally wiping muted reference tracks that were locked for safekeeping",
+      "to": "Strictly skips locked tracks even when muted, and leaves unmuted tracks completely untouched"
+    }
+  ],
+  "pitfalls": [
+    "Clips on tracks that are both muted and locked are strictly skipped—unlock a track first if you want its muted-track clips removed.",
+    "Want to inspect muted-track clips before deleting? Click Select Clips on Muted Tracks (N) right above Delete Muted-Track Clips (N) first.",
+    "If zero unlocked muted-track clips exist, the menu item hides automatically and removeClipsOnMutedTracks() returns 0 without pushing history."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any muted reference tracks you want to keep",
+      "text": "Enable the lock toggle in the track header on any muted reference or backup lane whose clips must be preserved."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Muted-Track Clips (N)",
+      "text": "Open the Editor Tools overflow menu in the top toolbar and select Delete Muted-Track Clips (N)."
+    },
+    {
+      "name": "Undo or Redo anytime in one step",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted muted-track clip, your previous selection, and timeline duration in a single undo step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Muted-Track Clips delete the track lane itself?",
+      "answer": "No. It deletes only unlocked clips on muted tracks while preserving the track lanes; you can run Remove Empty Tracks afterward if you want to clean up empty lanes."
+    },
+    {
+      "question": "Are locked muted tracks protected?",
+      "answer": "Yes. Any track with locked enabled is skipped even when muted, keeping archived scratch audio or guide tracks safe."
+    },
+    {
+      "question": "Can I undo Delete Muted-Track Clips in a single step?",
+      "answer": "Yes. ClipSafe pushes exactly one history snapshot before deletion, so Undo and Redo restore exact clips, selection, and timeline duration."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+    "/guides/delete-hidden-track-clips-browser-video-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor"
+  ]
+}

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('ClockWipeTransitionTool');
+const config = TRANSITIONS_CONFIGS.ClockWipeTransitionTool;
 
 export default function ClockWipeTransitionTool() {
   return <GenericFilterTool config={config} />;

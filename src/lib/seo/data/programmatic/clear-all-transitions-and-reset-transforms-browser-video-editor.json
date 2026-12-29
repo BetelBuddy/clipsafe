@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-all-transitions-and-reset-transforms-browser-video-editor",
+  "routeType": "guides",
+  "slug": "clear-all-transitions-and-reset-transforms-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-with-filters-in-browser-video-editor",
+  "secondaryCtaLabel": "Select Clips with Filters Guide",
+  "title": "Clear All Transitions & Reset Clip Transforms in Browser Editor | ClipSafe",
+  "description": "Strip transitions or reset position, scale, rotation, flip, and opacity across every unlocked timeline clip in one undoable click inside ClipSafe—preserving locked tracks with zero uploads.",
+  "h1": "Clear All Transitions & Reset All Clip Transforms in One Click",
+  "subtitle": "Clean up experimental crossfades, zooms, flips, and opacity tweaks across multi-track timelines in a single undoable snapshot while keeping locked tracks completely untouched—100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Transitions or Reset All Clip Transforms. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Transitions, Pan/Zoom Transforms, or Opacity Edits",
+  "targetFormat": "Clean, Reset Sequence Ready for Re-Framing or Final Polish (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Removing Rough-Cut Transitions",
+      "from": "Opening every clip one by one to clear Transition In, Transition Out, and Transition Duration",
+      "to": "Click Clear All Transitions once in the Editor Tools menu to strip transitions across all unlocked clips in one undoable step"
+    },
+    {
+      "aspect": "Resetting Pan, Scale, Rotation & Opacity",
+      "from": "Manually resetting X/Y position, scale, rotation, flip toggles, and opacity on each reframed clip",
+      "to": "Click Reset All Clip Transforms once to restore default 100% scale, 0° rotation, unflipped framing, and 100% opacity across unlocked clips"
+    },
+    {
+      "aspect": "Locked-Track Safety & Conditional Menu",
+      "from": "Global resets that wipe locked graphic overlays or clutter the toolbar when nothing needs resetting",
+      "to": "Both items appear only when unlocked clips have transitions or modified transforms, skip locked tracks, and undo cleanly with Ctrl/Cmd+Z"
+    }
+  ],
+  "pitfalls": [
+    "Clear All Transitions only appears in the Editor Tools overflow menu when at least one unlocked clip has a Transition In or Transition Out.",
+    "Reset All Clip Transforms only appears when at least one unlocked clip has a non-default transform (position, scale, rotation, flip) or opacity below 100%.",
+    "Lock any picture-in-picture overlay or title track before running bulk cleanup so its framing and transitions remain preserved."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to protect",
+      "text": "Toggle the Lock icon on any track whose transitions, picture-in-picture framing, or opacity settings must stay intact."
+    },
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools menu in ClipSafe's top toolbar to reveal conditional bulk cleanup actions for your current timeline."
+    },
+    {
+      "name": "Run Clear All Transitions or Reset All Clip Transforms",
+      "text": "Click either action to clean up all unlocked clips in a single undoable snapshot. Press Ctrl/Cmd+Z anytime to revert the entire batch at once."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Clear All Transitions or Reset All Clip Transforms in one step?",
+      "answer": "Yes. Both actions push a single undo snapshot before modifying clips, so pressing Ctrl/Cmd+Z once restores every previous transition or transform."
+    },
+    {
+      "question": "Do these bulk cleanup actions affect locked tracks?",
+      "answer": "No. Clips on locked tracks are always skipped and keep their exact transitions, transforms, and opacity."
+    },
+    {
+      "question": "Does Reset All Clip Transforms also reset clip opacity?",
+      "answer": "Yes. Reset All Clip Transforms restores X/Y offset to 0, scale to 1, rotation to 0°, flipH/flipV to false, and opacity to 100%."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-with-filters-in-browser-video-editor",
+    "/guides/clear-all-clip-color-labels-in-browser-video-editor",
+    "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor"
+  ]
+}

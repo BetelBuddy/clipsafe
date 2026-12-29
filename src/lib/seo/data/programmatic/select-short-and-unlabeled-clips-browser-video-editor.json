@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-short-and-unlabeled-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-same-media-and-silent-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Same-Media & Silent Clip Selection Guide",
+  "title": "Select Short Clips (≤1s) & Unlabeled Clips in Browser Video Editor | ClipSafe",
+  "description": "Audit flash-frame slivers (≤1s) and untagged timeline clips in one click—deterministically ordered, locked-track safe, and 100% local in your browser.",
+  "h1": "Select Short Clips (≤1s) & Unlabeled Clips in Your Browser Video Editor",
+  "subtitle": "Catch accidental sub-second flash frames after ripple cuts or isolate every clip still missing a color label—without pushing undo history or touching locked tracks.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and choose Select Short Clips (≤1s) (N) to highlight every unlocked clip of 1 second or less, or Select Unlabeled Clips (N) to highlight every unlocked clip without a color label. Both actions sort deterministically, skip locked tracks, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline After Heavy Cutting or Partial Color-Label Organization",
+  "targetFormat": "Clean Multi-Clip Selection Ready for Bulk Tagging, Inspection, or Deletion (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Flash-Frame Slivers (≤1s)",
+      "from": "Zooming in to 200% and scrubbing track by track to hunt down tiny leftover cuts",
+      "to": "One-click Select Short Clips (≤1s) (N) highlighting every unlocked sub-second clip in chronological order"
+    },
+    {
+      "aspect": "Completing Color-Label Organization",
+      "from": "Visually scanning dozens of clips to spot which ones still lack a color label",
+      "to": "One-click Select Unlabeled Clips (N) isolating every unlocked default/unlabeled clip for bulk tagging"
+    },
+    {
+      "aspect": "Undo History & Locked Tracks",
+      "from": "Selection sweeps accidentally grabbing locked reference tracks or cluttering undo steps",
+      "to": "Pure selection actions—locked tracks are skipped, zero undo history is pushed, and screen readers receive polite live status updates"
+    }
+  ],
+  "pitfalls": [
+    "Short intentional transition stingers or beat-synced B-roll under 1 second will also match Select Short Clips (≤1s)—lock their track first if you want to exclude them.",
+    "Clips reset to the 'default' color label count as unlabeled, making Select Unlabeled Clips the exact complement of Select Color-Labeled Clips.",
+    "Once selected, use the Multi-Clip Bulk Selection Inspector Card to assign a color label, bypass, or ripple-delete all matching clips in a single undoable step."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to exclude",
+      "text": "Toggle the lock icon on any video, audio, or graphics track whose short or unlabeled clips should stay untouched."
+    },
+    {
+      "name": "Open Editor Tools and run a selection audit",
+      "text": "Open the Editor Tools overflow menu in ClipSafe (/editor) and click Select Short Clips (≤1s) (N) or Select Unlabeled Clips (N)."
+    },
+    {
+      "name": "Inspect, bulk-label, or clean up locally",
+      "text": "Apply a color label, adjust opacity/volume, or delete the selected clips in bulk using the Inspector—all locally with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Short Clips (≤1s) include clips that are exactly 1.00 second long?",
+      "answer": "Yes. ClipSafe uses a 5ms floating-point tolerance (duration <= 1.005s), so 1-second clips and shorter slivers are selected reliably."
+    },
+    {
+      "question": "Do Select Short Clips or Select Unlabeled Clips pollute my Undo history?",
+      "answer": "No. Both are pure selection actions—they update active selection and emit a polite live announcement without pushing any undo snapshot."
+    },
+    {
+      "question": "Does ClipSafe upload my project or media files when auditing clips?",
+      "answer": "Never. All timeline state, selection queries, and FFmpeg.wasm exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-all-text-clips-browser-video-editor",
+    "/guides/select-same-media-and-silent-clips-browser-video-editor",
+    "/guides/select-clips-with-color-labels-and-modified-volume-browser-video-editor"
+  ]
+}

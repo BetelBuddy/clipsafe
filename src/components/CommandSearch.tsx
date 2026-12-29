@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Film, Grid2x2, Home, Shield } from 'lucide-react';
 import { TOOLS } from '@/lib/toolRegistry';
+import { ToolIcon } from '@/components/ToolIcon';
 import {
   CommandDialog,
   CommandEmpty,
@@ -67,7 +68,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               value={`${tool.title} ${tool.description} ${tool.keywords.join(' ')}`}
               onSelect={() => handleSelect(`/app/${tool.id}`)}
             >
-              <tool.icon className="mr-2.5 h-4 w-4 text-muted-foreground" />
+              <ToolIcon name={tool.icon} className="mr-2.5 h-4 w-4 text-muted-foreground" />
               <div className="flex flex-col min-w-0">
                 <span className="truncate font-medium">{tool.title}</span>
                 <span className="truncate text-xs text-muted-foreground">{tool.description}</span>

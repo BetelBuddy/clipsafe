@@ -1,0 +1,73 @@
+{
+  "path": "/guides/blur-sensitive-info-in-screen-recordings-privately",
+  "routeType": "guides",
+  "slug": "blur-sensitive-info-in-screen-recordings-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur",
+  "ctaLabel": "Open Blur Video Tool",
+  "secondaryCtaPath": "/app/object-blur",
+  "secondaryCtaLabel": "Open Region Privacy Blur",
+  "title": "Blur Sensitive Info in Screen Recordings Privately in Browser (Zero Upload) | ClipSafe",
+  "description": "Blur API keys, email addresses, customer dashboards, and confidential UI in screen recordings 100% locally in your browser with Soft Focus, Privacy Blur, Heavy Censorship, and Background Bokeh presets.",
+  "h1": "Blur Sensitive Info in Screen Recordings Privately in Your Browser",
+  "subtitle": "Protect confidential dashboards, customer emails, and internal tokens with one-click Soft Focus, Privacy Blur, Heavy Censorship, and Background Bokeh presets—without ever uploading sensitive footage.",
+  "directAnswer": "Never upload a screen recording containing sensitive data just to blur it: open ClipSafe's /app/blur (full-frame blur) or /app/object-blur (targeted rectangular region blur), pick a preset like Privacy Blur or Heavy Censorship, preview the blur live in your browser, and render locally with FFmpeg.wasm.",
+  "sourceFormat": "Confidential Screen Recordings, Product Demos, Bug Reports (MP4 / WebM / MOV)",
+  "targetFormat": "Redacted MP4 / WebM Video with Gaussian or Box Privacy Blur (Zero Server Uploads)",
+  "comparison": [
+    {
+      "aspect": "Data Security & Compliance",
+      "from": "Uploading unredacted screen recordings containing PII, API keys, or customer data to cloud blur sites",
+      "to": "100% on-device FFmpeg.wasm blurring—sensitive pixels never leave your browser tab"
+    },
+    {
+      "aspect": "Blur Strength Calibration",
+      "from": "Guessing pixel sigma values that leave large text readable or look muddy",
+      "to": "One-click Soft Focus (3px), Background Bokeh (8px), Privacy Blur (12px), and Heavy Censorship (24px Box Blur) presets with live readout"
+    },
+    {
+      "aspect": "Real-Time Visual Verification",
+      "from": "Waiting for a server encode to see if blurred text is actually unreadable",
+      "to": "Instant live CSS preview and status readout before clicking Process"
+    }
+  ],
+  "pitfalls": [
+    "For large bold headings, emails, or API tokens, choose Privacy Blur (12px) or Heavy Censorship (24px Box Blur) rather than Soft Focus (3px), which can still be legible.",
+    "Need to blur only one corner (like a sidebar, chat window, or browser URL bar) instead of the whole frame? Use /app/object-blur for targeted rectangular region redaction.",
+    "Always inspect the exported video at 100% zoom before sharing to verify no sensitive characters remain readable."
+  ],
+  "howTo": [
+    {
+      "name": "Open Blur Video or Region Privacy Blur locally",
+      "text": "Launch /app/blur for full-frame background/privacy blur or /app/object-blur for targeted rectangular regions, and drop your screen recording."
+    },
+    {
+      "name": "Select a one-click privacy preset",
+      "text": "Click Privacy Blur or Heavy Censorship (or Soft Focus / Background Bokeh for stylistic backdrops) and verify the live preview and status readout."
+    },
+    {
+      "name": "Render and download redacted video offline",
+      "text": "Click Process to encode locally with FFmpeg.wasm and save your redacted MP4 or WebM directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is it safe to blur confidential company screen recordings in ClipSafe?",
+      "answer": "Yes. ClipSafe processes video 100% locally in your browser using WebAssembly (FFmpeg.wasm). Your unredacted screen recording is never uploaded to any external server."
+    },
+    {
+      "question": "What is the difference between Privacy Blur and Heavy Censorship?",
+      "answer": "Privacy Blur applies a smooth 12px Gaussian blur ideal for obscuring UI text and backgrounds cleanly, while Heavy Censorship applies a strong 24px Box blur to thoroughly redact high-contrast credentials or faces."
+    },
+    {
+      "question": "Can I blur only a specific box on my screen recording?",
+      "answer": "Yes. Use ClipSafe's Region / Privacy Blur tool (/app/object-blur) to blur or pixelate an exact X/Y/Width/Height rectangle."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur",
+    "/app/object-blur",
+    "/guides/blur-or-pixelate-video-privately-in-browser",
+    "/editor"
+  ]
+}

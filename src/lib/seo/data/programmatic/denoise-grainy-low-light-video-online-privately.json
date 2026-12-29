@@ -1,0 +1,73 @@
+{
+  "path": "/guides/denoise-grainy-low-light-video-online-privately",
+  "routeType": "guides",
+  "slug": "denoise-grainy-low-light-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/denoise",
+  "ctaLabel": "Open Video Denoise Tool",
+  "secondaryCtaPath": "/app/sharpen",
+  "secondaryCtaLabel": "Open Sharpen Video Tool",
+  "title": "Denoise Grainy & Low-Light Video Online Privately (hqdn3d & NL-Means) | ClipSafe",
+  "description": "Remove ISO sensor noise, webcam grain, and compression artifacts from MP4 and MOV footage locally in your browser using 4 Denoise presets (Light Clean, Balanced 3D, Heavy Low-Light, Studio NL-Means) and live status readout.",
+  "h1": "Denoise Grainy & Low-Light Video Online — 100% Privately",
+  "subtitle": "Clean noisy smartphone, webcam, and night-time clips in your browser with FFmpeg hqdn3d 3D temporal denoising or Studio Non-Local Means—4 one-click presets, live readout, and zero uploads.",
+  "directAnswer": "Open ClipSafe's /app/denoise tool, drop your noisy video, and pick one of 4 presets: Light Clean, Balanced 3D, Heavy Low-Light (fast hqdn3d spatial-temporal denoising), or Studio NL-Means (high-detail Non-Local Means). Confirm your active algorithm and strength in the live status readout, then export locally with zero uploads.",
+  "sourceFormat": "Noisy High-ISO, Webcam, or Low-Light MP4 / MOV / WebM Video",
+  "targetFormat": "Clean, Smooth Denoised Video Output (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Fast 3D vs Studio Non-Local Means",
+      "from": "One-size-fits-all blur filters that smear fine edges and skin texture",
+      "to": "Choose fast hqdn3d spatial-temporal presets (Light Clean, Balanced 3D, Heavy Low-Light) or edge-preserving Studio NL-Means"
+    },
+    {
+      "aspect": "Live Algorithm & Strength Readout",
+      "from": "Guessing how spatial luma, chroma, and temporal sliders combine before waiting on a render",
+      "to": "Polite live status readout summarizes the active algorithm, luma/chroma/temporal values (or NL-Means strength), and quality tier in real time"
+    },
+    {
+      "aspect": "100% Local Privacy",
+      "from": "Uploading personal home videos or confidential webcam recordings to remote AI servers",
+      "to": "All FFmpeg.wasm video denoising runs strictly on your device—zero uploads, no watermarks, and no account required"
+    }
+  ],
+  "pitfalls": [
+    "High temporal denoising (lumaTemporal > 12) can create ghosting trails on fast-moving subjects—use Light Clean or Balanced 3D for action clips.",
+    "Non-Local Means (nlmeans) delivers sharper detail preservation than hqdn3d but takes longer to render on long 1080p/4K videos; test on a short trimmed clip first.",
+    "After heavy denoising, chaining into ClipSafe's Sharpen Video tool with Subtle Clarity can restore crisp web detail."
+  ],
+  "howTo": [
+    {
+      "name": "Load your noisy video in ClipSafe",
+      "text": "Open /app/denoise and select your MP4, MOV, WebM, or MKV clip directly from your device."
+    },
+    {
+      "name": "Select a Denoise preset",
+      "text": "Click Light Clean, Balanced 3D, Heavy Low-Light, or Studio NL-Means and review the live status readout for your exact filter parameters."
+    },
+    {
+      "name": "Export your cleaned video locally",
+      "text": "Click Process to run FFmpeg.wasm denoising in your browser and download the clean video with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use hqdn3d vs Studio NL-Means?",
+      "answer": "Use Balanced 3D or Heavy Low-Light (hqdn3d) for fast rendering on longer clips and webcam recordings; choose Studio NL-Means when you want maximum texture preservation on shorter clips."
+    },
+    {
+      "question": "Will denoising keep my original audio track?",
+      "answer": "Yes. ClipSafe preserves your video's audio stream while cleaning visual sensor noise and grain."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to denoise it?",
+      "answer": "Never. Denoising executes entirely in your browser via FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/denoise",
+    "/app/sharpen",
+    "/app/vignette",
+    "/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-with-modified-position-and-rotation-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-with-modified-position-and-rotation-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-positions-to-center-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Positions Guide",
+  "title": "Select Clips with Modified Position or Rotation in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip with non-zero X/Y position or custom rotation angle chronologically across multi-track timelines inside ClipSafe—skipping locked tracks with zero undo clutter.",
+  "h1": "Select Clips with Modified Position or Rotation in One Click",
+  "subtitle": "Audit every unlocked clip shifted off-center (X/Y != 0) or rotated away from 0° in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Clips with Modified Position or Select Clips with Modified Rotation. ClipSafe selects every matching unlocked clip sorted chronologically by timeline start time and track order, skips locked tracks, announces the selected count via a polite live region, and leaves your undo stack untouched.",
+  "sourceFormat": "Multi-Track Timeline with Off-Center Overlays and Tilted or Rotated Clips",
+  "targetFormat": "Chronological Selection of Modified-Position or Modified-Rotation Clips Ready for Bulk Review (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Off-Center or Tilted Clips",
+      "from": "Clicking through dozens of timeline clips one by one in the Inspector to check X/Y offsets or rotation angles",
+      "to": "Click Select Clips with Modified Position or Select Clips with Modified Rotation to highlight every matching unlocked clip at once"
+    },
+    {
+      "aspect": "Clean Undo History",
+      "from": "Accidental selection or transform tweaks polluting your undo/redo stack",
+      "to": "Both selectors are strictly selection-only and never push an entry onto your undo history"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally selecting locked lower-thirds, corner logos, or intentionally rotated overlays",
+      "to": "Locked tracks are always skipped so protected layers stay safely excluded from bulk edits"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips with Modified Position appears only when at least one unlocked clip has |transform.x| > 0.005 or |transform.y| > 0.005.",
+    "Select Clips with Modified Rotation appears only when at least one unlocked clip has |transform.rotation| > 0.005°.",
+    "Once selected, use the Bulk Selection Inspector Card or Reset All Clip Positions / Reset All Clip Rotations to clean up multiple clips in a single undoable step."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to keep untouched",
+      "text": "Click the Lock toggle on any corner watermark, picture-in-picture, or lower-third track whose position or rotation is intentional."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Click the Editor Tools overflow menu and choose Select Clips with Modified Position or Select Clips with Modified Rotation."
+    },
+    {
+      "name": "Review or bulk-edit the selected clips",
+      "text": "All matching unlocked clips are selected in chronological order so you can inspect, mute, disable, color-label, or reset them together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does selecting clips with modified position or rotation add an undo history entry?",
+      "answer": "No. Both actions are selection-only and do not push a snapshot onto the undo/redo stack."
+    },
+    {
+      "question": "What threshold determines whether a clip's position or rotation is modified?",
+      "answer": "ClipSafe treats a clip as having modified position when |transform.x| > 0.005 or |transform.y| > 0.005, and modified rotation when |transform.rotation| > 0.005°."
+    },
+    {
+      "question": "Are clips on locked tracks included in the selection?",
+      "answer": "No. Clips on locked tracks are always excluded so locked overlays and picture-in-picture layers cannot be accidentally altered."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-positions-to-center-browser-video-editor",
+    "/guides/reset-all-clip-rotations-to-zero-browser-video-editor",
+    "/guides/select-clips-with-modified-opacity-and-scale-browser-video-editor"
+  ]
+}

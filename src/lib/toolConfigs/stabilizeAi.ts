@@ -1,6 +1,11 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
 import { buildAudioFilterArgs, buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import {
+  clampNum,
+  sanitizeOption,
+  withEvenDimensions,
+} from './videoFilterHelpers';
 
 export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== STABILIZE & FIX ====================
@@ -24,7 +29,12 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Walking Handheld', values: { rx: 32, ry: 32, edge: 'mirror' } },
       { label: 'Heavy Action Shake', values: { rx: 56, ry: 56, edge: 'mirror' } },
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`deshake=rx=${p.rx}:ry=${p.ry}:edge=${p.edge}`, p, ext, { prefix: 'stabilized' }),
+    buildArgs: (p, ext) => {
+      const rx = Math.round(clampNum(p.rx, 24, 8, 64, 0));
+      const ry = Math.round(clampNum(p.ry, 24, 8, 64, 0));
+      const edge = sanitizeOption(p.edge, ['mirror', 'clamp', 'blank'] as const, 'mirror');
+      return buildVideoFilterArgs(withEvenDimensions(`deshake=rx=${rx}:ry=${ry}:edge=${edge}`), p, ext, { prefix: 'stabilized' });
+    },
   },
 
   ShakeReduceTool: {
@@ -37,10 +47,23 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Tripod Wind (8px, 1.02×)', values: { strength: 8, cropZoom: 1.02 } },
+      { label: 'Phone Mount (16px, 1.05×)', values: { strength: 16, cropZoom: 1.05 } },
+      { label: 'Drone Vibration (28px, 1.08×)', values: { strength: 28, cropZoom: 1.08 } },
+      { label: 'Heavy Jitter (40px, 1.12×)', values: { strength: 40, cropZoom: 1.12 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
+      const z = clampNum(p.cropZoom, 1.05, 1.0, 1.2, 2);
+      const cropLabel = z > 1 ? `${z.toFixed(2)}× edge crop` : 'No edge crop';
+      return `Micro-Shake Reduce · ${strength}px damping · ${cropLabel}`;
+    },
     buildArgs: (p, ext) => {
-      const z = Number(p.cropZoom) || 1.05;
+      const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
+      const z = clampNum(p.cropZoom, 1.05, 1.0, 1.2, 2);
       const cropPart = z > 1 ? `,scale=trunc(iw*${z}/2)*2:trunc(ih*${z}/2)*2,crop=trunc(iw/${z}/2)*2:trunc(ih/${z}/2)*2` : '';
-      const vf = `deshake=rx=${p.strength}:ry=${p.strength}:edge=mirror${cropPart}`;
+      const vf = withEvenDimensions(`deshake=rx=${strength}:ry=${strength}:edge=mirror${cropPart}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'shake_reduced' });
     },
   },
@@ -55,9 +78,21 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Phone Panning (0.08, 12px)', values: { warp: 0.08, deshake: 12 } },
+      { label: 'Action Cam Jello (0.14, 16px)', values: { warp: 0.14, deshake: 16 } },
+      { label: 'Drone Prop Wobble (0.22, 24px)', values: { warp: 0.22, deshake: 24 } },
+      { label: 'Heavy CMOS Skew (0.32, 32px)', values: { warp: 0.32, deshake: 32 } },
+    ],
+    getLiveStatus: (p) => {
+      const w = clampNum(p.warp, 0.12, 0.02, 0.4, 2);
+      const ds = Math.round(clampNum(p.deshake, 16, 4, 40, 0));
+      return `Rolling Shutter Fix: ${w.toFixed(2)} edge warp correction · ${ds}px wobble damping`;
+    },
     buildArgs: (p, ext) => {
-      const w = Number(p.warp) || 0.12;
-      const vf = `deshake=rx=${p.deshake}:ry=${p.deshake}:edge=mirror,lenscorrection=k1=${(-w).toFixed(3)}:k2=${(w / 2).toFixed(3)}`;
+      const w = clampNum(p.warp, 0.12, 0.02, 0.4, 3);
+      const ds = Math.round(clampNum(p.deshake, 16, 4, 40, 0));
+      const vf = withEvenDimensions(`deshake=rx=${ds}:ry=${ds}:edge=mirror,lenscorrection=k1=${(-w).toFixed(3)}:k2=${(w / 2).toFixed(3)}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'rolling_shutter_fixed' });
     },
   },
@@ -72,18 +107,31 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Tilt (+1.5°)', values: { angle: 1.5, autoZoom: true } },
+      { label: 'Level Right (+3°)', values: { angle: 3, autoZoom: true } },
+      { label: 'Level Left (-3°)', values: { angle: -3, autoZoom: true } },
+      { label: 'Dutch Angle (+8°, No Crop)', values: { angle: 8, autoZoom: false } },
+    ],
+    getLiveStatus: (p) => {
+      const deg = clampNum(p.angle, 2.0, -25, 25, 1);
+      const sign = deg > 0 ? '+' : '';
+      const zoomPct = p.autoZoom ? Math.round((1 + Math.abs(deg) * 0.022) * 100) : 100;
+      const cropLabel = p.autoZoom ? `Auto-zoom ${zoomPct}%` : 'No auto-crop (black corners)';
+      return `Horizon Level · ${sign}${deg.toFixed(1)}° · ${cropLabel}`;
+    },
     getPreviewStyle: (p) => {
-      const deg = Number(p.angle) || 0;
+      const deg = clampNum(p.angle, 2.0, -25, 25, 1);
       const zoom = p.autoZoom ? 1 + Math.abs(deg) * 0.02 : 1;
       return { transform: `rotate(${deg}deg) scale(${zoom.toFixed(2)})` };
     },
     buildArgs: (p, ext) => {
-      const deg = Number(p.angle) || 0;
+      const deg = clampNum(p.angle, 2.0, -25, 25, 2);
       const zoom = p.autoZoom ? (1 + Math.abs(deg) * 0.022).toFixed(3) : '1';
       const zoomPart = p.autoZoom && Math.abs(deg) > 0
         ? `,scale=trunc(iw*${zoom}/2)*2:trunc(ih*${zoom}/2)*2,crop=trunc(iw/${zoom}/2)*2:trunc(ih/${zoom}/2)*2`
         : '';
-      const vf = `rotate=${deg}*PI/180:fillcolor=black${zoomPart},scale=trunc(iw/2)*2:trunc(ih/2)*2`;
+      const vf = withEvenDimensions(`rotate=${deg}*PI/180:fillcolor=black${zoomPart}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'horizon_leveled' });
     },
   },
@@ -105,8 +153,9 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       transform: p.mode === 'cw90' ? 'rotate(90deg)' : p.mode === 'ccw90' ? 'rotate(-90deg)' : 'rotate(180deg)',
     }),
     buildArgs: (p, ext) => {
-      const vf = p.mode === 'ccw90' ? 'transpose=2' : p.mode === '180' ? 'transpose=2,transpose=2' : 'transpose=1';
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'orientation_fixed' });
+      const mode = sanitizeOption(p.mode, ['cw90', 'ccw90', '180'] as const, 'cw90');
+      const vf = mode === 'ccw90' ? 'transpose=2' : mode === '180' ? 'transpose=2,transpose=2' : 'transpose=1';
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'orientation_fixed' });
     },
   },
 
@@ -124,7 +173,28 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`deflicker=s=${p.size}:m=${p.mode}`, p, ext, { prefix: 'deflickered' }),
+    presets: [
+      { label: 'LED / Indoor (5f Mean)', values: { size: 5, mode: 'am' } },
+      { label: 'Fluorescent 60Hz (7f Smooth)', values: { size: 7, mode: 'gm' } },
+      { label: 'Timelapse Smooth (15f Smooth)', values: { size: 15, mode: 'gm' } },
+      { label: 'Heavy Spike Guard (11f Median)', values: { size: 11, mode: 'median' } },
+    ],
+    getLiveStatus: (p) => {
+      const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
+      const mode = sanitizeOption(p.mode, ['am', 'gm', 'median'] as const, 'am');
+      const modeLabels = new Map<string, string>([
+        ['am', 'Arithmetic Mean'],
+        ['gm', 'Geometric Mean (Smooth)'],
+        ['median', 'Median (Spike Resistant)'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Arithmetic Mean';
+      return `Deflicker · ${size}-frame window · ${modeLabel}`;
+    },
+    buildArgs: (p, ext) => {
+      const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
+      const mode = sanitizeOption(p.mode, ['am', 'gm', 'median'] as const, 'am');
+      return buildVideoFilterArgs(withEvenDimensions(`deflicker=s=${size}:m=${mode}`), p, ext, { prefix: 'deflickered' });
+    },
   },
 
   DeadPixelFixTool: {
@@ -137,10 +207,24 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Light Hot Pixel (1px, 0)', values: { radius: 1, denoise: 0 } },
+      { label: 'Standard Sensor Fix (1px, 3)', values: { radius: 1, denoise: 3 } },
+      { label: 'Heavy Speckle (2px, 5)', values: { radius: 2, denoise: 5 } },
+      { label: 'Aggressive Night Sensor (3px, 8)', values: { radius: 3, denoise: 8 } },
+    ],
+    getLiveStatus: (p) => {
+      const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
+      const denoise = Math.round(clampNum(p.denoise, 3, 0, 10, 0));
+      const polish = denoise > 0 ? `hqdn3d polish ${denoise}/10` : 'median only (no spatial denoise)';
+      return `Hot / Dead Pixel Fix: ${radius}px median radius · ${polish}`;
+    },
     buildArgs: (p, ext) => {
-      const parts = [`median=radius=${p.radius}`];
-      if (Number(p.denoise) > 0) parts.push(`hqdn3d=${p.denoise}:${p.denoise}:2:2`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'dead_pixel_fixed' });
+      const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
+      const denoise = Math.round(clampNum(p.denoise, 3, 0, 10, 0));
+      const parts = [`median=radius=${radius}`];
+      if (denoise > 0) parts.push(`hqdn3d=${denoise}:${denoise}:2:2`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'dead_pixel_fixed' });
     },
   },
 
@@ -159,6 +243,28 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
+    presets: [
+      { label: '60 Hz Full Notch', values: { freq: '60', harmonics: true, bitrate: '192k' } },
+      { label: '50 Hz Full Notch', values: { freq: '50', harmonics: true, bitrate: '192k' } },
+      { label: '60 Hz Fundamental Only', values: { freq: '60', harmonics: false, bitrate: '192k' } },
+      { label: '50 Hz Studio 320k', values: { freq: '50', harmonics: true, bitrate: '320k' } },
+    ],
+    getLiveStatus: (p) => {
+      const freq = sanitizeOption(p.freq, ['60', '50'] as const, '60');
+      const freqLabels = new Map<string, string>([
+        ['60', '60 Hz (Americas)'],
+        ['50', '50 Hz (EU/Asia)'],
+      ]);
+      const freqLabel = freqLabels.get(freq) ?? '60 Hz (Americas)';
+      const harmonicsLabel = p.harmonics ? 'Notch + 2nd & 3rd Harmonics' : 'Fundamental Only';
+      const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
+      const bitrateLabels = new Map<string, string>([
+        ['192k', '192 kbps'],
+        ['320k', '320 kbps'],
+      ]);
+      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      return `Audio Hum Remover · ${freqLabel} · ${harmonicsLabel} · ${bitrateLabel}`;
+    },
     buildArgs: (p, ext) => {
       const f = Number(p.freq) || 60;
       const filters = [`bandreject=f=${f}:t=q:w=6`];
@@ -181,6 +287,30 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
+    presets: [
+      { label: 'Light Voice Pops', values: { threshold: 3.5, window: 45, bitrate: '192k' } },
+      { label: 'Balanced De-Click', values: { threshold: 2, window: 55, bitrate: '192k' } },
+      { label: 'Vinyl Crackle Repair', values: { threshold: 1.5, window: 70, bitrate: '192k' } },
+      { label: 'Studio Master 320k', values: { threshold: 2, window: 55, bitrate: '320k' } },
+    ],
+    getLiveStatus: (p) => {
+      const threshold = clampNum(p.threshold, 2, 1, 10, 1);
+      const windowMs = Math.round(clampNum(p.window, 55, 20, 100, 0));
+      const tierKey = threshold <= 1.5 ? 'aggressive' : threshold >= 3.5 ? 'gentle' : 'balanced';
+      const tierLabels = new Map<string, string>([
+        ['aggressive', 'Aggressive'],
+        ['balanced', 'Balanced'],
+        ['gentle', 'Gentle'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Balanced';
+      const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
+      const bitrateLabels = new Map<string, string>([
+        ['192k', '192 kbps'],
+        ['320k', '320 kbps'],
+      ]);
+      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      return `Audio Click & Pop Remover · Threshold ${threshold.toFixed(1)} (${tierLabel}) · ${windowMs} ms window · ${bitrateLabel}`;
+    },
     buildArgs: (p, ext) => buildAudioFilterArgs(`adeclick=w=${p.window}:t=${p.threshold}`, p, ext, 'declicked'),
   },
 
@@ -202,15 +332,15 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
     },
   },
 
-  // ==================== AI SMART ====================
+  // ==================== ENHANCEMENT & SMART FILTERS ====================
   AutoEnhanceTool: {
     id: 'auto-enhance',
     title: 'Auto Enhance',
-    description: 'One-click intelligent clarity, dynamic contrast, color vibrance, and subtle noise cleanup.',
+    description: 'One-click automatic clarity, dynamic contrast, color vibrance, and optional FFmpeg noise cleanup.',
     params: [
       { id: 'strength', label: 'Enhancement Intensity', type: 'slider', defaultValue: 0.6, min: 0.1, max: 1.5, step: 0.1 },
-      { id: 'denoise', label: 'Clean Sensor Noise', type: 'toggle', defaultValue: true },
-      { id: 'sharpen', label: 'Crisp Micro-Detail', type: 'toggle', defaultValue: true },
+      { id: 'denoise', label: 'Clean Sensor Noise (hqdn3d)', type: 'toggle', defaultValue: true },
+      { id: 'sharpen', label: 'Crisp Micro-Detail (unsharp)', type: 'toggle', defaultValue: true },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
@@ -220,23 +350,24 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'High Impact', values: { strength: 1.3, denoise: false, sharpen: true } },
     ],
     getPreviewStyle: (p) => {
-      const s = Number(p.strength) || 0.6;
+      const s = clampNum(p.strength, 0.6, 0.1, 1.5, 2);
       return { filter: `contrast(${(1 + s * 0.14).toFixed(2)}) saturate(${(1 + s * 0.2).toFixed(2)}) brightness(${(1 + s * 0.04).toFixed(2)})` };
     },
     buildArgs: (p, ext) => {
-      const s = Number(p.strength) || 0.6;
+      const s = clampNum(p.strength, 0.6, 0.1, 1.5, 2);
       const parts: string[] = [];
       if (p.denoise) parts.push('hqdn3d=2:1.5:3:2.5');
       parts.push(`eq=contrast=${(1 + s * 0.14).toFixed(2)}:brightness=${(s * 0.025).toFixed(3)}:saturation=${(1 + s * 0.22).toFixed(2)}`);
       if (p.sharpen) parts.push(`unsharp=5:5:${(0.4 + s * 0.6).toFixed(2)}:5:5:0`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'auto_enhanced' });
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'auto_enhanced' });
     },
   },
 
   SmartCropAiTool: {
     id: 'smart-crop-ai',
-    title: 'Smart Crop & Subject Framing',
-    description: 'Intelligently crop video to vertical, square, or portrait ratios with horizontal subject focus offset.',
+    title: 'Center Aspect Crop',
+    description: 'Crop video to vertical, square, or portrait aspect ratios with configurable horizontal focus offset using FFmpeg crop.',
+    badge: 'Filter Preset',
     params: [
       { id: 'ratio', label: 'Target Aspect Ratio', type: 'select', defaultValue: '9:16', options: [
         { label: '9:16 Vertical (TikTok / Reels)', value: '9:16' },
@@ -249,8 +380,9 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const [rw, rh] = String(p.ratio || '9:16').split(':').map(Number);
-      const fx = (Number(p.focusX) || 50) / 100;
+      const ratio = sanitizeOption(p.ratio, ['9:16', '1:1', '4:5', '16:9'] as const, '9:16');
+      const [rw, rh] = ratio.split(':').map(Number);
+      const fx = clampNum(p.focusX, 50, 0, 100, 0) / 100;
       const cw = `trunc(min(iw\\,ih*${rw}/${rh})/2)*2`;
       const ch = `trunc(min(ih\\,iw*${rh}/${rw})/2)*2`;
       const vf = `crop=${cw}:${ch}:(iw-ow)*${fx.toFixed(2)}:(ih-oh)/2,setsar=1`;
@@ -261,38 +393,88 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   AutoColorCorrectAiTool: {
     id: 'auto-color-correct-ai',
     title: 'Auto Color Correct',
-    description: 'Automatically expand flat tonal range and restore natural saturation using histogram equalization.',
+    description: 'Automatically expand flat tonal range and restore natural saturation using FFmpeg histogram equalization.',
     params: [
       { id: 'strength', label: 'Correction Strength', type: 'slider', defaultValue: 0.3, min: 0.05, max: 0.9, step: 0.05 },
       { id: 'saturation', label: 'Natural Vibrance', type: 'slider', defaultValue: 1.12, min: 0.7, max: 1.6, step: 0.04 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`histeq=strength=${p.strength}:intensity=0.22,eq=saturation=${p.saturation}`, p, ext, { prefix: 'auto_color' }),
+    presets: [
+      { label: 'Subtle Recovery', values: { strength: 0.15, saturation: 1.04 } },
+      { label: 'Balanced Daylight', values: { strength: 0.3, saturation: 1.12 } },
+      { label: 'Vivid Punch', values: { strength: 0.55, saturation: 1.28 } },
+      { label: 'Rescue Flat Log', values: { strength: 0.75, saturation: 1.36 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 0.9, 2);
+      const sat = clampNum(p.saturation, 1.12, 0.7, 1.6, 2);
+      const profile =
+        strength >= 0.65 ? 'Strong Rescue' : strength >= 0.4 ? 'Vivid Boost' : 'Natural Balance';
+      return `Auto Color Correct · ${profile} (${Math.round(strength * 100)}% equalization) · Vibrance ${sat.toFixed(2)}×`;
+    },
+    buildArgs: (p, ext) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 0.9, 2);
+      const sat = clampNum(p.saturation, 1.12, 0.7, 1.6, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`histeq=strength=${strength}:intensity=0.22,eq=saturation=${sat}`), p, ext, { prefix: 'auto_color' });
+    },
   },
 
   ObjectBlurTool: {
     id: 'object-blur',
     title: 'Region / Privacy Blur',
-    description: 'Blur a specific rectangular region (face, license plate, watermark) with X, Y, Width, Height, and blur controls.',
+    description: 'Blur or pixelate a specific rectangular region (face, license plate, watermark) with X, Y, Width, Height, and intensity controls.',
+    badge: 'Filter Preset',
     params: [
+      { id: 'style', label: 'Censor Style', type: 'select', defaultValue: 'blur', options: [
+        { label: 'Smooth Gaussian Blur', value: 'blur' },
+        { label: 'Mosaic Pixelate', value: 'pixelate' },
+      ] },
       { id: 'xPct', label: 'Region X Position', type: 'slider', defaultValue: 35, min: 0, max: 90, step: 5, unit: '%' },
       { id: 'yPct', label: 'Region Y Position', type: 'slider', defaultValue: 25, min: 0, max: 90, step: 5, unit: '%' },
       { id: 'wPct', label: 'Region Width', type: 'slider', defaultValue: 30, min: 10, max: 80, step: 5, unit: '%' },
       { id: 'hPct', label: 'Region Height', type: 'slider', defaultValue: 30, min: 10, max: 80, step: 5, unit: '%' },
-      { id: 'blur', label: 'Blur Intensity', type: 'slider', defaultValue: 16, min: 4, max: 35, step: 2, unit: 'px' },
+      { id: 'blur', label: 'Blur / Mosaic Intensity', type: 'slider', defaultValue: 16, min: 4, max: 35, step: 2, unit: 'px' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Center Face Blur', values: { style: 'blur', xPct: 35, yPct: 20, wPct: 30, hPct: 35, blur: 18 } },
+      { label: 'License Plate Mosaic', values: { style: 'pixelate', xPct: 30, yPct: 65, wPct: 40, hPct: 20, blur: 14 } },
+      { label: 'Top-Right Logo Blur', values: { style: 'blur', xPct: 75, yPct: 5, wPct: 20, hPct: 15, blur: 16 } },
+      { label: 'Lower-Third Privacy Bar', values: { style: 'pixelate', xPct: 5, yPct: 75, wPct: 80, hPct: 20, blur: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');
+      const styleLabels = new Map<string, string>([
+        ['blur', 'Smooth Gaussian Blur'],
+        ['pixelate', 'Mosaic Pixelate'],
+      ]);
+      const styleLabel = styleLabels.get(style) ?? 'Smooth Gaussian Blur';
+      const xPct = Math.round(clampNum(p.xPct, 35, 0, 90, 0));
+      const yPct = Math.round(clampNum(p.yPct, 25, 0, 90, 0));
+      const wPct = Math.round(clampNum(p.wPct, 30, 10, 80, 0));
+      const hPct = Math.round(clampNum(p.hPct, 30, 10, 80, 0));
+      const blur = Math.round(clampNum(p.blur, 16, 4, 35, 0));
+      return `Region Privacy Blur · ${styleLabel} · Box ${xPct}%, ${yPct}% (${wPct}%×${hPct}%) · ${blur}px intensity`;
+    },
     buildArgs: (p, ext, ctx) => {
+      const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');
       const vw = ensureEven(ctx?.width || 1280, 128);
       const vh = ensureEven(ctx?.height || 720, 128);
-      const rw = ensureEven(Math.round((vw * Number(p.wPct)) / 100), 32);
-      const rh = ensureEven(Math.round((vh * Number(p.hPct)) / 100), 32);
-      const rx = Math.min(vw - rw, Math.round((vw * Number(p.xPct)) / 100));
-      const ry = Math.min(vh - rh, Math.round((vh * Number(p.yPct)) / 100));
-      const b = Math.max(2, Math.round(Number(p.blur) || 16));
-      const fc = `[0:v]scale=${vw}:${vh},split[base][reg];[reg]crop=${rw}:${rh}:${rx}:${ry},boxblur=${b}:2[blurred];[base][blurred]overlay=${rx}:${ry}`;
+      const wPct = clampNum(p.wPct, 30, 10, 80, 0);
+      const hPct = clampNum(p.hPct, 30, 10, 80, 0);
+      const xPct = clampNum(p.xPct, 35, 0, 90, 0);
+      const yPct = clampNum(p.yPct, 25, 0, 90, 0);
+      const rw = ensureEven(Math.round((vw * wPct) / 100), 32);
+      const rh = ensureEven(Math.round((vh * hPct) / 100), 32);
+      const rx = Math.max(0, Math.min(vw - rw, Math.round((vw * xPct) / 100)));
+      const ry = Math.max(0, Math.min(vh - rh, Math.round((vh * yPct) / 100)));
+      const b = Math.round(clampNum(p.blur, 16, 4, 35, 0));
+      const regionFilter = style === 'pixelate'
+        ? `scale=max(2\\,trunc(iw/${b})):max(2\\,trunc(ih/${b})):flags=neighbor,scale=${rw}:${rh}:flags=neighbor`
+        : `gblur=sigma=${b}`;
+      const fc = `[0:v]scale=${vw}:${vh},split[base][reg];[reg]crop=${rw}:${rh}:${rx}:${ry},${regionFilter}[blurred];[base][blurred]overlay=${rx}:${ry}`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'privacy_blur' });
     },
   },
@@ -300,7 +482,8 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   FaceTrackZoomTool: {
     id: 'face-track-zoom',
     title: 'Dynamic Subject Zoom',
-    description: 'Focus smoothly on a subject anchor point with dynamic punch-in zoom and framing.',
+    description: 'Punch-in crop and Lanczos rescale centered on a configurable subject anchor point.',
+    badge: 'Filter Preset',
     params: [
       { id: 'zoom', label: 'Zoom Level', type: 'slider', defaultValue: 1.35, min: 1.05, max: 2.2, step: 0.05, unit: '×' },
       { id: 'focusX', label: 'Horizontal Focus', type: 'slider', defaultValue: 50, min: 15, max: 85, step: 5, unit: '%' },
@@ -308,10 +491,37 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Punch-In (1.15×)', values: { zoom: 1.15, focusX: 50, focusY: 40, crf: 20 } },
+      { label: 'Talking Head Center (1.35×)', values: { zoom: 1.35, focusX: 50, focusY: 40, crf: 20 } },
+      { label: 'Close-Up Interview (1.65×)', values: { zoom: 1.65, focusX: 50, focusY: 35, crf: 19 } },
+      { label: 'Off-Center Left Subject (1.5×)', values: { zoom: 1.5, focusX: 35, focusY: 40, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const zoom = clampNum(p.zoom, 1.35, 1.05, 2.2, 2);
+      const focusX = Math.round(clampNum(p.focusX, 50, 15, 85, 0));
+      const focusY = Math.round(clampNum(p.focusY, 40, 15, 85, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const framingKey = zoom <= 1.2 ? 'subtle' : zoom >= 1.6 ? 'closeup' : 'medium';
+      const framingLabels = new Map<string, string>([
+        ['subtle', 'Subtle Punch-In'],
+        ['medium', 'Medium Framing'],
+        ['closeup', 'Tight Close-Up'],
+      ]);
+      const framingLabel = framingLabels.get(framingKey) ?? 'Medium Framing';
+      const anchorKey = focusX <= 40 ? 'left' : focusX >= 60 ? 'right' : 'center';
+      const anchorLabels = new Map<string, string>([
+        ['left', 'Left Third'],
+        ['center', 'Center Anchor'],
+        ['right', 'Right Third'],
+      ]);
+      const anchorLabel = anchorLabels.get(anchorKey) ?? 'Center Anchor';
+      return `Dynamic Subject Zoom · ${zoom.toFixed(2)}× (${framingLabel}) · Anchor ${focusX}%, ${focusY}% (${anchorLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const z = Number(p.zoom) || 1.35;
-      const fx = Number(p.focusX) / 100;
-      const fy = Number(p.focusY) / 100;
+      const z = clampNum(p.zoom, 1.35, 1.05, 2.2, 2);
+      const fx = clampNum(p.focusX, 50, 15, 85, 0) / 100;
+      const fy = clampNum(p.focusY, 40, 15, 85, 0) / 100;
       const vf = `scale=trunc(iw*${z}/2)*2:trunc(ih*${z}/2)*2:flags=lanczos,crop=trunc(iw/${z}/2)*2:trunc(ih/${z}/2)*2:(iw-ow)*${fx.toFixed(2)}:(ih-oh)*${fy.toFixed(2)}`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'subject_zoom' });
     },
@@ -320,7 +530,8 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   AutoReframeTool: {
     id: 'auto-reframe',
     title: 'Auto Reframe for Socials',
-    description: 'Reframe widescreen footage into vertical, square, or portrait deliverables with exact output resolution.',
+    description: 'Reframe widescreen footage into vertical, square, or portrait deliverables using on-device subject tracking or manual pan offset.',
+    badge: 'On-Device Tracking',
     params: [
       { id: 'preset', label: 'Social Aspect Preset', type: 'select', defaultValue: '1080x1920', options: [
         { label: '9:16 Vertical (1080×1920)', value: '1080x1920' },
@@ -333,8 +544,9 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext) => {
-      const [w, h] = String(p.preset || '1080x1920').split('x').map((n) => ensureEven(Number(n), 320));
-      const fx = Number(p.focusX) / 100;
+      const preset = sanitizeOption(p.preset, ['1080x1920', '1080x1080', '1080x1350', '1920x1080'] as const, '1080x1920');
+      const [w, h] = preset.split('x').map((n) => ensureEven(Number(n), 320));
+      const fx = clampNum(p.focusX, 50, 0, 100, 0) / 100;
       const vf = `scale=${w}:${h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w}:${h}:(iw-${w})*${fx.toFixed(2)}:(ih-${h})/2,setsar=1`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'reframed' });
     },
@@ -342,48 +554,82 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
 
   BackgroundRemoveTool: {
     id: 'background-remove',
-    title: 'Background Remove / Replace',
-    description: 'Key out solid studio backgrounds and replace with any custom solid color backdrop.',
+    title: 'Chroma Key Removal',
+    description: 'Key out solid studio backgrounds using YUV chromakey or RGB colorkey with spill suppression and custom color backdrop.',
+    badge: 'Chroma Key',
     params: [
+      { id: 'keyMode', label: 'Keying Engine', type: 'select', defaultValue: 'chromakey', options: [
+        { label: 'YUV Chroma Key (Video)', value: 'chromakey' },
+        { label: 'RGB Color Key (Graphics)', value: 'colorkey' },
+      ] },
       { id: 'keyColor', label: 'Background Color to Remove', type: 'color', defaultValue: '#00ff00' },
       { id: 'similarity', label: 'Color Tolerance', type: 'slider', defaultValue: 0.22, min: 0.04, max: 0.55, step: 0.02 },
       { id: 'blend', label: 'Edge Feathering', type: 'slider', defaultValue: 0.1, min: 0, max: 0.4, step: 0.02 },
+      { id: 'despill', label: 'Spill Suppression', type: 'select', defaultValue: 'green', options: [
+        { label: 'Suppress Green Spill', value: 'green' },
+        { label: 'Suppress Blue Spill', value: 'blue' },
+        { label: 'Off', value: 'off' },
+      ] },
       { id: 'replaceColor', label: 'New Backdrop Color', type: 'color', defaultValue: '#0f172a' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     buildArgs: (p, ext, ctx) => {
+      const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
+      const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
       const key = sanitizeColor(String(p.keyColor), '0x00ff00');
       const bg = sanitizeColor(String(p.replaceColor), '0x0f172a');
-      const sim = Math.min(0.55, Math.max(0.04, Number.isFinite(Number(p.similarity)) ? Number(p.similarity) : 0.22));
-      const blend = Math.min(0.4, Math.max(0, Number.isFinite(Number(p.blend)) ? Number(p.blend) : 0.1));
+      const sim = clampNum(p.similarity, 0.22, 0.04, 0.55, 3);
+      const blend = clampNum(p.blend, 0.1, 0, 0.4, 3);
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);
-      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},chromakey=${key}:${sim}:${blend}[fg];[bg][fg]overlay=shortest=1`;
+      const despillPart = despill !== 'off' ? `,despill=type=${despill}` : '';
+      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},${keyMode}=${key}:${sim}:${blend}${despillPart}[fg];[bg][fg]overlay=shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'bg_replaced' });
     },
   },
 
   UpscaleAiTool: {
     id: 'upscale-ai',
-    title: 'Detail-Preserving Upscaler',
-    description: 'Upscale low-res video with Lanczos interpolation, noise cleanup, and adaptive edge sharpening.',
+    title: 'Sharpened Upscale',
+    description: 'Upscale low-resolution video using FFmpeg Lanczos interpolation, hqdn3d noise cleanup, and unsharp edge recovery.',
+    badge: 'Filter Preset',
     params: [
       { id: 'scale', label: 'Upscale Factor', type: 'select', defaultValue: '2', options: [
-        { label: '1.5× Upscale', value: '1.5' },
-        { label: '2× Super Resolution', value: '2' },
+        { label: '1.5× Lanczos Upscale', value: '1.5' },
+        { label: '2× Lanczos Detail Upscale', value: '2' },
       ] },
       { id: 'sharpen', label: 'Detail Recovery', type: 'slider', defaultValue: 0.9, min: 0, max: 2.2, step: 0.1 },
       { id: 'denoise', label: 'Pre-Upscale Denoise', type: 'slider', defaultValue: 2.5, min: 0, max: 8, step: 0.5 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle 1.5× Clean', values: { scale: '1.5', sharpen: 0.6, denoise: 1.5, crf: 20 } },
+      { label: 'Balanced 2× HD', values: { scale: '2', sharpen: 0.9, denoise: 2.5, crf: 20 } },
+      { label: 'Crisp 2× Detail', values: { scale: '2', sharpen: 1.5, denoise: 2.0, crf: 18 } },
+      { label: 'Rescue Noisy 2×', values: { scale: '2', sharpen: 1.1, denoise: 5.5, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const scale = sanitizeOption(p.scale, ['1.5', '2'] as const, '2');
+      const scaleLabels = new Map<string, string>([
+        ['1.5', '1.5× Lanczos'],
+        ['2', '2× Lanczos'],
+      ]);
+      const scaleLabel = scaleLabels.get(scale) ?? '2× Lanczos';
+      const sharpen = clampNum(p.sharpen, 0.9, 0, 2.2, 1);
+      const denoise = clampNum(p.denoise, 2.5, 0, 8, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      return `Sharpened Upscale · ${scaleLabel} · Detail ${sharpen.toFixed(1)} · Denoise ${denoise.toFixed(1)} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const s = Number(p.scale) || 2;
+      const s = Number(sanitizeOption(p.scale, ['1.5', '2'] as const, '2'));
+      const denoise = clampNum(p.denoise, 2.5, 0, 8, 1);
+      const sharpen = clampNum(p.sharpen, 0.9, 0, 2.2, 2);
       const parts: string[] = [];
-      if (Number(p.denoise) > 0) parts.push(`hqdn3d=${p.denoise}:${p.denoise}:3:3`);
+      if (denoise > 0) parts.push(`hqdn3d=${denoise}:${denoise}:3:3`);
       parts.push(`scale=trunc(iw*${s}/2)*2:trunc(ih*${s}/2)*2:flags=lanczos`);
-      if (Number(p.sharpen) > 0) parts.push(`unsharp=5:5:${p.sharpen}:5:5:0`);
+      if (sharpen > 0) parts.push(`unsharp=5:5:${sharpen}:5:5:0`);
       return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'upscaled' });
     },
   },

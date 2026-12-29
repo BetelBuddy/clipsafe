@@ -1,0 +1,83 @@
+{
+  "path": "/guides/mute-or-remove-audio-from-video-free",
+  "routeType": "guides",
+  "slug": "mute-or-remove-audio-from-video-free",
+  "toolKind": "cta",
+  "ctaPath": "/app/mute",
+  "ctaLabel": "Open Private Video Mute Tool",
+  "secondaryCtaPath": "/app/audio",
+  "secondaryCtaLabel": "Open Audio & Volume Tool",
+  "title": "Mute or Remove Audio from Video Free Online (No Upload, Instant) | ClipSafe",
+  "description": "Strip background sound, wind noise, or private conversations from MP4, MOV, and WebM videos in seconds using local FFmpeg.wasm (-an stream copy). Zero uploads, zero quality loss.",
+  "h1": "Mute or Remove Audio from Video Free in Your Browser",
+  "subtitle": "Strip the audio track from any MP4, MOV, or WebM clip cleanly in seconds—keeping original video quality with zero uploads.",
+  "directAnswer": "ClipSafe removes the audio track from MP4, MOV, MKV, and WebM videos directly inside your browser using local FFmpeg.wasm with video stream copy (-c:v copy -an), preserving 100% of original video clarity in seconds without uploading private footage to any server.",
+  "sourceFormat": "MP4 / MOV / WebM Video With Audio",
+  "targetFormat": "Silent Video (Audio Track Removed, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Speed & Video Quality",
+      "from": "Cloud muters upload the whole video and re-encode frames, softening clarity",
+      "to": "Strips audio locally via FFmpeg.wasm while preserving crisp video frames — no upload wait"
+    },
+    {
+      "aspect": "Privacy for Confidential Clips",
+      "from": "Sends background office chatter or private voice audio to remote servers just to delete it",
+      "to": "Audio is stripped in local browser RAM — private audio never touches the network"
+    },
+    {
+      "aspect": "File Size Reduction",
+      "from": "Muting in a player leaves the hidden audio track inside the file",
+      "to": "Permanently removes the audio stream (-an), shrinking file size for Discord, Slack, and web embeds"
+    },
+    {
+      "aspect": "Replace Audio or Add Music",
+      "from": "Requires switching to a different paid editor to dub a new soundtrack",
+      "to": "Chain directly into ClipSafe Editor (/editor) or Audio tools to add clean voiceover or music"
+    }
+  ],
+  "pitfalls": [
+    "Simply turning volume down in a video player does not remove confidential audio from the file—always strip the audio stream before sharing.",
+    "Removing the audio track also saves 10–25% file size on screen recordings and B-roll clips, helping fit Discord 10 MB or Email 25 MB caps.",
+    "If you want to keep speech while reducing fan hum or hiss instead of full muting, use the Audio Denoise tool (/app/denoise)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Mute Video",
+      "text": "Navigate to /app/mute (or check Remove audio track inside /app/compress if you also want to shrink the file)."
+    },
+    {
+      "name": "Drop your local video file",
+      "text": "Select your MP4, MOV, MKV, or WebM clip. It stays 100% on your device."
+    },
+    {
+      "name": "Strip the audio track locally",
+      "text": "Click Mute Video to drop the audio stream via local FFmpeg.wasm without adding watermarks."
+    },
+    {
+      "name": "Download your silent video immediately",
+      "text": "Save the muted video to your device or click Continue in Tool to trim, compress, or add a new soundtrack in the Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does removing audio from a video permanently delete the sound?",
+      "answer": "Yes. ClipSafe strips the audio track completely using FFmpeg's -an flag so the exported file contains no audio stream at all."
+    },
+    {
+      "question": "Will muting my video reduce its visual quality?",
+      "answer": "No. Stripping the audio stream leaves the video frames intact and never stamps a watermark."
+    },
+    {
+      "question": "Can I mute a video and compress it under 10 MB for Discord at the same time?",
+      "answer": "Yes. Open ClipSafe Compress (/app/compress), select the Discord (10 MB) one-click preset, and check Remove audio track to dedicate the entire bitrate budget to sharper video."
+    }
+  ],
+  "relatedPaths": [
+    "/app/mute",
+    "/app/compress",
+    "/guides/remove-background-noise-from-video-free",
+    "/guides/extract-audio-mp3-from-video-in-browser",
+    "/guides/compress-large-video-for-discord-and-email"
+  ]
+}

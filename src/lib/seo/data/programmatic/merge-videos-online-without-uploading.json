@@ -1,0 +1,83 @@
+{
+  "path": "/guides/merge-videos-online-without-uploading",
+  "routeType": "guides",
+  "slug": "merge-videos-online-without-uploading",
+  "toolKind": "cta",
+  "ctaPath": "/app/merge",
+  "ctaLabel": "Open Private Video Merger",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Merge with Transitions in Editor",
+  "title": "Merge Videos Online Without Uploading (Free, No Watermark, Private) | ClipSafe",
+  "description": "Combine and join multiple MP4, MOV, or WebM video clips into one seamless video 100% locally in your browser with FFmpeg.wasm—or add native xfade transitions in the multi-track Editor. Zero uploads.",
+  "h1": "Merge Videos Online Without Uploading (100% Local)",
+  "subtitle": "Join multiple MP4, MOV, and screen-recording clips into a single seamless video in your browser—with zero server uploads and zero watermarks.",
+  "directAnswer": "ClipSafe merges multiple video clips directly inside your browser using local FFmpeg.wasm—requiring zero uploads, no account, and adding zero watermarks. Use the standalone Merge tool for fast sequential joining, or open the Multi-Track Editor to reorder clips, add native FFmpeg xfade transitions, layer music, and save portable .clipsafe.json project backups.",
+  "sourceFormat": "Multiple Separate Video Clips",
+  "targetFormat": "Single Merged MP4 Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Upload Wait Time",
+      "from": "Must upload every single clip to a remote server before joining starts",
+      "to": "Reads all clips locally in browser memory — merging begins immediately"
+    },
+    {
+      "aspect": "Transitions & Polish",
+      "from": "Basic hard cuts only, or locks crossfades behind a paid subscription",
+      "to": "Standalone quick Merge tool plus full Multi-Track Editor with native FFmpeg xfade transitions"
+    },
+    {
+      "aspect": "Mixed Resolutions & Codecs",
+      "from": "Fails or desyncs audio when mixing phone MOV and screen-recorded WebM clips",
+      "to": "Normalizes resolution, aspect ratio (16:9, 9:16, 1:1, 4:5), and audio sample rate locally"
+    },
+    {
+      "aspect": "Project Backup & Re-Editing",
+      "from": "Lost as soon as you close the tab unless you pay for cloud storage",
+      "to": "Autosaves locally to IndexedDB and exports portable .clipsafe.json project backups"
+    }
+  ],
+  "pitfalls": [
+    "When combining clips shot in different orientations (e.g. 16:9 desktop + 9:16 phone), use the Multi-Track Editor to pick your target canvas aspect ratio cleanly.",
+    "Trim dead air from the start and end of each clip before merging so the combined video feels tight and well-paced.",
+    "Export a lightweight .clipsafe.json project backup from the Projects modal if you want to archive or share your timeline edit decisions without huge media uploads."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Merge or the Multi-Track Editor",
+      "text": "Use /app/merge for a fast sequential join, or launch /editor if you want transitions, audio tracks, and titles between clips."
+    },
+    {
+      "name": "Select your local video clips",
+      "text": "Drop two or more MP4, MOV, or WebM clips from your computer. All files remain private on your device."
+    },
+    {
+      "name": "Arrange order and optional transitions",
+      "text": "Order your clips sequentially—and in the Editor, click any clip seam to add native FFmpeg xfade transitions."
+    },
+    {
+      "name": "Export one seamless MP4 locally",
+      "text": "Run local FFmpeg.wasm rendering and download your combined MP4 with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I merge MP4 and MOV videos together without uploading them?",
+      "answer": "Yes. ClipSafe's local FFmpeg.wasm engine decodes and combines MP4, MOV, WebM, and MKV clips directly on your device without uploading any footage."
+    },
+    {
+      "question": "Does ClipSafe add a watermark when merging videos?",
+      "answer": "Never. ClipSafe is free and open-source (MIT) with zero watermarks, no sign-up wall, and no export limits."
+    },
+    {
+      "question": "Can I add crossfade transitions between merged clips?",
+      "answer": "Yes. Open the ClipSafe Editor (/editor), place your clips adjacent on a video track, and click the seam badge between clips to apply native FFmpeg xfade transitions."
+    }
+  ],
+  "relatedPaths": [
+    "/app/merge",
+    "/editor",
+    "/guides/trim-and-cut-mp4-without-re-encoding",
+    "/guides/add-transitions-and-text-to-video-free",
+    "/guides/edit-video-offline-in-browser"
+  ]
+}

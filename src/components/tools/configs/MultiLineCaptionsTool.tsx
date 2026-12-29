@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('MultiLineCaptionsTool');
+const config = TEXT_CAPTIONS_CONFIGS.MultiLineCaptionsTool;
 
 export default function MultiLineCaptionsTool() {
   return <GenericFilterTool config={config} />;

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-asf-or-rmvb-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-asf-or-rmvb-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Convert ASF / RMVB to MP4 Now",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Video Editor",
+  "title": "Convert ASF or RMVB to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+  "description": "Convert legacy Windows Media (.asf) and RealMedia Variable Bitrate (.rmvb) videos to Universal H.264/AAC MP4 directly in your browser using local FFmpeg.wasm. 100% private, zero uploads, works offline.",
+  "h1": "Convert ASF or RMVB Video to MP4 Privately Offline",
+  "subtitle": "Modernize legacy Windows Media (.asf) and RealMedia (.rmvb) archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
+  "directAnswer": "ClipSafe converts legacy .asf (Advanced Systems Format) and .rmvb (RealMedia Variable Bitrate) videos to universal H.264/AAC MP4 completely offline in your browser: open /app/convert, drop your .asf or .rmvb file, pick the Universal MP4 (H.264) preset, and export locally with FFmpeg.wasm—no uploads or desktop installs required.",
+  "sourceFormat": "Windows Media ASF (.asf) or RealMedia Variable Bitrate (.rmvb)",
+  "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)",
+  "comparison": [
+    {
+      "aspect": "Modern Device Playback",
+      "from": "Legacy .asf and .rmvb files that fail to open on macOS QuickTime, iPhone, Android, and modern browsers",
+      "to": "Universal H.264/AAC MP4 with yuv420p pixel format and +faststart for instant playback everywhere"
+    },
+    {
+      "aspect": "Privacy for Personal Archives",
+      "from": "Uploading old family videos or private archives to ad-heavy online converter sites with size caps",
+      "to": "100% browser-local FFmpeg.wasm transcoding—files never leave your computer"
+    },
+    {
+      "aspect": "No Codec Packs Required",
+      "from": "Installing sketchy third-party codec packs or legacy RealPlayer software",
+      "to": "Built-in WebAssembly FFmpeg demuxers and decoders right inside your browser tab"
+    }
+  ],
+  "pitfalls": [
+    "Legacy .asf and .rmvb files often use variable frame rates or older audio codecs (WMA, Cook/RealAudio); transcoding to Universal MP4 (H.264 + AAC) ensures clean audio/video sync.",
+    "Very large legacy archives may take longer in WebAssembly than short clips—keep the browser tab active while FFmpeg.wasm converts.",
+    "Use the converted MP4 directly in ClipSafe's /editor or /app/trim to cut chapters, normalize audio, or add captions."
+  ],
+  "howTo": [
+    {
+      "name": "Select your .asf or .rmvb file locally",
+      "text": "Open /app/convert and drop your .asf or .rmvb archive file. Everything stays local in browser memory."
+    },
+    {
+      "name": "Choose the Universal MP4 (H.264) preset",
+      "text": "Click Universal MP4 (H.264) to target standard H.264 video, AAC audio, and yuv420p color compatibility across iOS, Android, macOS, and Windows."
+    },
+    {
+      "name": "Convert and download offline",
+      "text": "Click Convert to transcode locally with FFmpeg.wasm and save your modernized MP4 directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why won't my .asf or .rmvb file play on Mac, iPhone, or modern browsers?",
+      "answer": "ASF (Windows Media) and RMVB (RealMedia) are legacy proprietary containers whose codecs are no longer supported natively by modern operating systems or HTML5 players. Converting to H.264/AAC MP4 restores universal playback."
+    },
+    {
+      "question": "Does ClipSafe upload my .asf or .rmvb files to convert them?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm entirely inside your browser, so your personal or archived videos never leave your device."
+    },
+    {
+      "question": "Is there a watermark or file count limit?",
+      "answer": "No. ClipSafe is free to use with zero watermarks and no cloud upload quotas."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/guides/convert-m4v-or-flv-to-mp4-in-browser",
+    "/guides/convert-3gp-or-wmv-to-mp4-privately-offline",
+    "/guides/convert-ogv-or-mpeg-to-mp4-privately-offline"
+  ]
+}

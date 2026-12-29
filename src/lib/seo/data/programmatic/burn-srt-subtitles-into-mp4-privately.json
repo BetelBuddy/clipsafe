@@ -1,0 +1,83 @@
+{
+  "path": "/guides/burn-srt-subtitles-into-mp4-privately",
+  "routeType": "guides",
+  "slug": "burn-srt-subtitles-into-mp4-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/subtitles",
+  "ctaLabel": "Open Private Subtitles Tool",
+  "secondaryCtaPath": "/app/captions-pro",
+  "secondaryCtaLabel": "Open Captions Pro (Whisper SRT)",
+  "title": "Burn SRT Subtitles into MP4 Privately (No Upload, On-Device Whisper) | ClipSafe",
+  "description": "Hardcode SRT or VTT subtitles into MP4 videos 100% locally in your browser—or auto-generate SRT captions first using zero-key on-device Whisper ONNX—with zero uploads and no watermarks.",
+  "h1": "Burn SRT Subtitles into MP4 Privately in Your Browser",
+  "subtitle": "Hardcode existing .srt/.vtt subtitle tracks or generate fresh SRT captions with on-device Whisper ONNX—without uploading video or transcripts.",
+  "directAnswer": "ClipSafe burns SRT and VTT subtitles directly into MP4 videos 100% locally in your browser using FFmpeg.wasm and ASS subtitle styling. If you do not have an SRT file yet, both Captions Pro (/app/captions-pro) and the Video Editor (/editor) generate accurate word-timed SRT subtitles on-device via self-hosted Whisper ONNX (WebGPU/WebAssembly q8) with zero API keys, zero uploads, and crisp post-crop caption burn-in.",
+  "sourceFormat": "MP4 + SRT/VTT (or Raw Video)",
+  "targetFormat": "Hardcoded Subtitled MP4 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Video & Transcript Privacy",
+      "from": "Uploads both your raw video and confidential SRT script to third-party servers",
+      "to": "100% local browser execution via FFmpeg.wasm and self-hosted Whisper ONNX"
+    },
+    {
+      "aspect": "No SRT File Yet?",
+      "from": "Requires paying for a separate cloud transcription tool or API key",
+      "to": "Built-in zero-key on-device Whisper generates editable SRT/VTT captions locally"
+    },
+    {
+      "aspect": "Styling & Vertical Video",
+      "from": "Tiny unreadable captions or clipped subtitles when cropping to 9:16",
+      "to": "Custom font size, color, outline, box presets, and post-crop ASS burn-in"
+    },
+    {
+      "aspect": "Accessibility & Cost",
+      "from": "Watermarked exports or monthly minute caps on subtitle renderers",
+      "to": "100% free, unlimited local renders, zero watermarks, WCAG 2.2 AA accessible UI"
+    }
+  ],
+  "pitfalls": [
+    "Verify your SRT file is UTF-8 encoded so accented characters and punctuation render cleanly in burned-in subtitles.",
+    "If you plan to crop a 16:9 video to 9:16 vertical for TikTok or Reels, use the Video Editor or SmartCrop Auto-Reframe so ASS captions burn in post-crop without getting clipped.",
+    "Always keep a copy of the standalone .srt file alongside your hardcoded MP4 for platforms like YouTube that also index closed-caption text."
+  ],
+  "howTo": [
+    {
+      "name": "Open Subtitles or Captions Pro",
+      "text": "Use /app/subtitles if you already have an .srt or .vtt file, or /app/captions-pro to auto-generate SRT captions locally with on-device Whisper."
+    },
+    {
+      "name": "Drop your MP4 video and SRT file",
+      "text": "Select your video and subtitle track from your device. Everything stays in browser memory with zero network uploads."
+    },
+    {
+      "name": "Customize subtitle font, size, and contrast",
+      "text": "Choose font size, outline, shadow, or background box styling so captions remain easy to read on mobile and desktop screens."
+    },
+    {
+      "name": "Burn subtitles into MP4 and download",
+      "text": "Run local FFmpeg.wasm rendering and download your hardcoded MP4 with zero watermarks—or chain into Compress for instant sharing."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does burning SRT subtitles into MP4 with ClipSafe upload my video?",
+      "answer": "No. Both SRT/VTT parsing and FFmpeg subtitle burn-in execute 100% locally inside your web browser using WebAssembly."
+    },
+    {
+      "question": "Can ClipSafe generate an SRT file from my video before burning it in?",
+      "answer": "Yes. Captions Pro (/app/captions-pro), the Video Editor (/editor), and Video Link Studio all include zero-key on-device Whisper ONNX transcription that exports SRT/VTT and burns styled captions locally."
+    },
+    {
+      "question": "What is the difference between hardcoded (burned-in) subtitles and soft SRT tracks?",
+      "answer": "Hardcoded subtitles are rendered permanently onto the video frames so they appear identically on Instagram, TikTok, LinkedIn, and every media player without requiring viewer toggle support."
+    }
+  ],
+  "relatedPaths": [
+    "/app/subtitles",
+    "/app/captions-pro",
+    "/editor",
+    "/guides/ai-auto-captions-without-api-key",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts"
+  ]
+}

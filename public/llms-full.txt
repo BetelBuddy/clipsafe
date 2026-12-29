@@ -3,23 +3,36 @@
 Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
-Engine: FFmpeg.wasm (WebAssembly) — 100% client-side execution
+Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
+Prerendered Coverage: 436 static SEO/AEO routes (203 tools across 15 categories + 224 local workflow guides)
 
 ## Executive Summary
-ClipSafe is a free, open-source browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm and WebAssembly. Every edit, conversion, and compression runs locally on your device—your files are never uploaded to any server.
+ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
+
+## Core Capabilities
+- **Zero-Key On-Device Whisper Auto-Captions & SRT**: Available by default in the Video Editor (`/editor`), Captions Pro (`/app/captions-pro`), and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
+- **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
+- **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in in both the Editor and standalone SmartCrop tool.
+- **Multi-Project Local IndexedDB Workspace, Split All Tracks (`Ctrl/Cmd+Shift+K`), Select Clips Forward (`Alt+A`), Local Storage Diagnostics, Merge Live Summary, Rotate Quick Presets, Top/Tail Playhead Trim (`Q`/`W`, `[`/`]`), Multi-Clip Bulk Actions, Extract Audio Presets, Quick Transition Presets & Apply to Track, Find Clip / Chapter Quick-Jump (`Ctrl/Cmd+Shift+F`), Dynamic Crop Presets, Quick Speed Presets & Gap Cleanup, Quick Color Grading Looks, Audio Quick-Presets, GIF Quality Presets, Text/Lower Third Presets, Clip Alignment & Transform Reset, Project Settings (FPS 24/25/30/60 & Aspect Ratio), Media Bin Search/Filter/Sort, Export Presets, Timing Precision, Track Mixer & Visual History Jump**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC; Split All Unlocked Tracks at Playhead (`Ctrl/Cmd+Shift+K`) in a single undoable step (locked-track safe, preserving speed, trim offsets, filters, transforms, text, and color labels); Select Clips Forward (`Alt+A`) selecting all unlocked clips at or after the playhead; Local Storage & Project Diagnostics inside lazy Project Settings (`navigator.storage.estimate()` usage progress bar with graceful fallback, project media size, online vs offline media counts, and clip type breakdown); polite `role="status"` live summary readout in Merge Videos (clip count, combined duration, total size, Fast stream copy vs Re-encode & normalize); 4 quick `aria-pressed` presets (`90° Clockwise`, `90° Counter-Clockwise`, `180° Upside Down`, `Flip Horizontal`) with live output status in Rotate Video; Pro NLE Top/Tail Trim to Playhead (`Q`/`W` ripple trim and `[`/`]` non-ripple trim to playhead, plus Inspector Timing & Trim buttons — locked-track safe and single-step undoable); Multi-Clip Selection inspector card (selected clip count, combined duration, Mute/Unmute All, Disable/Enable All, Color Label swatches, Paste Attributes, Delete Selected, Ripple Delete, and Clear Selection, skipping locked tracks); standalone Extract Audio one-click presets (`Podcast MP3 (128k)`, `High Quality MP3 (320k)`, `Voice Note (M4A 96k)`, `Lossless WAV`) with live estimated output audio size readout; Quick Transition Duration Presets (`0.3s`, `0.5s`, `1.0s`, `1.5s`) and undoable one-click `Apply to Track` (locked-track safe, automatic per-clip duration clamping across visual clips); lazy Find Clip / Chapter Quick-Jump modal (`Ctrl/Cmd+Shift+F` with `All`/`Clips`/`Chapters` filters, case-insensitive clip/file/track/type/color/chapter search, and keyboard navigation); standalone `Crop Video` dynamic aspect presets (`16:9 YouTube`, `9:16 TikTok/Reels`, `1:1 Square`, `4:5 Portrait`, `4:3 Classic`) computing centered even-pixel crop dimensions from the loaded video with a live `Output: W×H` status readout; 6 one-click Inspector Speed Presets (`0.25x`, `0.5x`, `1x`, `1.5x`, `2x`, `4x`) with proportional clip duration recalculation and chained FFmpeg `atempo` audio filters (undoable & locked-track safe); one-click `Close Gap` and `Close Track Gaps` timeline cleanup actions; standalone `Speed Change` one-click presets (`0.5x Slow-Mo`, `1.25x Crisp`, `1.5x Fast`, `2x Timelapse`, `4x Hyperlapse`) with a live `Output duration` status readout; 5 one-click Color Grading & Look presets (`Cinematic Warm`, `Cool Teal`, `High Contrast B&W`, `Vintage Film`, `Crisp Daylight`) plus undoable `Reset Color` in the `Inspector` (honored identically in live CSS preview and FFmpeg export, preserving non-color effects); 4 one-click Audio Quick-Presets (`Podcast Voice`, `Background Music`, `Smooth Fades`, `Reset Audio`) with safe clip-duration fade clamping and FFmpeg `afade` export; 3 one-click GIF Maker presets (`Discord Sticker`, `High Quality`, `Tiny Share`) with a live `Estimated GIF size` status readout; 5 one-click Text & Title presets (`Title Card`, `Lower Third`, `Subtle Caption`, `Callout Badge`, `End Screen CTA`) insertable at playhead from `Tools & Effects` or applicable to existing text clips in the `Inspector`; one-click Inspector Clip Alignment (`Center`, `Top`, `Bottom`, `Left`, `Right`) and unified undoable `Reset Transform` (position, scale, rotation, flip, opacity); standalone `Convert Video` one-click compatibility presets (`Universal MP4 (H.264)`, `Web-Ready WebM`, `Apple / QuickTime MOV`, `Animated GIF`, `Audio Only (MP3)`); lazy-loaded Project Settings modal for Project Name, timeline Frame Rate (`24`/`25`/`30`/`60` FPS persisted in IndexedDB & `.clipsafe.json` and honored by Inspector, Preview, and Export), Canvas Aspect Ratio (`16:9`/`9:16`/`1:1`/`4:5`), and live project summary; Media Bin search, `All`/`Video`/`Audio`/`Image` type filters, and `Recent`/`Name`/`Duration`/`Size` sorting with one-click reset; Resize Video one-click social & standard resolution presets (`YouTube 1080p`, `HD 720p`, `TikTok / Reels`, `Instagram Square`, `Instagram 4:5`); one-click Export Preset Profiles (`YouTube 1080p`, `TikTok / Reels 9:16`, duration-aware `Discord 10 MB`, `Podcast Audio (MP3)`, `Lossless Audio (WAV)`) with live estimated output file-size readout; frame-accurate numeric/timecode **Timing & Trim** controls in the Inspector (`Start`, `Duration`, `Trim Start` with `±1-frame` nudge buttons, media-bounds clamping, and locked-track protection); flexible `MM:SS`/`HH:MM:SS` timecode input and `±0.5s` quick-nudge buttons in `Trim Video`; inline track renaming, per-track `0%–200%` volume/gain mixer (synced in live preview & FFmpeg export, persisted in IndexedDB & `.clipsafe.json`), persisted `Compact` / `Standard` / `Tall` track height density, visual Edit History jump panel (one-click jump to any past or redoable state), non-exported preview Safe-Zone (9:16 TikTok/Reels/Shorts UI danger zones + 80% Title / 90% Action Safe) & Rule-of-Thirds canvas guides, undoable Copy & Paste Clip Attributes (`Ctrl/Cmd+Shift+C` / `Ctrl/Cmd+Shift+V`), one-click auto-cut silence / dead-air removal (threshold dB, min pause duration, speech padding, ripple close gaps), clip color labels & non-destructive clip disable/bypass (`Shift+E`, skipped in preview & FFmpeg export, persisted in IndexedDB and `.clipsafe.json`), J/K/L variable-speed shuttle playback (`-4x` to `+4x`), Loop Playback toggle (loops In/Out range when set, or full timeline), multi-clip timeline selection (`Shift/Ctrl+Click`, `Ctrl/Cmd+A` skipping locked tracks, `Esc`), In/Out Export Range (`I`/`O`/`Alt+X`) for non-destructive highlight rendering, one-click Insert Freeze Frame (3s) at playhead, Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
+- **Batch Queue Download All & Clear Completed, Remembered Standalone Tool Settings, Pinned Favorite Tools, Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Batch-process multiple files sequentially with staggered safe **Download All (N)** and **Clear Completed** queue management, standalone tools automatically persist and restore your last-used parameters locally (`localStorage`, capped LRU with one-click Reset Defaults), pin favorite standalone tools in the Sidebar and Tools Browser for one-click access, chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
+- **WCAG 2.2 AA Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI (24×24px interactive targets, skip-to-content landmarks, reduced-motion support, single-character shortcut toggle, route-level ErrorBoundary resilience) and ultra-lightweight offline PWA (~430 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
 ## Frequently Asked Questions (Citable Answers)
 
 ### Does ClipSafe upload my videos to a server?
-No. ClipSafe processes 100% of your video and audio locally inside your browser using FFmpeg.wasm (WebAssembly). Your media files never leave your device.
+No. ClipSafe processes 100% of your video, audio, and Whisper auto-captions locally inside your browser using FFmpeg.wasm and self-hosted /onnx/ WebAssembly/WebGPU. Your media files never leave your device (optional Cloud BYOK AI requires explicit per-provider consent).
+Source: https://clipsafe-edit.vercel.app/
+
+### Can ClipSafe generate AI auto-captions without an API key?
+Yes. Both the Video Editor and Video Link Studio default to zero-key on-device Whisper transcription running locally via self-hosted ONNX WebAssembly and WebGPU (q8). No API key, account, or cloud upload is required.
 Source: https://clipsafe-edit.vercel.app/
 
 ### Is ClipSafe really free with no watermarks or account required?
-Yes. ClipSafe is completely free, open-source (MIT license), requires no sign-up, and never adds watermarks to your exported videos.
+Yes. ClipSafe is completely free, open-source (MIT license), WCAG 2.2 AA accessible, requires no sign-up, and never adds watermarks to your exported videos.
 Source: https://clipsafe-edit.vercel.app/
 
 ### Does ClipSafe work offline?
-Yes. Once the app and FFmpeg.wasm engine (~35 MB) have loaded and cached in your browser, you can disconnect from the internet and keep editing, converting, and compressing videos offline.
+Yes. ClipSafe installs as an ultra-lightweight offline PWA (~446 KiB app-shell precache) with runtime caching for FFmpeg.wasm and ONNX WASM assets, so you can edit, caption, convert, and compress videos offline.
 Source: https://clipsafe-edit.vercel.app/
 
 ### What file size limits does ClipSafe have?
@@ -169,6 +182,854 @@ Drop your video into ClipSafe above, choose 'Social Media' (~75% smaller) or 'Ma
 ### Compress Video for Slack Privately
 URL: https://clipsafe-edit.vercel.app/compress/video-for-slack
 Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller) or 'Social Media' (~75% smaller) preset selected and click Compress. Your internal company video is compressed locally in your browser via FFmpeg.wasm without ever leaving your laptop.
+
+### Free AI Auto-Captions Without API Key or Account (On-Device Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/ai-auto-captions-without-api-key
+ClipSafe generates free, word-timed AI auto-captions in both the Video Editor and Video Link Studio using self-hosted on-device Whisper ONNX (WebAssembly and WebGPU q8). No OpenAI API key, sign-up, or cloud upload is required—audio is decoded locally to 16 kHz mono PCM, transcribed in a Web Worker, and burned into exports via post-crop ASS subtitles. Optional Cloud BYOK transcription remains available behind an explicit per-provider consent gate.
+
+### Auto-Reframe Landscape Video to 9:16 for TikTok, Reels & Shorts
+URL: https://clipsafe-edit.vercel.app/guides/auto-reframe-video-for-tiktok-reels-shorts
+ClipSafe's SmartCrop Auto-Reframe converts 16:9 landscape videos into 9:16 (TikTok, Instagram Reels, YouTube Shorts), 1:1 square, and 4:5 Instagram feed aspect ratios entirely in your browser. Choose between Auto-Reframe, Center Crop, or Letterbox framing in Batch Export, with even-dimension H.264 alignment and post-crop ASS caption burn-in so subtitles stay sharp and properly positioned.
+
+### ClipSafe vs CapCut & Clipchamp: 100% Private Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/private-video-editor-vs-capcut-clipchamp
+Unlike CapCut Web and Microsoft Clipchamp—which require user accounts, upload or sync media to cloud infrastructure, and gate auto-captions or exports behind subscriptions—ClipSafe is a 100% local, open-source (MIT), WCAG 2.2 AA accessible browser video editor. It runs FFmpeg.wasm and self-hosted Whisper ONNX directly on your device with zero uploads, native xfade transitions, interactive on-canvas text editing, full track lock/mute/solo/reorder controls, IndexedDB autosave, and offline PWA support.
+
+### Browser YouTube Transcript & Video Clip Extractor (Local Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/youtube-transcript-and-clip-extractor
+ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped transcripts and trims highlight clips directly in your browser. It supports local media files, direct CORS-enabled URLs, browser Tab Audio Capture, and zero-key on-device Whisper transcription (self-hosted /onnx/ WebAssembly + WebGPU q8) with streaming progress, SRT/VTT/TXT export, FFmpeg.wasm segment trimming, and one-click handoff into the ClipSafe Video Editor.
+
+### Edit Video Offline in Your Browser (Zero Uploads, Local PWA)
+URL: https://clipsafe-edit.vercel.app/guides/edit-video-offline-in-browser
+ClipSafe works as an installable, ultra-lightweight Progressive Web App (PWA) powered by local FFmpeg.wasm and self-hosted ONNX WebAssembly. Once loaded once, the app shell, FFmpeg core, and cached Whisper models run completely offline—letting you manage multiple named local projects in IndexedDB, try editing immediately with an offline sample video, and export watermark-free MP4s with zero internet connection.
+
+### Add Transitions and Text to Video Free (No Watermark)
+URL: https://clipsafe-edit.vercel.app/guides/add-transitions-and-text-to-video-free
+ClipSafe lets you add smooth native FFmpeg xfade transitions (crossfade, slide, wipe, zoom, dissolve) and interactive on-canvas text overlays to your videos completely free in the browser with no watermarks or uploads. Click any timeline seam badge to configure transitions with live CSS preview, and double-click, drag, resize, or keyboard-nudge text layers directly on the video canvas.
+
+### Compress Large Videos for Discord & Email Privately
+URL: https://clipsafe-edit.vercel.app/guides/compress-large-video-for-discord-and-email
+ClipSafe compresses large videos for Discord (under 10 MB free limit) and email attachments (under 25 MB for Gmail or 20 MB for Outlook) 100% inside your browser using FFmpeg.wasm H.264/AAC encoding. Built-in large-file memory guards warn you before exhausting browser RAM, and one-click tool chaining lets you trim or resize first so confidential work demos and gaming clips shrink cleanly without ever uploading to a third-party server.
+
+### Burn SRT Subtitles into MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/burn-srt-subtitles-into-mp4-privately
+ClipSafe burns SRT and VTT subtitles directly into MP4 videos 100% locally in your browser using FFmpeg.wasm and ASS subtitle styling. If you do not have an SRT file yet, both Captions Pro (/app/captions-pro) and the Video Editor (/editor) generate accurate word-timed SRT subtitles on-device via self-hosted Whisper ONNX (WebGPU/WebAssembly q8) with zero API keys, zero uploads, and crisp post-crop caption burn-in.
+
+### Remove Background Noise from Video Free in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-background-noise-from-video-free
+ClipSafe removes background noise from video and audio files 100% locally inside your web browser using FFmpeg.wasm FFT denoise, hum removal, and noise-gate filters. Drop any MP4, MOV, WebM, or WAV file, tune noise reduction locally with zero cloud uploads, and export clean audio with no account or watermarks.
+
+### Trim and Cut MP4 Without Re-Encoding in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/trim-and-cut-mp4-without-re-encoding
+ClipSafe trims MP4 and MOV videos directly in your browser using FFmpeg.wasm with fast input-side seeking (-ss/-t before -i) and stream-copy support when cuts align cleanly. Because your video is processed locally on your device without uploading to a remote server, trimming large clips takes seconds with zero watermarks and zero quality loss.
+
+### Extract MP3 or WAV Audio from Any Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-audio-mp3-from-video-in-browser
+ClipSafe extracts MP3, lossless WAV, or AAC audio from any MP4, MOV, MKV, or WebM video directly in your browser using local FFmpeg.wasm. Because decoding and encoding happen entirely on your device, your recordings never touch a third-party server and you can even extract audio offline once ClipSafe is loaded.
+
+### Merge Videos Online Without Uploading (100% Local)
+URL: https://clipsafe-edit.vercel.app/guides/merge-videos-online-without-uploading
+ClipSafe merges multiple video clips directly inside your browser using local FFmpeg.wasm—requiring zero uploads, no account, and adding zero watermarks. Use the standalone Merge tool for fast sequential joining, or open the Multi-Track Editor to reorder clips, add native FFmpeg xfade transitions, layer music, and save portable .clipsafe.json project backups.
+
+### Rotate or Flip Video Online Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/rotate-or-flip-video-online-privately
+ClipSafe rotates videos by 90°, 180°, or 270° and flips footage horizontally or vertically directly inside your browser using local FFmpeg.wasm—with zero server uploads, no account, and zero watermarks. Your files stay on your device, and you can chain directly into Trim, Compress, or the Multi-Track Editor.
+
+### Speed Up or Slow Down Video in Your Browser (0.25×–4×)
+URL: https://clipsafe-edit.vercel.app/guides/speed-up-or-slow-down-video-in-browser
+ClipSafe speeds up or slows down MP4, MOV, and WebM videos from 0.25× to 4× directly inside your browser using local FFmpeg.wasm setpts and chained atempo audio filters—with zero uploads, no account, and no watermarks. Adjust whole clips in Speed Change or per-clip speed in the Multi-Track Editor.
+
+### Convert MOV to MP4 Without Uploading (100% Local)
+URL: https://clipsafe-edit.vercel.app/guides/convert-mov-to-mp4-without-uploading
+ClipSafe converts QuickTime and iPhone .mov videos into universal H.264/AAC .mp4 files directly inside your browser using local FFmpeg.wasm—requiring zero server uploads, no account, and no watermarks. Your private footage never leaves your device, and it even works offline once installed as a PWA.
+
+### Make an Animated GIF from MP4 Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/make-gif-from-mp4-offline
+ClipSafe turns MP4, MOV, and WebM video clips into crisp animated GIFs directly inside your browser using FFmpeg's two-pass palettegen/paletteuse optimization—completely locally and offline with zero uploads, no account, and zero watermarks.
+
+### Add Chapters and YouTube Timestamps to Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-chapters-and-timestamps-to-video
+ClipSafe lets you place named chapter markers directly on your multi-track timeline (press M or click + Chapter), jump between chapters with Alt+Left/Right, snap clips cleanly to chapter boundaries, and copy a YouTube-formatted timestamp list (automatically starting at 0:00 Intro) to your clipboard—100% locally in your browser with zero uploads.
+
+### Crop Video for Instagram Reels & TikTok in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/crop-video-for-instagram-reels-tiktok
+ClipSafe crops any MP4, MOV, or WebM video to 9:16 (Instagram Reels, TikTok, YouTube Shorts), 4:5 (Instagram feed), or 1:1 square directly in your browser using local FFmpeg.wasm—or automatically tracks the active subject with SmartCrop Auto-Reframe. Zero files are uploaded and no watermark is ever added.
+
+### Mute or Remove Audio from Video Free in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/mute-or-remove-audio-from-video-free
+ClipSafe removes the audio track from MP4, MOV, MKV, and WebM videos directly inside your browser using local FFmpeg.wasm with video stream copy (-c:v copy -an), preserving 100% of original video clarity in seconds without uploading private footage to any server.
+
+### Convert WebM to MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-webm-to-mp4-in-browser
+ClipSafe converts WebM (VP8/VP9 + Opus) videos into universally playable H.264/AAC MP4 files directly inside your browser using local FFmpeg.wasm—with zero server uploads, no file-count limits, no watermarks, and full offline PWA support.
+
+### Detach Audio from Video in Your Browser (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/detach-audio-from-video-in-browser
+ClipSafe's multi-track browser video editor lets you detach audio from any video clip in one click: select a video clip, click Detach Audio in the Inspector, and ClipSafe mutes the original video clip while placing a synced audio clip on an unlocked audio track with identical trims, timing, speed, and fades—fully undoable in a single step and 100% private with zero uploads.
+
+### Extract a Thumbnail Frame from Video Free (Lossless PNG)
+URL: https://clipsafe-edit.vercel.app/guides/extract-thumbnail-frame-from-video-free
+ClipSafe lets you extract a crisp, lossless PNG thumbnail frame from any MP4, MOV, or WebM video directly in your browser: scrub or step 1 frame at a time with , and ., click the playhead timecode to jump to an exact timestamp (MM:SS or HH:MM:SS:FF), and click the Snapshot camera button to download a full-resolution PNG—100% locally with zero uploads.
+
+### Resize Video to 1080p or 720p Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/resize-video-to-1080p-or-720p-offline
+ClipSafe's Resize tool (/app/resize) scales 4K, 1440p, or non-standard videos to crisp 1080p (1920×1080), 720p (1280×720), 480p, or custom dimensions 100% locally in your browser via FFmpeg.wasm—preserving aspect ratio automatically, working offline as a lightweight PWA, and never uploading your footage.
+
+### Loop a Video Online Without Watermarks (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/loop-video-online-without-watermark
+ClipSafe's Loop tool (/app/loop) repeats any MP4, MOV, or WebM clip seamlessly (2×, 3×, 5×, or custom counts) 100% locally in your browser using FFmpeg.wasm—with zero uploads and zero watermarks. Need custom pacing or transitions between repeats? Open the multi-track Editor (/editor) and press Ctrl/Cmd+D to duplicate clips end-to-end.
+
+### Create a Freeze Frame in Video Online (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/create-freeze-frame-in-video-online
+ClipSafe's multi-track browser video editor creates a freeze frame in one click: move the playhead to the exact frame you want to hold, click Freeze Frame (3s) in the preview transport bar, and ClipSafe captures a lossless PNG of that frame, splits the active video clip, ripples downstream clips on unlocked tracks by 3 seconds, and inserts the freeze-frame clip—fully undoable in a single step and 100% private with zero server uploads.
+
+### Export a Clip Section Using In/Out Range in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-clip-section-in-out-range-browser
+ClipSafe's multi-track browser video editor supports classic NLE In/Out range export: press I to mark your In point, press O to mark your Out point (or Alt+X to clear), and open Export with 'Export In/Out range only' enabled. ClipSafe slices and rebases video clips, audio tracks, text overlays, and captions to that exact range and renders locally via FFmpeg.wasm with zero uploads and without altering your full timeline.
+
+### Add Background Music to Video Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-background-music-to-video-offline
+ClipSafe lets you add background music to any video 100% offline in your browser: install or open ClipSafe's local-first PWA at /editor, drop your video and MP3/WAV music file onto separate timeline tracks, adjust clip volume and fade-in/fade-out curves in the Inspector, and export locally with FFmpeg.wasm—zero cloud uploads, no account, and zero watermarks.
+
+### Blur or Pixelate Video Privately in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/blur-or-pixelate-video-privately-in-browser
+ClipSafe lets you blur or pixelate sensitive video footage 100% locally in your browser via FFmpeg.wasm: open ClipSafe's Blur tool (/app/blur) or multi-track Editor (/editor), choose your blur strength or pixelation effect, preview locally, and export a clean MP4—without ever uploading your unredacted source video to an external server.
+
+### Add Text Overlay to Video Online Free (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/add-text-overlay-to-video-online-free
+ClipSafe lets you add text overlays to any MP4, MOV, or WebM video completely free in your browser with zero uploads: open /editor, click + Text on the timeline to add a text clip, drag or corner-resize it directly on the video preview canvas, double-click to edit inline, customize font, color, alignment, and timing, and export via local FFmpeg.wasm with zero watermarks.
+
+### Combine Audio and Video in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/combine-audio-and-video-in-browser
+ClipSafe combines audio and video 100% locally in your browser with zero uploads: use /app/replace-audio to swap or mux an MP3, WAV, or M4A soundtrack onto an MP4/MOV/WebM video in one step, or open /editor to align multiple audio tracks with live waveforms, volume envelopes, J/K/L shuttle scrubbing, and loop playback before exporting via FFmpeg.wasm.
+
+### Change Video Aspect Ratio Without Cropping (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/change-video-aspect-ratio-without-cropping
+ClipSafe changes any video's aspect ratio without cropping a single pixel of your footage: open /app/aspect-ratio (or switch canvas ratios 16:9, 9:16, 1:1, 4:5 inside /editor), choose fit-with-padding (letterbox/pillarbox) so the entire original frame stays visible, and export via local FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Transcribe Video to SRT Subtitles Offline (On-Device Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/transcribe-video-to-srt-subtitles-offline
+ClipSafe transcribes video and audio files to timestamped SRT subtitles 100% locally in your browser using self-hosted on-device Whisper ONNX (WebGPU & WebAssembly q8): open /app/captions-pro (or the Captions tab in /editor), drop your MP4, MOV, WebM, MP3, or WAV file, run local Whisper transcription with zero API keys or uploads, edit any cue timing or text, and download a clean .srt file—or burn styled ASS subtitles directly into the video.
+
+### Remove Silence and Pauses from Video Free (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/remove-silence-and-pauses-from-video-free
+ClipSafe removes silence and awkward pauses from any MP4, MOV, or WebM video completely free in your browser with zero uploads: open /editor, select your video or audio clip, click Remove Silences in the Inspector, tune the dB threshold (-45 to -15 dB), minimum silence duration, and speech padding with a live time-saved preview, and click Apply Cuts to ripple-close every dead-air gap in a single undoable step.
+
+### Normalize Video Audio Volume (LUFS) Online Without Uploading
+URL: https://clipsafe-edit.vercel.app/guides/normalize-video-audio-volume-lufs-online
+ClipSafe normalizes video audio loudness directly in your browser with zero uploads: open /app/volume-normalize, drop your MP4, MOV, WebM, or MKV file, and ClipSafe applies FFmpeg.wasm EBU R128 loudnorm processing locally to deliver balanced, distortion-free audio ready for YouTube (-14 LUFS), podcasts (-16 LUFS), or social feeds.
+
+### Reverse Video Online Without Uploading (Zero Watermarks)
+URL: https://clipsafe-edit.vercel.app/guides/reverse-video-online-without-uploading
+ClipSafe reverses any MP4, MOV, or WebM video directly in your browser with zero uploads: open /app/reverse, drop your clip, choose whether to reverse video and audio together, and export a smooth backwards MP4 locally via FFmpeg.wasm with zero watermarks or sign-ups.
+
+### Convert MKV to MP4 Privately in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/convert-mkv-to-mp4-privately-in-browser
+ClipSafe converts MKV (Matroska) files—including OBS Studio recordings—to universal MP4 directly in your browser with zero uploads: open /app/convert, drop your .mkv file, select MP4 as the target container, and run local FFmpeg.wasm conversion privately on your device with no watermarks, no accounts, and offline PWA support.
+
+### TikTok, Reels & YouTube Shorts Safe Zones (Free 9:16 Preview Guide)
+URL: https://clipsafe-edit.vercel.app/guides/add-safe-zones-for-tiktok-reels-shorts
+ClipSafe lets you toggle non-exported 9:16 Social Safe Zones and Rule of Thirds guides directly over your preview canvas in /editor with zero uploads: switch the preview aspect ratio to 9:16, click the Preview Guide button in the transport bar to cycle Off → Rule of Thirds → Safe Zones, align your captions and graphics inside the highlighted safe-content frame (avoiding the top 12% header, bottom 22% caption bar, and right 16% action-button column), and export cleanly via local FFmpeg.wasm without burning the guide lines into your video.
+
+### Fix Audio Sync Delay in Video in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/fix-audio-sync-delay-in-video-browser
+ClipSafe fixes audio-video lip-sync delay directly in your browser with zero uploads: open /app/audio-delay, drop your MP4, MOV, MKV, or WebM file, enter the positive or negative audio offset in seconds/milliseconds (for example, +0.25s to delay early audio or -0.25s to pull late Bluetooth mic audio forward), and process locally via FFmpeg.wasm. Your last-used offset settings are automatically remembered for repeat fixes, with one-click Reset Defaults.
+
+### Convert AVI to MP4 Privately Offline (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/convert-avi-to-mp4-privately-offline
+ClipSafe converts AVI to MP4 completely privately in your browser with zero uploads and works offline once loaded: open /app/convert, drop your .avi file, choose MP4 (H.264 / AAC), and click Convert. FFmpeg.wasm transcodes your file locally on your own device with no file-size paywalls, no account sign-up, and no watermarks.
+
+### Crop and Zoom Video in Browser Free (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/crop-and-zoom-video-in-browser-free
+ClipSafe crops and zooms MP4, MOV, and WebM videos directly in your browser with zero uploads: use /app/crop for fast pixel-exact cropping (with automatic settings memory and Reset Defaults), /app/smart-crop-ai for one-click 9:16, 1:1, and 4:5 aspect reframing, or /editor for interactive on-canvas scale/pan transforms with Rule of Thirds and Social Safe Zone guides—all rendered locally via FFmpeg.wasm with zero watermarks.
+
+### Mix Multiple Audio Tracks in Video (Free In-Browser Track Mixer)
+URL: https://clipsafe-edit.vercel.app/guides/mix-multiple-audio-tracks-in-video-browser
+ClipSafe lets you mix multiple audio and video tracks directly in /editor without uploading media: add extra audio tracks from the timeline toolbar, double-click or click Rename to label tracks cleanly (e.g., Dialogue, Music, SFX), adjust per-track gain from 0% to 200% via the track mixer popover alongside Mute and Solo buttons, preview real-time balance with trim-aligned waveforms, and export locally via FFmpeg.wasm with track gain multiplied cleanly into the rendered audio filters.
+
+### Boost or Lower Video Volume Online Free (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/boost-or-lower-video-volume-online-free
+ClipSafe lets you boost or lower video volume privately in your browser at /app/volume (or per-track in /editor): drop your MP4, MOV, WebM, or MKV file, set your target volume multiplier or decibel boost, and process locally via FFmpeg.wasm while copying the video stream without quality loss. Your settings are remembered locally for repeat clips, and Batch Mode lets you process multiple files with one-click Download All.
+
+### Batch Compress or Convert Videos Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/batch-compress-or-convert-videos-offline
+ClipSafe's Batch Queue mode lets you compress, convert, trim, or filter multiple videos sequentially inside your browser with zero uploads: open any batch-enabled tool such as /app/convert or /app/volume, toggle Batch Mode, drop multiple files into the queue, click Process Batch to run local FFmpeg.wasm with per-file progress and size delta readouts, then click Download All (N) to save every finished file or Clear Completed to keep your queue tidy.
+
+### Convert M4V or FLV to MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-m4v-or-flv-to-mp4-in-browser
+ClipSafe converts unencrypted M4V and legacy Flash FLV videos to universal MP4 (H.264/AAC) directly in your browser at /app/convert with zero uploads: drop your .m4v or .flv file, select MP4 as the target format, and run local FFmpeg.wasm to transcode or remux into a modern MP4 that plays smoothly on iPhone, Android, Windows, macOS, and social platforms—even offline.
+
+### Export Video with One-Click YouTube, TikTok & Discord Presets
+URL: https://clipsafe-edit.vercel.app/guides/export-video-for-youtube-tiktok-discord-presets
+ClipSafe's Export dialog includes one-click export profiles for YouTube 1080p (1920x1080 H.264 MP4), TikTok / Reels 9:16 (1080x1920 vertical H.264 MP4 with center-crop framing), Discord 10 MB (duration-aware target video & audio bitrate automatically sized under Discord's 10 MB upload cap), Podcast Audio (192 kbps MP3), and Lossless Audio (48 kHz 16-bit PCM WAV)—complete with a live Estimated Size readout that updates as you change duration, In/Out range, resolution, or quality.
+
+### Extract Lossless WAV Audio from Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-lossless-wav-audio-from-video-free
+ClipSafe lets you extract uncompressed lossless WAV (48 kHz, 16-bit stereo PCM) from any video directly in your browser without uploading files: open /editor (or /app/audio), trim to your desired In/Out range, adjust track or clip gain and fades if needed, pick the Lossless Audio (WAV) export preset, preview the exact estimated file size, and render locally with FFmpeg.wasm.
+
+### Trim Video Frame by Frame in Your Browser (Exact Timecodes)
+URL: https://clipsafe-edit.vercel.app/guides/trim-video-frame-by-frame-in-browser
+ClipSafe supports frame-accurate video trimming in both the standalone /app/trim tool and the full /editor Inspector: type human-friendly timecodes like 1:23.5 or 00:01:23, fine-tune boundaries with ±0.5s quick-nudge buttons or 1-frame (1/fps) Inspector steppers for Start Time, Duration, and Trim Start, preview the exact selection, and export locally with either instant stream copy or frame-accurate H.264 re-encoding.
+
+### Convert 3GP or WMV to MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-3gp-or-wmv-to-mp4-privately-offline
+ClipSafe converts legacy 3GP (old mobile phone video) and WMV (Windows Media Video) files to universal H.264/AAC MP4 directly inside your browser via FFmpeg.wasm without uploading anything to a server: open /app/convert, drop your .3gp or .wmv file (or batch queue multiple legacy files), choose MP4 (H.264), and save modern MP4 videos that play on iPhone, Android, macOS, Windows, and social platforms.
+
+### Change Video Frame Rate (24, 25, 30, 60 FPS) in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/change-video-frame-rate-fps-24-30-60-online
+ClipSafe lets you change video frame rate to 24, 25, 30, or 60 FPS directly in your browser without uploading files. Use the standalone Frame Rate tool (/app/framerate) for quick single-file FPS conversion, or open Project Settings in the multi-track Editor (/editor) to lock your entire timeline, frame-step nudging, and FFmpeg export to 24, 25, 30, or 60 FPS.
+
+### Resize Video for Instagram Square (1:1) & Portrait (4:5 / 9:16)
+URL: https://clipsafe-edit.vercel.app/guides/resize-video-for-instagram-square-and-portrait
+ClipSafe's Resize & Crop tool (/app/resize) includes one-click social resolution presets for Instagram Square (1080×1080), Instagram 4:5 (1080×1350), TikTok / Reels (1080×1920), YouTube 1080p (1920×1080), and HD 720p (1280×720). Pick Fit (Pad) to keep the entire frame with custom background bars or Fill (Crop) to center-crop without distortion, all processed locally via FFmpeg.wasm with H.264 even-safe dimensions.
+
+### Convert MKV or WebM to MP3 Audio Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-mkv-or-webm-to-mp3-audio-offline
+ClipSafe converts MKV and WebM videos into standard MP3 audio files directly inside your browser using WebAssembly FFmpeg.wasm. Open the Format Converter (/app/convert), drop your .mkv or .webm file, choose MP3 as the output format, and download the extracted audio track locally with zero server uploads.
+
+### Create Split-Screen or Picture-in-Picture (PiP) Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-split-screen-or-pip-video-in-browser
+In ClipSafe's multi-track Editor (/editor), you can create split-screen comparisons or Picture-in-Picture (PiP) webcam overlays completely offline. Import both videos into the searchable Media Bin, place them on separate video tracks (V1 and V2), adjust each clip's Scale and X/Y Position in the Inspector (or drag directly on the preview canvas), and export to MP4 locally via FFmpeg.wasm.
+
+### Add Lower Third Titles, Title Cards & Callout Badges to Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-lower-third-titles-to-video-online-free
+ClipSafe lets you add professional lower thirds, title cards, subtle captions, callout badges, and end-screen CTAs directly in your browser without uploading footage. Open the multi-track Editor (/editor), click any one-click preset in Effects & Tools → Quick-Add Titles to insert a 4-second styled text clip at your playhead, double-click the canvas to edit text inline, and export locally with FFmpeg.wasm.
+
+### Convert Video for iPhone & Android (Universal H.264 MP4) Locally
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-for-iphone-android-universal-mp4
+To make any video play reliably on iPhone, Android, Windows, macOS, and social apps, convert it to H.264 MP4 with yuv420p pixel format, AAC audio, and +faststart metadata. Open ClipSafe's Convert Video tool (/app/convert), choose the one-click Universal MP4 (H.264) compatibility preset, and convert locally in your browser without uploading your file.
+
+### Center, Align & Reset Video or Text Overlays in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/center-or-reposition-video-overlay-in-browser
+In ClipSafe's multi-track Editor (/editor), select any video, image, or text clip and open the Inspector's Transform section to snap it to Center (0%, 0%), Top, Bottom, Left, or Right—or click Reset Transform to restore position, scale, rotation, flip, and opacity to defaults in one undoable step. Combine vertical and horizontal alignment buttons (for example Bottom + Left) to position overlays cleanly inside the preview safe zones.
+
+### Convert TS or VOB Video to MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-ts-or-vob-to-mp4-privately-offline
+ClipSafe converts MPEG-TS (.ts) transport streams and DVD (.vob) files into modern H.264 + AAC MP4 videos directly in your browser using FFmpeg.wasm. Open Convert Video (/app/convert), drop your .ts or .vob file, pick the Universal MP4 (H.264) preset, and save a clean yuv420p +faststart MP4 without uploading private recordings to any server.
+
+### Color Grade Video in Your Browser Free (One-Click Look Presets)
+URL: https://clipsafe-edit.vercel.app/guides/color-grade-video-in-browser-free
+ClipSafe lets you color grade videos directly in your browser without uploading footage. Open the multi-track Editor (/editor), select any video or image clip, and click a one-click Color Look preset in the Inspector (Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight) or click Reset Color to clear color filters while preserving non-color effects.
+
+### Fade Audio In and Out of Video Online Free (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/fade-audio-in-and-out-of-video-online
+ClipSafe lets you fade audio in and out of any video or audio clip directly in your browser with zero uploads. Open the multi-track Editor (/editor), select a video or audio clip, and use the Inspector's Audio & Fades quick presets (Podcast Voice, Background Music, Smooth Fades, Reset Audio) or fine-tune Fade In / Fade Out sliders—automatically clamped to safe clip duration bounds and exported via FFmpeg afade.
+
+### Make a Discord GIF from Video Under 10 MB in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/make-discord-gif-from-video-under-10mb
+ClipSafe's browser-local GIF Maker (/app/gif-maker) turns any MP4, MOV, or WebM clip into a Discord-ready animated GIF under 10 MB without uploading your video. Choose the one-click Discord Sticker (15 fps, 480px) or Tiny Share (10 fps, 320px) preset, check the live Estimated GIF size readout, and export a sharp 2-pass palette GIF completely offline.
+
+### Convert OGV or MPEG Video to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-ogv-or-mpeg-to-mp4-privately-offline
+ClipSafe converts Ogg Video (.ogv) and MPEG (.mpeg / .mpg) files into Universal MP4 (H.264 + AAC + yuv420p) directly inside your browser using FFmpeg.wasm. Open /app/convert, drop your .ogv or .mpeg file, keep the one-click Universal MP4 (H.264) preset selected, and download a modern MP4 that plays on iPhone, Android, QuickTime, and every web browser—with zero uploads.
+
+### Make Slow-Motion Video in Your Browser Free (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/make-slow-motion-video-in-browser-free
+ClipSafe lets you make slow-motion videos (0.25x or 0.5x) directly in your browser without uploading footage. Open Speed Change (/app/speed-change) to click the 0.5x Slow-Mo preset with a live projected output duration readout, or select any clip in the Multi-Track Editor (/editor) and use Inspector → Speed Presets (0.25x–4x), which proportionally rescales timeline clip duration and chains FFmpeg atempo filters automatically.
+
+### Create a Timelapse or Hyperlapse Video Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-timelapse-or-hyperlapse-video-offline
+ClipSafe creates 2x timelapses and 4x hyperlapses completely offline inside your browser using local FFmpeg.wasm. Open Speed Change (/app/speed-change) to pick one-click 1.5x Fast, 2x Timelapse, or 4x Hyperlapse presets with a live Output duration readout, or use Timelapse (/app/timelapse) for 4x–32x acceleration and the Multi-Track Editor (/editor) for per-clip speed presets with automatic duration rescaling.
+
+### Remove Gaps Between Video Clips on Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/remove-gaps-between-video-clips-on-timeline
+In ClipSafe's Multi-Track Editor (/editor), select any clip and open Inspector → Timing & Trim to click Close Gap (which shifts the selected clip and all downstream clips on that track left to remove the empty space before it) or Close Track Gaps (which packs every clip on the track sequentially starting at 0:00 in chronological order). Both actions record a single Undo/Redo snapshot and automatically skip locked tracks.
+
+### Convert MTS or M2TS (AVCHD) to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-mts-or-m2ts-to-mp4-privately-offline
+ClipSafe converts camcorder AVCHD .mts and .m2ts transport-stream files into universal H.264/AAC MP4 directly inside your browser using local FFmpeg.wasm. Open Convert Video (/app/convert), drop your .mts or .m2ts file, choose the Universal MP4 (H.264) compatibility preset, and export locally with zero uploads, no accounts, and no watermarks.
+
+### Add Smooth Transitions Between Video Clips Online (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/add-smooth-transitions-between-video-clips-online
+ClipSafe lets you add smooth FFmpeg xfade transitions between video clips directly in your browser with zero server uploads. Open the Multi-Track Editor (/editor), select a clip, choose a Transition In or Out (Dissolve, Fade Black, Wipe, Slide, Zoom, Circle Open), pick a quick duration preset (0.3s, 0.5s, 1.0s, or 1.5s), and click Apply to Track to apply the same transition and safely clamped duration to every visual clip on that track in one undoable step.
+
+### Crop Video Without Losing Quality in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/crop-video-without-losing-quality-in-browser
+ClipSafe's standalone Crop Video tool (/app/crop) lets you crop videos directly in your browser without uploading files or introducing blurry upscaling. Drop any video, click a one-click aspect preset (16:9 YouTube, 9:16 TikTok/Reels, 1:1 Square, 4:5 Portrait, or 4:3 Classic) to automatically calculate the largest centered even-pixel crop from your video's native resolution, verify the live Output resolution readout (e.g., Output: 1080×1080 (1:1)), and export locally with low-CRF H.264/WebM encoding.
+
+### Extract High-Quality Audio from MP4 Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-high-quality-audio-from-mp4-offline
+ClipSafe extracts high-quality audio from MP4, MOV, WebM, and MKV videos completely offline inside your browser. Open Audio Only Export (/app/audio-only-export) or Audio Tools (/app/audio), choose MP3 (128k–320k), uncompressed lossless WAV (pcm_s16le), FLAC, AAC/M4A, or OGG with 44.1 kHz or 48 kHz sample rate, and export instantly via local FFmpeg.wasm with zero uploads or watermarks.
+
+### Edit 4K Video Privately in Your Browser Without Uploading
+URL: https://clipsafe-edit.vercel.app/guides/edit-4k-video-privately-in-browser-without-uploading
+ClipSafe lets you edit large HD and 4K videos privately in your browser without waiting for multi-gigabyte cloud uploads. Open the Multi-Track Editor (/editor) to import local clips directly into browser memory and IndexedDB, jump across long timelines instantly with Find Clip or Chapter (Ctrl/Cmd+Shift+F), apply transitions, speed presets, and color looks, and export locally via FFmpeg.wasm with proactive large-file memory guards and zero watermarks.
+
+### Ripple Trim & Cut Video with Keyboard Shortcuts in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts
+ClipSafe's browser-based AI Video Editor (/editor) brings desktop NLE top-and-tail trimming shortcuts to the web with zero uploads. Position the playhead inside any unlocked clip and press Q to ripple-trim the clip start to the playhead (closing the gap automatically), W to ripple-trim the clip end to the playhead, or [ and ] to trim start/end in place without shifting downstream clips. Pair Q/W with J/K/L shuttle playback, S to split, Shift+Del to ripple delete, and Ctrl/Cmd+Z for instant single-step undo.
+
+### Batch Edit Multiple Video Clips in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/batch-edit-multiple-video-clips-in-browser
+ClipSafe's multi-track Video Editor (/editor) includes a dedicated Multi-Clip Selection inspector card for batch editing without uploading footage. Hold Shift or Ctrl/Cmd and click multiple clips (or press Ctrl/Cmd+A to select all unlocked clips) to view the selected clip count and combined duration, then bulk Mute/Unmute All, Disable/Enable All (Shift+E), apply Color Labels, Paste Copied Attributes (Ctrl/Cmd+Shift+V), Delete Selected, or Ripple Delete—each recorded as a single undoable history step.
+
+### Convert Video to Podcast MP3 or Lossless WAV Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-podcast-mp3-or-wav-offline
+ClipSafe's Extract Audio tool (/app/audio) and Audio Only Export (/app/audio-only-export) convert video recordings into podcast-ready audio completely offline using FFmpeg.wasm. Drop any MP4, MOV, WebM, or MKV file, select a one-click preset—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—verify the live estimated output size readout before encoding, and download your audio file with zero server uploads.
+
+### Split & Rearrange Video Scenes Without Uploading
+URL: https://clipsafe-edit.vercel.app/guides/split-and-rearrange-video-scenes-without-uploading
+ClipSafe's browser-based Video Editor (/editor) lets you split a long video into individual scenes, remove bad takes, rearrange segments, and export a seamless MP4 or WebM without uploading your footage. Press S to split at the playhead, Q or W to ripple-trim clip starts and ends, drag scenes into a new order, click Close Track Gaps to pack every clip cleanly from 0:00, and add smooth xfade transitions between rearranged scenes.
+
+### Multi-Track Video Editor in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/multi-track-video-editor-in-browser-no-upload
+ClipSafe's browser-based Multi-Track Video Editor (/editor) lets you layer unlimited video, B-roll, audio, and text tracks locally using FFmpeg.wasm without uploading a single byte. Use track locking, per-track volume mixing (0%–200%), Split All Unlocked Tracks at Playhead (Ctrl/Cmd+Shift+K), Select Clips Forward (Alt+A), ripple trimming (Q/W), and local IndexedDB workspace autosave to edit complete productions privately.
+
+### Split All Video & Audio Tracks at Once in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/split-all-video-and-audio-tracks-at-once-online
+In ClipSafe's browser Video Editor (/editor), pressing Ctrl/Cmd+Shift+K runs Split All Unlocked Tracks at Playhead. Every unlocked video, audio, image, and text clip spanning the playhead is split cleanly at the exact same timestamp—preserving speed, trim offsets, filters, transforms, and color labels—recorded as a single undoable snapshot while automatically skipping any locked track.
+
+### Merge MP4 Clips Without Re-Encoding (Free & Private)
+URL: https://clipsafe-edit.vercel.app/guides/merge-mp4-clips-without-re-encoding-free
+ClipSafe's Merge Videos tool (/app/merge) joins multiple MP4 clips directly in your browser using FFmpeg.wasm with zero uploads. When all queued clips share the same resolution and container format, you can uncheck Safe normalize & re-encode to run instant lossless FFmpeg concat stream copy (-c copy) while monitoring total clip count, combined duration, total file size, and active encoding mode in the live status summary.
+
+### Check Browser Storage & Edit Offline Video Safely
+URL: https://clipsafe-edit.vercel.app/guides/check-browser-storage-and-edit-offline-video-safely
+ClipSafe stores your video projects and imported media locally in browser IndexedDB so you can edit completely offline. Open Project Settings in the Video Editor (/editor) to inspect the Local Storage & Project Diagnostics panel, which queries navigator.storage.estimate() for live browser storage quota usage alongside your project's total media size, online vs offline media count, and video/audio/image/text clip breakdown.
+
+### Export SRT & VTT Sidecar Subtitles from Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-srt-and-vtt-subtitles-from-video-in-browser
+ClipSafe lets you export clean .SRT and .VTT sidecar subtitle files directly from the browser without uploading your video: open /editor, generate captions locally with on-device Whisper (or import existing captions), edit wording or remove fillers, and click Download .SRT or Download .VTT inside the Export Modal alongside your rendered MP4 or WebM video.
+
+### Normalize Podcast & YouTube Audio to -14 / -16 LUFS Offline
+URL: https://clipsafe-edit.vercel.app/guides/normalize-podcast-and-youtube-audio-lufs-offline
+ClipSafe normalizes podcast and YouTube audio offline using FFmpeg.wasm EBU R128 loudnorm: open /app/volume-normalize (or /app/loudnorm for full LRA control), drop your video or audio file, select YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS), verify the live loudness readout, and process locally while stream-copying video untouched.
+
+### Nudge & Sync Video and Audio Clips Frame-by-Frame in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/nudge-and-sync-video-audio-clips-frame-by-frame
+ClipSafe's browser-based Multi-Track Editor (/editor) supports frame-accurate multi-clip nudging with keyboard shortcuts: select one or more clips on unlocked tracks and press Shift+, or Shift+. to nudge by ±1 frame (matched to your project's 24/25/30/60 FPS), or Alt+, / Alt+. to nudge by ±1 second, with automatic zero-clamping, locked-track protection, and single-step undo.
+
+### Convert OGG or FLAC Audio & Video Locally in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-ogg-or-flac-audio-and-video-locally-in-browser
+ClipSafe converts OGG and FLAC files locally in your browser via FFmpeg.wasm with zero uploads: open /app/convert (for video containers like OGV/MP4/WebM) or /app/audio (for MP3/M4A/WAV audio presets), drop your local file, pick a target preset, and download the converted output directly from browser memory.
+
+### Add Punch-In Zoom Jump Cuts to Talking-Head Videos in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser
+ClipSafe lets you add smooth talking-head punch-in jump cuts directly in your browser without uploading your footage: open /editor, press S to split around pauses, jump between clip edit boundaries with ArrowUp / ArrowDown (or Home / End), and click 115% Punch-In or 130% Close-Up in the Inspector Scale section with single-step undo.
+
+### Add Smooth Audio Fade In and Fade Out Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-smooth-audio-fade-in-and-fade-out-offline-in-browser
+ClipSafe adds smooth audio fade-ins and fade-outs offline inside your browser without uploading files: open /app/audio-fade, drop your MP4, MOV, WebM, MP3, or WAV file, choose a one-click preset (Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only), verify the live fade summary, and export locally with FFmpeg afade.
+
+### Blur Sensitive Info in Screen Recordings Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/blur-sensitive-info-in-screen-recordings-privately
+Never upload a screen recording containing sensitive data just to blur it: open ClipSafe's /app/blur (full-frame blur) or /app/object-blur (targeted rectangular region blur), pick a preset like Privacy Blur or Heavy Censorship, preview the blur live in your browser, and render locally with FFmpeg.wasm.
+
+### Convert ASF or RMVB Video to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-asf-or-rmvb-to-mp4-privately-offline
+ClipSafe converts legacy .asf (Advanced Systems Format) and .rmvb (RealMedia Variable Bitrate) videos to universal H.264/AAC MP4 completely offline in your browser: open /app/convert, drop your .asf or .rmvb file, pick the Universal MP4 (H.264) preset, and export locally with FFmpeg.wasm—no uploads or desktop installs required.
+
+### Adjust Video Overlay Opacity and Transparency in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/adjust-video-overlay-opacity-and-transparency-in-browser
+ClipSafe lets you control video, image, and text overlay transparency directly in your browser without uploading footage: open /editor, select any visual clip on an upper track, and click 25%, 50%, 75%, or 100% in the Inspector Opacity preset row (or drag the 0–100% slider) with single-step undo and instant live preview.
+
+### Clean Microphone Hum and Background Noise from Podcasts Offline
+URL: https://clipsafe-edit.vercel.app/guides/clean-microphone-hum-and-background-noise-from-podcasts-offline
+ClipSafe removes microphone hum and background room noise from podcasts and videos completely offline in your browser: open /app/noise-gate, drop your MP4, MOV, MP3, or WAV file, choose Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB), verify the live status readout, and process locally with FFmpeg.wasm.
+
+### Rotate Sideways iPhone and Android Videos 90° / 270° Locally
+URL: https://clipsafe-edit.vercel.app/guides/rotate-sideways-iphone-and-android-videos-90-degrees-locally
+ClipSafe fixes sideways or upside-down iPhone and Android recordings directly in your browser without uploading a single byte: open /editor, select your clip, and click 0°, 90°, 180°, or 270° in the Inspector Rotation preset row (with single-step undo), or use /app/rotate for one-click standalone transposition.
+
+### Convert MPG or DivX Video to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-mpg-or-divx-to-mp4-privately-offline
+ClipSafe converts legacy .mpg (MPEG-1/MPEG-2) and .divx (DivX/Xvid MPEG-4) videos to universal H.264/AAC MP4 100% locally in your browser: open /app/convert, drop your .mpg or .divx file, pick the Universal MP4 (H.264) preset, and transcode privately offline with FFmpeg.wasm.
+
+### Sharpen Blurry Video Online Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/sharpen-blurry-video-online-privately-in-browser
+To sharpen a blurry video without uploading it to a server, open ClipSafe's /app/sharpen tool, pick a one-click preset (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), fine-tune the unsharp mask amount and kernel size (3×3, 5×5, or 7×7), and export locally using in-browser FFmpeg.wasm.
+
+### Add a Cinematic Vignette to Video Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/add-cinematic-vignette-to-video-privately-offline
+Open ClipSafe's /app/vignette tool, drop your video locally, pick one of 4 accessible presets (Subtle Film, Cinema Focus, Dramatic, or Bright Halo), adjust the angle strength in radians if needed, and export an even-dimension MP4 or WebM directly in your browser without uploading.
+
+### Snap and Align Video Clips to the Playhead in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/snap-and-align-video-clips-to-playhead-in-browser
+In ClipSafe's /editor, park the playhead at your target beat or edit point, select the clip you want to align, and click Move to Playhead in the Inspector Timing & Trim section. The clip snaps cleanly to the rounded playhead timestamp in a single undoable step while respecting locked tracks.
+
+### Organize a Multi-Track Video Timeline with Locked and Hidden Tracks
+URL: https://clipsafe-edit.vercel.app/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks
+In ClipSafe's /editor, toggle individual track lock and eye visibility icons on each track header to protect finished cuts or isolate layers during review. Whenever you need to reset the whole timeline, open the Toolbar Overflow Menu and click Unlock All Tracks or Show All Tracks—both actions record a single undo snapshot.
+
+### Shift Video Hue & Rotate the Color Wheel Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/shift-video-hue-and-color-wheel-online-privately
+To shift a video's hue without uploading it to a cloud server, open ClipSafe's /app/hue-shift tool, pick a one-click preset (Warm Shift, Cool Teal, Cyber Neon, or Color Invert) or drag the -180° to +180° Hue Rotation and Saturation sliders, verify the live preview and status summary, and export locally with FFmpeg.wasm.
+
+### Balance Video Shadows and Midtones Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/balance-video-shadows-and-midtones-color-privately-in-browser
+To adjust RGB color balance in video shadows and midtones without uploading footage, open ClipSafe's /app/color-balance tool, select one of 4 presets (Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange) or fine-tune Shadow/Midtone Red, Green, and Blue sliders, and render locally in your browser.
+
+### Select All Clips on a Track & Jump to Clip Start or End in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/select-all-clips-on-video-track-and-jump-to-clip-edges
+In ClipSafe's /editor Inspector (Timing & Trim section), click Jump to Start or Jump to End to snap the playhead to the exact start or end timestamp of the selected clip, or click Select Track Clips to select every clip on that unlocked track in timeline order for bulk muting, disabling, color labeling, or deletion.
+
+### Clean Up and Remove Empty Tracks in Your Browser Video Timeline
+URL: https://clipsafe-edit.vercel.app/guides/clean-up-empty-tracks-in-browser-video-timeline
+To remove unused empty tracks in ClipSafe's /editor, open the Toolbar Overflow Menu and click Remove Empty Tracks. ClipSafe removes all unlocked tracks containing zero clips in a single undoable history snapshot, while preserving locked tracks and always keeping at least one track.
+
+### Equalize Video Audio with a 5-Band EQ Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/equalize-video-audio-5-band-eq-online-privately
+Open ClipSafe's /app/equalizer tool, drop your video or audio file, and click a one-click preset—Voice Clarity, Bass & Sparkle (V-Shape), Warm Radio, or Flat Neutral—or adjust the 60 Hz, 230 Hz, 1 kHz, 3.5 kHz, and 12 kHz sliders. ClipSafe processes the audio locally in your browser with zero file uploads.
+
+### Compress Video Audio Dynamic Range Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/compress-video-audio-dynamic-range-online-privately
+Open ClipSafe's /app/compressor tool, drop your video or audio file, and choose a one-click preset—Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter—to automatically configure threshold, ratio, attack, release, and makeup gain. Processing runs 100% locally in your browser with zero uploads.
+
+### Set Your In/Out Export Range to a Single Clip in One Click
+URL: https://clipsafe-edit.vercel.app/guides/set-in-out-export-range-to-single-clip-in-browser
+Select any clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Set In/Out Range. ClipSafe snaps both the timeline In and Out points to that clip's exact start and end timestamps in a single undoable action, ready for loop playback or In/Out range export.
+
+### Re-Enable All Bypassed Clips in Your Browser Video Timeline
+URL: https://clipsafe-edit.vercel.app/guides/re-enable-all-bypassed-clips-in-browser-video-timeline
+To re-enable all bypassed clips in ClipSafe's /editor, open the Toolbar Overflow Menu and click Enable All Bypassed Clips. ClipSafe restores every disabled clip on unlocked tracks in a single undoable history snapshot while leaving locked tracks untouched.
+
+### Reset Clip Trim to Full Source Duration in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-clip-trim-to-full-duration-in-browser-video-editor
+Select a trimmed video or audio clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Reset Trim. ClipSafe restores trimStart to 0s and expands the clip duration back to its full speed-adjusted source media length in a single undoable snapshot.
+
+### Invert Clip Selection for Instant Multi-Track Batch Cleanup
+URL: https://clipsafe-edit.vercel.app/guides/invert-clip-selection-batch-cleanup-browser-video-timeline
+Select the clip or clips you want to preserve on ClipSafe's /editor timeline, open the Editor Tools overflow menu, and click Invert Clip Selection. ClipSafe immediately selects every other clip on unlocked tracks so you can batch-mute, disable, recolor, or delete them in one step.
+
+### Shift Video & Audio Pitch by Semitones Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/shift-video-audio-pitch-semitones-online-privately
+Open ClipSafe's Pitch Shift tool at /app/pitch-shift, drop your video or audio file, pick a one-click preset (Deep Voice -5 st, Warm Baritone -2 st, Subtle Bright +2 st, or Chipmunk +7 st) or dial any semitone offset from -12 to +12, and export locally with FFmpeg.wasm—preserving original playback duration with zero uploads.
+
+### Add Echo & Reverb to Video Audio Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-echo-and-reverb-to-video-audio-online-privately
+Open ClipSafe's Echo & Reverb tool at /app/echo, drop your video or audio file, select one of four studio presets (Slapback Studio, Medium Room, Large Hall, or Canyon Repeat) or customize delay, decay, and output mix, and export locally via FFmpeg.wasm without re-encoding video.
+
+### Reset All Clip Speeds & Select Bypassed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's /editor toolbar and choose Reset All Clip Speeds to restore every non-1x clip on unlocked tracks back to 1x speed (with proportionally recalculated timeline durations) in a single undoable snapshot, or click Select Bypassed Clips to highlight every disabled clip chronologically for bulk enable, re-labeling, or deletion.
+
+### Set Exact Clip Volume Levels (0% to 200%) in One Click
+URL: https://clipsafe-edit.vercel.app/guides/quick-clip-volume-presets-browser-video-editor
+Select any video or audio clip on ClipSafe's /editor timeline, open the Inspector Audio & Fades section, and click one of the Quick Volume preset buttons (0%, 50%, 100%, 150%, or 200%). Choosing a level above 0% automatically unmutes the clip and records a single undoable snapshot.
+
+### Remove Harsh Vocal Sibilance with Browser De-Esser — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately
+Open ClipSafe's /app/de-esser tool, drop your video or audio file, and click one of 4 one-click presets (Subtle Broadcast 6.4 kHz, Male Voice 5.8 kHz, Female Voice 7.2 kHz, or Heavy Sibilance 6.5 kHz). ClipSafe applies targeted FFmpeg bell EQ attenuation locally in your browser while copying your video stream untouched.
+
+### Denoise Grainy & Low-Light Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/denoise-grainy-low-light-video-online-privately
+Open ClipSafe's /app/denoise tool, drop your noisy video, and pick one of 4 presets: Light Clean, Balanced 3D, Heavy Low-Light (fast hqdn3d spatial-temporal denoising), or Studio NL-Means (high-detail Non-Local Means). Confirm your active algorithm and strength in the live status readout, then export locally with zero uploads.
+
+### Clear All Clip Filters & Unmute All Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). When any unlocked clip has active filters, click Clear All Clip Filters to strip every filter in one undoable snapshot. When any unlocked clip is muted, click Unmute All Clips to restore audio on those clips while leaving locked tracks untouched.
+
+### Apply Quick Fade In & Fade Out Presets (0s, 0.5s, 1s, 2s) in One Click
+URL: https://clipsafe-edit.vercel.app/guides/quick-fade-in-and-fade-out-presets-browser-video-editor
+Select any video or audio clip on the ClipSafe timeline (/editor), scroll to the Inspector Audio & Fades section, and click 0s, 0.5s, 1s, or 2s under Fade In or Fade Out. ClipSafe automatically clamps fade lengths to half of the clip duration (duration / 2), records a single undo snapshot, and applies matching FFmpeg afade filters on export.
+
+### Boost Treble & Vocal Clarity in Video Audio Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/boost-treble-and-vocal-clarity-in-video-audio-online-privately
+Open ClipSafe's /app/treble-boost tool, drop your video or audio file, and select one of 4 presets: Vocal Presence (+5 dB at 3.5 kHz), Podcast Clarity (+4 dB at 4.5 kHz), Sparkle & Air (+8 dB at 6 kHz), or Tame Harshness (-5 dB at 5 kHz). Verify your gain and shelf frequency in the live status readout and export locally without re-encoding video.
+
+### Convert Video to Black & White Monochrome Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-black-and-white-monochrome-online-privately
+Open ClipSafe's /app/bw tool, load your video, and pick one of 4 curated monochrome presets: Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary. Fine-tune contrast, brightness, and optional film grain with live preview and status readout, then export locally in your browser via FFmpeg.wasm.
+
+### Select All Clips with the Same Color Label in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-by-color-label-in-browser-video-editor
+Select any color-labeled clip in ClipSafe's timeline editor (/editor), open the Inspector's Color Label section, and click Select Same Color. ClipSafe immediately selects every unlocked clip sharing that color label in chronological timeline order, skipping locked tracks without adding an undo entry.
+
+### Clear All Clip Color Labels Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-clip-color-labels-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Clear All Color Labels. ClipSafe clears color labels from every unlocked clip in one undoable step, preserves labels on locked tracks, and announces the cleared clip count via a polite live region.
+
+### Widen Stereo Audio Soundstage in Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/widen-stereo-audio-soundstage-in-video-online-privately
+Open ClipSafe's /app/stereo-widen tool, drop your video or audio file, and pick one of 4 curated stereo presets: Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×). Check the polite live status readout for width, L/R balance, and bitrate, then export locally via FFmpeg.wasm with the video stream copied untouched.
+
+### Add a Sepia Tone Filter to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-sepia-tone-filter-to-video-online-privately
+Open ClipSafe's /app/sepia tool, load your video, and click one of 4 curated sepia presets: Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment. Inspect the real-time preview and polite live status readout, then export locally in your browser via FFmpeg.wasm with zero uploads.
+
+### Clear All Transitions & Reset All Clip Transforms in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-transitions-and-reset-transforms-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Transitions or Reset All Clip Transforms. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.
+
+### Select All Clips with Filters Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-filters-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Filters. ClipSafe selects every unlocked clip with one or more active filters in chronological timeline order, skips locked tracks, keeps your undo stack untouched, and announces the selected count via a polite live region.
+
+### Fix Audio & Video Lip-Sync Delay Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/fix-audio-video-sync-delay-in-video-online-privately
+Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your video, choose one of 4 one-click presets (Bluetooth Sync -200 ms, Subtle Advance -100 ms, Slight Delay +100 ms, or Heavy Drift +300 ms) or fine-tune the millisecond slider, and export locally. ClipSafe copies the video stream untouched while shifting audio with FFmpeg WebAssembly—zero files ever leave your device.
+
+### Add Smooth Fade In & Fade Out to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-fade-in-and-fade-out-to-video-online-privately
+Open ClipSafe's Fade In / Out tool (/app/fade), drop your video, select one of 4 accessible presets (Quick Black 0.5s, Cinema Black 1.5s, White Flash 1.0s, or Fade Out Only 2.0s), and export locally. ClipSafe synchronizes visual and audio fades automatically via FFmpeg WebAssembly with zero cloud uploads.
+
+### Clear All Audio Fades & Reset All Clip Volumes in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Audio Fades or Reset All Clip Volumes. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.
+
+### Select All Muted & Zero-Volume Clips Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-muted-clips-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Muted Clips. ClipSafe selects every unlocked clip that is explicitly muted or set to 0% volume in chronological timeline order, skips locked tracks automatically, keeps your undo stack clean, and announces the selected count via a polite live region.
+
+### Change Audio Speed & Tempo Without Pitch Shift Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/change-audio-speed-and-tempo-without-pitch-shift-online-privately
+Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your audio or video file, pick one of 4 one-click presets (0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double) or adjust the tempo slider, and export locally. ClipSafe chains FFmpeg atempo filters in WebAssembly to preserve natural voice pitch while copying video streams untouched—zero files ever leave your device.
+
+### Invert Video Colors & Apply Film Negative Effects Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/invert-video-colors-negative-effect-online-privately
+Open ClipSafe's Invert / Negative tool (/app/invert), drop your video, choose one of 4 one-click presets (Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative) or adjust the mode and contrast slider, preview the effect in real time, and export locally via FFmpeg WebAssembly—zero files ever leave your device.
+
+### Select All Clips with Transitions or Modified Speed in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-transitions-and-speed-changes-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Transitions or Select Speed-Adjusted Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, skips locked tracks automatically, preserves your undo stack, and announces the selected count via a polite live region.
+
+### Close All Timeline Gaps Across Every Unlocked Track in One Click
+URL: https://clipsafe-edit.vercel.app/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Close All Timeline Gaps. ClipSafe packs every unlocked track's clips flush from 00:00 in chronological order in a single undoable snapshot, leaves locked tracks untouched, recalculates total project duration cleanly, and announces how many unlocked tracks were compacted.
+
+### Create Audio Visualizer Waveform & Spectrum Videos Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/create-audio-visualizer-waveform-spectrum-video-online-privately
+Open ClipSafe's Audio Visualizer tool (/app/audio-visualizer), load your MP3, WAV, M4A, or MP4 file locally, and pick one of 4 accessible presets—Podcast Waveform (16:9), Music Spectrum (1080p), Square Social Wave, or Static Waveform PNG. ClipSafe shows a live style, resolution, and color status readout and renders your MP4 video or PNG waveform directly in your browser with zero uploads.
+
+### Add Organic 16mm & 35mm Film Grain Texture to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately
+Open ClipSafe's Film Grain tool (/app/film-grain), load your MP4, MOV, or WebM video locally, and pick one of 4 curated presets—Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty. ClipSafe displays a live grain strength and character readout and applies FFmpeg temporal noise locally in your browser without uploading your footage.
+
+### Select All Text or Audio Clips by Type in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-text-and-audio-clips-by-type-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Text Clips or Select Audio Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.
+
+### Reset All Clip Trims Back to Full Source Duration in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-trims-to-full-duration-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe (/editor) and click Reset All Clip Trims. ClipSafe resets trimStart to 0 and restores each unlocked trimmed video or audio clip's duration to its speed-adjusted full source duration in one single-snapshot undoable action, skipping locked tracks, text clips, and still/freeze-frame images.
+
+### Reverse Audio Tracks in Video or Export Reversed MP3 Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/reverse-audio-track-in-video-or-mp3-online-privately
+Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop any audio or video file, and pick one of four one-click presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe runs FFmpeg's areverse filter 100% locally in your browser with zero server uploads.
+
+### Add RGB Glitch & Retro CRT Scanlines to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately
+Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop your video, and click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal. ClipSafe combines FFmpeg rgbashift, temporal static noise, contrast shaping, and optional CRT scanlines locally in your browser with a live parameter readout and zero uploads.
+
+### Select All Video or Image Clips by Type in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-video-and-image-clips-by-type-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Video Clips or Select Image Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.
+
+### Reset All Clip Opacities to 100% in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-opacities-to-full-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Opacities. ClipSafe restores opacity to 100% on every unlocked clip with modified opacity, preserves all transform settings (position, scale, rotation, flip), skips locked tracks, and records one undoable history snapshot.
+
+### Remove Green Screen (Chroma Key) from Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-green-screen-chroma-key-video-online-privately
+Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your video, choose one of 4 presets (Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key), fine-tune similarity, edge blend, and despill suppression, and export locally via WebAssembly FFmpeg with zero uploads.
+
+### Add Ken Burns Slow Zoom & Pan Motion to Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately
+Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your video clip, select one of 4 presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal), verify the motion style, zoom depth, and output resolution in the live status readout, and render locally with FFmpeg.wasm—no uploads.
+
+### Select Clips with Audio Fades or Trimmed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Audio Fades or Select Trimmed Clips. ClipSafe highlights every matching unlocked clip chronologically by start time and track order, skips locked tracks automatically, pushes zero undo snapshots, and announces the count via a polite live region.
+
+### Reset All Clip Rotations to 0° in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-rotations-to-zero-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Rotations. ClipSafe resets transform.rotation to 0° on every unlocked clip with a non-zero rotation (> 0.005°), preserves position, scale, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Add Tilt Shift Miniature Effect to Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-tilt-shift-miniature-effect-to-video-online-privately
+Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV, or WebM video, choose one of 4 one-click presets (City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus) or fine-tune Focus Band Center, Sharp Band Height, Blur Radius, and Toy Saturation Boost, and export locally with zero cloud uploads.
+
+### Make a Boomerang Forward-and-Reverse Loop Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/make-boomerang-loop-video-online-privately
+Open ClipSafe's Boomerang tool (/app/boomerang), load your short clip, pick one of 4 one-click presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop) or tune Bounce Cycles (1–5) and Bounce Speed (0.5×–3×), check the live projected duration readout, and export locally with zero cloud uploads.
+
+### Select Clips with Modified Opacity or Scale in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-modified-opacity-and-scale-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Modified Opacity or Select Clips with Modified Scale. ClipSafe selects all matching clips on unlocked tracks sorted chronologically (by timeline start, track order, then ID), skips locked tracks, emits a polite screen-reader announcement, and never pushes an undo snapshot.
+
+### Reset All Clip Scales to 100% in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-scales-to-100-percent-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Scales. ClipSafe resets transform.scale to 1 (100%) on every unlocked clip whose scale differs from 1 by more than 0.005, preserves X/Y position, rotation, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Add Temporal Motion Blur to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-temporal-motion-blur-to-video-online-privately
+Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your video locally, and pick one of 4 accessible presets—Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (lighten tblend), or Dreamy Screen Glow (screen tblend). ClipSafe shows a live status readout and renders your motion-blurred MP4/WebM entirely on your device with zero uploads.
+
+### Create Silky 60fps Slow Motion Video with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-silky-60fps-slow-motion-video-presets-online-privately
+Open ClipSafe's Slow Motion tool (/app/slow-motion), drop in your clip locally, and select one of 4 accessible presets: Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25× (60fps frame-blended, muted), or Gentle 0.75×. ClipSafe previews the exact speed, frame-blending mode, audio setting, and projected output duration in a polite live status readout before encoding 100% locally via FFmpeg.wasm.
+
+### Select Clips with Modified Position or Rotation in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-modified-position-and-rotation-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Clips with Modified Position or Select Clips with Modified Rotation. ClipSafe selects every matching unlocked clip sorted chronologically by timeline start time and track order, skips locked tracks, announces the selected count via a polite live region, and leaves your undo stack untouched.
+
+### Reset All Clip Positions to Center in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-positions-to-center-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Positions. ClipSafe resets transform.x and transform.y to 0 on every unlocked clip whose X or Y offset exceeds 0.005, preserves scale, rotation, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Apply a Duotone Color Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-duotone-color-effect-to-video-online-privately
+Open ClipSafe's Duotone tool (/app/duotone), drop your video locally, and select one of 4 accessible presets—Cyber Neon (Cyber Purple & Cyan, 1.35× contrast), Sunset Poster (Sunset Navy & Orange, 1.30×), Emerald Gold (1.25×), or Crimson Print (1.45×). ClipSafe displays a live status readout and renders your duotone MP4/WebM directly on your device with zero uploads.
+
+### Create 4×–32× Fast Timelapse Video with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-fast-timelapse-video-presets-online-privately
+Open ClipSafe's Timelapse tool (/app/timelapse), load your recording locally, and pick one of 4 accessible presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. ClipSafe shows a polite live status readout with projected output duration and renders your accelerated video locally via FFmpeg.wasm with zero uploads.
+
+### Select Flipped Clips Chronologically in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-flipped-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Flipped Clips. ClipSafe highlights every unlocked clip where transform.flipH or transform.flipV is true, sorted chronologically by timeline start time, track order, and clip ID, skips locked tracks, leaves your undo history untouched, and announces the selected count via a polite live region.
+
+### Reset All Clip Flips & Clear All Chapters in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). Click Reset All Clip Flips to set transform.flipH and transform.flipV back to false across every flipped unlocked clip in one undoable snapshot while preserving x, y, scale, rotation, and opacity (skipping locked tracks). When your timeline has chapter markers, Clear All Chapters also appears in Editor Tools to remove all chapters in one undoable step.
+
+### Add a Night Vision Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-night-vision-effect-to-video-online-privately
+Open ClipSafe's standalone Night Vision tool (/app/night-vision), load your video locally, and pick one of 4 one-click presets—Clean Recon, Tactical Scope, Heavy Grain NVG, or Full-Frame Bright—or fine-tune Green Phosphor Gain, Sensor Grain, and Scope Vignette sliders while checking the live status readout. Click Process to render 100% on-device with zero uploads.
+
+### Create Freeze Frame Video Clips with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-freeze-frame-video-presets-online-privately
+Open ClipSafe's standalone Freeze Frame tool (/app/freeze-frame), load your video locally, set the exact Capture Timestamp, and choose one of 4 one-click presets—Quick Pause (2s), Cinema Hold (3s / 24fps), Title Card (5s / 30fps), or Smooth 60fps Hold (4s). The live status readout confirms the capture time, hold duration, output FPS, and total rendered frames before exporting 100% locally via FFmpeg.wasm.
+
+### Select Color-Labeled & Modified Volume Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Color-Labeled Clips (N) or Select Modified Volume Clips (N). ClipSafe highlights every matching unlocked clip chronologically by timeline start time, track order, and clip ID, skips locked tracks, shows a live matching count and toast confirmation, and leaves your undo history untouched.
+
+### Clear Timeline In/Out Export Range in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-in-out-export-range-browser-video-editor
+When an In point or Out point is active on ClipSafe's timeline (/editor), open the Editor Tools overflow menu and click Clear In/Out Range (or press Alt+X). ClipSafe clears both markers in a single undoable step, announces the change, and shows a toast confirmation so your next export covers the full timeline.
+
+### Add a Thermal Heat Map Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-thermal-heat-map-effect-to-video-online-privately
+Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video, and click one of 4 curated presets—Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—while checking the live status readout for palette and contrast tier. ClipSafe renders the false-color thermal video 100% locally in your browser via FFmpeg.wasm with zero uploads.
+
+### Upscale Video 2× Locally with Lanczos & Spline Presets
+URL: https://clipsafe-edit.vercel.app/guides/upscale-video-2x-lanczos-presets-online-privately
+Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your video, and choose one of 4 curated presets—1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail. The live status readout immediately shows your projected even-rounded output resolution, scaling kernel, and sharpening strength, and FFmpeg.wasm upscales your clip 100% locally with zero uploads.
+
+### Select Clips in Your In/Out Timeline Range in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-in-in-out-range-browser-video-editor
+Set an In point (I), Out point (O), or both in ClipSafe's timeline editor (/editor), then open Editor Tools and click Select Clips in In/Out Range (N). ClipSafe selects every unlocked clip overlapping the active range chronologically by start time, track order, and clip ID, skips locked tracks, displays a live matching count and toast confirmation, and leaves your undo history untouched.
+
+### Select & Clear Keyframed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-and-clear-keyframed-clips-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline editor (/editor) and choose Select Keyframed Clips (N) to highlight every unlocked clip that has at least one keyframe in chronological order (without pushing undo history), or click Clear All Keyframes (N) to strip animation keyframes from all unlocked clips while keeping locked tracks untouched.
+
+### Add a Cartoon & Cel-Shade Effect to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-cartoon-cel-shade-effect-to-video-online-privately
+Open ClipSafe's Cartoon / Cel Shade tool (/app/cartoon), drop your MP4, MOV, or WebM clip, pick one of 4 one-click presets—Comic Book (5 levels), Anime Cel (6 levels), Bold Pop Art (3 levels), or Soft Pastel (9 levels)—check the live status readout, and export locally via FFmpeg.wasm without uploading your video.
+
+### Deinterlace Video (YADIF) Privately with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/deinterlace-video-yadif-presets-online-privately
+Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced clip, choose one of 4 one-click presets—Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×)—verify the mode, field order, and frame scope in the live status readout, and export progressive video locally with zero uploads.
+
+### Select Clips at & Before the Playhead in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-at-and-before-playhead-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), position the playhead, open the toolbar overflow menu, and click Select Clips at Playhead (N) to select all unlocked clips spanning the playhead or Select Clips Before Playhead (N) to select all unlocked clips ending before the playhead—chronologically ordered, locked-track safe, and without adding undo history clutter.
+
+### Clear & Undo Timeline Beat Markers in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-and-undo-beat-markers-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Clear Beat Markers (N) whenever beat markers are active. ClipSafe clears all beat markers and resets BPM in a single undoable history snapshot so you can restore them instantly with Ctrl/Cmd+Z.
+
+### Turn Any Video into a Pencil Sketch Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/turn-video-into-pencil-sketch-online-privately
+Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), drop your video file, choose one of 4 one-click presets—Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—verify the line detail and darkness tier in the live status readout, and export locally via FFmpeg.wasm with zero uploads.
+
+### Convert Video to Lossless Animated PNG (APNG) Privately
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-animated-png-apng-online-privately
+Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video clip, select one of 4 one-click presets—Sticker Loop (12 fps, 320px), Standard Web (12 fps, 480px), Smooth HD (24 fps, 720px), or Play Once (15 fps, 480px)—verify the frame rate, width, and loop mode in the live status readout, and export locally with zero uploads.
+
+### Remove Unused Media from Your Project Bin in One Click
+URL: https://clipsafe-edit.vercel.app/guides/remove-unused-media-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Remove Unused Media (N) whenever unreferenced assets exist in your Media Bin. ClipSafe removes only media items not referenced by any timeline clip in a single undoable history snapshot, keeping blob URLs intact so Ctrl/Cmd+Z restores them instantly.
+
+### Select Offline Media Clips & Hidden-Track Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-offline-media-and-hidden-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor) and open the toolbar overflow menu. Click Select Offline Media Clips (N) to highlight every unlocked clip referencing missing/offline media, or Select Clips on Hidden Tracks (N) to target every unlocked clip on tracks toggled invisible—both ordered chronologically and locked-track safe.
+
+### Straighten a Tilted Horizon in Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/straighten-tilted-horizon-video-online-privately
+Open ClipSafe's Horizon Leveler (/app/horizon-level), drop your MP4, MOV, or WebM clip, and pick one of 4 one-click presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, or Dutch Angle +8° No Crop) or fine-tune the angle slider. Auto-zoom scales and crops out black corners automatically—100% locally with zero uploads.
+
+### Extract Video Frames to a ZIP Archive Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-video-frames-to-zip-online-privately
+Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video clip, and choose one of 4 one-click presets—Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG)—then click Extract Frames to ZIP to download every frame packaged locally in a single archive.
+
+### Select Clips on Muted & Solo Tracks in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), mute or solo any track in the track header, and open the Editor Tools overflow menu. Click Select Clips on Muted Tracks (N) or Select Clips on Solo Tracks (N) to highlight every matching unlocked clip in chronological order without pushing an undo history step.
+
+### Delete All Bypassed Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-bypassed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Bypassed Clips (N). ClipSafe deletes every unlocked disabled clip in one undoable history snapshot, cleans up active selection, and recalculates project duration—100% locally in your browser.
+
+### Remove LED, Fluorescent & Timelapse Flicker from Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-video-flicker-led-fluorescent-online-privately
+Open ClipSafe's Flicker Remover (/app/flicker-remove), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets (LED / Indoor 5f Mean, Fluorescent 60Hz 7f Smooth, Timelapse Smooth 15f Smooth, or Heavy Spike Guard 11f Median) or tune the temporal window slider. FFmpeg.wasm deflickers your video locally with zero uploads.
+
+### Auto-Balance Video Shadows & Highlights Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-levels-balance-video-exposure-online-privately
+Open ClipSafe's Auto Levels tool (/app/auto-levels), drop your MP4, MOV, or WebM clip, and click one of 4 curated presets (Subtle Balance 20%, Natural Pop 35%, Punchy Contrast 60%, or High-Contrast Rescue 85%) or dial Equalization Strength and Blend Intensity manually. Processing runs 100% locally with zero uploads.
+
+### Select Same-Media & Silent Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-same-media-and-silent-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Same-Media Clips (N) to select all unlocked clips sharing the active clip's source file, or Select Silent / Muted Clips (N) to select every unlocked text, image, muted, or zero-volume clip. Both actions skip locked tracks, preserve your undo stack, and run 100% locally.
+
+### Delete All Muted Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-muted-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted Clips (N). ClipSafe deletes all unlocked clips where muted is enabled in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser.
+
+### Reduce Drone, Tripod & Phone Mount Micro-Shake Privately
+URL: https://clipsafe-edit.vercel.app/guides/reduce-video-micro-shake-drone-tripod-online-privately
+Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your MP4, MOV, or WebM footage, and choose one of 4 one-click presets (Tripod Wind 8px/1.02×, Phone Mount 16px/1.05×, Drone Vibration 28px/1.08×, or Heavy Jitter 40px/1.12×) or dial in custom damping and edge-crop zoom. FFmpeg.wasm stabilizes your footage locally with zero uploads.
+
+### Create Wireframe & Neon Edge-Detect Video Effects Privately
+URL: https://clipsafe-edit.vercel.app/guides/video-edge-detect-wireframe-neon-online-privately
+Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video, and pick one of 4 one-click presets (Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline) or adjust the low and high edge thresholds. FFmpeg.wasm renders your stylized video locally with zero uploads.
+
+### Select Short Clips (≤1s) & Unlabeled Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-short-and-unlabeled-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and choose Select Short Clips (≤1s) (N) to highlight every unlocked clip of 1 second or less, or Select Unlabeled Clips (N) to highlight every unlocked clip without a color label. Both actions sort deterministically, skip locked tracks, and run 100% locally in your browser.
+
+### Delete All Text Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-text-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Text Clips (N). ClipSafe deletes every unlocked text clip in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser with zero uploads.
+
+### Fix Rolling Shutter & Jello Effect in Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/fix-rolling-shutter-jello-video-online-privately
+Open ClipSafe's Rolling Shutter & Jello Fix tool (/app/rolling-shutter-fix), drop your MP4, MOV, or WebM file, pick one of 4 curated presets (Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew), verify the live edge-warp and wobble-damping readout, and export locally via FFmpeg.wasm with zero uploads.
+
+### Convert Video to Animated WebP Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-animated-webp-online-privately
+Open ClipSafe's Animated WebP Maker (/app/webp), load your MP4, MOV, or WebM clip, choose from 4 curated presets (Tiny Sticker, Web Banner, Smooth Social, or Single-Play Preview), confirm the live width, FPS, quality, and loop status readout, and export output.webp directly in your browser with zero uploads.
+
+### Select Long Clips (≥10s) & Untrimmed Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-long-and-untrimmed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Long Clips (≥10s) (N) or Select Untrimmed Clips (N). ClipSafe selects every matching unlocked clip in deterministic chronological/track/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.
+
+### Delete All Image Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-image-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Image Clips (N). ClipSafe removes every unlocked image clip in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser with zero uploads.
+
+### Fix Hot & Dead Pixels in Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/fix-hot-and-dead-pixels-video-online-privately
+Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video, choose one of 4 curated presets (Light Hot Pixel, Standard Sensor Fix, Heavy Speckle, or Aggressive Night Sensor), verify the live status readout, and click Process. FFmpeg.wasm removes stuck pixels and exports clean video 100% locally in your browser with zero uploads.
+
+### Export All-Intra Editing Master MOV & NLE Proxies Privately
+URL: https://clipsafe-edit.vercel.app/guides/export-all-intra-editing-master-mov-online-privately
+Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your source clip, pick one of 4 presets (All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k), verify the live status readout, and click Process. ClipSafe encodes an All-Intra MOV file 100% locally in your browser with zero uploads.
+
+### Select Overlapping & Default-Transform Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-overlapping-and-default-transform-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Overlapping Clips (N) or Select Default-Transform Clips (N). ClipSafe selects every matching unlocked clip in deterministic track/timeline/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.
+
+### Delete All Audio Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-audio-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), lock any audio track you want to keep, open the Editor Tools overflow menu, and click Delete Audio Clips (N). ClipSafe deletes every unlocked audio clip in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Blur Faces, License Plates & Sensitive Regions in Video — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/blur-face-license-plate-region-video-online-privately
+Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, pick one of 4 one-click presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar), and fine-tune X/Y position, width/height, and blur intensity. FFmpeg.wasm renders the censored region directly on your device with zero server uploads.
+
+### Turn Video Into an Oil Painting Effect Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/turn-video-into-oil-painting-effect-online-privately
+Open ClipSafe's Oil Paint tool (/app/oil-paint), load your video locally, pick one of 4 curated presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold), and export directly in your browser via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Select Unfiltered & Transition-Free Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unfiltered-and-transition-free-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unfiltered Clips (N) to highlight every unlocked clip with no color/effect filters, or Select Clips Without Transitions (N) to highlight every unlocked clip lacking both transitionIn and transitionOut. Both actions sort deterministically by track order, timeline start, and clip ID, skip locked tracks, emit polite screen-reader announcements, and never pollute your Undo stack.
+
+### Delete All Video Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-video-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), lock any video track you want to preserve, open the Editor Tools overflow menu, and click Delete Video Clips (N). ClipSafe deletes every unlocked clip with type 'video' in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Generate YouTube, Reels & Square Video Thumbnails Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/generate-youtube-reels-video-thumbnail-online-privately
+Open ClipSafe's Social Thumbnail Generator (/app/thumbnail-generator), drop your MP4, MOV, or WebM video, enter the exact capture timestamp, and click one of the 4 accessible presets—YouTube HD (16:9), Full HD 1080p PNG, Reels / Shorts (9:16), or Square Post (1:1). A polite live status readout shows your resolution, image format, timestamp, and pop-enhance state, and FFmpeg.wasm exports the crisp thumbnail locally with zero uploads and zero watermarks.
+
+### Apply Cinematic Tone Curves Color Grading to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/apply-cinematic-tone-curves-color-grading-video-online-privately
+Open ClipSafe's Tone Curves tool (/app/curves), drop your video, and click one of 4 curated aria-pressed presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—then fine-tune the Saturation slider (0.2×–2.0×) while watching the polite live status readout. ClipSafe runs FFmpeg's curves and eq filters 100% locally in your browser with zero uploads and zero watermarks.
+
+### Select Unkeyframed & Normal-Speed Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unkeyframed Clips (N) to highlight every unlocked clip with zero keyframes, or Select Normal-Speed Clips (N) to highlight every unlocked clip within ±0.005 of 1.0× speed. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.
+
+### Delete Offline Media Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-offline-media-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Offline Media Clips (N). ClipSafe removes every unlocked non-text clip whose backing media is offline or missing in one atomic undoable snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Auto Color Correct Flat or Washed-Out Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/auto-color-correct-video-histogram-online-privately
+Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets—Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. ClipSafe runs FFmpeg.wasm histeq histogram equalization and natural vibrance enhancement locally on your device with a polite live status readout and zero watermarks.
+
+### Create Mirror & Kaleidoscope Symmetry Videos Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/create-mirror-kaleidoscope-symmetry-video-online-privately
+Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video clip, and click one of 4 curated presets—Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad. ClipSafe crops, flips, and stacks your video locally via FFmpeg.wasm with even-pixel alignment, polite live status readouts, zero uploads, and zero watermarks.
+
+### Select Clips Without Audio Fades & Default-Volume Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-without-audio-fades-and-default-volume-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Clips Without Audio Fades (N) to highlight every unlocked clip with fadeIn <= 0.005s and fadeOut <= 0.005s, or Select Default-Volume Clips (N) to highlight every unlocked clip within ±0.005 of 100% (1.0) volume. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.
+
+### Delete Hidden-Track Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-hidden-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Hidden-Track Clips (N). ClipSafe removes every unlocked clip on tracks where visibility is turned off in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves visible tracks and locked hidden tracks untouched, and runs 100% locally in your browser.
+
+### Upscale Low-Resolution Video Online with Lanczos & Edge Recovery — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/upscale-low-res-video-lanczos-sharpen-online-privately
+Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or WebM file, and click one of 4 curated presets—Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2×—while checking the live scale, detail recovery, denoise, and CRF quality readout. FFmpeg.wasm runs hqdn3d temporal-spatial denoising, Lanczos scaling, and unsharp edge recovery 100% locally in your browser with zero uploads.
+
+### Add a 3D Emboss Relief Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-3d-emboss-relief-effect-to-video-online-privately
+Open ClipSafe's Emboss Relief tool (/app/emboss), drop your MP4, MOV, or WebM clip, and choose one of 4 curated presets—Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W—while checking the live depth, tone mode, and CRF quality readout. FFmpeg.wasm applies a 3×3 sculptural convolution kernel 100% locally in your browser with zero uploads.
+
+### Select Clips Outside In/Out Range & Active (Non-Bypassed) Clips in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), set an In/Out range with I and O (optional for active selection), open the Editor Tools overflow menu, and click Select Clips Outside In/Out Range (N) or Select Active (Non-Bypassed) Clips (N). Both actions strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.
+
+### Delete Muted-Track Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-muted-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Muted-Track Clips (N). ClipSafe removes every unlocked clip on muted tracks in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves unmuted tracks and locked muted tracks untouched, and runs 100% locally in your browser.
+
+### Remove 50Hz / 60Hz AC Electrical Hum from Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-50hz-60hz-audio-hum-from-video-online-privately
+Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), load your video or audio file locally, and pick one of 4 accessible presets—60 Hz Full Notch (Americas), 50 Hz Full Notch (Europe/Asia/Australia), 60 Hz Fundamental Only, or 50 Hz Studio 320k. ClipSafe runs FFmpeg's narrow-Q bandreject filter (plus optional 2nd and 3rd harmonic notches) 100% in your browser via WebAssembly with zero file uploads.
+
+### Add a Solarize (Sabattier) Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-solarize-sabattier-effect-to-video-online-privately
+Open ClipSafe's Solarize tool (/app/solarize), load your video locally, and choose one of 4 curated presets—Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip—or dial in custom luminance threshold (32–224) and color intensity. ClipSafe renders the FFmpeg lutrgb solarization and saturation pass 100% locally in your browser with zero uploads or watermarks.
+
+### Select Unmuted Clips & Visible-Track Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unmuted-and-visible-track-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unmuted Clips (N) or Select Visible-Track Clips (N). Both selection-only helpers strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.
+
+### Delete Clips Outside Your In/Out Range in One Undoable Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-clips-outside-in-out-range-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), press I and O to set your In/Out range, open the Editor Tools overflow menu, and click Delete Clips Outside In/Out Range (N). ClipSafe removes all unlocked clips completely outside the range in one single undoable snapshot, preserves every clip overlapping the range and every locked track, cleans selection, recalculates timeline duration, and runs 100% locally in your browser.
+
+### Remove Audio Clicks, Pops & Crackle from Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-audio-clicks-pops-from-video-online-privately
+Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), load your video or audio file locally, and pick one of 4 accessible presets—Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k. ClipSafe runs FFmpeg's adeclick impulse-repair filter 100% in your browser via WebAssembly while copying your video stream losslessly with zero file uploads.
+
+### Add a Retro Dither & Pixel-Art Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-retro-dither-pixel-art-effect-to-video-online-privately
+Open ClipSafe's Retro Dither tool (/app/dither), load your MP4, MOV, WebM, or MKV clip locally, and click one of 4 accessible presets—Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, or 1-Bit Newspaper Lo-Fi. ClipSafe combines nearest-neighbor pixel scaling, uniform dither noise, and color-level quantization via FFmpeg.wasm 100% in your browser with zero uploads.
+
+### Select Unmuted-Track Clips & Online Media Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unmuted-track-and-online-media-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unmuted-Track Clips (N) or Select Online Media Clips (N). Both selection-only helpers strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.
+
+### Delete Short Clips (≤1s) in Your Browser Video Editor in One Undoable Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-short-clips-under-1-second-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Short Clips (≤1s) (N). ClipSafe deletes all unlocked clips with duration ≤ 1 second, skips locked tracks, cleans removed IDs from selection, recalculates project duration, and pushes one single undoable history snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.
+
+### Apply a Retro Halftone Print Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/apply-retro-halftone-print-effect-to-video-online-privately
+Open ClipSafe's Halftone Print tool (/app/halftone), drop in your video, pick one of 4 one-click presets—Fine Newspaper Print, Classic Halftone, Bold Comic Screen, or Heavy Pop-Art Dots—check the live dot coarseness, ink contrast, and color mode readout, and export 100% locally in your browser via FFmpeg.wasm with zero uploads.
+
+### Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/dynamic-subject-zoom-punch-in-video-online-privately
+Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop in your video, pick one of 4 one-click presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—verify the live zoom factor and X/Y anchor readout, and export locally via FFmpeg.wasm Lanczos scaling with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
@@ -353,8 +1214,8 @@ Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller
 - [Caption Stroke](https://clipsafe-edit.vercel.app/app/caption-stroke): Thick stroke/outline for readability
 - [Animated Caption Slide](https://clipsafe-edit.vercel.app/app/animated-caption-slide): Captions that slide in from sides
 - [Caption Gradient BG](https://clipsafe-edit.vercel.app/app/caption-gradient-bg): Gradient bar background behind text
-- [SRT Burn-In](https://clipsafe-edit.vercel.app/app/srt-burn-in): Burn timed subtitle text into video
-- [Auto Caption Style](https://clipsafe-edit.vercel.app/app/auto-caption-style): Pre-built styles: YouTube, TikTok, News, Minimal
+- [SRT Burn-In](https://clipsafe-edit.vercel.app/app/srt-burn-in): Upload or auto-generate .SRT/.VTT subtitles on-device and burn timed captions into video
+- [Auto Caption Style](https://clipsafe-edit.vercel.app/app/auto-caption-style): Apply YouTube, TikTok, News, or Minimal styles to uploaded or on-device Whisper SRT captions
 
 ### Combine & Layout (9)
 - [Merge](https://clipsafe-edit.vercel.app/app/merge): Join videos
@@ -396,11 +1257,11 @@ Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller
 
 ### AI Smart (9)
 - [Auto Enhance](https://clipsafe-edit.vercel.app/app/auto-enhance): Automatic visual enhancement
-- [Smart Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): AI-style smart crop and framing
+- [Center Aspect Crop](https://clipsafe-edit.vercel.app/app/smart-crop-ai): Crop video to vertical, square, or portrait aspect ratios with horizontal offset
 - [Auto Color Correct](https://clipsafe-edit.vercel.app/app/auto-color-correct-ai): Automatic color correction
-- [Object Blur](https://clipsafe-edit.vercel.app/app/object-blur): Blur object regions
-- [Face Track Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom): Face-follow zoom style effect
-- [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): Automatic reframing for socials
-- [Background Remove](https://clipsafe-edit.vercel.app/app/background-remove): Background removal by keying
-- [Upscale AI](https://clipsafe-edit.vercel.app/app/upscale-ai): AI-style detail upscaling
+- [Region / Privacy Blur](https://clipsafe-edit.vercel.app/app/object-blur): Blur or pixelate a configurable rectangular region (face, plate, watermark) with FFmpeg
+- [Dynamic Subject Zoom](https://clipsafe-edit.vercel.app/app/face-track-zoom): Punch-in crop and Lanczos rescale centered on a configurable subject anchor
+- [Auto Reframe](https://clipsafe-edit.vercel.app/app/auto-reframe): On-device canvas subject tracking and manual pan reframing for vertical, square, or portrait socials
+- [Chroma Key Removal](https://clipsafe-edit.vercel.app/app/background-remove): Remove solid color backgrounds with FFmpeg chromakey and replace with a custom color
+- [Sharpened Upscale](https://clipsafe-edit.vercel.app/app/upscale-ai): Upscale resolution using Lanczos interpolation, denoise, and unsharp mask
 - [Video Link & Transcript Studio](https://clipsafe-edit.vercel.app/app/video-link-transcript): 100% browser-side YouTube & video URL transcription (Whisper AI, BYO Piped/Invidious, Tab Capture, SRT/VTT)

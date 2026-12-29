@@ -1,8 +1,16 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Film, Grid2x2, Keyboard, ChevronDown, Sun, Moon, Github } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { Search, Film, Grid2x2, Keyboard, ChevronDown, Github, Pin } from 'lucide-react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import { useFavoriteTools } from '@/lib/favoriteTools';
+import {
+  APP_QUICK_NAV_LINKS,
+  filterTools,
+  getCurrentToolId,
+  groupToolsByCategory,
+} from '@/lib/appNavigation';
+import { ToolIcon } from '@/components/ToolIcon';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -28,33 +36,24 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps) {
-  const { resolvedTheme, setTheme } = useTheme();
   const [search, setSearch] = useState('');
   const location = useLocation();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
 
-  const currentToolId = location.pathname.replace('/app/', '');
-  const isDark = resolvedTheme === 'dark';
+  const currentToolId = getCurrentToolId(location.pathname);
 
-  const filteredTools = useMemo(() => {
-    if (!search.trim()) return TOOLS;
-    const q = search.toLowerCase();
-    return TOOLS.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.description.toLowerCase().includes(q) ||
-        t.keywords.some((k) => k.toLowerCase().includes(q))
-    );
-  }, [search]);
+  const filteredTools = useMemo(() => filterTools(search, true), [search]);
 
-  const toolsByCategory = useMemo(() => {
-    const grouped: Record<string, typeof TOOLS> = {};
-    for (const cat of CATEGORIES) {
-      grouped[cat.id] = filteredTools.filter((t) => t.category === cat.id);
-    }
-    return grouped;
-  }, [filteredTools]);
+  const toolsByCategory = useMemo(() => groupToolsByCategory(filteredTools), [filteredTools]);
+  const { favoriteIds } = useFavoriteTools();
+  const pinnedTools = useMemo(() => {
+    if (favoriteIds.length === 0) return [];
+    const byId = new Map(filteredTools.map((t) => [t.id, t]));
+    return favoriteIds
+      .map((id) => byId.get(id))
+      .filter((t): t is (typeof TOOLS)[number] => Boolean(t));
+  }, [favoriteIds, filteredTools]);
 
   const activeTool = TOOLS.find((t) => t.id === currentToolId);
   const activeCategory = activeTool?.category;
@@ -68,7 +67,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         >
           <BrandLogo className="w-7 h-7 object-contain flex-shrink-0" alt="ClipSafe" />
           {!collapsed && (
-            <span className="font-semibold text-[15px] tracking-tight text-foreground">ClipSafe</span>
+            <span className="font-semibold text-[0.9375rem] tracking-tight text-foreground">ClipSafe</span>
           )}
         </Link>
 
@@ -82,41 +81,77 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                 aria-label="Filter tools in sidebar"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 pr-12 h-8 text-xs bg-background border-border"
+                className="pl-8 pr-12 h-8 text-xs bg-background"
               />
               {onSearchClick && (
                 <button
                   type="button"
                   onClick={onSearchClick}
-                  aria-label="Open command search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
+                  aria-label="⌘K Open command search"
+                  aria-keyshortcuts="Meta+K Control+K"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-6 min-w-6 px-1.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
                 >
-                  ⌘K
+                  <kbd className="font-sans">⌘K</kbd>
                 </button>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-              <Link
-                to="/editor"
-                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
-              >
-                <Film className="w-3.5 h-3.5 text-primary" />
-                <span>Editor</span>
-              </Link>
-              <Link
-                to="/tools"
-                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
-              >
-                <Grid2x2 className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>All Tools</span>
-              </Link>
+              {APP_QUICK_NAV_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="flex items-center justify-center gap-1.5 min-h-7 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
+                >
+                  {item.icon === 'editor' ? (
+                    <Film className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                  ) : (
+                    <Grid2x2 className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+                  )}
+                  <span>{item.compactLabel}</span>
+                </Link>
+              ))}
             </div>
           </div>
         )}
       </SidebarHeader>
 
       <SidebarContent className="overflow-y-auto px-2 py-2">
+        {pinnedTools.length > 0 && (
+          <div className="mb-2 pb-2 border-b border-sidebar-border/70" data-testid="sidebar-pinned-tools">
+            {!collapsed && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Pin className="w-3 h-3 text-primary" aria-hidden="true" />
+                <span>Pinned Tools</span>
+                <span className="ml-auto tabular-nums text-muted-foreground/70">{pinnedTools.length}</span>
+              </div>
+            )}
+            <SidebarMenu className="space-y-0.5">
+              {pinnedTools.map((tool) => {
+                const isActive = tool.id === currentToolId;
+                return (
+                  <SidebarMenuItem key={`pinned-${tool.id}`}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link
+                        to={tool.route || `/app/${tool.id}`}
+                        aria-label={collapsed ? tool.title : undefined}
+                        className={cn(
+                          'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.8125rem] transition-colors',
+                          isActive
+                            ? 'bg-primary/10 text-primary font-medium'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
+                        )}
+                      >
+                        <ToolIcon name={tool.icon} className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                        {!collapsed && <span className="truncate">{tool.title}</span>}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </div>
+        )}
         {CATEGORIES.map((cat) => {
           const catTools = toolsByCategory[cat.id];
           if (catTools.length === 0) return null;
@@ -136,11 +171,11 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                     isActiveCategory ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <cat.icon className={cn('w-3.5 h-3.5 flex-shrink-0', isActiveCategory && 'text-primary')} aria-hidden="true" />
+                  <ToolIcon name={cat.icon} className={cn('w-3.5 h-3.5 flex-shrink-0', isActiveCategory && 'text-primary')} aria-hidden="true" />
                   {!collapsed && (
                     <>
                       <span className="flex-1 text-left truncate">{cat.title}</span>
-                      <span className="text-[11px] tabular-nums text-muted-foreground/70">
+                      <span className="text-2xs tabular-nums text-muted-foreground/70">
                         {catTools.length}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 transition-transform group-data-[state=open]/collapsible:rotate-180" />
@@ -159,15 +194,14 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                           <Link
                             to={tool.route || `/app/${tool.id}`}
                             aria-label={collapsed ? tool.title : undefined}
-                            aria-current={isActive ? 'page' : undefined}
                             className={cn(
-                              'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors',
+                              'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.8125rem] transition-colors',
                               isActive
                                 ? 'bg-primary/10 text-primary font-medium'
                                 : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
                             )}
                           >
-                            <tool.icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                            <ToolIcon name={tool.icon} className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                             {!collapsed && <span className="truncate">{tool.title}</span>}
                           </Link>
                         </SidebarMenuButton>
@@ -182,32 +216,20 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-2 space-y-0.5">
-        <button
-          type="button"
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-          aria-label={collapsed ? (isDark ? 'Light Mode' : 'Dark Mode') : undefined}
-          className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg"
-        >
-          {isDark ? (
-            <Sun className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          ) : (
-            <Moon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          )}
-          {!collapsed && <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
-        </button>
+        <ThemeToggle variant="sidebar" collapsed={collapsed} />
 
         <button
           type="button"
           onClick={onShortcutsClick}
           aria-label={collapsed ? 'Keyboard Shortcuts' : undefined}
-          className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg"
+          className="flex items-center gap-2.5 min-h-8 min-w-6 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Keyboard className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
           {!collapsed && <span>Keyboard Shortcuts</span>}
         </button>
 
         {!collapsed && (
-          <div className="mt-1 pt-2 px-2.5 border-t border-sidebar-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="mt-1 pt-2 px-2.5 border-t border-sidebar-border/60 flex items-center justify-between text-2xs text-muted-foreground">
             <span>100% Local</span>
             <a
               href="https://github.com/BetelBuddy/clipsafe"

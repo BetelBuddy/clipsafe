@@ -114,22 +114,23 @@ describe('executeToolCall change_speed validation', () => {
 
     for (const speed of invalidInputs) {
       const result = executeToolCall('change_speed', { speed });
-      expect(result).toMatch(/^Error:/);
+      expect(result.ok).toBe(false);
+      expect(result.message).toMatch(/Invalid speed/i);
       expect(useEditorStore.getState().clips[clipId].speed).toBe(1.5);
     }
   });
 
   it('accepts valid boundary speeds and clamps out-of-range positive finite speeds', () => {
-    expect(executeToolCall('change_speed', { speed: 0.25 })).toBe('Set speed of "sample" to 0.25x');
+    expect(executeToolCall('change_speed', { speed: 0.25 })).toMatchObject({ ok: true, message: 'Set speed of "sample" to 0.25x' });
     expect(useEditorStore.getState().clips[clipId].speed).toBe(0.25);
 
-    expect(executeToolCall('change_speed', { speed: 4 })).toBe('Set speed of "sample" to 4x');
+    expect(executeToolCall('change_speed', { speed: 4 })).toMatchObject({ ok: true, message: 'Set speed of "sample" to 4x' });
     expect(useEditorStore.getState().clips[clipId].speed).toBe(4);
 
-    expect(executeToolCall('change_speed', { speed: 0.1 })).toBe('Set speed of "sample" to 0.25x');
+    expect(executeToolCall('change_speed', { speed: 0.1 })).toMatchObject({ ok: true, message: 'Set speed of "sample" to 0.25x' });
     expect(useEditorStore.getState().clips[clipId].speed).toBe(0.25);
 
-    expect(executeToolCall('change_speed', { speed: 12 })).toBe('Set speed of "sample" to 4x');
+    expect(executeToolCall('change_speed', { speed: 12 })).toMatchObject({ ok: true, message: 'Set speed of "sample" to 4x' });
     expect(useEditorStore.getState().clips[clipId].speed).toBe(4);
   });
 });
@@ -195,7 +196,8 @@ describe('buildExportArgs speed guards', () => {
     });
 
     const result = executeToolCall('change_speed', { speed: 0 });
-    expect(result).toMatch(/^Error:/);
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/Invalid speed/i);
 
     const clip = useEditorStore.getState().clips[clipId];
     expect(clip.speed).toBe(1);

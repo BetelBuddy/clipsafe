@@ -1,0 +1,73 @@
+{
+  "path": "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+  "routeType": "guides",
+  "slug": "re-enable-all-bypassed-clips-in-browser-video-timeline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/clean-up-empty-tracks-in-browser-video-timeline",
+  "secondaryCtaLabel": "Remove Empty Tracks Guide",
+  "title": "Re-Enable All Bypassed & Disabled Clips in Browser Video Timeline | ClipSafe",
+  "description": "Restore every disabled or bypassed clip across unlocked timeline tracks in one undoable click—keeping locked tracks protected and 100% private in your browser.",
+  "h1": "Re-Enable All Bypassed Clips in Your Browser Video Timeline",
+  "subtitle": "After A/B testing alternate takes or muting overlays with Shift+E clip bypass, restore every disabled clip on unlocked tracks in one undoable click—zero uploads required.",
+  "directAnswer": "To re-enable all bypassed clips in ClipSafe's /editor, open the Toolbar Overflow Menu and click Enable All Bypassed Clips. ClipSafe restores every disabled clip on unlocked tracks in a single undoable history snapshot while leaving locked tracks untouched.",
+  "sourceFormat": "Multi-Track Timeline with Bypassed / Disabled Clips",
+  "targetFormat": "Restored Active Multi-Track Timeline & Local MP4 / WebM Export",
+  "comparison": [
+    {
+      "aspect": "One-Click Bypass Recovery",
+      "from": "Hunting through a long multi-track timeline to find and re-enable individual bypassed clips before export",
+      "to": "Conditional Enable All Bypassed Clips menu item restores every disabled clip on unlocked tracks in one click"
+    },
+    {
+      "aspect": "Locked-Track Safety & Single-Step Undo",
+      "from": "Accidentally re-enabling archived scratch clips on a locked reference track",
+      "to": "Automatically skips locked tracks and records the entire recovery in a single Ctrl/Cmd+Z undo snapshot"
+    },
+    {
+      "aspect": "Clean, Context-Aware Toolbar Menu",
+      "from": "Cluttered menus filled with inactive recovery buttons",
+      "to": "Enable All Bypassed Clips appears only when at least one bypassed clip exists on an unlocked track"
+    }
+  ],
+  "pitfalls": [
+    "If you intentionally disabled a scratch take and want it to stay bypassed during recovery, lock its track before running Enable All Bypassed Clips.",
+    "You can toggle bypass on individual or multi-selected clips anytime with Shift+E.",
+    "Check the Toolbar Overflow Menu before final export—if Enable All Bypassed Clips is hidden, no unlocked clips are accidentally bypassed."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any track with intentionally archived clips",
+      "text": "Toggle the lock icon on any track whose disabled clips you want to keep bypassed."
+    },
+    {
+      "name": "Open the Toolbar Overflow Menu",
+      "text": "Click the overflow menu in the /editor toolbar and select Enable All Bypassed Clips."
+    },
+    {
+      "name": "Verify or undo in one step",
+      "text": "All bypassed clips on unlocked tracks immediately re-enable; press Ctrl/Cmd+Z anytime to revert."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Will Enable All Bypassed Clips affect clips on locked tracks?",
+      "answer": "No. ClipSafe skips locked tracks so your protected reference or archive layers stay untouched."
+    },
+    {
+      "question": "Why don't I see Enable All Bypassed Clips in the Toolbar Overflow Menu?",
+      "answer": "The action is shown conditionally only when at least one disabled (bypassed) clip exists on an unlocked track."
+    },
+    {
+      "question": "Can I undo Enable All Bypassed Clips?",
+      "answer": "Yes. Re-enabling all bypassed clips is stored as a single undoable snapshot (Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z to redo)."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clean-up-empty-tracks-in-browser-video-timeline",
+    "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks",
+    "/guides/set-in-out-export-range-to-single-clip-in-browser"
+  ]
+}

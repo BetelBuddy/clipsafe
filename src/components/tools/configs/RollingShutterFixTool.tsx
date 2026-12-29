@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('RollingShutterFixTool');
+const config = STABILIZE_AI_CONFIGS.RollingShutterFixTool;
 
 export default function RollingShutterFixTool() {
   return <GenericFilterTool config={config} />;

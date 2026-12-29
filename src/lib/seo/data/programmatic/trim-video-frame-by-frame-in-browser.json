@@ -1,0 +1,83 @@
+{
+  "path": "/guides/trim-video-frame-by-frame-in-browser",
+  "routeType": "guides",
+  "slug": "trim-video-frame-by-frame-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/trim",
+  "ctaLabel": "Open Precision Trim Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Frame-Accurate NLE Editor",
+  "title": "Trim Video Frame by Frame in Browser Free (Timecode & Nudge) | ClipSafe",
+  "description": "Cut videos with exact MM:SS or HH:MM:SS timecodes, ±0.5s quick-nudge buttons, and 1-frame Inspector controls directly in your browser. Zero uploads, frame-accurate H.264 re-encode or fast stream copy.",
+  "h1": "Trim Video Frame by Frame in Your Browser (Exact Timecodes)",
+  "subtitle": "Type human-friendly MM:SS or HH:MM:SS timecodes, nudge start and end points with 1-frame or ±0.5s precision, and cut locally without uploading.",
+  "directAnswer": "ClipSafe supports frame-accurate video trimming in both the standalone /app/trim tool and the full /editor Inspector: type human-friendly timecodes like 1:23.5 or 00:01:23, fine-tune boundaries with ±0.5s quick-nudge buttons or 1-frame (1/fps) Inspector steppers for Start Time, Duration, and Trim Start, preview the exact selection, and export locally with either instant stream copy or frame-accurate H.264 re-encoding.",
+  "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Frame-Accurately Trimmed MP4 / Original Container",
+  "comparison": [
+    {
+      "aspect": "Human-Friendly Timecode Input",
+      "from": "Converting 2 minutes 14.5 seconds to 134.5 in your head for raw seconds fields",
+      "to": "Type 2:14.5, 00:02:14.5, or 134.5 directly—automatically parsed and clamped to media bounds"
+    },
+    {
+      "aspect": "Frame & Sub-Second Nudge",
+      "from": "Fighting tiny range sliders that jump several seconds at a time on long clips",
+      "to": "Dedicated 1-frame (−/+) steppers in the Editor Inspector and ±0.5s quick-nudge buttons in Trim Video"
+    },
+    {
+      "aspect": "Fast Copy vs Frame-Accurate Cut",
+      "from": "Forcing either slow re-encoding or inaccurate keyframe-only cuts",
+      "to": "Choose Fast Stream Copy for instant lossless cuts or Frame-Accurate Re-encode for millisecond precision"
+    },
+    {
+      "aspect": "Privacy & Offline Support",
+      "from": "Uploading private screen recordings to cloud trimmers",
+      "to": "100% browser-local FFmpeg.wasm trimming—zero uploads, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Fast Stream Copy cuts on the nearest video keyframe (often every 1–2 seconds); switch to Frame-Accurate Re-encode whenever you need an exact frame boundary.",
+    "In the Editor Inspector, make sure the clip's track is unlocked before adjusting Start Time, Duration, or Trim Start.",
+    "Always click Preview Clip in Trim Video before rendering to verify the exact In and Out transition."
+  ],
+  "howTo": [
+    {
+      "name": "Open Trim Video or the Multi-Track Editor",
+      "text": "Use /app/trim for quick single-clip cuts, or open /editor when you want 1-frame Inspector controls for Start Time, Duration, and Trim Start."
+    },
+    {
+      "name": "Enter exact timecodes or use quick-nudge controls",
+      "text": "Type MM:SS, SS.ms, or HH:MM:SS into the Start/End fields and press Enter, or click the ±0.5s / ±1-frame nudge buttons to dial in the exact frame."
+    },
+    {
+      "name": "Preview your selected range",
+      "text": "Click Preview Clip (or press Space in the Editor) to confirm the cut point and selected duration."
+    },
+    {
+      "name": "Export with Frame-Accurate Re-encode or Fast Copy",
+      "text": "Select Frame-Accurate Re-encode for millisecond accuracy (or Fast Stream Copy for instant lossless cuts) and save directly to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What timecode formats can I type into Trim Video and the Inspector?",
+      "answer": "You can type plain seconds (83.5), minutes and seconds (1:23.5), full clock timecodes (00:01:23.500), or SMPTE frames (00:01:23:15). Invalid entries safely revert without breaking your edit."
+    },
+    {
+      "question": "Can I undo numeric Start Time, Duration, and Trim Start edits in the Editor?",
+      "answer": "Yes. Every committed timecode edit or 1-frame nudge records an undoable history entry that works with Ctrl/Cmd+Z and the Edit History jump panel."
+    },
+    {
+      "question": "Why does Trim Start stop increasing at a certain point?",
+      "answer": "ClipSafe automatically clamps Trim Start and Duration against the source media's total length so your clip never extends past the end of the underlying video file."
+    }
+  ],
+  "relatedPaths": [
+    "/app/trim",
+    "/editor",
+    "/guides/trim-and-cut-mp4-without-re-encoding",
+    "/guides/export-clip-section-in-out-range-browser",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

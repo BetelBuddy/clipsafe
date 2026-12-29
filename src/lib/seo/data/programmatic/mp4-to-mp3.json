@@ -1,0 +1,73 @@
+{
+  "path": "/convert/mp4-to-mp3",
+  "routeType": "convert",
+  "slug": "mp4-to-mp3",
+  "toolKind": "convert",
+  "defaultFormat": "mp3",
+  "title": "Convert MP4 to MP3 Online Free (Extract Audio, No Upload) | ClipSafe",
+  "description": "Extract crisp 192kbps MP3 audio from any MP4 video 100% locally in your browser. Zero uploads, no accounts, works offline with FFmpeg.wasm.",
+  "h1": "Convert MP4 to MP3 Audio Locally",
+  "subtitle": "Extract clean 192 kbps MP3 soundtracks, podcasts, or voice clips from video files without uploading.",
+  "directAnswer": "Drop your MP4 video into ClipSafe above with MP3 pre-selected and click Convert. ClipSafe strips the video stream (-vn) and encodes the soundtrack to 192 kbps MP3 via FFmpeg.wasm directly on your device with zero uploads.",
+  "sourceFormat": "MP4 (Video + Audio)",
+  "targetFormat": "MP3 (Audio Only)",
+  "comparison": [
+    {
+      "aspect": "Content",
+      "from": "Video + Audio tracks",
+      "to": "Audio track only (192 kbps stereo MP3)"
+    },
+    {
+      "aspect": "Typical File Size",
+      "from": "50–500 MB per 10 minutes",
+      "to": "~14 MB per 10 minutes (up to 95% smaller)"
+    },
+    {
+      "aspect": "Best Use Cases",
+      "from": "Watching and sharing video",
+      "to": "Podcasts, lecture recordings, music extraction, transcription"
+    }
+  ],
+  "pitfalls": [
+    "If you plan to further edit or master the audio in a DAW, extract to lossless WAV instead of MP3 to avoid generational loss.",
+    "If your source MP4 has no audio track, FFmpeg will have no audio stream to extract—verify sound plays in preview first."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your MP4 video",
+      "text": "Select or drag any MP4 file into the converter above."
+    },
+    {
+      "name": "Confirm MP3 output",
+      "text": "MP3 (192 kbps) is pre-selected for audio extraction."
+    },
+    {
+      "name": "Extract locally",
+      "text": "Click 'Convert to MP3' to run FFmpeg.wasm locally without uploading."
+    },
+    {
+      "name": "Download your MP3",
+      "text": "Save the extracted .mp3 audio file straight to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What audio bitrate does ClipSafe use for MP3?",
+      "answer": "ClipSafe encodes MP3 output at 192 kbps using libmp3lame, delivering transparent audio quality for speech and music."
+    },
+    {
+      "question": "Can I extract audio from confidential meeting recordings?",
+      "answer": "Yes. Because ClipSafe never uploads your video to any server, it is safe for private Zoom, Meet, or Teams recordings."
+    },
+    {
+      "question": "Should I choose MP3 or WAV?",
+      "answer": "Choose MP3 for small, shareable audio files; choose WAV if you want uncompressed lossless PCM audio for editing."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mp4-to-wav",
+    "/app/audio",
+    "/app/loudnorm",
+    "/app/remove-silence"
+  ]
+}

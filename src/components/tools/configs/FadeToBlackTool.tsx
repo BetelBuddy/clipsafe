@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { CUT_TRIM_TRANSFORM_SPEED_CONFIGS } from '@/lib/toolConfigs/cutTrimTransformSpeed';
 
-const config = getToolConfig('FadeToBlackTool');
+const config = CUT_TRIM_TRANSFORM_SPEED_CONFIGS.FadeToBlackTool;
 
 export default function FadeToBlackTool() {
   return <GenericFilterTool config={config} />;

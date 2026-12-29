@@ -1,0 +1,73 @@
+{
+  "path": "/guides/make-boomerang-loop-video-online-privately",
+  "routeType": "guides",
+  "slug": "make-boomerang-loop-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/boomerang",
+  "ctaLabel": "Open Boomerang Loop Tool",
+  "secondaryCtaPath": "/guides/add-tilt-shift-miniature-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Tilt Shift Miniature Guide",
+  "title": "Make a Boomerang Loop Video Online Privately (Forward & Reverse) | ClipSafe",
+  "description": "Turn any short video into a seamless forward-and-reverse Boomerang loop with 4 one-click presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, Hyper 4× Loop) and live duration readout—zero uploads.",
+  "h1": "Make a Boomerang Forward-and-Reverse Loop Video Privately",
+  "subtitle": "Play any clip forward then seamlessly in reverse with configurable bounce cycles, speed presets, and projected output duration readout—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Boomerang tool (/app/boomerang), load your short clip, pick one of 4 one-click presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop) or tune Bounce Cycles (1–5) and Bounce Speed (0.5×–3×), check the live projected duration readout, and export locally with zero cloud uploads.",
+  "sourceFormat": "Short Video Clip (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Seamless Forward-and-Reverse Boomerang Loop Video (100% Local)",
+  "comparison": [
+    {
+      "aspect": "4 Ready-to-Post Social Presets",
+      "from": "Manually duplicating, reversing, speed-ramping, and concatenating clips in a timeline",
+      "to": "Click Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop in one click"
+    },
+    {
+      "aspect": "Live Output Duration Projection",
+      "from": "Exporting blind without knowing how long multiple bounce cycles at 0.75× or 2× speed will run",
+      "to": "Polite live status readout displays cycle count, total forward/reverse passes, speed, and estimated output seconds"
+    },
+    {
+      "aspect": "100% Browser Privacy",
+      "from": "Uploading personal Reels, Stories, or event clips to third-party boomerang websites",
+      "to": "FFmpeg.wasm reverses and concatenates frames directly on your device—no uploads, no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Short 1–3 second clips with clear motion (jumping, pouring, waving, product reveals) make the snappiest Boomerang loops.",
+    "Remember that each bounce cycle doubles the clip (forward + reverse), so 4 cycles at 1× speed creates 8× the input duration—watch the live estimated duration readout.",
+    "If your source clip is long, trim it to the best 1–2 seconds first in Trim Video before running Boomerang."
+  ],
+  "howTo": [
+    {
+      "name": "Open Boomerang and load a short clip",
+      "text": "Visit /app/boomerang and select or drop your local video clip."
+    },
+    {
+      "name": "Choose a preset and check the live duration readout",
+      "text": "Pick Instagram Bounce (2 cycles @ 1.5×), Smooth Single (1 cycle @ 1×), Slow-Mo Dream (2 cycles @ 0.75×), or Hyper 4× Loop (4 cycles @ 2×), or adjust sliders directly."
+    },
+    {
+      "name": "Export your seamless loop locally",
+      "text": "Click process to render the forward-and-reverse loop via FFmpeg.wasm and download instantly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video to create a Boomerang loop?",
+      "answer": "No. ClipSafe processes the forward/reverse split, speed adjustment, and concatenation 100% locally in your browser via FFmpeg.wasm."
+    },
+    {
+      "question": "How is the output duration calculated?",
+      "answer": "Each bounce cycle plays the clip once forward and once in reverse (2 passes), divided by the bounce speed. The live status readout calculates the exact projected output duration automatically."
+    },
+    {
+      "question": "Which preset works best for Instagram Stories and TikTok?",
+      "answer": "Instagram Bounce (2 cycles at 1.50× speed) gives the classic snappy social bounce, while Slow-Mo Dream (2 cycles at 0.75× speed) works great for aesthetic product or travel shots."
+    }
+  ],
+  "relatedPaths": [
+    "/app/boomerang",
+    "/guides/add-tilt-shift-miniature-effect-to-video-online-privately",
+    "/guides/make-slow-motion-video-in-browser-free",
+    "/guides/trim-and-cut-mp4-without-re-encoding"
+  ]
+}

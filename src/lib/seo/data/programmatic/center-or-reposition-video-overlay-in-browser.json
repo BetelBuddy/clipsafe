@@ -1,0 +1,73 @@
+{
+  "path": "/guides/center-or-reposition-video-overlay-in-browser",
+  "routeType": "guides",
+  "slug": "center-or-reposition-video-overlay-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/resize",
+  "secondaryCtaLabel": "Resize Video Canvas",
+  "title": "Center, Align & Reset Video or Text Overlays in Your Browser | ClipSafe",
+  "description": "Snap video overlays, logos, PiP clips, and text titles to Center, Top, Bottom, Left, or Right—or reset transform and opacity in one click. 100% browser-local editor with undo/redo.",
+  "h1": "Center, Align & Reset Video or Text Overlays in Your Browser",
+  "subtitle": "Snap any video, image, logo, or title clip to exact Center, Top, Bottom, Left, or Right positions—and reset transform plus opacity in a single undoable click.",
+  "directAnswer": "In ClipSafe's multi-track Editor (/editor), select any video, image, or text clip and open the Inspector's Transform section to snap it to Center (0%, 0%), Top, Bottom, Left, or Right—or click Reset Transform to restore position, scale, rotation, flip, and opacity to defaults in one undoable step. Combine vertical and horizontal alignment buttons (for example Bottom + Left) to position overlays cleanly inside the preview safe zones.",
+  "sourceFormat": "Video / Image / Logo / Text Overlay Clips",
+  "targetFormat": "Aligned Multi-Track Video Export (MP4 / WebM)",
+  "comparison": [
+    {
+      "aspect": "Alignment Precision",
+      "from": "Eyeballing overlay drag positions with uneven margins across clips",
+      "to": "One-click Center, Top, Bottom, Left, and Right alignment buttons plus exact Pos X/Y sliders"
+    },
+    {
+      "aspect": "One-Click Transform Reset",
+      "from": "Manually zeroing X, Y, Scale, Rotation, Flip, and Opacity one slider at a time",
+      "to": "Single undoable Reset Transform button restoring all transform properties and opacity to defaults"
+    },
+    {
+      "aspect": "Safe-Zone Awareness",
+      "from": "Exporting overlays that get covered by TikTok/Reels/Shorts UI buttons",
+      "to": "Live non-exported Social Safe Zone & Rule-of-Thirds canvas guides alongside alignment controls"
+    }
+  ],
+  "pitfalls": [
+    "Always enable the Preview Safe-Zone overlay when aligning 9:16 vertical videos so overlays stay clear of platform buttons and caption bars.",
+    "Unlock a clip's track before adjusting alignment; locked tracks intentionally disable Inspector transform controls to protect finished layers.",
+    "Combine two alignment clicks (e.g., Top then Right) to snap a watermark or badge into a clean corner without touching the sliders."
+  ],
+  "howTo": [
+    {
+      "name": "Select your overlay clip on the timeline",
+      "text": "Open /editor, add your video, image, or text overlay to an upper track, and click the clip to open the Inspector."
+    },
+    {
+      "name": "Click Center, Top, Bottom, Left, or Right",
+      "text": "In the Inspector's Transform section, click any alignment button to snap the clip accurately—or combine vertical and horizontal alignment."
+    },
+    {
+      "name": "Reset anytime or export locally",
+      "text": "Click Reset Transform to restore position, scale, rotation, flip, and opacity in one undoable step, then export locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset Transform also reset clip opacity?",
+      "answer": "Yes. Clicking Reset Transform in ClipSafe's Inspector restores X, Y, Scale, Rotation, Flip Horizontal/Vertical, and Opacity back to their defaults in a single undoable history entry."
+    },
+    {
+      "question": "Can I combine Top/Bottom with Left/Right alignment?",
+      "answer": "Yes. Top and Bottom adjust the vertical Y coordinate while preserving X, and Left and Right adjust X while preserving Y—so clicking Bottom then Left snaps cleanly to the bottom-left corner."
+    },
+    {
+      "question": "Are alignment changes safe on locked tracks?",
+      "answer": "Yes. When a track is locked, all alignment and Reset Transform controls are disabled so you cannot accidentally move protected layers."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-lower-third-titles-to-video-online-free",
+    "/guides/create-split-screen-or-pip-video-in-browser",
+    "/guides/resize-video-for-instagram-square-and-portrait"
+  ]
+}

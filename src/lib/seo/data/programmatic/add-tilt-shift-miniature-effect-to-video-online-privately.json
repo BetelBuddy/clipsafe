@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-tilt-shift-miniature-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-tilt-shift-miniature-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/tilt-shift",
+  "ctaLabel": "Open Tilt Shift Miniature Tool",
+  "secondaryCtaPath": "/guides/make-boomerang-loop-video-online-privately",
+  "secondaryCtaLabel": "Make Boomerang Loop Video Guide",
+  "title": "Add Tilt Shift Miniature Effect to Video Online Privately | ClipSafe",
+  "description": "Turn cityscapes, drone shots, and street footage into miniature dioramas with 4 one-click Tilt Shift presets and live focus-band status readouts directly in your browser—zero uploads.",
+  "h1": "Add Tilt Shift Miniature Effect to Video in Your Browser",
+  "subtitle": "Create a toy-town miniature look by keeping a crisp horizontal focus band and smoothly blurring the top and bottom with 4 curated presets—100% locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV, or WebM video, choose one of 4 one-click presets (City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus) or fine-tune Focus Band Center, Sharp Band Height, Blur Radius, and Toy Saturation Boost, and export locally with zero cloud uploads.",
+  "sourceFormat": "Drone, Cityscape, Timelapse, or Street Video (MP4, MOV, WebM)",
+  "targetFormat": "Tilt-Shift Miniature Diorama Video with Custom Focus Band & Blur (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Miniature Looks",
+      "from": "Manually building feathered blur masks and saturation curves in desktop compositors",
+      "to": "Click City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus with accessible aria-pressed presets"
+    },
+    {
+      "aspect": "Live Parameter Status Readout",
+      "from": "Guessing how focus center, sharp band height, blur radius, and saturation combine before rendering",
+      "to": "Polite live status readout displays exact Focus Center %, Sharp Band %, Blur px, and Saturation multiplier in real time"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading high-bitrate drone or travel footage to cloud effect servers",
+      "to": "FFmpeg.wasm applies Gaussian blur and saturation locally on your device—media never leaves your browser"
+    }
+  ],
+  "pitfalls": [
+    "High-angle shots (bridges, rooftops, drones, stadiums) produce the strongest miniature diorama illusion compared to eye-level footage.",
+    "Pairing Tilt Shift with a slight timelapse speedup makes traffic and crowds look even more like animated scale models.",
+    "Keep Sharp Band Height around 20%–35% for miniature looks, or widen to 45% for a subtle shallow depth-of-field feel."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Tilt Shift Miniature",
+      "text": "Open /app/tilt-shift and select or drop your local MP4, MOV, or WebM clip."
+    },
+    {
+      "name": "Pick a preset or dial in the focus band",
+      "text": "Choose City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus, then adjust Focus Band Center, Sharp Band Height, Blur Radius, and Toy Saturation Boost while watching the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Export your miniature diorama video directly in your browser with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my drone or travel video to apply Tilt Shift?",
+      "answer": "No. All Gaussian blur masking, saturation boost, and encoding run 100% locally in your browser using FFmpeg.wasm."
+    },
+    {
+      "question": "Which preset is best for cityscape or aerial footage?",
+      "answer": "Start with City Diorama (50% center, 30% sharp band, 10px blur, 1.35× saturation) or Toy Town Strong (20% sharp band, 18px blur, 1.60× saturation) for a bold miniature diorama look."
+    },
+    {
+      "question": "Can I shift the sharp focus area toward the horizon?",
+      "answer": "Yes. Use the Horizon Focus preset (35% center) or drag the Focus Band Center slider anywhere between 20% and 80%."
+    }
+  ],
+  "relatedPaths": [
+    "/app/tilt-shift",
+    "/guides/make-boomerang-loop-video-online-privately",
+    "/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+    "/guides/blur-or-pixelate-video-privately-in-browser"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/export-video-for-youtube-tiktok-discord-presets",
+  "routeType": "guides",
+  "slug": "export-video-for-youtube-tiktok-discord-presets",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Export Presets in Editor",
+  "secondaryCtaPath": "/app/compress",
+  "secondaryCtaLabel": "Quick Compress Tool",
+  "title": "Export Video for YouTube, TikTok & Discord Presets Free (No Upload) | ClipSafe",
+  "description": "Use one-click browser export presets for YouTube 1080p, TikTok / Reels 9:16, Discord 10 MB duration-aware MP4, Podcast MP3, and Lossless WAV with a live estimated file-size readout—100% private via FFmpeg.wasm.",
+  "h1": "Export Video with One-Click YouTube, TikTok & Discord Presets",
+  "subtitle": "Pick a platform preset, preview the live estimated output file size before rendering, and export locally in your browser with zero uploads or watermarks.",
+  "directAnswer": "ClipSafe's Export dialog includes one-click export profiles for YouTube 1080p (1920x1080 H.264 MP4), TikTok / Reels 9:16 (1080x1920 vertical H.264 MP4 with center-crop framing), Discord 10 MB (duration-aware target video & audio bitrate automatically sized under Discord's 10 MB upload cap), Podcast Audio (192 kbps MP3), and Lossless Audio (48 kHz 16-bit PCM WAV)—complete with a live Estimated Size readout that updates as you change duration, In/Out range, resolution, or quality.",
+  "sourceFormat": "Multi-Track Timeline or Video Clip (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Platform-Tuned MP4 (1080p / 9:16 / <10 MB), MP3, or Lossless WAV",
+  "comparison": [
+    {
+      "aspect": "Platform Preset Profiles",
+      "from": "Manually looking up resolution, CRF, aspect ratio, and bitrate specs for every platform",
+      "to": "One-click YouTube 1080p, TikTok / Reels 9:16, Discord 10 MB, Podcast MP3, and Lossless WAV profiles"
+    },
+    {
+      "aspect": "Discord 10 MB Sizing",
+      "from": "Guessing CRF values and re-exporting multiple times when the file lands at 11.4 MB",
+      "to": "Duration-aware bitrate calculation automatically targets under 10 MB with safe container margin"
+    },
+    {
+      "aspect": "Live File-Size Estimator",
+      "from": "Waiting for a full render before discovering the output file is too large",
+      "to": "Instant Estimated Size (~X.X MB) readout updates live as In/Out range, format, or quality changes"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading raw footage to cloud transcoders with queues and watermarks",
+      "to": "100% browser-local FFmpeg.wasm export—zero uploads, zero watermarks, works offline"
+    }
+  ],
+  "pitfalls": [
+    "When exporting long gameplay clips with the Discord 10 MB preset, set an In/Out range first so the bitrate budget focuses on the highlight instead of stretching across minutes of filler.",
+    "Check the 9:16 Social Safe Zone overlay in Preview before exporting TikTok / Reels 9:16 so captions stay clear of platform UI buttons.",
+    "If you only need audio for a podcast or DAW, choose Podcast Audio (MP3) or Lossless Audio (WAV) to skip video re-encoding entirely."
+  ],
+  "howTo": [
+    {
+      "name": "Edit or trim your clip in ClipSafe",
+      "text": "Open /editor, import your video, and optionally set an In/Out range (I and O keys) if you only want to export a specific highlight."
+    },
+    {
+      "name": "Open Export and select a preset profile",
+      "text": "Click Export and choose YouTube 1080p, TikTok / Reels 9:16, Discord 10 MB, Podcast Audio (MP3), or Lossless Audio (WAV)."
+    },
+    {
+      "name": "Check the live Estimated Size readout",
+      "text": "Verify the live Estimated size (~X.X MB) in the export summary; adjust CRF, resolution, or In/Out range if needed."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Export to render locally via FFmpeg.wasm and save the finished file straight to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does the Discord 10 MB preset keep files under 10 MB?",
+      "answer": "It calculates the target video and audio bitrate from your exact export duration (including any active In/Out range), reserving an 8% container overhead margin and stepping resolution down to 720p or 480p on longer clips to prevent macro-blocking."
+    },
+    {
+      "question": "Does the Estimated Size update when I toggle Export In/Out range only?",
+      "answer": "Yes. Toggling In/Out range, switching formats (MP4, WebM, GIF, MP3, WAV), changing resolution, or dragging the CRF slider immediately recalculates the estimated file size."
+    },
+    {
+      "question": "Are my videos uploaded when exporting with presets?",
+      "answer": "Never. All encoding runs 100% locally inside your browser using WebAssembly FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compress",
+    "/compress/video-for-discord",
+    "/guides/extract-lossless-wav-audio-from-video-free",
+    "/guides/export-clip-section-in-out-range-browser"
+  ]
+}

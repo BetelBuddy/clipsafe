@@ -1,4 +1,4 @@
-import { useRef, useCallback, useMemo, useState, useEffect, memo, type MouseEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useRef, useCallback, useMemo, useState, useEffect, memo, Suspense, type MouseEvent, type KeyboardEvent, type RefObject } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
@@ -8,25 +8,62 @@ import {
   getNextClipColor,
 } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
-import { ClipKeyframeDiamonds } from './KeyframeTimeline';
+import {
+  LazyBeatMarkers,
+  LazyCaptionTrackRow,
+  LazyChapterMarkerBar,
+  LazyClipKeyframeDiamonds,
+  LazyClipWaveform,
+  LazyCopyChaptersButton,
+  LazyTrackVolumePopover,
+  LazyTransitionSeamDialog,
+  prefetchTrackVolumePopover,
+} from './lazyPanels';
 import { cn } from '@/lib/utils';
 import {
   Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors,
-  Copy, Film, Captions, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
-  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine,
+  Copy, Film, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
+  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine, Bookmark, X,
+  Pencil, Rows3,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
-import { toast } from 'sonner';
+import {
+  clampTransitionDuration,
+  getTransitionLabel,
+  normalizeTransitionType,
+} from '@/lib/transitions';
 
 const TRACK_HEADER_WIDTH = 148;
+const TIMELINE_DENSITY_STORAGE_KEY = 'clipsafe-timeline-density';
+
+type TimelineDensity = 'compact' | 'standard' | 'tall';
+
+const TIMELINE_DENSITY_ORDER: readonly TimelineDensity[] = ['compact', 'standard', 'tall'] as const;
+
+function readSavedTimelineDensity(): TimelineDensity {
+  try {
+    const raw = window.localStorage.getItem(TIMELINE_DENSITY_STORAGE_KEY);
+    if (raw === 'compact' || raw === 'standard' || raw === 'tall') return raw;
+  } catch {
+    // Ignore storage errors (private browsing / restricted iframes)
+  }
+  return 'standard';
+}
+
+function getEffectiveTrackHeight(baseHeight: number, density: TimelineDensity): number {
+  if (density === 'compact') return Math.max(44, Math.round(baseHeight * 0.72));
+  if (density === 'tall') return Math.min(128, Math.round(baseHeight * 1.38));
+  return baseHeight;
+}
 
 function formatPlayheadTime(seconds: number): string {
   const clamped = Math.max(0, seconds);
@@ -39,20 +76,63 @@ function formatPlayheadTime(seconds: number): string {
 }
 
 export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
+  const { inPoint, outPoint } = useEditorStore(
+    useShallow((s) => ({
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+    })),
+  );
   const marks: number[] = [];
   const step = zoom < 25 ? 10 : zoom < 70 ? 5 : zoom < 180 ? 1 : 0.5;
   for (let t = 0; t <= duration; t += step) marks.push(Number(t.toFixed(2)));
 
+  const hasValidRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
+
   return (
     <div className="flex border-b border-border bg-muted/30 flex-shrink-0">
-      <div className="flex-shrink-0 border-r border-border px-2 flex items-center text-[10px] font-mono text-muted-foreground" style={{ width: TRACK_HEADER_WIDTH }}>
+      <div className="flex-shrink-0 border-r border-border px-2 flex items-center text-3xs font-mono text-muted-foreground" style={{ width: TRACK_HEADER_WIDTH }}>
         TIMELINE
       </div>
       <div className="h-6 relative flex-shrink-0" style={{ width: duration * zoom }}>
+        {hasValidRange && (
+          <div
+            data-testid="timeline-in-out-range"
+            aria-label={`Export range from ${formatPlayheadTime(inPoint)} to ${formatPlayheadTime(outPoint)}`}
+            className="absolute top-0 bottom-0 bg-primary/20 border-x-2 border-primary pointer-events-none z-10"
+            style={{
+              left: inPoint * zoom,
+              width: Math.max(2, (outPoint - inPoint) * zoom),
+            }}
+          />
+        )}
+        {inPoint !== null && (
+          <div
+            data-testid="timeline-in-marker"
+            title={`In point: ${formatPlayheadTime(inPoint)} (I)`}
+            className="absolute top-0 bottom-0 w-0.5 bg-primary pointer-events-none z-20"
+            style={{ left: inPoint * zoom }}
+          >
+            <span className="absolute top-0 left-0 px-1 rounded-br bg-primary text-primary-foreground text-[9px] font-bold leading-tight">
+              I
+            </span>
+          </div>
+        )}
+        {outPoint !== null && (
+          <div
+            data-testid="timeline-out-marker"
+            title={`Out point: ${formatPlayheadTime(outPoint)} (O)`}
+            className="absolute top-0 bottom-0 w-0.5 bg-primary pointer-events-none z-20"
+            style={{ left: outPoint * zoom }}
+          >
+            <span className="absolute top-0 right-0 px-1 rounded-bl bg-primary text-primary-foreground text-[9px] font-bold leading-tight">
+              O
+            </span>
+          </div>
+        )}
         {marks.map((t) => (
           <div key={t} className="absolute top-0 h-full flex flex-col items-start" style={{ left: t * zoom }}>
             <div className="w-px h-2 bg-border" />
-            <span className="text-[9px] text-muted-foreground font-mono pl-1">
+            <span className="text-3xs text-muted-foreground font-mono pl-1">
               {t >= 60 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : `${t}s`}
             </span>
           </div>
@@ -115,7 +195,7 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
           >
             {a.icon}
             <span className="flex-1 text-left">{a.label}</span>
-            <span className="text-muted-foreground text-[10px]">{a.key}</span>
+            <span className="text-muted-foreground text-3xs">{a.key}</span>
           </button>
         ))}
       </div>
@@ -123,51 +203,70 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
   );
 }
 
-const TimelineClip = memo(function TimelineClip({
-  clip, trackLabel, zoom, duration, isSelected, thumbnailUrl, waveform, locked,
+const COLOR_LABEL_STYLES: Record<string, { border: string; header: string }> = {
+  blue: { border: 'border-blue-400/80', header: 'bg-blue-500/35' },
+  emerald: { border: 'border-emerald-400/80', header: 'bg-emerald-500/35' },
+  amber: { border: 'border-amber-400/80', header: 'bg-amber-500/35' },
+  rose: { border: 'border-rose-400/80', header: 'bg-rose-500/35' },
+  violet: { border: 'border-violet-400/80', header: 'bg-violet-500/35' },
+};
+
+export const TimelineClip = memo(function TimelineClip({
+  clipId, trackLabel, zoom, duration, locked, muted = false,
   onSelect, onOpenContextMenu, onDragStart,
 }: {
-  clip: Clip;
+  clipId: string;
   trackLabel: string;
   zoom: number;
   duration: number;
-  isSelected: boolean;
-  thumbnailUrl?: string;
-  waveform?: number[];
   locked: boolean;
+  muted?: boolean;
   onSelect: (clipId: string, multi: boolean) => void;
   onOpenContextMenu: (x: number, y: number, clipId: string) => void;
   onDragStart: (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => void;
 }) {
-  const width = Math.max(clip.duration * zoom, 12);
-  const showHandles = (width > 24 || isSelected) && !locked;
+  const clip = useEditorStore((s) => s.clips[clipId]);
+  const isSelected = useEditorStore((s) => s.selection.includes(clipId));
+  const thumbnailUrl = useEditorStore((s) => {
+    const sourceId = s.clips[clipId]?.sourceFileId;
+    return sourceId ? s.mediaFiles.find((m) => m.id === sourceId)?.thumbnailUrl : undefined;
+  });
 
   const { onKeyDown: handleNudgeKeyDown } = useAccessibleNudge({
-    onLeft: (fine) => useEditorStore.getState().nudgeClip(clip.id, fine ? -0.1 : -0.5),
-    onRight: (fine) => useEditorStore.getState().nudgeClip(clip.id, fine ? 0.1 : 0.5),
-    onUp: () => useEditorStore.getState().moveClipToAdjacentTrack(clip.id, 'up'),
-    onDown: () => useEditorStore.getState().moveClipToAdjacentTrack(clip.id, 'down'),
+    onLeft: (fine) => useEditorStore.getState().nudgeClip(clipId, fine ? -0.1 : -0.5),
+    onRight: (fine) => useEditorStore.getState().nudgeClip(clipId, fine ? 0.1 : 0.5),
+    onUp: () => useEditorStore.getState().moveClipToAdjacentTrack(clipId, 'up'),
+    onDown: () => useEditorStore.getState().moveClipToAdjacentTrack(clipId, 'down'),
     requireAlt: true,
   });
+
+  const hasWaveform = useEditorStore((s) =>
+    clip
+      ? Boolean(s.mediaFiles.find((m) => m.id === clip.sourceFileId)?.waveform?.length)
+      : false,
+  );
+  const hasKeyframes = useKeyframeStore((s) =>
+    s.keyframes.some((k) => k.clipId === clipId),
+  );
 
   const handleClipKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        onSelect(clip.id, e.shiftKey);
+        onSelect(clipId, e.shiftKey || e.ctrlKey || e.metaKey);
         return;
       }
       if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
         e.preventDefault();
         e.stopPropagation();
         const rect = e.currentTarget.getBoundingClientRect();
-        onOpenContextMenu(rect.left + 12, rect.bottom + 4, clip.id);
+        onOpenContextMenu(rect.left + 12, rect.bottom + 4, clipId);
         return;
       }
       handleNudgeKeyDown(e);
     },
-    [clip.id, onSelect, onOpenContextMenu, handleNudgeKeyDown],
+    [clipId, onSelect, onOpenContextMenu, handleNudgeKeyDown],
   );
 
   const handleTrimKeyDown = useCallback(
@@ -177,28 +276,37 @@ const TimelineClip = memo(function TimelineClip({
       e.stopPropagation();
       const step = e.shiftKey ? 0.1 : 0.5;
       const delta = e.key === 'ArrowLeft' ? -step : step;
-      useEditorStore.getState().trimClipEdge(clip.id, edge, delta);
+      useEditorStore.getState().trimClipEdge(clipId, edge, delta);
     },
-    [clip.id],
+    [clipId],
   );
 
+  if (!clip) return null;
+
+  const width = Math.max(clip.duration * zoom, 12);
+  const showHandles = (width > 24 || isSelected) && !locked;
   const clipEnd = Number((clip.startOnTimeline + clip.duration).toFixed(2));
   const leftMax = Number(Math.max(0, clip.startOnTimeline + clip.duration - 0.1).toFixed(2));
   const rightMin = Number((clip.startOnTimeline + 0.1).toFixed(2));
   const rightMax = Number(Math.max(duration, clipEnd).toFixed(2));
+  const isDisabled = Boolean(clip.disabled);
+  const labelTint = clip.colorLabel && clip.colorLabel !== 'default' ? COLOR_LABEL_STYLES[clip.colorLabel] : undefined;
 
   return (
     <div
+      data-color-label={clip.colorLabel ?? 'default'}
+      data-disabled={isDisabled ? 'true' : undefined}
       className={cn(
-        'absolute top-1 bottom-1 rounded-md text-[10px] font-medium overflow-visible select-none group border transition-shadow',
-        locked ? 'cursor-not-allowed opacity-70 border-border' : 'border-white/15',
+        'absolute top-1 bottom-1 rounded-md text-3xs font-medium overflow-visible select-none group border transition-shadow',
+        locked ? 'cursor-not-allowed opacity-70 border-border' : labelTint ? labelTint.border : 'border-white/15',
+        isDisabled && 'grayscale-[40%]',
         isSelected ? 'ring-2 ring-amber-400 shadow-lg z-10' : 'hover:ring-1 hover:ring-primary/60',
       )}
       style={{
         left: clip.startOnTimeline * zoom,
         width,
         backgroundColor: clip.color,
-        opacity: Math.max(0.35, clip.opacity ?? 1),
+        opacity: isDisabled ? 0.42 : Math.max(0.35, clip.opacity ?? 1),
       }}
     >
       {/* Main focusable clip body (sibling to trim sliders to avoid nested interactive roles) */}
@@ -206,12 +314,12 @@ const TimelineClip = memo(function TimelineClip({
         tabIndex={0}
         role="button"
         aria-pressed={isSelected}
-        aria-label={`${clip.label} on track ${trackLabel}, starts at ${clip.startOnTimeline.toFixed(2)}s, duration ${clip.duration.toFixed(2)}s`}
+        aria-label={`${clip.label} on track ${trackLabel}, starts at ${clip.startOnTimeline.toFixed(2)}s, duration ${clip.duration.toFixed(2)}s${isDisabled ? ', disabled' : ''}`}
         className={cn(
           'relative w-full h-full rounded-md overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
         )}
-        onClick={(e) => { e.stopPropagation(); onSelect(clip.id, e.shiftKey); }}
+        onClick={(e) => { e.stopPropagation(); onSelect(clip.id, e.shiftKey || e.ctrlKey || e.metaKey); }}
         onContextMenu={(e) => {
           e.preventDefault();
           onOpenContextMenu(e.clientX, e.clientY, clip.id);
@@ -219,6 +327,18 @@ const TimelineClip = memo(function TimelineClip({
         onMouseDown={(e) => { if (e.button === 0 && !locked) onDragStart(e, clip); }}
         onKeyDown={handleClipKeyDown}
       >
+        {/* Disabled diagonal stripe overlay */}
+        {isDisabled && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-[5]"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(-45deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 4px, transparent 4px, transparent 8px)',
+            }}
+          />
+        )}
+
         {/* Thumbnail strip background for video/image clips */}
         {thumbnailUrl && (
           <div
@@ -227,32 +347,50 @@ const TimelineClip = memo(function TimelineClip({
           />
         )}
 
-        {/* Audio waveform visualization bars */}
-        {waveform && waveform.length > 0 && (
-          <div className="absolute inset-x-1 bottom-1 h-4 flex items-end gap-px pointer-events-none opacity-65">
-            {waveform.map((peak, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-white/80 rounded-t-sm"
-                style={{ height: `${Math.max(15, Math.round(peak * 100))}%` }}
-              />
-            ))}
-          </div>
+        {/* Trim-aligned audio waveform visualization bars (render-isolated, lazy-loaded) */}
+        {hasWaveform && clip.type !== 'text' && clip.type !== 'image' && clip.type !== 'overlay' && (
+          <Suspense fallback={null}>
+            <LazyClipWaveform
+              sourceFileId={clip.sourceFileId}
+              trimStart={clip.trimStart}
+              clipDuration={clip.duration}
+              sourceDuration={clip.sourceDuration}
+              muted={muted || clip.volume === 0 || isDisabled}
+              targetBars={Math.max(8, Math.min(48, Math.floor(width / 4)))}
+            />
+          </Suspense>
         )}
 
-        <div className="relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none">
+        <div className={cn('relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none', labelTint?.header)}>
           <span className="truncate font-semibold">{clip.label}</span>
-          {clip.speed !== 1 && <span className="text-[9px] bg-black/40 px-1 rounded">{clip.speed}×</span>}
+          {isDisabled && (
+            <span
+              data-testid="clip-disabled-badge"
+              className="text-3xs bg-black/65 px-1 rounded uppercase tracking-tight flex-shrink-0"
+            >
+              Disabled
+            </span>
+          )}
+          {clip.speed !== 1 && <span className="text-3xs bg-black/40 px-1 rounded">{clip.speed}×</span>}
           {clip.filters.length > 0 && (
-            <span className="text-[9px] bg-black/40 px-1 rounded">{clip.filters.length}fx</span>
+            <span className="text-3xs bg-black/40 px-1 rounded">{clip.filters.length}fx</span>
           )}
           {width > 72 && (
-            <span className="text-[9px] font-mono opacity-80 ml-auto flex-shrink-0">{clip.duration.toFixed(1)}s</span>
+            <span className="text-3xs font-mono opacity-80 ml-auto flex-shrink-0">{clip.duration.toFixed(1)}s</span>
           )}
         </div>
 
-        {/* Keyframe diamonds on clip */}
-        <ClipKeyframeDiamonds clipId={clip.id} zoom={zoom} />
+        {/* Keyframe diamonds on clip (lazy-loaded only when clip has keyframes) */}
+        {hasKeyframes && (
+          <Suspense fallback={null}>
+            <LazyClipKeyframeDiamonds
+              clipId={clip.id}
+              clipStart={clip.startOnTimeline}
+              clipDuration={clip.duration}
+              zoom={zoom}
+            />
+          </Suspense>
+        )}
       </div>
 
       {showHandles && (
@@ -274,7 +412,7 @@ const TimelineClip = memo(function TimelineClip({
           onKeyDown={handleTrimKeyDown('left')}
           title="Trim start"
         >
-          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60')} aria-hidden="true" />
+          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60 group-focus-within:bg-background/60')} aria-hidden="true" />
         </div>
       )}
 
@@ -297,33 +435,43 @@ const TimelineClip = memo(function TimelineClip({
           onKeyDown={handleTrimKeyDown('right')}
           title="Trim end"
         >
-          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60')} aria-hidden="true" />
+          <span className={cn('w-0.5 h-4 rounded-full', isSelected ? 'bg-background/80' : 'bg-transparent group-hover:bg-background/60 group-focus-within:bg-background/60')} aria-hidden="true" />
         </div>
       )}
     </div>
   );
-}, (prev, next) => {
-  return (
-    prev.clip.id === next.clip.id &&
-    prev.clip.trackId === next.clip.trackId &&
-    prev.clip.startOnTimeline === next.clip.startOnTimeline &&
-    prev.clip.duration === next.clip.duration &&
-    prev.clip.trimStart === next.clip.trimStart &&
-    prev.clip.trimEnd === next.clip.trimEnd &&
-    prev.clip.label === next.clip.label &&
-    prev.clip.color === next.clip.color &&
-    prev.clip.opacity === next.clip.opacity &&
-    prev.clip.speed === next.clip.speed &&
-    prev.clip.filters.length === next.clip.filters.length &&
-    prev.trackLabel === next.trackLabel &&
-    prev.zoom === next.zoom &&
-    prev.duration === next.duration &&
-    prev.isSelected === next.isSelected &&
-    prev.thumbnailUrl === next.thumbnailUrl &&
-    prev.waveform === next.waveform &&
-    prev.locked === next.locked
-  );
 });
+
+function findNearestSnapEdge(edges: readonly number[], target: number, threshold: number): number | null {
+  const len = edges.length;
+  if (len === 0) return null;
+  let lo = 0;
+  let hi = len;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (edges[mid] < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  let best: number | null = null;
+  let bestDist = threshold;
+  if (lo < len) {
+    const d = Math.abs(edges[lo] - target);
+    if (d < bestDist) {
+      bestDist = d;
+      best = edges[lo];
+    }
+  }
+  if (lo > 0) {
+    const d = Math.abs(edges[lo - 1] - target);
+    if (d < bestDist) {
+      best = edges[lo - 1];
+    }
+  }
+  return best;
+}
 
 const TrackTypeIcon = ({ type }: { type: TrackType }) => {
   switch (type) {
@@ -334,22 +482,179 @@ const TrackTypeIcon = ({ type }: { type: TrackType }) => {
   }
 };
 
+/* ───── Clickable Transition Seam Badges - MEMOIZED ───── */
+interface TransitionSeam {
+  key: string;
+  leftClipId: string;
+  rightClipId: string;
+  seamTime: number;
+  transitionType?: string;
+  duration: number;
+  maxDuration: number;
+}
+
+const TrackTransitionSeams = memo(function TrackTransitionSeams({
+  trackId,
+  trackType,
+  zoom,
+  locked,
+}: {
+  trackId: string;
+  trackType: TrackType;
+  zoom: number;
+  locked: boolean;
+}) {
+  const [openSeamKey, setOpenSeamKey] = useState<string | null>(null);
+  const setClipTransition = useEditorStore((s) => s.setClipTransition);
+
+  // Primitive string selector guarantees stable Object.is comparison and full render isolation per track
+  const seamSignature = useEditorStore((s) => {
+    if (trackType === 'audio') return '';
+    const parts: string[] = [];
+    for (const c of Object.values(s.clips)) {
+      if (c.trackId !== trackId) continue;
+      parts.push(
+        `${c.id}:${c.startOnTimeline}:${c.duration}:${c.transitionIn ?? ''}:${c.transitionOut ?? ''}:${c.transitionDuration ?? ''}`,
+      );
+    }
+    if (parts.length < 2) return '';
+    parts.sort();
+    return parts.join('|');
+  });
+
+  const seams = useMemo<TransitionSeam[]>(() => {
+    if (!seamSignature || trackType === 'audio') return [];
+    const clips = useEditorStore.getState().clips;
+    const trackClips = Object.values(clips)
+      .filter((c) => c.trackId === trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline);
+    if (trackClips.length < 2) return [];
+
+    const out: TransitionSeam[] = [];
+    for (let i = 0; i < trackClips.length - 1; i++) {
+      const left = trackClips[i];
+      const right = trackClips[i + 1];
+      const leftEnd = left.startOnTimeline + left.duration;
+      if (Math.abs(right.startOnTimeline - leftEnd) > 0.15) continue;
+
+      const maxDuration = Math.max(0.05, Math.min(left.duration, right.duration) / 2);
+      const activeType =
+        normalizeTransitionType(right.transitionIn) ??
+        normalizeTransitionType(left.transitionOut);
+      const duration = activeType
+        ? clampTransitionDuration(
+            right.duration,
+            left.duration,
+            right.transitionDuration ?? left.transitionDuration,
+          )
+        : clampTransitionDuration(right.duration, left.duration, 0.5);
+
+      out.push({
+        key: `${left.id}__${right.id}`,
+        leftClipId: left.id,
+        rightClipId: right.id,
+        seamTime: right.startOnTimeline,
+        transitionType: activeType,
+        duration,
+        maxDuration: Number(maxDuration.toFixed(3)),
+      });
+    }
+    return out;
+  }, [seamSignature, trackId, trackType]);
+
+  useEffect(() => {
+    if (!openSeamKey) return;
+    const handleKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenSeamKey(null);
+    };
+    const handleClickOutside = () => setOpenSeamKey(null);
+    window.addEventListener('keydown', handleKey);
+    window.addEventListener('click', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('click', handleClickOutside);
+    };
+  }, [openSeamKey]);
+
+  if (seams.length === 0) return null;
+
+  return (
+    <>
+      {seams.map((seam) => {
+        const isOpen = openSeamKey === seam.key;
+        return (
+          <div
+            key={seam.key}
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-30"
+            style={{ left: seam.seamTime * zoom }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              disabled={locked}
+              data-testid={`transition-seam-${seam.rightClipId}`}
+              aria-expanded={isOpen}
+              aria-haspopup="dialog"
+              aria-label={
+                seam.transitionType
+                  ? `Edit ${getTransitionLabel(seam.transitionType)} transition (${seam.duration.toFixed(2)}s)`
+                  : 'Add transition between clips'
+              }
+              title={
+                seam.transitionType
+                  ? `${getTransitionLabel(seam.transitionType)} (${seam.duration.toFixed(2)}s)`
+                  : 'Add transition between clips'
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenSeamKey((prev) => (prev === seam.key ? null : seam.key));
+              }}
+              className={cn(
+                'h-5 min-w-5 px-1 rounded-full border text-3xs font-mono flex items-center justify-center gap-0.5 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                seam.transitionType
+                  ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+                  : 'bg-card/90 text-muted-foreground border-control-border hover:text-foreground hover:border-primary',
+              )}
+            >
+              <Sparkles className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+              {seam.transitionType && <span>{seam.duration.toFixed(1)}s</span>}
+            </button>
+            {isOpen && (
+              <Suspense fallback={null}>
+                <LazyTransitionSeamDialog
+                  leftClipId={seam.leftClipId}
+                  rightClipId={seam.rightClipId}
+                  transitionType={seam.transitionType}
+                  duration={seam.duration}
+                  maxDuration={seam.maxDuration}
+                  onSetTransition={setClipTransition}
+                />
+              </Suspense>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+});
+
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
-  track, clips, zoom, duration, trackIndex, allTracks, onSnapLine,
+  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard',
 }: {
   track: Track;
-  clips: Clip[];
+  clips?: Clip[];
   zoom: number;
   duration: number;
   trackIndex: number;
   allTracks: Track[];
   onSnapLine?: (time: number | null) => void;
+  density?: TimelineDensity;
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
-    removeTrack, selectClip, selection, moveClip, trimClipLeft, trimClipRight,
-    snapEnabled, beginHistoryTransaction, commitHistoryTransaction, mediaFiles,
+    removeTrack, reorderTracks, renameTrack, selectClip, moveClip, trimClipLeft, trimClipRight,
+    snapEnabled,
   } = useEditorStore(
     useShallow((s) => ({
       toggleTrackMute: s.toggleTrackMute,
@@ -357,18 +662,52 @@ export const TrackRow = memo(function TrackRow({
       toggleTrackLock: s.toggleTrackLock,
       toggleTrackVisibility: s.toggleTrackVisibility,
       removeTrack: s.removeTrack,
+      reorderTracks: s.reorderTracks,
+      renameTrack: s.renameTrack,
       selectClip: s.selectClip,
-      selection: s.selection,
       moveClip: s.moveClip,
       trimClipLeft: s.trimClipLeft,
       trimClipRight: s.trimClipRight,
       snapEnabled: s.snapEnabled,
-      beginHistoryTransaction: s.beginHistoryTransaction,
-      commitHistoryTransaction: s.commitHistoryTransaction,
-      mediaFiles: s.mediaFiles,
     }))
   );
+  const clipIds = useEditorStore(
+    useShallow((s) => {
+      const ids: string[] = [];
+      for (const c of Object.values(s.clips)) {
+        if (c.trackId === track.id) ids.push(c.id);
+      }
+      return ids;
+    }),
+  );
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [draftLabel, setDraftLabel] = useState(track.label);
+  const [showVolumePopover, setShowVolumePopover] = useState(false);
+
+  const rowHeight = getEffectiveTrackHeight(track.height, density);
+  const trackVolume = typeof track.volume === 'number' && Number.isFinite(track.volume)
+    ? Math.max(0, Math.min(2, track.volume))
+    : 1;
+  const trackVolumePct = Math.round(trackVolume * 100);
+
+  const startRenaming = useCallback(() => {
+    setDraftLabel(track.label);
+    setIsRenaming(true);
+  }, [track.label]);
+
+  const commitRename = useCallback(() => {
+    setIsRenaming(false);
+    const trimmed = draftLabel.trim();
+    if (trimmed && trimmed !== track.label) {
+      renameTrack(track.id, trimmed);
+    }
+  }, [draftLabel, renameTrack, track.id, track.label]);
+
+  const cancelRename = useCallback(() => {
+    setIsRenaming(false);
+    setDraftLabel(track.label);
+  }, [track.label]);
 
   const handleSelectClip = useCallback((clipId: string, multi: boolean) => {
     selectClip(clipId, multi);
@@ -379,16 +718,10 @@ export const TrackRow = memo(function TrackRow({
     setContextMenu({ x, y, clipId });
   }, [selectClip]);
 
-  const mediaById = useMemo(() => {
-    const map = new Map(mediaFiles.map((m) => [m.id, m]));
-    return map;
-  }, [mediaFiles]);
-
   const handleDragStart = useCallback(
     (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => {
       if (track.locked) return;
       e.preventDefault();
-      beginHistoryTransaction(edge ? 'Trim clip' : 'Move clip');
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -396,159 +729,361 @@ export const TrackRow = memo(function TrackRow({
       const originalDuration = clip.duration;
       const originalTrackId = clip.trackId;
       let currentTrackId = originalTrackId;
+      let hasRecordedHistory = false;
+      let lastAppliedStart = originalStart;
+      let lastAppliedDuration = originalDuration;
+      let lastAppliedTrackId = originalTrackId;
+      let lastSnapLine: number | null = null;
 
-      const onMove = (me: globalThis.MouseEvent) => {
-        const dx = (me.clientX - startX) / zoom;
-        const dy = me.clientY - startY;
+      // Precompute, sort, and deduplicate snap edges once per drag gesture for O(log N) lookup
+      let snapEdges: number[] | null = null;
+      if (snapEnabled) {
+        const state = useEditorStore.getState();
+        const rawEdges: number[] = [0, state.playhead, ...state.chapters.map((ch) => ch.time)];
+        for (const c of Object.values(state.clips)) {
+          if (c.id === clip.id) continue;
+          rawEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
+        }
+        rawEdges.sort((a, b) => a - b);
+        snapEdges = [];
+        for (let i = 0; i < rawEdges.length; i++) {
+          if (i === 0 || rawEdges[i] !== rawEdges[i - 1]) {
+            snapEdges.push(rawEdges[i]);
+          }
+        }
+      }
+
+      const snapThreshold = 8 / zoom;
+      const clipEnd = originalStart + originalDuration;
+      const minLeftStart = Math.max(0, originalStart - clip.trimStart);
+      const maxLeftStart = clipEnd - 0.1;
+      const maxRightDur = clip.sourceDuration && clip.type !== 'image' && clip.type !== 'text'
+        ? Math.max(0.1, clip.sourceDuration - clip.trimStart)
+        : 3600;
+
+      let rafId: number | null = null;
+      let latestClientX: number | null = null;
+      let latestClientY: number | null = null;
+
+      const applyPosition = (clientX: number, clientY: number) => {
+        const dx = (clientX - startX) / zoom;
+        const dy = clientY - startY;
 
         if (edge === 'left') {
-          trimClipLeft(clip.id, originalStart + dx);
+          let nextStart = Math.max(minLeftStart, Math.min(maxLeftStart, originalStart + dx));
+          let snappedTo: number | null = null;
+          if (snapEdges) {
+            const leftSnap = findNearestSnapEdge(snapEdges, nextStart, snapThreshold);
+            if (leftSnap !== null && leftSnap >= minLeftStart && leftSnap <= maxLeftStart) {
+              nextStart = leftSnap;
+              snappedTo = leftSnap;
+            }
+          }
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
+          }
+          if (nextStart !== lastAppliedStart) {
+            trimClipLeft(clip.id, nextStart, { recordHistory: !hasRecordedHistory });
+            hasRecordedHistory = true;
+            lastAppliedStart = nextStart;
+          }
         } else if (edge === 'right') {
-          trimClipRight(clip.id, originalDuration + dx);
+          let nextDur = Math.max(0.1, Math.min(maxRightDur, originalDuration + dx));
+          let snappedTo: number | null = null;
+          if (snapEdges) {
+            const rightSnap = findNearestSnapEdge(snapEdges, originalStart + nextDur, snapThreshold);
+            if (rightSnap !== null) {
+              const snappedDur = rightSnap - originalStart;
+              if (snappedDur >= 0.1 && snappedDur <= maxRightDur) {
+                nextDur = snappedDur;
+                snappedTo = rightSnap;
+              }
+            }
+          }
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
+          }
+          if (nextDur !== lastAppliedDuration) {
+            trimClipRight(clip.id, nextDur, { recordHistory: !hasRecordedHistory });
+            hasRecordedHistory = true;
+            lastAppliedDuration = nextDur;
+          }
         } else {
           let newStart = Math.max(0, originalStart + dx);
           let snappedTo: number | null = null;
 
-          if (snapEnabled) {
-            const snapThreshold = 8 / zoom;
-            const state = useEditorStore.getState();
-            const edges = [0, state.playhead];
-            Object.values(state.clips).forEach((c) => {
-              if (c.id === clip.id) return;
-              edges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
-            });
-            for (const snapEdge of edges) {
-              if (Math.abs(newStart - snapEdge) < snapThreshold) {
-                newStart = snapEdge;
-                snappedTo = snapEdge;
-                break;
+          if (snapEdges) {
+            const startSnap = findNearestSnapEdge(snapEdges, newStart, snapThreshold);
+            const endSnap = findNearestSnapEdge(snapEdges, newStart + clip.duration, snapThreshold);
+            if (startSnap !== null && endSnap !== null) {
+              if (Math.abs(newStart - startSnap) <= Math.abs(newStart + clip.duration - endSnap)) {
+                newStart = startSnap;
+                snappedTo = startSnap;
+              } else {
+                newStart = endSnap - clip.duration;
+                snappedTo = endSnap;
               }
-              if (Math.abs(newStart + clip.duration - snapEdge) < snapThreshold) {
-                newStart = snapEdge - clip.duration;
-                snappedTo = snapEdge;
-                break;
-              }
+            } else if (startSnap !== null) {
+              newStart = startSnap;
+              snappedTo = startSnap;
+            } else if (endSnap !== null) {
+              newStart = endSnap - clip.duration;
+              snappedTo = endSnap;
             }
           }
-          onSnapLine?.(snappedTo);
-
-          const trackDelta = Math.round(dy / track.height);
-          if (trackDelta !== 0) {
-            const newIdx = Math.max(0, Math.min(allTracks.length - 1, trackIndex + trackDelta));
-            const candidate = allTracks[newIdx];
-            if (candidate && !candidate.locked) {
-              currentTrackId = candidate.id;
-            }
+          newStart = Math.max(0, newStart);
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
           }
 
-          moveClip(clip.id, newStart, currentTrackId !== originalTrackId ? currentTrackId : undefined, false);
+          const trackDelta = Math.round(dy / rowHeight);
+          const newIdx = Math.max(0, Math.min(allTracks.length - 1, trackIndex + trackDelta));
+          const candidate = allTracks[newIdx];
+          if (candidate && !candidate.locked) {
+            currentTrackId = candidate.id;
+          }
+
+          if (newStart !== lastAppliedStart || currentTrackId !== lastAppliedTrackId) {
+            moveClip(
+              clip.id,
+              newStart,
+              currentTrackId !== lastAppliedTrackId ? currentTrackId : undefined,
+              { recordHistory: !hasRecordedHistory },
+            );
+            hasRecordedHistory = true;
+            lastAppliedStart = newStart;
+            lastAppliedTrackId = currentTrackId;
+          }
+        }
+      };
+
+      const flush = () => {
+        rafId = null;
+        if (latestClientX === null || latestClientY === null) return;
+        const x = latestClientX;
+        const y = latestClientY;
+        latestClientX = null;
+        latestClientY = null;
+        applyPosition(x, y);
+      };
+
+      const onMove = (me: globalThis.MouseEvent) => {
+        latestClientX = me.clientX;
+        latestClientY = me.clientY;
+        if (rafId === null) {
+          rafId = requestAnimationFrame(flush);
         }
       };
 
       const onUp = () => {
-        onSnapLine?.(null);
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          flush();
+        }
+        useEditorStore.getState().commitHistoryTransaction();
+        if (lastSnapLine !== null) {
+          lastSnapLine = null;
+          onSnapLine?.(null);
+        }
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
-        commitHistoryTransaction();
       };
 
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [track.locked, track.height, zoom, beginHistoryTransaction, commitHistoryTransaction, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
+    [track.locked, rowHeight, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
   );
 
   return (
-    <div className="flex border-b border-border" style={{ height: track.height }}>
+    <div className="flex border-b border-border" style={{ height: rowHeight }} data-testid={`track-row-${track.id}`}>
       {/* Track controls header */}
       <div
-        className="flex-shrink-0 border-r border-border flex items-center gap-1 px-2 bg-card/90"
+        className="relative flex-shrink-0 border-r border-border flex flex-col justify-center gap-0.5 px-1.5 bg-card/90"
         style={{ width: TRACK_HEADER_WIDTH }}
       >
-        <TrackTypeIcon type={track.type} />
-        <span className="text-[10px] font-semibold text-foreground/80 w-7 truncate">{track.label}</span>
-
-        <button
-          type="button"
-          onClick={() => toggleTrackMute(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.muted ? 'text-destructive' : 'text-muted-foreground')}
-          title={track.muted ? 'Unmute track' : 'Mute track'}
-          aria-label={track.muted ? `Unmute track ${track.label}` : `Mute track ${track.label}`}
-          aria-pressed={track.muted}
-        >
-          {track.muted ? <VolumeX className="w-3 h-3" aria-hidden="true" /> : <Volume2 className="w-3 h-3" aria-hidden="true" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => toggleTrackSolo(track.id)}
-          className={cn(
-            'px-1 rounded text-[9px] font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            track.solo ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground',
+        <div className="flex items-center gap-0.5 min-w-0">
+          <TrackTypeIcon type={track.type} />
+          {isRenaming ? (
+            <input
+              type="text"
+              value={draftLabel}
+              maxLength={60}
+              autoFocus
+              aria-label={`Rename track ${track.label}`}
+              onChange={(e) => setDraftLabel(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitRename();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  cancelRename();
+                }
+              }}
+              className="flex-1 min-w-0 h-5 px-1 text-3xs font-semibold rounded border border-primary bg-background text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
+          ) : (
+            <span
+              className="text-3xs font-semibold text-foreground/80 flex-1 truncate cursor-text"
+              title={`${track.label} (double-click to rename)`}
+              onDoubleClick={startRenaming}
+            >
+              {track.label}
+            </span>
           )}
-          title="Solo track"
-          aria-label={`Solo track ${track.label}`}
-          aria-pressed={Boolean(track.solo)}
-        >
-          S
-        </button>
-
-        <button
-          type="button"
-          onClick={() => toggleTrackLock(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
-          title={track.locked ? 'Unlock track' : 'Lock track'}
-          aria-label={track.locked ? `Unlock track ${track.label}` : `Lock track ${track.label}`}
-          aria-pressed={track.locked}
-        >
-          {track.locked ? <Lock className="w-3 h-3" aria-hidden="true" /> : <Unlock className="w-3 h-3" aria-hidden="true" />}
-        </button>
-
-        {track.type !== 'audio' && (
+          {!isRenaming && (
+            <button
+              type="button"
+              onClick={startRenaming}
+              className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/50 hover:text-foreground hover:bg-muted rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title={`Rename track ${track.label}`}
+              aria-label={`Rename track ${track.label}`}
+            >
+              <Pencil className="w-2.5 h-2.5" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => toggleTrackVisibility(track.id)}
-            className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.visible === false ? 'text-muted-foreground/40' : 'text-muted-foreground')}
-            title="Toggle visibility"
-            aria-label={track.visible === false ? `Show track ${track.label}` : `Hide track ${track.label}`}
-            aria-pressed={track.visible === false}
+            disabled={trackIndex === 0}
+            onClick={() => reorderTracks(trackIndex, trackIndex - 1)}
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title={`Move track ${track.label} up`}
+            aria-label={`Move track ${track.label} up`}
           >
-            {track.visible === false ? <EyeOff className="w-3 h-3" aria-hidden="true" /> : <Eye className="w-3 h-3" aria-hidden="true" />}
+            <ChevronUp className="w-3 h-3" aria-hidden="true" />
           </button>
-        )}
+          <button
+            type="button"
+            disabled={trackIndex >= allTracks.length - 1}
+            onClick={() => reorderTracks(trackIndex, trackIndex + 1)}
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title={`Move track ${track.label} down`}
+            aria-label={`Move track ${track.label} down`}
+          >
+            <ChevronDown className="w-3 h-3" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => removeTrack(track.id)}
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/50 hover:text-destructive hover:bg-muted rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title="Delete track"
+            aria-label={`Remove track ${track.label}`}
+          >
+            <Trash2 className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => removeTrack(track.id)}
-          className="text-muted-foreground/50 hover:text-destructive ml-auto p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          title="Delete track"
-          aria-label={`Remove track ${track.label}`}
-        >
-          <Trash2 className="w-3 h-3" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-0.5">
+          <Toggle
+            variant="unstyled"
+            size="none"
+            pressed={track.muted}
+            onPressedChange={() => toggleTrackMute(track.id)}
+            className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted', track.muted ? 'text-destructive' : 'text-muted-foreground')}
+            title={track.muted ? 'Unmute track' : 'Mute track'}
+            aria-label={track.muted ? `Unmute track ${track.label}` : `Mute track ${track.label}`}
+          >
+            {track.muted ? <VolumeX className="w-3 h-3" aria-hidden="true" /> : <Volume2 className="w-3 h-3" aria-hidden="true" />}
+          </Toggle>
+
+          <button
+            type="button"
+            onClick={() => toggleTrackSolo(track.id)}
+            className={cn(
+              'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-3xs font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              track.solo ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground',
+            )}
+            title="Solo track"
+            aria-label={`Solo track ${track.label}`}
+            aria-pressed={Boolean(track.solo)}
+          >
+            S
+          </button>
+
+          <Toggle
+            variant="unstyled"
+            size="none"
+            pressed={track.locked}
+            onPressedChange={() => toggleTrackLock(track.id)}
+            className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
+            title={track.locked ? 'Unlock track' : 'Lock track'}
+            aria-label={track.locked ? `Unlock track ${track.label}` : `Lock track ${track.label}`}
+          >
+            {track.locked ? <Lock className="w-3 h-3" aria-hidden="true" /> : <Unlock className="w-3 h-3" aria-hidden="true" />}
+          </Toggle>
+
+          {track.type !== 'audio' && (
+            <button
+              type="button"
+              onClick={() => toggleTrackVisibility(track.id)}
+              className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.visible === false ? 'text-muted-foreground/40' : 'text-muted-foreground')}
+              title="Toggle visibility"
+              aria-label={track.visible === false ? `Show track ${track.label}` : `Hide track ${track.label}`}
+              aria-pressed={track.visible === false}
+            >
+              {track.visible === false ? <EyeOff className="w-3 h-3" aria-hidden="true" /> : <Eye className="w-3 h-3" aria-hidden="true" />}
+            </button>
+          )}
+
+          {(track.type === 'audio' || track.type === 'video') && (
+            <button
+              type="button"
+              onClick={() => setShowVolumePopover((v) => !v)}
+              onPointerEnter={prefetchTrackVolumePopover}
+              onFocus={prefetchTrackVolumePopover}
+              aria-label={`Adjust volume for track ${track.label} (${trackVolumePct}%)`}
+              aria-expanded={showVolumePopover}
+              title={`Track volume: ${trackVolumePct}%`}
+              className={cn(
+                'min-h-6 min-w-6 px-1 inline-flex items-center justify-center rounded text-[10px] font-mono hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                trackVolumePct !== 100 ? 'text-primary font-semibold bg-primary/10' : 'text-muted-foreground',
+              )}
+            >
+              {trackVolumePct}%
+            </button>
+          )}
+        </div>
+
+        {showVolumePopover && (
+          <Suspense fallback={null}>
+            <LazyTrackVolumePopover
+              trackId={track.id}
+              trackLabel={track.label}
+              volume={trackVolume}
+              muted={track.muted}
+              onClose={() => setShowVolumePopover(false)}
+            />
+          </Suspense>
+        )}
       </div>
 
       {/* Track lane */}
       <div className={cn('flex-1 relative', track.locked ? 'bg-muted/20' : 'bg-muted/5')}>
-        {clips.map((clip) => {
-          const media = mediaById.get(clip.sourceFileId);
-          return (
-            <TimelineClip
-              key={clip.id}
-              clip={clip}
-              trackLabel={track.label}
-              zoom={zoom}
-              duration={duration}
-              isSelected={selection.includes(clip.id)}
-              thumbnailUrl={media?.thumbnailUrl}
-              waveform={media?.waveform}
-              locked={track.locked}
-              onSelect={handleSelectClip}
-              onOpenContextMenu={handleOpenContextMenu}
-              onDragStart={handleDragStart}
-            />
-          );
-        })}
+        {clipIds.map((clipId) => (
+          <TimelineClip
+            key={clipId}
+            clipId={clipId}
+            trackLabel={track.label}
+            zoom={zoom}
+            duration={duration}
+            locked={track.locked}
+            muted={track.muted}
+            onSelect={handleSelectClip}
+            onOpenContextMenu={handleOpenContextMenu}
+            onDragStart={handleDragStart}
+          />
+        ))}
+        <TrackTransitionSeams
+          trackId={track.id}
+          trackType={track.type}
+          zoom={zoom}
+          locked={track.locked}
+        />
         {contextMenu && (
           <ClipContextMenu x={contextMenu.x} y={contextMenu.y} clipId={contextMenu.clipId} onClose={() => setContextMenu(null)} />
         )}
@@ -556,103 +1091,6 @@ export const TrackRow = memo(function TrackRow({
     </div>
   );
 });
-
-/* ───── Caption Track Block - MEMOIZED LEAF ───── */
-const CaptionTrackBlock = memo(function CaptionTrackBlock({
-  block,
-  zoom,
-}: {
-  block: { text: string; start: number; end: number };
-  zoom: number;
-}) {
-  const isActive = useEditorStore((s) => s.playhead >= block.start && s.playhead <= block.end);
-  const setPlayhead = useEditorStore((s) => s.setPlayhead);
-  const left = block.start * zoom;
-  const width = Math.max((block.end - block.start) * zoom, 10);
-
-  return (
-    <button
-      type="button"
-      onClick={() => setPlayhead(block.start)}
-      className={cn(
-        'absolute top-1 bottom-1 rounded text-[9px] font-medium overflow-hidden select-none px-1.5 flex items-center text-left',
-        isActive
-          ? 'bg-cyan-500/35 ring-1 ring-cyan-400 text-foreground'
-          : 'bg-cyan-500/15 text-foreground/80 hover:bg-cyan-500/25',
-      )}
-      style={{ left, width }}
-      title={block.text}
-    >
-      <span className="truncate">{block.text}</span>
-    </button>
-  );
-});
-
-/* ───── Caption Track Row ───── */
-export const CaptionTrackRow = memo(function CaptionTrackRow({ zoom }: { zoom: number; duration?: number }) {
-  const segments = useCaptionsStore((s) => s.segments);
-
-  const captionBlocks = useMemo(() => {
-    const allWords = segments.flatMap((s) => s.words.filter((w) => !w.deleted && w.type !== 'silence'));
-    const blocks: { text: string; start: number; end: number }[] = [];
-    let current: typeof allWords = [];
-
-    for (const w of allWords) {
-      if (current.length > 0 && (w.start - current[current.length - 1].end > 0.5 || current.length >= 10)) {
-        blocks.push({ text: current.map((cw) => cw.text).join(' '), start: current[0].start, end: current[current.length - 1].end });
-        current = [];
-      }
-      current.push(w);
-    }
-    if (current.length > 0) {
-      blocks.push({ text: current.map((cw) => cw.text).join(' '), start: current[0].start, end: current[current.length - 1].end });
-    }
-    return blocks;
-  }, [segments]);
-
-  if (segments.length === 0) return null;
-
-  return (
-    <div className="flex border-b border-border" style={{ height: 34 }}>
-      <div className="flex-shrink-0 border-r border-border flex items-center gap-1.5 px-2 bg-card/90" style={{ width: TRACK_HEADER_WIDTH }}>
-        <Captions className="w-3 h-3 text-cyan-400" aria-hidden="true" />
-        <span className="text-[10px] font-semibold text-muted-foreground">Captions</span>
-      </div>
-      <div className="flex-1 relative bg-muted/10">
-        {captionBlocks.map((block, i) => (
-          <CaptionTrackBlock key={i} block={block} zoom={zoom} />
-        ))}
-      </div>
-    </div>
-  );
-});
-
-/* ───── Beat Markers Display ───── */
-function BeatMarkers({ zoom }: { zoom: number }) {
-  const beatMarkers = useEditorStore((s) => s.beatMarkers);
-  const bpm = useEditorStore((s) => s.bpm);
-
-  if (beatMarkers.length === 0) return null;
-
-  return (
-    <>
-      <div className="absolute top-7 left-2 z-30 flex items-center gap-1 bg-accent/80 px-1.5 py-0.5 rounded text-[9px] font-mono text-accent-foreground">
-        <Music className="w-3 h-3" aria-hidden="true" />
-        {bpm} BPM
-      </div>
-      {beatMarkers.map((beat, i) => (
-        <div
-          key={i}
-          className="absolute top-6 bottom-0 w-px pointer-events-none z-10"
-          style={{
-            left: TRACK_HEADER_WIDTH + beat.time * zoom,
-            backgroundColor: `hsl(var(--primary) / ${0.3 + beat.strength * 0.5})`,
-          }}
-        />
-      ))}
-    </>
-  );
-}
 
 /* ───── Playhead Cursor Leaf ───── */
 export const PlayheadCursor = memo(function PlayheadCursor({
@@ -751,17 +1189,39 @@ export const PlayheadCursor = memo(function PlayheadCursor({
   );
 });
 
+/* ───── Snap Guide Leaf (isolated from Timeline re-renders) ───── */
+const SnapGuideLine = memo(function SnapGuideLine({
+  zoom,
+  subscribe,
+}: {
+  zoom: number;
+  subscribe: (listener: (time: number | null) => void) => () => void;
+}) {
+  const [snapLineTime, setSnapLineTime] = useState<number | null>(null);
+
+  useEffect(() => subscribe(setSnapLineTime), [subscribe]);
+
+  if (snapLineTime === null) return null;
+
+  return (
+    <div
+      className="absolute top-6 bottom-0 w-px bg-amber-400 z-20 pointer-events-none"
+      style={{ left: TRACK_HEADER_WIDTH + snapLineTime * zoom }}
+    />
+  );
+});
+
 /* ───── Main Timeline ───── */
 export function Timeline() {
   const {
-    tracks, clips, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
-    mediaFiles, selection, clearSelection, splitClipAtPlayhead, duplicateSelected,
+    tracks, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
+    selectedClipId, selectedCount, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
+    hasChapters, hasBeatMarkers, inPoint, outPoint, clearInOutRange,
   } = useEditorStore(
     useShallow((s) => ({
       tracks: s.tracks,
-      clips: s.clips,
       setPlayhead: s.setPlayhead,
       zoom: s.zoom,
       setZoom: s.setZoom,
@@ -769,10 +1229,11 @@ export function Timeline() {
       addTrack: s.addTrack,
       addClip: s.addClip,
       addTextClip: s.addTextClip,
-      mediaFiles: s.mediaFiles,
-      selection: s.selection,
+      selectedClipId: s.selection.length === 1 && s.clips[s.selection[0]] ? s.selection[0] : null,
+      selectedCount: s.selection.length,
       clearSelection: s.clearSelection,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
+      duplicateClip: s.duplicateClip,
       duplicateSelected: s.duplicateSelected,
       deleteSelected: s.deleteSelected,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
@@ -784,20 +1245,43 @@ export function Timeline() {
       trimClipEdge: s.trimClipEdge,
       moveClipToAdjacentTrack: s.moveClipToAdjacentTrack,
       announce: s.announce,
+      hasChapters: s.chapters.length > 0,
+      hasBeatMarkers: s.beatMarkers.length > 0,
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+      clearInOutRange: s.clearInOutRange,
     }))
   );
+  const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
+  const [density, setDensity] = useState<TimelineDensity>(readSavedTimelineDensity);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [snapLineTime, setSnapLineTime] = useState<number | null>(null);
-  const selectedClipId = selection.length === 1 && clips[selection[0]] ? selection[0] : null;
+  const snapListenerRef = useRef<((time: number | null) => void) | null>(null);
 
-  const clipsByTrack = useMemo(() => {
-    const map: Record<string, Clip[]> = {};
-    tracks.forEach((t) => { map[t.id] = []; });
-    Object.values(clips).forEach((c) => {
-      if (map[c.trackId]) map[c.trackId].push(c);
+  const cycleDensity = useCallback(() => {
+    setDensity((prev) => {
+      const next = TIMELINE_DENSITY_ORDER[(TIMELINE_DENSITY_ORDER.indexOf(prev) + 1) % TIMELINE_DENSITY_ORDER.length];
+      try {
+        window.localStorage.setItem(TIMELINE_DENSITY_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      announce(`Timeline track density: ${next}`);
+      return next;
     });
-    return map;
-  }, [tracks, clips]);
+  }, [announce]);
+
+  const subscribeSnapLine = useCallback((listener: (time: number | null) => void) => {
+    snapListenerRef.current = listener;
+    return () => {
+      if (snapListenerRef.current === listener) {
+        snapListenerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleSnapLine = useCallback((time: number | null) => {
+    snapListenerRef.current?.(time);
+  }, []);
 
   const handleRulerClick = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
@@ -817,7 +1301,7 @@ export function Timeline() {
       e.preventDefault();
       const mediaId = e.dataTransfer.getData('media-id');
       if (mediaId) {
-        const media = mediaFiles.find((f) => f.id === mediaId);
+        const media = useEditorStore.getState().mediaFiles.find((f) => f.id === mediaId);
         if (!media) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rect.left + (scrollRef.current?.scrollLeft || 0) - TRACK_HEADER_WIDTH;
@@ -851,25 +1335,14 @@ export function Timeline() {
       }
 
       if (e.dataTransfer.files.length > 0) {
-        const mediaInputs: File[] = [];
-        for (const file of Array.from(e.dataTransfer.files)) {
-          if (isSubtitleFile(file)) {
-            const segs = parseSubtitleText(await file.text());
-            if (segs.length > 0) {
-              useCaptionsStore.getState().setSegments(segs, 'dropped-sub');
-              toast.success(`Imported captions from ${file.name}`);
-            }
-          } else {
-            mediaInputs.push(file);
-          }
-        }
-        if (mediaInputs.length > 0) {
-          const mediaList = await buildMediaFiles(mediaInputs);
-          importMediaBatchToTimeline(mediaList);
-        }
+        const { importEditorFiles } = await import('@/lib/editorFileImport');
+        await importEditorFiles(e.dataTransfer.files, {
+          importMediaBatchToTimeline,
+          subtitleSource: 'dropped-sub',
+        });
       }
     },
-    [mediaFiles, zoom, tracks, addTrack, addClip, importMediaBatchToTimeline],
+    [zoom, tracks, addTrack, addClip, importMediaBatchToTimeline],
   );
 
   const handleWheel = useCallback(
@@ -888,7 +1361,7 @@ export function Timeline() {
       <div className="flex items-center gap-1 px-2 py-1 border-b border-border flex-shrink-0 overflow-x-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1">
+            <Button variant="outline" size="sm" className="h-6 text-3xs gap-1">
               <Plus className="w-3 h-3" aria-hidden="true" /> Add Track
             </Button>
           </DropdownMenuTrigger>
@@ -908,20 +1381,82 @@ export function Timeline() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={() => addTextClip('New Title')}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={() => addTextClip('New Title')}>
           <Type className="w-3 h-3" aria-hidden="true" /> + Text
         </Button>
 
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 min-h-[24px] text-3xs gap-1"
+          title="Add chapter marker at playhead (M)"
+          onClick={() => {
+            const s = useEditorStore.getState();
+            s.addChapter(s.playhead);
+          }}
+        >
+          <Bookmark className="w-3 h-3 text-amber-500" aria-hidden="true" /> + Chapter
+        </Button>
+
+        {hasChapters && (
+          <Suspense fallback={null}>
+            <LazyCopyChaptersButton compact />
+          </Suspense>
+        )}
+
+        {(inPoint !== null || outPoint !== null) && (
+          <div
+            data-testid="timeline-in-out-badge"
+            className="inline-flex items-center gap-1 pl-2 pr-0.5 h-6 rounded bg-primary/15 border border-primary/30 text-3xs font-mono text-primary flex-shrink-0"
+          >
+            <span>
+              {inPoint !== null && outPoint !== null && outPoint > inPoint
+                ? `In/Out ${(outPoint - inPoint).toFixed(1)}s`
+                : inPoint !== null
+                  ? `In ${inPoint.toFixed(1)}s`
+                  : `Out ${(outPoint ?? 0).toFixed(1)}s`}
+            </span>
+            <button
+              type="button"
+              onClick={clearInOutRange}
+              aria-label="Clear In/Out"
+              title="Clear In/Out range (Alt+X)"
+              className="min-h-[24px] min-w-[24px] h-6 px-1 inline-flex items-center justify-center rounded hover:bg-primary/20 text-primary transition-colors"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         <div className="w-px h-4 bg-border mx-0.5" />
 
-        <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-[10px] gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
+        <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
           <Magnet className="w-3 h-3" aria-hidden="true" /> Snap
         </Button>
-        <Button type="button" variant={rippleMode ? 'secondary' : 'ghost'} size="sm" className="h-6 text-[10px] gap-1" onClick={toggleRippleMode} aria-pressed={rippleMode}>
+        <Button type="button" variant={rippleMode ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleRippleMode} aria-pressed={rippleMode}>
           Ripple
         </Button>
 
         <div className="flex-1" />
+
+        {selectedCount > 1 && (
+          <div
+            data-testid="timeline-selection-count"
+            className="inline-flex items-center gap-1 pl-2 pr-0.5 h-6 rounded bg-amber-500/15 border border-amber-500/40 text-3xs font-medium text-amber-400 flex-shrink-0"
+          >
+            <span>{selectedCount} selected</span>
+            <button
+              type="button"
+              onClick={clearSelection}
+              aria-label="Clear clip selection"
+              title="Clear selection (Esc)"
+              className="min-h-[24px] min-w-[24px] h-6 px-1 inline-flex items-center justify-center rounded hover:bg-amber-500/20 text-amber-400 transition-colors"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {/* Inline single-pointer controls for selected clip */}
         {selectedClipId && (
@@ -932,7 +1467,7 @@ export function Timeline() {
           >
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip left"
               title="Move clip left (Alt+Left)"
               onClick={() => nudgeClip(selectedClipId, -0.5)}
@@ -941,7 +1476,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip right"
               title="Move clip right (Alt+Right)"
               onClick={() => nudgeClip(selectedClipId, 0.5)}
@@ -950,7 +1485,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip to track above"
               title="Move clip to track above (Alt+Up)"
               onClick={() => moveClipToAdjacentTrack(selectedClipId, 'up')}
@@ -959,7 +1494,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip to track below"
               title="Move clip to track below (Alt+Down)"
               onClick={() => moveClipToAdjacentTrack(selectedClipId, 'down')}
@@ -969,7 +1504,7 @@ export function Timeline() {
             <div className="w-px h-3.5 bg-border mx-0.5" />
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Trim clip start"
               title="Trim clip start inward"
               onClick={() => trimClipEdge(selectedClipId, 'left', 0.5)}
@@ -978,31 +1513,56 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Trim clip end"
               title="Trim clip end inward"
               onClick={() => trimClipEdge(selectedClipId, 'right', -0.5)}
             >
               <ArrowLeftToLine className="w-3 h-3" aria-hidden="true" />
             </IconButton>
+            <div className="w-px h-3.5 bg-border mx-0.5" />
+            <IconButton
+              variant="ghost"
+              className="h-6 w-6"
+              aria-label="Duplicate selected clip"
+              title="Duplicate clip (Ctrl/Cmd+D)"
+              onClick={() => duplicateClip(selectedClipId)}
+            >
+              <Copy className="w-3 h-3" aria-hidden="true" />
+            </IconButton>
           </div>
         )}
 
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={splitClipAtPlayhead}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={splitClipAtPlayhead}>
           <Scissors className="w-3 h-3" aria-hidden="true" /> Split (S)
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={duplicateSelected}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1" onClick={duplicateSelected}>
           <Copy className="w-3 h-3" aria-hidden="true" /> Dup
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1 text-destructive" onClick={deleteSelected}>
+        <Button type="button" variant="ghost" size="sm" className="h-6 text-3xs gap-1 text-destructive" onClick={deleteSelected}>
           <Trash2 className="w-3 h-3" aria-hidden="true" /> Del
+        </Button>
+
+        <div className="w-px h-4 bg-border mx-1" />
+        <Button
+          type="button"
+          variant={density !== 'standard' ? 'secondary' : 'ghost'}
+          size="sm"
+          data-testid="timeline-density-toggle"
+          className="h-6 min-h-[24px] min-w-[24px] px-1.5 text-3xs gap-1 capitalize"
+          onClick={cycleDensity}
+          aria-label={`Track height density: ${density}. Click to cycle`}
+          title={`Track height density: ${density}`}
+        >
+          <Rows3 className="w-3 h-3" aria-hidden="true" />
+          <span className="hidden sm:inline">{density}</span>
         </Button>
 
         <div className="w-px h-4 bg-border mx-1" />
         <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)} aria-label="Zoom out timeline">
           <ZoomOut className="w-3 h-3" aria-hidden="true" />
         </IconButton>
-        <span className="text-[10px] text-muted-foreground font-mono w-9 text-center">{Math.round(zoom)}%</span>
+        <span className="text-3xs text-muted-foreground font-mono w-9 text-center">{Math.round(zoom)}%</span>
         <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 1.33)} aria-label="Zoom in timeline">
           <ZoomIn className="w-3 h-3" aria-hidden="true" />
         </IconButton>
@@ -1012,6 +1572,7 @@ export function Timeline() {
       <div
         className="flex-1 overflow-auto relative"
         ref={scrollRef}
+        data-timeline-viewport="true"
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
         onWheel={handleWheel}
@@ -1019,33 +1580,41 @@ export function Timeline() {
         <div style={{ width: Math.max(duration * zoom + TRACK_HEADER_WIDTH, 900), minHeight: '100%' }} className="relative">
           <div onClick={handleRulerClick} className="cursor-crosshair sticky top-0 z-20">
             <TimeRuler zoom={zoom} duration={duration} />
+            {hasChapters && (
+              <Suspense fallback={null}>
+                <LazyChapterMarkerBar zoom={zoom} duration={duration} />
+              </Suspense>
+            )}
           </div>
 
           {tracks.map((track, idx) => (
             <TrackRow
               key={track.id}
               track={track}
-              clips={clipsByTrack[track.id] || []}
               zoom={zoom}
               duration={duration}
               trackIndex={idx}
               allTracks={tracks}
-              onSnapLine={setSnapLineTime}
+              onSnapLine={handleSnapLine}
+              density={density}
             />
           ))}
 
-          <CaptionTrackRow zoom={zoom} />
+          {hasCaptions && (
+            <Suspense fallback={null}>
+              <LazyCaptionTrackRow zoom={zoom} />
+            </Suspense>
+          )}
 
           {/* Beat Markers */}
-          <BeatMarkers zoom={zoom} />
-
-          {/* Snap guide line */}
-          {snapLineTime !== null && (
-            <div
-              className="absolute top-6 bottom-0 w-px bg-amber-400 z-20 pointer-events-none"
-              style={{ left: TRACK_HEADER_WIDTH + snapLineTime * zoom }}
-            />
+          {hasBeatMarkers && (
+            <Suspense fallback={null}>
+              <LazyBeatMarkers zoom={zoom} />
+            </Suspense>
           )}
+
+          {/* Snap guide line (isolated leaf) */}
+          <SnapGuideLine zoom={zoom} subscribe={subscribeSnapLine} />
 
           {/* Playhead - isolated leaf component with keyboard slider accessibility */}
           <PlayheadCursor scrollRef={scrollRef} />

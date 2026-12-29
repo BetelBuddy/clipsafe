@@ -215,8 +215,6 @@ describe("vercel.json security headers", () => {
     expect(csp).toContain("script-src");
     expect(csp).toContain("'wasm-unsafe-eval'");
     expect(csp).toContain("worker-src 'self' blob:");
-    expect(csp).toContain("https://api.openai.com");
-    expect(csp).toContain("https://generativelanguage.googleapis.com");
-    expect(csp).toContain("https://api.anthropic.com");
+    expect(csp).toContain("connect-src 'self' blob: data: https: http://localhost:* http://127.0.0.1:*");
   });
 });

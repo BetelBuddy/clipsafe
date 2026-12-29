@@ -5,18 +5,21 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { ToolBar } from './ToolBar';
 import { DraftRecoveryBanner } from './DraftRecoveryBanner';
 import { useEditorStore, type Clip } from '@/stores/editorStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
+import { useCaptionsStore } from '@/stores/captionsStore';
 import { useDraftAutosave, AUTOSAVE_DEBOUNCE_MS } from '@/hooks/useDraftAutosave';
-import * as draftStorage from '@/lib/draftStorage';
+import * as projectPersistence from '@/lib/projectPersistence';
 
-vi.mock('@/lib/draftStorage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/draftStorage')>();
+vi.mock('@/lib/projectPersistence', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/projectPersistence')>();
   return {
     ...actual,
-    saveDraft: vi.fn(),
-    loadDraftSummary: vi.fn(),
-    loadHydratedDraft: vi.fn(),
-    clearDraft: vi.fn(),
-    deleteMediaBlob: vi.fn(),
+    saveProjectToIndexedDB: vi.fn(),
+    loadProjectSummary: vi.fn(),
+    loadProjectFromIndexedDB: vi.fn(),
+    clearProjectFromIndexedDB: vi.fn(),
+    deleteProjectMediaBlob: vi.fn(),
+    migrateLegacyDraftIfNeeded: vi.fn(),
   };
 });
 
@@ -40,7 +43,14 @@ function makeClip(id = 'c1'): Clip {
 }
 
 function AutosaveHarness() {
-  const { pendingDraft, isRestoring, restoreDraft, discardDraft } = useDraftAutosave();
+  const {
+    pendingDraft,
+    hasLiveHandoff,
+    isRestoring,
+    restoreDraft,
+    discardDraft,
+    keepCurrentHandoff,
+  } = useDraftAutosave();
   return (
     <MemoryRouter>
       <TooltipProvider>
@@ -48,9 +58,11 @@ function AutosaveHarness() {
         {pendingDraft && (
           <DraftRecoveryBanner
             draft={pendingDraft}
+            hasLiveHandoff={hasLiveHandoff}
             isRestoring={isRestoring}
             onRestore={restoreDraft}
             onDiscard={discardDraft}
+            onKeepHandoff={keepCurrentHandoff}
           />
         )}
       </TooltipProvider>
@@ -58,7 +70,7 @@ function AutosaveHarness() {
   );
 }
 
-describe('Editor draft autosave, toolbar status, recovery banner, and unload guard', () => {
+describe('Editor unified autosave, handoff guard, reset confirmation, and unload guard', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'ResizeObserver',
@@ -68,14 +80,20 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
         disconnect() {}
       },
     );
-    vi.mocked(draftStorage.loadDraftSummary).mockResolvedValue(null);
-    vi.mocked(draftStorage.loadHydratedDraft).mockResolvedValue(null);
-    vi.mocked(draftStorage.saveDraft).mockResolvedValue(Date.now());
-    vi.mocked(draftStorage.clearDraft).mockResolvedValue(undefined);
-    vi.mocked(draftStorage.deleteMediaBlob).mockResolvedValue(undefined);
+    vi.mocked(projectPersistence.migrateLegacyDraftIfNeeded).mockResolvedValue(false);
+    vi.mocked(projectPersistence.loadProjectSummary).mockResolvedValue(null);
+    vi.mocked(projectPersistence.loadProjectFromIndexedDB).mockResolvedValue(null);
+    vi.mocked(projectPersistence.saveProjectToIndexedDB).mockResolvedValue(Date.now());
+    vi.mocked(projectPersistence.clearProjectFromIndexedDB).mockResolvedValue(undefined);
+    vi.mocked(projectPersistence.deleteProjectMediaBlob).mockResolvedValue(undefined);
 
+    useKeyframeStore.setState({ keyframes: [] });
+    useCaptionsStore.getState().clear();
     useEditorStore.setState({
+      projectId: 'default-project',
       projectName: 'Untitled Project',
+      aspectRatio: '16:9',
+      fps: 30,
       mediaFiles: [],
       tracks: [
         { id: 'v1', type: 'video', label: 'V1', muted: false, locked: false, height: 64 },
@@ -94,6 +112,7 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
       activeHistoryTransaction: null,
       saveStatus: 'idle',
       hasUnsavedChanges: false,
+      lastSavedAt: null,
       beatMarkers: [],
       bpm: 0,
       rippleMode: false,
@@ -136,12 +155,15 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
     expect(redoBtn).toBeDisabled();
   });
 
-  it('debounces autosave by 1000ms, updates status to Saved locally, and manages beforeunload', async () => {
+  it('debounces unified autosave by 1000ms, persists complete schema, updates status to Saved locally, and manages beforeunload', async () => {
     vi.useFakeTimers();
     render(<AutosaveHarness />);
 
     act(() => {
       useEditorStore.getState().addClip(makeClip('c1'));
+      useEditorStore.getState().setAspectRatio('9:16');
+      useEditorStore.getState().setFps(60);
+      useEditorStore.getState().toggleRippleMode();
     });
 
     expect(screen.getByTestId('save-status-label')).toHaveTextContent('Saving...');
@@ -156,7 +178,15 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
       await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS + 50);
     });
 
-    expect(draftStorage.saveDraft).toHaveBeenCalledTimes(1);
+    expect(projectPersistence.saveProjectToIndexedDB).toHaveBeenCalledTimes(1);
+    const savedStateArg = vi.mocked(projectPersistence.saveProjectToIndexedDB).mock.calls[0][1];
+    expect(savedStateArg).toMatchObject({
+      aspectRatio: '9:16',
+      fps: 60,
+      rippleMode: true,
+      playhead: 0,
+      zoom: 80,
+    });
     expect(screen.getByTestId('save-status-label')).toHaveTextContent('Saved locally');
 
     // Unload guard should no longer block once saved
@@ -167,7 +197,7 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
 
   it('shows Storage full and keeps beforeunload active when IndexedDB throws QuotaExceededError', async () => {
     vi.useFakeTimers();
-    vi.mocked(draftStorage.saveDraft).mockRejectedValueOnce(
+    vi.mocked(projectPersistence.saveProjectToIndexedDB).mockRejectedValueOnce(
       new DOMException('Quota exceeded', 'QuotaExceededError'),
     );
 
@@ -188,30 +218,50 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
     expect(unloadEvent.defaultPrevented).toBe(true);
   });
 
-  it('shows DraftRecoveryBanner on mount and restores or discards saved drafts', async () => {
-    vi.mocked(draftStorage.loadDraftSummary).mockResolvedValue({
+  it('runs legacy migration on mount and restores saved project including keyframes and captions', async () => {
+    vi.mocked(projectPersistence.loadProjectSummary).mockResolvedValue({
       projectName: 'Recovered Edit',
       savedAt: Date.now() - 120_000,
       clipCount: 2,
       mediaCount: 1,
       trackCount: 2,
+      captionCount: 1,
     });
-    vi.mocked(draftStorage.loadHydratedDraft).mockResolvedValue({
-      projectName: 'Recovered Edit',
+    vi.mocked(projectPersistence.loadProjectFromIndexedDB).mockResolvedValue({
+      state: {
+        projectName: 'Recovered Edit',
+        aspectRatio: '9:16',
+        fps: 60,
+        tracks: [{ id: 'v1', type: 'video', label: 'V1', muted: false, locked: false, height: 64 }],
+        clips: { c1: makeClip('c1') },
+        playhead: 5,
+        zoom: 100,
+        duration: 60,
+        beatMarkers: [],
+        bpm: 120,
+        rippleMode: true,
+        updatedAt: Date.now() - 120_000,
+      },
       mediaFiles: [],
-      tracks: [{ id: 'v1', type: 'video', label: 'V1', muted: false, locked: false, height: 64 }],
-      clips: { c1: makeClip('c1') },
-      playhead: 5,
-      zoom: 100,
-      duration: 60,
-      beatMarkers: [],
-      bpm: 0,
-      rippleMode: false,
+      keyframes: [
+        { id: 'kf1', clipId: 'c1', property: 'opacity', time: 1, value: 0.5, easing: 'linear' },
+      ],
+      captions: [
+        {
+          id: 'cap1',
+          speaker: 'Speaker 1',
+          start: 0,
+          end: 2,
+          words: [{ id: 'w1', text: 'Hello', start: 0, end: 1, confidence: 1, type: 'word', deleted: false }],
+        },
+      ],
+      captionSourceClipId: 'c1',
     });
 
     render(<AutosaveHarness />);
 
     const banner = await screen.findByTestId('draft-recovery-banner');
+    expect(projectPersistence.migrateLegacyDraftIfNeeded).toHaveBeenCalledWith('default-project');
     expect(banner).toHaveTextContent('Local draft recovered');
     expect(banner).toHaveTextContent('2 clips and media');
 
@@ -221,12 +271,49 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
       expect(screen.queryByTestId('draft-recovery-banner')).not.toBeInTheDocument();
     });
     expect(useEditorStore.getState().projectName).toBe('Recovered Edit');
+    expect(useEditorStore.getState().aspectRatio).toBe('9:16');
+    expect(useEditorStore.getState().fps).toBe(60);
+    expect(useEditorStore.getState().rippleMode).toBe(true);
     expect(useEditorStore.getState().clips.c1).toBeDefined();
+    expect(useKeyframeStore.getState().keyframes).toHaveLength(1);
+    expect(useCaptionsStore.getState().segments).toHaveLength(1);
     expect(screen.getByTestId('save-status-label')).toHaveTextContent('Saved locally');
   });
 
-  it('clears draft and hides banner when Discard is clicked', async () => {
-    vi.mocked(draftStorage.loadDraftSummary).mockResolvedValue({
+  it('guards live cross-route handoff from automatic overwrite and lets user keep new media', async () => {
+    // Simulate handoff from VideoLinkTranscriptPage or DownloadOutput already in store before Editor mounts
+    useEditorStore.setState({
+      projectName: 'Incoming Handoff',
+      clips: { handoffClip: makeClip('handoffClip') },
+    });
+    vi.mocked(projectPersistence.loadProjectSummary).mockResolvedValue({
+      projectName: 'Older Saved Edit',
+      savedAt: Date.now() - 300_000,
+      clipCount: 3,
+      mediaCount: 2,
+      trackCount: 2,
+    });
+
+    render(<AutosaveHarness />);
+
+    const banner = await screen.findByTestId('draft-recovery-banner');
+    expect(banner).toHaveTextContent('Previously saved project "Older Saved Edit"');
+    // Live handoff state must NOT be overwritten on mount
+    expect(useEditorStore.getState().projectName).toBe('Incoming Handoff');
+    expect(useEditorStore.getState().clips.handoffClip).toBeDefined();
+    expect(projectPersistence.loadProjectFromIndexedDB).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep New Media' }));
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('draft-recovery-banner')).not.toBeInTheDocument();
+    });
+    expect(useEditorStore.getState().projectName).toBe('Incoming Handoff');
+    expect(useEditorStore.getState().clips.handoffClip).toBeDefined();
+  });
+
+  it('clears saved project and hides banner when Discard is clicked', async () => {
+    vi.mocked(projectPersistence.loadProjectSummary).mockResolvedValue({
       projectName: 'Old Draft',
       savedAt: Date.now() - 60_000,
       clipCount: 1,
@@ -242,6 +329,57 @@ describe('Editor draft autosave, toolbar status, recovery banner, and unload gua
     await waitFor(() => {
       expect(screen.queryByTestId('draft-recovery-banner')).not.toBeInTheDocument();
     });
-    expect(draftStorage.clearDraft).toHaveBeenCalledTimes(1);
+    expect(projectPersistence.clearProjectFromIndexedDB).toHaveBeenCalledWith('default-project');
+  });
+
+  it('requires AlertDialog confirmation before resetting project in ToolBar and shows only one save status indicator', async () => {
+    useEditorStore.setState({
+      projectName: 'Active Edit',
+      clips: { c1: makeClip('c1') },
+      saveStatus: 'idle',
+      lastSavedAt: Date.now(),
+    });
+    useCaptionsStore.getState().setSegments(
+      [
+        {
+          id: 'cap1',
+          speaker: 'Speaker 1',
+          start: 0,
+          end: 2,
+          words: [{ id: 'w1', text: 'Hi', start: 0, end: 1, confidence: 1, type: 'word', deleted: false }],
+        },
+      ],
+      'c1',
+    );
+
+    render(<AutosaveHarness />);
+
+    // No duplicate "Saved" badge when saveStatus is idle
+    expect(screen.queryByTestId('save-status-label')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Saved$/)).not.toBeInTheDocument();
+
+    // Clicking "New project" opens confirmation dialog instead of deleting immediately
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    expect(await screen.findByText('Start a new blank project?')).toBeInTheDocument();
+    expect(useEditorStore.getState().clips.c1).toBeDefined();
+    expect(projectPersistence.clearProjectFromIndexedDB).not.toHaveBeenCalled();
+
+    // Cancelling leaves project intact
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Start a new blank project?')).not.toBeInTheDocument();
+    });
+    expect(useEditorStore.getState().clips.c1).toBeDefined();
+
+    // Confirming clears IndexedDB and resets editor + captions
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start Blank Project' }));
+
+    await waitFor(() => {
+      expect(projectPersistence.clearProjectFromIndexedDB).toHaveBeenCalledWith('default-project');
+    });
+    expect(useEditorStore.getState().projectName).toBe('Untitled Project');
+    expect(Object.keys(useEditorStore.getState().clips)).toHaveLength(0);
+    expect(useCaptionsStore.getState().segments).toHaveLength(0);
   });
 });

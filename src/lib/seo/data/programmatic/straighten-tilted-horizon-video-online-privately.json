@@ -1,0 +1,73 @@
+{
+  "path": "/guides/straighten-tilted-horizon-video-online-privately",
+  "routeType": "guides",
+  "slug": "straighten-tilted-horizon-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/horizon-level",
+  "ctaLabel": "Open Horizon Leveler",
+  "secondaryCtaPath": "/app/video-stabilize",
+  "secondaryCtaLabel": "Open Video Stabilize Tool",
+  "title": "Straighten Tilted Horizon in Video Online Privately | ClipSafe",
+  "description": "Level crooked handheld, drone, or tripod video horizons in your browser with 4 curated presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, Dutch Angle +8°) and auto-zoom corner crop—zero uploads.",
+  "h1": "Straighten a Tilted Horizon in Video Privately in Your Browser",
+  "subtitle": "Fix crooked tripod, action-cam, and drone horizons down to 0.5° precision with 4 accessible one-click presets, automatic corner-crop zoom, and a live status readout—processed locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's Horizon Leveler (/app/horizon-level), drop your MP4, MOV, or WebM clip, and pick one of 4 one-click presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, or Dutch Angle +8° No Crop) or fine-tune the angle slider. Auto-zoom scales and crops out black corners automatically—100% locally with zero uploads.",
+  "sourceFormat": "Tilted Handheld, Drone, Action-Cam, or Tripod Video (MP4, MOV, WebM)",
+  "targetFormat": "Level Horizon Video with Clean Auto-Zoom Corner Crop & Even Dimensions (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Tilt Presets",
+      "from": "Guessing rotation radians and manual crop math in desktop command-line tools",
+      "to": "4 curated aria-pressed presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, Dutch Angle +8°) plus 0.5° fine-tuning"
+    },
+    {
+      "aspect": "Black Corner Removal",
+      "from": "Rotating footage and leaving ugly black triangles at all four corners",
+      "to": "Automatic zoom-and-crop scaling proportional to tilt angle, with a live readout showing exact auto-zoom percentage"
+    },
+    {
+      "aspect": "Local Privacy",
+      "from": "Uploading multi-gigabyte travel or drone clips to cloud video editors",
+      "to": "100% client-side FFmpeg.wasm rotation and scaling—footage never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep tilt corrections under 6°–8° when Auto-Zoom is enabled to preserve crisp sharpness without excessive cropping.",
+    "Use the Dutch Angle (+8°, No Crop) preset when you intentionally want a stylized canted frame without zooming in.",
+    "ClipSafe enforces even output dimensions automatically so H.264/MP4 playback works smoothly on every phone and social platform."
+  ],
+  "howTo": [
+    {
+      "name": "Load your tilted video",
+      "text": "Open /app/horizon-level and drop your video clip. It stays completely in your browser's local memory."
+    },
+    {
+      "name": "Pick a preset or fine-tune the angle",
+      "text": "Click Subtle Tilt (+1.5°), Level Right (+3°), Level Left (-3°), or Dutch Angle (+8°, No Crop) and check the live preview and status readout."
+    },
+    {
+      "name": "Export with auto-zoom corner crop",
+      "text": "Leave Auto-Zoom enabled to hide black rotation corners cleanly, then process and download your leveled video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does straightening a video horizon leave black borders at the corners?",
+      "answer": "Not when Auto-Zoom to Remove Corners is enabled. ClipSafe automatically calculates the zoom factor for your tilt angle and crops to a clean, even-dimension frame."
+    },
+    {
+      "question": "How precise is the horizon angle adjustment?",
+      "answer": "You can adjust the tilt angle from -25° to +25° in 0.5° increments, or start immediately from any of the 4 curated presets."
+    },
+    {
+      "question": "Are my videos uploaded to a server to level the horizon?",
+      "answer": "No. ClipSafe processes every frame locally in your browser using WebAssembly FFmpeg, so your footage stays 100% private."
+    }
+  ],
+  "relatedPaths": [
+    "/app/horizon-level",
+    "/app/video-stabilize",
+    "/app/crop",
+    "/tools"
+  ]
+}

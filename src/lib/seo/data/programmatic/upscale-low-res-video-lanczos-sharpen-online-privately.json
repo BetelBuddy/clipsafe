@@ -1,0 +1,73 @@
+{
+  "path": "/guides/upscale-low-res-video-lanczos-sharpen-online-privately",
+  "routeType": "guides",
+  "slug": "upscale-low-res-video-lanczos-sharpen-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/upscale-ai",
+  "ctaLabel": "Open Sharpened Upscale Tool",
+  "secondaryCtaPath": "/guides/auto-color-correct-video-histogram-online-privately",
+  "secondaryCtaLabel": "Read Auto Color Correct Guide",
+  "title": "Upscale Low-Res Video Online Privately (Lanczos + 4 Presets) | ClipSafe",
+  "description": "Upscale blurry 480p or 720p video to crisp 1.5x or 2x resolution locally in your browser using FFmpeg Lanczos, hqdn3d denoise, unsharp detail recovery, and 4 presets.",
+  "h1": "Upscale Low-Resolution Video Online with Lanczos & Edge Recovery — 100% Privately",
+  "subtitle": "Enhance vintage clips, compressed screen recordings, and low-res mobile footage with 4 one-click presets (Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, Rescue Noisy 2×) and live CRF status—zero uploads.",
+  "directAnswer": "Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or WebM file, and click one of 4 curated presets—Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2×—while checking the live scale, detail recovery, denoise, and CRF quality readout. FFmpeg.wasm runs hqdn3d temporal-spatial denoising, Lanczos scaling, and unsharp edge recovery 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Low-Resolution or Compressed 480p / 720p MP4, MOV, or WebM Video",
+  "targetFormat": "Crisp 1.5× or 2× Lanczos-Upscaled & Denoised Video Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Upscaling Quality & Sharpness",
+      "from": "Soft bilinear browser stretching that amplifies compression block noise",
+      "to": "Pre-upscale hqdn3d denoise + Lanczos interpolation + unsharp edge recovery"
+    },
+    {
+      "aspect": "Tuning Parameters",
+      "from": "Guessing denoise, sharpen, scale, and CRF combinations manually",
+      "to": "4 accessible one-click presets with polite live status readout"
+    },
+    {
+      "aspect": "Privacy & File Limits",
+      "from": "Uploading personal or archival footage to paid cloud upscalers with queues",
+      "to": "100% on-device FFmpeg.wasm processing—zero uploads, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Noisy low-light footage benefits from Rescue Noisy 2× (Denoise 5.5) so sharpening does not accentuate grain.",
+    "Lanczos scaling automatically enforces even output dimensions so H.264/MP4 players remain universally compatible.",
+    "For crisp screen captures with clean edges, Crisp 2× Detail (Detail 1.5, CRF 18) preserves fine UI typography without halos."
+  ],
+  "howTo": [
+    {
+      "name": "Load your low-resolution video in Sharpened Upscale",
+      "text": "Open /app/upscale-ai and drop any MP4, MOV, WebM, or MKV clip directly into your browser."
+    },
+    {
+      "name": "Pick one of the 4 upscale presets",
+      "text": "Choose Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2× and confirm the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Process to run hqdn3d, Lanczos scaling, and unsharp locally via FFmpeg.wasm, then save your upscaled video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Sharpened Upscale upload my video to a GPU server?",
+      "answer": "No. ClipSafe executes FFmpeg hqdn3d, Lanczos scaling, and unsharp masking entirely inside your browser via WebAssembly—your footage never leaves your device."
+    },
+    {
+      "question": "When should I choose 1.5× vs 2×?",
+      "answer": "Use Subtle 1.5× Clean for faster renders and moderate 720p-to-1080p enlargement, or 2× presets when doubling 480p/540p/720p sources."
+    },
+    {
+      "question": "Can I fine-tune denoise or sharpening after selecting a preset?",
+      "answer": "Yes. Presets populate the Scale, Detail Recovery, Pre-Upscale Denoise, and CRF sliders so you can tweak any value while watching the live status readout update."
+    }
+  ],
+  "relatedPaths": [
+    "/app/upscale-ai",
+    "/guides/auto-color-correct-video-histogram-online-privately",
+    "/guides/add-3d-emboss-relief-effect-to-video-online-privately",
+    "/editor"
+  ]
+}

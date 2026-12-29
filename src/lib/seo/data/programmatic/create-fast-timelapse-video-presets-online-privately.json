@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-fast-timelapse-video-presets-online-privately",
+  "routeType": "guides",
+  "slug": "create-fast-timelapse-video-presets-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/timelapse",
+  "ctaLabel": "Open Fast Timelapse Tool",
+  "secondaryCtaPath": "/guides/create-silky-60fps-slow-motion-video-presets-online-privately",
+  "secondaryCtaLabel": "60fps Slow Motion Guide",
+  "title": "Create 4×–32× Fast Timelapse Video with Presets Online Privately | ClipSafe",
+  "description": "Accelerate long videos by 4×, 8×, 16×, or 32× at 24fps, 30fps, or 60fps with 4 one-click presets, chained audio tempo, and live projected output duration readouts—100% locally in your browser.",
+  "h1": "Create 4×–32× Fast Timelapse Video with One-Click Presets",
+  "subtitle": "Compress hour-long drives, drawing sessions, or sunsets into crisp 24/30/60fps timelapses using 4 curated presets and instant output duration estimates—zero uploads.",
+  "directAnswer": "Open ClipSafe's Timelapse tool (/app/timelapse), load your recording locally, and pick one of 4 accessible presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. ClipSafe shows a polite live status readout with projected output duration and renders your accelerated video locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Long Real-Time Recording, Drive, Sunset, or Screen Session (MP4, MOV, WebM)",
+  "targetFormat": "4×–32× Accelerated Timelapse Video at 24/30/60fps (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Extreme Speedup Factors",
+      "from": "Basic speed sliders capped at 2× or requiring multiple re-export passes",
+      "to": "Single-pass 4×, 8×, 16×, and 32× speedup presets with clean 24/30/60fps frame rate conversion"
+    },
+    {
+      "aspect": "Projected Output Duration",
+      "from": "Calculating how many seconds a 12-minute clip becomes at 16× or 32× speed by hand",
+      "to": "Live role=\"status\" readout calculates exact projected output duration as soon as you pick a preset"
+    },
+    {
+      "aspect": "100% Local Privacy",
+      "from": "Uploading multi-hundred-megabyte dashcam, studio, or workspace recordings to cloud servers",
+      "to": "All FFmpeg setpts/fps and multi-stage atempo processing runs privately on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Sped-Up Audio is off by default because 8×–32× audio turns into high-pitched noise—enable it only when you want stylized fast-forward sound effects.",
+    "For smooth handheld walking hyperlapses, try 16× Hyperlapse 60fps; for dramatic sky or cloud movement, 32× Cloud / Sunset compresses 16 minutes into 30 seconds.",
+    "Combine Timelapse with ClipSafe's Temporal Motion Blur or Color Grading tools afterward using Continue in Tool."
+  ],
+  "howTo": [
+    {
+      "name": "Load your recording locally",
+      "text": "Open /app/timelapse in ClipSafe and drop your MP4, MOV, or WebM footage into the browser."
+    },
+    {
+      "name": "Pick a Timelapse preset",
+      "text": "Click 4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset, and check the live projected output duration."
+    },
+    {
+      "name": "Export locally",
+      "text": "Click Process to generate the accelerated timelapse with FFmpeg.wasm and download it directly to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How long will my timelapse video be?",
+      "answer": "Output duration equals input duration divided by the speedup factor (for example, a 160-second recording at 16× becomes 10.0 seconds), shown automatically in the live status readout."
+    },
+    {
+      "question": "Does ClipSafe support keeping audio at 4×–32× timelapse speeds?",
+      "answer": "Yes. Enabling Keep Sped-Up Audio automatically chains multi-stage FFmpeg atempo filters so audio stays synchronized even at 16× or 32×."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to create a timelapse?",
+      "answer": "No. All video acceleration and encoding runs locally inside your browser using FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/timelapse",
+    "/guides/create-silky-60fps-slow-motion-video-presets-online-privately",
+    "/guides/create-timelapse-or-hyperlapse-video-offline",
+    "/tools"
+  ]
+}

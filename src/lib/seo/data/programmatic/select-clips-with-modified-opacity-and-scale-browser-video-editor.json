@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-with-modified-opacity-and-scale-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-with-modified-opacity-and-scale-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-scales-to-100-percent-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Scales Guide",
+  "title": "Select Clips with Modified Opacity or Scale in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip with non-default opacity or custom zoom/scale chronologically across multi-track timelines inside ClipSafe—skipping locked tracks with zero undo clutter.",
+  "h1": "Select Clips with Modified Opacity or Scale in One Click",
+  "subtitle": "Audit every unlocked clip carrying transparent opacity (< 100%) or scaled/zoomed framing (!= 100%) in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Modified Opacity or Select Clips with Modified Scale. ClipSafe selects all matching clips on unlocked tracks sorted chronologically (by timeline start, track order, then ID), skips locked tracks, emits a polite screen-reader announcement, and never pushes an undo snapshot.",
+  "sourceFormat": "Multi-Track Timeline with Transparent Overlays and Scaled/Zoomed Clips",
+  "targetFormat": "Chronological Selection of Modified-Opacity or Modified-Scale Clips Ready for Bulk Review (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Semi-Transparent or Zoomed Clips",
+      "from": "Clicking through dozens of timeline clips individually to see which ones have opacity below 100% or custom punch-in zoom",
+      "to": "Click Select Clips with Modified Opacity or Select Clips with Modified Scale to highlight every unlocked match chronologically"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally sweeping locked watermark overlays or reference picture-in-picture tracks into a bulk edit",
+      "to": "Locked tracks are always skipped so protected overlays and background beds remain untouched"
+    },
+    {
+      "aspect": "Undo Stack Hygiene",
+      "from": "Cluttering undo history when inspecting or selecting clips across tracks",
+      "to": "Both selectors are strictly selection-only—zero undo snapshots are pushed"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips with Modified Opacity only appears in Editor Tools when at least one unlocked clip has opacity deviating from 100% by more than 0.005.",
+    "Select Clips with Modified Scale only appears when at least one unlocked clip has transform.scale deviating from 1.0 by more than 0.005.",
+    "If you want to protect a semi-transparent watermark or scaled picture-in-picture track from bulk selection, lock that track first."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to protect",
+      "text": "Click the Lock button on any watermark, PiP, or reference track you want excluded from selection."
+    },
+    {
+      "name": "Open Editor Tools in the timeline toolbar",
+      "text": "Click the Editor Tools overflow menu and choose Select Clips with Modified Opacity or Select Clips with Modified Scale."
+    },
+    {
+      "name": "Inspect or bulk-edit the selected clips",
+      "text": "Review the chronologically selected clips in the Multi-Clip Selection Inspector or run a bulk reset without cluttering your undo stack."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does selecting clips with modified opacity or scale add an entry to undo history?",
+      "answer": "No. Both actions are selection-only and never push an undo snapshot, keeping Ctrl/Cmd+Z focused on actual timeline edits."
+    },
+    {
+      "question": "In what order are matching clips selected?",
+      "answer": "Matching unlocked clips are ordered chronologically by timeline start position, then track order from top to bottom, then clip ID."
+    },
+    {
+      "question": "Are locked tracks excluded from modified opacity and scale selection?",
+      "answer": "Yes. Clips on locked tracks are skipped automatically, and if no unlocked matches exist, ClipSafe announces that politely without changing your current selection."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-scales-to-100-percent-browser-video-editor",
+    "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+    "/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor"
+  ]
+}

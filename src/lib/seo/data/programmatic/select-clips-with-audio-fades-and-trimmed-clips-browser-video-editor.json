@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-with-audio-fades-and-trimmed-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-rotations-to-zero-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Rotations Guide",
+  "title": "Select Clips with Audio Fades or Trimmed Clips in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip with audio fade-ins/fade-outs or trimmed in/out points chronologically across multi-track timelines inside ClipSafe—skipping locked tracks with zero undo clutter.",
+  "h1": "Select Clips with Audio Fades or Trimmed Clips in One Click",
+  "subtitle": "Audit every unlocked clip carrying audio fades or non-full-duration trims in chronological order—selection-only so your undo stack stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Audio Fades or Select Trimmed Clips. ClipSafe highlights every matching unlocked clip chronologically by start time and track order, skips locked tracks automatically, pushes zero undo snapshots, and announces the count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Audio Fades and Trimmed Media Clips",
+  "targetFormat": "Chronological Selection of Faded or Trimmed Clips Ready for Bulk Review (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Auditing Audio Fades Across Tracks",
+      "from": "Inspecting every voiceover and music bed clip individually to locate fade-ins and fade-outs",
+      "to": "Click Select Clips with Audio Fades to highlight every unlocked clip with active fade-in or fade-out (> 0.005s) chronologically"
+    },
+    {
+      "aspect": "Finding Trimmed Clips Before Final Cut",
+      "from": "Manually checking clip edges and Inspector trim values across long timelines",
+      "to": "Click Select Trimmed Clips to isolate every unlocked clip trimmed from its full source duration in one click"
+    },
+    {
+      "aspect": "Locked-Track Safety & Clean Undo Stack",
+      "from": "Accidental selection of locked reference tracks or polluted undo history",
+      "to": "Locked tracks are skipped automatically and neither selector pushes an undo snapshot"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips with Audio Fades only appears in Editor Tools when at least one unlocked clip has a fade-in or fade-out greater than 0.005 seconds.",
+    "Select Trimmed Clips only appears when at least one unlocked video or audio clip is trimmed relative to its full speed-adjusted source duration.",
+    "Lock finalized audio beds or B-roll tracks first if you want them excluded from bulk selection."
+  ],
+  "howTo": [
+    {
+      "name": "Lock finalized tracks if needed",
+      "text": "Toggle Lock on any track whose faded or trimmed clips should stay excluded from your selection."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Click the Editor Tools overflow menu and choose Select Clips with Audio Fades or Select Trimmed Clips."
+    },
+    {
+      "name": "Review or apply bulk edits",
+      "text": "All matching unlocked clips are selected chronologically so you can color-label, bypass, clear fades, or reset trims together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do Select Clips with Audio Fades or Select Trimmed Clips add an undo step?",
+      "answer": "No. Both actions are strictly selection-only and leave your undo/redo history untouched."
+    },
+    {
+      "question": "Are still images or text clips included in Select Trimmed Clips?",
+      "answer": "No. Select Trimmed Clips only matches unlocked video and audio media clips whose trim start or duration differs from their full source media duration."
+    },
+    {
+      "question": "What happens if all faded or trimmed clips are on locked tracks?",
+      "answer": "Locked tracks are skipped, your current selection stays intact, and ClipSafe announces that no matching clips exist on unlocked tracks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+    "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor",
+    "/guides/reset-all-clip-rotations-to-zero-browser-video-editor"
+  ]
+}

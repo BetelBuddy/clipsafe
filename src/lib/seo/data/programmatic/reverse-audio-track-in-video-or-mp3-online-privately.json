@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reverse-audio-track-in-video-or-mp3-online-privately",
+  "routeType": "guides",
+  "slug": "reverse-audio-track-in-video-or-mp3-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-reverse",
+  "ctaLabel": "Open Audio Reverse Tool",
+  "secondaryCtaPath": "/guides/change-audio-speed-tempo-online-without-pitch-shift-privately",
+  "secondaryCtaLabel": "Audio Speed & Tempo Guide",
+  "title": "Reverse Audio in Video or Export Reversed MP3 Online (No Upload) | ClipSafe",
+  "description": "Play audio backwards in any MP4/MOV video or export a standalone reversed MP3 directly in your browser using FFmpeg areverse with 4 one-click presets and zero uploads.",
+  "h1": "Reverse Audio Tracks in Video or Export Reversed MP3 Online — 100% Privately",
+  "subtitle": "Create backwards sound effects, reverse-reverb risers, or reversed video soundtracks with 4 curated presets and a live output readout—processed locally via FFmpeg.wasm with zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop any audio or video file, and pick one of four one-click presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe runs FFmpeg's areverse filter 100% locally in your browser with zero server uploads.",
+  "sourceFormat": "MP4, MOV, WebM, MP3, WAV, or M4A File",
+  "targetFormat": "Video with Reversed Audio or Standalone Reversed MP3 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Keep Video Intact or Export Standalone MP3",
+      "from": "Re-encoding the entire video stream or needing a separate audio extractor",
+      "to": "Switch between Video + Reversed Audio and Audio Only (MP3) in one click with live status readout"
+    },
+    {
+      "aspect": "4 Curated Quality Presets",
+      "from": "Guessing audio bitrate and output mode every time",
+      "to": "One-click Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), and Reversed MP3 (320k) presets"
+    },
+    {
+      "aspect": "Private Local Processing",
+      "from": "Uploading unreleased music stems or voice recordings to online audio reversers",
+      "to": "100% client-side FFmpeg.wasm areverse—your audio never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "FFmpeg's areverse filter buffers the decoded audio in memory to reverse it, so very long multi-hour files benefit from trimming the target segment first.",
+    "Choose Video + Reversed (192k/320k) to keep your video frames untouched while reversing only the audio track, or Reversed MP3 to output a lightweight audio-only file.",
+    "Use 320k Studio bitrate when reversing music stems or risers destined for further DAW mixing."
+  ],
+  "howTo": [
+    {
+      "name": "Load your audio or video file",
+      "text": "Open /app/audio-reverse and drop any MP4, MOV, MP3, WAV, or M4A file—nothing is uploaded."
+    },
+    {
+      "name": "Select one of the 4 presets",
+      "text": "Choose Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k), and verify the live output status readout."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Click Process to apply FFmpeg areverse in WebAssembly and save your reversed video or MP3 immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Audio Reverse re-encode my video stream?",
+      "answer": "When exporting Video + Reversed Audio, ClipSafe preserves your video while applying FFmpeg's areverse filter to the audio track at your chosen bitrate."
+    },
+    {
+      "question": "Can I export just a reversed MP3 from a video file?",
+      "answer": "Yes. Click either Reversed MP3 (128k) or Reversed MP3 (320k) to strip video and export a standalone reversed .mp3 file."
+    },
+    {
+      "question": "Is my audio uploaded to any server?",
+      "answer": "Never. All decoding, areverse filtering, and encoding runs locally inside your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-reverse",
+    "/guides/change-audio-speed-tempo-online-without-pitch-shift-privately",
+    "/guides/create-audio-visualizer-waveform-spectrum-video-online-privately",
+    "/guides/extract-audio-mp3-from-video-in-browser"
+  ]
+}

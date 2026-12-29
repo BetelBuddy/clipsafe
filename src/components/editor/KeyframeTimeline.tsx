@@ -1,22 +1,35 @@
-import { useMemo } from 'react';
-import { useKeyframeStore, ANIMATABLE_PROPERTIES, type Keyframe } from '@/stores/keyframeStore';
+import { memo, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  useKeyframeStore,
+  selectClipKeyframes,
+  ANIMATABLE_PROPERTIES,
+  type Keyframe,
+} from '@/stores/keyframeStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { IconButton } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Diamond, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
 
 /** Keyframe property editor for the properties panel */
 export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
-  const { keyframes, addKeyframe, removeKeyframe, updateKeyframe, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-  const [selectedProp, setSelectedProp] = useState<string>('opacity');
-
-  const clipKeyframes = useMemo(() => 
-    keyframes.filter(k => k.clipId === clipId),
-    [keyframes, clipId]
+  const clipKeyframes = useKeyframeStore((s) => selectClipKeyframes(s, clipId));
+  const selectedKeyframeId = useKeyframeStore((s) =>
+    s.selectedKeyframeId && selectClipKeyframes(s, clipId).some((k) => k.id === s.selectedKeyframeId)
+      ? s.selectedKeyframeId
+      : null,
   );
+  const { addKeyframe, removeKeyframe, updateKeyframe, selectKeyframe } = useKeyframeStore(
+    useShallow((s) => ({
+      addKeyframe: s.addKeyframe,
+      removeKeyframe: s.removeKeyframe,
+      updateKeyframe: s.updateKeyframe,
+      selectKeyframe: s.selectKeyframe,
+    })),
+  );
+  const [selectedProp, setSelectedProp] = useState<string>('opacity');
 
   const propKeyframes = useMemo(() => 
     clipKeyframes.filter(k => k.property === selectedProp).sort((a, b) => a.time - b.time),
@@ -48,7 +61,7 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
           <Diamond className="w-3 h-3 text-primary" />
           Keyframes
         </h3>
-        <span className="text-[10px] text-muted-foreground">{clipKeyframes.length} total</span>
+        <span className="text-3xs text-muted-foreground">{clipKeyframes.length} total</span>
       </div>
 
       <div className="flex gap-2">
@@ -73,7 +86,7 @@ export function KeyframePropertyEditor({ clipId }: { clipId: string }) {
       {/* List of keyframes for selected property */}
       <div className="space-y-1 max-h-40 overflow-y-auto">
         {propKeyframes.length === 0 ? (
-          <p className="text-[10px] text-muted-foreground text-center py-2">
+          <p className="text-3xs text-muted-foreground text-center py-2">
             No keyframes. Click + to add at playhead.
           </p>
         ) : (
@@ -111,7 +124,7 @@ function KeyframeRow({
       role="group"
       aria-labelledby={labelId}
       className={cn(
-        'flex items-center gap-2 px-2 py-1.5 rounded text-[10px] transition-colors',
+        'flex items-center gap-2 px-2 py-1.5 rounded text-3xs transition-colors',
         isSelected ? 'bg-primary/10 border border-primary/30' : 'bg-muted/30 hover:bg-muted/50 border border-transparent',
       )}
     >
@@ -146,7 +159,7 @@ function KeyframeRow({
         value={kf.easing}
         onChange={(e) => onUpdate({ easing: e.target.value as Keyframe['easing'] })}
         aria-label={`Easing for ${propDef.label} keyframe at ${kf.time.toFixed(2)}s`}
-        className="h-5 text-[9px] bg-transparent border border-border rounded px-0.5"
+        className="h-5 text-3xs bg-transparent border border-border rounded px-0.5"
       >
         <option value="linear">Lin</option>
         <option value="ease-in">In</option>
@@ -166,12 +179,23 @@ function KeyframeRow({
 }
 
 /** Diamond markers rendered on timeline clips */
-export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: number }) {
-  const { keyframes, selectKeyframe, selectedKeyframeId } = useKeyframeStore();
-
-  const clipKfs = useMemo(() =>
-    keyframes.filter(k => k.clipId === clipId),
-    [keyframes, clipId]
+export const ClipKeyframeDiamonds = memo(function ClipKeyframeDiamonds({
+  clipId,
+  clipStart = 0,
+  clipDuration = Infinity,
+  zoom,
+}: {
+  clipId: string;
+  clipStart?: number;
+  clipDuration?: number;
+  zoom: number;
+}) {
+  const clipKfs = useKeyframeStore((s) => selectClipKeyframes(s, clipId));
+  const selectKeyframe = useKeyframeStore((s) => s.selectKeyframe);
+  const selectedKeyframeId = useKeyframeStore((s) =>
+    s.selectedKeyframeId && selectClipKeyframes(s, clipId).some((k) => k.id === s.selectedKeyframeId)
+      ? s.selectedKeyframeId
+      : null,
   );
 
   if (clipKfs.length === 0) return null;
@@ -179,6 +203,9 @@ export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: n
   return (
     <>
       {clipKfs.map(kf => {
+        const relTime = kf.time - clipStart;
+        if (relTime < 0 || relTime > clipDuration) return null;
+
         const propLabel = ANIMATABLE_PROPERTIES.find((p) => p.id === kf.property)?.label ?? kf.property;
         const isSelected = kf.id === selectedKeyframeId;
         const label = `${propLabel} keyframe: ${kf.value.toFixed(2)} at ${kf.time.toFixed(2)}s`;
@@ -190,7 +217,7 @@ export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: n
             aria-label={label}
             aria-pressed={isSelected}
             className="absolute top-0 bottom-0 flex items-center z-10 cursor-pointer p-0 bg-transparent border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
-            style={{ left: kf.time * zoom }}
+            style={{ left: relTime * zoom }}
             onClick={(e) => { e.stopPropagation(); selectKeyframe(kf.id); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -211,4 +238,4 @@ export function ClipKeyframeDiamonds({ clipId, zoom }: { clipId: string; zoom: n
       })}
     </>
   );
-}
+});

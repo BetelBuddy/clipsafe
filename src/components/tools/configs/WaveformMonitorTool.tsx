@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('WaveformMonitorTool');
+const config = PRO_COLOR_CONFIGS.WaveformMonitorTool;
 
 export default function WaveformMonitorTool() {
   return <GenericFilterTool config={config} />;

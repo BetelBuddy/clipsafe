@@ -1,0 +1,73 @@
+{
+  "path": "/guides/split-all-video-and-audio-tracks-at-once-online",
+  "routeType": "guides",
+  "slug": "split-all-video-and-audio-tracks-at-once-online",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Video Editor",
+  "secondaryCtaPath": "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+  "secondaryCtaLabel": "NLE Shortcut Guide",
+  "title": "Split All Video & Audio Tracks at Once Online (Ctrl+Shift+K) | ClipSafe",
+  "description": "Cut every unlocked video, audio, and text track at the playhead simultaneously in your browser with Ctrl/Cmd+Shift+K, single-step undo, and Alt+A Track Select Forward—100% private.",
+  "h1": "Split All Video & Audio Tracks at Once in Your Browser",
+  "subtitle": "Press Ctrl/Cmd+Shift+K to slice every unlocked track at the playhead in one undoable step, while locked tracks stay untouched.",
+  "directAnswer": "In ClipSafe's browser Video Editor (/editor), pressing Ctrl/Cmd+Shift+K runs Split All Unlocked Tracks at Playhead. Every unlocked video, audio, image, and text clip spanning the playhead is split cleanly at the exact same timestamp—preserving speed, trim offsets, filters, transforms, and color labels—recorded as a single undoable snapshot while automatically skipping any locked track.",
+  "sourceFormat": "Synchronized Multi-Track Video, Audio & Text Timeline",
+  "targetFormat": "Cleanly Split Multi-Track Segments with Preserved Sync & Single-Step Undo",
+  "comparison": [
+    {
+      "aspect": "Cutting Synchronized Tracks",
+      "from": "Clicking each video, voiceover, and caption clip individually and pressing S three times at slightly different frames",
+      "to": "Pressing Ctrl/Cmd+Shift+K once to slice all unlocked tracks at the exact same playhead timestamp"
+    },
+    {
+      "aspect": "Protecting Music or Reference Layers",
+      "from": "Accidentally slicing your continuous background soundtrack when cutting dialogue and B-roll",
+      "to": "Toggle the lock icon on the music track—Ctrl/Cmd+Shift+K skips locked tracks automatically"
+    },
+    {
+      "aspect": "Shifting Downstream Sections",
+      "from": "Manually lassoing or Shift-clicking dozens of clips to open a gap after a multi-track cut",
+      "to": "Press Alt+A (Select Clips Forward) right after splitting to select every unlocked clip at or after the playhead"
+    }
+  ],
+  "pitfalls": [
+    "Ensure the playhead is at least 0.1 seconds inside each clip's boundaries; clips whose edges are closer than 0.1s are safely skipped.",
+    "After pressing Ctrl/Cmd+Shift+K, all newly created right-hand clips are automatically selected so you can immediately mute, disable (Shift+E), color-label, or delete them.",
+    "Press Ctrl/Cmd+Z once to revert the entire multi-track split cleanly across every affected track."
+  ],
+  "howTo": [
+    {
+      "name": "Position the playhead at your cut point",
+      "text": "Scrub the timeline ruler or use J/K/L shuttle and , / . frame-stepping to land on the exact cut frame."
+    },
+    {
+      "name": "Lock any tracks you want to keep continuous",
+      "text": "Click the Lock button on background music or reference tracks so they are skipped during the multi-track cut."
+    },
+    {
+      "name": "Press Ctrl/Cmd+Shift+K to split all unlocked tracks",
+      "text": "Every unlocked clip under the playhead splits simultaneously in one undoable step, and the right-hand segments are selected for immediate follow-up edits."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the keyboard shortcut to split all tracks at the playhead in ClipSafe?",
+      "answer": "Press Ctrl+Shift+K on Windows/Linux or Cmd+Shift+K on macOS (or open the Editor Tools overflow menu and choose Split all tracks at playhead)."
+    },
+    {
+      "question": "Does splitting all tracks preserve clip speed, filters, and transforms?",
+      "answer": "Yes. Both left and right halves preserve speed-aware trim offsets, filters (with independent IDs), transforms, text config, and color labels."
+    },
+    {
+      "question": "Can I undo a multi-track split in one step?",
+      "answer": "Yes. Split All Unlocked Tracks pushes a single history snapshot, so pressing Ctrl/Cmd+Z once restores all split clips across every track."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/multi-track-video-editor-in-browser-no-upload",
+    "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+    "/guides/split-and-rearrange-video-scenes-without-uploading"
+  ]
+}

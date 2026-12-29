@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('PosterizeTool');
+const config = COLOR_FILTERS_CONFIGS.PosterizeTool;
 
 export default function PosterizeTool() {
   return <GenericFilterTool config={config} />;

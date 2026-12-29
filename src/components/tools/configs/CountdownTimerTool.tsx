@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('CountdownTimerTool');
+const config = TEXT_CAPTIONS_CONFIGS.CountdownTimerTool;
 
 export default function CountdownTimerTool() {
   return <GenericFilterTool config={config} />;

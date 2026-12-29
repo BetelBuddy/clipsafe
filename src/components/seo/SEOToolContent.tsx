@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, WifiOff, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { TOOLS, type ToolDef } from '@/lib/toolRegistry';
-import { getToolAEOContent, PROGRAMMATIC_PAGES } from '@/lib/seo/seoUtils';
+import programmaticIndex from '@/lib/seo/data/programmaticIndex.json';
+import { getToolAEOContent, type ProgrammaticPageSummary } from '@/lib/seo/seoUtils';
+import { SEOFaqSection, SEOHowToSteps, SEOQuickAnswer } from '@/components/seo/SEOSections';
 
 interface SEOToolContentProps {
   tool: ToolDef;
 }
+
+const featuredGuides = (programmaticIndex as ProgrammaticPageSummary[]).slice(0, 4);
 
 export function SEOToolContent({ tool }: SEOToolContentProps) {
   const aeo = getToolAEOContent(tool);
@@ -14,23 +18,19 @@ export function SEOToolContent({ tool }: SEOToolContentProps) {
     (candidate) => candidate.category === tool.category && candidate.id !== tool.id,
   ).slice(0, 6);
 
-  const featuredGuides = PROGRAMMATIC_PAGES.slice(0, 4);
-
   return (
     <section
       aria-label={`About ${tool.title}`}
       className="max-w-4xl mx-auto mt-12 pt-10 border-t border-border space-y-10"
     >
       {/* Direct Answer AEO Summary */}
-      <div className="rounded-xl bg-card border border-border p-6 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Quick Answer · {aeo.categoryLabel}</span>
-        </div>
-        <h2 className="text-xl font-bold text-foreground">
-          What does ClipSafe&apos;s {tool.title} tool do?
-        </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">{aeo.directAnswer}</p>
+      <SEOQuickAnswer
+        variant="card"
+        icon={<Sparkles className="w-3.5 h-3.5" />}
+        label={`Quick Answer · ${aeo.categoryLabel}`}
+        heading={`What does ClipSafe's ${tool.title} tool do?`}
+        answer={aeo.directAnswer}
+      >
         <div className="flex flex-wrap gap-3 pt-2 text-xs text-muted-foreground">
           <Link to="/no-upload" className="inline-flex items-center gap-1.5 hover:text-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-primary" />
@@ -45,43 +45,17 @@ export function SEOToolContent({ tool }: SEOToolContentProps) {
             Free · No Watermark · Open Source
           </Link>
         </div>
-      </div>
+      </SEOQuickAnswer>
 
       {/* Step-by-Step HowTo */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-foreground">
-          How to use {tool.title} in your browser
-        </h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {aeo.howToSteps.map((step, idx) => (
-            <li
-              key={step.name}
-              className="rounded-lg bg-card border border-border p-4 flex items-start gap-3"
-            >
-              <span className="w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
-                {idx + 1}
-              </span>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">{step.name}</h3>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <SEOHowToSteps
+        heading={`How to use ${tool.title} in your browser`}
+        steps={aeo.howToSteps}
+        compact
+      />
 
       {/* FAQs */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-foreground">Frequently Asked Questions</h2>
-        <div className="space-y-3">
-          {aeo.faqs.map((faq) => (
-            <div key={faq.question} className="rounded-lg bg-card border border-border p-4">
-              <h3 className="text-sm font-semibold text-foreground">{faq.question}</h3>
-              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{faq.answer}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <SEOFaqSection faqs={aeo.faqs} compact />
 
       {/* Related Tools */}
       {relatedTools.length > 0 && (

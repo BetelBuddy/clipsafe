@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-mts-or-m2ts-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-mts-or-m2ts-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Video Converter",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Convert MTS or M2TS (AVCHD) to MP4 Privately Offline Free | ClipSafe",
+  "description": "Convert Sony, Panasonic, and Canon camcorder AVCHD .mts and Blu-ray .m2ts files to universal H.264 MP4 directly in your browser using local FFmpeg.wasm. Zero uploads, works offline, no watermarks.",
+  "h1": "Convert MTS or M2TS (AVCHD) to MP4 Privately Offline",
+  "subtitle": "Turn Sony, Canon, and Panasonic camcorder .mts / .m2ts recordings into universal MP4 videos directly in your browser—with zero uploads.",
+  "directAnswer": "ClipSafe converts camcorder AVCHD .mts and .m2ts transport-stream files into universal H.264/AAC MP4 directly inside your browser using local FFmpeg.wasm. Open Convert Video (/app/convert), drop your .mts or .m2ts file, choose the Universal MP4 (H.264) compatibility preset, and export locally with zero uploads, no accounts, and no watermarks.",
+  "sourceFormat": "AVCHD Camcorder MTS / M2TS (MPEG-2 Transport Stream)",
+  "targetFormat": "Universal MP4 (H.264 / AAC, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Camcorder Privacy",
+      "from": "Uploading private family, wedding, or archival camcorder MTS/M2TS files to online converter websites",
+      "to": "100% browser-local FFmpeg.wasm conversion that works completely offline with zero file uploads"
+    },
+    {
+      "aspect": "Universal Playback",
+      "from": "MTS/M2TS files that fail to open on iPhones, macOS QuickTime, web browsers, or social platforms",
+      "to": "One-click Universal MP4 (H.264) preset producing standard MP4 files playable on every device"
+    },
+    {
+      "aspect": "Zero Watermarks & No Limits",
+      "from": "Cloud converters throttling file sizes or gating AVCHD conversions behind paid accounts",
+      "to": "Free, open-source, no sign-up, and zero watermarks with built-in large-file memory guidance"
+    }
+  ],
+  "pitfalls": [
+    "Many older AVCHD camcorders record interlaced 1080i video inside .mts containers; converting to progressive H.264 MP4 ensures clean playback across modern phones and browsers.",
+    "Browser tabs process files in local RAM, so for multi-gigabyte camcorder archives, convert one clip at a time and close unused tabs for best speed.",
+    "After converting to MP4, use ClipSafe's 'Continue in Tool...' menu to immediately trim, compress for Discord/email, or load into the Multi-Track Editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Video Converter",
+      "text": "Navigate to /app/convert in Chrome, Edge, or Safari—it also works offline once loaded."
+    },
+    {
+      "name": "Drop your .mts or .m2ts file and choose Universal MP4",
+      "text": "Select your AVCHD .mts or .m2ts recording and click the Universal MP4 (H.264) compatibility preset."
+    },
+    {
+      "name": "Convert and save privately",
+      "text": "Click Convert to transcode locally via FFmpeg.wasm and download your universal MP4 with zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What are MTS and M2TS files?",
+      "answer": "MTS and M2TS are MPEG-2 Transport Stream containers used by Sony, Canon, and Panasonic AVCHD camcorders and Blu-ray discs. Converting them to H.264 MP4 makes them playable on phones, browsers, and editing apps."
+    },
+    {
+      "question": "Can I convert MTS to MP4 without uploading my camcorder footage?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm locally in your browser tab, so your .mts and .m2ts files never leave your computer."
+    },
+    {
+      "question": "Does ClipSafe work offline for MTS/M2TS conversion?",
+      "answer": "Yes. After loading ClipSafe once or installing it as a PWA, you can convert AVCHD clips completely offline."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/convert/mkv-to-mp4",
+    "/guides/convert-video-for-iphone-android-universal-mp4",
+    "/guides/convert-ogv-or-mpeg-to-mp4-privately-offline"
+  ]
+}

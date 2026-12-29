@@ -1,10 +1,9 @@
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
+import { RouteErrorBoundaryWithLocation } from "@/components/RouteErrorBoundary";
 import NotFound from "./pages/NotFound";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
@@ -21,8 +20,6 @@ const FormatsPage = lazy(() => import("./pages/seo/FormatsPage"));
 const ProgrammaticToolPage = lazy(() => import("./pages/seo/ProgrammaticToolPage"));
 const DynamicToolLoader = lazy(() => import("./components/DynamicToolLoader"));
 
-const queryClient = new QueryClient();
-
 const Fallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -36,12 +33,11 @@ const ToolFallback = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="clipsafe-theme">
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="clipsafe-theme">
+    <TooltipProvider>
+      <Sonner />
+      <BrowserRouter>
+        <RouteErrorBoundaryWithLocation>
           <Suspense fallback={<Fallback />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -53,6 +49,7 @@ const App = () => (
               <Route path="/formats" element={<FormatsPage />} />
               <Route path="/convert/:slug" element={<ProgrammaticToolPage routeType="convert" />} />
               <Route path="/compress/:slug" element={<ProgrammaticToolPage routeType="compress" />} />
+              <Route path="/guides/:slug" element={<ProgrammaticToolPage routeType="guides" />} />
               <Route path="/editor" element={<EditorLayout />} />
               <Route path="/tools" element={<ToolsBrowserPage />} />
               <Route path="/tools/video-link-transcript" element={<VideoLinkTranscriptPage />} />
@@ -61,19 +58,21 @@ const App = () => (
                 <Route
                   path=":toolId"
                   element={
-                    <Suspense fallback={<ToolFallback />}>
-                      <DynamicToolLoader />
-                    </Suspense>
+                    <RouteErrorBoundaryWithLocation compact>
+                      <Suspense fallback={<ToolFallback />}>
+                        <DynamicToolLoader />
+                      </Suspense>
+                    </RouteErrorBoundaryWithLocation>
                   }
                 />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
+        </RouteErrorBoundaryWithLocation>
+      </BrowserRouter>
+    </TooltipProvider>
+  </ThemeProvider>
 );
 
 export default App;

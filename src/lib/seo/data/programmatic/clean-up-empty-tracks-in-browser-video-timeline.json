@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clean-up-empty-tracks-in-browser-video-timeline",
+  "routeType": "guides",
+  "slug": "clean-up-empty-tracks-in-browser-video-timeline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks",
+  "secondaryCtaLabel": "Locked & Hidden Tracks Guide",
+  "title": "Clean Up & Remove Empty Tracks in Browser Video Timeline | ClipSafe",
+  "description": "Remove unused empty tracks from your multi-track video timeline in one undoable click—preserving locked tracks and always keeping at least one track, 100% locally in your browser.",
+  "h1": "Clean Up and Remove Empty Tracks in Your Browser Video Timeline",
+  "subtitle": "Declutter sprawling multi-layer edits after moving or deleting clips with one-click, single-step undoable Remove Empty Tracks—while keeping locked tracks safe.",
+  "directAnswer": "To remove unused empty tracks in ClipSafe's /editor, open the Toolbar Overflow Menu and click Remove Empty Tracks. ClipSafe removes all unlocked tracks containing zero clips in a single undoable history snapshot, while preserving locked tracks and always keeping at least one track.",
+  "sourceFormat": "Cluttered Multi-Track Timeline with Unused Empty Layers",
+  "targetFormat": "Streamlined Multi-Track Timeline & Local MP4 / WebM Export",
+  "comparison": [
+    {
+      "aspect": "One-Click Track Cleanup",
+      "from": "Deleting unused video and audio tracks one by one after reorganizing a rough cut",
+      "to": "Conditional Remove Empty Tracks action in the Toolbar Overflow Menu removes all empty unlocked tracks at once"
+    },
+    {
+      "aspect": "Safety & Undo Protection",
+      "from": "Accidentally deleting a reserved locked track or losing track layout without undo",
+      "to": "Never deletes locked tracks, always preserves at least 1 track overall, and restores everything with one Ctrl/Cmd+Z"
+    },
+    {
+      "aspect": "Zero-Upload Browser Editing",
+      "from": "Cloud NLEs that lag on large multi-track projects",
+      "to": "Instant local timeline operations saved in IndexedDB with portable .clipsafe.json backups"
+    }
+  ],
+  "pitfalls": [
+    "If you want to keep an empty placeholder track for future voiceovers or captions, lock that track before running Remove Empty Tracks.",
+    "The Remove Empty Tracks menu item only appears when your timeline has more than 1 track and at least one unlocked empty track.",
+    "Combine Remove Empty Tracks with Close Track Gaps in the Inspector for a completely tidy timeline before final export."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any placeholder tracks you want to keep",
+      "text": "Toggle the lock icon on any empty track you plan to use later so cleanup skips it."
+    },
+    {
+      "name": "Open the Toolbar Overflow Menu",
+      "text": "Click the overflow menu in the /editor toolbar and select Remove Empty Tracks."
+    },
+    {
+      "name": "Undo anytime if needed",
+      "text": "All removed empty tracks are recorded in a single undo snapshot—press Ctrl/Cmd+Z to bring them right back."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Will Remove Empty Tracks delete tracks that contain clips?",
+      "answer": "No. Only tracks with zero clips are eligible for removal—tracks with video, audio, image, or text clips are never touched."
+    },
+    {
+      "question": "What if every track on my timeline is empty?",
+      "answer": "ClipSafe always preserves at least one track so your timeline remains ready for new clips."
+    },
+    {
+      "question": "Can I undo Remove Empty Tracks?",
+      "answer": "Yes. Removing multiple empty tracks is recorded as a single undoable action (Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z to redo)."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges",
+    "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks",
+    "/guides/multi-track-video-editor-in-browser-no-upload"
+  ]
+}

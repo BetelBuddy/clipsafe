@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-color-labeled-and-modified-volume-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-color-labeled-and-modified-volume-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/clear-in-out-export-range-browser-video-editor",
+  "secondaryCtaLabel": "Clear In/Out Export Range Guide",
+  "title": "Select Color-Labeled & Modified Volume Clips in Browser Video Editor | ClipSafe",
+  "description": "Select every color-labeled clip or every clip with non-100% volume on unlocked tracks chronologically in one click inside ClipSafe—with live counts, toast feedback, and zero undo clutter.",
+  "h1": "Select Color-Labeled & Modified Volume Clips in One Click",
+  "subtitle": "Audit every unlocked clip carrying a custom color label or adjusted volume gain across multi-track timelines in chronological order—selection-only so your undo stack stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Color-Labeled Clips (N) or Select Modified Volume Clips (N). ClipSafe highlights every matching unlocked clip chronologically by timeline start time, track order, and clip ID, skips locked tracks, shows a live matching count and toast confirmation, and leaves your undo history untouched.",
+  "sourceFormat": "Multi-Track Timeline with Color-Coded B-Roll, Dialogue, or Gain-Adjusted Clips",
+  "targetFormat": "Chronological Selection of Color-Labeled or Modified-Volume Unlocked Clips (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Auditing Color-Labeled Clips",
+      "from": "Scanning multiple tracks visually and Shift-clicking every color-tagged clip one by one",
+      "to": "Click Select Color-Labeled Clips (N) once to select every unlocked clip with a non-default color label chronologically"
+    },
+    {
+      "aspect": "Finding Gain-Boosted or Attenuated Clips",
+      "from": "Inspecting each clip's volume slider individually to locate non-100% volume adjustments",
+      "to": "Click Select Modified Volume Clips (N) to highlight every unlocked clip whose volume deviates from 100% (> 0.5% tolerance)"
+    },
+    {
+      "aspect": "Undo Stack & Locked-Track Safety",
+      "from": "Accidentally selecting clips on locked master tracks or cluttering undo history with selection actions",
+      "to": "Automatically skips locked tracks and never pushes an undo snapshot while updating multi-clip selection"
+    }
+  ],
+  "pitfalls": [
+    "Select Color-Labeled Clips (N) and Select Modified Volume Clips (N) only appear in Editor Tools when at least one unlocked clip matches.",
+    "Clips with volume within ±0.5% of 100% (1.0) are treated as unmodified to prevent floating-point noise from triggering false matches.",
+    "Clips on locked tracks are skipped intentionally; unlock a track first if you want its labeled or volume-adjusted clips included."
+  ],
+  "howTo": [
+    {
+      "name": "Lock reference tracks you want to protect",
+      "text": "Click the Lock icon on any music bed or reference track you want excluded from bulk selection."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Open the Editor Tools overflow menu in /editor and check the live count next to Select Color-Labeled Clips (N) or Select Modified Volume Clips (N)."
+    },
+    {
+      "name": "Inspect or bulk-edit the selected clips",
+      "text": "Click the action to select all matching unlocked clips chronologically and review or reset them in the Inspector."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Color-Labeled Clips include clips with the default unlabeled state?",
+      "answer": "No. It only selects unlocked clips that have an explicit non-default color label assigned."
+    },
+    {
+      "question": "What volume threshold counts as modified volume?",
+      "answer": "Any unlocked clip where |volume - 1| > 0.005 (more than 0.5% away from 100% unity gain), matching Reset All Clip Volumes."
+    },
+    {
+      "question": "Do these selection actions push an entry to undo history?",
+      "answer": "No. Both actions are selection-only and keep your undo/redo history completely clean."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-in-out-export-range-browser-video-editor",
+    "/guides/select-clips-by-color-label-in-browser-video-editor",
+    "/guides/clear-all-clip-color-labels-in-browser-video-editor"
+  ]
+}

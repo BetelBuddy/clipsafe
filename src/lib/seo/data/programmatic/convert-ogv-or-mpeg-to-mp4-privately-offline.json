@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-ogv-or-mpeg-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-ogv-or-mpeg-to-mp4-privately-offline",
+  "toolKind": "convert",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Format Converter",
+  "secondaryCtaPath": "/guides/convert-video-for-iphone-android-universal-mp4",
+  "secondaryCtaLabel": "Universal MP4 Guide",
+  "title": "Convert OGV or MPEG to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+  "description": "Convert Ogg Theora (.ogv) and legacy MPEG-1/MPEG-2 (.mpeg / .mpg) videos to Universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero server uploads, works offline.",
+  "h1": "Convert OGV or MPEG Video to MP4 Privately Offline",
+  "subtitle": "Modernize Ogg Theora (.ogv) and legacy MPEG (.mpeg / .mpg) archives into universally playable H.264/AAC MP4 files directly in your browser—with zero uploads.",
+  "directAnswer": "ClipSafe converts Ogg Video (.ogv) and MPEG (.mpeg / .mpg) files into Universal MP4 (H.264 + AAC + yuv420p) directly inside your browser using FFmpeg.wasm. Open /app/convert, drop your .ogv or .mpeg file, keep the one-click Universal MP4 (H.264) preset selected, and download a modern MP4 that plays on iPhone, Android, QuickTime, and every web browser—with zero uploads.",
+  "sourceFormat": "Ogg Video (.ogv / Theora + Vorbis) or MPEG (.mpeg / .mpg)",
+  "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)",
+  "comparison": [
+    {
+      "aspect": "Modern Device Compatibility",
+      "from": ".ogv and .mpeg files failing to play on iPhone, Safari, QuickTime, Discord, or Slack",
+      "to": "Universal H.264/AAC MP4 with yuv420p pixel format and faststart moov atom"
+    },
+    {
+      "aspect": "Privacy & Archival Safety",
+      "from": "Uploading personal camcorder MPEG archives or internal Linux OGV screen captures to unknown servers",
+      "to": "100% browser-local FFmpeg.wasm transcoding with zero server uploads and offline PWA support"
+    },
+    {
+      "aspect": "One-Click Workflow",
+      "from": "Memorizing complex FFmpeg CLI flags for Theora/Vorbis or MPEG-2 transcoding",
+      "to": "One-click Universal MP4 (H.264) compatibility preset in Convert Video"
+    }
+  ],
+  "pitfalls": [
+    "Ogg Theora (.ogv) and MPEG-2 (.mpg/.mpeg) cannot be remuxed directly into MP4 without transcoding for Apple/mobile devices—use Universal MP4 (H.264) so both video and audio are cleanly re-encoded.",
+    "Legacy camcorder MPEG files can be large; close unused browser tabs on older machines so FFmpeg.wasm has plenty of RAM.",
+    "After converting to MP4, use ClipSafe's Continue in Tool chaining to trim, compress, or add captions without re-selecting the file."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Convert Video",
+      "text": "Navigate to /app/convert and drop your .ogv, .mpeg, or .mpg file onto the local dropzone."
+    },
+    {
+      "name": "Select Universal MP4 (H.264)",
+      "text": "Keep the Universal MP4 (H.264) compatibility preset active (or choose Balanced/High quality) to encode H.264 + AAC with yuv420p."
+    },
+    {
+      "name": "Convert and download offline",
+      "text": "Click Convert to MP4 to transcode locally in your browser and save your clean, watermark-free MP4 file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why won't my .ogv or .mpeg file play on iPhone or QuickTime?",
+      "answer": "Apple devices and most modern browsers dropped or never supported Ogg Theora (.ogv) and MPEG-2 (.mpeg/.mpg) natively. Converting to H.264/AAC MP4 with yuv420p restores universal playback."
+    },
+    {
+      "question": "Does ClipSafe upload my .ogv or .mpeg video to a server?",
+      "answer": "Never. All decoding and encoding happens inside your browser tab via FFmpeg.wasm, and the tool continues to work even if you disconnect from the internet."
+    },
+    {
+      "question": "Can I convert multiple .ogv or .mpeg files in a row?",
+      "answer": "Yes. Use Batch Mode to queue multiple legacy videos and download all converted MP4 files in one click."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/guides/convert-video-for-iphone-android-universal-mp4",
+    "/guides/convert-ts-or-vob-to-mp4-privately-offline",
+    "/guides/convert-avi-to-mp4-privately-offline"
+  ]
+}

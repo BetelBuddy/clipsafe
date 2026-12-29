@@ -1,0 +1,73 @@
+{
+  "path": "/guides/quick-fade-in-and-fade-out-presets-browser-video-editor",
+  "routeType": "guides",
+  "slug": "quick-fade-in-and-fade-out-presets-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/app/audio-fade",
+  "secondaryCtaLabel": "Open Standalone Audio Fade Tool",
+  "title": "Quick Fade In & Fade Out Presets (0s–2s) in Browser Video Editor | ClipSafe",
+  "description": "Apply exact 0s, 0.5s, 1s, or 2s audio Fade In and Fade Out presets to any video or audio clip in one undoable click inside ClipSafe's Inspector—with automatic duration/2 clamping and zero uploads.",
+  "h1": "Apply Quick Fade In & Fade Out Presets (0s, 0.5s, 1s, 2s) in One Click",
+  "subtitle": "Eliminate abrupt audio pops and clicks between cuts with accessible Quick Fade In and Fade Out preset buttons in ClipSafe's Inspector Audio & Fades panel—100% locally in your browser.",
+  "directAnswer": "Select any video or audio clip on the ClipSafe timeline (/editor), scroll to the Inspector Audio & Fades section, and click 0s, 0.5s, 1s, or 2s under Fade In or Fade Out. ClipSafe automatically clamps fade lengths to half of the clip duration (duration / 2), records a single undo snapshot, and applies matching FFmpeg afade filters on export.",
+  "sourceFormat": "Abruptly Cut Video or Audio Clips on a Multi-Track Timeline",
+  "targetFormat": "Smoothly Faded Audio & Video Sequence Ready for Local Export",
+  "comparison": [
+    {
+      "aspect": "Exact Repeatable Fade Lengths",
+      "from": "Dragging tiny sliders repeatedly and ending up with inconsistent 0.45s and 0.60s fades across clips",
+      "to": "Click 0s, 0.5s, 1s, or 2s Quick Fade In and Quick Fade Out presets for consistent, accessible transitions"
+    },
+    {
+      "aspect": "Automatic Short-Clip Clamping",
+      "from": "Overlapping fade-in and fade-out ramps that distort short sound effects or B-roll clips",
+      "to": "Every preset automatically clamps to Math.min(presetSeconds, clip.duration / 2) so fades never collide"
+    },
+    {
+      "aspect": "Single-Step Undo & Locked-Track Safety",
+      "from": "Multiple slider drag states cluttering history or accidentally editing locked audio stems",
+      "to": "Each preset click records one clean undo snapshot and disables automatically on locked tracks"
+    }
+  ],
+  "pitfalls": [
+    "On very short clips (for example, a 1.2-second clip), clicking 1s or 2s automatically clamps the fade to 0.60s (half the clip duration) so fade-in and fade-out ramps never overlap.",
+    "Quick Fade In and Fade Out presets appear for video and audio clips only; text and still image clips do not have audio streams.",
+    "Need to fade a standalone MP4 or MP3 without opening the full timeline? Use ClipSafe's standalone /app/audio-fade tool."
+  ],
+  "howTo": [
+    {
+      "name": "Select a video or audio clip on the timeline",
+      "text": "Open /editor, click any unlocked video or audio clip, and scroll to the Audio & Fades section in the Inspector."
+    },
+    {
+      "name": "Click Quick Fade In and Quick Fade Out presets",
+      "text": "Choose 0s, 0.5s, 1s, or 2s for Fade In and Fade Out independently. Active presets highlight with aria-pressed state."
+    },
+    {
+      "name": "Preview and export locally",
+      "text": "Play back the timeline to verify smooth transitions, then export directly in your browser with FFmpeg.wasm and zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why did clicking 2s set a shorter fade on my 1.5-second clip?",
+      "answer": "ClipSafe clamps every audio fade to half of the clip's duration (duration / 2) so fade-in and fade-out curves never overlap or cancel each other out."
+    },
+    {
+      "question": "Can I set different Fade In and Fade Out durations on the same clip?",
+      "answer": "Yes. Fade In and Fade Out each have their own independent 0s, 0.5s, 1s, and 2s preset rows plus fine-tuning sliders."
+    },
+    {
+      "question": "Do Quick Fade presets work offline without uploading my video?",
+      "answer": "Yes. Both live Web Audio preview and final FFmpeg.wasm export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-fade",
+    "/guides/quick-clip-volume-presets-browser-video-editor",
+    "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor"
+  ]
+}

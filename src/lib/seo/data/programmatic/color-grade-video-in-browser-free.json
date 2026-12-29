@@ -1,0 +1,73 @@
+{
+  "path": "/guides/color-grade-video-in-browser-free",
+  "routeType": "guides",
+  "slug": "color-grade-video-in-browser-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/color-adjust",
+  "secondaryCtaLabel": "Quick Color Adjust Tool",
+  "title": "Color Grade Video in Browser Free (One-Click Look Presets, No Upload) | ClipSafe",
+  "description": "Apply Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight color grading looks directly in your browser with live CSS preview and matching FFmpeg.wasm export. Zero uploads, zero watermarks.",
+  "h1": "Color Grade Video in Your Browser Free (One-Click Look Presets)",
+  "subtitle": "Apply Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight looks in one undoable click—with live preview and matching local FFmpeg export.",
+  "directAnswer": "ClipSafe lets you color grade videos directly in your browser without uploading footage. Open the multi-track Editor (/editor), select any video or image clip, and click a one-click Color Look preset in the Inspector (Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight) or click Reset Color to clear color filters while preserving non-color effects.",
+  "sourceFormat": "Any Browser-Supported Video or Image (MP4 / MOV / WebM / PNG / JPG)",
+  "targetFormat": "Color-Graded MP4 / WebM with Matching Live Preview & FFmpeg Export",
+  "comparison": [
+    {
+      "aspect": "One-Click Look Presets",
+      "from": "Dialing brightness, contrast, saturation, hue, and vignette sliders separately on every clip",
+      "to": "5 production-ready look presets (Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, Crisp Daylight) + one-click Reset Color"
+    },
+    {
+      "aspect": "Preview-to-Export Parity",
+      "from": "Cloud editors whose browser preview looks different from the final rendered file",
+      "to": "Shared clip filter model honored identically by live CSS preview and local FFmpeg.wasm export"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte camera footage to remote servers for basic color grading",
+      "to": "100% browser-local processing with zero uploads, zero watermarks, and full Undo/Redo support"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking conflicting color presets manually—ClipSafe's one-click Color Looks automatically replace prior color filters while keeping blur, fades, and other effects intact.",
+    "Check skin tones under Cool Teal or High Contrast B&W before exporting; you can toggle between presets or hit Reset Color in a single undoable step.",
+    "Lock your video track once your grade is finalized so accidental timeline clicks cannot alter your look."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip in ClipSafe Editor",
+      "text": "Open /editor, drop your MP4, MOV, or WebM clip onto the timeline, and select it to open the Inspector."
+    },
+    {
+      "name": "Click a one-click Color Look preset",
+      "text": "Under Inspector → Color Looks, click Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight to preview the grade immediately."
+    },
+    {
+      "name": "Fine-tune or export locally",
+      "text": "Copy and paste clip attributes (Ctrl/Cmd+Shift+C / V) to match multiple clips, or click Export to render locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does applying a Color Look preset overwrite my blur or fade-in filters?",
+      "answer": "No. Applying or resetting a Color Look only updates color-grading filters (color-adjust, hue-shift, vintage, grayscale, vignette) and preserves non-color effects like blur, sharpen, and fades."
+    },
+    {
+      "question": "Can I undo or reset a color grading preset in one click?",
+      "answer": "Yes. Every look preset application and Reset Color click is recorded as a single Undo/Redo snapshot and respects locked tracks."
+    },
+    {
+      "question": "Do the color presets match between the live preview and exported MP4?",
+      "answer": "Yes. Each preset maps onto ClipSafe's shared clip filter model so both the real-time CSS preview engine and the local FFmpeg.wasm export pipeline render the same look."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-adjust",
+    "/guides/fade-audio-in-and-out-of-video-online",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

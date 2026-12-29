@@ -113,11 +113,11 @@ export function InteractiveTranscriptViewer({
             className="h-8 pl-8 text-xs bg-background"
           />
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Badge variant="secondary" className="text-[10px] font-mono">
+        <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
+          <Badge variant="secondary" className="text-3xs font-mono">
             {filteredSegments.length}/{segments.length} cues
           </Badge>
-          <Badge variant="outline" className="text-[10px] font-mono">
+          <Badge variant="outline" className="text-3xs font-mono">
             {totalWords} words
           </Badge>
         </div>
@@ -168,7 +168,7 @@ export function InteractiveTranscriptViewer({
                       onClick={() => onSeek(seg.start)}
                       title={`Seek to ${formatDisplayTime(seg.start)}`}
                       className={cn(
-                        'mt-0.5 px-1.5 py-0.5 rounded font-mono text-[11px] flex items-center gap-1 flex-shrink-0 transition-colors',
+                        'mt-0.5 px-1.5 py-0.5 rounded font-mono text-2xs flex items-center gap-1 flex-shrink-0 transition-colors',
                         isActive
                           ? 'bg-primary text-primary-foreground font-semibold'
                           : 'bg-muted text-muted-foreground hover:bg-primary/20 hover:text-primary',
@@ -200,10 +200,10 @@ export function InteractiveTranscriptViewer({
                             className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                           />
                           <div className="flex items-center gap-1.5">
-                            <Button size="sm" className="h-6 text-[11px] gap-1" onClick={() => commitEdit(seg.id)}>
+                            <Button size="sm" className="h-6 text-2xs gap-1" onClick={() => commitEdit(seg.id)}>
                               <Check className="w-3 h-3" /> Save
                             </Button>
-                            <Button size="sm" variant="ghost" className="h-6 text-[11px] gap-1" onClick={cancelEdit}>
+                            <Button size="sm" variant="ghost" className="h-6 text-2xs gap-1" onClick={cancelEdit}>
                               <X className="w-3 h-3" /> Cancel
                             </Button>
                           </div>
@@ -214,7 +214,7 @@ export function InteractiveTranscriptViewer({
                           className="cursor-pointer space-y-0.5"
                         >
                           {seg.speaker && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-secondary mr-1.5">
+                            <span className="inline-flex items-center gap-1 text-3xs font-semibold uppercase tracking-wide text-secondary mr-1.5">
                               <User className="w-2.5 h-2.5" />
                               {highlightMatches(seg.speaker, searchQuery)}
                             </span>
@@ -228,22 +228,22 @@ export function InteractiveTranscriptViewer({
 
                     {/* Row Actions */}
                     {!isEditing && (
-                      <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+                      <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-within:opacity-100 transition-opacity flex-shrink-0">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-1.5 text-[10px]"
+                          className="h-6 px-1.5 text-3xs focus:opacity-100"
                           title="Set as clip start"
                           onClick={() => onSetClipStart(seg.start)}
                         >
-                          <Scissors className="w-3 h-3 mr-0.5" /> In
+                          <Scissors className="w-3 h-3 mr-0.5" aria-hidden="true" /> In
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-1.5 text-[10px]"
+                          className="h-6 px-1.5 text-3xs focus:opacity-100"
                           title="Set as clip end"
                           onClick={() => onSetClipEnd(seg.end)}
                         >
@@ -253,7 +253,7 @@ export function InteractiveTranscriptViewer({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6"
+                          className="h-6 w-6 focus:opacity-100"
                           title="Edit segment"
                           aria-label={`Edit segment at ${formatDisplayTime(seg.start)}`}
                           onClick={() => startEdit(seg)}

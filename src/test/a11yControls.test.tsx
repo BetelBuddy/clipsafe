@@ -213,12 +213,26 @@ describe('MediaBin accessibility', () => {
 
     const removeBtn = screen.getByRole('button', { name: 'Remove intro_clip.mp4' });
     expect(removeBtn.className).toContain('focus-visible:opacity-100');
+    expect(removeBtn.className).toContain('group-focus-within:opacity-100');
+    expect(removeBtn.className).toContain('focus-visible:ring-2');
+    expect(removeBtn.className).toContain('focus-visible:ring-ring');
+    expect(removeBtn.className).toContain('focus-visible:ring-offset-2');
 
     // Switch to list view and insert again
     fireEvent.click(screen.getByRole('button', { name: 'Switch to list view' }));
     const listAddBtn = screen.getByRole('button', { name: 'Add intro_clip.mp4 to timeline' });
     fireEvent.click(listAddBtn);
     expect(Object.keys(useEditorStore.getState().clips)).toHaveLength(2);
+
+    const listRemoveBtn = screen.getByRole('button', { name: 'Remove intro_clip.mp4' });
+    expect(listRemoveBtn.className).toContain('focus-visible:opacity-100');
+    expect(listRemoveBtn.className).toContain('group-focus-within:opacity-100');
+    expect(listRemoveBtn.className).toContain('focus-visible:ring-2');
+    expect(listRemoveBtn.className).toContain('focus-visible:ring-ring');
+    expect(listRemoveBtn.className).toContain('focus-visible:ring-offset-2');
+
+    fireEvent.click(listRemoveBtn);
+    expect(useEditorStore.getState().mediaFiles).toHaveLength(0);
   });
 });
 

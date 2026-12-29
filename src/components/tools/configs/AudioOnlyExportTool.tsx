@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('AudioOnlyExportTool');
+const config = FORMAT_SOCIAL_CONFIGS.AudioOnlyExportTool;
 
 export default function AudioOnlyExportTool() {
   return <GenericFilterTool config={config} />;

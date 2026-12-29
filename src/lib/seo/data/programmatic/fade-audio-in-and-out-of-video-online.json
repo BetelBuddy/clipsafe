@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fade-audio-in-and-out-of-video-online",
+  "routeType": "guides",
+  "slug": "fade-audio-in-and-out-of-video-online",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/audio-fade",
+  "secondaryCtaLabel": "Quick Audio Fade Tool",
+  "title": "Fade Audio In and Out of Video Online Free (Podcast & Music Presets, No Upload) | ClipSafe",
+  "description": "Add smooth audio fade-in and fade-out envelopes or apply one-click Podcast Voice, Background Music, Smooth Fades, and Reset Audio presets directly in your browser. Zero uploads, duration-safe clamping, FFmpeg afade export.",
+  "h1": "Fade Audio In and Out of Video Online Free (Zero Uploads)",
+  "subtitle": "Smooth abrupt audio cuts or duck background music in one click with Podcast Voice, Background Music, Smooth Fades, and Reset Audio presets—100% locally in your browser.",
+  "directAnswer": "ClipSafe lets you fade audio in and out of any video or audio clip directly in your browser with zero uploads. Open the multi-track Editor (/editor), select a video or audio clip, and use the Inspector's Audio & Fades quick presets (Podcast Voice, Background Music, Smooth Fades, Reset Audio) or fine-tune Fade In / Fade Out sliders—automatically clamped to safe clip duration bounds and exported via FFmpeg afade.",
+  "sourceFormat": "Any Video or Audio Clip (MP4 / MOV / WebM / MP3 / WAV / M4A)",
+  "targetFormat": "MP4 / WebM / MP3 / WAV with Smooth FFmpeg afade Envelopes",
+  "comparison": [
+    {
+      "aspect": "One-Click Audio Mixing Presets",
+      "from": "Manually calculating volume percentages and fade durations for voiceovers and music beds",
+      "to": "4 one-click Inspector presets (Podcast Voice 125% + 0.25s fades, Background Music 25% + 1s fades, Smooth Fades 0.5s, Reset Audio)"
+    },
+    {
+      "aspect": "Short-Clip Safety",
+      "from": "Overlapping fade-in and fade-out durations causing FFmpeg afade errors on short clips",
+      "to": "Automatic clamping to clip.duration / 2 so fades stay smooth on any clip length"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading confidential interviews or client voiceovers to cloud audio tools",
+      "to": "100% browser-local real-time preview and FFmpeg.wasm afade export with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Avoid harsh 0-second audio cuts between talking-head clips—a subtle 0.25s–0.5s fade removes digital clicks and pops.",
+    "When layering music under dialogue, apply Background Music (25% volume + 1s fades) to the music clip and Podcast Voice (125% volume + 0.25s fades) to the speaker clip.",
+    "On very short clips under 2 seconds, ClipSafe automatically clamps fade lengths to half the clip duration so fade-in and fade-out never collide."
+  ],
+  "howTo": [
+    {
+      "name": "Select your video or audio clip in the Editor",
+      "text": "Open /editor, drop your video or audio track onto the timeline, and click the clip to inspect its Audio & Fades section."
+    },
+    {
+      "name": "Apply an Audio Quick Preset or drag fade sliders",
+      "text": "Click Podcast Voice, Background Music, Smooth Fades, or Reset Audio in one undoable click, or fine-tune the Volume, Fade In, and Fade Out sliders."
+    },
+    {
+      "name": "Preview live and export locally",
+      "text": "Play back the timeline to verify smooth gain ramps in real time, then export locally to MP4, WebM, MP3, or Lossless WAV."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Smooth Fades change my clip's existing volume level?",
+      "answer": "No. Smooth Fades applies a clean 0.5-second fade-in and fade-out (clamped safely for short clips) while preserving your clip's current volume setting."
+    },
+    {
+      "question": "Are audio quick presets undoable and safe on locked tracks?",
+      "answer": "Yes. Every audio quick preset updates the clip in a single Undo/Redo snapshot and is automatically disabled when the clip's track is locked."
+    },
+    {
+      "question": "Can I export just the faded audio as MP3 or Lossless WAV?",
+      "answer": "Yes. Open Export in ClipSafe Editor and choose Podcast Audio (MP3) or Lossless Audio (WAV) to render your faded mix locally."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-fade",
+    "/guides/mix-multiple-audio-tracks-in-video-browser",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}

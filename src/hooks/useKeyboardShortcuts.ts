@@ -2,48 +2,68 @@ import { useEffect, useCallback, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
+import { findAdjacentChapterTime } from '@/lib/chapters';
+import { findAdjacentClipBoundaryTime } from '@/lib/timelineNavigation';
+import { useSingleCharShortcutsPreference } from '@/lib/shortcutPreferences';
 
 const toolPaths = [
   '/app/trim', '/app/compress', '/app/convert', '/app/merge',
-  '/app/audio', '/app/resize', '/app/subtitles', '/app/tools',
+  '/app/audio', '/app/resize', '/app/subtitles', '/tools',
 ];
 
 export const SHORTCUTS = [
   { keys: ['Space'], action: 'Play / Pause' },
-  { keys: ['J'], action: 'Play reverse (tap for speed)' },
-  { keys: ['K'], action: 'Pause / Stop' },
-  { keys: ['L'], action: 'Play forward (tap for speed)' },
+  { keys: ['J'], action: 'Shuttle reverse (-1x / -2x / -4x)' },
+  { keys: ['K'], action: 'Shuttle pause & reset speed (1x)' },
+  { keys: ['L'], action: 'Shuttle forward (1x / 2x / 4x)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'K'], action: 'Split all unlocked tracks at playhead' },
+  { keys: ['Q'], action: 'Ripple trim clip start to playhead' },
+  { keys: ['W'], action: 'Ripple trim clip end to playhead' },
+  { keys: ['['], action: 'Trim clip start to playhead' },
+  { keys: [']'], action: 'Trim clip end to playhead' },
+  { keys: ['I'], action: 'Set In point at playhead (Editor)' },
+  { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
+  { keys: ['Alt', 'X'], action: 'Clear In/Out export range' },
+  { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
-  { keys: ['Ctrl', 'D'], action: 'Duplicate selected' },
+  { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
+  { keys: ['Shift', 'E'], action: 'Disable / enable selected clip(s)' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'F'], action: 'Find clip or chapter on timeline' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'C'], action: 'Copy clip attributes' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'V'], action: 'Paste clip attributes' },
+  { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
-  { keys: ['Ctrl', 'A'], action: 'Select all clips' },
-  { keys: ['O'], action: 'Open file picker' },
+  { keys: ['Ctrl/Cmd', 'A'], action: 'Select all unlocked clips' },
+  { keys: ['Alt', 'A'], action: 'Select clips forward from playhead' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
+  { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
+  { keys: ['Shift', ', / .'], action: 'Nudge selected clips -/+ 1 frame' },
+  { keys: ['Alt', ', / .'], action: 'Nudge selected clips -/+ 1 second' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
-  { keys: ['Alt', '← / →'], action: 'Nudge focused clip left / right' },
+  { keys: ['↑'], action: 'Jump to previous clip edit boundary' },
+  { keys: ['↓'], action: 'Jump to next clip edit boundary' },
+  { keys: ['Alt', '← / →'], action: 'Jump to prev / next chapter (or nudge clip)' },
   { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
   { keys: ['-'], action: 'Zoom out timeline' },
+  { keys: ['Shift', 'Z'], action: 'Zoom timeline to fit project' },
   { keys: ['Home'], action: 'Go to start' },
   { keys: ['End'], action: 'Go to end' },
   { keys: ['Ctrl', 'Enter'], action: 'Start processing' },
-  { keys: ['Esc'], action: 'Cancel / close modals' },
+  { keys: ['Esc'], action: 'Clear selection / close modals' },
   { keys: ['?'], action: 'Show keyboard shortcuts' },
 ];
 
-// JKL shuttle speeds
-const JKL_SPEEDS = [0, 0.5, 1, 2, 4, 8];
-
 export function useKeyboardShortcuts() {
   const [showHelp, setShowHelp] = useState(false);
-  const [jklDirection, setJklDirection] = useState<'forward' | 'reverse' | 'stopped'>('stopped');
-  const [jklSpeedIndex, setJklSpeedIndex] = useState(0);
+  const [showTimelineSearch, setShowTimelineSearch] = useState(false);
+  const [singleCharShortcutsEnabled, setSingleCharShortcutsEnabled] = useSingleCharShortcutsPreference();
   const navigate = useNavigate();
   const location = useLocation();
-  const { fileUrl } = useVideoStore();
+  const fileUrl = useVideoStore((s) => s.fileUrl);
   const isEditor = location.pathname === '/editor';
 
   const handleKey = useCallback((e: KeyboardEvent) => {
@@ -68,12 +88,15 @@ export function useKeyboardShortcuts() {
     const isSliderOrOverlay =
       elTarget?.getAttribute('role') === 'slider' ||
       Boolean(elTarget?.closest('[role="slider"], [data-caption-overlay="true"]'));
+    const isDialogMenuOrListbox = Boolean(
+      elTarget?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="menubar"], [role="combobox"]'),
+    );
 
     const ctrl = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
 
-    // ? — help
-    if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+    // ? — help (single-character shortcut; disabled when WCAG 2.1.4 toggle is off)
+    if (singleCharShortcutsEnabled && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
       e.preventDefault();
       setShowHelp(v => !v);
       return;
@@ -82,6 +105,10 @@ export function useKeyboardShortcuts() {
     // Escape
     if (e.key === 'Escape') {
       setShowHelp(false);
+      setShowTimelineSearch(false);
+      if (isEditor) {
+        useEditorStore.getState().clearSelection();
+      }
       return;
     }
 
@@ -90,64 +117,100 @@ export function useKeyboardShortcuts() {
       const store = useEditorStore.getState();
 
       // Space — play/pause (do not hijack native/ARIA button activation)
-      if (e.code === 'Space' || e.key === ' ') {
+      if (singleCharShortcutsEnabled && (e.code === 'Space' || e.key === ' ')) {
         if (isInteractiveButton) return;
         e.preventDefault();
         if (store.playbackRate < 0) {
           store.setPlaybackRate(1);
         }
         store.setPlaying(!store.isPlaying);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
         return;
       }
 
-      // J — reverse playback (NLE shuttle)
-      if (key === 'j' && !ctrl) {
+      // J — reverse playback (NLE shuttle: -1x -> -2x -> -4x)
+      if (singleCharShortcutsEnabled && key === 'j' && !ctrl && !e.altKey) {
         e.preventDefault();
-        if (jklDirection === 'reverse' && store.isPlaying && store.playbackRate < 0) {
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(-JKL_SPEEDS[newIndex]);
-        } else {
-          setJklDirection('reverse');
-          setJklSpeedIndex(2);
-          store.setPlaybackRate(-1);
-          store.setPlaying(true);
-        }
+        store.shuttleBackward();
         return;
       }
 
-      // K — stop/pause (NLE shuttle)
-      if (key === 'k' && !ctrl) {
+      // K — stop/pause (NLE shuttle: pause & reset rate to 1x)
+      if (singleCharShortcutsEnabled && key === 'k' && !ctrl && !e.altKey) {
         e.preventDefault();
-        store.setPlaying(false);
-        store.setPlaybackRate(1);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
+        store.shuttlePause();
         return;
       }
 
-      // L — forward playback (NLE shuttle)
-      if (key === 'l' && !ctrl) {
+      // L — forward playback (NLE shuttle: 1x -> 2x -> 4x)
+      if (singleCharShortcutsEnabled && key === 'l' && !ctrl && !e.altKey) {
         e.preventDefault();
-        if (jklDirection === 'forward' && store.isPlaying && store.playbackRate > 0) {
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(JKL_SPEEDS[newIndex]);
-        } else {
-          setJklDirection('forward');
-          setJklSpeedIndex(2);
-          store.setPlaybackRate(1);
-          store.setPlaying(true);
-        }
+        store.shuttleForward();
         return;
       }
 
       // S — split
-      if (key === 's' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 's' && !ctrl) {
         e.preventDefault();
         store.splitClipAtPlayhead();
+        return;
+      }
+
+      // Q / W — ripple trim clip start / end to playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'q' && !ctrl && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        store.trimClipStartToPlayhead(undefined, true);
+        return;
+      }
+      if (singleCharShortcutsEnabled && key === 'w' && !ctrl && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        store.trimClipEndToPlayhead(undefined, true);
+        return;
+      }
+
+      // [ / ] — trim clip start / end to playhead without ripple (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === '[' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.trimClipStartToPlayhead(undefined, false);
+        return;
+      }
+      if (singleCharShortcutsEnabled && e.key === ']' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.trimClipEndToPlayhead(undefined, false);
+        return;
+      }
+
+      // M — add chapter marker at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'm' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.addChapter(store.playhead);
+        return;
+      }
+
+      // I — set In point at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'i' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.setInPoint(store.playhead);
+        return;
+      }
+
+      // O — set Out point at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'o' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.setOutPoint(store.playhead);
+        return;
+      }
+
+      // Alt+X — clear In/Out export range
+      if (e.altKey && !ctrl && key === 'x') {
+        e.preventDefault();
+        store.clearInOutRange();
+        return;
+      }
+
+      // Shift+Delete/Backspace — ripple delete selected clip(s)
+      if (e.shiftKey && !ctrl && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault();
+        store.rippleDeleteSelected();
         return;
       }
 
@@ -158,10 +221,106 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Ctrl+D — duplicate
+      // Alt+, and Alt+. — nudge selected unlocked clip(s) -/+ 1 second
+      if (e.altKey && !ctrl && !e.shiftKey && (e.key === ',' || e.code === 'Comma')) {
+        e.preventDefault();
+        store.nudgeSelectedClips(-1);
+        return;
+      }
+      if (e.altKey && !ctrl && !e.shiftKey && (e.key === '.' || e.code === 'Period')) {
+        e.preventDefault();
+        store.nudgeSelectedClips(1);
+        return;
+      }
+
+      // Shift+, (<) and Shift+. (>) — nudge selected unlocked clip(s) -/+ 1 frame (WCAG 2.1.4 gated)
+      if (
+        singleCharShortcutsEnabled &&
+        e.shiftKey &&
+        !ctrl &&
+        !e.altKey &&
+        (e.key === '<' || e.key === ',' || e.code === 'Comma')
+      ) {
+        e.preventDefault();
+        const frameDuration = 1 / (store.fps > 0 ? store.fps : 30);
+        store.nudgeSelectedClips(-frameDuration);
+        return;
+      }
+      if (
+        singleCharShortcutsEnabled &&
+        e.shiftKey &&
+        !ctrl &&
+        !e.altKey &&
+        (e.key === '>' || e.key === '.' || e.code === 'Period')
+      ) {
+        e.preventDefault();
+        const frameDuration = 1 / (store.fps > 0 ? store.fps : 30);
+        store.nudgeSelectedClips(frameDuration);
+        return;
+      }
+
+      // , and . — step backward / forward by exactly 1 frame (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && !e.shiftKey && e.key === ',') {
+        e.preventDefault();
+        store.stepFrame(-1);
+        return;
+      }
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && !e.shiftKey && e.key === '.') {
+        e.preventDefault();
+        store.stepFrame(1);
+        return;
+      }
+
+      // Shift+E — toggle disabled/bypass state on selected unlocked clip(s)
+      if (e.shiftKey && !ctrl && !e.altKey && key === 'e') {
+        e.preventDefault();
+        store.toggleSelectedClipsDisabled();
+        return;
+      }
+
+      // Shift+Z — zoom timeline to fit full project duration
+      if (e.shiftKey && !ctrl && !e.altKey && key === 'z') {
+        e.preventDefault();
+        store.zoomToFit();
+        return;
+      }
+
+      // Ctrl+Shift+K / Cmd+Shift+K — split all unlocked tracks at playhead
+      if (ctrl && e.shiftKey && !e.altKey && key === 'k') {
+        e.preventDefault();
+        store.splitAllAtPlayhead();
+        return;
+      }
+
+      // Ctrl+Shift+F / Cmd+Shift+F — find clip or chapter on timeline
+      if (ctrl && e.shiftKey && !e.altKey && key === 'f') {
+        e.preventDefault();
+        setShowTimelineSearch((v) => !v);
+        return;
+      }
+
+      // Ctrl+Shift+C / Cmd+Shift+C — copy clip attributes
+      if (ctrl && e.shiftKey && !e.altKey && key === 'c') {
+        e.preventDefault();
+        store.copyClipAttributes();
+        return;
+      }
+
+      // Ctrl+Shift+V / Cmd+Shift+V — paste clip attributes
+      if (ctrl && e.shiftKey && !e.altKey && key === 'v') {
+        e.preventDefault();
+        store.pasteClipAttributes();
+        return;
+      }
+
+      // Ctrl+D / Cmd+D — duplicate selected clip(s)
       if (ctrl && key === 'd') {
         e.preventDefault();
-        store.duplicateSelected();
+        if (store.selection.length === 1) {
+          store.duplicateClip(store.selection[0]);
+        } else {
+          store.duplicateSelected();
+        }
         return;
       }
 
@@ -179,37 +338,80 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Ctrl+A — select all
-      if (ctrl && key === 'a') {
+      // Alt+A — select clips forward from playhead on unlocked tracks
+      if (e.altKey && !ctrl && !e.shiftKey && key === 'a') {
         e.preventDefault();
-        store.selectAll();
+        store.selectClipsFromPlayhead();
+        return;
+      }
+
+      // Ctrl+A / Cmd+A — select all unlocked clips
+      if (ctrl && !e.altKey && key === 'a') {
+        e.preventDefault();
+        store.selectAllUnlockedClips();
         return;
       }
 
       // +/- — zoom
-      if (e.key === '=' || e.key === '+') {
+      if (singleCharShortcutsEnabled && (e.key === '=' || e.key === '+')) {
         e.preventDefault();
         store.setZoom(store.zoom * 1.2);
         return;
       }
-      if (e.key === '-') {
+      if (singleCharShortcutsEnabled && e.key === '-') {
         e.preventDefault();
         store.setZoom(store.zoom * 0.8);
         return;
       }
 
-      // Home/End (skip when a slider or overlay handles its own navigation)
+      // Home/End (skip when a slider, overlay, dialog, menu, or listbox handles its own navigation)
       if (e.key === 'Home') {
-        if (isSliderOrOverlay) return;
+        if (isSliderOrOverlay || isDialogMenuOrListbox) return;
         e.preventDefault();
         store.setPlayhead(0);
         return;
       }
       if (e.key === 'End') {
-        if (isSliderOrOverlay) return;
+        if (isSliderOrOverlay || isDialogMenuOrListbox) return;
         e.preventDefault();
         store.setPlayhead(store.duration);
         return;
+      }
+
+      // ArrowUp / ArrowDown — jump playhead to previous / next clip edit boundary
+      // (Skip modified keys such as Alt+ArrowUp/Down for track movement, sliders, overlays, dialogs/menus/listboxes.)
+      if (
+        !e.altKey &&
+        !ctrl &&
+        !e.shiftKey &&
+        !isSliderOrOverlay &&
+        !isDialogMenuOrListbox &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+      ) {
+        const direction = e.key === 'ArrowUp' ? 'prev' : 'next';
+        const targetTime = findAdjacentClipBoundaryTime(
+          store.clips,
+          store.playhead,
+          direction,
+          store.duration,
+        );
+        if (targetTime !== null) {
+          e.preventDefault();
+          store.setPlayhead(targetTime);
+        }
+        return;
+      }
+
+      // Alt+ArrowLeft / Alt+ArrowRight — jump to previous / next chapter marker
+      // (Focused clips handle Alt+Arrow first via e.preventDefault() for clip nudging.)
+      if (e.altKey && !ctrl && !isSliderOrOverlay && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const direction = e.key === 'ArrowLeft' ? 'prev' : 'next';
+        const targetTime = findAdjacentChapterTime(store.chapters, store.playhead, direction);
+        if (targetTime !== null) {
+          e.preventDefault();
+          store.setPlayhead(targetTime);
+          return;
+        }
       }
 
       // Arrow keys — seek (preserve Alt+Arrow for clip nudging and arrows for sliders/overlays)
@@ -227,41 +429,51 @@ export function useKeyboardShortcuts() {
       }
     }
 
-    // O or I — open file / import
-    if (e.key === 'o' || e.key === 'O' || e.key === 'i' || e.key === 'I') {
-      if (ctrl) return; // don't intercept Ctrl+I
+    // O or I — open file picker on non-editor routes
+    if (!isEditor && singleCharShortcutsEnabled && (key === 'o' || key === 'i')) {
+      if (ctrl || e.altKey) return; // don't intercept Ctrl+I / Alt+O
       e.preventDefault();
-      if (isEditor) {
-        useEditorStore.getState().triggerImport();
-      } else {
-        const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-        input?.click();
-      }
+      const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+      input?.click();
       return;
     }
 
     // 1-8 — tool switch (non-editor)
     if (!isEditor) {
-      const num = parseInt(e.key);
-      if (num >= 1 && num <= 8) {
-        e.preventDefault();
-        navigate(toolPaths[num - 1]);
-        return;
+      // Ctrl+Enter / Cmd+Enter — trigger primary tool processing button
+      if (ctrl && e.key === 'Enter') {
+        const primaryBtn =
+          document.querySelector<HTMLButtonElement>('button[data-testid="tool-primary-action"]:not(:disabled)') ||
+          document.querySelector<HTMLButtonElement>('main button[type="submit"]:not(:disabled)');
+        if (primaryBtn) {
+          e.preventDefault();
+          primaryBtn.click();
+          return;
+        }
       }
 
-      // Space — play/pause video element (do not hijack button activation)
-      if (e.code === 'Space') {
-        if (isInteractiveButton) return;
-        e.preventDefault();
-        const video = document.querySelector<HTMLVideoElement>('video');
-        if (video) {
-          if (video.paused) {
-            video.play().catch(e => console.error("Auto-play failed:", e));
-          } else {
-            video.pause();
-          }
+      if (singleCharShortcutsEnabled) {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 8) {
+          e.preventDefault();
+          navigate(toolPaths[num - 1]);
+          return;
         }
-        return;
+
+        // Space — play/pause video element (do not hijack button activation)
+        if (e.code === 'Space') {
+          if (isInteractiveButton) return;
+          e.preventDefault();
+          const video = document.querySelector<HTMLVideoElement>('video');
+          if (video) {
+            if (video.paused) {
+              video.play().catch(e => console.error("Auto-play failed:", e));
+            } else {
+              video.pause();
+            }
+          }
+          return;
+        }
       }
 
       // Arrow keys — seek
@@ -274,12 +486,19 @@ export function useKeyboardShortcuts() {
         return;
       }
     }
-  }, [navigate, fileUrl, isEditor, jklDirection, jklSpeedIndex]);
+  }, [navigate, fileUrl, isEditor, singleCharShortcutsEnabled]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [handleKey]);
 
-  return { showHelp, setShowHelp };
+  return {
+    showHelp,
+    setShowHelp,
+    showTimelineSearch,
+    setShowTimelineSearch,
+    singleCharShortcutsEnabled,
+    setSingleCharShortcutsEnabled,
+  };
 }

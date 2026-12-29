@@ -1,0 +1,74 @@
+{
+  "path": "/convert/mov-to-mp4",
+  "routeType": "convert",
+  "slug": "mov-to-mp4",
+  "toolKind": "convert",
+  "defaultFormat": "mp4",
+  "title": "Convert MOV to MP4 Online Free (No Upload, Private) | ClipSafe",
+  "description": "Convert Apple QuickTime MOV videos to universal MP4 (H.264/AAC) directly in your browser. 100% private, zero uploads, no watermarks, works offline.",
+  "h1": "Convert MOV to MP4 Privately in Your Browser",
+  "subtitle": "Turn iPhone and QuickTime .mov files into universally compatible .mp4 videos without uploading to any server.",
+  "directAnswer": "To convert MOV to MP4 privately without uploading, drop your .mov file into ClipSafe's in-browser converter above, keep MP4 selected, and click Convert. FFmpeg.wasm encodes your video to H.264 + AAC MP4 locally on your device in seconds.",
+  "sourceFormat": "MOV",
+  "targetFormat": "MP4",
+  "comparison": [
+    {
+      "aspect": "Compatibility",
+      "from": "Best on Apple/QuickTime; can fail on Windows/Android apps",
+      "to": "Universal across all phones, browsers, TVs, and social apps"
+    },
+    {
+      "aspect": "Typical File Size",
+      "from": "Larger (especially iPhone HEVC/ProRes captures)",
+      "to": "Compact H.264/AAC with high visual clarity"
+    },
+    {
+      "aspect": "Web & Messaging Support",
+      "from": "Limited inline preview on web & Windows",
+      "to": "Instant inline playback on Discord, Slack, WhatsApp, Chrome"
+    }
+  ],
+  "pitfalls": [
+    "iPhone HDR (Dolby Vision) MOV files can look washed out on older SDR players—use ClipSafe's HDR to SDR tool if colors look overly bright.",
+    "ProRes MOV files are very large; converting to H.264 MP4 typically shrinks file size by 80–95%.",
+    "Avoid upload-based converters for personal iPhone videos to keep family or confidential footage off third-party servers."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your MOV file",
+      "text": "Drag and drop your .mov video into the converter above. It stays in local browser memory."
+    },
+    {
+      "name": "Confirm MP4 format",
+      "text": "MP4 (H.264 + AAC) is pre-selected for maximum compatibility."
+    },
+    {
+      "name": "Convert locally",
+      "text": "Click 'Convert to MP4' to transcode directly on your CPU via FFmpeg.wasm."
+    },
+    {
+      "name": "Download your MP4",
+      "text": "Save the converted .mp4 file immediately with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does converting MOV to MP4 reduce video quality?",
+      "answer": "ClipSafe encodes with standard H.264 (libx264) and AAC audio, preserving sharp visual quality while dramatically improving compatibility and reducing file size."
+    },
+    {
+      "question": "Can I convert iPhone MOV videos to MP4 without uploading them?",
+      "answer": "Yes. ClipSafe processes your iPhone .mov video 100% inside your browser using FFmpeg.wasm—no server ever receives your video."
+    },
+    {
+      "question": "Why won't my MOV file play on Windows or Android?",
+      "answer": "Many MOV files use Apple-specific codecs (like HEVC/ProRes) or container flags that default Windows and Android players don't support. Converting to H.264 MP4 fixes playback everywhere."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mkv-to-mp4",
+    "/convert/webm-to-mp4",
+    "/compress/video-for-whatsapp",
+    "/app/hdr-to-sdr"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Unfiltered & Transition-Free Guide",
+  "title": "Select Unkeyframed & Normal-Speed Clips in Browser Video Editor | ClipSafe",
+  "description": "Highlight every unlocked clip with zero keyframes or at default 1.0x speed in one click—deterministically ordered, locked-track safe, with zero undo clutter.",
+  "h1": "Select Unkeyframed & Normal-Speed Clips in Your Browser Video Editor",
+  "subtitle": "Auditing motion animations or speed-ramped edits across a dense timeline? Select every unlocked unkeyframed clip or normal-speed (1.0×) clip in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unkeyframed Clips (N) to highlight every unlocked clip with zero keyframes, or Select Normal-Speed Clips (N) to highlight every unlocked clip within ±0.005 of 1.0× speed. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline Mixing Keyframed Motion Clips, Speed-Ramped B-Roll & Plain 1× Footage",
+  "targetFormat": "Clean Batch Selection Ready for Motion Keyframes or Speed Adjustments (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Static Clips Without Keyframes",
+      "from": "Inspecting clips one by one to see which shots still lack zoom, pan, or opacity keyframes",
+      "to": "One-click Select Unkeyframed Clips (N) — exact complement of Select Keyframed Clips"
+    },
+    {
+      "aspect": "Isolating Default 1.0× Speed Footage",
+      "from": "Hovering over every clip badge to tell 1.0× real-time clips apart from slow-mo or timelapses",
+      "to": "One-click Select Normal-Speed Clips (N) matching |speed - 1| <= 0.005"
+    },
+    {
+      "aspect": "Locked Tracks & Undo Hygiene",
+      "from": "Accidentally selecting locked hero lanes or cluttering Undo history with selection steps",
+      "to": "Strictly skips locked tracks, pushes zero undo snapshots, and announces polite counts"
+    }
+  ],
+  "pitfalls": [
+    "Both actions skip clips on locked tracks so protected narration, music, or master video lanes stay untouched.",
+    "Select Normal-Speed Clips uses a ±0.005 tolerance around 1.0× speed, making it the exact complement of Select Speed-Adjusted Clips.",
+    "If no unlocked clips match, both menu items hide automatically and the store methods cleanly no-op returning 0 without changing your existing selection."
+  ],
+  "howTo": [
+    {
+      "name": "Open Editor Tools in ClipSafe Editor",
+      "text": "In ClipSafe Editor (/editor), open the Editor Tools overflow menu in the top toolbar to see live unlocked clip counts."
+    },
+    {
+      "name": "Choose Select Unkeyframed Clips (N) or Select Normal-Speed Clips (N)",
+      "text": "Click either selection helper to highlight all matching unlocked clips in deterministic track and timeline order."
+    },
+    {
+      "name": "Apply bulk edits in the Inspector",
+      "text": "Use the Multi-Clip Selection Inspector card to batch-adjust speed, mute, color labels, or keyframes without touching locked tracks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Unkeyframed Clips push an Undo snapshot?",
+      "answer": "No. Both Select Unkeyframed Clips and Select Normal-Speed Clips are pure selection-only actions so your Undo history stays focused on actual timeline edits."
+    },
+    {
+      "question": "How is Normal-Speed defined?",
+      "answer": "Any unlocked clip whose speed is within 0.005 of 1.0× (including default undefined speed) is matched, making it the exact complement of Select Speed-Adjusted Clips."
+    },
+    {
+      "question": "Does ClipSafe upload my project or video clips?",
+      "answer": "Never. All timeline state, keyframe queries, and video exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor",
+    "/guides/delete-all-video-clips-browser-video-editor"
+  ]
+}

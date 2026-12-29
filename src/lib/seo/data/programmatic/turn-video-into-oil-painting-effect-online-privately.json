@@ -1,0 +1,73 @@
+{
+  "path": "/guides/turn-video-into-oil-painting-effect-online-privately",
+  "routeType": "guides",
+  "slug": "turn-video-into-oil-painting-effect-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/oil-paint",
+  "ctaLabel": "Open Oil Paint Video Tool",
+  "secondaryCtaPath": "/guides/blur-face-license-plate-region-video-online-privately",
+  "secondaryCtaLabel": "Read Region Privacy Blur Guide",
+  "title": "Turn Video Into Oil Painting Effect Online Privately | ClipSafe",
+  "description": "Transform video into a painterly oil canvas with brushstroke smoothing, rich pigment saturation, and crisp edge detail using 4 one-click presets—100% locally in your browser.",
+  "h1": "Turn Video Into an Oil Painting Effect Online — 100% Privately",
+  "subtitle": "Style music videos, travel reels, and creative shorts with FFmpeg brushstroke smoothing and rich pigment boosts using 4 curated presets—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Oil Paint tool (/app/oil-paint), load your video locally, pick one of 4 curated presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold), and export directly in your browser via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Standard MP4, WebM, or MOV Video Clip (Music Video, Travel Reel, Portrait, or B-Roll)",
+  "targetFormat": "Painterly Oil-Canvas Video with Rich Pigment & Crisp Brushstroke Detail (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Artistic Styling Speed",
+      "from": "Stacking manual denoise, blur, unsharp, and saturation nodes in a heavy desktop suite",
+      "to": "4 one-click presets (Subtle Canvas Wash through Heavy Impasto Bold) with live status readout"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Cloud AI art filters that upload footage, queue renders, and stamp watermarks",
+      "to": "100% client-side FFmpeg.wasm processing with zero uploads and clean watermark-free exports"
+    },
+    {
+      "aspect": "Fine Creative Control",
+      "from": "Fixed one-size-fits-all filter strength",
+      "to": "Independent Brush Smoothness, Pigment Richness, and Brushstroke Detail sliders"
+    }
+  ],
+  "pitfalls": [
+    "Higher Brush Smoothness values (7–10) create bold impressionist strokes—pair them with Brushstroke Detail (2.0–2.6) so subject silhouettes stay readable.",
+    "Use CRF 18–21 when exporting painterly textures so fine canvas edges do not compress into blocky artifacts.",
+    "Because processing runs locally in FFmpeg.wasm, trimming long clips first keeps renders fast."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Oil Paint tool",
+      "text": "Navigate to /app/oil-paint and drop in your video file—processing stays completely on your device."
+    },
+    {
+      "name": "Select a painterly preset",
+      "text": "Pick Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold and check the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Fine-tune Brush Smoothness, Pigment Richness, or Brushstroke Detail if desired, then click Render to download your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe create the oil painting effect in the browser?",
+      "answer": "ClipSafe chains FFmpeg hqdn3d temporal/spatial smoothing, Gaussian brushstroke softening, unsharp edge accentuation, and pigment saturation directly inside FFmpeg.wasm."
+    },
+    {
+      "question": "Will my exported oil-paint video have a watermark?",
+      "answer": "No. ClipSafe never adds watermarks and requires no account."
+    },
+    {
+      "question": "Are my videos uploaded to a cloud server?",
+      "answer": "Never. Everything executes 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/oil-paint",
+    "/guides/blur-face-license-plate-region-video-online-privately",
+    "/guides/turn-video-into-pencil-sketch-online-privately",
+    "/editor"
+  ]
+}

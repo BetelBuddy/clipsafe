@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately",
+  "routeType": "guides",
+  "slug": "remove-vocal-sibilance-de-esser-video-audio-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/de-esser",
+  "ctaLabel": "Open Vocal De-Esser Tool",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Remove Harsh S & Sh Vocal Sibilance (De-Esser) Online Privately | ClipSafe",
+  "description": "Tame piercing 'S', 'Sh', and 'T' vocal sibilance in videos, podcasts, and voiceovers using 4 one-click De-Esser presets and live FFmpeg EQ readout—100% local in your browser with zero uploads.",
+  "h1": "Remove Harsh Vocal Sibilance with Browser De-Esser — 100% Privately",
+  "subtitle": "Smooth sharp 'S' and 'Sh' sounds between 4.5 kHz and 9.5 kHz using Subtle Broadcast, Male Voice, Female Voice, and Heavy Sibilance presets—preserving video streams with zero uploads.",
+  "directAnswer": "Open ClipSafe's /app/de-esser tool, drop your video or audio file, and click one of 4 one-click presets (Subtle Broadcast 6.4 kHz, Male Voice 5.8 kHz, Female Voice 7.2 kHz, or Heavy Sibilance 6.5 kHz). ClipSafe applies targeted FFmpeg bell EQ attenuation locally in your browser while copying your video stream untouched.",
+  "sourceFormat": "MP4, MOV, WebM, MP3, or WAV with Harsh Vocal Sibilance",
+  "targetFormat": "Smooth, Broadcast-Ready Vocal Video or Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Voice-Matched Sibilance Presets",
+      "from": "Guessing parametric EQ frequencies and Q bandwidths by trial and error",
+      "to": "4 curated presets tailored to Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), and Heavy Sibilance (6.5 kHz)"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy",
+      "from": "Re-encoding your entire 4K video just to soften sharp vocal consonants",
+      "to": "Processes only the audio track with FFmpeg equalizer while copying video frames untouched for fast exports"
+    },
+    {
+      "aspect": "Live Parameter Status Readout",
+      "from": "Exporting blind without confirming exact cut depth, center frequency, Q factor, and bitrate",
+      "to": "Polite live status summary displays exact dB cut, kHz target, Q focus, voice profile, and audio bitrate before export"
+    }
+  ],
+  "pitfalls": [
+    "Cutting more than -10 dB with a wide Q (< 1.5) can make speech sound muffled or lisped—start with Subtle Broadcast (-4 dB) or Male/Female Voice (-6 dB).",
+    "Male voices typically peak in sibilance around 5.5–6.2 kHz while female voices often peak higher around 7.0–7.8 kHz.",
+    "Always keep audio bitrate at 192 kbps or 320 kbps for crisp spoken-word and podcast exports."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video or audio file locally",
+      "text": "Open /app/de-esser and select or drop your MP4, MOV, WebM, MP3, or WAV file—nothing is uploaded to any server."
+    },
+    {
+      "name": "Pick a vocal De-Esser preset",
+      "text": "Click Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz), then check the live readout."
+    },
+    {
+      "name": "Export de-essed audio with zero video quality loss",
+      "text": "Click Process to apply the bell EQ cut locally in WebAssembly and download your smoother vocal track immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the Vocal De-Esser re-encode my video picture?",
+      "answer": "No. ClipSafe copies the original video stream without re-encoding and only processes the audio track, keeping exports fast and visually lossless."
+    },
+    {
+      "question": "Which De-Esser preset should I choose for a podcast interview?",
+      "answer": "Start with Subtle Broadcast (6.4 kHz, -4 dB) for mixed voices, or use Male Voice (5.8 kHz) / Female Voice (7.2 kHz) for solo narration."
+    },
+    {
+      "question": "Is my private voice recording uploaded to a cloud server?",
+      "answer": "Never. All FFmpeg.wasm audio filtering executes 100% inside your local browser memory."
+    }
+  ],
+  "relatedPaths": [
+    "/app/de-esser",
+    "/app/equalizer",
+    "/app/compressor",
+    "/guides/quick-clip-volume-presets-browser-video-editor"
+  ]
+}

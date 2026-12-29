@@ -1,0 +1,73 @@
+{
+  "path": "/guides/compress-video-audio-dynamic-range-online-privately",
+  "routeType": "guides",
+  "slug": "compress-video-audio-dynamic-range-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/compressor",
+  "ctaLabel": "Open Audio Compressor Tool",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "5-Band Equalizer Tool",
+  "title": "Compress Video Audio Dynamic Range Online Privately (Free, No Upload) | ClipSafe",
+  "description": "Even out loud peaks and quiet dialogue in your browser with FFmpeg studio dynamic range compression—featuring 4 one-click presets (Vocal Leveler, Podcast Broadcast, Gentle Master, Punchy Limiter) and zero uploads.",
+  "h1": "Compress Video Audio Dynamic Range Privately in Your Browser",
+  "subtitle": "Tame sudden volume spikes and bring up quiet speech with 4 accessible compression presets and live threshold/ratio status readouts—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's /app/compressor tool, drop your video or audio file, and choose a one-click preset—Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter—to automatically configure threshold, ratio, attack, release, and makeup gain. Processing runs 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Uneven Dialogue, Podcast, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Balanced, Even-Volume Video or Audio (Video Stream Copied, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Studio Dynamic Range Presets",
+      "from": "Dialing in threshold, ratio, attack, release, and makeup gain from scratch",
+      "to": "4 one-click presets (Vocal Leveler, Podcast Broadcast, Gentle Master, Punchy Limiter) with polite live status readout"
+    },
+    {
+      "aspect": "Zero Video Quality Loss",
+      "from": "Re-rendering video frames in a heavy DAW or online converter",
+      "to": "Stream-copies video while running FFmpeg acompressor locally on the audio track"
+    },
+    {
+      "aspect": "Private Local Processing",
+      "from": "Uploading unreleased podcasts or client interviews to cloud leveling services",
+      "to": "100% browser-based FFmpeg.wasm processing—files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "High compression ratios (such as 8:1 Punchy Limiter) can raise background room hiss—run Noise Gate first if your recording has fan noise.",
+    "Use Gentle Master (2:1 ratio) for music or already-mixed videos where you want subtle glue without pumping.",
+    "Follow Audio Compressor with Volume Normalize (-14 LUFS for YouTube or -16 LUFS for podcasts) for consistent final loudness."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video or audio into Audio Compressor",
+      "text": "Open /app/compressor and load your local file—no account or server upload required."
+    },
+    {
+      "name": "Select a compression preset",
+      "text": "Click Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter and check the live threshold, ratio, and makeup readout."
+    },
+    {
+      "name": "Export locally with video stream copy",
+      "text": "Click Process to run FFmpeg acompressor locally in WebAssembly and save your evenly leveled file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Audio Compressor and Volume Normalize?",
+      "answer": "Audio Compressor reduces the gap between loud peaks and quiet whispers within a clip, while Volume Normalize adjusts overall average loudness to a target LUFS standard."
+    },
+    {
+      "question": "Which preset should I pick for interviews with two speakers at different volumes?",
+      "answer": "Podcast Broadcast (-22 dB threshold, 5:1 ratio, 2.5× makeup gain) or Vocal Leveler (-18 dB threshold, 3.5:1 ratio) balances uneven speakers cleanly."
+    },
+    {
+      "question": "Does Audio Compressor work offline after loading?",
+      "answer": "Yes. Once ClipSafe's local FFmpeg.wasm engine is cached in your browser, compression runs completely offline with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/compressor",
+    "/app/equalizer",
+    "/guides/equalize-video-audio-5-band-eq-online-privately",
+    "/app/volume-normalize"
+  ]
+}

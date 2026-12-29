@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('FilmBurnTransitionTool');
+const config = TRANSITIONS_CONFIGS.FilmBurnTransitionTool;
 
 export default function FilmBurnTransitionTool() {
   return <GenericFilterTool config={config} />;

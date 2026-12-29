@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-unmuted-and-visible-track-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "select-unmuted-and-visible-track-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-clips-outside-in-out-range-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Clips Outside Range Guide",
+  "title": "Select Unmuted & Visible-Track Clips in Browser Editor | ClipSafe",
+  "description": "Select every unmuted clip or every unlocked clip on visible tracks in one click—exact complements of Select Muted Clips and Select Hidden-Track Clips, zero undo clutter.",
+  "h1": "Select Unmuted Clips & Visible-Track Clips in Your Browser Video Editor",
+  "subtitle": "Need to normalize all audible clips or bulk-adjust everything currently visible on your timeline? Select all unmuted clips or all visible-track clips in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unmuted Clips (N) or Select Visible-Track Clips (N). Both selection-only helpers strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with Mixed Muted/Unmuted Clips and Hidden/Visible Tracks",
+  "targetFormat": "Deterministic Batch Selection Ready for Volume, Fades, Color Labels, or Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Isolating Audible Clips",
+      "from": "Manually Ctrl/Cmd-clicking every unmuted clip while skipping muted scratch takes",
+      "to": "One-click Select Unmuted Clips (N) — exact complement of Select Muted Clips"
+    },
+    {
+      "aspect": "Targeting Active Visual Tracks",
+      "from": "Accidentally selecting clips on hidden B-roll tracks during global color or opacity edits",
+      "to": "One-click Select Visible-Track Clips (N) — skips hidden and locked tracks automatically"
+    },
+    {
+      "aspect": "Undo Stack Hygiene",
+      "from": "Polluting Undo/Redo history with temporary selection changes",
+      "to": "Selection-only actions push zero undo snapshots and preserve existing selection on 0-match no-op"
+    }
+  ],
+  "pitfalls": [
+    "Select Unmuted Clips (N) checks clip-level mute (!clip.muted) on unlocked tracks; if a track is locked, its clips are always skipped.",
+    "Select Visible-Track Clips (N) skips both hidden tracks (visible === false) and locked tracks so archived layers stay untouched.",
+    "Both menu items appear conditionally only when at least one matching unlocked clip exists on the timeline."
+  ],
+  "howTo": [
+    {
+      "name": "Open your multi-track project in ClipSafe Editor",
+      "text": "Launch /editor and arrange your video, audio, and overlay clips across unlocked and locked tracks."
+    },
+    {
+      "name": "Run Select Unmuted Clips or Select Visible-Track Clips",
+      "text": "Open the Editor Tools overflow menu and choose Select Unmuted Clips (N) or Select Visible-Track Clips (N)."
+    },
+    {
+      "name": "Apply bulk Inspector adjustments",
+      "text": "Use the Multi-Clip Selection Inspector card to adjust volume, color labels, or attributes across the selected clips in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Unmuted Clips modify my Undo/Redo history?",
+      "answer": "No. Both Select Unmuted Clips and Select Visible-Track Clips are selection-only helpers that never push undo snapshots."
+    },
+    {
+      "question": "Are clips on locked tracks included in Select Visible-Track Clips?",
+      "answer": "Never. Locked tracks are strictly skipped even when they are visible, protecting your locked reference or music tracks."
+    },
+    {
+      "question": "What happens if no clips match?",
+      "answer": "The action cleanly returns 0, keeps your existing selection intact, and announces via a polite status message that no matching unlocked clips were found."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-clips-outside-in-out-range-browser-video-editor",
+    "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+    "/guides/delete-hidden-track-clips-browser-video-editor"
+  ]
+}

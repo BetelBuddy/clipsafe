@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TRANSITIONS_CONFIGS } from '@/lib/toolConfigs/transitions';
 
-const config = getToolConfig('ZoomOutTransitionTool');
+const config = TRANSITIONS_CONFIGS.ZoomOutTransitionTool;
 
 export default function ZoomOutTransitionTool() {
   return <GenericFilterTool config={config} />;

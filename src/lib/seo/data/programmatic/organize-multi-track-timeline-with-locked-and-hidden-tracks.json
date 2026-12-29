@@ -1,0 +1,73 @@
+{
+  "path": "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks",
+  "routeType": "guides",
+  "slug": "organize-multi-track-timeline-with-locked-and-hidden-tracks",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app",
+  "secondaryCtaLabel": "Browse All 200+ Local Tools",
+  "title": "Organize Multi-Track Timeline with Locked & Hidden Tracks (Free, No Upload) | ClipSafe",
+  "description": "Manage complex browser video timelines with per-track lock and visibility toggles plus one-click Unlock All Tracks and Show All Tracks recovery—100% private and offline.",
+  "h1": "Organize a Multi-Track Video Timeline with Locked and Hidden Tracks",
+  "subtitle": "Protect finished dialogue or B-roll layers with track locks, declutter previews by hiding overlay tracks, and restore everything in one undoable click.",
+  "directAnswer": "In ClipSafe's /editor, toggle individual track lock and eye visibility icons on each track header to protect finished cuts or isolate layers during review. Whenever you need to reset the whole timeline, open the Toolbar Overflow Menu and click Unlock All Tracks or Show All Tracks—both actions record a single undo snapshot.",
+  "sourceFormat": "Multi-Layer Video, Overlay, Text, and Audio Timeline Projects",
+  "targetFormat": "Clean, Organized Multi-Track Timeline & Local MP4 Export",
+  "comparison": [
+    {
+      "aspect": "Accidental Edit Protection",
+      "from": "Accidentally trimming or deleting synced dialogue tracks during a B-roll pass",
+      "to": "Lock finished tracks and recover all tracks at once with one-click Unlock All Tracks"
+    },
+    {
+      "aspect": "Visual Layer Isolation",
+      "from": "Deleting temporary graphics or watermarks just to preview the base video",
+      "to": "Hide overlay tracks non-destructively and restore all hidden layers via Show All Tracks"
+    },
+    {
+      "aspect": "Full Local Workspace",
+      "from": "Cloud editors that lag on multi-track projects or require paid plans for extra layers",
+      "to": "Unlimited local tracks with IndexedDB autosave, .clipsafe.json backups, and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Unlock All Tracks and Show All Tracks appear conditionally in the Toolbar Overflow Menu only when at least one track is currently locked or hidden, keeping the menu clutter-free.",
+    "Remember to unhide or verify visibility before final export so you do not accidentally leave an intended graphics or B-roll layer hidden.",
+    "Pair track locks with Clear All Solos, Unmute All Tracks, and Reset Track Volumes in the same overflow menu before your final mixdown."
+  ],
+  "howTo": [
+    {
+      "name": "Lock finished tracks and hide draft layers",
+      "text": "Click the Lock icon on completed dialogue or music tracks, and toggle track visibility to compare alternate B-roll or text overlays."
+    },
+    {
+      "name": "Reset all tracks in one click when ready",
+      "text": "Open the Editor Tools overflow menu and click Unlock All Tracks or Show All Tracks to restore every locked or hidden track at once."
+    },
+    {
+      "name": "Undo or export with confidence",
+      "text": "Press Ctrl/Cmd+Z to revert bulk track changes in a single step, or export your final multi-track edit locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Unlock All Tracks or Show All Tracks?",
+      "answer": "Yes. Both actions push a single undo snapshot, so pressing Ctrl/Cmd+Z restores the exact previous lock or visibility state of every track."
+    },
+    {
+      "question": "Why don't I see Unlock All Tracks in the menu?",
+      "answer": "The menu items are conditional—Unlock All Tracks appears only when at least one track is locked, and Show All Tracks appears only when at least one track is hidden."
+    },
+    {
+      "question": "Are my multi-track projects saved privately on my device?",
+      "answer": "Yes. ClipSafe saves projects locally in your browser's IndexedDB and lets you export portable .clipsafe.json backups without any cloud account."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app",
+    "/guides/multi-track-video-editor-in-browser-no-upload",
+    "/guides/mix-multiple-audio-tracks-in-video-browser"
+  ]
+}

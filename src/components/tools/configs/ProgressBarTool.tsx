@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('ProgressBarTool');
+const config = TEXT_CAPTIONS_CONFIGS.ProgressBarTool;
 
 export default function ProgressBarTool() {
   return <GenericFilterTool config={config} />;

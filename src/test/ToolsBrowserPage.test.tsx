@@ -25,10 +25,10 @@ describe("ToolsBrowserPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: /all video tools/i })).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: /search tools/i })).toBeInTheDocument();
-    expect(screen.getByRole("tablist", { name: /filter tools by category/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /filter tools by category/i })).toBeInTheDocument();
 
-    const allTab = screen.getByRole("tab", { name: /^all/i });
-    expect(allTab).toHaveAttribute("aria-selected", "true");
+    const allOption = screen.getByRole("radio", { name: /^all/i });
+    expect(allOption).toHaveAttribute("aria-checked", "true");
   });
 
   it("filters tools by search query and supports clearing", () => {
@@ -48,9 +48,9 @@ describe("ToolsBrowserPage", () => {
   it("filters by category pill and handles empty search states", () => {
     renderToolsBrowser();
 
-    const audioTab = screen.getByRole("tab", { name: /^audio$/i });
-    fireEvent.click(audioTab);
-    expect(audioTab).toHaveAttribute("aria-selected", "true");
+    const audioOption = screen.getByRole("radio", { name: /^audio$/i });
+    fireEvent.click(audioOption);
+    expect(audioOption).toHaveAttribute("aria-checked", "true");
 
     const searchInput = screen.getByRole("searchbox", { name: /search tools/i });
     fireEvent.change(searchInput, { target: { value: "zzzznotarealt00l" } });
@@ -63,11 +63,24 @@ describe("ToolsBrowserPage", () => {
   it("toggles tool favorites with accessible aria-pressed state", () => {
     renderToolsBrowser();
 
-    const favButton = screen.getByRole("button", { name: /add trim.*to favorites/i });
+    const favButton = screen.getByRole("button", { name: /pin trim.*to favorites/i });
     expect(favButton).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(favButton);
-    const unfavButton = screen.getByRole("button", { name: /remove trim.*from favorites/i });
-    expect(unfavButton).toHaveAttribute("aria-pressed", "true");
+    const unfavButtons = screen.getAllByRole("button", { name: /unpin trim.*from favorites/i });
+    expect(unfavButtons.length).toBeGreaterThan(0);
+    expect(unfavButtons[0]).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("supports multi-word search, renders capability badges, and focuses search on '/' shortcut", () => {
+    renderToolsBrowser();
+
+    const searchInput = screen.getByRole("searchbox", { name: /search tools/i });
+    fireEvent.keyDown(window, { key: "/" });
+    expect(document.activeElement).toBe(searchInput);
+
+    fireEvent.change(searchInput, { target: { value: "audio fade" } });
+    expect(screen.getByRole("heading", { name: /audio fade/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Audio").length).toBeGreaterThan(0);
   });
 });

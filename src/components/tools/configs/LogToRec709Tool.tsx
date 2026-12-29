@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('LogToRec709Tool');
+const config = PRO_COLOR_CONFIGS.LogToRec709Tool;
 
 export default function LogToRec709Tool() {
   return <GenericFilterTool config={config} />;

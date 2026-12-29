@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('InstagramReelsTool');
+const config = FORMAT_SOCIAL_CONFIGS.InstagramReelsTool;
 
 export default function InstagramReelsTool() {
   return <GenericFilterTool config={config} />;

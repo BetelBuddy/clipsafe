@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('TwitterXVideoTool');
+const config = FORMAT_SOCIAL_CONFIGS.TwitterXVideoTool;
 
 export default function TwitterXVideoTool() {
   return <GenericFilterTool config={config} />;

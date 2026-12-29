@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-and-undo-beat-markers-browser-video-editor",
+  "routeType": "guides",
+  "slug": "clear-and-undo-beat-markers-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+  "secondaryCtaLabel": "Select Clips at & Before Playhead Guide",
+  "title": "Clear & Undo Beat Markers in Browser Video Editor | ClipSafe",
+  "description": "Clear detected audio beat markers and BPM metadata in one undoable click inside ClipSafe's browser video editor—with live marker counts, single-step Ctrl/Cmd+Z restore, and zero uploads.",
+  "h1": "Clear & Undo Timeline Beat Markers in One Click",
+  "subtitle": "Reset timeline beat-sync markers and BPM metadata cleanly from the toolbar overflow menu with a live marker count and single-snapshot Undo/Redo recovery—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Clear Beat Markers (N) whenever beat markers are active. ClipSafe clears all beat markers and resets BPM in a single undoable history snapshot so you can restore them instantly with Ctrl/Cmd+Z.",
+  "sourceFormat": "Multi-Track Timeline with Detected Audio Beat Markers & BPM Grid",
+  "targetFormat": "Clean Timeline with Cleared Beat Markers & Single-Step Undo Recovery (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Beat Marker Cleanup",
+      "from": "Stale beat markers cluttering the timeline ruler after swapping music tracks",
+      "to": "Click Clear Beat Markers (N) in the overflow menu with live marker count and toast confirmation"
+    },
+    {
+      "aspect": "Undo & Redo Safety",
+      "from": "Irreversible beat-marker clears that force you to re-analyze your audio track",
+      "to": "Captures beat markers and BPM in a single history snapshot—press Ctrl/Cmd+Z to restore instantly"
+    },
+    {
+      "aspect": "No-Op History Hygiene",
+      "from": "Empty clear actions pushing redundant snapshots into edit history",
+      "to": "Menu item is hidden when 0 markers exist and clearBeatMarkers() returns 0 without pushing history"
+    }
+  ],
+  "pitfalls": [
+    "If you swap background music tracks, clearing old beat markers before re-detecting beats prevents snapping cuts to the wrong tempo.",
+    "Clear Beat Markers resets both the beat marker array and stored BPM in one atomic step, and Undo restores both together.",
+    "All beat detection and timeline editing run locally in your browser—no audio tracks are ever uploaded."
+  ],
+  "howTo": [
+    {
+      "name": "Check active beat markers on your timeline",
+      "text": "When beat-sync markers are present in /editor, the overflow menu displays Clear Beat Markers (N) with the exact count."
+    },
+    {
+      "name": "Clear beat markers in one click",
+      "text": "Click Clear Beat Markers (N) to remove all beat markers and reset BPM with an accessible status announcement and toast."
+    },
+    {
+      "name": "Undo or redo anytime",
+      "text": "Press Ctrl/Cmd+Z to restore all cleared beat markers and BPM in one step, or Shift+Ctrl/Cmd+Z to clear them again."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo clearing beat markers in ClipSafe?",
+      "answer": "Yes. Clear Beat Markers pushes a single undo snapshot that stores both your beat markers and BPM, so Ctrl/Cmd+Z restores them completely."
+    },
+    {
+      "question": "Why don't I see Clear Beat Markers in the overflow menu?",
+      "answer": "The action is conditional and only appears when at least one beat marker exists on your timeline, keeping the menu uncluttered."
+    },
+    {
+      "question": "Does clearing beat markers affect my timeline clips or chapter markers?",
+      "answer": "No. Your video, audio, text clips, and chapter markers remain untouched—only beat-sync markers and BPM metadata are cleared."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+    "/guides/select-and-clear-keyframed-clips-browser-video-editor",
+    "/tools"
+  ]
+}

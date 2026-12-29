@@ -7,6 +7,7 @@ import {
   generateSitemapXml,
   generateLlmsTxt,
   generateLlmsFullTxt,
+  resolveDeterministicLastmod,
 } from './seo-core.mjs';
 
 export function generateAllSeoAssets(rootDir = REPO_ROOT) {
@@ -14,8 +15,9 @@ export function generateAllSeoAssets(rootDir = REPO_ROOT) {
   const publicDir = path.join(rootDir, 'public');
   fs.mkdirSync(publicDir, { recursive: true });
 
+  const lastmod = resolveDeterministicLastmod(rootDir);
   const robotsTxt = generateRobotsTxt(data);
-  const sitemapXml = generateSitemapXml(data.site.url, routes);
+  const sitemapXml = generateSitemapXml(data.site.url, routes, lastmod);
   const llmsTxt = generateLlmsTxt(data, categories, tools);
   const llmsFullTxt = generateLlmsFullTxt(data, categories, tools);
 

@@ -1,0 +1,64 @@
+{
+  "path": "/convert/avi-to-mp4",
+  "routeType": "convert",
+  "slug": "avi-to-mp4",
+  "toolKind": "convert",
+  "defaultFormat": "mp4",
+  "title": "Convert AVI to MP4 Online Free (No Upload, Private) | ClipSafe",
+  "description": "Convert legacy AVI video files to modern, compact MP4 (H.264/AAC) directly in your browser. Zero uploads, no watermarks, works offline.",
+  "h1": "Convert AVI to MP4 Privately in Your Browser",
+  "subtitle": "Modernize old camcorder, Windows, and screen-capture .avi videos into compact, universal .mp4 files.",
+  "directAnswer": "Drop your .avi video into ClipSafe above with MP4 selected and click Convert. FFmpeg.wasm re-encodes legacy AVI streams into modern H.264 + AAC MP4 locally in your browser—shrinking file size and fixing playback on phones and browsers.",
+  "sourceFormat": "AVI",
+  "targetFormat": "MP4",
+  "comparison": [
+    {
+      "aspect": "Age & Efficiency",
+      "from": "1992 Microsoft container; large uncompressed/legacy streams",
+      "to": "Modern H.264/AAC compression—often 70–90% smaller"
+    },
+    {
+      "aspect": "Mobile & Web Playback",
+      "from": "Fails in browsers, iOS, and modern messaging apps",
+      "to": "Native playback on every phone, browser, and TV"
+    }
+  ],
+  "pitfalls": [
+    "Older camcorder AVI files are sometimes interlaced—if you see horizontal combing lines, run ClipSafe's Deinterlace tool too.",
+    "Uncompressed AVI files can be very large for short clips; converting to MP4 dramatically reduces storage usage."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your AVI video",
+      "text": "Drag your .avi file into the converter above."
+    },
+    {
+      "name": "Keep MP4 selected",
+      "text": "MP4 (H.264/AAC) is pre-selected."
+    },
+    {
+      "name": "Convert locally",
+      "text": "Click 'Convert to MP4'—FFmpeg.wasm converts it on your device."
+    },
+    {
+      "name": "Download MP4",
+      "text": "Save your modern, smaller .mp4 file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why are AVI files so large compared to MP4?",
+      "answer": "AVI typically uses older codecs like MJPEG, DivX, or uncompressed video. Re-encoding to H.264 MP4 usually cuts file size by 70–90% with equal visual quality."
+    },
+    {
+      "question": "Is it safe to convert personal family AVI tapes here?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with zero uploads, so personal archives never touch a remote server."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mov-to-mp4",
+    "/convert/mkv-to-mp4",
+    "/app/deinterlace",
+    "/app/compress"
+  ]
+}

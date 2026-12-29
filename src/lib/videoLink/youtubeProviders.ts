@@ -7,6 +7,7 @@
  */
 
 import {
+  isPrivateOrLocalHost,
   isValidYouTubeId,
   sanitizeHttpUrl,
   sanitizeOEmbedMetadata,
@@ -14,6 +15,7 @@ import {
   type SanitizedOEmbed,
 } from './urlParser';
 import { parseTranscriptAuto, type TranscriptSegment } from './transcriptParser';
+import { classifyBrowserFetchError, ensureCspViolationTracker } from './fetchDiagnostics';
 
 export type ByoProviderType = 'piped' | 'invidious' | 'cobalt';
 
@@ -313,12 +315,24 @@ export function parseCobaltResponse(
   };
 }
 
+export function isPrivateByoInstanceUrl(instanceUrl: string): boolean {
+  try {
+    const parsed = new URL(instanceUrl);
+    return isPrivateOrLocalHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function resolveSafeEndpointUrl(rawUrl: string, baseUrl: string): string | null {
   if (!rawUrl) return null;
   try {
+    const parsedBase = new URL(baseUrl);
+    const allowPrivateHosts = isPrivateOrLocalHost(parsedBase.hostname);
     const resolved = new URL(rawUrl, baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
-    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
-    return resolved.toString();
+    if (resolved.username || resolved.password) return null;
+    const sanitized = sanitizeHttpUrl(resolved.toString(), { allowPrivateHosts });
+    return sanitized ? sanitized.toString() : null;
   } catch {
     return null;
   }
@@ -337,6 +351,7 @@ export async function fetchFromByoInstance(
     throw new Error('Invalid YouTube video ID.');
   }
   const instanceUrl = normalizeInstanceBaseUrl(rawInstanceUrl);
+  ensureCspViolationTracker();
 
   try {
     if (provider === 'piped') {
@@ -389,9 +404,8 @@ export async function fetchFromByoInstance(
     return parseCobaltResponse(data, instanceUrl);
   } catch (err) {
     if (err instanceof TypeError) {
-      throw new Error(
-        `Could not reach ${instanceUrl} from your browser (network error or CORS blocked). Try a different public/self-hosted instance, or use Strategy C (Tab Audio Capture) which always works 100% locally.`,
-      );
+      const classified = classifyBrowserFetchError(err, instanceUrl, instanceUrl);
+      throw new Error(classified.message);
     }
     throw err;
   }
@@ -403,13 +417,23 @@ export async function fetchFromByoInstance(
 export async function fetchAndParseCaptionTrack(
   trackUrl: string,
   fetchFn: typeof fetch = fetch,
+  options: { allowPrivateHosts?: boolean } = {},
 ): Promise<TranscriptSegment[]> {
-  const valid = sanitizeHttpUrl(trackUrl, { allowPrivateHosts: true });
+  const valid = sanitizeHttpUrl(trackUrl, {
+    allowPrivateHosts: Boolean(options.allowPrivateHosts),
+  });
   if (!valid) {
     throw new Error('Invalid caption track URL.');
   }
 
-  const resp = await fetchFn(valid.toString());
+  ensureCspViolationTracker();
+  let resp: Response;
+  try {
+    resp = await fetchFn(valid.toString());
+  } catch (err) {
+    const classified = classifyBrowserFetchError(err, valid.toString(), 'this caption track');
+    throw new Error(classified.message);
+  }
   if (!resp.ok) {
     throw new Error(`Failed to fetch caption track (HTTP ${resp.status}).`);
   }

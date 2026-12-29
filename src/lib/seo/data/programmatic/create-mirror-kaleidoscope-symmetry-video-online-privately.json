@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-mirror-kaleidoscope-symmetry-video-online-privately",
+  "routeType": "guides",
+  "slug": "create-mirror-kaleidoscope-symmetry-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/mirror",
+  "ctaLabel": "Open Mirror Symmetry Tool",
+  "secondaryCtaPath": "/guides/auto-color-correct-video-histogram-online-privately",
+  "secondaryCtaLabel": "Read Auto Color Correct Guide",
+  "title": "Create Mirror & Kaleidoscope Symmetry Video Online Privately | ClipSafe",
+  "description": "Build left/right mirror, top/bottom reflection, or 4-way kaleidoscope quad video effects in your browser with 4 presets and live quality readouts—zero uploads.",
+  "h1": "Create Mirror & Kaleidoscope Symmetry Videos Online — 100% Privately",
+  "subtitle": "Turn dance clips, music visuals, and travel shots into hypnotic Left → Right, Top → Bottom, or 4-Way Kaleidoscope reflections with 4 one-click presets and live CRF quality readouts—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video clip, and click one of 4 curated presets—Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad. ClipSafe crops, flips, and stacks your video locally via FFmpeg.wasm with even-pixel alignment, polite live status readouts, zero uploads, and zero watermarks.",
+  "sourceFormat": "Standard MP4, MOV, or WebM Video Clip (Dance, Music Visual, Travel, or Abstract B-Roll)",
+  "targetFormat": "Symmetrical Mirror or 4-Way Kaleidoscope Video Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Symmetry Layouts",
+      "from": "Manually duplicating layers, cropping halves, flipping, and aligning seams in a heavy desktop NLE",
+      "to": "4 one-click aria-pressed presets covering Left → Right, Top → Bottom, 4-Way Kaleidoscope, and Crisp Master Quad (CRF 18)"
+    },
+    {
+      "aspect": "Codec-Safe Alignment",
+      "from": "Odd-pixel crop errors breaking H.264/MP4 playback on mobile apps",
+      "to": "Automatic even-dimension cropping (trunc(iw/4)*2) for clean seam-free H.264 exports"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Uploading unreleased music videos to watermarked online effect sites",
+      "to": "100% local FFmpeg.wasm rendering in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Left → Right Mirror reflects the left half of your frame across the center axis, so frame your main subject on the left side for dramatic dual symmetry.",
+    "Use Crisp Master Quad (CRF 18) when exporting fine geometric or neon kaleidoscope visuals to minimize compression banding.",
+    "Audio is preserved alongside the mirrored video stream so rhythm-synced dance and music edits stay locked in time."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Mirror Symmetry",
+      "text": "Open /app/mirror and load any MP4, MOV, WebM, or MKV clip locally in your browser."
+    },
+    {
+      "name": "Choose a Mirror or Kaleidoscope preset",
+      "text": "Click Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad and review the live status readout."
+    },
+    {
+      "name": "Export locally with zero watermarks",
+      "text": "Render the symmetry filter in FFmpeg.wasm on your device and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between 4-Way Kaleidoscope and Crisp Master Quad?",
+      "answer": "Both create a 4-way horizontal and vertical kaleidoscope reflection, while Crisp Master Quad lowers CRF from 22 to 18 for sharper high-detail exports."
+    },
+    {
+      "question": "Does Mirror Symmetry keep my original audio?",
+      "answer": "Yes. The video stream is mirrored while keeping your original audio track synchronized."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply the mirror effect?",
+      "answer": "Never. All video filtering and encoding run 100% locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/mirror",
+    "/guides/auto-color-correct-video-histogram-online-privately",
+    "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+    "/editor"
+  ]
+}

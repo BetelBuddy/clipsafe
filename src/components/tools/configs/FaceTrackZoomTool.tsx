@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { STABILIZE_AI_CONFIGS } from '@/lib/toolConfigs/stabilizeAi';
 
-const config = getToolConfig('FaceTrackZoomTool');
+const config = STABILIZE_AI_CONFIGS.FaceTrackZoomTool;
 
 export default function FaceTrackZoomTool() {
   return <GenericFilterTool config={config} />;

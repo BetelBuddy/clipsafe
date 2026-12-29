@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { AUDIO_CONFIGS } from '@/lib/toolConfigs/audio';
 
-const config = getToolConfig('AudioVisualizerTool');
+const config = AUDIO_CONFIGS.AudioVisualizerTool;
 
 export default function AudioVisualizerTool() {
   return <GenericFilterTool config={config} />;

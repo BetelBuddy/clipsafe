@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-cinematic-vignette-to-video-privately-offline",
+  "routeType": "guides",
+  "slug": "add-cinematic-vignette-to-video-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/vignette",
+  "ctaLabel": "Open Vignette Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Add Cinematic Vignette to Video Privately Offline (Free, No Upload) | ClipSafe",
+  "description": "Add subtle film or dramatic edge darkening—or a bright reverse halo—to any video right in your browser with 4 one-click vignette presets and zero file uploads.",
+  "h1": "Add a Cinematic Vignette to Video Privately Offline",
+  "subtitle": "Draw viewer focus to the center of your frame with Subtle Film, Cinema Focus, Dramatic, or Bright Halo presets—rendered 100% locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's /app/vignette tool, drop your video locally, pick one of 4 accessible presets (Subtle Film, Cinema Focus, Dramatic, or Bright Halo), adjust the angle strength in radians if needed, and export an even-dimension MP4 or WebM directly in your browser without uploading.",
+  "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Vignette-Graded MP4 / WebM Video (Zero Uploads, Zero Watermarks)",
+  "comparison": [
+    {
+      "aspect": "Balanced Edge Framing",
+      "from": "Harsh black borders or inconsistent opacity overlays across aspect ratios",
+      "to": "Smooth optical FFmpeg vignette falloff with 4 curated presets and live radian readout"
+    },
+    {
+      "aspect": "Darken or Brighten Edges",
+      "from": "Single-direction dark masks only",
+      "to": "Classic Darken Edges (forward) plus Reverse Bright Halo (backward) for dreamy looks"
+    },
+    {
+      "aspect": "Offline Privacy",
+      "from": "Uploading client interviews or personal clips to online filter websites",
+      "to": "100% local in-browser processing that works offline with zero server transfers"
+    }
+  ],
+  "pitfalls": [
+    "Subtle Film (0.35 rad) or Cinema Focus (0.60 rad) looks natural for interviews and vlogs; save Dramatic (0.85 rad) for moody B-roll.",
+    "Pair a gentle vignette with ClipSafe's Color Looks or Film Grain inside /editor for an authentic 35mm cinema aesthetic.",
+    "If you experiment with multiple effects in the multi-track Editor, use the one-click Clear All Filters button in the Inspector to reset a clip cleanly in a single undo step."
+  ],
+  "howTo": [
+    {
+      "name": "Select your video in /app/vignette",
+      "text": "Open the standalone Vignette tool and drop your clip—processing stays 100% on your device."
+    },
+    {
+      "name": "Pick a Vignette preset",
+      "text": "Click Subtle Film, Cinema Focus, Dramatic, or Bright Halo and confirm the mode and radian strength in the live status summary."
+    },
+    {
+      "name": "Export locally",
+      "text": "Run the local FFmpeg.wasm render and download your finished video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Darken Edges and Bright Halo?",
+      "answer": "Darken Edges (forward mode) gently darkens the corners to guide attention to the center subject. Bright Halo (backward mode) softly brightens the edges for ethereal or nostalgic looks."
+    },
+    {
+      "question": "Does adding a vignette crop or change my video resolution?",
+      "answer": "No. ClipSafe preserves your video dimensions (ensuring even pixel dimensions for H.264 compatibility) while applying the optical falloff."
+    },
+    {
+      "question": "Can I use the Vignette tool without an internet connection?",
+      "answer": "Yes. Once ClipSafe is loaded as a PWA, FFmpeg.wasm runs offline on your machine with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/vignette",
+    "/app/sharpen",
+    "/editor",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}

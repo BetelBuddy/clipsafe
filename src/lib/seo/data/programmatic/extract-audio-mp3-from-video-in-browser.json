@@ -1,0 +1,83 @@
+{
+  "path": "/guides/extract-audio-mp3-from-video-in-browser",
+  "routeType": "guides",
+  "slug": "extract-audio-mp3-from-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-only-export",
+  "ctaLabel": "Open Audio-Only Extractor",
+  "secondaryCtaPath": "/convert/mp4-to-mp3",
+  "secondaryCtaLabel": "MP4 to MP3 Converter",
+  "title": "Extract Audio (MP3/WAV) from Video in Your Browser Free (No Upload) | ClipSafe",
+  "description": "Rip clean MP3, WAV, or M4A audio tracks from MP4, MOV, MKV, and WebM videos 100% locally in your browser using FFmpeg.wasm. Zero server uploads, works offline, no accounts or limits.",
+  "h1": "Extract MP3 or WAV Audio from Any Video in Your Browser",
+  "subtitle": "Pull soundtracks, podcast interviews, lecture audio, or voiceovers from MP4, MOV, MKV, and WebM files—100% privately with zero uploads.",
+  "directAnswer": "ClipSafe extracts MP3, lossless WAV, or AAC audio from any MP4, MOV, MKV, or WebM video directly in your browser using local FFmpeg.wasm. Because decoding and encoding happen entirely on your device, your recordings never touch a third-party server and you can even extract audio offline once ClipSafe is loaded.",
+  "sourceFormat": "MP4 / MOV / MKV / WebM Video",
+  "targetFormat": "MP3 / WAV / AAC Audio Track",
+  "comparison": [
+    {
+      "aspect": "File Privacy",
+      "from": "Uploads full video files (including private screen & camera footage) to extract audio",
+      "to": "Strips and encodes the audio stream locally in browser RAM — zero uploads"
+    },
+    {
+      "aspect": "Format Support",
+      "from": "Often rejects OBS MKV or QuickTime MOV containers on free online converters",
+      "to": "Handles MP4, MOV, MKV, WebM, AVI, and FLV via local FFmpeg.wasm"
+    },
+    {
+      "aspect": "Audio Post-Processing",
+      "from": "Stops after MP3 download with no built-in cleanup or transcription",
+      "to": "Chain directly into Audio Denoise, Trim, Speed, or On-Device Whisper Transcription"
+    },
+    {
+      "aspect": "Offline Availability",
+      "from": "Breaks completely without an internet connection",
+      "to": "Works offline as an installable PWA once cached in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Choose MP3 (192 kbps) for compact podcasts and sharing, or uncompressed WAV (PCM) if you plan to master the audio in a DAW like Audacity, Logic, or Ableton.",
+    "If you only need a short audio quote from a 1-hour video, trim the video segment first so FFmpeg.wasm finishes in seconds.",
+    "Want a searchable text transcript of the extracted audio? Send it straight to ClipSafe's zero-key on-device Whisper tool."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Audio-Only Export tool",
+      "text": "Go to /app/audio-only-export (or /convert/mp4-to-mp3) in Chrome, Edge, or Safari."
+    },
+    {
+      "name": "Drop your video file",
+      "text": "Select any MP4, MOV, MKV, WebM, or AVI file from your device. Nothing is uploaded."
+    },
+    {
+      "name": "Choose MP3 or lossless WAV output",
+      "text": "Pick your preferred output audio codec and bitrate for speech, music, or mastering."
+    },
+    {
+      "name": "Extract and download locally",
+      "text": "Run local FFmpeg.wasm extraction and download your clean audio file immediately—or continue into Denoise or Whisper captions."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I extract audio from an iPhone MOV or OBS MKV video in the browser?",
+      "answer": "Yes. ClipSafe's local FFmpeg.wasm engine reads MP4, MOV, MKV, WebM, and AVI containers directly in your browser and exports clean MP3 or WAV audio."
+    },
+    {
+      "question": "Is there a file size or daily conversion limit?",
+      "answer": "No daily limits or paywalls. ClipSafe runs locally on your device's CPU and memory, with helpful large-file memory guards if you drop a massive raw recording."
+    },
+    {
+      "question": "Can I transcribe the extracted audio without an API key?",
+      "answer": "Yes. ClipSafe includes self-hosted on-device Whisper ONNX (WebGPU/WASM q8) so you can transcribe extracted audio into SRT/VTT captions with zero API keys or cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-only-export",
+    "/convert/mp4-to-mp3",
+    "/convert/mp4-to-wav",
+    "/guides/remove-background-noise-from-video-free",
+    "/guides/ai-auto-captions-without-api-key"
+  ]
+}

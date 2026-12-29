@@ -1,0 +1,73 @@
+{
+  "path": "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+  "routeType": "guides",
+  "slug": "close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-clips-with-transitions-and-speed-changes-browser-editor",
+  "secondaryCtaLabel": "Select Transition & Speed Clips Guide",
+  "title": "Close All Timeline Gaps Across Every Track in Browser Editor | ClipSafe",
+  "description": "Eliminate empty black-frame gaps across every unlocked video and audio track in a single undoable click inside ClipSafe—preserving locked tracks with zero uploads.",
+  "h1": "Close All Timeline Gaps Across Every Unlocked Track in One Click",
+  "subtitle": "Pack every unlocked track flush from 00:00 in chronological order in one single-snapshot undoable pass while keeping locked tracks completely untouched—100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Close All Timeline Gaps. ClipSafe packs every unlocked track's clips flush from 00:00 in chronological order in a single undoable snapshot, leaves locked tracks untouched, recalculates total project duration cleanly, and announces how many unlocked tracks were compacted.",
+  "sourceFormat": "Multi-Track Timeline with Empty Gaps After Cuts or Deletions",
+  "targetFormat": "Tightly Packed Gap-Free Sequence Ready for Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Multi-Track Gap Cleanup Speed",
+      "from": "Manually dragging dozens of clips left or closing gaps one track at a time",
+      "to": "Click Close All Timeline Gaps once to compact every unlocked track flush from 00:00 in a single pass"
+    },
+    {
+      "aspect": "Undo & Redo Safety",
+      "from": "Destructive multi-step ripple moves that take dozens of Ctrl+Z presses to revert",
+      "to": "One single-snapshot undo restores every clip's previous timeline position across all tracks instantly"
+    },
+    {
+      "aspect": "Locked-Track Protection",
+      "from": "Shifting synced music beds or locked reference tracks out of alignment",
+      "to": "Locked tracks are strictly skipped so synced music or graphic beds stay pinned in place"
+    }
+  ],
+  "pitfalls": [
+    "Close All Timeline Gaps only appears in the Editor Tools overflow menu when at least one unlocked track has a gap larger than 5 ms.",
+    "Lock any synced music bed, voiceover, or B-roll overlay track that must stay pinned to specific timestamps before closing gaps across all tracks.",
+    "If you only want to compact a single track, use the per-track Close All Gaps action in that track's header menu instead."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks that must stay pinned",
+      "text": "Enable the Lock toggle on any track whose clip positions should remain fixed during multi-track compaction."
+    },
+    {
+      "name": "Click Close All Timeline Gaps",
+      "text": "Open the Editor Tools overflow menu in ClipSafe's top toolbar and select Close All Timeline Gaps."
+    },
+    {
+      "name": "Verify timing or press Ctrl/Cmd+Z to undo",
+      "text": "Every unlocked track packs flush from 00:00 and project duration updates automatically—with one-step undo if you want to revert."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Close All Timeline Gaps affect locked tracks?",
+      "answer": "No. Locked tracks are completely skipped so synced audio beds or pinned overlays remain at their exact original timestamps."
+    },
+    {
+      "question": "Can I undo Close All Timeline Gaps in one step?",
+      "answer": "Yes. All shifted clips across every compacted unlocked track are recorded in a single undo history snapshot."
+    },
+    {
+      "question": "What happens if my timeline already has no gaps?",
+      "answer": "Close All Timeline Gaps safely no-ops without pushing a duplicate undo snapshot, and the menu item hides automatically when no unlocked gaps exist."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-with-transitions-and-speed-changes-browser-editor",
+    "/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+    "/guides/clear-all-transitions-and-reset-clip-transforms-browser-editor"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/edit-video-offline-in-browser",
+  "routeType": "guides",
+  "slug": "edit-video-offline-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Offline Video Editor",
+  "secondaryCtaPath": "/offline",
+  "secondaryCtaLabel": "How Offline PWA Mode Works",
+  "title": "Edit Video Offline in Your Browser Free (PWA, Zero Uploads) | ClipSafe",
+  "description": "Edit multi-track videos completely offline in Chrome, Edge, or Safari with ClipSafe's lightweight PWA, local FFmpeg.wasm engine, multi-project IndexedDB workspace, and zero-upload sample video onboarding.",
+  "h1": "Edit Video Offline in Your Browser (Zero Uploads, Local PWA)",
+  "subtitle": "Install ClipSafe once and edit, trim, caption, and export videos on flights or air-gapped networks with local IndexedDB multi-project autosave.",
+  "directAnswer": "ClipSafe works as an installable, ultra-lightweight Progressive Web App (PWA) powered by local FFmpeg.wasm and self-hosted ONNX WebAssembly. Once loaded once, the app shell, FFmpeg core, and cached Whisper models run completely offline—letting you manage multiple named local projects in IndexedDB, try editing immediately with an offline sample video, and export watermark-free MP4s with zero internet connection.",
+  "sourceFormat": "Cloud-Only Online Video Editors",
+  "targetFormat": "ClipSafe Offline Browser PWA",
+  "comparison": [
+    {
+      "aspect": "Internet Requirement",
+      "from": "Requires constant high-speed upload & cloud rendering connection",
+      "to": "Runs 100% offline once loaded via app-shell precache & Workbox runtime caching"
+    },
+    {
+      "aspect": "Project Storage",
+      "from": "Locked in proprietary cloud accounts with storage quotas",
+      "to": "Multi-project local IndexedDB workspace with instant switching & duplication"
+    },
+    {
+      "aspect": "Zero-Upload Onboarding",
+      "from": "Forces sign-up and file upload before testing the timeline",
+      "to": "Built-in offline Sample Video generator lets you test editing immediately"
+    },
+    {
+      "aspect": "Large-File Resilience",
+      "from": "Upload timeouts or broken cloud sync on slow connections",
+      "to": "Local large-file memory guards and format decode guidance before processing"
+    }
+  ],
+  "pitfalls": [
+    "Visit /editor or /app once while online so the Service Worker caches the app shell (~430 KiB) and FFmpeg.wasm runtime for offline use.",
+    "Use the Projects button in the Editor toolbar to switch between multiple local IndexedDB drafts or duplicate a project before experimenting.",
+    "For very large 4K files on laptops with limited RAM, heed ClipSafe's large-file memory guard and trim or compress locally before multi-track compositing."
+  ],
+  "howTo": [
+    {
+      "name": "Open and install ClipSafe while online",
+      "text": "Visit /editor in a modern browser and optionally click Install App in the address bar so ClipSafe is available offline from your desktop or home screen."
+    },
+    {
+      "name": "Load local footage or try the offline sample video",
+      "text": "Drop videos, audio, and images from your drive—or click Try with Sample Video to test trimming, text, and transitions with zero uploads."
+    },
+    {
+      "name": "Manage multiple local projects in IndexedDB",
+      "text": "Your timeline, keyframes, captions, and media blobs autosave locally to IndexedDB. Use Projects in the toolbar to switch, rename, duplicate, or start a new blank project."
+    },
+    {
+      "name": "Export MP4 or WebM with no internet",
+      "text": "Click Export to render H.264/AAC MP4 directly via local FFmpeg.wasm—even in Airplane Mode—with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I edit videos in ClipSafe without an internet connection?",
+      "answer": "Yes. After loading ClipSafe once, the PWA Service Worker caches the app shell and Workbox runtime-caches the FFmpeg.wasm and ONNX WASM assets so you can trim, edit, and export completely offline."
+    },
+    {
+      "question": "Are my multiple offline projects saved if I close the browser?",
+      "answer": "Yes. ClipSafe stores multiple named projects and reference-counted media blobs locally in your browser's IndexedDB workspace, so closing or refreshing the tab never loses your drafts."
+    },
+    {
+      "question": "Does ClipSafe upload anything when I reconnect to the internet?",
+      "answer": "No. ClipSafe has no backend media server and never syncs or uploads your videos or project files when you go back online."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/offline",
+    "/no-upload",
+    "/guides/private-video-editor-vs-capcut-clipchamp",
+    "/guides/add-transitions-and-text-to-video-free"
+  ]
+}

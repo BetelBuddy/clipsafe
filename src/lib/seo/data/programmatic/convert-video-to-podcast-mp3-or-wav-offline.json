@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-video-to-podcast-mp3-or-wav-offline",
+  "routeType": "guides",
+  "slug": "convert-video-to-podcast-mp3-or-wav-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio",
+  "ctaLabel": "Open Extract Audio Tool",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Open Audio Only Export",
+  "title": "Convert Video to Podcast MP3, M4A, or Lossless WAV Offline Free (Presets) | ClipSafe",
+  "description": "Convert MP4, MOV, and MKV recordings into Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV directly in your browser with live estimated file-size readouts and zero uploads.",
+  "h1": "Convert Video to Podcast MP3 or Lossless WAV Offline",
+  "subtitle": "Pick a one-click preset—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—check the live estimated size, and extract locally.",
+  "directAnswer": "ClipSafe's Extract Audio tool (/app/audio) and Audio Only Export (/app/audio-only-export) convert video recordings into podcast-ready audio completely offline using FFmpeg.wasm. Drop any MP4, MOV, WebM, or MKV file, select a one-click preset—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—verify the live estimated output size readout before encoding, and download your audio file with zero server uploads.",
+  "sourceFormat": "MP4, MOV, MKV, WebM, or Screen/Zoom Video Recordings",
+  "targetFormat": "Podcast MP3 (128k), Studio MP3 (320k), Voice Note M4A (96k), or Lossless WAV",
+  "comparison": [
+    {
+      "aspect": "Bitrate & Format Guesswork",
+      "from": "Manually looking up ideal podcast bitrates or guessing how big a 60-minute WAV export will be",
+      "to": "One-click presets (Podcast MP3 128k, High Quality MP3 320k, Voice Note M4A 96k, Lossless WAV) paired with a live estimated file-size readout"
+    },
+    {
+      "aspect": "Interview & Client Privacy",
+      "from": "Uploading unreleased podcast interviews or confidential meetings to cloud audio converters",
+      "to": "100% browser-side FFmpeg.wasm extraction—zero bytes leave your computer and works offline once loaded"
+    },
+    {
+      "aspect": "Post-Extraction Polish",
+      "from": "Exporting raw uneven audio that needs another desktop app for loudness leveling",
+      "to": "Switch to Enhance & Mix in /app/audio for one-click -16 LUFS broadcast loudness normalization and smooth fade in/out"
+    }
+  ],
+  "pitfalls": [
+    "Podcast hosting platforms typically recommend 128 kbps MP3 for spoken-word episodes (~0.96 MB/min), keeping 1-hour episodes under 60 MB.",
+    "Uncompressed 16-bit stereo WAV files use ~10.58 MB/min—use Lossless WAV when importing into a DAW (Audacity, Reaper, Logic) for further mixing, then deliver MP3 or M4A.",
+    "For quick voice notes sent over chat apps, Voice Note (M4A 96k) delivers crisp speech at roughly ~0.72 MB/min."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Audio Tools",
+      "text": "Open /app/audio (or /app/audio-only-export) and drop your video recording—ClipSafe reads its duration locally without uploading."
+    },
+    {
+      "name": "Pick an Extract Audio preset",
+      "text": "Open the Extract Audio tab and click Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV to configure format and bitrate automatically."
+    },
+    {
+      "name": "Review estimated size and extract",
+      "text": "Check the live estimated output size status readout and click Extract to generate and download your audio file locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which preset is best for publishing a podcast episode?",
+      "answer": "Podcast MP3 (128k) offers universal compatibility across Apple Podcasts, Spotify, and RSS players at ~0.96 MB per minute, while High Quality MP3 (320k) is ideal for music-heavy shows."
+    },
+    {
+      "question": "How accurate is the live estimated audio size?",
+      "answer": "For constant-bitrate MP3 and AAC/M4A exports, as well as uncompressed 16-bit PCM WAV, the duration-based bitrate calculation matches the final file size closely (within a few percent for container overhead)."
+    },
+    {
+      "question": "Does ClipSafe upload my video when converting to MP3 or WAV?",
+      "answer": "Never. Audio extraction runs 100% locally in your browser using FFmpeg.wasm and works completely offline once the page is loaded."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio",
+    "/app/audio-only-export",
+    "/guides/extract-high-quality-audio-from-mp4-offline",
+    "/app/loudnorm"
+  ]
+}

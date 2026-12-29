@@ -1,0 +1,83 @@
+{
+  "path": "/guides/add-background-music-to-video-offline",
+  "routeType": "guides",
+  "slug": "add-background-music-to-video-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor & Add Music",
+  "secondaryCtaPath": "/app/audio",
+  "secondaryCtaLabel": "Open Standalone Audio Tool",
+  "title": "Add Background Music to Video Offline in Your Browser (Free, No Upload) | ClipSafe",
+  "description": "Layer MP3, WAV, or M4A background music onto any video 100% offline in your browser—with multi-track volume balancing, audio fade-in/fade-out, waveform previews, and zero uploads.",
+  "h1": "Add Background Music to Video Offline in Your Browser",
+  "subtitle": "Mix MP3 or WAV soundtracks under your video clips with independent track volume, fade-in/out envelopes, and live waveforms—completely offline with zero uploads.",
+  "directAnswer": "ClipSafe lets you add background music to any video 100% offline in your browser: install or open ClipSafe's local-first PWA at /editor, drop your video and MP3/WAV music file onto separate timeline tracks, adjust clip volume and fade-in/fade-out curves in the Inspector, and export locally with FFmpeg.wasm—zero cloud uploads, no account, and zero watermarks.",
+  "sourceFormat": "Video Clip + MP3 / WAV / AAC Music Track",
+  "targetFormat": "Mixed MP4 / WebM Video with Balanced Background Music",
+  "comparison": [
+    {
+      "aspect": "True Offline PWA Capability",
+      "from": "Online music-adder sites fail without internet and upload your private video + licensed audio",
+      "to": "Works 100% offline as an installed browser PWA with local FFmpeg.wasm rendering and zero uploads"
+    },
+    {
+      "aspect": "Volume Balance & Fades",
+      "from": "Basic merge tools blast music at 100% volume and drown out speech",
+      "to": "Independent per-clip volume sliders, smooth fade-in/fade-out envelopes, and track Mute/Solo controls"
+    },
+    {
+      "aspect": "Visual Waveform & Beat Alignment",
+      "from": "Guessing where music drops or dialogue starts without a waveform",
+      "to": "Non-blocking Web Worker PCM waveform visualization directly on timeline audio clips"
+    },
+    {
+      "aspect": "Multi-Track Dialogue + Music",
+      "from": "Replacing the original video audio entirely",
+      "to": "Keep original dialogue, detach audio onto its own track, and layer multiple music or SFX tracks simultaneously"
+    }
+  ],
+  "pitfalls": [
+    "Lower background music clip volume to 15%–25% when mixing under spoken dialogue so voices stay clear.",
+    "Add a 1–2 second fade-out at the end of your music track so the soundtrack finishes smoothly instead of cutting abruptly.",
+    "Use Track Lock on your video track while trimming or sliding background music clips so your video edit stays untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Import your video and music track",
+      "text": "Open /editor and drop your video (MP4/MOV/WebM) and music file (MP3/WAV/M4A) into the Media Bin or directly onto the timeline."
+    },
+    {
+      "name": "Align music on an Audio Track",
+      "text": "Drag the music clip along the Audio track to align with your video start, and trim its right edge to match your video duration."
+    },
+    {
+      "name": "Balance volume and add fades",
+      "text": "Select the music clip and adjust Volume, Fade In, and Fade Out in the Inspector panel. Use Track Solo/Mute to check dialogue clarity."
+    },
+    {
+      "name": "Export locally offline",
+      "text": "Click Export to mix video and audio tracks locally via FFmpeg.wasm—no internet required once loaded and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I add background music to a video without internet access?",
+      "answer": "Yes. ClipSafe is an offline-capable PWA powered by FFmpeg.wasm. Once loaded or installed, you can mix music and export videos on flights or air-gapped machines."
+    },
+    {
+      "question": "Will adding background music remove my original video sound?",
+      "answer": "No. ClipSafe mixes your video's original audio with your background music track. You can independently adjust the volume of each clip or mute the original video if you only want music."
+    },
+    {
+      "question": "Which audio formats can I use for background music?",
+      "answer": "ClipSafe supports MP3, WAV, M4A/AAC, OGG, and FLAC audio files directly in the browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio",
+    "/guides/edit-video-offline-in-browser",
+    "/guides/detach-audio-from-video-in-browser",
+    "/guides/remove-background-noise-from-video-free"
+  ]
+}

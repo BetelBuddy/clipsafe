@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('EveryNthFrameTool');
+const config = COMBINE_EXTRACT_CONFIGS.EveryNthFrameTool;
 
 export default function EveryNthFrameTool() {
   return <GenericFilterTool config={config} />;

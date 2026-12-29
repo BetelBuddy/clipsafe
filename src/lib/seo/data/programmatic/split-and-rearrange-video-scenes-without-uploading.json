@@ -1,0 +1,73 @@
+{
+  "path": "/guides/split-and-rearrange-video-scenes-without-uploading",
+  "routeType": "guides",
+  "slug": "split-and-rearrange-video-scenes-without-uploading",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open AI Video Editor",
+  "secondaryCtaPath": "/app/split",
+  "secondaryCtaLabel": "Open Quick Split Tool",
+  "title": "Split & Rearrange Video Scenes Without Uploading (Free Browser Timeline) | ClipSafe",
+  "description": "Split long videos into scenes with S, ripple-trim dead air with Q/W, drag clips into a new order, close timeline gaps in one click, and export MP4/WebM privately in your browser with zero uploads.",
+  "h1": "Split & Rearrange Video Scenes Without Uploading",
+  "subtitle": "Cut a single recording into scenes, reorder clips on a multi-track timeline, close gaps automatically, and export locally with zero watermarks.",
+  "directAnswer": "ClipSafe's browser-based Video Editor (/editor) lets you split a long video into individual scenes, remove bad takes, rearrange segments, and export a seamless MP4 or WebM without uploading your footage. Press S to split at the playhead, Q or W to ripple-trim clip starts and ends, drag scenes into a new order, click Close Track Gaps to pack every clip cleanly from 0:00, and add smooth xfade transitions between rearranged scenes.",
+  "sourceFormat": "Long MP4, MOV, WebM, or Screen Recording with Multiple Takes",
+  "targetFormat": "Cleanly Reordered & Transition-Polished MP4 / WebM Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Scene Reordering",
+      "from": "Exporting separate trimmed files and re-uploading them to a merger tool just to swap two sections",
+      "to": "Split scenes with S, drag clips into any order on the timeline, and click Close Track Gaps to pack them sequentially"
+    },
+    {
+      "aspect": "Finding Scenes in Long Edits",
+      "from": "Endlessly scrolling horizontally across a 40-minute timeline looking for a specific take",
+      "to": "Add chapter markers (M) or color labels and press Ctrl/Cmd+Shift+F to search and jump straight to any clip or chapter"
+    },
+    {
+      "aspect": "Privacy & File Limits",
+      "from": "Cloud editors throttling uploads or adding watermarks on free tiers",
+      "to": "100% local FFmpeg.wasm rendering with IndexedDB project autosave, portable .clipsafe.json backups, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "After dragging scenes into a new order, use Close Gap or Close Track Gaps in the Inspector Timing & Trim section to eliminate accidental black frames between clips.",
+    "Assign color labels (blue for intro, emerald for main points, amber for B-roll) so rearranged scenes remain visually scannable at a glance.",
+    "Use Ctrl/Cmd+D to duplicate a scene clip before experimenting with alternate cuts or speed changes."
+  ],
+  "howTo": [
+    {
+      "name": "Import your recording into the Video Editor",
+      "text": "Open /editor and drop your video onto the timeline—processing stays 100% on your device."
+    },
+    {
+      "name": "Split scenes and trim bad takes",
+      "text": "Scrub to scene boundaries with J/K/L, press S to split, use Q/W to ripple-trim pauses, and press Shift+Del to ripple-delete unwanted takes."
+    },
+    {
+      "name": "Reorder, close gaps, and export",
+      "text": "Drag clips into your preferred sequence, click Close Track Gaps to pack them seamlessly, optionally add transitions, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I rearrange scenes from a single video file without exporting intermediate clips?",
+      "answer": "Yes. Splitting a clip with S creates independent non-destructive timeline segments referencing the same local media file, so you can reorder them freely and render once at export."
+    },
+    {
+      "question": "How do I remove empty black gaps after rearranging clips?",
+      "answer": "Select any clip on the track and click Close Gap (removes the gap before that clip) or Close Track Gaps (packs all clips on that unlocked track sequentially from 0:00)."
+    },
+    {
+      "question": "Will my rearranged timeline be saved if I close the browser tab?",
+      "answer": "Yes. ClipSafe automatically saves your multi-track project in local IndexedDB, and you can also export a portable .clipsafe.json backup anytime."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/split",
+    "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+    "/guides/add-smooth-transitions-between-video-clips-online"
+  ]
+}

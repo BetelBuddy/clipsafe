@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('WebpMakerTool');
+const config = FORMAT_SOCIAL_CONFIGS.WebpMakerTool;
 
 export default function WebpMakerTool() {
   return <GenericFilterTool config={config} />;

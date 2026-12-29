@@ -1,0 +1,69 @@
+{
+  "path": "/convert/mkv-to-mp4",
+  "routeType": "convert",
+  "slug": "mkv-to-mp4",
+  "toolKind": "convert",
+  "defaultFormat": "mp4",
+  "title": "Convert MKV to MP4 Online Free (OBS & Matroska, No Upload) | ClipSafe",
+  "description": "Convert MKV (Matroska) and OBS recordings to MP4 locally in your browser. Zero uploads, no file limits beyond RAM, completely free.",
+  "h1": "Convert MKV to MP4 Locally in Your Browser",
+  "subtitle": "Turn OBS Studio .mkv recordings and Matroska videos into universal MP4 files without uploading.",
+  "directAnswer": "Drop your .mkv file into ClipSafe above with MP4 selected and click Convert. ClipSafe converts Matroska video into standard H.264/AAC MP4 directly in your browser using FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "MKV (Matroska)",
+  "targetFormat": "MP4",
+  "comparison": [
+    {
+      "aspect": "Crash Resilience",
+      "from": "Excellent (why OBS records to MKV by default)",
+      "to": "Requires finalized header; best for finished exports"
+    },
+    {
+      "aspect": "Device & Editor Support",
+      "from": "Rejected by iOS, QuickTime, many social platforms",
+      "to": "Plays natively everywhere and imports cleanly into editors"
+    },
+    {
+      "aspect": "Subtitle Tracks",
+      "from": "Supports embedded ASS/SRT/PGS tracks",
+      "to": "Standard single-video/audio stream for web sharing"
+    }
+  ],
+  "pitfalls": [
+    "Very large multi-GB MKV movies may exceed browser RAM limits; for files over ~1–2 GB, desktop FFmpeg remuxing (`ffmpeg -i in.mkv -c copy out.mp4`) is recommended.",
+    "If your MKV has multiple audio tracks, ClipSafe maps the primary audio track to AAC in the output MP4."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your MKV file",
+      "text": "Select your .mkv recording from OBS or another source."
+    },
+    {
+      "name": "Confirm MP4 target",
+      "text": "MP4 is pre-selected for universal compatibility."
+    },
+    {
+      "name": "Convert in-browser",
+      "text": "Click 'Convert to MP4' to process locally via FFmpeg.wasm."
+    },
+    {
+      "name": "Download MP4",
+      "text": "Save your converted .mp4 immediately with no watermark."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does OBS record in MKV instead of MP4?",
+      "answer": "MKV files stay recoverable if OBS crashes mid-recording, whereas corrupted MP4 files can become unplayable. Converting finished MKV clips to MP4 makes them easy to edit and share."
+    },
+    {
+      "question": "Does ClipSafe upload my MKV video?",
+      "answer": "No. Your MKV file stays on your computer and is converted locally in browser memory."
+    }
+  ],
+  "relatedPaths": [
+    "/convert/mov-to-mp4",
+    "/convert/avi-to-mp4",
+    "/app/trim",
+    "/app/compress"
+  ]
+}

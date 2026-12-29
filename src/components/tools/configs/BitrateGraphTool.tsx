@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COMBINE_EXTRACT_CONFIGS } from '@/lib/toolConfigs/combineExtract';
 
-const config = getToolConfig('BitrateGraphTool');
+const config = COMBINE_EXTRACT_CONFIGS.BitrateGraphTool;
 
 export default function BitrateGraphTool() {
   return <GenericFilterTool config={config} />;

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-on-muted-and-solo-tracks-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/multi-track-audio-mixer-browser-video-editor",
+  "secondaryCtaLabel": "Read Multi-Track Audio Mixer Guide",
+  "title": "Select Clips on Muted & Solo Tracks in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked clip on muted or soloed timeline tracks in chronological order with one click inside ClipSafe's Editor Tools menu—zero undo history pollution and zero uploads.",
+  "h1": "Select Clips on Muted & Solo Tracks in Your Browser Video Editor",
+  "subtitle": "Audit scratch audio, isolated dialogue stems, or muted B-roll tracks in one click—skipping locked tracks, preserving your undo stack, and running 100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), mute or solo any track in the track header, and open the Editor Tools overflow menu. Click Select Clips on Muted Tracks (N) or Select Clips on Solo Tracks (N) to highlight every matching unlocked clip in chronological order without pushing an undo history step.",
+  "sourceFormat": "Multi-Track Timeline with Muted or Soloed Video & Audio Tracks",
+  "targetFormat": "Chronologically Selected Unlocked Clips Ready for Bulk Editing or Cleanup (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Auditing Muted or Soloed Stems",
+      "from": "Shift-clicking scattered clips across muted scratch tracks or soloed dialogue layers",
+      "to": "One-click Select Clips on Muted Tracks (N) and Select Clips on Solo Tracks (N) in the Editor Tools menu"
+    },
+    {
+      "aspect": "Undo Stack Hygiene",
+      "from": "Accidental selection steps cluttering your undo history",
+      "to": "Pure selection-only actions that never mutate undo/redo history and automatically skip locked tracks"
+    },
+    {
+      "aspect": "Local Privacy",
+      "from": "Uploading multi-track rough cuts to cloud editors just to organize stems",
+      "to": "100% browser-local timeline state and FFmpeg.wasm export—footage never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Locked tracks are intentionally skipped so protected dialogue, music beds, or reference tracks cannot be accidentally modified in bulk.",
+    "Both menu items appear conditionally with live clip counts only when unlocked clips exist on muted or soloed tracks, keeping the menu clutter-free.",
+    "After selecting clips on muted or solo tracks, use the Bulk Multi-Clip Inspector to adjust volume, apply color labels, bypass, or delete them in one undoable step."
+  ],
+  "howTo": [
+    {
+      "name": "Mute or solo tracks in the timeline",
+      "text": "Toggle Mute (M) or Solo (S) on any video or audio track header in ClipSafe's Timeline Editor (/editor)."
+    },
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools menu in the top toolbar to see live counts for Select Clips on Muted Tracks (N) or Select Clips on Solo Tracks (N)."
+    },
+    {
+      "name": "Select and batch-edit in one click",
+      "text": "Click the matching action to select all unlocked clips on those tracks in chronological order, then inspect, color-label, or clean them up together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does selecting clips on muted or solo tracks affect my undo history?",
+      "answer": "No. Both Select Clips on Muted Tracks and Select Clips on Solo Tracks are selection-only actions and never push entries onto your undo/redo stack."
+    },
+    {
+      "question": "What happens if a muted or soloed track is locked?",
+      "answer": "Locked tracks are always protected and skipped, so their clips will not be included in the bulk selection."
+    },
+    {
+      "question": "Are my timeline clips uploaded to a server?",
+      "answer": "No. ClipSafe runs 100% locally in your browser using IndexedDB and FFmpeg.wasm with zero file uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/multi-track-audio-mixer-browser-video-editor",
+    "/guides/select-muted-clips-in-browser-video-editor",
+    "/guides/delete-bypassed-clips-browser-video-editor"
+  ]
+}

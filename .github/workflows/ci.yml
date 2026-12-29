@@ -9,16 +9,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-    - name: Use Node.js 20
+    - name: Use Node.js from .nvmrc
       uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
-        node-version: 20
+        node-version-file: '.nvmrc'
         cache: 'npm'
 
     - name: Install dependencies
@@ -27,11 +32,14 @@ jobs:
     - name: Run Typecheck
       run: npm run typecheck
 
+    - name: Run Script Syntax Check
+      run: npm run check:scripts
+
     - name: Run Lint
       run: npm run lint
 
+    - name: Run Build
+      run: NODE_ENV=production npm run build
+
     - name: Run Tests
       run: npm test
-
-    - name: Run Build
-      run: npm run build

@@ -7,11 +7,13 @@ import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { streamAiChat, buildAiSystemPrompt } from '@/lib/ai';
 import { transcribeMedia } from '@/lib/transcribe';
+import { generateByokAiInsights } from '@/lib/videoLink/mediaProcessor';
 import { CaptionsPanel } from '@/components/editor/CaptionsPanel';
 import { AiChat } from '@/components/ai/AiChat';
 import { ToolBar } from '@/components/editor/ToolBar';
 import PrivacyPage from '@/pages/PrivacyPage';
 import LandingPage from '@/pages/LandingPage';
+import VideoLinkTranscriptPage from '@/pages/VideoLinkTranscriptPage';
 
 function resetStores() {
   localStorage.clear();
@@ -135,6 +137,9 @@ describe('Cloud transcription consent gate & failover blocking', () => {
 
     render(<CaptionsPanel />);
 
+    // CaptionsPanel defaults to on-device Whisper; switch to Cloud API (BYOK) to test cloud consent
+    fireEvent.click(screen.getByRole('radio', { name: /cloud api \(byok\)/i }));
+
     const transcribeBtn = screen.getByRole('button', { name: /transcribe video/i });
     fireEvent.click(transcribeBtn);
 
@@ -180,8 +185,9 @@ describe('Cloud transcription consent gate & failover blocking', () => {
     });
 
     await expect(transcribeMedia('blob:test', 'clip.mp4')).rejects.toThrow(/503/);
-    expect(calledUrls.some((u) => u.includes('generativelanguage.googleapis.com'))).toBe(true);
-    expect(calledUrls.some((u) => u.includes('api.openai.com'))).toBe(false);
+    const calledHosts = calledUrls.map((u) => new URL(u).hostname);
+    expect(calledHosts).toContain('generativelanguage.googleapis.com');
+    expect(calledHosts).not.toContain('api.openai.com');
   });
 });
 
@@ -362,4 +368,104 @@ describe('ToolBar privacy mode indicator & Privacy/Landing pages', () => {
     );
     expect(screen.getByText(/Local-first editing\. Optional cloud AI\./i)).toBeInTheDocument();
   });
+});
+
+describe('Video Link BYOK AI summary consent & zero-click fetch guard', () => {
+  const sampleSegments = [
+    { id: 's1', start: 0, end: 5, text: 'Welcome to ClipSafe local-first video editing.' },
+  ];
+
+  beforeEach(() => {
+    resetStores();
+    vi.restoreAllMocks();
+  });
+
+  it('blocks generateByokAiInsights with zero fetch calls when chatConsent is false or after revokeAllConsents', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    useAiStore.getState().setSelectedModel('gemini-3-flash-preview');
+    useAiStore.getState().setKey('gemini', 'test-gemini-key');
+
+    await expect(generateByokAiInsights(sampleSegments, 'Demo Video')).rejects.toThrow(
+      /Google Gemini API/i,
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Grant then revoke all consents
+    useAiStore.getState().setChatConsent('gemini', true);
+    useAiStore.getState().revokeAllConsents();
+
+    await expect(generateByokAiInsights(sampleSegments, 'Demo Video')).rejects.toThrow(
+      /Google Gemini API/i,
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not silently fail over to another consented provider when the selected provider lacks consent', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    useAiStore.getState().setSelectedModel('gemini-3-flash-preview');
+    useAiStore.getState().setKey('gemini', 'gem-key');
+    useAiStore.getState().setKey('openai', 'openai-key');
+    // Only OpenAI is consented; selected provider (Gemini) is NOT consented
+    useAiStore.getState().setChatConsent('openai', true);
+
+    await expect(generateByokAiInsights(sampleSegments, 'Demo Video')).rejects.toThrow(
+      /Google Gemini API/i,
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('pre-fills ?url= without zero-click auto-fetching on mount and gates BYOK summary behind inline consent disclosure', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: '## Summary\n- Bullet 1' } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+    useAiStore.getState().setSelectedModel('gpt-4o');
+    useAiStore.getState().setKey('openai', 'sk-test-key');
+
+    render(
+      <MemoryRouter initialEntries={['/tools/video-link-transcript?url=https%3A%2F%2Fcdn.example.com%2Fclip.mp4']}>
+        <VideoLinkTranscriptPage />
+      </MemoryRouter>,
+    );
+
+    // ?url= only pre-fills input and performs zero automatic network fetches on mount
+    const urlInput = screen.getByLabelText(/YouTube or direct video URL/i) as HTMLInputElement;
+    expect(urlInput.value).toBe('https://cdn.example.com/clip.mp4');
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Paste a transcript so the Generate Summary & Hooks button is enabled
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Paste \/ SRT/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Paste \/ SRT/i }));
+    const textarea = await screen.findByLabelText(/Paste transcript, SRT, or VTT/i);
+    fireEvent.change(textarea, { target: { value: '00:00 Hello world from ClipSafe' } });
+    fireEvent.click(screen.getByRole('button', { name: /Parse into Interactive Transcript/i }));
+
+    // Open AI Summary & Hooks tab and click Generate
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /AI Summary & Hooks/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /AI Summary & Hooks/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Generate Summary & Hooks/i }));
+
+    // Inline consent disclosure card must appear with zero fetch calls
+    const card = await screen.findByTestId('video-link-ai-consent-card');
+    expect(card).toHaveTextContent(/OpenAI API/i);
+    expect(card).toHaveTextContent(/18,000 characters/i);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Cancelling keeps consent false and sends zero fetches
+    fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
+    expect(screen.queryByTestId('video-link-ai-consent-card')).not.toBeInTheDocument();
+    expect(useAiStore.getState().chatConsent.openai).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Re-open and explicitly approve
+    fireEvent.click(screen.getByRole('button', { name: /Generate Summary & Hooks/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Approve & Send to OpenAI/i }));
+
+    await waitFor(() => {
+      expect(useAiStore.getState().chatConsent.openai).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+  }, 15_000);
 });

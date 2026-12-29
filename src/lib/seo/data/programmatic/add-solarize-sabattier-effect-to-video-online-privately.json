@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-solarize-sabattier-effect-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-solarize-sabattier-effect-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/solarize",
+  "ctaLabel": "Open Solarize Video Effect",
+  "secondaryCtaPath": "/guides/add-3d-emboss-relief-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Read 3D Emboss Relief Guide",
+  "title": "Add Solarize (Sabattier) Effect to Video Online Privately | ClipSafe",
+  "description": "Apply a classic darkroom Sabattier solarization effect to any video locally in your browser with FFmpeg lutrgb, 4 curated presets, and a live CRF status readout.",
+  "h1": "Add a Solarize (Sabattier) Effect to Video Online — 100% Privately",
+  "subtitle": "Create surreal darkroom tone inversions and neon music-video visuals with 4 one-click presets (Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, Deep Shadow Flip) and live CRF status—zero uploads.",
+  "directAnswer": "Open ClipSafe's Solarize tool (/app/solarize), load your video locally, and choose one of 4 curated presets—Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip—or dial in custom luminance threshold (32–224) and color intensity. ClipSafe renders the FFmpeg lutrgb solarization and saturation pass 100% locally in your browser with zero uploads or watermarks.",
+  "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip (Music Visuals, Dance, Art Edits)",
+  "targetFormat": "Solarized Sabattier Darkroom Video Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Solarization Control",
+      "from": "Fixed one-size-fits-all mobile filters with no threshold or saturation tuning",
+      "to": "Precision FFmpeg lutrgb threshold (32–224), saturation (0.5×–2.0×), and 4 curated presets"
+    },
+    {
+      "aspect": "Visual Feedback & Quality",
+      "from": "Opaque cloud export presets with hidden compression settings",
+      "to": "Live polite status readout showing threshold tier, saturation multiplier, and exact CRF quality"
+    },
+    {
+      "aspect": "Footage Privacy",
+      "from": "Uploading unreleased music videos or client edits to third-party web servers",
+      "to": "100% local WebAssembly processing in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Lower inversion thresholds (32–80) invert most of the frame including midtones; start with Classic Sabattier (128) or Subtle Highlight Invert (176) for recognizable subjects.",
+    "High saturation (1.8×) paired with strong highlight inversion produces vivid neon edges—lower CRF to 18–19 to preserve crisp color transitions without banding.",
+    "Use even-dimension sources or let ClipSafe's automatic even-dimension scaling handle odd-pixel crops cleanly for H.264/WebM compatibility."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video locally",
+      "text": "Open /app/solarize and select any MP4, MOV, WebM, or MKV clip directly from your device."
+    },
+    {
+      "name": "Pick a Solarize preset or fine-tune sliders",
+      "text": "Click Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip and verify the live threshold, saturation, and CRF status readout."
+    },
+    {
+      "name": "Export locally with zero watermarks",
+      "text": "Click Process to render the FFmpeg lutrgb solarization effect in-browser and save your stylized video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the Sabattier / Solarize effect?",
+      "answer": "Originally discovered in analog darkrooms, solarization inverts pixel intensities above a chosen luminance threshold while keeping darker tones intact, creating luminous metallic edges and surreal color shifts."
+    },
+    {
+      "question": "Which Solarize preset works best for music videos?",
+      "answer": "Neon Acid Pop (threshold 112, saturation 1.8×, CRF 19) creates vibrant psychedelic highlights, while Classic Sabattier (128, 1.2×) delivers a balanced darkroom look."
+    },
+    {
+      "question": "Does ClipSafe upload my video or add watermarks?",
+      "answer": "No. All processing runs 100% locally in your browser via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/solarize",
+    "/guides/add-3d-emboss-relief-effect-to-video-online-privately",
+    "/guides/upscale-low-res-video-lanczos-sharpen-online-privately",
+    "/editor"
+  ]
+}

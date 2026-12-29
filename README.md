@@ -56,6 +56,9 @@ npm install
 
 # Start the dev server
 npm run dev
+
+# Verify lint, unit tests, and production build locally
+npm run check
 ```
 
 ---

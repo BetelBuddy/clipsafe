@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "select-clips-outside-in-out-range-and-active-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-muted-track-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Muted-Track Clips Guide",
+  "title": "Select Clips Outside In/Out Range & Active Clips | ClipSafe",
+  "description": "Select every unlocked clip outside your In/Out export range or every active (non-bypassed) clip in one click—locked-track safe, deterministic order, zero undo clutter.",
+  "h1": "Select Clips Outside In/Out Range & Active (Non-Bypassed) Clips in Your Browser Editor",
+  "subtitle": "Trimming a long timeline down to a highlight reel or isolating active clips from bypassed alternates? Select clips outside your In/Out range or all non-bypassed clips in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), set an In/Out range with I and O (optional for active selection), open the Editor Tools overflow menu, and click Select Clips Outside In/Out Range (N) or Select Active (Non-Bypassed) Clips (N). Both actions strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with In/Out Highlight Range and Mixed Active & Bypassed Clips",
+  "targetFormat": "Clean Batch Selection Ready for Removal, Color Labeling, or Attribute Paste (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Isolating Out-of-Range Footage",
+      "from": "Manually dragging marquee boxes before the In point and after the Out point across multiple tracks",
+      "to": "One-click Select Clips Outside In/Out Range (N) — exact complement of Select Clips in In/Out Range"
+    },
+    {
+      "aspect": "Selecting Non-Bypassed Clips",
+      "from": "Ctrl/Cmd-clicking every enabled clip while trying to avoid Shift+E bypassed takes",
+      "to": "One-click Select Active (Non-Bypassed) Clips (N) — exact complement of Select Bypassed Clips"
+    },
+    {
+      "aspect": "Undo Stack & Track Safety",
+      "from": "Accidental selection of locked reference tracks or noisy undo steps",
+      "to": "Strictly skips locked tracks, pushes zero undo history, and preserves existing selection on 0-match no-op"
+    }
+  ],
+  "pitfalls": [
+    "Select Clips Outside In/Out Range (N) only appears when at least an In point or Out point is set and at least one unlocked clip falls completely outside that range.",
+    "Clips that partially overlap the In/Out range are considered inside the range—only clips completely outside are selected by Select Clips Outside In/Out Range (N).",
+    "Locked tracks are always skipped so music beds or locked reference footage remain untouched during bulk edits."
+  ],
+  "howTo": [
+    {
+      "name": "Mark your In/Out range (for outside-range selection)",
+      "text": "Move the playhead and press I for In and O for Out on the timeline ruler to frame your target segment."
+    },
+    {
+      "name": "Open Editor Tools and run your selection helper",
+      "text": "Open the Editor Tools overflow menu and choose Select Clips Outside In/Out Range (N) or Select Active (Non-Bypassed) Clips (N)."
+    },
+    {
+      "name": "Apply bulk edits in the Inspector",
+      "text": "Use the Multi-Clip Selection card to mute, bypass, color-label, paste attributes, or delete the selected clips in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Clips Outside In/Out Range include clips that overlap the In or Out boundary?",
+      "answer": "No. It is the exact complement of Select Clips in In/Out Range—any clip overlapping the range stays unselected, and only unlocked clips completely outside the range are selected."
+    },
+    {
+      "question": "Does Select Active (Non-Bypassed) Clips push an undo snapshot?",
+      "answer": "No. Both helpers are selection-only actions that keep your undo/redo stack clean and announce the selection count via a polite screen-reader status."
+    },
+    {
+      "question": "What happens if no unlocked clips match?",
+      "answer": "The action cleanly returns 0, preserves your current selection, pushes no history, and announces that no matching unlocked clips were found."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-muted-track-clips-browser-video-editor",
+    "/guides/select-clips-without-audio-fades-and-default-volume-browser-editor",
+    "/guides/delete-hidden-track-clips-browser-video-editor"
+  ]
+}

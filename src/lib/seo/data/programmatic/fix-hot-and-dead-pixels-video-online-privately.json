@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-hot-and-dead-pixels-video-online-privately",
+  "routeType": "guides",
+  "slug": "fix-hot-and-dead-pixels-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/dead-pixel-fix",
+  "ctaLabel": "Open Hot / Dead Pixel Fix",
+  "secondaryCtaPath": "/guides/fix-rolling-shutter-jello-video-online-privately",
+  "secondaryCtaLabel": "Read Rolling Shutter Fix Guide",
+  "title": "Fix Hot & Dead Pixels in Video Online Privately | ClipSafe",
+  "description": "Remove stuck sensor hot pixels, white dots, and salt-and-pepper speckles from night or high-ISO video in your browser with 4 one-click presets and zero uploads.",
+  "h1": "Fix Hot & Dead Pixels in Video Online — 100% Privately",
+  "subtitle": "Clean stuck bright sensor dots and high-ISO speckles using FFmpeg median filtering and optional hqdn3d spatial polish with 4 one-click presets—without uploading raw camera files.",
+  "directAnswer": "Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video, choose one of 4 curated presets (Light Hot Pixel, Standard Sensor Fix, Heavy Speckle, or Aggressive Night Sensor), verify the live status readout, and click Process. FFmpeg.wasm removes stuck pixels and exports clean video 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Low-Light, High-ISO, Action Cam, or Mirrorless Video with Stuck Hot/Dead Pixels",
+  "targetFormat": "Clean, Speckle-Free MP4/WebM/MOV Video with Even Dimensions (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Camera Privacy",
+      "from": "Uploading multi-gigabyte raw camera footage to cloud repair services",
+      "to": "100% browser-side FFmpeg.wasm median + hqdn3d filtering with zero uploads"
+    },
+    {
+      "aspect": "One-Click Sensor Repair Presets",
+      "from": "Guessing FFmpeg median radius and hqdn3d strength parameters on the command line",
+      "to": "4 accessible presets from Light Hot Pixel (1px, 0) to Aggressive Night Sensor (3px, 8)"
+    },
+    {
+      "aspect": "Live Filter Readout",
+      "from": "Blindly exporting without knowing whether spatial denoising is active",
+      "to": "Polite live status readout displaying exact median pixel radius and hqdn3d polish level"
+    }
+  ],
+  "pitfalls": [
+    "Start with Light Hot Pixel (1px, 0) or Standard Sensor Fix (1px, 3) first—a 1px median radius removes single stuck sensor pixels while keeping fine textures sharp.",
+    "Reserve 2px–3px median radii for clustered hot pixels or heavy night-sensor speckle, as wider median filters soften fine detail.",
+    "Keep Quality (CRF) at 18–20 for archival master footage so re-encoding does not introduce compression blocking."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip in Hot / Dead Pixel Fix",
+      "text": "Open /app/dead-pixel-fix and drop your MP4, MOV, or WebM footage directly in the browser—no account or upload required."
+    },
+    {
+      "name": "Pick a preset and check the live readout",
+      "text": "Choose Light Hot Pixel (1px, 0), Standard Sensor Fix (1px, 3), Heavy Speckle (2px, 5), or Aggressive Night Sensor (3px, 8) and review the live status readout."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Click Process to run FFmpeg.wasm median + hqdn3d filtering locally and download your repaired video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes hot pixels and stuck white/red dots in video?",
+      "answer": "Hot pixels occur when individual camera sensor photosites leak charge during long exposures, high-ISO night shooting, or warm sensor temperatures, producing fixed bright dots across every frame."
+    },
+    {
+      "question": "How does ClipSafe remove dead and hot pixels without uploading?",
+      "answer": "ClipSafe runs FFmpeg.wasm's median spatial filter (with optional hqdn3d polish) directly inside your browser tab, replacing isolated outlier pixels with neighboring pixel values locally."
+    },
+    {
+      "question": "Which preset keeps the sharpest image detail?",
+      "answer": "Light Hot Pixel (1px, 0) uses a 1-pixel median radius with zero spatial denoising, targeting isolated single-pixel sensor defects while preserving maximum sharpness."
+    }
+  ],
+  "relatedPaths": [
+    "/app/dead-pixel-fix",
+    "/guides/fix-rolling-shutter-jello-video-online-privately",
+    "/guides/remove-video-flicker-led-fluorescent-online-privately",
+    "/guides/denoise-grainy-low-light-video-online-privately"
+  ]
+}

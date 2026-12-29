@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-offline-media-and-hidden-track-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-offline-media-and-hidden-track-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Editor",
+  "secondaryCtaPath": "/guides/remove-unused-media-browser-video-editor",
+  "secondaryCtaLabel": "Remove Unused Media Guide",
+  "title": "Select Offline Media & Hidden-Track Clips in Browser Video Editor | ClipSafe",
+  "description": "Find and select all unlocked timeline clips with offline media or on hidden tracks chronologically in one click inside ClipSafe—locked-track safe, selection-only, with live counts and zero uploads.",
+  "h1": "Select Offline Media Clips & Hidden-Track Clips in One Click",
+  "subtitle": "Audit complex multi-track edits instantly by selecting every unlocked clip pointing to offline media or living on a hidden track in chronological order—without touching undo history or uploading files.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor) and open the toolbar overflow menu. Click Select Offline Media Clips (N) to highlight every unlocked clip referencing missing/offline media, or Select Clips on Hidden Tracks (N) to target every unlocked clip on tracks toggled invisible—both ordered chronologically and locked-track safe.",
+  "sourceFormat": "Multi-Track Timeline with Restored Offline Clips or Hidden Overlay Tracks",
+  "targetFormat": "Chronological Selection of Offline Media or Hidden-Track Clips (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Offline Media Triage",
+      "from": "Scrubbing a long timeline trying to spot which clips need relinking after importing a .clipsafe.json backup",
+      "to": "Click Select Offline Media Clips (N) to select all unlocked offline clips chronologically in one click"
+    },
+    {
+      "aspect": "Hidden Track Auditing",
+      "from": "Forgetting clips on invisible tracks before final export or cleanup",
+      "to": "Click Select Clips on Hidden Tracks (N) to highlight every unlocked clip on hidden tracks instantly"
+    },
+    {
+      "aspect": "Locked Track & History Safety",
+      "from": "Accidental selection of locked reference tracks or cluttering undo history with selection steps",
+      "to": "Strictly skips locked tracks, ignores text clips for offline checks, and pushes zero undo history"
+    }
+  ],
+  "pitfalls": [
+    "Text clips do not reference external media files, so Select Offline Media Clips automatically excludes text clips and only targets media-backed clips whose source file is offline or missing.",
+    "Clips on locked tracks are always skipped so protected reference layers are never modified by bulk actions.",
+    "Both selection commands are selection-only and leave your Undo/Redo stack completely untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Open the toolbar overflow menu",
+      "text": "In /editor, open the overflow menu to see live badges for Select Clips on Hidden Tracks (N) and Select Offline Media Clips (N) whenever matching unlocked clips exist."
+    },
+    {
+      "name": "Select offline media or hidden-track clips",
+      "text": "Click either action to select all matching unlocked clips ordered by start time, track order, and clip ID with a polite screen-reader announcement and toast."
+    },
+    {
+      "name": "Relink, unhide, or bulk-edit",
+      "text": "Use the Media Bin relink workflow for offline assets, toggle track visibility, or use the bulk selection Inspector card to bypass or delete unneeded hidden clips."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What counts as an offline media clip in ClipSafe?",
+      "answer": "Any unlocked video, audio, or image clip whose referenced MediaFile is marked offline, missing its local File/blob URL, or absent from the Media Bin."
+    },
+    {
+      "question": "Do Select Offline Media Clips or Select Clips on Hidden Tracks push undo history?",
+      "answer": "No. Both are selection-only helpers so your Undo/Redo history stays focused on actual timeline edits."
+    },
+    {
+      "question": "Why are locked tracks excluded from both selections?",
+      "answer": "Skipping locked tracks guarantees that subsequent bulk operations like Delete, Mute, or Bypass can never alter a track you explicitly locked."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/remove-unused-media-browser-video-editor",
+    "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+    "/tools"
+  ]
+}

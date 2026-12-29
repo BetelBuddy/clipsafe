@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-opacities-to-full-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-video-and-image-clips-by-type-browser-video-editor",
+  "secondaryCtaLabel": "Select Video & Image Clips Guide",
+  "title": "Reset All Clip Opacities to 100% in Browser Video Editor | ClipSafe",
+  "description": "Restore 100% opacity across every semi-transparent clip on unlocked tracks in one undoable step—keeping scale, position, rotation, and locked tracks intact in ClipSafe.",
+  "h1": "Reset All Clip Opacities to 100% in One Click",
+  "subtitle": "Clear accidental transparency or dimmed overlay tests across unlocked tracks in a single undoable step without touching clip scale, rotation, or locked tracks.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Opacities. ClipSafe restores opacity to 100% on every unlocked clip with modified opacity, preserves all transform settings (position, scale, rotation, flip), skips locked tracks, and records one undoable history snapshot.",
+  "sourceFormat": "Multi-Track Timeline with Semi-Transparent or Dimmed Clips",
+  "targetFormat": "100% Opaque Unlocked Clips with Preserved Transforms (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Opacity Cleanup Without Losing Framing",
+      "from": "Using Reset All Clip Transforms, which wipes out custom zoom, position, and rotation along with opacity",
+      "to": "Click Reset All Clip Opacities to restore 100% opacity while keeping every clip's scale, position, rotation, and flip intact"
+    },
+    {
+      "aspect": "Single-Snapshot Undo Safety",
+      "from": "Manually clicking each clip to reset opacity one by one, filling undo history with dozens of steps",
+      "to": "All modified unlocked clips reset in one atomic undoable snapshot (Ctrl/Cmd+Z restores every opacity at once)"
+    },
+    {
+      "aspect": "Locked-Track Watermark Protection",
+      "from": "Accidentally making a semi-transparent logo watermark opaque during bulk cleanup",
+      "to": "Locked tracks are skipped automatically so subtle watermarks on locked tracks keep their exact opacity"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Opacities only appears in Editor Tools when at least one unlocked clip has opacity different from 100%.",
+    "Lock your watermark or subtle overlay track before running Reset All Clip Opacities so intentional transparency stays protected.",
+    "This action resets clip opacity only; audio volume, fades, filters, and transform framing remain untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with intentional transparency",
+      "text": "Toggle Lock on any watermark or lower-third track whose custom opacity should stay preserved."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Click the Editor Tools overflow menu and select Reset All Clip Opacities."
+    },
+    {
+      "name": "Review or undo in one step",
+      "text": "Every unlocked semi-transparent clip returns to 100% opacity while keeping its exact framing; press Ctrl/Cmd+Z anytime to revert."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Opacities change clip scale, position, or rotation?",
+      "answer": "No. Unlike Reset All Clip Transforms, Reset All Clip Opacities only resets opacity to 100% and preserves scale, position, rotation, and flip settings."
+    },
+    {
+      "question": "Can I undo Reset All Clip Opacities in one step?",
+      "answer": "Yes. ClipSafe pushes a single undo history snapshot when at least one unlocked clip's opacity changes, so Ctrl/Cmd+Z restores all prior opacities at once."
+    },
+    {
+      "question": "Are locked tracks affected?",
+      "answer": "No. Clips on locked tracks are always skipped so semi-transparent watermarks and approved overlays remain untouched."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-video-and-image-clips-by-type-browser-video-editor",
+    "/guides/adjust-video-overlay-opacity-and-transparency-in-browser",
+    "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor"
+  ]
+}

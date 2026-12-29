@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-timelapse-or-hyperlapse-video-offline",
+  "routeType": "guides",
+  "slug": "create-timelapse-or-hyperlapse-video-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/speed-change",
+  "ctaLabel": "Open Speed Change Tool",
+  "secondaryCtaPath": "/app/timelapse",
+  "secondaryCtaLabel": "Open 4x–32x Timelapse Tool",
+  "title": "Create Timelapse or Hyperlapse Video Offline in Browser (2x–4x+, Free) | ClipSafe",
+  "description": "Speed up long footage into crisp 2x timelapses or 4x hyperlapses 100% offline in your browser with one-click presets, live output duration readouts, and chained FFmpeg atempo audio—zero uploads and zero watermarks.",
+  "h1": "Create a Timelapse or Hyperlapse Video Offline in Your Browser",
+  "subtitle": "Turn long recordings, road trips, and screen demos into punchy 2x timelapses or 4x hyperlapses locally with instant output duration estimates.",
+  "directAnswer": "ClipSafe creates 2x timelapses and 4x hyperlapses completely offline inside your browser using local FFmpeg.wasm. Open Speed Change (/app/speed-change) to pick one-click 1.5x Fast, 2x Timelapse, or 4x Hyperlapse presets with a live Output duration readout, or use Timelapse (/app/timelapse) for 4x–32x acceleration and the Multi-Track Editor (/editor) for per-clip speed presets with automatic duration rescaling.",
+  "sourceFormat": "Long MP4 / MOV / WebM / Screen Recording",
+  "targetFormat": "Accelerated Timelapse / Hyperlapse MP4 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Speed Presets & Live Duration",
+      "from": "Guessing how short a 2-minute clip will become at 2x or 4x speed before exporting",
+      "to": "One-click 1.25x Crisp, 1.5x Fast, 2x Timelapse, and 4x Hyperlapse presets with a live Output duration readout"
+    },
+    {
+      "aspect": "Chained Audio Tempo Above 2x",
+      "from": "FFmpeg errors or broken audio tracks when accelerating past 2.0x speed",
+      "to": "Automatic multi-stage atempo chaining (e.g., 4x → atempo=2.0,atempo=2.0000) or clean mute for 4x Hyperlapse"
+    },
+    {
+      "aspect": "Offline & Zero-Upload Speed",
+      "from": "Waiting to upload multi-hundred-megabyte raw footage just to speed it up",
+      "to": "Instant local processing via installed offline PWA and FFmpeg.wasm—files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "At 4x or higher speeds, speech becomes unintelligible—ClipSafe's 4x Hyperlapse preset mutes audio automatically so you can layer clean background music in the Multi-Track Editor.",
+    "Check the live Output duration readout (for example, 0:15 from 0:30 at 2x) before exporting to hit exact social reel or Shorts durations.",
+    "After speeding up multiple clips on a timeline, use Close Track Gaps in the Inspector to pack shortened clips flush from 0:00."
+  ],
+  "howTo": [
+    {
+      "name": "Load your recording into Speed Change",
+      "text": "Open /app/speed-change and drop your MP4, MOV, or WebM footage—no upload occurs."
+    },
+    {
+      "name": "Pick 2x Timelapse or 4x Hyperlapse",
+      "text": "Click the 2x Timelapse or 4x Hyperlapse preset chip and confirm the live Output duration readout matches your target length."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Apply Speed Change to encode your timelapse/hyperlapse locally in your browser and save immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I create a timelapse completely offline on a plane or train?",
+      "answer": "Yes. Once ClipSafe is loaded or installed as a PWA, FFmpeg.wasm runs 100% locally with zero internet connection required."
+    },
+    {
+      "question": "How does ClipSafe handle audio at 4x speed?",
+      "answer": "ClipSafe's 4x Hyperlapse preset disables audio by default for clean music-ready output, and if you toggle Adjust & Keep Audio on, it chains atempo=2.0,atempo=2.0000 automatically."
+    },
+    {
+      "question": "Can I speed up a video even faster than 4x?",
+      "answer": "Yes. Speed Change supports up to 8x with chained audio tempo, and the dedicated Timelapse tool (/app/timelapse) accelerates footage up to 32x."
+    }
+  ],
+  "relatedPaths": [
+    "/app/speed-change",
+    "/app/timelapse",
+    "/editor",
+    "/guides/make-slow-motion-video-in-browser-free"
+  ]
+}

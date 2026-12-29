@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('HdrToSdrTool');
+const config = PRO_COLOR_CONFIGS.HdrToSdrTool;
 
 export default function HdrToSdrTool() {
   return <GenericFilterTool config={config} />;

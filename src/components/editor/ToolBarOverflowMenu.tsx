@@ -1,0 +1,1728 @@
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from 'next-themes';
+import {
+  Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
+  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw, Copy,
+  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2, Settings, Search,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { formatTimecode } from '@/lib/formatBytes';
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from '@/components/ui/dropdown-menu';
+import {
+  getUnusedMediaIds,
+  hasActiveClipTransition,
+  hasAnyUnlockedTimelineGap,
+  hasModifiedClipFlip,
+  hasModifiedClipOpacity,
+  hasModifiedClipPosition,
+  hasModifiedClipRotation,
+  hasModifiedClipScale,
+  hasModifiedClipTransform,
+  hasModifiedClipVolume,
+  isClipAtPlayhead,
+  isClipOverlappingAnother,
+  isClipOverlappingRange,
+  isClipTrimmed,
+  isClipUntrimmed,
+  isClipWithoutAudio,
+  isLongClip,
+  isMediaFileOffline,
+  isShortClip,
+  useEditorStore,
+} from '@/stores/editorStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
+import { useLayoutStore } from '@/stores/layoutStore';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  prefetchHistoryModal,
+  prefetchKeyboardShortcutsModal,
+  prefetchMediaImportModal,
+  prefetchProjectSettingsModal,
+  prefetchProjectsModal,
+  prefetchResetProjectDialog,
+  prefetchTimelineSearchModal,
+} from './lazyPanels';
+
+export interface ToolBarOverflowMenuProps {
+  isCloudAiActive: boolean;
+  onTogglePlay: () => void;
+  onShowImportModal: () => void;
+  onShowProjectsModal: () => void;
+  onShowHistoryModal?: () => void;
+  onShowSettingsModal?: () => void;
+  onShowResetConfirm: () => void;
+  onShowShortcuts?: () => void;
+  onShowTimelineSearch?: () => void;
+}
+
+export function ToolBarOverflowMenu({
+  isCloudAiActive,
+  onTogglePlay,
+  onShowImportModal,
+  onShowProjectsModal,
+  onShowHistoryModal,
+  onShowSettingsModal,
+  onShowResetConfirm,
+  onShowShortcuts,
+  onShowTimelineSearch,
+}: ToolBarOverflowMenuProps) {
+  const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
+
+  const {
+    undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
+    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, unmutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, visibleTrackClipsCount, mutedTrackClipsCount, unmutedTrackClipsCount, soloTrackClipsCount, offlineMediaClipsCount, onlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+  } = useEditorStore(
+    useShallow((s) => ({
+      undo: s.undo,
+      redo: s.redo,
+      pastLength: s.past.length,
+      futureLength: s.future.length,
+      snapEnabled: s.snapEnabled,
+      toggleSnap: s.toggleSnap,
+      isPlaying: s.isPlaying,
+      setPlayhead: s.setPlayhead,
+      splitClipAtPlayhead: s.splitClipAtPlayhead,
+      splitAllAtPlayhead: s.splitAllAtPlayhead,
+      selectClipsFromPlayhead: s.selectClipsFromPlayhead,
+      invertClipSelection: s.invertClipSelection,
+      hasSoloedTrack: s.tracks.some((t) => Boolean(t.solo)),
+      hasMutedTrack: s.tracks.some((t) => Boolean(t.muted)),
+      hasModifiedTrackVolume: s.tracks.some((t) => (t.volume ?? 1) !== 1),
+      hasLockedTrack: s.tracks.some((t) => Boolean(t.locked)),
+      hasHiddenTrack: s.tracks.some((t) => t.visible === false),
+      hasRemovableEmptyTrack: (() => {
+        if (s.tracks.length <= 1) return false;
+        const nonEmpty = new Set(Object.values(s.clips).map((c) => c.trackId));
+        return s.tracks.some((t) => !t.locked && !nonEmpty.has(t.id));
+      })(),
+      hasDisabledUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => Boolean(c.disabled) && !lockedIds.has(c.trackId));
+      })(),
+      disabledUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (c.disabled === true && !lockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      enabledUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!c.disabled && !lockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      hasModifiedClipSpeed: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) > 0.005,
+        );
+      })(),
+      defaultSpeedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) <= 0.005) count += 1;
+        }
+        return count;
+      })(),
+      hasFilteredUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && Array.isArray(c.filters) && c.filters.length > 0,
+        );
+      })(),
+      hasMutedUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && c.muted === true,
+        );
+      })(),
+      mutedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (c.muted === true && !lockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      unmutedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!c.muted && !lockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      hasMutedOrZeroVolumeUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && (c.muted === true || c.volume === 0),
+        );
+      })(),
+      silentUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isClipWithoutAudio(c)) count += 1;
+        }
+        return count;
+      })(),
+      sameMediaUnlockedClipsCount: (() => {
+        const activeId = s.selection[0];
+        const activeClip = activeId && Object.hasOwn(s.clips, activeId) ? s.clips[activeId] : undefined;
+        const targetMediaId = activeClip?.sourceFileId?.trim();
+        if (!targetMediaId) return 0;
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.sourceFileId?.trim() === targetMediaId) count += 1;
+        }
+        return count;
+      })(),
+      shortUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isShortClip(c)) count += 1;
+        }
+        return count;
+      })(),
+      unlabeledUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && (!c.colorLabel || c.colorLabel === 'default')) count += 1;
+        }
+        return count;
+      })(),
+      textUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.type === 'text') count += 1;
+        }
+        return count;
+      })(),
+      longUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isLongClip(c)) count += 1;
+        }
+        return count;
+      })(),
+      untrimmedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isClipUntrimmed(c, s.mediaFiles)) count += 1;
+        }
+        return count;
+      })(),
+      imageUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.type === 'image') count += 1;
+        }
+        return count;
+      })(),
+      overlappingUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        const unlocked = Object.values(s.clips).filter((c) => !lockedIds.has(c.trackId));
+        let count = 0;
+        for (const c of unlocked) {
+          if (isClipOverlappingAnother(c, unlocked)) count += 1;
+        }
+        return count;
+      })(),
+      defaultTransformUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (
+            !lockedIds.has(c.trackId) &&
+            !hasModifiedClipPosition(c) &&
+            !hasModifiedClipScale(c) &&
+            !hasModifiedClipRotation(c) &&
+            !hasModifiedClipFlip(c) &&
+            !hasModifiedClipOpacity(c)
+          ) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      audioUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.type === 'audio') count += 1;
+        }
+        return count;
+      })(),
+      videoUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.type === 'video') count += 1;
+        }
+        return count;
+      })(),
+      unfilteredUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && (!c.filters || c.filters.length === 0)) count += 1;
+        }
+        return count;
+      })(),
+      transitionFreeUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && !hasActiveClipTransition(c)) count += 1;
+        }
+        return count;
+      })(),
+      hasAudioFadeUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && ((c.fadeIn ?? 0) > 0.005 || (c.fadeOut ?? 0) > 0.005),
+        );
+      })(),
+      noAudioFadeUnlockedCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && (c.fadeIn ?? 0) <= 0.005 && (c.fadeOut ?? 0) <= 0.005) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      modifiedVolumeUnlockedCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && hasModifiedClipVolume(c)) count += 1;
+        }
+        return count;
+      })(),
+      defaultVolumeUnlockedCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && !hasModifiedClipVolume(c)) count += 1;
+        }
+        return count;
+      })(),
+      colorLabeledUnlockedCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && Boolean(c.colorLabel && c.colorLabel !== 'default')) count += 1;
+        }
+        return count;
+      })(),
+      inRangeUnlockedCount: (() => {
+        if (s.inPoint === null && s.outPoint === null) return 0;
+        const effectiveDuration = Object.values(s.clips).reduce(
+          (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+          s.duration,
+        );
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isClipOverlappingRange(c, s.inPoint, s.outPoint, effectiveDuration)) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      outsideRangeUnlockedCount: (() => {
+        if (s.inPoint === null && s.outPoint === null) return 0;
+        const effectiveDuration = Object.values(s.clips).reduce(
+          (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+          s.duration,
+        );
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && !isClipOverlappingRange(c, s.inPoint, s.outPoint, effectiveDuration)) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      clipsAtPlayheadCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && isClipAtPlayhead(c, s.playhead)) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      clipsBeforePlayheadCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && c.startOnTimeline + Math.max(0, c.duration) < s.playhead) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      beatMarkersCount: s.beatMarkers.length,
+      hiddenTrackClipsCount: (() => {
+        const hiddenUnlockedIds = new Set(
+          s.tracks.filter((t) => t.visible === false && !t.locked).map((t) => t.id),
+        );
+        if (hiddenUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (hiddenUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      visibleTrackClipsCount: (() => {
+        const visibleUnlockedIds = new Set(
+          s.tracks.filter((t) => !t.locked && t.visible !== false).map((t) => t.id),
+        );
+        if (visibleUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (visibleUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      mutedTrackClipsCount: (() => {
+        const mutedUnlockedIds = new Set(
+          s.tracks.filter((t) => t.muted === true && !t.locked).map((t) => t.id),
+        );
+        if (mutedUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (mutedUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      unmutedTrackClipsCount: (() => {
+        const unmutedUnlockedIds = new Set(
+          s.tracks.filter((t) => !t.locked && !t.muted).map((t) => t.id),
+        );
+        if (unmutedUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (unmutedUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      soloTrackClipsCount: (() => {
+        const soloUnlockedIds = new Set(
+          s.tracks.filter((t) => t.solo === true && !t.locked).map((t) => t.id),
+        );
+        if (soloUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (soloUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
+      offlineMediaClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        const mediaById = new Map(s.mediaFiles.map((m) => [m.id, m]));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (lockedIds.has(c.trackId)) continue;
+          if (!c.sourceFileId || c.type === 'text') continue;
+          if (isMediaFileOffline(mediaById.get(c.sourceFileId))) count += 1;
+        }
+        return count;
+      })(),
+      onlineMediaClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        const mediaById = new Map(s.mediaFiles.map((m) => [m.id, m]));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (lockedIds.has(c.trackId)) continue;
+          if (!c.sourceFileId || c.type === 'text') continue;
+          if (!isMediaFileOffline(mediaById.get(c.sourceFileId))) count += 1;
+        }
+        return count;
+      })(),
+      unusedMediaCount: getUnusedMediaIds(s.mediaFiles, s.clips).length,
+      hasTransitionUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasActiveClipTransition(c),
+        );
+      })(),
+      hasModifiedTransformUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipTransform(c),
+        );
+      })(),
+      hasUnlockedTimelineGap: hasAnyUnlockedTimelineGap(s.tracks, s.clips),
+      hasTextUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId) && c.type === 'text');
+      })(),
+      hasAudioUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId) && c.type === 'audio');
+      })(),
+      hasVideoUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId) && c.type === 'video');
+      })(),
+      hasImageUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId) && c.type === 'image');
+      })(),
+      hasTrimmedUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && isClipTrimmed(c, s.mediaFiles),
+        );
+      })(),
+      hasModifiedOpacityUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipOpacity(c),
+        );
+      })(),
+      hasModifiedRotationUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipRotation(c),
+        );
+      })(),
+      hasModifiedScaleUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipScale(c),
+        );
+      })(),
+      hasModifiedPositionUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipPosition(c),
+        );
+      })(),
+      hasFlippedUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && hasModifiedClipFlip(c),
+        );
+      })(),
+      hasChapters: s.chapters.length > 0,
+      hasInOutRange: s.inPoint !== null || s.outPoint !== null,
+      hasUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
+      })(),
+      clearAllTrackSolos: s.clearAllTrackSolos,
+      unmuteAllTracks: s.unmuteAllTracks,
+      resetAllTrackVolumes: s.resetAllTrackVolumes,
+      unlockAllTracks: s.unlockAllTracks,
+      showAllTracks: s.showAllTracks,
+      removeEmptyTracks: s.removeEmptyTracks,
+      enableAllDisabledClips: s.enableAllDisabledClips,
+      removeDisabledClips: s.removeDisabledClips,
+      removeMutedClips: s.removeMutedClips,
+      removeTextClips: s.removeTextClips,
+      removeImageClips: s.removeImageClips,
+      removeAudioClips: s.removeAudioClips,
+      removeVideoClips: s.removeVideoClips,
+      removeOfflineMediaClips: s.removeOfflineMediaClips,
+      resetAllClipSpeeds: s.resetAllClipSpeeds,
+      selectDisabledClips: s.selectDisabledClips,
+      selectEnabledClips: s.selectEnabledClips,
+      clearAllClipFilters: s.clearAllClipFilters,
+      selectClipsWithFilters: s.selectClipsWithFilters,
+      selectClipsWithoutFilters: s.selectClipsWithoutFilters,
+      unmuteAllClips: s.unmuteAllClips,
+      selectMutedClips: s.selectMutedClips,
+      selectUnmutedClips: s.selectUnmutedClips,
+      selectClipsUsingSameMedia: s.selectClipsUsingSameMedia,
+      selectClipsWithoutAudio: s.selectClipsWithoutAudio,
+      selectShortClips: s.selectShortClips,
+      removeShortClips: s.removeShortClips,
+      selectLongClips: s.selectLongClips,
+      selectUntrimmedClips: s.selectUntrimmedClips,
+      selectOverlappingClips: s.selectOverlappingClips,
+      selectClipsWithDefaultTransform: s.selectClipsWithDefaultTransform,
+      selectClipsWithoutColorLabel: s.selectClipsWithoutColorLabel,
+      selectClipsWithTransitions: s.selectClipsWithTransitions,
+      selectClipsWithoutTransitions: s.selectClipsWithoutTransitions,
+      selectClipsWithModifiedSpeed: s.selectClipsWithModifiedSpeed,
+      selectClipsAtDefaultSpeed: s.selectClipsAtDefaultSpeed,
+      closeAllGapsAllTracks: s.closeAllGapsAllTracks,
+      selectTextClips: s.selectTextClips,
+      selectAudioClips: s.selectAudioClips,
+      selectVideoClips: s.selectVideoClips,
+      selectImageClips: s.selectImageClips,
+      selectClipsWithAudioFades: s.selectClipsWithAudioFades,
+      selectClipsWithoutAudioFades: s.selectClipsWithoutAudioFades,
+      selectTrimmedClips: s.selectTrimmedClips,
+      selectClipsWithModifiedOpacity: s.selectClipsWithModifiedOpacity,
+      selectClipsWithModifiedScale: s.selectClipsWithModifiedScale,
+      selectClipsWithModifiedPosition: s.selectClipsWithModifiedPosition,
+      selectClipsWithModifiedRotation: s.selectClipsWithModifiedRotation,
+      selectFlippedClips: s.selectFlippedClips,
+      selectClipsWithColorLabels: s.selectClipsWithColorLabels,
+      selectClipsWithModifiedVolume: s.selectClipsWithModifiedVolume,
+      selectClipsAtDefaultVolume: s.selectClipsAtDefaultVolume,
+      selectClipsInRange: s.selectClipsInRange,
+      selectClipsOutsideRange: s.selectClipsOutsideRange,
+      removeClipsOutsideRange: s.removeClipsOutsideRange,
+      selectClipsWithKeyframes: s.selectClipsWithKeyframes,
+      selectClipsWithoutKeyframes: s.selectClipsWithoutKeyframes,
+      selectClipsAtPlayhead: s.selectClipsAtPlayhead,
+      selectClipsBeforePlayhead: s.selectClipsBeforePlayhead,
+      clearBeatMarkers: s.clearBeatMarkers,
+      selectClipsOnHiddenTracks: s.selectClipsOnHiddenTracks,
+      selectClipsOnVisibleTracks: s.selectClipsOnVisibleTracks,
+      removeClipsOnHiddenTracks: s.removeClipsOnHiddenTracks,
+      selectClipsOnMutedTracks: s.selectClipsOnMutedTracks,
+      selectClipsOnUnmutedTracks: s.selectClipsOnUnmutedTracks,
+      removeClipsOnMutedTracks: s.removeClipsOnMutedTracks,
+      selectClipsOnSoloTracks: s.selectClipsOnSoloTracks,
+      selectClipsWithOfflineMedia: s.selectClipsWithOfflineMedia,
+      selectClipsWithOnlineMedia: s.selectClipsWithOnlineMedia,
+      removeUnusedMedia: s.removeUnusedMedia,
+      resetAllClipTrims: s.resetAllClipTrims,
+      resetAllClipOpacities: s.resetAllClipOpacities,
+      resetAllClipRotations: s.resetAllClipRotations,
+      resetAllClipScales: s.resetAllClipScales,
+      resetAllClipPositions: s.resetAllClipPositions,
+      resetAllClipFlips: s.resetAllClipFlips,
+      clearChapters: s.clearChapters,
+      clearInOutRange: s.clearInOutRange,
+      clearAllAudioFades: s.clearAllAudioFades,
+      resetAllClipVolumes: s.resetAllClipVolumes,
+      clearAllClipColorLabels: s.clearAllClipColorLabels,
+      clearAllTransitions: s.clearAllTransitions,
+      resetAllClipTransforms: s.resetAllClipTransforms,
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+    })),
+  );
+
+  const keyframes = useKeyframeStore((s) => s.keyframes);
+  const clearKeyframesForClips = useKeyframeStore((s) => s.clearKeyframesForClips);
+  const keyframedUnlockedCount = useEditorStore((s) => {
+    if (keyframes.length === 0) return 0;
+    const kfClipIds = new Set(keyframes.map((k) => k.clipId));
+    const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    let count = 0;
+    for (const c of Object.values(s.clips)) {
+      if (!lockedIds.has(c.trackId) && kfClipIds.has(c.id)) count += 1;
+    }
+    return count;
+  });
+  const unkeyframedUnlockedCount = useEditorStore((s) => {
+    const kfClipIds = new Set(keyframes.map((k) => k.clipId));
+    const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    let count = 0;
+    for (const c of Object.values(s.clips)) {
+      if (!lockedIds.has(c.trackId) && !kfClipIds.has(c.id)) count += 1;
+    }
+    return count;
+  });
+
+  const handleCopyPlayheadTimecode = () => {
+    const state = useEditorStore.getState();
+    const projectFps = Number.isFinite(state.fps) && state.fps > 0 ? state.fps : 30;
+    const formatted = formatTimecode(state.playhead, projectFps);
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      void clipboard
+        .writeText(formatted)
+        .then(() => {
+          toast.success(`Copied playhead timecode ${formatted}`);
+          useEditorStore.setState({ liveAnnouncement: `Copied playhead timecode ${formatted}` });
+        })
+        .catch(() => {
+          toast.info(`Playhead timecode: ${formatted}`);
+          useEditorStore.setState({ liveAnnouncement: `Playhead timecode ${formatted} (clipboard unavailable)` });
+        });
+    } else {
+      toast.info(`Playhead timecode: ${formatted}`);
+      useEditorStore.setState({ liveAnnouncement: `Playhead timecode ${formatted} (clipboard unavailable)` });
+    }
+  };
+
+  const {
+    showMediaBin,
+    showProperties,
+    showCaptions,
+    toggleShowMediaBin,
+    toggleShowProperties,
+    toggleShowCaptions,
+    setActiveMobileTab,
+  } = useLayoutStore(
+    useShallow((s) => ({
+      showMediaBin: s.showMediaBin,
+      showProperties: s.showProperties,
+      showCaptions: s.showCaptions,
+      toggleShowMediaBin: s.toggleShowMediaBin,
+      toggleShowProperties: s.toggleShowProperties,
+      toggleShowCaptions: s.toggleShowCaptions,
+      setActiveMobileTab: s.setActiveMobileTab,
+    })),
+  );
+
+  return (
+    <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuLabel className="flex items-center justify-between text-xs">
+        <span>Editor Tools</span>
+        <span className="text-3xs font-normal text-muted-foreground">
+          {isCloudAiActive ? 'Cloud AI Active' : 'Local Only'}
+        </span>
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={onShowImportModal}
+        onPointerEnter={prefetchMediaImportModal}
+        onFocus={prefetchMediaImportModal}
+      >
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Import media
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={onTogglePlay}>
+        {isPlaying ? (
+          <Pause className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        ) : (
+          <Play className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        )}
+        {isPlaying ? 'Pause' : 'Play'}
+        <DropdownMenuShortcut>Space</DropdownMenuShortcut>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={undo} disabled={pastLength === 0}>
+        <Undo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Undo
+        <DropdownMenuShortcut>⌘Z</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={redo} disabled={futureLength === 0}>
+        <Redo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Redo
+        <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      {onShowHistoryModal && (
+        <DropdownMenuItem
+          onSelect={onShowHistoryModal}
+          onPointerEnter={prefetchHistoryModal}
+          onFocus={prefetchHistoryModal}
+          disabled={pastLength === 0 && futureLength === 0}
+        >
+          <History className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Edit history
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuCheckboxItem checked={snapEnabled} onCheckedChange={toggleSnap}>
+        <Magnet className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Snap to edges
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuItem onSelect={splitClipAtPlayhead}>
+        <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Split at playhead
+        <DropdownMenuShortcut>S</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => splitAllAtPlayhead()}>
+        <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Split all tracks at playhead
+        <DropdownMenuShortcut>⇧⌘K</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => selectClipsFromPlayhead()}>
+        <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Select clips forward
+        <DropdownMenuShortcut>⌥A</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      {clipsAtPlayheadCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsAtPlayhead();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} at playhead`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips at Playhead ({clipsAtPlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {clipsBeforePlayheadCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsBeforePlayhead();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} before playhead`);
+            }
+          }}
+        >
+          <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Before Playhead ({clipsBeforePlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {beatMarkersCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const cleared = clearBeatMarkers();
+            if (cleared > 0) {
+              toast.success(`Cleared ${cleared} beat ${cleared === 1 ? 'marker' : 'markers'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear Beat Markers ({beatMarkersCount})
+        </DropdownMenuItem>
+      )}
+      {hiddenTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnHiddenTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on hidden tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips on Hidden Tracks ({hiddenTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {visibleTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnVisibleTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on visible tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Visible-Track Clips ({visibleTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hiddenTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeClipsOnHiddenTracks();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} hidden-track ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Hidden-Track Clips ({hiddenTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {mutedTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnMutedTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on muted tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips on Muted Tracks ({mutedTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {unmutedTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnUnmutedTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on unmuted tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Unmuted-Track Clips ({unmutedTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {mutedTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeClipsOnMutedTracks();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} muted-track ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Muted-Track Clips ({mutedTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {soloTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnSoloTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on solo tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips on Solo Tracks ({soloTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {offlineMediaClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithOfflineMedia();
+            if (count > 0) {
+              toast.success(`Selected ${count} offline media ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Offline Media Clips ({offlineMediaClipsCount})
+        </DropdownMenuItem>
+      )}
+      {onlineMediaClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithOnlineMedia();
+            if (count > 0) {
+              toast.success(`Selected ${count} online media ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Online Media Clips ({onlineMediaClipsCount})
+        </DropdownMenuItem>
+      )}
+      {offlineMediaClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeOfflineMediaClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} offline media ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Offline Media Clips ({offlineMediaClipsCount})
+        </DropdownMenuItem>
+      )}
+      {unusedMediaCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeUnusedMedia();
+            if (removed > 0) {
+              toast.success(`Removed ${removed} unused media ${removed === 1 ? 'item' : 'items'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Remove Unused Media ({unusedMediaCount})
+        </DropdownMenuItem>
+      )}
+      {hasUnlockedClip && (
+        <DropdownMenuItem onSelect={() => invertClipSelection()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Invert Clip Selection
+        </DropdownMenuItem>
+      )}
+      {hasSoloedTrack && (
+        <DropdownMenuItem onSelect={() => clearAllTrackSolos()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Solos
+        </DropdownMenuItem>
+      )}
+      {hasMutedTrack && (
+        <DropdownMenuItem onSelect={() => unmuteAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Unmute All Tracks
+        </DropdownMenuItem>
+      )}
+      {hasModifiedTrackVolume && (
+        <DropdownMenuItem onSelect={() => resetAllTrackVolumes()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset Track Volumes
+        </DropdownMenuItem>
+      )}
+      {hasLockedTrack && (
+        <DropdownMenuItem onSelect={() => unlockAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Unlock All Tracks
+        </DropdownMenuItem>
+      )}
+      {hasHiddenTrack && (
+        <DropdownMenuItem onSelect={() => showAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Show All Tracks
+        </DropdownMenuItem>
+      )}
+      {hasRemovableEmptyTrack && (
+        <DropdownMenuItem onSelect={() => removeEmptyTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Remove Empty Tracks
+        </DropdownMenuItem>
+      )}
+      {hasDisabledUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectDisabledClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Bypassed Clips
+        </DropdownMenuItem>
+      )}
+      {enabledUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectEnabledClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} active (non-bypassed) ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Active (Non-Bypassed) Clips ({enabledUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasDisabledUnlockedClip && (
+        <DropdownMenuItem onSelect={() => enableAllDisabledClips()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Enable All Bypassed Clips
+        </DropdownMenuItem>
+      )}
+      {disabledUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeDisabledClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} bypassed ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Bypassed Clips ({disabledUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasModifiedClipSpeed && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedSpeed()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Speed-Adjusted Clips
+        </DropdownMenuItem>
+      )}
+      {defaultSpeedUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsAtDefaultSpeed();
+            if (count > 0) {
+              toast.success(`Selected ${count} normal-speed ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Normal-Speed Clips ({defaultSpeedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasModifiedClipSpeed && (
+        <DropdownMenuItem onSelect={() => resetAllClipSpeeds()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Speeds
+        </DropdownMenuItem>
+      )}
+      {hasFilteredUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithFilters()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Filters
+        </DropdownMenuItem>
+      )}
+      {unfilteredUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutFilters();
+            if (count > 0) {
+              toast.success(`Selected ${count} unfiltered ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Unfiltered Clips ({unfilteredUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasFilteredUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllClipFilters()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Clip Filters
+        </DropdownMenuItem>
+      )}
+      {sameMediaUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsUsingSameMedia();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} using the same media`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Same-Media Clips ({sameMediaUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {silentUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutAudio();
+            if (count > 0) {
+              toast.success(`Selected ${count} silent or muted ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Silent / Muted Clips ({silentUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasMutedOrZeroVolumeUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectMutedClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Muted Clips
+        </DropdownMenuItem>
+      )}
+      {unmutedUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectUnmutedClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} unmuted ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Unmuted Clips ({unmutedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasMutedUnlockedClip && (
+        <DropdownMenuItem onSelect={() => unmuteAllClips()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Unmute All Clips
+        </DropdownMenuItem>
+      )}
+      {mutedUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeMutedClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} muted ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Muted Clips ({mutedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasAudioFadeUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithAudioFades()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Audio Fades
+        </DropdownMenuItem>
+      )}
+      {noAudioFadeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutAudioFades();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} without audio fades`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Without Audio Fades ({noAudioFadeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {hasAudioFadeUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllAudioFades()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Audio Fades
+        </DropdownMenuItem>
+      )}
+      {modifiedVolumeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithModifiedVolume();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} with modified volume`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Modified Volume Clips ({modifiedVolumeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {defaultVolumeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsAtDefaultVolume();
+            if (count > 0) {
+              toast.success(`Selected ${count} default-volume ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Default-Volume Clips ({defaultVolumeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {modifiedVolumeUnlockedCount > 0 && (
+        <DropdownMenuItem onSelect={() => resetAllClipVolumes()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Volumes
+        </DropdownMenuItem>
+      )}
+      {colorLabeledUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithColorLabels();
+            if (count > 0) {
+              toast.success(`Selected ${count} color-labeled ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Color-Labeled Clips ({colorLabeledUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {colorLabeledUnlockedCount > 0 && (
+        <DropdownMenuItem onSelect={() => clearAllClipColorLabels()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Color Labels
+        </DropdownMenuItem>
+      )}
+      {unlabeledUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutColorLabel();
+            if (count > 0) {
+              toast.success(`Selected ${count} unlabeled ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Unlabeled Clips ({unlabeledUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {shortUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectShortClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} short ${count === 1 ? 'clip' : 'clips'} (≤1s)`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Short Clips (≤1s) ({shortUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {shortUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeShortClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} short ${removed === 1 ? 'clip' : 'clips'} (≤1s)`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Short Clips (≤1s) ({shortUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {longUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectLongClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} long ${count === 1 ? 'clip' : 'clips'} (≥10s)`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Long Clips (≥10s) ({longUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasTransitionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithTransitions()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Transitions
+        </DropdownMenuItem>
+      )}
+      {transitionFreeUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutTransitions();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} without transitions`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Without Transitions ({transitionFreeUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasTransitionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllTransitions()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Transitions
+        </DropdownMenuItem>
+      )}
+      {hasUnlockedTimelineGap && (
+        <DropdownMenuItem onSelect={() => closeAllGapsAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Close All Timeline Gaps
+        </DropdownMenuItem>
+      )}
+      {hasModifiedTransformUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipTransforms()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Transforms
+        </DropdownMenuItem>
+      )}
+      {overlappingUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectOverlappingClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} overlapping ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Overlapping Clips ({overlappingUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {defaultTransformUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithDefaultTransform();
+            if (count > 0) {
+              toast.success(`Selected ${count} default-transform ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Default-Transform Clips ({defaultTransformUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasTextUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectTextClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Text Clips
+        </DropdownMenuItem>
+      )}
+      {textUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeTextClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} text ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Text Clips ({textUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasAudioUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectAudioClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Audio Clips
+        </DropdownMenuItem>
+      )}
+      {audioUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeAudioClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} audio ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Audio Clips ({audioUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasVideoUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectVideoClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Video Clips
+        </DropdownMenuItem>
+      )}
+      {videoUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeVideoClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} video ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Video Clips ({videoUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasImageUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectImageClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Image Clips
+        </DropdownMenuItem>
+      )}
+      {imageUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeImageClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} image ${removed === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Image Clips ({imageUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasTrimmedUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectTrimmedClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Trimmed Clips
+        </DropdownMenuItem>
+      )}
+      {untrimmedUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectUntrimmedClips();
+            if (count > 0) {
+              toast.success(`Selected ${count} untrimmed ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Untrimmed Clips ({untrimmedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasTrimmedUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipTrims()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Trims
+        </DropdownMenuItem>
+      )}
+      {hasModifiedOpacityUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedOpacity()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Opacity
+        </DropdownMenuItem>
+      )}
+      {hasModifiedOpacityUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipOpacities()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Opacities
+        </DropdownMenuItem>
+      )}
+      {hasModifiedRotationUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedRotation()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Rotation
+        </DropdownMenuItem>
+      )}
+      {hasModifiedRotationUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipRotations()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Rotations
+        </DropdownMenuItem>
+      )}
+      {hasModifiedScaleUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedScale()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Scale
+        </DropdownMenuItem>
+      )}
+      {hasModifiedScaleUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipScales()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Scales
+        </DropdownMenuItem>
+      )}
+      {hasModifiedPositionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectClipsWithModifiedPosition()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips with Modified Position
+        </DropdownMenuItem>
+      )}
+      {hasModifiedPositionUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipPositions()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Positions
+        </DropdownMenuItem>
+      )}
+      {hasFlippedUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectFlippedClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Flipped Clips
+        </DropdownMenuItem>
+      )}
+      {hasFlippedUnlockedClip && (
+        <DropdownMenuItem onSelect={() => resetAllClipFlips()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Flips
+        </DropdownMenuItem>
+      )}
+      {hasChapters && (
+        <DropdownMenuItem onSelect={() => clearChapters()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Chapters
+        </DropdownMenuItem>
+      )}
+      {hasInOutRange && inRangeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsInRange();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} in In/Out range`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips in In/Out Range ({inRangeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {hasInOutRange && outsideRangeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOutsideRange();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} outside In/Out range`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips Outside In/Out Range ({outsideRangeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {hasInOutRange && outsideRangeUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeClipsOutsideRange();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} ${removed === 1 ? 'clip' : 'clips'} outside In/Out range`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Clips Outside In/Out Range ({outsideRangeUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {hasInOutRange && (
+        <DropdownMenuItem
+          onSelect={() => {
+            clearInOutRange();
+            toast.success('Cleared In/Out range');
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear In/Out Range
+        </DropdownMenuItem>
+      )}
+      {keyframedUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithKeyframes();
+            if (count > 0) {
+              toast.success(`Selected ${count} keyframed ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Keyframed Clips ({keyframedUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {unkeyframedUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithoutKeyframes();
+            if (count > 0) {
+              toast.success(`Selected ${count} unkeyframed ${count === 1 ? 'clip' : 'clips'}`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Unkeyframed Clips ({unkeyframedUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      {keyframedUnlockedCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const editorState = useEditorStore.getState();
+            const lockedIds = new Set(editorState.tracks.filter((t) => t.locked).map((t) => t.id));
+            const unlockedIds = Object.values(editorState.clips)
+              .filter((c) => !lockedIds.has(c.trackId))
+              .map((c) => c.id);
+            const cleared = clearKeyframesForClips(unlockedIds);
+            if (cleared > 0) {
+              const message = `Cleared keyframes on ${cleared} ${cleared === 1 ? 'clip' : 'clips'}`;
+              useEditorStore.setState({ liveAnnouncement: message });
+              toast.success(message);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Keyframes ({keyframedUnlockedCount})
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>
+        <Copy className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Copy Playhead Timecode
+      </DropdownMenuItem>
+      {onShowTimelineSearch && (
+        <DropdownMenuItem
+          onSelect={onShowTimelineSearch}
+          onPointerEnter={prefetchTimelineSearchModal}
+          onFocus={prefetchTimelineSearchModal}
+        >
+          <Search className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Find clip or chapter
+          <DropdownMenuShortcut>⇧⌘F</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}>
+        <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Skip back 5s
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setPlayhead(useEditorStore.getState().playhead + 5)}>
+        <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Skip forward 5s
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={() => setZoom(Math.min(200, zoom + 20))}>
+        <ZoomIn className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Zoom in timeline
+        <DropdownMenuShortcut>{Math.round(zoom)}%</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setZoom(Math.max(20, zoom - 20))}>
+        <ZoomOut className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Zoom out timeline
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuCheckboxItem
+        checked={showProperties}
+        onCheckedChange={() => {
+          toggleShowProperties();
+          setActiveMobileTab('properties');
+        }}
+      >
+        <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Inspector panel
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuItem onSelect={() => setActiveMobileTab('tools')}>
+        <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Effects &amp; Tools
+      </DropdownMenuItem>
+      <DropdownMenuCheckboxItem
+        checked={showMediaBin}
+        onCheckedChange={() => {
+          toggleShowMediaBin();
+          setActiveMobileTab('media');
+        }}
+      >
+        <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Media bin
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        checked={showCaptions}
+        onCheckedChange={() => {
+          toggleShowCaptions();
+          setActiveMobileTab('captions');
+        }}
+      >
+        <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Captions panel
+      </DropdownMenuCheckboxItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={onShowProjectsModal}
+        onPointerEnter={prefetchProjectsModal}
+        onFocus={prefetchProjectsModal}
+      >
+        <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Projects
+      </DropdownMenuItem>
+      {onShowSettingsModal && (
+        <DropdownMenuItem
+          onSelect={onShowSettingsModal}
+          onPointerEnter={prefetchProjectSettingsModal}
+          onFocus={prefetchProjectSettingsModal}
+          aria-label="Project settings"
+        >
+          <Settings className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Project settings
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem
+        onSelect={onShowResetConfirm}
+        onPointerEnter={prefetchResetProjectDialog}
+        onFocus={prefetchResetProjectDialog}
+      >
+        <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        New blank project
+      </DropdownMenuItem>
+      {onShowShortcuts && (
+        <DropdownMenuItem
+          onSelect={onShowShortcuts}
+          onPointerEnter={prefetchKeyboardShortcutsModal}
+          onFocus={prefetchKeyboardShortcutsModal}
+        >
+          <Keyboard className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Keyboard shortcuts
+          <DropdownMenuShortcut>?</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        {theme === 'dark' ? (
+          <Sun className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        ) : (
+          <Moon className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        )}
+        Switch to {theme === 'dark' ? 'light' : 'dark'} theme
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => navigate('/app')}>
+        <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        All Tools
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => navigate('/')}>
+        <Home className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Back to Home
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
+}

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/mix-multiple-audio-tracks-in-video-browser",
+  "routeType": "guides",
+  "slug": "mix-multiple-audio-tracks-in-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Audio Mixer",
+  "secondaryCtaPath": "/app/volume",
+  "secondaryCtaLabel": "Quick Volume Booster",
+  "title": "Mix Multiple Audio Tracks in Video Online Free (No Upload) | ClipSafe",
+  "description": "Balance dialogue, background music, and voiceover tracks in one browser-based multi-track video editor. Rename tracks inline, dial per-track 0%–200% gain, mute/solo tracks, and export via local FFmpeg.wasm with zero uploads.",
+  "h1": "Mix Multiple Audio Tracks in Video (Free In-Browser Track Mixer)",
+  "subtitle": "Combine dialogue, music beds, and sound effects with per-track 0%–200% gain controls, mute/solo isolation, inline track labels, and waveform previews—100% locally in your browser.",
+  "directAnswer": "ClipSafe lets you mix multiple audio and video tracks directly in /editor without uploading media: add extra audio tracks from the timeline toolbar, double-click or click Rename to label tracks cleanly (e.g., Dialogue, Music, SFX), adjust per-track gain from 0% to 200% via the track mixer popover alongside Mute and Solo buttons, preview real-time balance with trim-aligned waveforms, and export locally via FFmpeg.wasm with track gain multiplied cleanly into the rendered audio filters.",
+  "sourceFormat": "Video + Multiple Audio Tracks (MP4 / MOV / MP3 / WAV / M4A)",
+  "targetFormat": "Mixed MP4 / WebM / MP3 with Balanced Multi-Track Audio",
+  "comparison": [
+    {
+      "aspect": "Per-Track Gain Mixer (0%–200%)",
+      "from": "Manually adjusting volume clip-by-clip across dozens of dialogue cuts",
+      "to": "Set a unified per-track gain multiplier (0%–200% with dB readout) applied in both live preview and FFmpeg export"
+    },
+    {
+      "aspect": "Track Organization & Density",
+      "from": "Generic V1/A1 labels and fixed cramped rows on complex multi-track timelines",
+      "to": "Inline track renaming, Mute/Solo/Lock guards, and persisted Compact / Standard / Tall track height density"
+    },
+    {
+      "aspect": "Lossless Undo/Redo History Jump",
+      "from": "Pressing Ctrl+Z repeatedly to compare two audio mix passes",
+      "to": "Visual Edit History panel lets you jump directly to any past or redoable mix snapshot in one click"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-track stems and unreleased podcasts to cloud editors",
+      "to": "100% browser-local FFmpeg.wasm processing—zero uploads, zero watermarks, works offline"
+    }
+  ],
+  "pitfalls": [
+    "Avoid boosting both clip volume and track gain to 200% simultaneously on already-loud music beds, as 400% combined gain can clip audio peaks.",
+    "Use the Solo (S) button on your dialogue track first to verify clean speech levels before bringing background music up to 15%–25%.",
+    "Lock your finalized music track after balancing levels so ripple edits on dialogue clips do not accidentally shift your soundtrack."
+  ],
+  "howTo": [
+    {
+      "name": "Import your video and audio stems into the Editor",
+      "text": "Open /editor and drop your primary video plus background music, voiceover, or sound effect files into the timeline."
+    },
+    {
+      "name": "Label and organize your tracks",
+      "text": "Double-click any track header (or click the Rename button) to give each lane a clear name like Dialogue, BGM, or SFX, and cycle track height density (Compact / Standard / Tall) as needed."
+    },
+    {
+      "name": "Balance levels with the per-track volume mixer",
+      "text": "Click the percentage badge on any video or audio track header to open the 0%–200% gain mixer, use Mute/Solo to audition individual stems, and fine-tune fades on individual clips."
+    },
+    {
+      "name": "Export your balanced mix locally",
+      "text": "Click Export to render MP4, WebM, or MP3 via local FFmpeg.wasm—track volume multipliers and mute/solo states are applied directly to the exported audio."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does per-track volume apply to both live preview and the final exported file?",
+      "answer": "Yes. ClipSafe multiplies each clip's volume by its track's gain setting (0%–200%) during live preview playback and when building FFmpeg volume filters for export."
+    },
+    {
+      "question": "Are custom track names and track volume levels saved with my project?",
+      "answer": "Yes. Track labels and per-track volume settings are saved automatically in local IndexedDB projects and preserved in portable .clipsafe.json project backups."
+    },
+    {
+      "question": "Can I undo a track rename or volume change?",
+      "answer": "Yes. Both inline track renaming and track volume adjustments record undoable history snapshots that you can undo with Ctrl/Cmd+Z or jump to from the Edit History panel."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/volume",
+    "/guides/boost-or-lower-video-volume-online-free",
+    "/guides/remove-silence-and-pauses-from-video-free",
+    "/guides/fix-audio-sync-delay-in-video-browser"
+  ]
+}

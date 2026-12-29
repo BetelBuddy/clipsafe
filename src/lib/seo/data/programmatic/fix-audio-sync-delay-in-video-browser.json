@@ -1,0 +1,83 @@
+{
+  "path": "/guides/fix-audio-sync-delay-in-video-browser",
+  "routeType": "guides",
+  "slug": "fix-audio-sync-delay-in-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-delay",
+  "ctaLabel": "Open Audio Sync / Delay Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Video Editor",
+  "title": "Fix Audio Sync Delay in Video in Browser (Free, No Upload) | ClipSafe",
+  "description": "Shift out-of-sync video audio forward or backward in milliseconds directly in your browser using FFmpeg.wasm. Fix Bluetooth mic lag, OBS capture drift, and lip-sync issues privately with zero uploads.",
+  "h1": "Fix Audio Sync Delay in Video in Your Browser (Zero Uploads)",
+  "subtitle": "Shift delayed or early audio tracks forward or backward with millisecond precision to fix lip-sync issues—100% locally in your browser.",
+  "directAnswer": "ClipSafe fixes audio-video lip-sync delay directly in your browser with zero uploads: open /app/audio-delay, drop your MP4, MOV, MKV, or WebM file, enter the positive or negative audio offset in seconds/milliseconds (for example, +0.25s to delay early audio or -0.25s to pull late Bluetooth mic audio forward), and process locally via FFmpeg.wasm. Your last-used offset settings are automatically remembered for repeat fixes, with one-click Reset Defaults.",
+  "sourceFormat": "Out-of-Sync Video (Bluetooth Mic, Screen Capture, OBS MP4 / MOV / MKV)",
+  "targetFormat": "Lip-Synced Video with Aligned Audio Track (MP4, No Watermark)",
+  "comparison": [
+    {
+      "aspect": "Millisecond Audio Shift vs Full Re-Edit",
+      "from": "Importing large recordings into heavy desktop NLEs just to nudge an audio track by 200 ms",
+      "to": "Dedicated in-browser Audio Sync / Delay tool shifts audio cleanly in seconds with remembered recent settings"
+    },
+    {
+      "aspect": "Fine Timeline Nudge Option",
+      "from": "Guessing offsets blindly when multiple clips drift differently",
+      "to": "Need visual waveform alignment? Open /editor, use Detach Audio, and align speech transients frame-by-frame with 1-frame step (, / .)"
+    },
+    {
+      "aspect": "Privacy for Raw Recordings",
+      "from": "Uploading private meetings, interviews, or courses to third-party web sync tools",
+      "to": "100% client-side FFmpeg.wasm processing—your video never leaves your device"
+    },
+    {
+      "aspect": "Cost & Limits",
+      "from": "File-size paywalls and watermarked exports on online audio sync sites",
+      "to": "Completely free, open-source, zero watermarks, works offline once loaded"
+    }
+  ],
+  "pitfalls": [
+    "If a speaker's lips move before you hear the sound, the audio is late—use a negative offset (or trim the start of the detached audio track in /editor).",
+    "If you hear the sound before the speaker's lips move, the audio is early—apply a positive audio delay in milliseconds.",
+    "Variable frame rate (VFR) screen recordings can drift over long sessions; re-encoding to constant frame rate in /editor or /app/convert prevents gradual sync drift."
+  ],
+  "howTo": [
+    {
+      "name": "Load your out-of-sync video",
+      "text": "Open /app/audio-delay and drop your MP4, MOV, MKV, or WebM file. Nothing is uploaded—the file stays in browser memory."
+    },
+    {
+      "name": "Set the audio offset",
+      "text": "Enter the delay or advance offset needed to match lip movement (typically 100 ms to 400 ms for Bluetooth headsets or wireless mics)."
+    },
+    {
+      "name": "Process and preview lip-sync locally",
+      "text": "Click Apply to run FFmpeg.wasm locally and immediately preview the synchronized result in the built-in player."
+    },
+    {
+      "name": "Fine-tune or download",
+      "text": "If you need a slight tweak, your last-used setting is remembered automatically (with Reset Defaults available anytime), or download the synced MP4 right away."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I know whether to add positive or negative audio delay?",
+      "answer": "If you hear the voice before the person's mouth moves, add a positive delay to push audio later. If you see the mouth move before hearing the voice, shift audio earlier (negative offset) or detach and nudge the audio track in /editor."
+    },
+    {
+      "question": "Does fixing audio sync re-encode my video or lower quality?",
+      "answer": "ClipSafe preserves crisp video quality locally using FFmpeg.wasm without uploading or applying cloud compression passes or watermarks."
+    },
+    {
+      "question": "Can I fix audio sync on a specific section instead of the whole video?",
+      "answer": "Yes. Open /editor, select your video clip, click Detach Audio in the Inspector, split where drift starts (S), and nudge the audio segment precisely into sync."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-delay",
+    "/editor",
+    "/guides/normalize-video-audio-volume-lufs-online",
+    "/guides/remove-silence-and-pauses-from-video-free",
+    "/guides/combine-audio-and-video-in-browser"
+  ]
+}

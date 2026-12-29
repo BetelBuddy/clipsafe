@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-video-flicker-led-fluorescent-online-privately",
+  "routeType": "guides",
+  "slug": "remove-video-flicker-led-fluorescent-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/flicker-remove",
+  "ctaLabel": "Open Flicker Remover",
+  "secondaryCtaPath": "/app/video-stabilize",
+  "secondaryCtaLabel": "Open Video Stabilize Tool",
+  "title": "Remove LED & Fluorescent Video Flicker Online Privately | ClipSafe",
+  "description": "Eliminate LED banding, fluorescent 60Hz flicker, and timelapse exposure pulsing in your browser using FFmpeg deflicker with 4 curated presets and zero uploads.",
+  "h1": "Remove LED, Fluorescent & Timelapse Flicker from Video Privately",
+  "subtitle": "Smooth out indoor lighting strobing and timelapse brightness pulsing in one click with 4 accessible FFmpeg deflicker presets and a live status readout—processed 100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Flicker Remover (/app/flicker-remove), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets (LED / Indoor 5f Mean, Fluorescent 60Hz 7f Smooth, Timelapse Smooth 15f Smooth, or Heavy Spike Guard 11f Median) or tune the temporal window slider. FFmpeg.wasm deflickers your video locally with zero uploads.",
+  "sourceFormat": "Flickering Indoor LED, Fluorescent, Slow-Motion, or Timelapse Video (MP4, MOV, WebM)",
+  "targetFormat": "Smooth, Deflickered Video with Even Dimensions & Consistent Luminance (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Deflicker Presets",
+      "from": "Guessing FFmpeg deflicker window sizes and averaging modes in a terminal",
+      "to": "4 curated aria-pressed presets (LED/Indoor, Fluorescent 60Hz, Timelapse Smooth, Heavy Spike Guard) with a live readout"
+    },
+    {
+      "aspect": "Averaging Algorithm Control",
+      "from": "One-size-fits-all brightness smoothing that blurs sudden flashes",
+      "to": "Choice of Arithmetic Mean, Geometric Mean (Smooth), or Median (Spike Resistant) temporal windows from 2 to 30 frames"
+    },
+    {
+      "aspect": "Local Privacy",
+      "from": "Uploading client interviews or indoor event footage to cloud deflicker websites",
+      "to": "100% client-side FFmpeg.wasm processing—your footage never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Use shorter windows (5–7 frames) for indoor interviews with moving subjects so fast scene cuts do not briefly inherit the previous shot's brightness.",
+    "Use Timelapse Smooth (15f Geometric Mean) for sunset or cloud timelapses where gradual exposure stepping spans many frames.",
+    "Switch to Heavy Spike Guard (11f Median) when isolated single-frame camera flashes or severe strobing spikes occur."
+  ],
+  "howTo": [
+    {
+      "name": "Load your flickering video",
+      "text": "Open /app/flicker-remove and drop your video file. It stays entirely in local browser memory with zero upload wait."
+    },
+    {
+      "name": "Select a deflicker preset",
+      "text": "Click LED / Indoor (5f Mean), Fluorescent 60Hz (7f Smooth), Timelapse Smooth (15f Smooth), or Heavy Spike Guard (11f Median) and check the live status readout."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Adjust quality CRF or output format if needed, then run FFmpeg.wasm locally and download your smooth, deflickered video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which deflicker preset works best for indoor LED or fluorescent lights?",
+      "answer": "Start with LED / Indoor (5f Mean) for standard indoor LEDs or Fluorescent 60Hz (7f Smooth) for office and gym overhead lighting."
+    },
+    {
+      "question": "How does Median mode differ from Arithmetic or Geometric Mean?",
+      "answer": "Median mode resists sudden single-frame luminance spikes (like camera flashes or strobe hits) without dragging surrounding frames up or down."
+    },
+    {
+      "question": "Are my videos uploaded to a server to remove flicker?",
+      "answer": "No. ClipSafe runs FFmpeg's deflicker filter locally in your browser via WebAssembly, so your files remain 100% private."
+    }
+  ],
+  "relatedPaths": [
+    "/app/flicker-remove",
+    "/app/auto-levels",
+    "/app/denoise",
+    "/tools"
+  ]
+}

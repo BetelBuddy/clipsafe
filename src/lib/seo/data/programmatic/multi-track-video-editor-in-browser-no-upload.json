@@ -1,0 +1,73 @@
+{
+  "path": "/guides/multi-track-video-editor-in-browser-no-upload",
+  "routeType": "guides",
+  "slug": "multi-track-video-editor-in-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Video Editor",
+  "secondaryCtaPath": "/tools",
+  "secondaryCtaLabel": "Browse 100+ Local Tools",
+  "title": "Multi-Track Video Editor in Browser (No Upload, Free & Private) | ClipSafe",
+  "description": "Edit video, B-roll, voiceover, music, and text tracks simultaneously in your browser with FFmpeg.wasm, track locks, split-all playhead cuts (Ctrl/Cmd+Shift+K), and zero cloud uploads.",
+  "h1": "Multi-Track Video Editor in Your Browser (No Upload)",
+  "subtitle": "Layer video, audio, image overlays, and text titles on a local multi-track timeline with pro NLE shortcuts, IndexedDB autosave, and zero watermarks.",
+  "directAnswer": "ClipSafe's browser-based Multi-Track Video Editor (/editor) lets you layer unlimited video, B-roll, audio, and text tracks locally using FFmpeg.wasm without uploading a single byte. Use track locking, per-track volume mixing (0%–200%), Split All Unlocked Tracks at Playhead (Ctrl/Cmd+Shift+K), Select Clips Forward (Alt+A), ripple trimming (Q/W), and local IndexedDB workspace autosave to edit complete productions privately.",
+  "sourceFormat": "Multiple MP4, MOV, WebM, Audio (MP3/WAV), Image & Text Tracks",
+  "targetFormat": "Export-Ready Multi-Track MP4, WebM, or Audio Master (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Privacy & Upload Wait Time",
+      "from": "Uploading gigabytes of A-roll, B-roll, and music stems to a cloud timeline before you can make your first cut",
+      "to": "Instant local import into your browser with FFmpeg.wasm processing—footage never leaves your machine"
+    },
+    {
+      "aspect": "Multi-Track Synchronization",
+      "from": "Splitting video and audio tracks separately and risking lip-sync drift across layers",
+      "to": "Press Ctrl/Cmd+Shift+K to split all unlocked tracks at the playhead in one undoable step, or Alt+A to select everything forward"
+    },
+    {
+      "aspect": "Track Safety & Mixing",
+      "from": "Accidentally shifting a locked music bed or losing track balance during rough cuts",
+      "to": "Lock individual tracks, solo/mute layers, and mix 0%–200% track gain with live preview and FFmpeg export parity"
+    }
+  ],
+  "pitfalls": [
+    "Lock your background music or narration track before using Ctrl/Cmd+Shift+K or Alt+A so only the active editing tracks are affected.",
+    "Use Ctrl/Cmd+Shift+F to jump directly to any clip or chapter marker by name, track, or color label on complex multi-track timelines.",
+    "Open Project Settings to verify your timeline FPS (24/25/30/60) and canvas aspect ratio (16:9, 9:16, 1:1, 4:5) before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Import video, audio, and overlay media locally",
+      "text": "Open /editor and drop your A-roll, B-roll, voiceover, and music files into the Media Bin. Everything stays on your device."
+    },
+    {
+      "name": "Arrange and cut across multiple tracks",
+      "text": "Drag clips onto video, audio, or text tracks. Lock tracks you want to protect, use S or Ctrl/Cmd+Shift+K to cut, and Alt+A to select clips forward from the playhead."
+    },
+    {
+      "name": "Mix, preview, and export privately",
+      "text": "Adjust per-track volume, transitions, color presets, and captions, then export locally to MP4, WebM, MP3, or WAV with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I edit multiple video and audio tracks in my browser without uploading?",
+      "answer": "Yes. ClipSafe runs a full multi-track timeline directly in your browser using FFmpeg.wasm and IndexedDB autosave—your media files never leave your computer."
+    },
+    {
+      "question": "How do I shift all clips after the playhead to insert a new scene?",
+      "answer": "Place the playhead where you want to make room, lock any tracks you do not want moved, and press Alt+A to select all unlocked clips from the playhead forward."
+    },
+    {
+      "question": "Are my multi-track projects saved if I close the browser tab?",
+      "answer": "Yes. ClipSafe automatically persists your timeline and media blobs to on-device IndexedDB, and you can export a portable .clipsafe.json project backup anytime."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/split-all-video-and-audio-tracks-at-once-online",
+    "/guides/batch-edit-multiple-video-clips-in-browser",
+    "/guides/check-browser-storage-and-edit-offline-video-safely"
+  ]
+}

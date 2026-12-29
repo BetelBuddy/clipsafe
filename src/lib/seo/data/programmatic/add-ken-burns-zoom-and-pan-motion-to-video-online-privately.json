@@ -1,0 +1,74 @@
+{
+  "path": "/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+  "toolKind": "tool",
+  "toolId": "ken-burns",
+  "ctaPath": "/app/ken-burns",
+  "ctaLabel": "Open Ken Burns Motion Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Timeline Editor",
+  "title": "Add Ken Burns Zoom & Pan Motion to Video Online Privately | ClipSafe",
+  "description": "Add smooth documentary-style slow zoom and pan motion to video clips with 4 one-click presets (720p, 1080p, 9:16 vertical) directly in your browser—zero uploads.",
+  "h1": "Add Ken Burns Slow Zoom & Pan Motion to Video Privately",
+  "subtitle": "Animate static shots with documentary zoom-in, cinematic zoom-out, or vertical 9:16 pan motion using 4 curated presets and live status readouts—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your video clip, select one of 4 presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal), verify the motion style, zoom depth, and output resolution in the live status readout, and render locally with FFmpeg.wasm—no uploads.",
+  "sourceFormat": "Static or Locked-Off Video Clip (MP4, MOV, WebM)",
+  "targetFormat": "30 fps Animated Zoom/Pan Video (720p, 1080p, Square, or 9:16 Vertical)",
+  "comparison": [
+    {
+      "aspect": "Private Documentary & Presentation Editing",
+      "from": "Uploading internal slides, family photos, or documentary footage to cloud animation tools",
+      "to": "100% local FFmpeg.wasm zoompan rendering inside your browser with zero file uploads"
+    },
+    {
+      "aspect": "One-Click Aspect & Motion Presets",
+      "from": "Hand-crafting zoompan expressions and output resolutions for horizontal vs vertical platforms",
+      "to": "4 ready-to-use presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, 1080p Slow Reveal) with a live status readout"
+    },
+    {
+      "aspect": "Smooth Motion Depth Control",
+      "from": "Abrupt digital cuts with no subtle camera movement",
+      "to": "Adjustable 1.05×–1.60× zoom depth with smooth 30 fps zoom-in, zoom-out, and left/right pan paths"
+    }
+  ],
+  "pitfalls": [
+    "Higher zoom depths (above 1.35×) crop further into the source frame; start with 1080p or 4K footage for sharpest results.",
+    "Use the Vertical 9:16 Pan preset when repurposing widescreen shots for TikTok, Reels, or YouTube Shorts.",
+    "Check the live status readout before exporting to confirm your exact direction, zoom multiplier, and target resolution."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip into Ken Burns Motion",
+      "text": "Open /app/ken-burns and drop your video clip; all processing stays on your device."
+    },
+    {
+      "name": "Choose a Ken Burns preset",
+      "text": "Click Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal and review the live status readout."
+    },
+    {
+      "name": "Fine-tune and export",
+      "text": "Adjust Zoom Depth or Output Resolution if needed, then process and download your smooth 30 fps video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video to add Ken Burns motion?",
+      "answer": "No. ClipSafe runs FFmpeg's zoompan filter locally in your browser using WebAssembly, so your footage never leaves your device."
+    },
+    {
+      "question": "Can I export vertical 9:16 Ken Burns videos for Shorts or Reels?",
+      "answer": "Yes. Click the Vertical 9:16 Pan preset (or select Vertical 9:16 1080×1920 in Output Resolution) to pan smoothly across your footage."
+    },
+    {
+      "question": "What frame rate does Ken Burns Motion output?",
+      "answer": "Ken Burns Motion renders smooth 30 fps output with square pixels (setsar=1) for broad player and social compatibility."
+    }
+  ],
+  "relatedPaths": [
+    "/app/ken-burns",
+    "/guides/remove-green-screen-chroma-key-video-online-privately",
+    "/guides/select-video-and-image-clips-by-type-browser-video-editor",
+    "/editor"
+  ]
+}

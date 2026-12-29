@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('CaptionSizeTool');
+const config = TEXT_CAPTIONS_CONFIGS.CaptionSizeTool;
 
 export default function CaptionSizeTool() {
   return <GenericFilterTool config={config} />;

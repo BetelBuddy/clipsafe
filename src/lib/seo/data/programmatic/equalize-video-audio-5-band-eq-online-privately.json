@@ -1,0 +1,73 @@
+{
+  "path": "/guides/equalize-video-audio-5-band-eq-online-privately",
+  "routeType": "guides",
+  "slug": "equalize-video-audio-5-band-eq-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/equalizer",
+  "ctaLabel": "Open 5-Band Equalizer Tool",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Audio Compressor Tool",
+  "title": "Equalize Video Audio with 5-Band EQ Online Privately (Free, No Upload) | ClipSafe",
+  "description": "Sculpt video and podcast audio across 5 studio frequency bands (60Hz, 230Hz, 1kHz, 3.5kHz, 12kHz) with 4 one-click presets (Voice Clarity, Bass & Sparkle, Warm Radio, Flat Neutral) and zero uploads.",
+  "h1": "Equalize Video Audio with a 5-Band EQ Privately in Your Browser",
+  "subtitle": "Boost vocal presence, cut low-end rumble, or add studio sparkle with 4 accessible one-click EQ presets and polite live status readouts—100% locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's /app/equalizer tool, drop your video or audio file, and click a one-click preset—Voice Clarity, Bass & Sparkle (V-Shape), Warm Radio, or Flat Neutral—or adjust the 60 Hz, 230 Hz, 1 kHz, 3.5 kHz, and 12 kHz sliders. ClipSafe processes the audio locally in your browser with zero file uploads.",
+  "sourceFormat": "MP4, MOV, WebM, MKV, MP3, or WAV Media",
+  "targetFormat": "5-Band Equalized Video (Stream-Copied Video) or Clean Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Studio EQ Presets",
+      "from": "Guessing frequency curves across unfamiliar parametric EQ plugins",
+      "to": "4 accessible presets (Voice Clarity, Bass & Sparkle V-Shape, Warm Radio, Flat Neutral) with live dB summary readout"
+    },
+    {
+      "aspect": "Fast Video Stream Copy",
+      "from": "Re-encoding the entire video track just to adjust audio tone",
+      "to": "Copies the original video stream untouched while applying FFmpeg 5-band equalizer filters to audio"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading client interviews or private footage to cloud audio enhancers",
+      "to": "100% local WebAssembly processing in your browser with zero watermarks and no account required"
+    }
+  ],
+  "pitfalls": [
+    "Cutting 60 Hz by -4 dB (as in the Voice Clarity preset) removes mic handling thumps and HVAC rumble without thinning out speech.",
+    "Boosting 3.5 kHz improves vocal intelligibility on phone speakers, while excessive boosts above +6 dB can sound harsh.",
+    "Chain your equalized file directly into Audio Compressor or Volume Normalize using Continue in Tool for broadcast-ready loudness."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video or audio in 5-Band Equalizer",
+      "text": "Open /app/equalizer and drop an MP4, MOV, WebM, or audio file—nothing is uploaded to any server."
+    },
+    {
+      "name": "Pick an EQ preset or fine-tune the 5 bands",
+      "text": "Click Voice Clarity, Bass & Sparkle (V-Shape), Warm Radio, or Flat Neutral, then verify the live dB status readout."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Choose your audio bitrate (192 kbps recommended), run FFmpeg.wasm locally, and download your balanced file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the 5-Band Equalizer re-encode my video quality?",
+      "answer": "No. ClipSafe copies the video stream directly and only re-encodes the audio track with your 5-band EQ curve, preserving original video sharpness."
+    },
+    {
+      "question": "Which preset is best for YouTube talking-head or podcast audio?",
+      "answer": "Start with Voice Clarity (-4 dB at 60 Hz, -2 dB at 230 Hz, +2 dB at 1 kHz, +4 dB at 3.5 kHz, +2 dB at 12 kHz) to reduce muddiness and brighten speech."
+    },
+    {
+      "question": "Are my audio or video files uploaded anywhere?",
+      "answer": "Never. All FFmpeg equalizer processing happens 100% on-device inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/equalizer",
+    "/app/compressor",
+    "/guides/compress-video-audio-dynamic-range-online-privately",
+    "/app/volume-normalize"
+  ]
+}

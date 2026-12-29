@@ -1,0 +1,83 @@
+{
+  "path": "/guides/remove-background-noise-from-video-free",
+  "routeType": "guides",
+  "slug": "remove-background-noise-from-video-free",
+  "toolKind": "cta",
+  "ctaPath": "/app/denoise",
+  "ctaLabel": "Open Audio Denoise Tool",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Try Audio Noise Gate",
+  "title": "Remove Background Noise from Video Free Online (No Upload, Private) | ClipSafe",
+  "description": "Clean up hiss, fan hum, room echo, and static from MP4, MOV, and podcast recordings 100% locally in your browser with FFmpeg.wasm audio denoise and noise gate—zero uploads and no watermarks.",
+  "h1": "Remove Background Noise from Video Free in Your Browser",
+  "subtitle": "Eliminate AC hum, mic hiss, and background static from videos and voiceovers using local FFmpeg.wasm audio filters—without uploading private audio.",
+  "directAnswer": "ClipSafe removes background noise from video and audio files 100% locally inside your web browser using FFmpeg.wasm FFT denoise, hum removal, and noise-gate filters. Drop any MP4, MOV, WebM, or WAV file, tune noise reduction locally with zero cloud uploads, and export clean audio with no account or watermarks.",
+  "sourceFormat": "Noisy Camera or Mic Recording",
+  "targetFormat": "Clean Denoised Video / Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Audio Privacy",
+      "from": "Uploads confidential interviews, meetings, and voice memos to cloud AI servers",
+      "to": "Processes audio 100% locally in browser memory via FFmpeg.wasm — zero uploads"
+    },
+    {
+      "aspect": "Filter Control",
+      "from": "Opaque one-knob cloud sliders with unpredictable vocal artifacts",
+      "to": "Dedicated Denoise, Noise Gate, Hum Remove (50/60 Hz), and Click Remove tools"
+    },
+    {
+      "aspect": "Cost & Limits",
+      "from": "Minutes-per-month paywalls or watermarked exports on free tiers",
+      "to": "Completely free, unlimited local processing, zero watermarks, no sign-up"
+    },
+    {
+      "aspect": "Workflow Continuity",
+      "from": "Download and re-upload between separate audio and video websites",
+      "to": "Chain directly into Trim, Compress, Captions, or the Multi-Track Editor in one click"
+    }
+  ],
+  "pitfalls": [
+    "Apply moderate noise reduction first — overly aggressive denoise settings can make speech sound metallic or underwater.",
+    "If you hear a steady electrical buzz (50 Hz in Europe or 60 Hz in North America), pair Audio Denoise with ClipSafe's Audio Hum Remove tool.",
+    "After cleaning your audio, use Continue in Tool to normalize loudness or burn on-device Whisper auto-captions without re-importing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Audio Denoise tool",
+      "text": "Launch /app/denoise in Chrome, Edge, or Safari—no account, extension, or software download required."
+    },
+    {
+      "name": "Drop your noisy video or audio file",
+      "text": "Select your MP4, MOV, WebM, MP3, or WAV file. It stays on your device and is never uploaded."
+    },
+    {
+      "name": "Adjust denoise strength and preview",
+      "text": "Set the noise floor reduction level to remove hiss, fan noise, or ambient hum while preserving natural vocal clarity."
+    },
+    {
+      "name": "Export clean media locally",
+      "text": "Run local FFmpeg.wasm processing and download your denoised video immediately—or chain into ClipSafe Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I remove background noise from a video without uploading it?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm audio filters directly in your browser's WebAssembly sandbox, so sensitive interviews, client calls, and voiceovers never leave your computer."
+    },
+    {
+      "question": "Which types of background noise can ClipSafe reduce?",
+      "answer": "ClipSafe's Denoise, Noise Gate, Audio Hum Remove, and Audio Click Remove tools target constant hiss, laptop fan noise, room tone, 50/60 Hz electrical hum, and mouth clicks."
+    },
+    {
+      "question": "Does removing background noise lower my video resolution?",
+      "answer": "No. ClipSafe preserves your video resolution while filtering the audio stream locally, and you can chain directly into compression or trimming if you want a smaller file."
+    }
+  ],
+  "relatedPaths": [
+    "/app/denoise",
+    "/app/noise-gate",
+    "/app/audio-hum-remove",
+    "/editor",
+    "/guides/ai-auto-captions-without-api-key"
+  ]
+}

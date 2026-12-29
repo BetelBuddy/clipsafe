@@ -3,7 +3,8 @@ import { Shield, Film, ArrowLeft, Cpu, Cloud, CheckCircle2, Lock } from 'lucide-
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { CORE_PAGES, type PageSEO } from '@/lib/seo/seoUtils';
+import corePages from '@/lib/seo/data/corePages.json';
+import type { PageSEO } from '@/lib/seo/seoUtils';
 
 const privacyFAQs = [
   {
@@ -34,9 +35,9 @@ const privacyFAQs = [
 ];
 
 const privacySEO: PageSEO = {
-  path: CORE_PAGES.privacy.path,
-  title: CORE_PAGES.privacy.title,
-  description: CORE_PAGES.privacy.description,
+  path: corePages.privacy.path,
+  title: corePages.privacy.title,
+  description: corePages.privacy.description,
   ogType: 'article',
   breadcrumbs: [
     { name: 'Home', path: '/' },
@@ -51,11 +52,11 @@ export default function PrivacyPage() {
       <SEOHead seo={privacySEO} />
       <nav className="border-b border-border">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
-          <Link to="/">
-            <Button variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/">
               <ArrowLeft className="w-4 h-4 mr-2" /> Back
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <div className="flex items-center gap-2 font-bold">
             <Film className="w-5 h-5 text-primary" />
             ClipSafe
@@ -86,7 +87,7 @@ export default function PrivacyPage() {
                   <Cpu className="w-5 h-5 text-emerald-400" />
                   <span>Path 1: Local Processing</span>
                 </div>
-                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[10px]">
+                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-3xs">
                   Default · Offline
                 </Badge>
               </div>
@@ -122,7 +123,7 @@ export default function PrivacyPage() {
                   <Cloud className="w-5 h-5 text-amber-400" />
                   <span>Path 2: Optional Cloud AI</span>
                 </div>
-                <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-[10px]">
+                <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-3xs">
                   Opt-In · BYOK
                 </Badge>
               </div>

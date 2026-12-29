@@ -1,0 +1,73 @@
+{
+  "path": "/guides/invert-video-colors-negative-effect-online-privately",
+  "routeType": "guides",
+  "slug": "invert-video-colors-negative-effect-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/invert",
+  "ctaLabel": "Open Invert / Negative Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Timeline Editor",
+  "title": "Invert Video Colors & Film Negative Effect Online (No Upload) | ClipSafe",
+  "description": "Invert video RGB colors or create a grayscale X-ray film negative effect locally in your browser with 4 curated presets, real-time preview, and live readout—zero uploads.",
+  "h1": "Invert Video Colors & Apply Film Negative Effects Online — 100% Privately",
+  "subtitle": "Transform footage with Classic Negative, High-Contrast Negative, X-Ray Monochrome, and Soft Film Negative presets—complete with live preview and zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's Invert / Negative tool (/app/invert), drop your video, choose one of 4 one-click presets (Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative) or adjust the mode and contrast slider, preview the effect in real time, and export locally via FFmpeg WebAssembly—zero files ever leave your device.",
+  "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Inverted Full-Color or X-Ray Monochrome Negative Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Curated Negative & X-Ray Looks",
+      "from": "Writing manual FFmpeg negate and eq filter chains by trial and error",
+      "to": "Click Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative with instant live preview and status readout"
+    },
+    {
+      "aspect": "Full Color vs. Grayscale Negative",
+      "from": "Tools limited to raw RGB inversion with no contrast control or monochrome mode",
+      "to": "Switch between Full Color Negative and Grayscale Negative while fine-tuning contrast from 0.6× to 1.8×"
+    },
+    {
+      "aspect": "100% Private Local Processing",
+      "from": "Uploading creative footage or screen recordings to third-party web editors",
+      "to": "Processes completely offline in your browser via FFmpeg.wasm with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "High-Contrast Negative (1.40×) makes bright highlights and dark silhouettes pop for music videos and title sequences.",
+    "Use X-Ray Monochrome when you want a stark medical-film or darkroom negative aesthetic without neon inverted color casts.",
+    "Pair Invert / Negative with ClipSafe's Timeline Editor (/editor) if you only want to invert a specific beat or transition segment."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video locally in the browser",
+      "text": "Open /app/invert and drop your MP4, MOV, or WebM file. Your video never leaves your device."
+    },
+    {
+      "name": "Pick one of 4 negative presets",
+      "text": "Click Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative, or customize Invert Mode and Contrast."
+    },
+    {
+      "name": "Preview live and export",
+      "text": "Check the real-time preview and polite live status bar, select your output format and quality, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Full Color Negative and Grayscale Negative?",
+      "answer": "Full Color Negative inverts all three RGB channels so blues become orange and greens become magenta, while Grayscale Negative desaturates first to create an X-ray monochrome look."
+    },
+    {
+      "question": "Can I preview the inverted video before rendering?",
+      "answer": "Yes. ClipSafe displays a real-time CSS preview reflecting your selected mode and contrast before running FFmpeg.wasm."
+    },
+    {
+      "question": "Does ClipSafe upload my video or add a watermark?",
+      "answer": "No. Processing happens 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/invert",
+    "/editor",
+    "/guides/convert-video-to-black-and-white-monochrome-online-privately",
+    "/guides/add-fade-in-and-fade-out-to-video-online-privately"
+  ]
+}

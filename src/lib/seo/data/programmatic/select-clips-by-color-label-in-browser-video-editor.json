@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-by-color-label-in-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-clips-by-color-label-in-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/clear-all-clip-color-labels-in-browser-video-editor",
+  "secondaryCtaLabel": "Clear All Color Labels Guide",
+  "title": "Select Clips by Color Label in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked timeline clip sharing the same color label in chronological order with one click in ClipSafe's Inspector—respecting locked tracks with zero uploads.",
+  "h1": "Select All Clips with the Same Color Label in One Click",
+  "subtitle": "Group B-roll, interview takes, or music cues by color tag and select every matching unlocked clip chronologically straight from ClipSafe's Inspector—100% locally in your browser.",
+  "directAnswer": "Select any color-labeled clip in ClipSafe's timeline editor (/editor), open the Inspector's Color Label section, and click Select Same Color. ClipSafe immediately selects every unlocked clip sharing that color label in chronological timeline order, skipping locked tracks without adding an undo entry.",
+  "sourceFormat": "Multi-Track Timeline Organized with Color-Labeled Clips",
+  "targetFormat": "Chronological Multi-Clip Selection Ready for Bulk Edits (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Matching B-Roll & Takes",
+      "from": "Manually Ctrl/Cmd-clicking scattered clips across multiple video and audio tracks",
+      "to": "Click Select Same Color once in the Inspector to select all matching unlocked clips in chronological order"
+    },
+    {
+      "aspect": "Bulk Editing Workflow",
+      "from": "Repeating mute, disable, color-grade paste, or delete actions on each clip individually",
+      "to": "Select Same Color opens the Multi-Clip Selection Inspector card immediately for one-click bulk mute, bypass, paste attributes, or delete"
+    },
+    {
+      "aspect": "Locked-Track & History Safety",
+      "from": "Accidental selection of finalized master tracks or cluttered undo history",
+      "to": "Locked tracks stay protected, selection never pushes an undo snapshot, and screen readers receive a polite count announcement"
+    }
+  ],
+  "pitfalls": [
+    "The Select Same Color button only appears in the Inspector when the selected clip has a non-default color label (Blue, Emerald, Amber, Rose, or Violet).",
+    "Clips residing on locked tracks are skipped automatically so bulk edits on your selection cannot alter protected tracks.",
+    "Use consistent color conventions—such as Blue for A-roll, Emerald for B-roll, Amber for graphics, and Rose for retakes—so Select Same Color acts as an instant smart filter."
+  ],
+  "howTo": [
+    {
+      "name": "Tag clips with color labels",
+      "text": "Select clips on your timeline and assign Blue, Emerald, Amber, Rose, or Violet color labels in the Inspector."
+    },
+    {
+      "name": "Click Select Same Color",
+      "text": "Select any clip with that color label and click Select Same Color in the Color Label header of the Inspector."
+    },
+    {
+      "name": "Apply bulk edits to the group",
+      "text": "Use the Multi-Clip Inspector card to mute, disable, paste copied attributes, or ripple-delete the selected group in one local step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Same Color add an entry to Undo history?",
+      "answer": "No. Select Same Color is a pure selection action, so your Undo/Redo history stays clean for actual timeline edits."
+    },
+    {
+      "question": "What order are clips selected in when using Select Same Color?",
+      "answer": "Matching unlocked clips are sorted chronologically by timeline start time (and then track order), with the earliest clip set as the primary selection."
+    },
+    {
+      "question": "Are my timeline clips uploaded when organizing with color labels?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with IndexedDB persistence and zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clear-all-clip-color-labels-in-browser-video-editor",
+    "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+    "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor"
+  ]
+}

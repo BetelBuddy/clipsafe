@@ -1,0 +1,83 @@
+{
+  "path": "/guides/add-transitions-and-text-to-video-free",
+  "routeType": "guides",
+  "slug": "add-transitions-and-text-to-video-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Video Editor",
+  "secondaryCtaPath": "/app/text-overlay",
+  "secondaryCtaLabel": "Quick Text Overlay Tool",
+  "title": "Add Transitions & Text to Video Free Online (No Watermark, No Upload) | ClipSafe",
+  "description": "Add native FFmpeg xfade transitions and interactive on-canvas text titles, lower-thirds, and callouts to any video free in your browser. Zero uploads, zero watermarks, WCAG 2.2 AA keyboard accessible.",
+  "h1": "Add Transitions and Text to Video Free (No Watermark)",
+  "subtitle": "Combine native FFmpeg xfade clip transitions with drag-and-drop on-canvas titles, lower-thirds, and callouts—100% locally in your browser.",
+  "directAnswer": "ClipSafe lets you add smooth native FFmpeg xfade transitions (crossfade, slide, wipe, zoom, dissolve) and interactive on-canvas text overlays to your videos completely free in the browser with no watermarks or uploads. Click any timeline seam badge to configure transitions with live CSS preview, and double-click, drag, resize, or keyboard-nudge text layers directly on the video canvas.",
+  "sourceFormat": "Watermarked Cloud Editors",
+  "targetFormat": "ClipSafe Native xfade + Canvas Text",
+  "comparison": [
+    {
+      "aspect": "Transition Engine",
+      "from": "Paywalled transitions or watermarked cloud exports",
+      "to": "Native FFmpeg xfade transitions with live CSS preview and timeline seam badges"
+    },
+    {
+      "aspect": "Text & Title Editing",
+      "from": "Rigid form inputs without direct canvas manipulation",
+      "to": "Interactive on-canvas drag, corner resize, keyboard arrow nudge, and double-click inline edit"
+    },
+    {
+      "aspect": "Export Watermarks",
+      "from": "Large branding watermarks unless you subscribe monthly",
+      "to": "Zero watermarks and zero account required, 100% free (MIT open source)"
+    },
+    {
+      "aspect": "Tool Chaining",
+      "from": "Re-uploading between separate single-purpose web tools",
+      "to": "One-click Continue in Tool chaining from standalone tools directly into the Editor"
+    }
+  ],
+  "pitfalls": [
+    "Place adjacent clips on the same video track so the clickable transition seam badge appears automatically between them.",
+    "Use high-contrast text colors or subtle background boxes on lower-thirds so titles stay readable across bright and dark frames.",
+    "Preview transitions in real time before exporting; FFmpeg xfade automatically blends audio and video overlap during final render."
+  ],
+  "howTo": [
+    {
+      "name": "Import clips into the ClipSafe Video Editor",
+      "text": "Open /editor and drop two or more video clips onto the timeline (or click Try with Sample Video to test right away)."
+    },
+    {
+      "name": "Apply native xfade transitions at clip seams",
+      "text": "Click the seam badge between adjacent clips on the timeline to choose Crossfade, Fade Black, Slide, Wipe, or Zoom and set transition duration."
+    },
+    {
+      "name": "Add and style interactive on-canvas text",
+      "text": "Click Add Text to insert a Title, Subtitle, Lower-Third, or Callout preset. Drag to position, resize corners, nudge with arrow keys, or double-click to edit text inline."
+    },
+    {
+      "name": "Export watermark-free MP4 locally",
+      "text": "Click Export to render your transitions and text overlays via local FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are transitions and text overlays exported without a watermark?",
+      "answer": "Yes. ClipSafe is 100% free and open source (MIT) and never adds watermarks to exports, regardless of how many transitions, text layers, or captions you use."
+    },
+    {
+      "question": "Can I edit text directly on the video preview canvas?",
+      "answer": "Yes. Select any text clip to drag it on the canvas, resize it from the corner handles, nudge it precisely with arrow keys, or double-click to edit the text inline."
+    },
+    {
+      "question": "Do transitions render accurately in the final MP4 export?",
+      "answer": "Yes. ClipSafe renders real-time CSS previews while editing and compiles native FFmpeg xfade filter graphs during MP4 export so transitions match your timeline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/text-overlay",
+    "/app/fade-black-transition",
+    "/guides/edit-video-offline-in-browser",
+    "/guides/private-video-editor-vs-capcut-clipchamp"
+  ]
+}

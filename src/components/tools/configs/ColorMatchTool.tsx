@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { PRO_COLOR_CONFIGS } from '@/lib/toolConfigs/proColor';
 
-const config = getToolConfig('ColorMatchTool');
+const config = PRO_COLOR_CONFIGS.ColorMatchTool;
 
 export default function ColorMatchTool() {
   return <GenericFilterTool config={config} />;

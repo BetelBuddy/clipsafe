@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { CUT_TRIM_TRANSFORM_SPEED_CONFIGS } from '@/lib/toolConfigs/cutTrimTransformSpeed';
 
-const config = getToolConfig('TimelapseTool');
+const config = CUT_TRIM_TRANSFORM_SPEED_CONFIGS.TimelapseTool;
 
 export default function TimelapseTool() {
   return <GenericFilterTool config={config} />;

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-unused-media-browser-video-editor",
+  "routeType": "guides",
+  "slug": "remove-unused-media-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Editor",
+  "secondaryCtaPath": "/guides/select-offline-media-and-hidden-track-clips-browser-video-editor",
+  "secondaryCtaLabel": "Select Offline & Hidden-Track Clips Guide",
+  "title": "Remove Unused Media in Browser Video Editor | ClipSafe",
+  "description": "Clean up unreferenced video, audio, and image assets from your Media Bin in one undoable click inside ClipSafe—with live unused counts, single-step Ctrl/Cmd+Z restore, and zero uploads.",
+  "h1": "Remove Unused Media from Your Project Bin in One Click",
+  "subtitle": "Automatically identify and clear imported media files that are no longer referenced by any clip on your timeline—with a live unused count and full single-snapshot Undo/Redo recovery, 100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Remove Unused Media (N) whenever unreferenced assets exist in your Media Bin. ClipSafe removes only media items not referenced by any timeline clip in a single undoable history snapshot, keeping blob URLs intact so Ctrl/Cmd+Z restores them instantly.",
+  "sourceFormat": "Media Bin with Active Timeline Footage & Unreferenced Imported Takes",
+  "targetFormat": "Clean Media Bin Containing Only Active Timeline Assets (Single-Step Undo, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Unused Asset Detection",
+      "from": "Manually cross-checking dozens of imported takes against multi-track timeline clips",
+      "to": "Automatic Set-based scan across all timeline clips with an exact live count in Remove Unused Media (N)"
+    },
+    {
+      "aspect": "Undo & Redo Safety",
+      "from": "Permanently deleting a take and revoking its object URL, forcing a full re-import",
+      "to": "Single-snapshot undoable removal that preserves blob URLs so Ctrl/Cmd+Z restores every removed file cleanly"
+    },
+    {
+      "aspect": "History Hygiene",
+      "from": "Running cleanup when all media is in use still polluting the undo stack",
+      "to": "Menu item is hidden when 0 unused items exist and removeUnusedMedia() returns 0 without pushing history"
+    }
+  ],
+  "pitfalls": [
+    "Always finish trimming or auditioning B-roll takes before running Remove Unused Media—or press Ctrl/Cmd+Z anytime to bring them right back.",
+    "Clips on locked or hidden tracks still count as active references, so Remove Unused Media will never strip media used by a locked or hidden track.",
+    "All media management runs locally inside your browser tab—no footage or project metadata ever leaves your device."
+  ],
+  "howTo": [
+    {
+      "name": "Check the unused media count",
+      "text": "In /editor, open the toolbar overflow menu. Whenever imported Media Bin files are not referenced by any timeline clip, Remove Unused Media (N) appears with the exact count."
+    },
+    {
+      "name": "Remove unused media in one click",
+      "text": "Click Remove Unused Media (N) to clear unreferenced assets from your Media Bin with a polite live announcement and toast confirmation."
+    },
+    {
+      "name": "Undo or redo anytime",
+      "text": "Press Ctrl/Cmd+Z to restore all removed Media Bin items with their intact previews, or Shift+Ctrl/Cmd+Z to remove them again."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Remove Unused Media in ClipSafe?",
+      "answer": "Yes. Remove Unused Media pushes a single undo history snapshot and keeps object URLs alive so pressing Ctrl/Cmd+Z restores all removed media items immediately."
+    },
+    {
+      "question": "Will Remove Unused Media delete assets used on locked or hidden tracks?",
+      "answer": "No. ClipSafe scans every clip across all tracks—including locked and hidden tracks—so any media referenced anywhere on your timeline is preserved."
+    },
+    {
+      "question": "Why don't I see Remove Unused Media in the overflow menu?",
+      "answer": "The action is conditional and only appears when at least one Media Bin item is not referenced by any timeline clip."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-offline-media-and-hidden-track-clips-browser-video-editor",
+    "/guides/select-clips-at-and-before-playhead-browser-video-editor",
+    "/tools"
+  ]
+}

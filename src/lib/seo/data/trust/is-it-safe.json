@@ -1,0 +1,29 @@
+{
+  "path": "/is-it-safe",
+  "slug": "is-it-safe",
+  "title": "Is ClipSafe Safe? Security & Privacy vs Upload Video Converters | ClipSafe",
+  "description": "Is it safe to use online video converters? See how ClipSafe eliminates data breaches, cloud retention, and tracking by processing 100% locally in your browser.",
+  "h1": "Is ClipSafe Safe? Security & Privacy Architecture",
+  "subtitle": "Upload-based video converters require trusting a stranger's server with confidential footage. ClipSafe removes the server from the equation.",
+  "directAnswer": "Yes—ClipSafe is safe for sensitive, confidential, NDA-covered, and personal videos because media files and default on-device Whisper auto-captions never leave your device. Processing runs inside your browser's isolated WebAssembly sandbox with strict CSP/COOP/COEP headers, self-hosted /ffmpeg/ and /onnx/ runtimes, optional Cloud BYOK AI gated by explicit per-provider consent, and an auditable open-source (MIT) codebase.",
+  "priority": "0.85",
+  "changefreq": "monthly",
+  "faqs": [
+    {
+      "question": "Why are traditional upload-based online video converters risky?",
+      "answer": "Upload-based converters transmit your raw videos to remote third-party servers where files may be logged, cached, retained for hours or days, exposed in breaches, or inspected by third-party subprocessors."
+    },
+    {
+      "question": "Can I use ClipSafe for confidential work, legal, medical, or NDA footage?",
+      "answer": "Yes. Because media bytes never leave your local machine, ClipSafe avoids third-party data transfer risks and supports GDPR-friendly and air-gapped workflows."
+    },
+    {
+      "question": "Is ClipSafe open source?",
+      "answer": "Yes. ClipSafe is open source under the MIT License at github.com/BetelBuddy/clipsafe, allowing security teams and developers to audit every line of code."
+    },
+    {
+      "question": "Does ClipSafe install anything on my computer?",
+      "answer": "No. ClipSafe runs strictly inside your web browser's built-in security sandbox with no desktop installer, browser extension, or native binary access to your filesystem."
+    }
+  ]
+}

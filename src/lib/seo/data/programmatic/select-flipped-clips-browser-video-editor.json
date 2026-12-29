@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-flipped-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-flipped-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Flips & Clear Chapters Guide",
+  "title": "Select Flipped Clips in Browser Video Editor | ClipSafe",
+  "description": "Select every horizontally or vertically flipped clip on unlocked tracks chronologically in one click inside ClipSafe—skipping locked tracks without cluttering your undo history.",
+  "h1": "Select Flipped Clips Chronologically in One Click",
+  "subtitle": "Audit every unlocked clip mirrored horizontally (flipH) or vertically (flipV) across multi-track timelines in chronological order—selection-only so your undo stack stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Select Flipped Clips. ClipSafe highlights every unlocked clip where transform.flipH or transform.flipV is true, sorted chronologically by timeline start time, track order, and clip ID, skips locked tracks, leaves your undo history untouched, and announces the selected count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Mirrored Selfie, Webcam, or Upside-Down Clips",
+  "targetFormat": "Chronological Selection of Flipped Unlocked Clips Ready for Bulk Inspection (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Mirrored or Upside-Down Clips",
+      "from": "Clicking through dozens of timeline clips one by one in the Inspector to check Flip H and Flip V toggles",
+      "to": "Click Select Flipped Clips once to highlight every unlocked clip with flipH or flipV enabled in chronological order"
+    },
+    {
+      "aspect": "Undo Stack Hygiene",
+      "from": "Accidentally polluting undo history with selection or inspection steps",
+      "to": "Pure selection-only action—never pushes an undo snapshot while updating multi-clip selection"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally including locked background or reference tracks in bulk edits",
+      "to": "Automatically skips locked tracks so protected reference layers remain untouched"
+    }
+  ],
+  "pitfalls": [
+    "Select Flipped Clips only appears in Editor Tools when at least one unlocked clip has flipH or flipV enabled.",
+    "Clips on locked tracks are intentionally excluded; unlock a track first if you want its flipped clips included.",
+    "If you want to restore all unlocked flipped clips back to normal orientation in one undoable step, use Reset All Clip Flips."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any reference tracks you want to keep untouched",
+      "text": "Click the Lock icon on tracks whose mirrored overlays or intentional reflections should not be selected."
+    },
+    {
+      "name": "Open Editor Tools in the toolbar",
+      "text": "Open the Editor Tools overflow menu in /editor and click Select Flipped Clips."
+    },
+    {
+      "name": "Inspect or bulk-edit the selected clips",
+      "text": "All unlocked flipped clips are selected chronologically so you can review them in the multi-clip Inspector or reset their orientation."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Flipped Clips detect both horizontal and vertical flips?",
+      "answer": "Yes. It matches any unlocked clip where transform.flipH is true, transform.flipV is true, or both are enabled."
+    },
+    {
+      "question": "Does Select Flipped Clips add an entry to undo history?",
+      "answer": "No. It is a selection-only helper and never pushes an undo snapshot."
+    },
+    {
+      "question": "In what order are flipped clips selected?",
+      "answer": "Clips are sorted chronologically by startOnTimeline, then by track order, and finally by clip ID for deterministic multi-clip selection."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-flips-and-clear-all-chapters-browser-video-editor",
+    "/guides/select-clips-with-modified-position-and-rotation-browser-video-editor",
+    "/guides/rotate-or-flip-video-online-privately"
+  ]
+}

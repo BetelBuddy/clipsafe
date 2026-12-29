@@ -1,0 +1,73 @@
+{
+  "path": "/guides/turn-video-into-pencil-sketch-online-privately",
+  "routeType": "guides",
+  "slug": "turn-video-into-pencil-sketch-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/pencil-sketch",
+  "ctaLabel": "Open Pencil Sketch Tool",
+  "secondaryCtaPath": "/guides/convert-video-to-animated-png-apng-online-privately",
+  "secondaryCtaLabel": "Animated PNG (APNG) Maker Guide",
+  "title": "Turn Video into Pencil Sketch Online Privately | ClipSafe",
+  "description": "Convert any video into a hand-drawn graphite or charcoal pencil sketch using 4 curated presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) and a live status readout—100% locally.",
+  "h1": "Turn Any Video into a Pencil Sketch Privately in Your Browser",
+  "subtitle": "Create hand-drawn graphite and charcoal line art from MP4, MOV, or WebM clips with 4 accessible one-click presets and an instant live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), drop your video file, choose one of 4 one-click presets—Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—verify the line detail and darkness tier in the live status readout, and export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Live-Action, Vlog, Tutorial, or Architectural Video (MP4, MOV, WebM)",
+  "targetFormat": "Monochrome Graphite or Charcoal Pencil Sketch Video (100% Local)",
+  "comparison": [
+    {
+      "aspect": "One-Click Sketch Presets",
+      "from": "Trial-and-error tuning of edge-detection thresholds and contrast curves",
+      "to": "Toggle 4 curated aria-pressed presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) with live readout"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Uploading personal videos to cloud sketch filters that add watermarks or compress output",
+      "to": "Runs 100% locally inside your browser via FFmpeg.wasm with zero uploads and zero watermarks"
+    },
+    {
+      "aspect": "Custom Line & Contrast Tuning",
+      "from": "Fixed sketch filters that wash out fine architecture or crush shadows",
+      "to": "Fine-tune Line Detail (0.02–0.25), Pencil Darkness (0.8×–2.2×), CRF quality, and output container"
+    }
+  ],
+  "pitfalls": [
+    "Lower Line Detail values (0.04–0.05) capture fine architectural textures and foliage, while higher values (0.10–0.12) keep only bold primary contours.",
+    "High Pencil Darkness (1.8×–2.2×) creates dramatic charcoal shading on well-lit subjects but can emphasize sensor noise in dim footage.",
+    "Use CRF 18–22 when exporting fine line-art sketches so crisp graphite strokes don't soften from heavy compression."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Pencil Sketch",
+      "text": "Open /app/pencil-sketch and load any MP4, MOV, WebM, or MKV clip directly from your device."
+    },
+    {
+      "name": "Pick one of 4 curated sketch presets",
+      "text": "Click Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural and check the line detail, darkness multiplier, and stroke tier in the live status readout."
+    },
+    {
+      "name": "Fine-tune and export locally",
+      "text": "Adjust Line Detail, Pencil Darkness, or CRF quality if desired, then process and download with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Pencil Sketch preset is best for faces vs. buildings?",
+      "answer": "Classic Sketch (0.08 detail, 1.30× darkness) balances portraits and everyday scenes, while Light Architectural (0.05 detail, 0.90× darkness) preserves crisp building edges without heavy shading."
+    },
+    {
+      "question": "Does the Pencil Sketch tool upload my footage to a server?",
+      "answer": "No. ClipSafe processes every frame locally in your browser via FFmpeg.wasm so your files never leave your device."
+    },
+    {
+      "question": "Can I tweak the sliders after selecting a preset?",
+      "answer": "Yes. Each preset configures Line Detail and Pencil Darkness as a starting point, and the live status bar updates immediately as you fine-tune."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pencil-sketch",
+    "/guides/add-cartoon-cel-shade-effect-to-video-online-privately",
+    "/guides/convert-video-to-animated-png-apng-online-privately",
+    "/tools"
+  ]
+}

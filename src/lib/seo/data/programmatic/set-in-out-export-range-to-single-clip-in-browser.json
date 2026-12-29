@@ -1,0 +1,73 @@
+{
+  "path": "/guides/set-in-out-export-range-to-single-clip-in-browser",
+  "routeType": "guides",
+  "slug": "set-in-out-export-range-to-single-clip-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/export-clip-section-in-out-range-browser",
+  "secondaryCtaLabel": "In/Out Export Range Guide",
+  "title": "Set In/Out Export Range to a Single Clip in Browser Video Editor | ClipSafe",
+  "description": "Snap your timeline In and Out export markers to any selected clip's exact start and end in one undoable click—for instant clip-only review loops and targeted MP4/WebM exports with zero uploads.",
+  "h1": "Set Your In/Out Export Range to a Single Clip in One Click",
+  "subtitle": "Isolate any timeline clip for looped playback or single-clip export with the undoable Set In/Out Range button in ClipSafe's Inspector—100% locally in your browser.",
+  "directAnswer": "Select any clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Set In/Out Range. ClipSafe snaps both the timeline In and Out points to that clip's exact start and end timestamps in a single undoable action, ready for loop playback or In/Out range export.",
+  "sourceFormat": "Multi-Clip Timeline Sequence in Browser Video Editor",
+  "targetFormat": "Targeted Single-Clip MP4, WebM, MP3, or WAV Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Clip Range Selection",
+      "from": "Manually scrubbing to a clip's start, pressing I, scrubbing to its end, and pressing O",
+      "to": "Single-click Set In/Out Range button in Inspector Timing & Trim sets both markers with millisecond accuracy"
+    },
+    {
+      "aspect": "Single-Step Undo & Screen-Reader Feedback",
+      "from": "Losing your previous In/Out export bounds with no way to revert",
+      "to": "Recorded as a single undoable history snapshot (Ctrl/Cmd+Z) with a polite live announcement of the clip name and range"
+    },
+    {
+      "aspect": "Instant Loop Review & Export",
+      "from": "Exporting the full timeline just to preview or deliver one highlight segment",
+      "to": "Pairs directly with Loop Playback and Export In/Out Range in the Export Modal—100% locally via FFmpeg.wasm"
+    }
+  ],
+  "pitfalls": [
+    "After setting the In/Out range to a clip, enable Export In/Out Range in the Export Modal to render only that clip's span.",
+    "Press Alt+X anytime to clear the In/Out range and return to exporting the full timeline.",
+    "Clicking Set In/Out Range again when the range already matches the clip is a safe no-op that does not clutter your undo history."
+  ],
+  "howTo": [
+    {
+      "name": "Select your target clip on the timeline",
+      "text": "Click any video, audio, image, or text clip in /editor to open its Inspector panel."
+    },
+    {
+      "name": "Click Set In/Out Range in Timing & Trim",
+      "text": "Next to Jump to Start and Jump to End, click Set In/Out Range to snap In and Out points to the clip's boundaries."
+    },
+    {
+      "name": "Loop-review or export the range locally",
+      "text": "Toggle loop playback to inspect the clip or open Export to render just the In/Out range with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Set In/Out Range if I already had a custom export range?",
+      "answer": "Yes. Set In/Out Range pushes a single history snapshot, so pressing Ctrl/Cmd+Z immediately restores your previous In and Out points."
+    },
+    {
+      "question": "Does Set In/Out Range modify or trim the clip itself?",
+      "answer": "No. It is completely non-destructive and only sets the timeline's In and Out range markers."
+    },
+    {
+      "question": "Does exporting an In/Out range upload my project?",
+      "answer": "Never. ClipSafe renders exports 100% locally in your browser using FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-clip-section-in-out-range-browser",
+    "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges",
+    "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline"
+  ]
+}

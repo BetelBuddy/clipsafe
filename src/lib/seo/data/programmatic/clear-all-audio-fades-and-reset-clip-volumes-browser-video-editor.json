@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+  "routeType": "guides",
+  "slug": "clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/select-muted-clips-in-browser-video-editor",
+  "secondaryCtaLabel": "Select Muted Clips Guide",
+  "title": "Clear All Audio Fades & Reset Clip Volumes in Browser Editor | ClipSafe",
+  "description": "Remove audio fade-ins/fade-outs or reset every unlocked clip's volume back to 100% in a single undoable click inside ClipSafe—skipping locked tracks with zero uploads.",
+  "h1": "Clear All Audio Fades & Reset All Clip Volumes in One Click",
+  "subtitle": "Clean up rough-cut audio fades and inconsistent per-clip gain tweaks across multi-track timelines in a single undoable snapshot while keeping locked tracks completely untouched—100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Audio Fades or Reset All Clip Volumes. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Audio Fades or Uneven Clip Volumes",
+  "targetFormat": "Clean 100% Unity-Gain Sequence Ready for Final Mixing (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Rough-Cut Audio Fades",
+      "from": "Selecting each audio or video clip individually to zero out Fade In and Fade Out sliders",
+      "to": "Click Clear All Audio Fades once in the Editor Tools menu to reset fadeIn and fadeOut to 0s across all unlocked clips in one undoable step"
+    },
+    {
+      "aspect": "Resetting Per-Clip Volume Gain",
+      "from": "Hunting through dozens of clips to find lowered or boosted gain levels before final mastering",
+      "to": "Click Reset All Clip Volumes once to restore 100% (1.0x) unity gain across every modified unlocked clip"
+    },
+    {
+      "aspect": "Locked-Track Safety & Conditional Menu",
+      "from": "Destructive global resets that overwrite locked music beds or clutter the menu when audio is already clean",
+      "to": "Both items appear only when matching unlocked clips exist, skip locked tracks, and undo cleanly with Ctrl/Cmd+Z"
+    }
+  ],
+  "pitfalls": [
+    "Clear All Audio Fades only appears in the Editor Tools overflow menu when at least one unlocked clip has a non-zero Fade In or Fade Out.",
+    "Reset All Clip Volumes only appears when at least one unlocked clip has volume different from 100% (1.0x).",
+    "Lock your background music or sound-effects track before running bulk audio cleanup so its ducked volume and fades stay preserved."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks you want to protect",
+      "text": "Toggle the Lock icon on any track whose ducked music volume or custom audio fades must remain untouched."
+    },
+    {
+      "name": "Open the Editor Tools overflow menu",
+      "text": "Click the Editor Tools menu in ClipSafe's top toolbar to reveal conditional bulk audio cleanup actions for your timeline."
+    },
+    {
+      "name": "Run Clear All Audio Fades or Reset All Clip Volumes",
+      "text": "Click either action to clean up all unlocked clips in one undoable snapshot. Press Ctrl/Cmd+Z anytime to restore the previous audio settings at once."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Clear All Audio Fades or Reset All Clip Volumes in one step?",
+      "answer": "Yes. Both actions push a single undo snapshot before modifying clips, so pressing Ctrl/Cmd+Z once restores every previous fade or clip volume."
+    },
+    {
+      "question": "Do these bulk audio actions affect locked tracks?",
+      "answer": "No. Clips on locked tracks are always skipped and retain their exact fadeIn, fadeOut, and volume settings."
+    },
+    {
+      "question": "Does Reset All Clip Volumes change track mixer faders?",
+      "answer": "No. Reset All Clip Volumes resets per-clip volume to 100% while leaving track-level mixer volumes untouched (use Reset Track Volumes for track faders)."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-muted-clips-in-browser-video-editor",
+    "/guides/clear-all-transitions-and-reset-transforms-browser-video-editor",
+    "/guides/quick-clip-volume-presets-browser-video-editor"
+  ]
+}

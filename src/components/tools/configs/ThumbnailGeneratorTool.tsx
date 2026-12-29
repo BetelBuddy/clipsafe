@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { FORMAT_SOCIAL_CONFIGS } from '@/lib/toolConfigs/formatSocial';
 
-const config = getToolConfig('ThumbnailGeneratorTool');
+const config = FORMAT_SOCIAL_CONFIGS.ThumbnailGeneratorTool;
 
 export default function ThumbnailGeneratorTool() {
   return <GenericFilterTool config={config} />;

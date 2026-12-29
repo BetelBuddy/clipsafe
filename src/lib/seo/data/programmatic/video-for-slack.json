@@ -1,0 +1,64 @@
+{
+  "path": "/compress/video-for-slack",
+  "routeType": "compress",
+  "slug": "video-for-slack",
+  "toolKind": "compress",
+  "defaultPreset": "balanced",
+  "title": "Compress Video for Slack (Fast Local Compression, No Upload) | ClipSafe",
+  "description": "Compress screen recordings and product demos for fast Slack sharing without uploading confidential company footage to external servers. 100% in-browser.",
+  "h1": "Compress Video for Slack Privately",
+  "subtitle": "Shrink bug reports, product demos, and Loom-style screen recordings for instant Slack playback—with zero uploads.",
+  "directAnswer": "Drop your screen recording into ClipSafe above with the 'Balanced' (~60% smaller) or 'Social Media' (~75% smaller) preset selected and click Compress. Your internal company video is compressed locally in your browser via FFmpeg.wasm without ever leaving your laptop.",
+  "sourceFormat": "Raw Screen Recording",
+  "targetFormat": "Slack-Ready H.264 MP4",
+  "comparison": [
+    {
+      "aspect": "Slack Playback",
+      "from": "Slow uploads & buffering on large raw captures",
+      "to": "Instant upload and smooth inline playback in channels"
+    },
+    {
+      "aspect": "Company Security",
+      "from": "Uploading internal screens to free converters violates IT policy",
+      "to": "100% local browser execution—zero external upload"
+    }
+  ],
+  "pitfalls": [
+    "macOS QuickTime screen recordings are saved as huge .mov files—compressing to H.264 MP4 shrinks them dramatically while keeping UI text crisp.",
+    "Use 'Balanced' (native resolution, CRF 28) when sharing code or small UI text so text stays readable."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your screen recording",
+      "text": "Drag your .mov, .mp4, or .webm recording into ClipSafe."
+    },
+    {
+      "name": "Keep Balanced preset for crisp UI text",
+      "text": "'Balanced' (~60% smaller, native resolution) keeps code and interfaces sharp."
+    },
+    {
+      "name": "Compress locally",
+      "text": "Click 'Compress Video'—zero data leaves your corporate laptop."
+    },
+    {
+      "name": "Drop into Slack",
+      "text": "Save the compressed .mp4 and share it in your Slack channel."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which compression preset keeps code and UI text readable in Slack?",
+      "answer": "Use 'Balanced' (native resolution, CRF 28) or 'Maximum Quality' (CRF 22) so text stays crisp without downscaling."
+    },
+    {
+      "question": "Does ClipSafe comply with strict company privacy policies?",
+      "answer": "Yes. Because ClipSafe runs 100% client-side in WebAssembly with zero file uploads, internal product demos never touch third-party servers."
+    }
+  ],
+  "relatedPaths": [
+    "/compress/video-for-email",
+    "/convert/mov-to-mp4",
+    "/is-it-safe",
+    "/no-upload"
+  ]
+}

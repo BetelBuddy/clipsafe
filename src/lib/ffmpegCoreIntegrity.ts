@@ -1,3 +1,5 @@
+export const FFMPEG_CORE_VERSION = '0.12.6';
+
 export interface FFmpegCoreAsset {
   readonly fileName: string;
   readonly relativePath: string;
@@ -5,8 +7,6 @@ export interface FFmpegCoreAsset {
   readonly sha256Hex: string;
   readonly sri: string;
 }
-
-export const FFMPEG_CORE_VERSION = '0.12.6';
 
 export const FFMPEG_CORE_ASSETS = {
   core: {

@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('FadeTool');
+const config = COLOR_FILTERS_CONFIGS.FadeTool;
 
 export default function FadeTool() {
   return <GenericFilterTool config={config} />;

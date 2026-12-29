@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-silky-60fps-slow-motion-video-presets-online-privately",
+  "routeType": "guides",
+  "slug": "create-silky-60fps-slow-motion-video-presets-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/slow-motion",
+  "ctaLabel": "Open Slow Motion Tool",
+  "secondaryCtaPath": "/guides/make-boomerang-loop-video-online-privately",
+  "secondaryCtaLabel": "Boomerang Loop Guide",
+  "title": "Create Silky 60fps Slow Motion Video with Presets Online Privately | ClipSafe",
+  "description": "Slow video to 0.25×, 0.5×, or 0.75× with optional 60fps optical frame blending, pitch-preserved audio, 4 one-click presets, and live output duration readouts—100% locally in your browser.",
+  "h1": "Create Silky 60fps Slow Motion Video with One-Click Presets",
+  "subtitle": "Pick from 4 curated slow-motion presets with optional 60fps frame blending and instant projected duration readouts—processed privately on your device with zero uploads.",
+  "directAnswer": "Open ClipSafe's Slow Motion tool (/app/slow-motion), drop in your clip locally, and select one of 4 accessible presets: Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25× (60fps frame-blended, muted), or Gentle 0.75×. ClipSafe previews the exact speed, frame-blending mode, audio setting, and projected output duration in a polite live status readout before encoding 100% locally via FFmpeg.wasm.",
+  "sourceFormat": "Standard 24fps, 30fps, or 60fps Video Clip (MP4, MOV, WebM)",
+  "targetFormat": "Smooth 0.25×–0.75× Slow-Motion Video with Optional 60fps Frame Blending (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Smoothness on 30fps Footage",
+      "from": "Choppy stuttered playback when slowing 30fps clips down to 0.5× or 0.25×",
+      "to": "Optional 60fps frame blending (fps=60 + tblend average) smooths motion transitions between stretched frames"
+    },
+    {
+      "aspect": "One-Click Presets & Duration Preview",
+      "from": "Manually calculating stretched duration and toggling FPS/audio flags before every export",
+      "to": "4 curated aria-pressed presets plus a live role=\"status\" readout showing projected output duration in seconds"
+    },
+    {
+      "aspect": "Privacy & Audio Sync",
+      "from": "Uploading personal sports or family footage to cloud slow-mo converters",
+      "to": "Chained FFmpeg atempo audio slowdown and video rendering run 100% offline in your browser"
+    }
+  ],
+  "pitfalls": [
+    "At 0.25× speed, output duration quadruples (e.g., a 5s clip becomes 20s) and audio sounds very deep—use Dramatic 0.25× (muted) when pairing with background music.",
+    "Enable 60fps frame blending when slowing 30fps footage, or keep native frames when your source clip was already recorded at 60fps or 120fps.",
+    "Trim long clips first in ClipSafe's Trim tool so you only slow down the exact action highlight."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip locally in Slow Motion",
+      "text": "Open /app/slow-motion and drop your video clip into ClipSafe—no upload or account needed."
+    },
+    {
+      "name": "Choose a Slow Motion preset",
+      "text": "Click Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25×, or Gentle 0.75× and check the live status readout for projected duration."
+    },
+    {
+      "name": "Export locally to your device",
+      "text": "Click Process to render the slow-motion clip via FFmpeg.wasm and download the finished MP4 or WebM immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I enable Smooth Frame Blending (60 fps)?",
+      "answer": "Enable 60 fps frame blending when slowing standard 24fps or 30fps clips down to 0.5× or 0.25× so FFmpeg blends intermediate frames for smoother perceived motion."
+    },
+    {
+      "question": "Does ClipSafe keep audio in sync when slowing video?",
+      "answer": "Yes. When Slow Down Audio is enabled, ClipSafe automatically chains FFmpeg atempo filters to slow the audio track proportionally while preserving pitch."
+    },
+    {
+      "question": "Does ClipSafe upload my video to create slow motion?",
+      "answer": "No. Slow-motion rendering, frame blending, and audio tempo processing run 100% locally in your browser via WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/slow-motion",
+    "/guides/make-slow-motion-video-in-browser-free",
+    "/guides/add-temporal-motion-blur-to-video-online-privately",
+    "/guides/make-boomerang-loop-video-online-privately"
+  ]
+}

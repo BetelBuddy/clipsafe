@@ -1,0 +1,73 @@
+{
+  "path": "/guides/nudge-and-sync-video-audio-clips-frame-by-frame",
+  "routeType": "guides",
+  "slug": "nudge-and-sync-video-audio-clips-frame-by-frame",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Frame-Accurate Editor",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Open Audio Sync / Delay Tool",
+  "title": "Nudge & Sync Video & Audio Clips Frame-by-Frame in Browser (Shortcuts) | ClipSafe",
+  "description": "Align multi-track video and audio clips with frame-accurate keyboard nudge shortcuts (Shift+, / Shift+. for ±1 frame, Alt+, / Alt+. for ±1s), track locks, and single-step undo—100% private.",
+  "h1": "Nudge & Sync Video and Audio Clips Frame-by-Frame in Your Browser",
+  "subtitle": "Fine-tune lip sync, B-roll timing, and sound effects with Shift+, / Shift+. (±1 frame) and Alt+, / Alt+. (±1 second) multi-clip nudging plus one-click Clear All Solos & Unmute All Tracks.",
+  "directAnswer": "ClipSafe's browser-based Multi-Track Editor (/editor) supports frame-accurate multi-clip nudging with keyboard shortcuts: select one or more clips on unlocked tracks and press Shift+, or Shift+. to nudge by ±1 frame (matched to your project's 24/25/30/60 FPS), or Alt+, / Alt+. to nudge by ±1 second, with automatic zero-clamping, locked-track protection, and single-step undo.",
+  "sourceFormat": "Multi-Track Video, Voiceover, Sound Effects & Overlay Clips",
+  "targetFormat": "Frame-Accurate Synchronized Timeline & Exported Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Micro-Timing Precision",
+      "from": "Zooming in and dragging clips with a mouse only to overshoot by several frames",
+      "to": "Tap Shift+, / Shift+. to nudge selected clips by exactly ±1 frame or Alt+, / Alt+. for ±1 second"
+    },
+    {
+      "aspect": "Multi-Clip & Locked-Track Safety",
+      "from": "Accidentally nudging a locked reference track or losing relative alignment across grouped clips",
+      "to": "Locked tracks are skipped automatically and all selected unlocked clips move together in a single undoable step"
+    },
+    {
+      "aspect": "Audio Monitoring Reset",
+      "from": "Hunting through collapsed tracks to find which track was left soloed or muted after syncing audio",
+      "to": "Use Clear All Solos and Unmute All Tracks in the Editor Tools menu to restore full mix monitoring in one click"
+    }
+  ],
+  "pitfalls": [
+    "Verify your project frame rate (24, 25, 30, or 60 FPS) in Project Settings so Shift+, / Shift+. nudges match your source footage cadence.",
+    "Clips already at 00:00.000 are clamped at zero and will not create empty undo snapshots when nudged backward.",
+    "Remember to clear any soloed audio tracks (Editor Tools -> Clear All Solos) before final export review."
+  ],
+  "howTo": [
+    {
+      "name": "Select the clips you want to align",
+      "text": "Open /editor and click (or Shift/Ctrl+Click) one or more clips on unlocked tracks. Lock reference tracks so they stay anchored."
+    },
+    {
+      "name": "Nudge by frame or second with keyboard shortcuts",
+      "text": "Press Shift+, or Shift+. to nudge selected clips backward or forward by 1 frame, or Alt+, / Alt+. to nudge by 1 second."
+    },
+    {
+      "name": "Audition sync and reset track solo/mute states",
+      "text": "Solo dialogue and camera audio tracks to verify crisp alignment, then click Clear All Solos or Unmute All Tracks from the Editor Tools menu."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What keyboard shortcuts nudge selected clips in ClipSafe?",
+      "answer": "Press Shift+, (<) or Shift+. (>) to nudge selected unlocked clips by -/+ 1 frame based on your project FPS, and Alt+, or Alt+. to nudge by -/+ 1 second."
+    },
+    {
+      "question": "Does nudging multiple clips respect locked tracks and undo?",
+      "answer": "Yes. Clips on locked tracks are never moved, and nudging multiple selected clips records a single undoable history snapshot so Ctrl/Cmd+Z reverses the entire nudge at once."
+    },
+    {
+      "question": "How do I quickly unmute or un-solo all tracks after audio syncing?",
+      "answer": "Open the Editor Tools overflow menu and click Clear All Solos or Unmute All Tracks—both actions are undoable with Ctrl/Cmd+Z."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/fix-audio-sync-delay-in-video-browser",
+    "/guides/split-all-video-and-audio-tracks-at-once-online",
+    "/guides/trim-video-frame-by-frame-in-browser"
+  ]
+}

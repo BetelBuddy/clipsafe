@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-mpg-or-divx-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-mpg-or-divx-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Convert Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Convert MPG or DivX to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+  "description": "Convert legacy MPEG-1/MPEG-2 (.mpg) and DivX / Xvid (.divx) video files to universal H.264/AAC MP4 directly in your browser using local FFmpeg.wasm. 100% private, zero uploads, works offline.",
+  "h1": "Convert MPG or DivX Video to MP4 Privately Offline",
+  "subtitle": "Modernize legacy .mpg camcorder clips and .divx archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
+  "directAnswer": "ClipSafe converts legacy .mpg (MPEG-1/MPEG-2) and .divx (DivX/Xvid MPEG-4) videos to universal H.264/AAC MP4 100% locally in your browser: open /app/convert, drop your .mpg or .divx file, pick the Universal MP4 (H.264) preset, and transcode privately offline with FFmpeg.wasm.",
+  "sourceFormat": "Legacy MPEG (.mpg) or DivX / Xvid (.divx) Video",
+  "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)",
+  "comparison": [
+    {
+      "aspect": "Modern Device Playback",
+      "from": ".mpg and .divx files fail to open in iPhone Photos, QuickTime, Chrome, or Slack",
+      "to": "Standards-compliant H.264/AAC MP4 (yuv420p + faststart) playable on iOS, macOS, Windows, Android, and every browser"
+    },
+    {
+      "aspect": "Archive & Family Tape Privacy",
+      "from": "Uploading digitized family camcorder .mpg tapes or personal .divx archives to third-party converter sites",
+      "to": "100% on-device FFmpeg.wasm conversion—your files never leave your computer and work offline"
+    },
+    {
+      "aspect": "Batch Queue & Chaining",
+      "from": "Hit with 100 MB upload caps or 2-files-per-day paywalls on cloud converters",
+      "to": "Local batch queue with Download All, Clear Completed, and one-click chaining into Trim, Compress, or Editor"
+    }
+  ],
+  "pitfalls": [
+    "Legacy .mpg files from DVD camcorders sometimes use interlaced MPEG-2 video; Universal MP4 (H.264, yuv420p) produces smooth progressive playback across modern screens.",
+    "Very old .divx files may contain MP3 or AC-3 audio streams—ClipSafe automatically transcodes audio to universal AAC inside MP4.",
+    "For multi-gigabyte archive clips, close other heavy browser tabs so WebAssembly has ample contiguous RAM."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your .mpg or .divx file into Convert Video",
+      "text": "Open /app/convert in ClipSafe and select one or more .mpg or .divx videos from your device—nothing is uploaded."
+    },
+    {
+      "name": "Select the Universal MP4 (H.264) preset",
+      "text": "Choose Universal MP4 (H.264) for maximum compatibility on iPhone, Mac, Windows, YouTube, and Discord."
+    },
+    {
+      "name": "Convert locally and download",
+      "text": "Click Convert to transcode offline via FFmpeg.wasm, then save your modern MP4 or continue directly into Trim, Compress, or the Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I convert .mpg and .divx videos to MP4 without installing desktop software?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm directly inside Chrome, Edge, Firefox, or Safari—no desktop installer or cloud upload required."
+    },
+    {
+      "question": "Will the converted MP4 play on iPhone, QuickTime, and Discord?",
+      "answer": "Yes. ClipSafe encodes H.264 video with yuv420p pixel format, AAC audio, and +faststart moov atom placement for instant playback everywhere."
+    },
+    {
+      "question": "Does ClipSafe impose file count limits or watermarks?",
+      "answer": "No. You can convert as many .mpg and .divx files as you need with zero watermarks and zero accounts."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/guides/convert-asf-or-rmvb-to-mp4-privately-offline",
+    "/guides/convert-avi-to-mp4-privately-offline",
+    "/guides/convert-mts-or-m2ts-to-mp4-privately-offline"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-short-clips-under-1-second-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-short-clips-under-1-second-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+  "secondaryCtaLabel": "Read Unmuted-Track & Online Media Selection Guide",
+  "title": "Delete Short Clips (≤1s) in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Clean up accidental micro-splits and stray flash frames (≤1s) across unlocked tracks in one undoable snapshot while protecting locked tracks—100% locally in your browser.",
+  "h1": "Delete Short Clips (≤1s) in Your Browser Video Editor in One Undoable Click",
+  "subtitle": "Left with stray sub-second fragments after splitting, trimming, or auto-cutting silences? Remove every unlocked short clip (≤1s) in a single undoable snapshot while keeping locked tracks safe.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Short Clips (≤1s) (N). ClipSafe deletes all unlocked clips with duration ≤ 1 second, skips locked tracks, cleans removed IDs from selection, recalculates project duration, and pushes one single undoable history snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.",
+  "sourceFormat": "Multi-Track Timeline Containing Accidental Sub-Second Micro-Splits & Flash Frames (≤1s)",
+  "targetFormat": "Clean Timeline with Short Fragments Removed and Single-Step Undo/Redo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Removing Stray Flash Frames",
+      "from": "Zooming in to maximum timeline scale to hunt down and delete tiny 0.2s–1.0s slivers one by one",
+      "to": "One-click Delete Short Clips (≤1s) (N) removes every unlocked short fragment instantly"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally wiping short stinger sound effects or title flashes on locked tracks",
+      "to": "Strictly skips locked tracks so intentionally locked stingers and markers stay untouched"
+    },
+    {
+      "aspect": "Single-Snapshot Undo / Redo",
+      "from": "Pressing Ctrl/Cmd+Z dozens of times after bulk cleanup",
+      "to": "One single undoable snapshot restores exact clips, selection, and timeline duration"
+    }
+  ],
+  "pitfalls": [
+    "If you have intentional sub-second stingers or flash transitions you want to keep, lock their track first before running Delete Short Clips (≤1s).",
+    "You can preview which clips qualify first by clicking Select Short Clips (≤1s) (N) in the same overflow menu.",
+    "Delete Short Clips (≤1s) (N) appears conditionally only when at least one unlocked clip with duration ≤ 1 second exists."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any tracks containing intentional short stingers",
+      "text": "Click the Lock icon on SFX or overlay tracks whose sub-second clips you want to preserve."
+    },
+    {
+      "name": "Preview or delete short clips from Editor Tools",
+      "text": "Open the Editor Tools overflow menu and optionally click Select Short Clips (≤1s) (N) to inspect them, then click Delete Short Clips (≤1s) (N)."
+    },
+    {
+      "name": "Undo or Redo in one step if needed",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted short clip, your prior selection, and exact timeline duration in a single undo step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Short Clips (≤1s) affect clips on locked tracks?",
+      "answer": "Never. Locked tracks are strictly skipped so your locked stingers, sound effects, and reference layers remain completely intact."
+    },
+    {
+      "question": "Can I undo Delete Short Clips (≤1s) in one click?",
+      "answer": "Yes. ClipSafe pushes exactly one undo snapshot before removing the clips, so Undo/Redo restores the exact clips, selection, and project duration."
+    },
+    {
+      "question": "What happens if there are no unlocked short clips?",
+      "answer": "The action cleanly returns 0 without pushing an undo snapshot or altering your timeline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+    "/guides/delete-clips-outside-in-out-range-browser-video-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor"
+  ]
+}

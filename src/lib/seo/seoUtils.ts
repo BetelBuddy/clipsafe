@@ -1,4 +1,4 @@
-import seoData from './seoData.json';
+import siteConfig from './data/site.json';
 import type { ToolCategory } from '@/lib/toolRegistry';
 
 export interface FAQItem {
@@ -22,25 +22,51 @@ export interface ComparisonRow {
   to: string;
 }
 
-export interface ProgrammaticPageDef {
+export type ProgrammaticRouteType = 'convert' | 'compress' | 'guides';
+
+export interface ProgrammaticPageSummary {
   path: string;
-  routeType: 'convert' | 'compress';
+  routeType: ProgrammaticRouteType;
   slug: string;
-  toolKind: 'convert' | 'compress' | 'gif';
-  defaultFormat?: string;
-  defaultPreset?: string;
   title: string;
   description: string;
   h1: string;
   subtitle: string;
-  directAnswer: string;
   sourceFormat: string;
   targetFormat: string;
+}
+
+export interface ProgrammaticPageDef extends ProgrammaticPageSummary {
+  toolKind: 'convert' | 'compress' | 'gif' | 'cta';
+  defaultFormat?: string;
+  defaultPreset?: string;
+  ctaPath?: string;
+  ctaLabel?: string;
+  secondaryCtaPath?: string;
+  secondaryCtaLabel?: string;
+  directAnswer: string;
   comparison: ComparisonRow[];
   pitfalls: string[];
   howTo: HowToStep[];
   faqs: FAQItem[];
   relatedPaths: string[];
+}
+
+export interface TrustPageSEOInput {
+  path: string;
+  title: string;
+  description: string;
+  h1?: string;
+  subtitle?: string;
+  howTo?: HowToStep[];
+  faqs?: FAQItem[];
+}
+
+export interface BuildTrustPageSEOOptions {
+  breadcrumbs: BreadcrumbItem[];
+  ogType?: 'website' | 'article';
+  howToName?: string;
+  howToDescription?: string;
 }
 
 export interface PageSEO {
@@ -68,10 +94,63 @@ export interface ToolMetadataInput {
   keywords: string[];
 }
 
-export const SITE_CONFIG = seoData.site;
-export const CORE_PAGES = seoData.corePages;
-export const TRUST_PAGES = seoData.trustPages;
-export const PROGRAMMATIC_PAGES = seoData.programmaticPages as ProgrammaticPageDef[];
+export const SITE_CONFIG = siteConfig;
+
+const programmaticPageModules = import.meta.glob<{ default: ProgrammaticPageDef }>(
+  './data/programmatic/*.json',
+);
+
+const PROGRAMMATIC_SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+const programmaticPageLoaders = new Map<
+  string,
+  () => Promise<{ default: ProgrammaticPageDef }>
+>(
+  Object.entries(programmaticPageModules).flatMap(([filePath, loader]) => {
+    const match = filePath.match(/^\.\/data\/programmatic\/([a-z0-9-]+)\.json$/);
+    return match && typeof loader === 'function' ? [[match[1], loader]] : [];
+  }),
+);
+
+export async function loadProgrammaticPage(
+  routeType: ProgrammaticRouteType,
+  slug: string,
+): Promise<ProgrammaticPageDef | undefined> {
+  if (!PROGRAMMATIC_SLUG_PATTERN.test(slug)) return undefined;
+  const loader = programmaticPageLoaders.get(slug);
+  if (typeof loader !== 'function') return undefined;
+  const mod = await loader();
+  const page = mod.default;
+  if (!page || page.routeType !== routeType) return undefined;
+  return page;
+}
+
+export function buildTrustPageSEO(
+  pageData: TrustPageSEOInput,
+  options: BuildTrustPageSEOOptions,
+): PageSEO {
+  const seo: PageSEO = {
+    path: pageData.path,
+    title: pageData.title,
+    description: pageData.description,
+    ogType: options.ogType ?? 'article',
+    breadcrumbs: options.breadcrumbs,
+  };
+
+  if (pageData.howTo && pageData.howTo.length > 0) {
+    seo.howTo = {
+      name: options.howToName ?? pageData.h1 ?? pageData.title,
+      description: options.howToDescription ?? pageData.subtitle ?? pageData.description,
+      steps: pageData.howTo,
+    };
+  }
+
+  if (pageData.faqs && pageData.faqs.length > 0) {
+    seo.faqs = pageData.faqs;
+  }
+
+  return seo;
+}
 
 export const ROBOTS_DIRECTIVE =
   'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -117,7 +196,7 @@ export function buildWebSiteSchema(): Record<string, unknown> {
 
 export function buildWebApplicationSchema(
   name = SITE_CONFIG.name,
-  description = CORE_PAGES.home.description,
+  description = SITE_CONFIG.tagline,
   url = `${SITE_CONFIG.url}/`,
 ): Record<string, unknown> {
   return {
@@ -138,11 +217,15 @@ export function buildWebApplicationSchema(
     },
     featureList: [
       '100% browser-based video processing via FFmpeg.wasm',
+      'Zero-key on-device Whisper auto-captions (self-hosted /onnx/ WebAssembly + WebGPU q8) + optional Cloud BYOK with explicit per-provider consent',
+      'Native FFmpeg xfade clip transitions with live CSS preview and clickable timeline seam badges',
+      'Interactive on-canvas text editing (drag, resize, keyboard nudge, double-click inline editing)',
+      'SmartCrop Auto-Reframe (9:16 TikTok/Reels/Shorts, 1:1 square, 4:5 Instagram feed) with post-crop ASS caption burn-in',
+      'Full NLE track controls (track lock guards, mute/solo/visibility in preview & export, track reordering, unified IndexedDB autosave)',
       'Zero file uploads — media never leaves your device',
-      'No account or sign-up required',
-      'No watermarks on exported videos',
-      'Works offline once loaded',
-      '200+ specialized video and audio tools',
+      'No account or sign-up required; zero watermarks on exports',
+      'WCAG 2.2 AA accessible & ultra-lightweight offline PWA (~446 KiB app-shell precache)',
+      '200+ specialized video and audio tools + Video Link Studio',
     ],
     publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
   };
@@ -348,13 +431,6 @@ export function getToolAEOContent(tool: ToolMetadataInput): ToolAEOContent {
     faqs,
     categoryLabel,
   };
-}
-
-export function getProgrammaticPageBySlug(
-  routeType: 'convert' | 'compress',
-  slug: string,
-): ProgrammaticPageDef | undefined {
-  return PROGRAMMATIC_PAGES.find((p) => p.routeType === routeType && p.slug === slug);
 }
 
 export function getProgrammaticPageSEO(page: ProgrammaticPageDef): PageSEO {

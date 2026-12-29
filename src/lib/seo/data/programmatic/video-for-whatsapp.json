@@ -1,0 +1,64 @@
+{
+  "path": "/compress/video-for-whatsapp",
+  "routeType": "compress",
+  "slug": "video-for-whatsapp",
+  "toolKind": "compress",
+  "defaultPreset": "social",
+  "title": "Compress Video for WhatsApp Free (Under 16MB, No Upload) | ClipSafe",
+  "description": "Compress large videos for WhatsApp without losing clarity or uploading private clips to third-party servers. Free, local H.264 MP4 compression in your browser.",
+  "h1": "Compress Video for WhatsApp Privately",
+  "subtitle": "Shrink videos for fast WhatsApp sharing with sharp 720p H.264 quality—zero server uploads.",
+  "directAnswer": "Drop your video into ClipSafe above with the 'Social Media' preset (720p H.264, ~75% smaller) selected and click Compress. FFmpeg.wasm shrinks your clip locally in your browser so it sends cleanly on WhatsApp without exposing personal videos to cloud servers.",
+  "sourceFormat": "Large Camera Video",
+  "targetFormat": "WhatsApp-Ready MP4",
+  "comparison": [
+    {
+      "aspect": "WhatsApp Inline Limit",
+      "from": "Auto-trimmed or heavily degraded by WhatsApp",
+      "to": "Clean 720p H.264 MP4 ready for fast sending"
+    },
+    {
+      "aspect": "Privacy",
+      "from": "Cloud compressors store personal videos on remote servers",
+      "to": "100% local in-browser processing—zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "WhatsApp heavily re-compresses oversized videos if sent as media; pre-compressing to clean 720p H.264 gives faster sends and better control.",
+    "Always export as H.264 MP4 with AAC audio so both iPhone and Android recipients play it seamlessly."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video",
+      "text": "Select your phone or camera video—it stays on your device."
+    },
+    {
+      "name": "Keep Social Media preset",
+      "text": "720p H.264 (~75% smaller) is pre-selected for WhatsApp."
+    },
+    {
+      "name": "Compress in-browser",
+      "text": "Click 'Compress Video' to shrink it locally."
+    },
+    {
+      "name": "Send on WhatsApp",
+      "text": "Download the smaller .mp4 and share immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What video format works best for WhatsApp?",
+      "answer": "MP4 with H.264 video and AAC audio at 720p resolution is the gold standard for reliable WhatsApp playback on both iOS and Android."
+    },
+    {
+      "question": "Are my personal videos uploaded when compressing?",
+      "answer": "Never. ClipSafe compresses your video locally in browser memory using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/compress/video-for-discord",
+    "/compress/video-for-email",
+    "/convert/mov-to-mp4",
+    "/app/compress"
+  ]
+}

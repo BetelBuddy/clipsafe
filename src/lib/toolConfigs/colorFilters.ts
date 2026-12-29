@@ -1,17 +1,24 @@
 import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
 import { buildPosterizeFilter, ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
 import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import {
+  clampNum,
+  EVEN_SCALE_FILTER,
+  sanitizeOption,
+  withEvenDimensions,
+} from './videoFilterHelpers';
 
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
     title: 'Blur Video',
-    description: 'Apply smooth Gaussian or Box blur with real-time live preview.',
+    description: 'Apply smooth Gaussian, Box, or directional motion blur with real-time live preview.',
     params: [
       { id: 'type', label: 'Blur Algorithm', type: 'select', defaultValue: 'gblur', options: [
         { label: 'Gaussian Blur (Smooth)', value: 'gblur' },
         { label: 'Box Blur (Fast)', value: 'boxblur' },
         { label: 'Horizontal Motion Blur', value: 'hblur' },
+        { label: 'Vertical Motion Blur', value: 'vblur' },
       ] },
       { id: 'intensity', label: 'Blur Strength', type: 'slider', defaultValue: 6, min: 1, max: 30, step: 1, unit: 'px' },
       QUALITY_CRF_PARAM,
@@ -19,18 +26,43 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Soft Focus', values: { type: 'gblur', intensity: 3 } },
-      { label: 'Privacy Heavy', values: { type: 'boxblur', intensity: 18 } },
-      { label: 'Dreamy Glow', values: { type: 'gblur', intensity: 10 } },
+      { label: 'Privacy Blur', values: { type: 'gblur', intensity: 12 } },
+      { label: 'Heavy Censorship', values: { type: 'boxblur', intensity: 24 } },
+      { label: 'Background Bokeh', values: { type: 'gblur', intensity: 8 } },
     ],
-    getPreviewStyle: (p) => ({ filter: `blur(${Math.min(18, Number(p.intensity) * 0.6)}px)` }),
+    getLiveStatus: (p) => {
+      const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
+      const intensity = clampNum(p.intensity, 6, 1, 30, 1);
+      const algoLabel =
+        type === 'boxblur'
+          ? 'Box Blur'
+          : type === 'hblur'
+            ? 'Horizontal Motion Blur'
+            : type === 'vblur'
+              ? 'Vertical Motion Blur'
+              : 'Gaussian Blur';
+      const strengthTier =
+        intensity <= 4
+          ? 'Soft Focus'
+          : intensity <= 10
+            ? 'Background Bokeh'
+            : intensity <= 18
+              ? 'Privacy Blur'
+              : 'Heavy Censorship';
+      return `${algoLabel} · Strength: ${intensity}px (${strengthTier})`;
+    },
+    getPreviewStyle: (p) => ({ filter: `blur(${Math.min(18, clampNum(p.intensity, 6, 1, 30, 1) * 0.6)}px)` }),
     buildArgs: (p, ext) => {
-      const r = Math.max(1, Number(p.intensity) || 6);
-      const vf = p.type === 'boxblur'
-        ? `boxblur=${r}:1`
-        : p.type === 'hblur'
+      const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
+      const r = clampNum(p.intensity, 6, 1, 30, 1);
+      const vf = type === 'boxblur'
+        ? `boxblur=luma_radius=min(${Math.round(r)}\\,min(w\\,h)/2-1):luma_power=1`
+        : type === 'hblur'
         ? `gblur=sigma=${r}:sigmaV=0.5`
+        : type === 'vblur'
+        ? `gblur=sigma=0.5:sigmaV=${r}`
         : `gblur=sigma=${r}`;
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'blurred' });
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'blurred' });
     },
   },
 
@@ -49,13 +81,28 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
+      { label: 'Subtle Clarity', values: { intensity: 0.5, radius: '3' } },
       { label: 'Crisp Web', values: { intensity: 0.9, radius: '3' } },
       { label: 'Punchy', values: { intensity: 1.8, radius: '5' } },
       { label: 'Ultra Detail', values: { intensity: 2.8, radius: '7' } },
     ],
+    getLiveStatus: (p) => {
+      const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
+      const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
+      const tier =
+        amount <= 0.65
+          ? 'Subtle Clarity'
+          : amount <= 1.35
+            ? 'Crisp Web'
+            : amount <= 2.3
+              ? 'Punchy'
+              : 'Ultra Detail';
+      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${r}×${r} (${tier})`;
+    },
     buildArgs: (p, ext) => {
-      const r = Number(p.radius) || 5;
-      const vf = `unsharp=${r}:${r}:${p.intensity}:${r}:${r}:0`;
+      const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
+      const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
+      const vf = withEvenDimensions(`unsharp=${r}:${r}:${amount}:${r}:${r}:0`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'sharpened' });
     },
   },
@@ -63,21 +110,53 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   DenoiseTool: {
     id: 'denoise',
     title: 'Denoise Video',
-    description: 'Reduce low-light sensor noise and compression grain using 3D spatial-temporal denoising (hqdn3d).',
+    description: 'Reduce low-light sensor noise and compression grain using fast 3D denoising (hqdn3d) or high-quality Non-Local Means (nlmeans).',
     params: [
-      { id: 'lumaSpatial', label: 'Spatial Luma Denoise', type: 'slider', defaultValue: 4, min: 0, max: 16, step: 0.5 },
-      { id: 'chromaSpatial', label: 'Spatial Chroma Denoise', type: 'slider', defaultValue: 3, min: 0, max: 16, step: 0.5 },
-      { id: 'lumaTemporal', label: 'Temporal Smoothness', type: 'slider', defaultValue: 6, min: 0, max: 20, step: 0.5 },
+      { id: 'method', label: 'Denoise Algorithm', type: 'select', defaultValue: 'hqdn3d', options: [
+        { label: 'Fast 3D Spatial-Temporal (hqdn3d)', value: 'hqdn3d' },
+        { label: 'High-Quality Non-Local Means (nlmeans)', value: 'nlmeans' },
+      ] },
+      { id: 'lumaSpatial', label: 'Spatial Luma Denoise', type: 'slider', defaultValue: 4, min: 0.5, max: 16, step: 0.5 },
+      { id: 'chromaSpatial', label: 'Spatial Chroma Denoise (hqdn3d)', type: 'slider', defaultValue: 3, min: 0, max: 16, step: 0.5 },
+      { id: 'lumaTemporal', label: 'Temporal Smoothness (hqdn3d)', type: 'slider', defaultValue: 6, min: 0, max: 20, step: 0.5 },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'Light Clean', values: { lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 } },
-      { label: 'Balanced', values: { lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 } },
-      { label: 'Heavy Low-Light', values: { lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
+      { label: 'Light Clean', values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 } },
+      { label: 'Balanced 3D', values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 } },
+      { label: 'Heavy Low-Light', values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
+      { label: 'Studio NL-Means', values: { method: 'nlmeans', lumaSpatial: 5 } },
     ],
+    getLiveStatus: (p) => {
+      const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
+      const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 1);
+      if (method === 'nlmeans') {
+        const strength = clampNum(ls * 1.2, 4.8, 1, 20, 1);
+        const tier = strength <= 4 ? 'Gentle NL-Means' : strength <= 8 ? 'Studio NL-Means' : 'Strong NL-Means';
+        return `Non-Local Means (nlmeans) · Strength: ${strength.toFixed(1)} (${tier})`;
+      }
+      const cs = clampNum(p.chromaSpatial, 3, 0, 16, 1);
+      const lt = clampNum(p.lumaTemporal, 6, 0, 20, 1);
+      const tier =
+        ls <= 2.5
+          ? 'Light Clean'
+          : ls <= 6
+            ? 'Balanced 3D'
+            : 'Heavy Low-Light';
+      return `3D Spatial-Temporal (hqdn3d) · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier})`;
+    },
     buildArgs: (p, ext) => {
-      const vf = `hqdn3d=${p.lumaSpatial}:${p.chromaSpatial}:${p.lumaTemporal}:${Number(p.lumaTemporal) * 0.75}`;
+      const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
+      const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 2);
+      if (method === 'nlmeans') {
+        const strength = clampNum(ls * 1.2, 4.8, 1, 20, 2);
+        return buildVideoFilterArgs(withEvenDimensions(`nlmeans=s=${strength}:p=5:r=9`), p, ext, { prefix: 'denoised' });
+      }
+      const cs = clampNum(p.chromaSpatial, 3, 0, 16, 2);
+      const lt = clampNum(p.lumaTemporal, 6, 0, 20, 2);
+      const ct = Number((lt * 0.75).toFixed(2));
+      const vf = withEvenDimensions(`hqdn3d=${ls}:${cs}:${lt}:${ct}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'denoised' });
     },
   },
@@ -87,7 +166,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     title: 'Vignette',
     description: 'Add cinematic darkened edges to focus attention toward the center of the frame.',
     params: [
-      { id: 'angle', label: 'Vignette Strength', type: 'slider', defaultValue: 0.5, min: 0.1, max: 1.4, step: 0.05 },
+      { id: 'angle', label: 'Vignette Strength', type: 'slider', defaultValue: 0.5, min: 0.1, max: 1.4, step: 0.05, unit: 'rad' },
       { id: 'mode', label: 'Vignette Mode', type: 'select', defaultValue: 'forward', options: [
         { label: 'Darken Edges (Classic)', value: 'forward' },
         { label: 'Brighten Edges (Reverse)', value: 'backward' },
@@ -97,10 +176,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Subtle Film', values: { angle: 0.35, mode: 'forward' } },
+      { label: 'Cinema Focus', values: { angle: 0.6, mode: 'forward' } },
       { label: 'Dramatic', values: { angle: 0.85, mode: 'forward' } },
       { label: 'Bright Halo', values: { angle: 0.5, mode: 'backward' } },
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`vignette=angle=${p.angle}:mode=${p.mode}`, p, ext, { prefix: 'vignette' }),
+    getLiveStatus: (p) => {
+      const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 2);
+      const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');
+      const modeLabel = mode === 'backward' ? 'Brighten Edges' : 'Darken Edges';
+      const tier =
+        mode === 'backward'
+          ? 'Bright Halo'
+          : angle <= 0.45
+            ? 'Subtle Film'
+            : angle <= 0.72
+              ? 'Cinema Focus'
+              : 'Dramatic';
+      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier})`;
+    },
+    buildArgs: (p, ext) => {
+      const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 3);
+      const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');
+      return buildVideoFilterArgs(withEvenDimensions(`vignette=angle=${angle}:mode=${mode}`), p, ext, { prefix: 'vignette' });
+    },
   },
 
   FadeTool: {
@@ -119,22 +217,49 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Quick Black (0.5s)', values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true } },
+      { label: 'Cinema Black (1.5s)', values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true } },
+      { label: 'White Flash (1.0s)', values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true } },
+      { label: 'Fade Out Only (2.0s)', values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
+      const d = clampNum(p.duration, 1.5, 0.2, 8, 1);
+      const rawColor = String(p.color ?? '#000000').trim().toLowerCase();
+      const colorLabel =
+        rawColor === '#000000' || rawColor === 'black'
+          ? 'Black'
+          : rawColor === '#ffffff' || rawColor === 'white'
+            ? 'White'
+            : sanitizeColor(rawColor, 'black');
+      const modeLabel =
+        type === 'in'
+          ? 'Fade In Only'
+          : type === 'out'
+            ? 'Fade Out Only'
+            : 'Fade In & Out';
+      const audioLabel = p.fadeAudio ? 'Audio Synced' : 'Video Only';
+      const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
+      return `${modeLabel} · ${d.toFixed(1)}s · Color: ${colorLabel} · ${audioLabel}${durationNote}`;
+    },
     buildArgs: (p, ext, ctx) => {
-      const d = Number(p.duration) || 1.5;
+      const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
+      const d = clampNum(p.duration, 1.5, 0.2, 8, 2);
       const total = Math.max(d * 2, ctx?.duration || 10);
       const outStart = Math.max(0, Number((total - d).toFixed(2)));
       const color = sanitizeColor(String(p.color), 'black');
       const vParts: string[] = [];
       const aParts: string[] = [];
-      if (p.type === 'in' || p.type === 'both') {
+      if (type === 'in' || type === 'both') {
         vParts.push(`fade=t=in:st=0:d=${d}:color=${color}`);
         aParts.push(`afade=t=in:st=0:d=${d}`);
       }
-      if (p.type === 'out' || p.type === 'both') {
+      if (type === 'out' || type === 'both') {
         vParts.push(`fade=t=out:st=${outStart}:d=${d}:color=${color}`);
         aParts.push(`afade=t=out:st=${outStart}:d=${d}`);
       }
-      return buildVideoFilterArgs(vParts.join(','), p, ext, {
+      return buildVideoFilterArgs(withEvenDimensions(vParts.join(',')), p, ext, {
         audioArgs: p.fadeAudio ? ['-af', aParts.join(',')] : undefined,
         prefix: 'faded',
       });
@@ -143,33 +268,39 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
 
   VintageTool: {
     id: 'vintage',
-    title: 'Vintage Film',
-    description: 'Classic retro look combining warm tonal shift, film grain, and vignette.',
+    title: 'Vintage Film / VHS',
+    description: 'Classic retro look combining warm tonal shift, film grain, vignette, and optional VHS scanlines.',
     params: [
       { id: 'intensity', label: 'Vintage Warmth', type: 'slider', defaultValue: 0.7, min: 0.1, max: 1, step: 0.05 },
       { id: 'grain', label: 'Film Grain', type: 'slider', defaultValue: 12, min: 0, max: 40, step: 2 },
       { id: 'vignette', label: 'Edge Vignette', type: 'slider', defaultValue: 0.45, min: 0, max: 1.2, step: 0.05 },
+      { id: 'vhsScanlines', label: 'Retro VHS Scanlines', type: 'toggle', defaultValue: false },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: '70s Super 8', values: { intensity: 0.85, grain: 22, vignette: 0.65 } },
-      { label: 'Soft Nostalgia', values: { intensity: 0.5, grain: 8, vignette: 0.3 } },
-      { label: 'Faded Polaroid', values: { intensity: 0.9, grain: 14, vignette: 0.5 } },
+      { label: '70s Super 8', values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false } },
+      { label: '80s VHS Tape', values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true } },
+      { label: 'Soft Nostalgia', values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false } },
+      { label: 'Faded Polaroid', values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false } },
     ],
-    getPreviewStyle: (p) => ({
-      filter: `sepia(${Number(p.intensity) * 0.65}) contrast(1.06) saturate(${1 - Number(p.intensity) * 0.25})`,
-    }),
+    getPreviewStyle: (p) => {
+      const k = clampNum(p.intensity, 0.7, 0.1, 1, 2);
+      return { filter: `sepia(${(k * 0.65).toFixed(2)}) contrast(1.06) saturate(${(1 - k * 0.25).toFixed(2)})` };
+    },
     buildArgs: (p, ext) => {
-      const k = Number(p.intensity) || 0.7;
+      const k = clampNum(p.intensity, 0.7, 0.1, 1, 2);
+      const grain = Math.round(clampNum(p.grain, 12, 0, 40, 0));
+      const vig = clampNum(p.vignette, 0.45, 0, 1.2, 2);
       const sat = (1 - k * 0.35).toFixed(2);
       const parts = [
         `eq=saturation=${sat}:gamma=${(1 + k * 0.12).toFixed(2)}:contrast=1.06`,
         `colorbalance=rs=${(k * 0.18).toFixed(2)}:gs=${(-k * 0.04).toFixed(2)}:bs=${(-k * 0.18).toFixed(2)}`,
       ];
-      if (Number(p.grain) > 0) parts.push(`noise=alls=${p.grain}:allf=t`);
-      if (Number(p.vignette) > 0) parts.push(`vignette=angle=${p.vignette}`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'vintage' });
+      if (grain > 0) parts.push(`noise=alls=${grain}:allf=t`);
+      if (p.vhsScanlines) parts.push('drawgrid=h=4:t=1:c=black@0.22');
+      if (vig > 0) parts.push(`vignette=angle=${vig}`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'vintage' });
     },
   },
 
@@ -185,17 +316,37 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
       { label: 'Clean Classic', values: { contrast: 1.1, brightness: 0, grain: 0 } },
+      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
       { label: 'Silver Halide', values: { contrast: 1.3, brightness: 0.02, grain: 18 } },
+      { label: 'Soft Documentary', values: { contrast: 0.95, brightness: 0.04, grain: 6 } },
     ],
+    getLiveStatus: (p) => {
+      const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
+      const brightness = clampNum(p.brightness, 0, -0.3, 0.3, 2);
+      const grain = Math.round(clampNum(p.grain, 0, 0, 30, 0));
+      const sign = brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2);
+      const profile =
+        contrast >= 1.45
+          ? 'Noir High Contrast'
+          : grain >= 14
+            ? 'Silver Halide'
+            : contrast <= 1.0
+              ? 'Soft Documentary'
+              : 'Clean Classic';
+      const grainLabel = grain > 0 ? `Grain: ${grain}` : 'Grain: Off';
+      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel}`;
+    },
     getPreviewStyle: (p) => ({
-      filter: `grayscale(1) contrast(${p.contrast}) brightness(${1 + Number(p.brightness)})`,
+      filter: `grayscale(1) contrast(${clampNum(p.contrast, 1.15, 0.5, 2.2, 2)}) brightness(${(1 + clampNum(p.brightness, 0, -0.3, 0.3, 2)).toFixed(2)})`,
     }),
     buildArgs: (p, ext) => {
-      const parts = [`eq=saturation=0:contrast=${p.contrast}:brightness=${p.brightness}`];
-      if (Number(p.grain) > 0) parts.push(`noise=alls=${p.grain}:allf=t`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'bw' });
+      const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
+      const brightness = clampNum(p.brightness, 0, -0.3, 0.3, 3);
+      const grain = Math.round(clampNum(p.grain, 0, 0, 30, 0));
+      const parts = [`eq=saturation=0:contrast=${contrast}:brightness=${brightness}`];
+      if (grain > 0) parts.push(`noise=alls=${grain}:allf=t`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'bw' });
     },
   },
 
@@ -212,11 +363,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Left → Right Mirror', values: { direction: 'left-right', crf: 22 } },
+      { label: 'Top → Bottom Reflection', values: { direction: 'top-bottom', crf: 22 } },
+      { label: '4-Way Kaleidoscope', values: { direction: 'quad', crf: 22 } },
+      { label: 'Crisp Master Quad', values: { direction: 'quad', crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
+      const crf = Math.round(clampNum(p.crf, 22, 16, 35, 0));
+      const dirLabels = new Map<string, string>([
+        ['left-right', 'Left → Right Mirror'],
+        ['top-bottom', 'Top → Bottom Mirror'],
+        ['quad', '4-Way Kaleidoscope Quad'],
+      ]);
+      const dirLabel = dirLabels.get(dir) ?? 'Left → Right Mirror';
+      return `Mirror Symmetry · ${dirLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
+      const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
       let fc = '[0:v]crop=trunc(iw/4)*2:trunc(ih/2)*2:0:0,split[l][r];[r]hflip[rf];[l][rf]hstack';
-      if (p.direction === 'top-bottom') {
+      if (dir === 'top-bottom') {
         fc = '[0:v]crop=trunc(iw/2)*2:trunc(ih/4)*2:0:0,split[t][b];[b]vflip[bf];[t][bf]vstack';
-      } else if (p.direction === 'quad') {
+      } else if (dir === 'quad') {
         fc = '[0:v]crop=trunc(iw/4)*2:trunc(ih/4)*2:0:0,split[a][b];[b]hflip[bf];[a][bf]hstack,split[top][bot];[bot]vflip[botf];[top][botf]vstack';
       }
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'mirror' });
@@ -238,9 +407,31 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Wireframe Clean', values: { mode: 'wires', low: 0.1, high: 0.3 } },
+      { label: 'Neon Color Glow', values: { mode: 'colormix', low: 0.08, high: 0.25 } },
+      { label: 'Fine Detail Canny', values: { mode: 'canny', low: 0.06, high: 0.2 } },
+      { label: 'Bold Sketch Outline', values: { mode: 'wires', low: 0.18, high: 0.5 } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
+      const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);
+      const rawLow = clampNum(p.low, 0.1, 0.01, 0.4, 2);
+      const low = Math.max(0.01, Math.min(rawLow, Number((high - 0.02).toFixed(2))));
+      const modeLabels = new Map<string, string>([
+        ['wires', 'Wireframe (White on Black)'],
+        ['colormix', 'Color Mix (Neon Glow)'],
+        ['canny', 'Canny Clean'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Wireframe (White on Black)';
+      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)}`;
+    },
     buildArgs: (p, ext) => {
-      const low = Math.min(Number(p.low), Number(p.high) - 0.02);
-      const vf = `edgedetect=mode=${p.mode}:low=${low.toFixed(2)}:high=${p.high}`;
+      const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
+      const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);
+      const rawLow = clampNum(p.low, 0.1, 0.01, 0.4, 2);
+      const low = Math.max(0.01, Math.min(rawLow, Number((high - 0.02).toFixed(2))));
+      const vf = withEvenDimensions(`edgedetect=mode=${mode}:low=${low.toFixed(2)}:high=${high.toFixed(2)}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'edges' });
     },
   },
@@ -260,9 +451,13 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Comic Book (5 Levels)', values: { levels: 5, saturation: 1.25 } },
       { label: 'Subtle Banding (8)', values: { levels: 8, saturation: 1.1 } },
     ],
-    getPreviewStyle: (p) => ({ filter: `contrast(${1 + (16 - Number(p.levels)) * 0.05}) saturate(${p.saturation})` }),
+    getPreviewStyle: (p) => ({
+      filter: `contrast(${(1 + (16 - clampNum(p.levels, 5, 2, 16, 0)) * 0.05).toFixed(2)}) saturate(${clampNum(p.saturation, 1.2, 0.5, 2.2, 2)})`,
+    }),
     buildArgs: (p, ext) => {
-      const vf = `eq=saturation=${p.saturation},${buildPosterizeFilter(Number(p.levels))}`;
+      const levels = Math.round(clampNum(p.levels, 5, 2, 16, 0));
+      const sat = clampNum(p.saturation, 1.2, 0.5, 2.2, 2);
+      const vf = withEvenDimensions(`eq=saturation=${sat},${buildPosterizeFilter(levels)}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'posterized' });
     },
   },
@@ -283,7 +478,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Heavy Censor', values: { size: 32, retroPalette: false } },
     ],
     buildArgs: (p, ext) => {
-      const s = Math.max(2, Math.round(Number(p.size) || 12));
+      const s = Math.round(clampNum(p.size, 12, 2, 48, 0));
       const quant = p.retroPalette ? `,${buildPosterizeFilter(6)}` : '';
       const vf = `scale=max(2\\,trunc(iw/${s})):max(2\\,trunc(ih/${s})):flags=neighbor,scale=trunc(iw*${s}/2)*2:trunc(ih*${s}/2)*2:flags=neighbor${quant}`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'pixelated' });
@@ -292,26 +487,46 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
 
   GlitchTool: {
     id: 'glitch',
-    title: 'RGB Glitch',
-    description: 'Digital glitch aesthetic combining RGB channel shift, scanline noise, and color distortion.',
+    title: 'RGB Glitch & CRT',
+    description: 'Digital glitch aesthetic combining RGB channel shift, static noise, optional CRT scanlines, and contrast boost.',
     params: [
       { id: 'offset', label: 'RGB Shift Offset', type: 'slider', defaultValue: 10, min: 2, max: 40, step: 1, unit: 'px' },
       { id: 'noise', label: 'Static Noise', type: 'slider', defaultValue: 12, min: 0, max: 50, step: 2 },
       { id: 'contrast', label: 'Glitch Contrast', type: 'slider', defaultValue: 1.15, min: 0.8, max: 1.8, step: 0.05 },
+      { id: 'scanlines', label: 'CRT Scanlines', type: 'toggle', defaultValue: false },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05 } },
-      { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25 } },
-      { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4 } },
+      { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true } },
+      { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true } },
+      { label: 'Arcade CRT', values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true } },
+      { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false } },
     ],
+    getLiveStatus: (p) => {
+      const offset = Math.round(clampNum(p.offset, 10, 2, 40, 0));
+      const noise = Math.round(clampNum(p.noise, 12, 0, 50, 0));
+      const contrast = clampNum(p.contrast, 1.15, 0.8, 1.8, 2);
+      const scanlines = Boolean(p.scanlines);
+      const profile =
+        offset >= 22 || noise >= 28
+          ? 'Corrupted Signal'
+          : offset >= 12
+            ? 'Cyberpunk'
+            : noise <= 8 && scanlines
+              ? 'Arcade CRT'
+              : 'VHS Subtle';
+      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlines ? 'On' : 'Off'}`;
+    },
     buildArgs: (p, ext) => {
-      const o = Math.round(Number(p.offset) || 10);
+      const o = Math.round(clampNum(p.offset, 10, 2, 40, 0));
       const v = Math.round(o / 2);
-      const parts = [`rgbashift=rh=${o}:bh=-${o}:rv=${v}:bv=-${v}`, `eq=contrast=${p.contrast}`];
-      if (Number(p.noise) > 0) parts.push(`noise=alls=${p.noise}:allf=t`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'glitch' });
+      const noise = Math.round(clampNum(p.noise, 12, 0, 50, 0));
+      const contrast = clampNum(p.contrast, 1.15, 0.8, 1.8, 2);
+      const parts = [`rgbashift=rh=${o}:bh=-${o}:rv=${v}:bv=-${v}`, `eq=contrast=${contrast}`];
+      if (noise > 0) parts.push(`noise=alls=${noise}:allf=t`);
+      if (p.scanlines) parts.push('drawgrid=h=4:t=1:c=black@0.25');
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'glitch' });
     },
   },
 
@@ -325,9 +540,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    getPreviewStyle: (p) => ({ filter: `sepia(${p.intensity}) contrast(${p.contrast})` }),
+    presets: [
+      { label: 'Warm Nostalgia', values: { intensity: 0.45, contrast: 1.0 } },
+      { label: 'Classic Antique', values: { intensity: 0.85, contrast: 1.05 } },
+      { label: 'Deep Daguerreotype', values: { intensity: 1.0, contrast: 1.3 } },
+      { label: 'Soft Parchment', values: { intensity: 0.65, contrast: 0.9 } },
+    ],
+    getLiveStatus: (p) => {
+      const intensity = clampNum(p.intensity, 0.85, 0.1, 1, 2);
+      const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const pct = Math.round(intensity * 100);
+      const profile =
+        intensity >= 0.95 && contrast >= 1.2
+          ? 'Deep Daguerreotype'
+          : intensity <= 0.5
+            ? 'Warm Nostalgia'
+            : contrast <= 0.95
+              ? 'Soft Parchment'
+              : 'Classic Antique';
+      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}×`;
+    },
+    getPreviewStyle: (p) => ({
+      filter: `sepia(${clampNum(p.intensity, 0.85, 0.1, 1, 2)}) contrast(${clampNum(p.contrast, 1.05, 0.7, 1.6, 2)})`,
+    }),
     buildArgs: (p, ext) => {
-      const k = Math.max(0, Math.min(1, Number(p.intensity) || 0.85));
+      const k = clampNum(p.intensity, 0.85, 0, 1, 3);
+      const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
       const inv = 1 - k;
       // Linearly interpolate identity matrix -> sepia matrix by k
       const rr = (inv + k * 0.393).toFixed(3);
@@ -339,7 +577,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       const br = (k * 0.272).toFixed(3);
       const bg = (k * 0.534).toFixed(3);
       const bb = (inv + k * 0.131).toFixed(3);
-      const vf = `colorchannelmixer=${rr}:${rg}:${rb}:0:${gr}:${gg}:${gb}:0:${br}:${bg}:${bb}:0,eq=contrast=${p.contrast}`;
+      const vf = withEvenDimensions(`colorchannelmixer=${rr}:${rg}:${rb}:0:${gr}:${gg}:${gb}:0:${br}:${bg}:${bb}:0,eq=contrast=${contrast}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'sepia' });
     },
   },
@@ -357,14 +595,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Classic Negative', values: { mode: 'all', contrast: 1.0 } },
+      { label: 'High-Contrast Negative', values: { mode: 'all', contrast: 1.4 } },
+      { label: 'X-Ray Monochrome', values: { mode: 'gray', contrast: 1.25 } },
+      { label: 'Soft Film Negative', values: { mode: 'all', contrast: 0.85 } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');
+      const contrast = clampNum(p.contrast, 1.0, 0.6, 1.8, 2);
+      const modeLabel = mode === 'gray' ? 'Grayscale Negative' : 'Full Color Negative';
+      const profile =
+        mode === 'gray'
+          ? 'X-Ray Monochrome'
+          : contrast >= 1.3
+            ? 'High-Contrast Negative'
+            : contrast <= 0.9
+              ? 'Soft Film Negative'
+              : 'Classic Negative';
+      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}×`;
+    },
     getPreviewStyle: (p) => ({
-      filter: `${p.mode === 'gray' ? 'grayscale(1) ' : ''}invert(1) contrast(${p.contrast})`,
+      filter: `${p.mode === 'gray' ? 'grayscale(1) ' : ''}invert(1) contrast(${clampNum(p.contrast, 1.0, 0.6, 1.8, 2)})`,
     }),
     buildArgs: (p, ext) => {
-      const vf = p.mode === 'gray'
-        ? `eq=saturation=0:contrast=${p.contrast},negate`
-        : `negate,eq=contrast=${p.contrast}`;
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'inverted' });
+      const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');
+      const contrast = clampNum(p.contrast, 1.0, 0.6, 1.8, 2);
+      const vf = mode === 'gray'
+        ? `eq=saturation=0:contrast=${contrast},negate`
+        : `negate,eq=contrast=${contrast}`;
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'inverted' });
     },
   },
 
@@ -386,9 +646,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Warm Sunset', values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 } },
       { label: 'Cool Moonlight', values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 } },
       { label: 'Matrix Green', values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 } },
+      { label: 'Teal & Orange', values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 } },
     ],
+    getLiveStatus: (p) => {
+      const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
+      const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
+      const bs = clampNum(p.bs, 0, -0.5, 0.5, 2);
+      const rm = clampNum(p.rm, 0, -0.5, 0.5, 2);
+      const gm = clampNum(p.gm, 0, -0.5, 0.5, 2);
+      const bm = clampNum(p.bm, 0, -0.5, 0.5, 2);
+      const fmt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
+      const isNeutral = [rs, gs, bs, rm, gm, bm].every((v) => Math.abs(v) < 0.005);
+      const cast = isNeutral
+        ? 'Neutral'
+        : rm - bm > 0.15 && bs - rs > 0.15
+          ? 'Teal & Orange'
+          : rs + rm > bs + bm + 0.12
+            ? 'Warm Cast'
+            : bs + bm > rs + rm + 0.12
+              ? 'Cool Cast'
+              : gs + gm > 0.12
+                ? 'Green Tint'
+                : 'Custom Balance';
+      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast})`;
+    },
     buildArgs: (p, ext) => {
-      const vf = `colorbalance=rs=${p.rs}:gs=${p.gs}:bs=${p.bs}:rm=${p.rm}:gm=${p.gm}:bm=${p.bm}`;
+      const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
+      const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
+      const bs = clampNum(p.bs, 0, -0.5, 0.5, 2);
+      const rm = clampNum(p.rm, 0, -0.5, 0.5, 2);
+      const gm = clampNum(p.gm, 0, -0.5, 0.5, 2);
+      const bm = clampNum(p.bm, 0, -0.5, 0.5, 2);
+      const vf = withEvenDimensions(`colorbalance=rs=${rs}:gs=${gs}:bs=${bs}:rm=${rm}:gm=${gm}:bm=${bm}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'color_balance' });
     },
   },
@@ -403,14 +692,43 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    getPreviewStyle: (p) => ({ filter: `hue-rotate(${p.angle}deg) saturate(${p.saturation})` }),
-    buildArgs: (p, ext) => buildVideoFilterArgs(`hue=h=${p.angle}:s=${p.saturation}`, p, ext, { prefix: 'hue' }),
+    presets: [
+      { label: 'Warm Shift', values: { angle: 20, saturation: 1.15 } },
+      { label: 'Cool Teal', values: { angle: -35, saturation: 1.1 } },
+      { label: 'Cyber Neon', values: { angle: 120, saturation: 1.6 } },
+      { label: 'Color Invert', values: { angle: 180, saturation: 1.0 } },
+    ],
+    getLiveStatus: (p) => {
+      const angle = clampNum(p.angle, 45, -180, 180, 0);
+      const sat = clampNum(p.saturation, 1.0, 0, 2.5, 2);
+      const sign = angle > 0 ? '+' : '';
+      const satPct = Math.round(sat * 100);
+      const look =
+        angle === 0 && Math.abs(sat - 1) < 0.02
+          ? 'Original Colors'
+          : Math.abs(angle) >= 150
+            ? 'Color Invert'
+            : angle > 0 && angle <= 45
+              ? 'Warm Shift'
+              : angle < 0 && angle >= -60
+                ? 'Cool Teal'
+                : 'Creative Shift';
+      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look})`;
+    },
+    getPreviewStyle: (p) => ({
+      filter: `hue-rotate(${clampNum(p.angle, 45, -180, 180, 0)}deg) saturate(${clampNum(p.saturation, 1.0, 0, 2.5, 2)})`,
+    }),
+    buildArgs: (p, ext) => {
+      const angle = clampNum(p.angle, 45, -180, 180, 1);
+      const sat = clampNum(p.saturation, 1.0, 0, 2.5, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`hue=h=${angle}:s=${sat}`), p, ext, { prefix: 'hue' });
+    },
   },
 
   CurvesTool: {
     id: 'curves',
     title: 'Tone Curves',
-    description: 'Apply studio color grading tone curve presets with adjustable intensity.',
+    description: 'Apply studio color grading tone curve presets with adjustable saturation.',
     params: [
       { id: 'preset', label: 'Curve Preset', type: 'select', defaultValue: 'vintage', options: [
         { label: 'Vintage Film', value: 'vintage' },
@@ -425,7 +743,40 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`curves=preset=${p.preset},eq=saturation=${p.saturation}`, p, ext, { prefix: 'curves' }),
+    presets: [
+      { label: 'Vintage Film Look', values: { preset: 'vintage', saturation: 0.9 } },
+      { label: 'Cinematic Punch', values: { preset: 'strong_contrast', saturation: 1.15 } },
+      { label: 'Cross-Process Pop', values: { preset: 'cross_process', saturation: 1.25 } },
+      { label: 'Bright Airy Lift', values: { preset: 'lighter', saturation: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['vintage', 'strong_contrast', 'medium_contrast', 'cross_process', 'lighter', 'darker', 'linear_contrast'] as const,
+        'vintage',
+      );
+      const sat = clampNum(p.saturation, 1.0, 0.2, 2, 2);
+      const presetLabels = new Map<string, string>([
+        ['vintage', 'Vintage Film'],
+        ['strong_contrast', 'Strong Contrast'],
+        ['medium_contrast', 'Medium Contrast'],
+        ['cross_process', 'Cross Process'],
+        ['lighter', 'Lighter Lift'],
+        ['darker', 'Darker Mood'],
+        ['linear_contrast', 'Linear Contrast'],
+      ]);
+      const presetLabel = presetLabels.get(preset) ?? 'Vintage Film';
+      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}×`;
+    },
+    buildArgs: (p, ext) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['vintage', 'strong_contrast', 'medium_contrast', 'cross_process', 'lighter', 'darker', 'linear_contrast'] as const,
+        'vintage'
+      );
+      const sat = clampNum(p.saturation, 1.0, 0.2, 2, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`curves=preset=${preset},eq=saturation=${sat}`), p, ext, { prefix: 'curves' });
+    },
   },
 
   ChromaticAberrationTool: {
@@ -445,7 +796,10 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6 } },
     ],
     buildArgs: (p, ext) => {
-      const vf = `rgbashift=rh=${p.rh}:bh=${p.bh}:rv=${p.rv}:bv=${-Number(p.rv)}`;
+      const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
+      const bh = Math.round(clampNum(p.bh, -8, -30, 30, 0));
+      const rv = Math.round(clampNum(p.rv, 2, -15, 15, 0));
+      const vf = withEvenDimensions(`rgbashift=rh=${rh}:bh=${bh}:rv=${rv}:bv=${-rv}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'chromatic' });
     },
   },
@@ -466,10 +820,34 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Fine 35mm', values: { strength: 10, flags: 't+u' } },
+      { label: 'Soft Documentary', values: { strength: 14, flags: 't+a' } },
       { label: 'Classic 16mm', values: { strength: 22, flags: 't' } },
       { label: 'Heavy Gritty', values: { strength: 40, flags: 't' } },
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`noise=alls=${p.strength}:allf=${p.flags}`, p, ext, { prefix: 'grain' }),
+    getLiveStatus: (p) => {
+      const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
+      const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');
+      const characterLabel =
+        flags === 't'
+          ? 'Gritty Fine (16mm)'
+          : flags === 't+a'
+            ? 'Averaged Soft'
+            : 'Organic Uniform (35mm)';
+      const profile =
+        strength <= 12
+          ? 'Fine 35mm'
+          : strength <= 18
+            ? 'Soft Documentary'
+            : strength <= 30
+              ? 'Classic 16mm'
+              : 'Heavy Gritty';
+      return `Grain Strength: ${strength} · ${characterLabel} (${profile})`;
+    },
+    buildArgs: (p, ext) => {
+      const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
+      const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');
+      return buildVideoFilterArgs(withEvenDimensions(`noise=alls=${strength}:allf=${flags}`), p, ext, { prefix: 'grain' });
+    },
   },
 
   EmbossTool: {
@@ -486,15 +864,34 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Color Relief', values: { strength: 'subtle', grayscale: false, crf: 20 } },
+      { label: 'Classic 3D Emboss', values: { strength: 'medium', grayscale: false, crf: 20 } },
+      { label: 'Stone Carving B&W', values: { strength: 'medium', grayscale: true, crf: 19 } },
+      { label: 'Deep Sculpted B&W', values: { strength: 'strong', grayscale: true, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
+      const depthLabels = new Map<string, string>([
+        ['subtle', 'Subtle Relief'],
+        ['medium', 'Standard 3D'],
+        ['strong', 'Deep Sculpted'],
+      ]);
+      const depthLabel = depthLabels.get(strength) ?? 'Standard 3D';
+      const toneLabel = p.grayscale ? 'Grayscale Stone' : 'Color Relief';
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      return `Emboss Relief · ${depthLabel} · ${toneLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const k = p.strength === 'subtle'
+      const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
+      const k = strength === 'subtle'
         ? '-1 0 0 0 1 0 0 0 1'
-        : p.strength === 'strong'
+        : strength === 'strong'
         ? '-3 -2 0 -2 1 2 0 2 3'
         : '-2 -1 0 -1 1 1 0 1 2';
       const conv = `convolution=${k}:${k}:${k}:${k}`;
       const vf = p.grayscale ? `format=gray,${conv},format=yuv420p` : conv;
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'emboss' });
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'emboss' });
     },
   },
 
@@ -514,7 +911,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`eq=contrast=${p.contrast},pseudocolor=preset=${p.preset}`, p, ext, { prefix: 'thermal' }),
+    presets: [
+      { label: 'Classic Inferno', values: { preset: 'inferno', contrast: 1.15 } },
+      { label: 'Infrared Magma', values: { preset: 'magma', contrast: 1.35 } },
+      { label: 'High-Contrast Plasma', values: { preset: 'plasma', contrast: 1.55 } },
+      { label: 'Scientific Viridis', values: { preset: 'viridis', contrast: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const palette = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
+      const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);
+      const paletteLabels = new Map<string, string>([
+        ['inferno', 'Inferno'],
+        ['magma', 'Magma'],
+        ['plasma', 'Plasma'],
+        ['viridis', 'Viridis'],
+        ['turbo', 'Turbo'],
+      ]);
+      const paletteName = paletteLabels.get(palette) ?? 'Inferno';
+      const intensity =
+        contrast >= 1.5 ? 'High Contrast' : contrast <= 0.9 ? 'Soft Heat' : 'Balanced Heat';
+      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity})`;
+    },
+    buildArgs: (p, ext) => {
+      const preset = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
+      const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`eq=contrast=${contrast},pseudocolor=preset=${preset}`), p, ext, { prefix: 'thermal' });
+    },
   },
 
   SolarizeTool: {
@@ -527,10 +949,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Highlight Invert', values: { threshold: 176, saturation: 1.0, crf: 20 } },
+      { label: 'Classic Sabattier', values: { threshold: 128, saturation: 1.2, crf: 20 } },
+      { label: 'Neon Acid Pop', values: { threshold: 112, saturation: 1.8, crf: 19 } },
+      { label: 'Deep Shadow Flip', values: { threshold: 64, saturation: 1.5, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const threshold = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
+      const saturation = clampNum(p.saturation, 1.2, 0.5, 2, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = threshold <= 80 ? 'deep' : threshold >= 160 ? 'subtle' : 'classic';
+      const tierLabels = new Map<string, string>([
+        ['deep', 'Deep Inversion'],
+        ['classic', 'Classic Sabattier'],
+        ['subtle', 'Highlight Accent'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Sabattier';
+      return `Solarize · Threshold ${threshold} (${tierLabel}) · Saturation ${saturation.toFixed(1)}× · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const th = Math.round(Number(p.threshold) || 128);
+      const th = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
+      const sat = clampNum(p.saturation, 1.2, 0.5, 2, 2);
       const expr = `if(gt(val\\,${th})\\,255-val\\,val)`;
-      const vf = `lutrgb=r=${expr}:g=${expr}:b=${expr},eq=saturation=${p.saturation}`;
+      const vf = withEvenDimensions(`lutrgb=r=${expr}:g=${expr}:b=${expr},eq=saturation=${sat}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'solarize' });
     },
   },
@@ -546,8 +988,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Comic Book', values: { levels: 5, smooth: 2, saturation: 1.5 } },
+      { label: 'Anime Cel', values: { levels: 6, smooth: 3, saturation: 1.35 } },
+      { label: 'Bold Pop Art', values: { levels: 3, smooth: 4, saturation: 1.9 } },
+      { label: 'Soft Pastel', values: { levels: 9, smooth: 2, saturation: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const levels = Math.round(clampNum(p.levels, 6, 3, 12, 0));
+      const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const tier = levels <= 4 ? 'Bold Cel' : levels >= 8 ? 'Subtle Stylized' : 'Balanced Cel';
+      return `Cartoon · ${levels} color levels · smooth ${smooth} · ${sat.toFixed(2)}× vibrance (${tier})`;
+    },
     buildArgs: (p, ext) => {
-      const vf = `hqdn3d=${Number(p.smooth) * 3}:${Number(p.smooth) * 2}:4:4,eq=saturation=${p.saturation}:contrast=1.18,${buildPosterizeFilter(Number(p.levels))}`;
+      const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const levels = Math.round(clampNum(p.levels, 6, 3, 12, 0));
+      const vf = withEvenDimensions(`hqdn3d=${smooth * 3}:${smooth * 2}:4:4,eq=saturation=${sat}:contrast=1.18,${buildPosterizeFilter(levels)}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'cartoon' });
     },
   },
@@ -563,12 +1021,34 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Print Grain', values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 } },
+      { label: 'Classic 16-Bit Dither', values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 } },
+      { label: 'Chunky 8-Bit Arcade', values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 } },
+      { label: '1-Bit Newspaper Lo-Fi', values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const levels = Math.round(clampNum(p.levels, 4, 2, 12, 0));
+      const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));
+      const pixelScale = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = levels <= 2 ? '1bit' : levels <= 5 ? 'retro' : 'subtle';
+      const tierLabels = new Map<string, string>([
+        ['1bit', '1-Bit Lo-Fi'],
+        ['retro', 'Retro Palette'],
+        ['subtle', 'Fine Ordered Dither'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Retro Palette';
+      return `Retro Dither · ${levels} levels (${tierLabel}) · Grain ${grain} · ${pixelScale}× pixel scale · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const s = Math.max(1, Math.round(Number(p.pixelScale) || 2));
+      const s = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
+      const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));
+      const levels = Math.round(clampNum(p.levels, 4, 2, 12, 0));
       const scalePart = s > 1
         ? `scale=max(2\\,trunc(iw/${s})):max(2\\,trunc(ih/${s})):flags=neighbor,scale=trunc(iw*${s}/2)*2:trunc(ih*${s}/2)*2:flags=neighbor,`
-        : '';
-      const vf = `${scalePart}noise=alls=${p.grain}:allf=u,${buildPosterizeFilter(Number(p.levels))}`;
+        : `${EVEN_SCALE_FILTER},`;
+      const vf = `${scalePart}noise=alls=${grain}:allf=u,${buildPosterizeFilter(levels)}`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'dither' });
     },
   },
@@ -589,6 +1069,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cyber Neon', values: { preset: 'cyber', contrast: 1.35 } },
+      { label: 'Sunset Poster', values: { preset: 'sunset', contrast: 1.3 } },
+      { label: 'Emerald Gold', values: { preset: 'emerald', contrast: 1.25 } },
+      { label: 'Crimson Print', values: { preset: 'crimson', contrast: 1.45 } },
+    ],
+    getLiveStatus: (p) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['cyber', 'sunset', 'emerald', 'crimson', 'indigo'] as const,
+        'cyber',
+      );
+      const contrast = clampNum(p.contrast, 1.25, 0.8, 2, 2);
+      const pairLabels = new Map<string, string>([
+        ['cyber', 'Cyber Purple & Cyan'],
+        ['sunset', 'Sunset Navy & Orange'],
+        ['emerald', 'Emerald & Gold'],
+        ['crimson', 'Crimson & Cream'],
+        ['indigo', 'Indigo & Pink'],
+      ]);
+      const pairLabel = pairLabels.get(preset) ?? 'Cyber Purple & Cyan';
+      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast`;
+    },
     buildArgs: (p, ext) => {
       const map: Record<string, string> = {
         cyber: 'rs=0.18:gs=-0.12:bs=0.35:rh=-0.15:gh=0.28:bh=0.35',
@@ -597,8 +1100,9 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
         crimson: 'rs=0.35:gs=-0.18:bs=-0.12:rh=0.22:gh=0.16:bh=0.05',
         indigo: 'rs=0.1:gs=-0.1:bs=0.35:rh=0.35:gh=-0.05:bh=0.25',
       };
-      const bal = map[String(p.preset)] || map.cyber;
-      const vf = `eq=saturation=0:contrast=${p.contrast},colorbalance=${bal}`;
+      const preset = sanitizeOption(p.preset, ['cyber', 'sunset', 'emerald', 'crimson', 'indigo'] as const, 'cyber');
+      const contrast = clampNum(p.contrast, 1.25, 0.8, 2, 2);
+      const vf = withEvenDimensions(`eq=saturation=0:contrast=${contrast},colorbalance=${map[preset]}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'duotone' });
     },
   },
@@ -614,15 +1118,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Clean Recon', values: { gain: 1.0, noise: 10, vignette: 0.35 } },
+      { label: 'Tactical Scope', values: { gain: 1.2, noise: 22, vignette: 0.65 } },
+      { label: 'Heavy Grain NVG', values: { gain: 1.55, noise: 38, vignette: 0.95 } },
+      { label: 'Full-Frame Bright', values: { gain: 1.75, noise: 14, vignette: 0 } },
+    ],
+    getLiveStatus: (p) => {
+      const gain = clampNum(p.gain, 1.2, 0.6, 2, 2);
+      const noise = Math.round(clampNum(p.noise, 22, 5, 50, 0));
+      const vig = clampNum(p.vignette, 0.65, 0, 1.3, 2);
+      const vignetteLabel = vig > 0 ? `${vig.toFixed(2)} rad vignette` : 'No vignette';
+      const tier =
+        vig === 0 && gain >= 1.6
+          ? 'Full-Frame Bright'
+          : noise >= 32
+            ? 'Heavy Grain NVG'
+            : noise <= 14 && gain <= 1.1
+              ? 'Clean Recon'
+              : 'Tactical Scope';
+      return `Night Vision · ${gain.toFixed(2)}× gain · ${noise} grain · ${vignetteLabel} (${tier})`;
+    },
     getPreviewStyle: () => ({ filter: 'sepia(1) hue-rotate(70deg) saturate(2.5) contrast(1.2)' }),
     buildArgs: (p, ext) => {
-      const g = Number(p.gain) || 1.2;
+      const g = clampNum(p.gain, 1.2, 0.6, 2, 2);
+      const noise = Math.round(clampNum(p.noise, 22, 5, 50, 0));
+      const vig = clampNum(p.vignette, 0.65, 0, 1.3, 2);
       const parts = [
         `colorchannelmixer=rr=0:rg=0:rb=0:gr=0.3:gg=${g.toFixed(2)}:gb=0.3:br=0:bg=0:bb=0`,
-        `noise=alls=${p.noise}:allf=t`,
+        `noise=alls=${noise}:allf=t`,
       ];
-      if (Number(p.vignette) > 0) parts.push(`vignette=angle=${p.vignette}`);
-      return buildVideoFilterArgs(parts.join(','), p, ext, { prefix: 'night_vision' });
+      if (vig > 0) parts.push(`vignette=angle=${vig}`);
+      return buildVideoFilterArgs(withEvenDimensions(parts.join(',')), p, ext, { prefix: 'night_vision' });
     },
   },
 
@@ -637,10 +1164,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Fine Newspaper Print', values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 } },
+      { label: 'Classic Halftone', values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 } },
+      { label: 'Bold Comic Screen', values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 } },
+      { label: 'Heavy Pop-Art Dots', values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const dotSize = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
+      const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = dotSize <= 4 ? 'fine' : dotSize >= 10 ? 'bold' : 'classic';
+      const tierLabels = new Map<string, string>([
+        ['fine', 'Fine Print'],
+        ['classic', 'Classic Screen'],
+        ['bold', 'Bold Poster'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Screen';
+      const modeKey = p.monochrome ? 'mono' : 'color';
+      const modeLabels = new Map<string, string>([
+        ['mono', 'B&W Newspaper'],
+        ['color', 'Color CMYK Screen'],
+      ]);
+      const modeLabel = modeLabels.get(modeKey) ?? 'B&W Newspaper';
+      return `Halftone Print · ${dotSize}px dots (${tierLabel}) · Contrast ${contrast.toFixed(1)}× · ${modeLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
-      const s = Math.max(2, Math.round(Number(p.dotSize) || 6));
+      const s = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
+      const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 2);
       const sat = p.monochrome ? 0 : 1.1;
-      const vf = `eq=saturation=${sat}:contrast=${p.contrast},scale=max(2\\,trunc(iw/${s})):max(2\\,trunc(ih/${s})):flags=neighbor,scale=trunc(iw*${s}/2)*2:trunc(ih*${s}/2)*2:flags=neighbor,${buildPosterizeFilter(3)}`;
+      const vf = `eq=saturation=${sat}:contrast=${contrast},scale=max(2\\,trunc(iw/${s})):max(2\\,trunc(ih/${s})):flags=neighbor,scale=trunc(iw*${s}/2)*2:trunc(ih*${s}/2)*2:flags=neighbor,${buildPosterizeFilter(3)}`;
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'halftone' });
     },
   },
@@ -656,9 +1209,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Canvas Wash', values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 } },
+      { label: 'Classic Oil Portrait', values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 } },
+      { label: 'Impressionist Brush', values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 } },
+      { label: 'Heavy Impasto Bold', values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 } },
+    ],
+    getLiveStatus: (p) => {
+      const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const edge = clampNum(p.edgeBoost, 1.5, 0.5, 3, 1);
+      const style = r >= 9 ? 'Heavy Impasto' : r >= 6 ? 'Impressionist' : r <= 2 ? 'Subtle Wash' : 'Classic Oil';
+      return `Oil Paint · ${style} (Radius ${r}) · Pigment ${sat.toFixed(2)}× · Brush Detail ${edge.toFixed(1)}`;
+    },
     buildArgs: (p, ext) => {
-      const r = Math.max(1, Math.round(Number(p.radius) || 4));
-      const vf = `hqdn3d=${r * 2.5}:${r * 2}:4:4,boxblur=${Math.min(6, r)}:1,unsharp=5:5:${p.edgeBoost}:5:5:0,eq=saturation=${p.saturation}:contrast=1.08`;
+      const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const edge = clampNum(p.edgeBoost, 1.5, 0.5, 3, 2);
+      const sigma = Math.min(6, r);
+      const vf = withEvenDimensions(`hqdn3d=${r * 2.5}:${r * 2}:4:4,gblur=sigma=${sigma},unsharp=5:5:${edge}:5:5:0,eq=saturation=${sat}:contrast=1.08`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'oil_paint' });
     },
   },
@@ -673,10 +1242,23 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Fine Graphite', values: { detail: 0.04, darkness: 1.2 } },
+      { label: 'Classic Sketch', values: { detail: 0.08, darkness: 1.3 } },
+      { label: 'Bold Charcoal', values: { detail: 0.12, darkness: 1.9 } },
+      { label: 'Light Architectural', values: { detail: 0.05, darkness: 0.9 } },
+    ],
+    getLiveStatus: (p) => {
+      const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
+      const darkness = clampNum(p.darkness, 1.3, 0.8, 2.2, 2);
+      const tier = darkness >= 1.7 ? 'Bold Charcoal' : darkness <= 1.05 ? 'Light Graphite' : 'Balanced Sketch';
+      return `Pencil Sketch · ${low.toFixed(2)} line detail · ${darkness.toFixed(2)}× darkness (${tier})`;
+    },
     buildArgs: (p, ext) => {
-      const low = Number(p.detail) || 0.08;
-      const high = Math.min(0.95, low * 3);
-      const vf = `edgedetect=low=${low.toFixed(2)}:high=${high.toFixed(2)},negate,eq=saturation=0:contrast=${p.darkness}`;
+      const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
+      const high = Math.min(0.95, Number((low * 3).toFixed(2)));
+      const darkness = clampNum(p.darkness, 1.3, 0.8, 2.2, 2);
+      const vf = withEvenDimensions(`edgedetect=low=${low.toFixed(2)}:high=${high.toFixed(2)},negate,eq=saturation=0:contrast=${darkness}`);
       return buildVideoFilterArgs(vf, p, ext, { prefix: 'sketch' });
     },
   },
@@ -684,7 +1266,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   TiltShiftTool: {
     id: 'tilt-shift',
     title: 'Tilt Shift Miniature',
-    description: 'Create a miniature diorama effect by keeping a sharp horizontal band and blurring top & bottom.',
+    description: 'Create a miniature diorama effect by keeping a sharp horizontal band and smoothly blurring top & bottom.',
     params: [
       { id: 'focusPos', label: 'Focus Band Center', type: 'slider', defaultValue: 50, min: 20, max: 80, step: 5, unit: '%' },
       { id: 'bandHeight', label: 'Sharp Band Height', type: 'slider', defaultValue: 30, min: 15, max: 60, step: 5, unit: '%' },
@@ -693,15 +1275,34 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'City Diorama', values: { focusPos: 50, bandHeight: 30, blur: 10, saturation: 1.35 } },
+      { label: 'Toy Town Strong', values: { focusPos: 55, bandHeight: 20, blur: 18, saturation: 1.6 } },
+      { label: 'Subtle Shallow DOF', values: { focusPos: 50, bandHeight: 45, blur: 6, saturation: 1.1 } },
+      { label: 'Horizon Focus', values: { focusPos: 35, bandHeight: 25, blur: 12, saturation: 1.3 } },
+    ],
+    getLiveStatus: (p) => {
+      const center = clampNum(p.focusPos, 50, 20, 80, 0);
+      const band = clampNum(p.bandHeight, 30, 15, 60, 0);
+      const r = clampNum(p.blur, 10, 3, 25, 0);
+      const sat = clampNum(p.saturation, 1.35, 1, 2, 2);
+      return `Tilt Shift: Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}×`;
+    },
     buildArgs: (p, ext) => {
-      // Real FFmpeg crop-blur-overlay tilt-shift (fixes broken enable='between(y/h,...)')
-      const center = Number(p.focusPos) / 100;
-      const half = (Number(p.bandHeight) / 100) / 2;
+      const center = clampNum(p.focusPos, 50, 20, 80, 0) / 100;
+      const half = (clampNum(p.bandHeight, 30, 15, 60, 0) / 100) / 2;
       const topH = Math.max(0.05, Math.min(0.85, center - half));
       const botStart = Math.max(topH + 0.1, Math.min(0.95, center + half));
       const botH = Math.max(0.05, 1 - botStart);
-      const r = Math.max(2, Math.round(Number(p.blur) || 10));
-      const fc = `[0:v]eq=saturation=${p.saturation}:contrast=1.06,split=3[base][t_in][b_in];[t_in]crop=iw:trunc(ih*${topH.toFixed(2)}):0:0,boxblur=${r}:1[topb];[b_in]crop=iw:trunc(ih*${botH.toFixed(2)}):0:trunc(ih*${botStart.toFixed(2)}),boxblur=${r}:1[botb];[base][topb]overlay=0:0[mid];[mid][botb]overlay=0:trunc(H*${botStart.toFixed(2)})`;
+      const r = clampNum(p.blur, 10, 3, 25, 1);
+      const sat = clampNum(p.saturation, 1.35, 1, 2, 2);
+      // Uses gblur instead of boxblur so narrow top/bottom bands never crash FFmpeg
+      const fc =
+        `[0:v]${EVEN_SCALE_FILTER},eq=saturation=${sat}:contrast=1.06,split=3[base][t_in][b_in];` +
+        `[t_in]crop=iw:max(2\\,trunc(ih*${topH.toFixed(2)})):0:0,gblur=sigma=${r}[topb];` +
+        `[b_in]crop=iw:max(2\\,trunc(ih*${botH.toFixed(2)})):0:trunc(ih*${botStart.toFixed(2)}),gblur=sigma=${r}[botb];` +
+        `[base][topb]overlay=0:0[mid];` +
+        `[mid][botb]overlay=0:trunc(H*${botStart.toFixed(2)})`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'tilt_shift' });
     },
   },
@@ -720,11 +1321,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinematic Shutter', values: { frames: 4, mode: 'tmix' } },
+      { label: 'Silky Long Trail', values: { frames: 8, mode: 'tmix' } },
+      { label: 'Neon Light Trails', values: { frames: 6, mode: 'lighten' } },
+      { label: 'Dreamy Screen Glow', values: { frames: 6, mode: 'screen' } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
+      const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));
+      const modeLabels = new Map<string, string>([
+        ['tmix', 'Frame Average (tmix)'],
+        ['lighten', 'Lighten Trails (tblend)'],
+        ['screen', 'Screen Glow (tblend)'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Frame Average (tmix)';
+      return mode === 'tmix'
+        ? `Motion Blur: ${modeLabel} · ${frames}-frame trail`
+        : `Motion Blur: ${modeLabel} · consecutive frame blend`;
+    },
     buildArgs: (p, ext) => {
-      const vf = p.mode === 'tmix'
-        ? `tmix=frames=${Math.max(2, Math.round(Number(p.frames) || 4))}`
-        : `tblend=all_mode=${p.mode}`;
-      return buildVideoFilterArgs(vf, p, ext, { prefix: 'motion_blur' });
+      const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
+      const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));
+      const vf = mode === 'tmix' ? `tmix=frames=${frames}` : `tblend=all_mode=${mode}`;
+      return buildVideoFilterArgs(withEvenDimensions(vf), p, ext, { prefix: 'motion_blur' });
     },
   },
 
@@ -738,31 +1358,78 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    buildArgs: (p, ext) => buildVideoFilterArgs(`histeq=strength=${p.strength}:intensity=${p.intensity}`, p, ext, { prefix: 'auto_levels' }),
+    presets: [
+      { label: 'Subtle Balance (20%)', values: { strength: 0.2, intensity: 0.2 } },
+      { label: 'Natural Pop (35%)', values: { strength: 0.35, intensity: 0.3 } },
+      { label: 'Punchy Contrast (60%)', values: { strength: 0.6, intensity: 0.45 } },
+      { label: 'High-Contrast Rescue (85%)', values: { strength: 0.85, intensity: 0.65 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
+      const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
+      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend`;
+    },
+    buildArgs: (p, ext) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
+      const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
+      return buildVideoFilterArgs(withEvenDimensions(`histeq=strength=${strength}:intensity=${intensity}`), p, ext, { prefix: 'auto_levels' });
+    },
   },
 
   ChromaKeyTool: {
     id: 'chroma-key',
     title: 'Chroma Key (Green Screen)',
-    description: 'Key out green/blue screen and composite over a clean replacement background color.',
+    description: 'Key out green/blue screen with YUV chromakey or RGB colorkey, edge spill suppression (despill), and custom background replacement.',
     params: [
+      { id: 'keyMode', label: 'Keying Engine', type: 'select', defaultValue: 'chromakey', options: [
+        { label: 'YUV Chroma Key (Video Standard)', value: 'chromakey' },
+        { label: 'RGB Color Key (Graphics / Flat BG)', value: 'colorkey' },
+      ] },
       { id: 'keyColor', label: 'Key Color to Remove', type: 'color', defaultValue: '#00ff00' },
       { id: 'similarity', label: 'Color Similarity', type: 'slider', defaultValue: 0.22, min: 0.02, max: 0.6, step: 0.02 },
       { id: 'blend', label: 'Edge Softness (Blend)', type: 'slider', defaultValue: 0.08, min: 0, max: 0.4, step: 0.02 },
+      { id: 'despill', label: 'Color Spill Suppression', type: 'select', defaultValue: 'green', options: [
+        { label: 'Suppress Green Spill', value: 'green' },
+        { label: 'Suppress Blue Spill', value: 'blue' },
+        { label: 'Off', value: 'off' },
+      ] },
       { id: 'bgColor', label: 'Replacement Background', type: 'color', defaultValue: '#111827' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'Green Screen → Dark', values: { keyColor: '#00ff00', similarity: 0.22, blend: 0.08, bgColor: '#111827' } },
-      { label: 'Blue Screen → White', values: { keyColor: '#0000ff', similarity: 0.22, blend: 0.08, bgColor: '#ffffff' } },
+      { label: 'Green Screen → Dark', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' } },
+      { label: 'Blue Screen → White', values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' } },
+      { label: 'Studio Soft Key', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' } },
+      { label: 'Flat Graphic RGB Key', values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' } },
     ],
+    getLiveStatus: (p) => {
+      const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
+      const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
+      const sim = clampNum(p.similarity, 0.22, 0.02, 0.6, 2);
+      const blend = clampNum(p.blend, 0.08, 0, 0.4, 2);
+      const keyHex = `#${sanitizeColor(String(p.keyColor), '0x00ff00').slice(2).toUpperCase()}`;
+      const bgHex = `#${sanitizeColor(String(p.bgColor), '0x111827').slice(2).toUpperCase()}`;
+      const engineLabel = keyMode === 'colorkey' ? 'RGB Color Key' : 'YUV Chroma Key';
+      const despillLabels = new Map<string, string>([
+        ['green', 'Green Despill'],
+        ['blue', 'Blue Despill'],
+        ['off', 'Despill Off'],
+      ]);
+      const despillLabel = despillLabels.get(despill) ?? 'Despill Off';
+      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} · ${despillLabel}`;
+    },
     buildArgs: (p, ext, ctx) => {
+      const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
+      const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
       const key = sanitizeColor(String(p.keyColor), '0x00ff00');
       const bg = sanitizeColor(String(p.bgColor), '0x111827');
+      const sim = clampNum(p.similarity, 0.22, 0.02, 0.6, 3);
+      const blend = clampNum(p.blend, 0.08, 0, 0.4, 3);
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);
-      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},chromakey=${key}:${p.similarity}:${p.blend}[fg];[bg][fg]overlay=shortest=1`;
+      const despillPart = despill !== 'off' ? `,despill=type=${despill}` : '';
+      const fc = `color=c=${bg}:s=${w}x${h}[bg];[0:v]scale=${w}:${h},${keyMode}=${key}:${sim}:${blend}${despillPart}[fg];[bg][fg]overlay=shortest=1`;
       return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'chroma_key' });
     },
   },

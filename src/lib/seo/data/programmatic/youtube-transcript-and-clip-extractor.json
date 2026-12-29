@@ -1,0 +1,83 @@
+{
+  "path": "/guides/youtube-transcript-and-clip-extractor",
+  "routeType": "guides",
+  "slug": "youtube-transcript-and-clip-extractor",
+  "toolKind": "cta",
+  "ctaPath": "/tools/video-link-transcript",
+  "ctaLabel": "Open Video Link Studio",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Video Editor",
+  "title": "Browser YouTube Transcript & Video Clip Extractor (Local Whisper) | ClipSafe",
+  "description": "Extract timestamped transcripts, search quotes, trim highlight clips in-browser, and hand off directly to ClipSafe Editor using local on-device Whisper (WebGPU/WASM q8) and zero-copy audio processing.",
+  "h1": "Browser YouTube Transcript & Video Clip Extractor (Local Whisper)",
+  "subtitle": "Generate searchable, timestamped transcripts and trim highlight clips directly in your browser using Video Link Studio and local Whisper—no API keys or cloud uploads.",
+  "directAnswer": "ClipSafe's Video Link Studio (/tools/video-link-transcript) extracts timestamped transcripts and trims highlight clips directly in your browser. It supports local media files, direct CORS-enabled URLs, browser Tab Audio Capture, and zero-key on-device Whisper transcription (self-hosted /onnx/ WebAssembly + WebGPU q8) with streaming progress, SRT/VTT/TXT export, FFmpeg.wasm segment trimming, and one-click handoff into the ClipSafe Video Editor.",
+  "sourceFormat": "Cloud Transcript & Clipping Sites",
+  "targetFormat": "ClipSafe Video Link Studio (Local Whisper)",
+  "comparison": [
+    {
+      "aspect": "Transcription Engine",
+      "from": "Server-side scraping or paid cloud speech APIs",
+      "to": "Local on-device Whisper ONNX (WebGPU/WASM q8) with zero API key"
+    },
+    {
+      "aspect": "Fallback & Recovery",
+      "from": "Fails completely when remote URLs block server scrapers",
+      "to": "Built-in Tab Audio Capture + local file picker + CSP/CORS diagnostics"
+    },
+    {
+      "aspect": "Clip Trimming & Export",
+      "from": "Watermarked cloud renders or limited free exports",
+      "to": "Instant in-browser FFmpeg.wasm segment trimming with cancel support"
+    },
+    {
+      "aspect": "Editor Integration",
+      "from": "Manual download and re-upload to another editor",
+      "to": "One-click handoff of media + timed captions into ClipSafe Editor"
+    }
+  ],
+  "pitfalls": [
+    "Many video hosts block direct browser CORS fetches; use ClipSafe's built-in Tab Audio Capture or Pick Local File recovery options when a remote link blocks direct streaming.",
+    "Select a multilingual Whisper model in Video Link Studio when transcribing non-English interviews, lectures, or podcasts.",
+    "After trimming a highlight clip, send both the media and timed captions directly to the ClipSafe Editor to auto-reframe to 9:16 for Shorts/Reels."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Video Link Studio",
+      "text": "Visit /tools/video-link-transcript in your browser—no account or API key required."
+    },
+    {
+      "name": "Provide a media source",
+      "text": "Paste a direct media link, pick a local video/audio file, or use Tab Audio Capture to record audio cleanly inside your browser."
+    },
+    {
+      "name": "Transcribe locally with On-Device Whisper",
+      "text": "Choose a Whisper model and language, then run local transcription in a Web Worker using zero-copy audio buffer transfer."
+    },
+    {
+      "name": "Export transcript or trim & send clips to Editor",
+      "text": "Download SRT/VTT/TXT transcripts, trim exact timestamp ranges via FFmpeg.wasm, or hand off directly into ClipSafe's multi-track Video Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Video Link Studio transcribe videos without an API key?",
+      "answer": "It runs quantized (q8) OpenAI Whisper models locally in your browser via self-hosted ONNX WebAssembly and WebGPU inside a dedicated Web Worker—no external API key is needed."
+    },
+    {
+      "question": "What if a YouTube or third-party URL blocks direct browser fetching?",
+      "answer": "Video Link Studio includes built-in Tab Audio Capture and a local file picker right beside the URL input so you can still transcribe and clip privately in your browser."
+    },
+    {
+      "question": "Can I send the extracted transcript and clip straight into the Video Editor?",
+      "answer": "Yes. One click hands off both your media and timed caption segments into ClipSafe's Video Editor with IndexedDB handoff protection."
+    }
+  ],
+  "relatedPaths": [
+    "/tools/video-link-transcript",
+    "/editor",
+    "/guides/ai-auto-captions-without-api-key",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+    "/offline"
+  ]
+}

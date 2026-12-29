@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('EdgeDetectTool');
+const config = COLOR_FILTERS_CONFIGS.EdgeDetectTool;
 
 export default function EdgeDetectTool() {
   return <GenericFilterTool config={config} />;

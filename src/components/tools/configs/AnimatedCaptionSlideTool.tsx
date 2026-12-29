@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { TEXT_CAPTIONS_CONFIGS } from '@/lib/toolConfigs/textCaptions';
 
-const config = getToolConfig('AnimatedCaptionSlideTool');
+const config = TEXT_CAPTIONS_CONFIGS.AnimatedCaptionSlideTool;
 
 export default function AnimatedCaptionSlideTool() {
   return <GenericFilterTool config={config} />;

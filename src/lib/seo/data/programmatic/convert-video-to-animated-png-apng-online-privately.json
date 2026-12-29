@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-video-to-animated-png-apng-online-privately",
+  "routeType": "guides",
+  "slug": "convert-video-to-animated-png-apng-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/apng",
+  "ctaLabel": "Open APNG Maker Tool",
+  "secondaryCtaPath": "/guides/turn-video-into-pencil-sketch-online-privately",
+  "secondaryCtaLabel": "Pencil Sketch Video Guide",
+  "title": "Convert Video to Animated PNG (APNG) Online Privately | ClipSafe",
+  "description": "Convert video clips into crisp, lossless 24-bit Animated PNGs (APNG) using 4 curated presets (Sticker Loop, Standard Web, Smooth HD, Play Once) and a live status readout—100% locally in your browser.",
+  "h1": "Convert Video to Lossless Animated PNG (APNG) Privately",
+  "subtitle": "Export full 24-bit color animated PNGs without GIF's 256-color banding using 4 accessible one-click presets and an instant live status readout—processed locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video clip, select one of 4 one-click presets—Sticker Loop (12 fps, 320px), Standard Web (12 fps, 480px), Smooth HD (24 fps, 720px), or Play Once (15 fps, 480px)—verify the frame rate, width, and loop mode in the live status readout, and export locally with zero uploads.",
+  "sourceFormat": "Short Video Clip, UI Recording, Sticker, or Motion Graphic (MP4, MOV, WebM)",
+  "targetFormat": "Lossless 24-Bit Animated PNG (.apng) with Lanczos Scaling & Loop Control (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Color Fidelity vs. GIF",
+      "from": "256-color GIF dithering and posterized gradients on UI demos and stickers",
+      "to": "Full 24-bit lossless Animated PNG with crisp Lanczos scaling and smooth gradients"
+    },
+    {
+      "aspect": "One-Click Export Presets",
+      "from": "Manually guessing frame rates, widths, and loop flags for stickers vs. HD web embeds",
+      "to": "Toggle 4 curated aria-pressed presets (Sticker Loop, Standard Web, Smooth HD, Play Once) with live status readout"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading product demos or internal UI recordings to third-party online converters",
+      "to": "Encodes 100% locally in your browser via FFmpeg.wasm with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Because APNG is lossless 24-bit, keep clips short (2–6 seconds) and use 320px–480px width at 12–15 fps for compact web file sizes.",
+    "Use Smooth HD (24 fps, 720px) for sharp product UI demos where crisp typography and smooth cursor motion matter more than file size.",
+    "Toggle Play Once when embedding hero animations or tutorial callouts that should finish cleanly on the final frame instead of looping forever."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip in APNG Maker",
+      "text": "Open /app/apng and drop any short MP4, MOV, WebM, or GIF clip from your device."
+    },
+    {
+      "name": "Choose one of 4 curated APNG presets",
+      "text": "Click Sticker Loop (12 fps), Standard Web (12 fps), Smooth HD (24 fps), or Play Once (15 fps) and confirm the FPS, pixel width, and loop mode in the live status readout."
+    },
+    {
+      "name": "Export locally with zero uploads",
+      "text": "Optionally fine-tune frame rate (4–30 fps), output width (160–1080px), or infinite loop, then render and download your .apng locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why choose APNG over GIF for UI demos and stickers?",
+      "answer": "APNG supports full 24-bit true color and lossless compression, eliminating the 256-color dithering and banding seen in animated GIFs."
+    },
+    {
+      "question": "Do modern browsers support Animated PNG (APNG)?",
+      "answer": "Yes. Chrome, Safari, Firefox, and Edge all natively render APNG files without plugins or JavaScript."
+    },
+    {
+      "question": "Does ClipSafe upload my video when creating an APNG?",
+      "answer": "No. Encoding runs 100% locally inside your browser using FFmpeg.wasm so your clips stay private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/apng",
+    "/guides/turn-video-into-pencil-sketch-online-privately",
+    "/guides/deinterlace-video-yadif-presets-online-privately",
+    "/tools"
+  ]
+}

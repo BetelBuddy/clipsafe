@@ -1,7 +1,7 @@
 import GenericFilterTool from '../GenericFilterTool';
-import { getToolConfig } from '@/lib/toolConfigs';
+import { COLOR_FILTERS_CONFIGS } from '@/lib/toolConfigs/colorFilters';
 
-const config = getToolConfig('ColorBalanceTool');
+const config = COLOR_FILTERS_CONFIGS.ColorBalanceTool;
 
 export default function ColorBalanceTool() {
   return <GenericFilterTool config={config} />;

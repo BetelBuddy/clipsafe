@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-smooth-transitions-between-video-clips-online",
+  "routeType": "guides",
+  "slug": "add-smooth-transitions-between-video-clips-online",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/merge",
+  "secondaryCtaLabel": "Open Merge Video Tool",
+  "title": "Add Smooth Transitions Between Video Clips Online Free (No Upload) | ClipSafe",
+  "description": "Add dissolve, fade-to-black, wipe, slide, and zoom transitions between video clips directly in your browser using native FFmpeg xfade—with quick duration presets (0.3s–1.5s), one-click Apply to Track, and zero uploads.",
+  "h1": "Add Smooth Transitions Between Video Clips Online (Zero Uploads)",
+  "subtitle": "Apply dissolve, fade, wipe, slide, and zoom transitions across clips with 0.3s–1.5s quick duration presets and one-click Apply to Track—100% locally in your browser.",
+  "directAnswer": "ClipSafe lets you add smooth FFmpeg xfade transitions between video clips directly in your browser with zero server uploads. Open the Multi-Track Editor (/editor), select a clip, choose a Transition In or Out (Dissolve, Fade Black, Wipe, Slide, Zoom, Circle Open), pick a quick duration preset (0.3s, 0.5s, 1.0s, or 1.5s), and click Apply to Track to apply the same transition and safely clamped duration to every visual clip on that track in one undoable step.",
+  "sourceFormat": "Multiple MP4 / MOV / WebM Video Clips on a Timeline",
+  "targetFormat": "Seamless MP4 / WebM Export with Native FFmpeg xfade Transitions",
+  "comparison": [
+    {
+      "aspect": "Batch Track Consistency",
+      "from": "Manually configuring transition type and duration on every single clip seam one by one",
+      "to": "One-click Apply to Track applies your chosen transition and duration across all visual clips on an unlocked track in a single undoable step"
+    },
+    {
+      "aspect": "Short-Clip Duration Safety",
+      "from": "Export failures when a transition duration exceeds half of a short clip's length",
+      "to": "Automatic per-clip duration clamping against both the clip and adjacent clip durations so FFmpeg xfade always succeeds"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Cloud editors that upload raw footage and stamp watermarks on free exports",
+      "to": "100% browser-local rendering with live CSS preview and FFmpeg.wasm xfade export—zero uploads, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid using overly long transitions (1.5s+) on fast-paced cuts under 2 seconds; ClipSafe automatically clamps transition duration to half the shorter adjacent clip's length.",
+    "Transitions apply to visual clips (video, image, overlay, text) and automatically skip audio-only clips so voice tracks stay unaffected.",
+    "Lock completed tracks before clicking Apply to Track so you never accidentally overwrite transitions on finished B-roll or overlay tracks."
+  ],
+  "howTo": [
+    {
+      "name": "Import your clips into the Multi-Track Editor",
+      "text": "Open /editor and drop two or more MP4, MOV, or WebM clips onto a video track."
+    },
+    {
+      "name": "Pick a transition & quick duration preset",
+      "text": "Select a clip, open Inspector → Transitions, pick Dissolve, Fade Black, Wipe, Slide, or Zoom, and click a quick duration preset (0.3s, 0.5s, 1.0s, or 1.5s)."
+    },
+    {
+      "name": "Apply to Track and export locally",
+      "text": "Click Apply to Track to propagate the transition across every visual clip on that track in one undoable step, then click Export to render locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I apply the same transition to all clips on a track at once?",
+      "answer": "Yes. In the Editor Inspector's Transitions section, configure your transition and duration preset (0.3s–1.5s), then click Apply to Track. It updates every applicable visual clip on that unlocked track in a single undoable snapshot."
+    },
+    {
+      "question": "What happens if one clip on my track is shorter than the transition duration?",
+      "answer": "ClipSafe automatically clamps each clip's transition duration to at most half the shorter adjacent clip's duration so FFmpeg xfade renders cleanly without overlap errors."
+    },
+    {
+      "question": "Are my clips uploaded to a server to render transitions?",
+      "answer": "No. Both the real-time preview and the final FFmpeg.wasm xfade render execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/merge",
+    "/guides/remove-gaps-between-video-clips-on-timeline",
+    "/guides/crop-video-without-losing-quality-in-browser"
+  ]
+}

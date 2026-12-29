@@ -1,0 +1,73 @@
+{
+  "path": "/guides/make-discord-gif-from-video-under-10mb",
+  "routeType": "guides",
+  "slug": "make-discord-gif-from-video-under-10mb",
+  "toolKind": "gif",
+  "ctaPath": "/app/gif-maker",
+  "ctaLabel": "Open GIF Maker",
+  "secondaryCtaPath": "/app/compress",
+  "secondaryCtaLabel": "Compress Video (<10 MB)",
+  "title": "Make Discord GIF from Video Under 10MB Free (No Upload, 2-Pass Palette) | ClipSafe",
+  "description": "Turn MP4, MOV, or WebM clips into crisp Discord Sticker, High Quality, or Tiny Share animated GIFs under 10MB directly in your browser with live estimated file-size readout and 2-pass FFmpeg palettegen. Zero uploads.",
+  "h1": "Make a Discord GIF from Video Under 10 MB in Your Browser",
+  "subtitle": "Use one-click Discord Sticker, High Quality, or Tiny Share presets with a live estimated GIF size readout and 2-pass FFmpeg palette optimization—100% locally with zero uploads.",
+  "directAnswer": "ClipSafe's browser-local GIF Maker (/app/gif-maker) turns any MP4, MOV, or WebM clip into a Discord-ready animated GIF under 10 MB without uploading your video. Choose the one-click Discord Sticker (15 fps, 480px) or Tiny Share (10 fps, 320px) preset, check the live Estimated GIF size readout, and export a sharp 2-pass palette GIF completely offline.",
+  "sourceFormat": "MP4 / MOV / WebM / MKV Video Clip",
+  "targetFormat": "Discord-Ready 2-Pass Palette Animated GIF (<10 MB)",
+  "comparison": [
+    {
+      "aspect": "One-Click GIF Quality Presets",
+      "from": "Guessing frame rates, widths, and dithering settings and re-uploading repeatedly to fit Discord's 10 MB limit",
+      "to": "3 one-click presets (Discord Sticker 15 fps / 480px, High Quality 24 fps / 720px, Tiny Share 10 fps / 320px) with live estimated size readout"
+    },
+    {
+      "aspect": "Color Sharpness",
+      "from": "Banded, washed-out single-pass GIF converters",
+      "to": "2-pass FFmpeg palettegen + paletteuse with selectable Sierra2, Floyd-Steinberg, or Bayer dithering"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Online GIF sites stamping watermarks or uploading private gaming/work clips",
+      "to": "100% local in-browser FFmpeg.wasm rendering with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep GIF clips between 2 and 6 seconds—longer clips at 24 fps / 720px can quickly exceed Discord's 10 MB free upload cap.",
+    "Use Bayer Ordered dithering (included in Tiny Share) when you need the smallest possible file size for flat UI recordings or memes.",
+    "Watch the live Estimated GIF size status bar as you adjust start/end times, FPS, and width so you hit your target size on the first render."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into ClipSafe GIF Maker",
+      "text": "Open /app/gif-maker and select or drag an MP4, MOV, or WebM clip from your device—nothing is uploaded."
+    },
+    {
+      "name": "Click Discord Sticker or Tiny Share",
+      "text": "Pick a Quick Quality Preset, trim the start/end time range to the best few seconds, and check the live Estimated GIF size readout."
+    },
+    {
+      "name": "Generate and save your 2-pass palette GIF",
+      "text": "Click Create GIF to render a crisp, looping 2-pass palette GIF directly in your browser and download it immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which preset is best for Discord uploads under 10 MB?",
+      "answer": "Start with Discord Sticker (15 fps, 480px width, Sierra2 dithering) for sharp reactions and stickers. For longer clips over 6 seconds, switch to Tiny Share (10 fps, 320px) to stay comfortably under 10 MB."
+    },
+    {
+      "question": "How accurate is the live Estimated GIF size readout?",
+      "answer": "It estimates output size in real time from your selected clip duration, frame rate, max width, and dithering mode so you can compare presets before rendering."
+    },
+    {
+      "question": "Can I make Discord GIFs offline?",
+      "answer": "Yes. Once ClipSafe is loaded as a PWA, FFmpeg.wasm runs entirely on your device with zero internet connection required."
+    }
+  ],
+  "relatedPaths": [
+    "/app/gif-maker",
+    "/guides/make-gif-from-mp4-offline",
+    "/compress/video-for-discord",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

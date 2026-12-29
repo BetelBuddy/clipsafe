@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { useTheme } from 'next-themes';
-import { Sun, Moon, Github, Twitter, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Github, Twitter, ShieldCheck, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { SkipToContent } from '@/components/SkipToContent';
 import type { BreadcrumbItem } from '@/lib/seo/seoUtils';
 
 interface SEOPageLayoutProps {
@@ -11,17 +12,16 @@ interface SEOPageLayoutProps {
 }
 
 export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
-  const { theme, setTheme } = useTheme();
-
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <SkipToContent />
       <header className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link to="/" className="flex items-center gap-1.5 font-bold text-lg flex-shrink-0">
             <img src="/logo.png" className="w-10 h-10 object-contain dark:hidden" alt="ClipSafe Logo" />
             <img src="/logo-white.png" className="w-10 h-10 object-contain hidden dark:block" alt="ClipSafe Logo" />
             <span>ClipSafe</span>
-            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-wider">
+            <Badge variant="secondary" className="px-1.5 py-0 h-4 text-3xs font-bold uppercase tracking-wider">
               0.0.1 Beta
             </Badge>
           </Link>
@@ -36,21 +36,10 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="rounded-full h-9 w-9"
-              aria-label="Toggle theme"
-            >
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <ThemeToggle className="rounded-full h-9 w-9" />
+            <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Link to="/editor">Open Editor</Link>
             </Button>
-            <Link to="/editor">
-              <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                Open Editor
-              </Button>
-            </Link>
           </div>
         </div>
       </header>
@@ -80,7 +69,7 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
         </div>
       )}
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
 
       <footer className="border-t border-border bg-card/40 mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
@@ -147,7 +136,7 @@ export function SEOPageLayout({ children, breadcrumbs }: SEOPageLayoutProps) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-border/60 py-4 text-center text-[11px] text-muted-foreground">
+        <div className="border-t border-border/60 py-4 text-center text-2xs text-muted-foreground">
           Built by BetelBuddy · MIT Open Source · Runs 100% locally via FFmpeg.wasm ·{' '}
           <a href="/llms.txt" className="underline hover:text-foreground">llms.txt</a> ·{' '}
           <a href="/sitemap.xml" className="underline hover:text-foreground">sitemap.xml</a>

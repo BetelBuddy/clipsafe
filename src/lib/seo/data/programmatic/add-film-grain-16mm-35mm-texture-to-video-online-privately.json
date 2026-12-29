@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately",
+  "routeType": "guides",
+  "slug": "add-film-grain-16mm-35mm-texture-to-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/film-grain",
+  "ctaLabel": "Open Film Grain Tool",
+  "secondaryCtaPath": "/app/invert",
+  "secondaryCtaLabel": "Invert Video Colors Tool",
+  "title": "Add 16mm & 35mm Film Grain Texture to Video Online (No Upload) | ClipSafe",
+  "description": "Add organic temporal 35mm or gritty 16mm film grain texture to digital video locally in your browser with 4 curated presets and a live strength readout—zero uploads.",
+  "h1": "Add Organic 16mm & 35mm Film Grain Texture to Video Online — 100% Privately",
+  "subtitle": "Give clean digital footage authentic analog texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets—processed locally via FFmpeg.wasm with zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's Film Grain tool (/app/film-grain), load your MP4, MOV, or WebM video locally, and pick one of 4 curated presets—Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty. ClipSafe displays a live grain strength and character readout and applies FFmpeg temporal noise locally in your browser without uploading your footage.",
+  "sourceFormat": "Clean Digital MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Analog-Textured 16mm or 35mm Film Grain Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Footage Privacy",
+      "from": "Uploading client edits or personal footage to cloud video filter websites",
+      "to": "100% local FFmpeg.wasm temporal grain rendering inside your browser"
+    },
+    {
+      "aspect": "4 Curated Film Stock Presets",
+      "from": "Guessing raw noise strength and FFmpeg allf flags by trial and error",
+      "to": "One-click Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty aria-pressed presets"
+    },
+    {
+      "aspect": "Live Grain Readout",
+      "from": "Exporting blindly without seeing your active grain character and intensity tier",
+      "to": "Polite live status readout shows exact Grain Strength, Grain Character, and preset profile"
+    }
+  ],
+  "pitfalls": [
+    "Film grain adds high-frequency detail that compresses less aggressively—use a lower CRF quality setting if you want crisp grain without macroblocking.",
+    "For subtle de-banding on gradients and skies, Fine 35mm (strength 10, Organic Uniform) is usually enough without looking noisy.",
+    "Heavy Gritty (strength 40) is ideal for stylized music videos or vintage montages, while Soft Documentary (strength 14, Averaged Soft) suits interviews."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video locally in Film Grain",
+      "text": "Open /app/film-grain and drop your MP4, MOV, or WebM clip—your footage stays 100% on your device."
+    },
+    {
+      "name": "Pick a film stock preset",
+      "text": "Click Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty, or fine-tune Grain Strength (2–60) and Grain Character."
+    },
+    {
+      "name": "Export locally",
+      "text": "Review the live status readout, run the local FFmpeg render, and download your textured video with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe use temporal grain or a static overlay?",
+      "answer": "ClipSafe uses FFmpeg's temporal noise filter (t+u, t, or t+a) so the grain evolves organically on every frame like real 16mm/35mm film."
+    },
+    {
+      "question": "Does adding film grain upload my video to a server?",
+      "answer": "No. Every frame is processed locally inside your browser via WebAssembly with zero cloud uploads."
+    },
+    {
+      "question": "Which preset works best for subtle digital de-banding?",
+      "answer": "Fine 35mm (strength 10, Organic Uniform) adds light organic texture that softens digital gradients without overpowering sharp details."
+    }
+  ],
+  "relatedPaths": [
+    "/app/film-grain",
+    "/app/invert",
+    "/app/vignette",
+    "/editor"
+  ]
+}
