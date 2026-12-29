@@ -1,9 +1,15 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Film, Grid2x2, Keyboard, ChevronDown, Sun, Moon, Github } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { Search, Film, Grid2x2, Keyboard, ChevronDown, Github } from 'lucide-react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import {
+  APP_QUICK_NAV_LINKS,
+  filterTools,
+  getCurrentToolId,
+  groupToolsByCategory,
+} from '@/lib/appNavigation';
 import { ToolIcon } from '@/components/ToolIcon';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -29,33 +35,16 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps) {
-  const { resolvedTheme, setTheme } = useTheme();
   const [search, setSearch] = useState('');
   const location = useLocation();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
 
-  const currentToolId = location.pathname.replace('/app/', '');
-  const isDark = resolvedTheme === 'dark';
+  const currentToolId = getCurrentToolId(location.pathname);
 
-  const filteredTools = useMemo(() => {
-    if (!search.trim()) return TOOLS;
-    const q = search.toLowerCase();
-    return TOOLS.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.description.toLowerCase().includes(q) ||
-        t.keywords.some((k) => k.toLowerCase().includes(q))
-    );
-  }, [search]);
+  const filteredTools = useMemo(() => filterTools(search, true), [search]);
 
-  const toolsByCategory = useMemo(() => {
-    const grouped: Record<string, typeof TOOLS> = {};
-    for (const cat of CATEGORIES) {
-      grouped[cat.id] = filteredTools.filter((t) => t.category === cat.id);
-    }
-    return grouped;
-  }, [filteredTools]);
+  const toolsByCategory = useMemo(() => groupToolsByCategory(filteredTools), [filteredTools]);
 
   const activeTool = TOOLS.find((t) => t.id === currentToolId);
   const activeCategory = activeTool?.category;
@@ -91,7 +80,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                   onClick={onSearchClick}
                   aria-label="⌘K Open command search"
                   aria-keyshortcuts="Meta+K Control+K"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-6 min-w-6 px-1.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
                 >
                   <kbd className="font-sans">⌘K</kbd>
                 </button>
@@ -99,20 +88,20 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-              <Link
-                to="/editor"
-                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
-              >
-                <Film className="w-3.5 h-3.5 text-primary" />
-                <span>Editor</span>
-              </Link>
-              <Link
-                to="/tools"
-                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
-              >
-                <Grid2x2 className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>All Tools</span>
-              </Link>
+              {APP_QUICK_NAV_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="flex items-center justify-center gap-1.5 min-h-7 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border text-foreground hover:bg-surface-elevated transition-colors"
+                >
+                  {item.icon === 'editor' ? (
+                    <Film className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                  ) : (
+                    <Grid2x2 className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+                  )}
+                  <span>{item.compactLabel}</span>
+                </Link>
+              ))}
             </div>
           </div>
         )}
@@ -183,25 +172,13 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-2 space-y-0.5">
-        <button
-          type="button"
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-          aria-label={collapsed ? (isDark ? 'Light Mode' : 'Dark Mode') : undefined}
-          className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg"
-        >
-          {isDark ? (
-            <Sun className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          ) : (
-            <Moon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          )}
-          {!collapsed && <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
-        </button>
+        <ThemeToggle variant="sidebar" collapsed={collapsed} />
 
         <button
           type="button"
           onClick={onShortcutsClick}
           aria-label={collapsed ? 'Keyboard Shortcuts' : undefined}
-          className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg"
+          className="flex items-center gap-2.5 min-h-8 min-w-6 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Keyboard className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
           {!collapsed && <span>Keyboard Shortcuts</span>}

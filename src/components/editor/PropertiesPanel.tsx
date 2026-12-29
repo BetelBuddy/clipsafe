@@ -346,7 +346,7 @@ export function PropertiesPanel() {
               <div className="flex items-center gap-1">
                 <IconButton
                   variant={transform.flipH ? 'secondary' : 'ghost'}
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   onClick={() => updateClipTransform(clipId, { flipH: !transform.flipH })}
                   title="Flip Horizontal"
                   aria-label="Flip horizontal"
@@ -356,7 +356,7 @@ export function PropertiesPanel() {
                 </IconButton>
                 <IconButton
                   variant={transform.flipV ? 'secondary' : 'ghost'}
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   onClick={() => updateClipTransform(clipId, { flipV: !transform.flipV })}
                   title="Flip Vertical"
                   aria-label="Flip vertical"
@@ -366,7 +366,7 @@ export function PropertiesPanel() {
                 </IconButton>
                 <IconButton
                   variant="ghost"
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   onClick={() => updateClipTransform(clipId, { ...DEFAULT_CLIP_TRANSFORM })}
                   title="Reset Transform"
                   aria-label="Reset transform"
@@ -541,7 +541,7 @@ export function PropertiesPanel() {
             <CollapsibleTrigger asChild>
               <IconButton
                 variant="ghost"
-                className="h-5 w-5"
+                className="h-6 w-6"
                 aria-label="Add filter"
               >
                 <Plus className="w-3 h-3" aria-hidden="true" />
@@ -576,7 +576,7 @@ export function PropertiesPanel() {
                     type="button"
                     aria-label={`Remove ${f.label || f.type} filter`}
                     onClick={() => removeFilterFromClip(clipId, f.id)}
-                    className="text-destructive hover:opacity-80"
+                    className="min-h-6 min-w-6 inline-flex items-center justify-center rounded text-destructive hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                   </button>
@@ -611,7 +611,7 @@ export function PropertiesPanel() {
                 key={c.value}
                 value={c.value}
                 aria-label={`Set clip color to ${c.name}`}
-                className={cn('w-4 h-4 rounded-full border-2 transition-transform', selectedClip.color === c.value ? 'border-foreground scale-125' : 'border-transparent')}
+                className={cn('min-w-6 min-h-6 w-6 h-6 rounded-full border-2 transition-transform', selectedClip.color === c.value ? 'border-foreground scale-110' : 'border-transparent')}
                 style={{ backgroundColor: c.value }}
               />
             ))}

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
@@ -435,15 +436,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
               </Tooltip>
             )}
 
-            <IconButton
-              variant="ghost"
-              className="h-7 w-7"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              aria-label="Toggle theme"
-            >
-              <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-              <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
-            </IconButton>
+            <ThemeToggle className="h-7 w-7" iconClassName="h-3.5 w-3.5" />
           </div>
 
           {/* Overflow More Menu (Visible on narrow or zoomed viewports) */}

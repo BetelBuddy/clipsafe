@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useTheme } from 'next-themes';
 import {
   Youtube,
   Link2,
@@ -20,8 +19,6 @@ import {
   Copy,
   ArrowLeft,
   Film,
-  Sun,
-  Moon,
   Globe,
   Mic,
   BookOpen,
@@ -31,6 +28,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { SkipToContent } from '@/components/SkipToContent';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -131,7 +130,6 @@ export default function VideoLinkTranscriptPage() {
   const baseId = useId();
   const urlErrorId = `${baseId}-url-error`;
   const byoErrorId = `${baseId}-byo-error`;
-  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const aiKeys = useAiStore((s) => s.keys);
@@ -776,6 +774,7 @@ export default function VideoLinkTranscriptPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <SkipToContent />
       {/* Studio Top Bar */}
       <header className="border-b border-border bg-card/85 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 md:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -809,21 +808,12 @@ export default function VideoLinkTranscriptPage() {
                 <Film className="w-3.5 h-3.5" aria-hidden="true" /> Editor
               </Link>
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              aria-label="Toggle theme"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            >
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
-            </Button>
+            <ThemeToggle className="h-8 w-8" />
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full px-4 md:px-6 py-5 min-w-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full px-4 md:px-6 py-5 min-w-0 outline-none">
         <ToolPageShell
           title="YouTube & Video Link Transcript Studio"
           description="Transcribe, search, edit, clip, and export any YouTube link, direct media URL, or local file — completely on your device."

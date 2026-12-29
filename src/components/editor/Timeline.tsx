@@ -784,69 +784,17 @@ export const TrackRow = memo(function TrackRow({
     <div className="flex border-b border-border" style={{ height: track.height }}>
       {/* Track controls header */}
       <div
-        className="flex-shrink-0 border-r border-border flex items-center gap-1 px-2 bg-card/90"
+        className="flex-shrink-0 border-r border-border flex flex-col justify-center gap-0.5 px-1.5 bg-card/90"
         style={{ width: TRACK_HEADER_WIDTH }}
       >
-        <TrackTypeIcon type={track.type} />
-        <span className="text-3xs font-semibold text-foreground/80 w-7 truncate">{track.label}</span>
-
-        <Toggle
-          variant="unstyled"
-          size="none"
-          pressed={track.muted}
-          onPressedChange={() => toggleTrackMute(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted', track.muted ? 'text-destructive' : 'text-muted-foreground')}
-          title={track.muted ? 'Unmute track' : 'Mute track'}
-          aria-label={track.muted ? `Unmute track ${track.label}` : `Mute track ${track.label}`}
-        >
-          {track.muted ? <VolumeX className="w-3 h-3" aria-hidden="true" /> : <Volume2 className="w-3 h-3" aria-hidden="true" />}
-        </Toggle>
-
-        <button
-          type="button"
-          onClick={() => toggleTrackSolo(track.id)}
-          className={cn(
-            'px-1 rounded text-3xs font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            track.solo ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground',
-          )}
-          title="Solo track"
-          aria-label={`Solo track ${track.label}`}
-          aria-pressed={Boolean(track.solo)}
-        >
-          S
-        </button>
-
-        <Toggle
-          variant="unstyled"
-          size="none"
-          pressed={track.locked}
-          onPressedChange={() => toggleTrackLock(track.id)}
-          className={cn('p-0.5 rounded hover:bg-muted', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
-          title={track.locked ? 'Unlock track' : 'Lock track'}
-          aria-label={track.locked ? `Unlock track ${track.label}` : `Lock track ${track.label}`}
-        >
-          {track.locked ? <Lock className="w-3 h-3" aria-hidden="true" /> : <Unlock className="w-3 h-3" aria-hidden="true" />}
-        </Toggle>
-
-        {track.type !== 'audio' && (
-          <button
-            type="button"
-            onClick={() => toggleTrackVisibility(track.id)}
-            className={cn('p-0.5 rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.visible === false ? 'text-muted-foreground/40' : 'text-muted-foreground')}
-            title="Toggle visibility"
-            aria-label={track.visible === false ? `Show track ${track.label}` : `Hide track ${track.label}`}
-            aria-pressed={track.visible === false}
-          >
-            {track.visible === false ? <EyeOff className="w-3 h-3" aria-hidden="true" /> : <Eye className="w-3 h-3" aria-hidden="true" />}
-          </button>
-        )}
-
-        <div className="flex flex-col ml-auto">
+        <div className="flex items-center gap-1 min-w-0">
+          <TrackTypeIcon type={track.type} />
+          <span className="text-3xs font-semibold text-foreground/80 flex-1 truncate">{track.label}</span>
           <button
             type="button"
             disabled={trackIndex === 0}
             onClick={() => reorderTracks(trackIndex, trackIndex - 1)}
-            className="text-muted-foreground/60 hover:text-foreground disabled:opacity-30 disabled:pointer-events-none p-0 leading-none rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={`Move track ${track.label} up`}
             aria-label={`Move track ${track.label} up`}
           >
@@ -856,23 +804,75 @@ export const TrackRow = memo(function TrackRow({
             type="button"
             disabled={trackIndex >= allTracks.length - 1}
             onClick={() => reorderTracks(trackIndex, trackIndex + 1)}
-            className="text-muted-foreground/60 hover:text-foreground disabled:opacity-30 disabled:pointer-events-none p-0 leading-none rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={`Move track ${track.label} down`}
             aria-label={`Move track ${track.label} down`}
           >
             <ChevronDown className="w-3 h-3" aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            onClick={() => removeTrack(track.id)}
+            className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/50 hover:text-destructive hover:bg-muted rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title="Delete track"
+            aria-label={`Remove track ${track.label}`}
+          >
+            <Trash2 className="w-3 h-3" aria-hidden="true" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => removeTrack(track.id)}
-          className="text-muted-foreground/50 hover:text-destructive p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          title="Delete track"
-          aria-label={`Remove track ${track.label}`}
-        >
-          <Trash2 className="w-3 h-3" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-0.5">
+          <Toggle
+            variant="unstyled"
+            size="none"
+            pressed={track.muted}
+            onPressedChange={() => toggleTrackMute(track.id)}
+            className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted', track.muted ? 'text-destructive' : 'text-muted-foreground')}
+            title={track.muted ? 'Unmute track' : 'Mute track'}
+            aria-label={track.muted ? `Unmute track ${track.label}` : `Mute track ${track.label}`}
+          >
+            {track.muted ? <VolumeX className="w-3 h-3" aria-hidden="true" /> : <Volume2 className="w-3 h-3" aria-hidden="true" />}
+          </Toggle>
+
+          <button
+            type="button"
+            onClick={() => toggleTrackSolo(track.id)}
+            className={cn(
+              'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-3xs font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              track.solo ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground',
+            )}
+            title="Solo track"
+            aria-label={`Solo track ${track.label}`}
+            aria-pressed={Boolean(track.solo)}
+          >
+            S
+          </button>
+
+          <Toggle
+            variant="unstyled"
+            size="none"
+            pressed={track.locked}
+            onPressedChange={() => toggleTrackLock(track.id)}
+            className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted', track.locked ? 'text-primary' : 'text-muted-foreground/50')}
+            title={track.locked ? 'Unlock track' : 'Lock track'}
+            aria-label={track.locked ? `Unlock track ${track.label}` : `Lock track ${track.label}`}
+          >
+            {track.locked ? <Lock className="w-3 h-3" aria-hidden="true" /> : <Unlock className="w-3 h-3" aria-hidden="true" />}
+          </Toggle>
+
+          {track.type !== 'audio' && (
+            <button
+              type="button"
+              onClick={() => toggleTrackVisibility(track.id)}
+              className={cn('min-h-6 min-w-6 inline-flex items-center justify-center rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', track.visible === false ? 'text-muted-foreground/40' : 'text-muted-foreground')}
+              title="Toggle visibility"
+              aria-label={track.visible === false ? `Show track ${track.label}` : `Hide track ${track.label}`}
+              aria-pressed={track.visible === false}
+            >
+              {track.visible === false ? <EyeOff className="w-3 h-3" aria-hidden="true" /> : <Eye className="w-3 h-3" aria-hidden="true" />}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Track lane */}
@@ -1294,7 +1294,7 @@ export function Timeline() {
           >
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip left"
               title="Move clip left (Alt+Left)"
               onClick={() => nudgeClip(selectedClipId, -0.5)}
@@ -1303,7 +1303,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip right"
               title="Move clip right (Alt+Right)"
               onClick={() => nudgeClip(selectedClipId, 0.5)}
@@ -1312,7 +1312,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip to track above"
               title="Move clip to track above (Alt+Up)"
               onClick={() => moveClipToAdjacentTrack(selectedClipId, 'up')}
@@ -1321,7 +1321,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Move clip to track below"
               title="Move clip to track below (Alt+Down)"
               onClick={() => moveClipToAdjacentTrack(selectedClipId, 'down')}
@@ -1331,7 +1331,7 @@ export function Timeline() {
             <div className="w-px h-3.5 bg-border mx-0.5" />
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Trim clip start"
               title="Trim clip start inward"
               onClick={() => trimClipEdge(selectedClipId, 'left', 0.5)}
@@ -1340,7 +1340,7 @@ export function Timeline() {
             </IconButton>
             <IconButton
               variant="ghost"
-              className="h-5 w-5"
+              className="h-6 w-6"
               aria-label="Trim clip end"
               title="Trim clip end inward"
               onClick={() => trimClipEdge(selectedClipId, 'right', -0.5)}

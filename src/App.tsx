@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
+import { RouteErrorBoundaryWithLocation } from "@/components/RouteErrorBoundary";
 import NotFound from "./pages/NotFound";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
@@ -36,35 +37,39 @@ const App = () => (
     <TooltipProvider>
       <Sonner />
       <BrowserRouter>
-        <Suspense fallback={<Fallback />}>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/no-upload" element={<NoUploadPage />} />
-            <Route path="/is-it-safe" element={<IsItSafePage />} />
-            <Route path="/offline" element={<OfflinePage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/formats" element={<FormatsPage />} />
-            <Route path="/convert/:slug" element={<ProgrammaticToolPage routeType="convert" />} />
-            <Route path="/compress/:slug" element={<ProgrammaticToolPage routeType="compress" />} />
-            <Route path="/guides/:slug" element={<ProgrammaticToolPage routeType="guides" />} />
-            <Route path="/editor" element={<EditorLayout />} />
-            <Route path="/tools" element={<ToolsBrowserPage />} />
-            <Route path="/tools/video-link-transcript" element={<VideoLinkTranscriptPage />} />
-            <Route path="/app" element={<AppLayout />}>
-              <Route index element={<Navigate to="/app/trim" replace />} />
-              <Route
-                path=":toolId"
-                element={
-                  <Suspense fallback={<ToolFallback />}>
-                    <DynamicToolLoader />
-                  </Suspense>
-                }
-              />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <RouteErrorBoundaryWithLocation>
+          <Suspense fallback={<Fallback />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/no-upload" element={<NoUploadPage />} />
+              <Route path="/is-it-safe" element={<IsItSafePage />} />
+              <Route path="/offline" element={<OfflinePage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/formats" element={<FormatsPage />} />
+              <Route path="/convert/:slug" element={<ProgrammaticToolPage routeType="convert" />} />
+              <Route path="/compress/:slug" element={<ProgrammaticToolPage routeType="compress" />} />
+              <Route path="/guides/:slug" element={<ProgrammaticToolPage routeType="guides" />} />
+              <Route path="/editor" element={<EditorLayout />} />
+              <Route path="/tools" element={<ToolsBrowserPage />} />
+              <Route path="/tools/video-link-transcript" element={<VideoLinkTranscriptPage />} />
+              <Route path="/app" element={<AppLayout />}>
+                <Route index element={<Navigate to="/app/trim" replace />} />
+                <Route
+                  path=":toolId"
+                  element={
+                    <RouteErrorBoundaryWithLocation compact>
+                      <Suspense fallback={<ToolFallback />}>
+                        <DynamicToolLoader />
+                      </Suspense>
+                    </RouteErrorBoundaryWithLocation>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundaryWithLocation>
       </BrowserRouter>
     </TooltipProvider>
   </ThemeProvider>

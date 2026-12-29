@@ -188,7 +188,7 @@ export function FileDropZone({
                 aria-label="Remove video"
                 title="Clear file"
                 onClick={clearFile}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                className="min-h-6 min-w-6 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>

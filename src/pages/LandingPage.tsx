@@ -1,5 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useTheme } from 'next-themes';
 import {
   Scissors,
   Minimize2,
@@ -17,14 +16,14 @@ import {
   ChevronRight,
   Film,
   Grid2x2,
-  Sun,
-  Moon,
   Github,
   Lock,
 } from 'lucide-react';
-import { Button, IconButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
 import { FileDropZone } from '@/components/FileDropZone';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { SkipToContent } from '@/components/SkipToContent';
 import { SEOHead } from '@/components/seo/SEOHead';
 import corePages from '@/lib/seo/data/corePages.json';
 import type { PageSEO } from '@/lib/seo/seoUtils';
@@ -63,12 +62,11 @@ const trustItems = [
 ];
 
 export default function LandingPage() {
-  const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
-  const isDark = resolvedTheme === 'dark';
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <SkipToContent />
       <SEOHead seo={homeSEO} />
       {/* Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -99,14 +97,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex flex-wrap items-center gap-2">
-            <IconButton
-              variant="ghost"
-              aria-label="Toggle theme"
-              onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
-            </IconButton>
+            <ThemeToggle />
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex min-h-9 h-auto py-1.5 px-3.5">
               <Link to="/tools">Browse Tools</Link>
             </Button>
@@ -117,7 +108,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1 min-w-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 outline-none">
         {/* Hero */}
         <section className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full border border-border bg-surface text-xs font-medium text-muted-foreground mb-6 max-w-full">

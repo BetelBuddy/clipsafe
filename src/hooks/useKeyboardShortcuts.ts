@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
+import { useSingleCharShortcutsPreference } from '@/lib/shortcutPreferences';
 
 const toolPaths = [
   '/app/trim', '/app/compress', '/app/convert', '/app/merge',
@@ -41,6 +42,7 @@ export function useKeyboardShortcuts() {
   const [showHelp, setShowHelp] = useState(false);
   const [jklDirection, setJklDirection] = useState<'forward' | 'reverse' | 'stopped'>('stopped');
   const [jklSpeedIndex, setJklSpeedIndex] = useState(0);
+  const [singleCharShortcutsEnabled, setSingleCharShortcutsEnabled] = useSingleCharShortcutsPreference();
   const navigate = useNavigate();
   const location = useLocation();
   const fileUrl = useVideoStore((s) => s.fileUrl);
@@ -72,8 +74,8 @@ export function useKeyboardShortcuts() {
     const ctrl = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
 
-    // ? — help
-    if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+    // ? — help (single-character shortcut; disabled when WCAG 2.1.4 toggle is off)
+    if (singleCharShortcutsEnabled && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
       e.preventDefault();
       setShowHelp(v => !v);
       return;
@@ -90,7 +92,7 @@ export function useKeyboardShortcuts() {
       const store = useEditorStore.getState();
 
       // Space — play/pause (do not hijack native/ARIA button activation)
-      if (e.code === 'Space' || e.key === ' ') {
+      if (singleCharShortcutsEnabled && (e.code === 'Space' || e.key === ' ')) {
         if (isInteractiveButton) return;
         e.preventDefault();
         if (store.playbackRate < 0) {
@@ -103,7 +105,7 @@ export function useKeyboardShortcuts() {
       }
 
       // J — reverse playback (NLE shuttle)
-      if (key === 'j' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 'j' && !ctrl) {
         e.preventDefault();
         if (jklDirection === 'reverse' && store.isPlaying && store.playbackRate < 0) {
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
@@ -119,7 +121,7 @@ export function useKeyboardShortcuts() {
       }
 
       // K — stop/pause (NLE shuttle)
-      if (key === 'k' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 'k' && !ctrl) {
         e.preventDefault();
         store.setPlaying(false);
         store.setPlaybackRate(1);
@@ -129,7 +131,7 @@ export function useKeyboardShortcuts() {
       }
 
       // L — forward playback (NLE shuttle)
-      if (key === 'l' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 'l' && !ctrl) {
         e.preventDefault();
         if (jklDirection === 'forward' && store.isPlaying && store.playbackRate > 0) {
           const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
@@ -145,7 +147,7 @@ export function useKeyboardShortcuts() {
       }
 
       // S — split
-      if (key === 's' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 's' && !ctrl) {
         e.preventDefault();
         store.splitClipAtPlayhead();
         return;
@@ -187,12 +189,12 @@ export function useKeyboardShortcuts() {
       }
 
       // +/- — zoom
-      if (e.key === '=' || e.key === '+') {
+      if (singleCharShortcutsEnabled && (e.key === '=' || e.key === '+')) {
         e.preventDefault();
         store.setZoom(store.zoom * 1.2);
         return;
       }
-      if (e.key === '-') {
+      if (singleCharShortcutsEnabled && e.key === '-') {
         e.preventDefault();
         store.setZoom(store.zoom * 0.8);
         return;
@@ -228,7 +230,7 @@ export function useKeyboardShortcuts() {
     }
 
     // O or I — open file / import
-    if (e.key === 'o' || e.key === 'O' || e.key === 'i' || e.key === 'I') {
+    if (singleCharShortcutsEnabled && (e.key === 'o' || e.key === 'O' || e.key === 'i' || e.key === 'I')) {
       if (ctrl) return; // don't intercept Ctrl+I
       e.preventDefault();
       if (isEditor) {
@@ -254,26 +256,28 @@ export function useKeyboardShortcuts() {
         }
       }
 
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= 8) {
-        e.preventDefault();
-        navigate(toolPaths[num - 1]);
-        return;
-      }
-
-      // Space — play/pause video element (do not hijack button activation)
-      if (e.code === 'Space') {
-        if (isInteractiveButton) return;
-        e.preventDefault();
-        const video = document.querySelector<HTMLVideoElement>('video');
-        if (video) {
-          if (video.paused) {
-            video.play().catch(e => console.error("Auto-play failed:", e));
-          } else {
-            video.pause();
-          }
+      if (singleCharShortcutsEnabled) {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 8) {
+          e.preventDefault();
+          navigate(toolPaths[num - 1]);
+          return;
         }
-        return;
+
+        // Space — play/pause video element (do not hijack button activation)
+        if (e.code === 'Space') {
+          if (isInteractiveButton) return;
+          e.preventDefault();
+          const video = document.querySelector<HTMLVideoElement>('video');
+          if (video) {
+            if (video.paused) {
+              video.play().catch(e => console.error("Auto-play failed:", e));
+            } else {
+              video.pause();
+            }
+          }
+          return;
+        }
       }
 
       // Arrow keys — seek
@@ -286,12 +290,12 @@ export function useKeyboardShortcuts() {
         return;
       }
     }
-  }, [navigate, fileUrl, isEditor, jklDirection, jklSpeedIndex]);
+  }, [navigate, fileUrl, isEditor, jklDirection, jklSpeedIndex, singleCharShortcutsEnabled]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [handleKey]);
 
-  return { showHelp, setShowHelp };
+  return { showHelp, setShowHelp, singleCharShortcutsEnabled, setSingleCharShortcutsEnabled };
 }

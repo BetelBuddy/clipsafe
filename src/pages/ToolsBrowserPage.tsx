@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useTheme } from 'next-themes';
 import {
   TOOLS,
   CATEGORIES,
@@ -25,11 +24,13 @@ const toolsPageSEO: PageSEO = {
   ],
 };
 import { Input } from '@/components/ui/input';
-import { Button, IconButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ToolIcon } from '@/components/ToolIcon';
-import { Search, Star, Clock, ChevronRight, Film, Sun, Moon, X } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { SkipToContent } from '@/components/SkipToContent';
+import { Search, Star, Clock, ChevronRight, Film, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const FAVORITES_KEY = 'clipsafe_fav_tools';
@@ -150,13 +151,11 @@ function ToolCard({
 type FilterOption = ToolCategory | 'all' | 'favorites' | 'recent';
 
 export default function ToolsBrowserPage() {
-  const { resolvedTheme, setTheme } = useTheme();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [activeCategory, setActiveCategory] = useState<FilterOption>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const isDark = resolvedTheme === 'dark';
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -214,6 +213,7 @@ export default function ToolsBrowserPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SkipToContent />
       <SEOHead seo={toolsPageSEO} />
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -228,14 +228,7 @@ export default function ToolsBrowserPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <IconButton
-              variant="ghost"
-              aria-label="Toggle theme"
-              onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
-            </IconButton>
+            <ThemeToggle />
             <Button asChild size="sm" className="h-9 px-4 gap-1.5">
               <Link to="/editor">
                 <Film className="w-3.5 h-3.5" />
@@ -246,7 +239,7 @@ export default function ToolsBrowserPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-12">
+      <main id="main-content" tabIndex={-1} className="max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-12 outline-none">
         {/* Page Heading & Search */}
         <div className="max-w-2xl space-y-2 mb-6">
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">

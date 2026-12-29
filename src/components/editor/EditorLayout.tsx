@@ -1,5 +1,6 @@
-import { Suspense, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { SkipToContent } from '@/components/SkipToContent';
 import { MediaBin } from './MediaBin';
 import { PreviewPlayer } from './PreviewPlayer';
 import { Timeline } from './Timeline';
@@ -51,9 +52,11 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden min-w-0">
+      <SkipToContent />
       <ToolBar onShowShortcuts={onShowShortcuts} />
       {banner}
 
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
       <ResizablePanelGroup direction="vertical" className="flex-1 min-h-0">
         {/* Upper Studio Workspace */}
         <ResizablePanel defaultSize={64} minSize={35}>
@@ -218,6 +221,7 @@ function DesktopStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () 
           <Timeline />
         </ResizablePanel>
       </ResizablePanelGroup>
+      </main>
     </div>
   );
 }
@@ -229,9 +233,10 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
 
   return (
     <div className="min-h-screen flex flex-col bg-background w-full min-w-0">
+      <SkipToContent />
       <ToolBar onShowShortcuts={onShowShortcuts} />
       {banner}
-      <div className="flex-1 flex flex-col min-h-0 min-w-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
         <Tabs
           value={activeMobileTab}
           onValueChange={(value) => setActiveMobileTab(value as MobileEditorTab)}
@@ -330,7 +335,7 @@ function MobileStudioLayout({ onShowShortcuts, banner }: { onShowShortcuts: () =
             />
           </nav>
         </Tabs>
-      </div>
+      </main>
     </div>
   );
 }
@@ -342,7 +347,7 @@ export default function EditorLayout() {
   const { pendingDraft, hasLiveHandoff, isRestoring, restoreDraft, discardDraft, keepCurrentHandoff } = useDraftAutosave();
 
   const banner = pendingDraft ? (
-    <Suspense fallback={null}>
+    <LazyPanelBoundary panelName="Draft Recovery">
       <LazyDraftRecoveryBanner
         draft={pendingDraft}
         hasLiveHandoff={hasLiveHandoff}
@@ -351,7 +356,7 @@ export default function EditorLayout() {
         onDiscard={discardDraft}
         onKeepHandoff={keepCurrentHandoff}
       />
-    </Suspense>
+    </LazyPanelBoundary>
   ) : null;
 
   return (
