@@ -57,7 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -74,9 +75,13 @@ export function ToolBarOverflowMenu({
       hasSoloedTrack: s.tracks.some((t) => Boolean(t.solo)),
       hasMutedTrack: s.tracks.some((t) => Boolean(t.muted)),
       hasModifiedTrackVolume: s.tracks.some((t) => (t.volume ?? 1) !== 1),
+      hasLockedTrack: s.tracks.some((t) => Boolean(t.locked)),
+      hasHiddenTrack: s.tracks.some((t) => t.visible === false),
       clearAllTrackSolos: s.clearAllTrackSolos,
       unmuteAllTracks: s.unmuteAllTracks,
       resetAllTrackVolumes: s.resetAllTrackVolumes,
+      unlockAllTracks: s.unlockAllTracks,
+      showAllTracks: s.showAllTracks,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -210,6 +215,18 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => resetAllTrackVolumes()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Reset Track Volumes
+        </DropdownMenuItem>
+      )}
+      {hasLockedTrack && (
+        <DropdownMenuItem onSelect={() => unlockAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Unlock All Tracks
+        </DropdownMenuItem>
+      )}
+      {hasHiddenTrack && (
+        <DropdownMenuItem onSelect={() => showAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Show All Tracks
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

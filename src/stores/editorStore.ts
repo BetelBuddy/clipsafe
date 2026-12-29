@@ -28,6 +28,7 @@ import {
   getColorPresetById,
   isColorLookFilter,
 } from '@/lib/colorPresets';
+import { formatTimecode } from '@/lib/formatBytes';
 
 export type { TimelineChapter };
 
@@ -264,6 +265,8 @@ interface EditorState {
   clearAllTrackSolos: () => number;
   unmuteAllTracks: () => number;
   resetAllTrackVolumes: () => number;
+  unlockAllTracks: () => number;
+  showAllTracks: () => number;
   toggleTrackLock: (id: string) => void;
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
@@ -278,6 +281,7 @@ interface EditorState {
   closeGapBeforeClip: (clipId: string) => boolean;
   closeAllGapsOnTrack: (trackId: string) => boolean;
   moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: HistoryOption) => void;
+  moveClipToPlayhead: (clipId: string) => boolean;
   trimClipLeft: (id: string, newStart: number, recordHistory?: HistoryOption) => void;
   trimClipRight: (id: string, newDuration: number, recordHistory?: HistoryOption) => void;
   trimClipStartToPlayhead: (clipId?: string, ripple?: boolean) => boolean;
@@ -314,6 +318,7 @@ interface EditorState {
   applyColorPresetToClip: (clipId: string, presetId: string | null) => boolean;
   updateFilterOnClip: (clipId: string, filterId: string, params: Record<string, number | string | boolean>) => void;
   removeFilterFromClip: (clipId: string, filterId: string) => void;
+  clearClipFilters: (clipId: string) => boolean;
   reorderFilters: (clipId: string, fromIdx: number, toIdx: number) => void;
   setClipOpacity: (clipId: string, opacity: number) => void;
   setClipVolume: (clipId: string, volume: number) => void;
@@ -903,6 +908,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return modifiedCount;
   },
 
+  unlockAllTracks: () => {
+    const s = get();
+    const lockedCount = s.tracks.filter((t) => Boolean(t.locked)).length;
+    if (lockedCount === 0) return 0;
+    s.pushHistory('Unlock all tracks');
+    set((st) => ({
+      tracks: st.tracks.map((t) => (t.locked ? { ...t, locked: false } : t)),
+      liveAnnouncement: `Unlocked ${lockedCount} ${lockedCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return lockedCount;
+  },
+
+  showAllTracks: () => {
+    const s = get();
+    const hiddenCount = s.tracks.filter((t) => t.visible === false).length;
+    if (hiddenCount === 0) return 0;
+    s.pushHistory('Show all tracks');
+    set((st) => ({
+      tracks: st.tracks.map((t) => (t.visible === false ? { ...t, visible: true } : t)),
+      liveAnnouncement: `Shown ${hiddenCount} hidden ${hiddenCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return hiddenCount;
+  },
+
   toggleTrackLock: (id) => set((s) => ({
     tracks: s.tracks.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)),
   })),
@@ -1485,6 +1514,41 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       duration: Math.max(st.duration, newStart + clip.duration + 10),
       liveAnnouncement: `Moved ${clip.label} to ${newStart.toFixed(2)}s`,
     }));
+  },
+
+  moveClipToPlayhead: (clipId) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return false;
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return false;
+    }
+    const roundTime = (value: number) => Math.round(value * 1000) / 1000;
+    const rawPlayhead = Number.isFinite(s.playhead) ? s.playhead : 0;
+    const nextStart = Math.max(0, roundTime(rawPlayhead));
+    if (Math.abs(nextStart - clip.startOnTimeline) <= 1e-6) return false;
+
+    s.pushHistory('Move clip to playhead');
+    set((st) => {
+      if (!Object.hasOwn(st.clips, clipId)) return st;
+      const clipMap = new Map<string, Clip>(Object.entries(st.clips));
+      const current = clipMap.get(clipId);
+      if (!current) return st;
+      clipMap.set(clipId, { ...current, startOnTimeline: nextStart });
+      let maxClipEnd = 0;
+      for (const c of clipMap.values()) {
+        maxClipEnd = Math.max(maxClipEnd, c.startOnTimeline + c.duration);
+      }
+      const projectFps = Number.isFinite(st.fps) && st.fps > 0 ? st.fps : 30;
+      return {
+        clips: Object.fromEntries(clipMap),
+        duration: Math.max(30, maxClipEnd + 10),
+        liveAnnouncement: `Moved ${current.label} to ${formatTimecode(nextStart, projectFps)}`,
+      };
+    });
+    return true;
   },
 
   nudgeSelectedClips: (deltaSeconds) => {
@@ -2849,6 +2913,32 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (!current) return st;
       return { clips: { ...st.clips, [clipId]: { ...current, filters: current.filters.filter((f) => f.id !== filterId) } } };
     });
+  },
+
+  clearClipFilters: (clipId) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return false;
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return false;
+    }
+    const removedCount = clip.filters.length;
+    if (removedCount === 0) return false;
+    s.pushHistory('Clear clip filters');
+    set((st) => {
+      if (!Object.hasOwn(st.clips, clipId)) return st;
+      const clipMap = new Map<string, Clip>(Object.entries(st.clips));
+      const current = clipMap.get(clipId);
+      if (!current) return st;
+      clipMap.set(clipId, { ...current, filters: [] });
+      return {
+        clips: Object.fromEntries(clipMap),
+        liveAnnouncement: `Cleared ${removedCount} ${removedCount === 1 ? 'filter' : 'filters'} from ${current.label}`,
+      };
+    });
+    return true;
   },
 
   reorderFilters: (clipId, fromIdx, toIdx) => {

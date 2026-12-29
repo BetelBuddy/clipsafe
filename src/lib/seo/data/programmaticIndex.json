@@ -1098,5 +1098,49 @@
     "subtitle": "Modernize legacy .mpg camcorder clips and .divx archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
     "sourceFormat": "Legacy MPEG (.mpg) or DivX / Xvid (.divx) Video",
     "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/sharpen-blurry-video-online-privately-in-browser",
+    "routeType": "guides",
+    "slug": "sharpen-blurry-video-online-privately-in-browser",
+    "title": "Sharpen Blurry Video Online Privately in Browser (Free, No Upload) | ClipSafe",
+    "description": "Sharpen soft or slightly blurry videos directly in your browser using FFmpeg.wasm unsharp masking with 4 one-click presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) and zero file uploads.",
+    "h1": "Sharpen Blurry Video Online Privately in Your Browser",
+    "subtitle": "Enhance soft edges, screen recordings, and slightly out-of-focus clips with one-click unsharp mask presets and live status feedback—100% locally with zero uploads.",
+    "sourceFormat": "Soft or Slightly Blurry MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Crisp, Sharpened H.264 MP4 or WebM Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-cinematic-vignette-to-video-privately-offline",
+    "routeType": "guides",
+    "slug": "add-cinematic-vignette-to-video-privately-offline",
+    "title": "Add Cinematic Vignette to Video Privately Offline (Free, No Upload) | ClipSafe",
+    "description": "Add subtle film or dramatic edge darkening—or a bright reverse halo—to any video right in your browser with 4 one-click vignette presets and zero file uploads.",
+    "h1": "Add a Cinematic Vignette to Video Privately Offline",
+    "subtitle": "Draw viewer focus to the center of your frame with Subtle Film, Cinema Focus, Dramatic, or Bright Halo presets—rendered 100% locally via FFmpeg.wasm.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Vignette-Graded MP4 / WebM Video (Zero Uploads, Zero Watermarks)"
+  },
+  {
+    "path": "/guides/snap-and-align-video-clips-to-playhead-in-browser",
+    "routeType": "guides",
+    "slug": "snap-and-align-video-clips-to-playhead-in-browser",
+    "title": "Snap & Align Video Clips to Playhead in Browser (Free, No Upload) | ClipSafe",
+    "description": "Move and align video, audio, or text clips to the exact timeline playhead in one click—with single-step undo, locked-track protection, and zero uploads.",
+    "h1": "Snap and Align Video Clips to the Playhead in Your Browser",
+    "subtitle": "Line up B-roll, voiceovers, and title cards to the exact playhead timestamp with one-click Move to Playhead, single-step undo, and frame-accurate timing controls.",
+    "sourceFormat": "Unaligned Multi-Track Video, Audio, or Text Clips",
+    "targetFormat": "Frame-Accurate Synced Timeline Export (MP4 / WebM / WAV)"
+  },
+  {
+    "path": "/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks",
+    "routeType": "guides",
+    "slug": "organize-multi-track-timeline-with-locked-and-hidden-tracks",
+    "title": "Organize Multi-Track Timeline with Locked & Hidden Tracks (Free, No Upload) | ClipSafe",
+    "description": "Manage complex browser video timelines with per-track lock and visibility toggles plus one-click Unlock All Tracks and Show All Tracks recovery—100% private and offline.",
+    "h1": "Organize a Multi-Track Video Timeline with Locked and Hidden Tracks",
+    "subtitle": "Protect finished dialogue or B-roll layers with track locks, declutter previews by hiding overlay tracks, and restore everything in one undoable click.",
+    "sourceFormat": "Multi-Layer Video, Overlay, Text, and Audio Timeline Projects",
+    "targetFormat": "Clean, Organized Multi-Track Timeline & Local MP4 Export"
   }
 ]

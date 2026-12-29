@@ -81,10 +81,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
+      { label: 'Subtle Clarity', values: { intensity: 0.5, radius: '3' } },
       { label: 'Crisp Web', values: { intensity: 0.9, radius: '3' } },
       { label: 'Punchy', values: { intensity: 1.8, radius: '5' } },
       { label: 'Ultra Detail', values: { intensity: 2.8, radius: '7' } },
     ],
+    getLiveStatus: (p) => {
+      const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
+      const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
+      const tier =
+        amount <= 0.65
+          ? 'Subtle Clarity'
+          : amount <= 1.35
+            ? 'Crisp Web'
+            : amount <= 2.3
+              ? 'Punchy'
+              : 'Ultra Detail';
+      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${r}×${r} (${tier})`;
+    },
     buildArgs: (p, ext) => {
       const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
       const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
@@ -144,9 +158,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Subtle Film', values: { angle: 0.35, mode: 'forward' } },
+      { label: 'Cinema Focus', values: { angle: 0.6, mode: 'forward' } },
       { label: 'Dramatic', values: { angle: 0.85, mode: 'forward' } },
       { label: 'Bright Halo', values: { angle: 0.5, mode: 'backward' } },
     ],
+    getLiveStatus: (p) => {
+      const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 2);
+      const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');
+      const modeLabel = mode === 'backward' ? 'Brighten Edges' : 'Darken Edges';
+      const tier =
+        mode === 'backward'
+          ? 'Bright Halo'
+          : angle <= 0.45
+            ? 'Subtle Film'
+            : angle <= 0.72
+              ? 'Cinema Focus'
+              : 'Dramatic';
+      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier})`;
+    },
     buildArgs: (p, ext) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 3);
       const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');

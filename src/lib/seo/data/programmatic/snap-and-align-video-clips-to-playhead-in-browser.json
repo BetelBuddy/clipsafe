@@ -1,0 +1,73 @@
+{
+  "path": "/guides/snap-and-align-video-clips-to-playhead-in-browser",
+  "routeType": "guides",
+  "slug": "snap-and-align-video-clips-to-playhead-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/trim",
+  "secondaryCtaLabel": "Open Quick Trim Tool",
+  "title": "Snap & Align Video Clips to Playhead in Browser (Free, No Upload) | ClipSafe",
+  "description": "Move and align video, audio, or text clips to the exact timeline playhead in one click—with single-step undo, locked-track protection, and zero uploads.",
+  "h1": "Snap and Align Video Clips to the Playhead in Your Browser",
+  "subtitle": "Line up B-roll, voiceovers, and title cards to the exact playhead timestamp with one-click Move to Playhead, single-step undo, and frame-accurate timing controls.",
+  "directAnswer": "In ClipSafe's /editor, park the playhead at your target beat or edit point, select the clip you want to align, and click Move to Playhead in the Inspector Timing & Trim section. The clip snaps cleanly to the rounded playhead timestamp in a single undoable step while respecting locked tracks.",
+  "sourceFormat": "Unaligned Multi-Track Video, Audio, or Text Clips",
+  "targetFormat": "Frame-Accurate Synced Timeline Export (MP4 / WebM / WAV)",
+  "comparison": [
+    {
+      "aspect": "Exact Playhead Alignment",
+      "from": "Dragging clips back and forth on a zoomed-out timeline trying to hit an exact beat",
+      "to": "One-click Move to Playhead button in Inspector that snaps the clip start to the exact playhead time"
+    },
+    {
+      "aspect": "Safe Undo & Lock Guards",
+      "from": "Accidentally shifting locked dialogue or music tracks without clean rollback",
+      "to": "Single-snapshot undo (Ctrl/Cmd+Z) and automatic locked-track protection"
+    },
+    {
+      "aspect": "Combine with Top/Tail Trim",
+      "from": "Manually dragging both start position and trim handles separately",
+      "to": "Pair Move to Playhead with Trim Start ([) and Trim End (]) right in the same Inspector row"
+    }
+  ],
+  "pitfalls": [
+    "Move to Playhead is automatically disabled when the clip already starts at the current playhead or when its track is locked.",
+    "Use Home/End and Up/Down Arrow keys to jump the playhead directly to neighboring clip boundaries before snapping your selected clip into place.",
+    "After aligning clips, use Close Gap or Close Track Gaps in Timing & Trim to pack downstream clips seamlessly."
+  ],
+  "howTo": [
+    {
+      "name": "Position the playhead at your sync point",
+      "text": "Scrub the timeline ruler, jump with Up/Down arrows, or enter a timecode to place the playhead exactly where your clip should start."
+    },
+    {
+      "name": "Select the clip and click Move to Playhead",
+      "text": "Select your video, audio, or text clip and click Move to Playhead in the Inspector Timing & Trim section."
+    },
+    {
+      "name": "Verify sync and export locally",
+      "text": "Press Space to preview the aligned cut—press Ctrl/Cmd+Z to undo in one step if needed—then export your finished video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Move to Playhead change my clip's duration or trim points?",
+      "answer": "No. It only moves the clip's start position on the timeline to the current playhead while preserving its duration, trim points, and effects."
+    },
+    {
+      "question": "What happens if the clip is on a locked track?",
+      "answer": "Locked tracks are protected: the Move to Playhead button is disabled and the store skips locked clips with an accessible announcement."
+    },
+    {
+      "question": "Can I undo a Move to Playhead action in one step?",
+      "answer": "Yes. Move to Playhead records a single history snapshot so Ctrl/Cmd+Z restores the exact previous start time immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/trim",
+    "/guides/nudge-and-sync-video-audio-clips-frame-by-frame",
+    "/guides/multi-track-video-editor-in-browser-no-upload"
+  ]
+}

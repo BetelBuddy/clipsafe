@@ -250,49 +250,60 @@ interface PlayheadTrimButtonsProps {
   isLocked: boolean;
 }
 
+function computePlayheadActionsAvailability(
+  playhead: number,
+  startOnTimeline: number,
+  duration: number,
+  isLocked: boolean,
+) {
+  const clampedPlayhead = Math.max(0, Math.round((Number.isFinite(playhead) ? playhead : 0) * 1000) / 1000);
+  return {
+    canMove: !isLocked && Math.abs(clampedPlayhead - startOnTimeline) > 1e-6,
+    canStart:
+      !isLocked &&
+      playhead > startOnTimeline + 0.0005 &&
+      playhead < startOnTimeline + duration - 0.1,
+    canEnd:
+      !isLocked &&
+      playhead > startOnTimeline + 0.1 &&
+      playhead < startOnTimeline + duration - 0.0005,
+  };
+}
+
 function PlayheadTrimButtons({
   clipId,
   startOnTimeline,
   duration,
   isLocked,
 }: PlayheadTrimButtonsProps) {
+  const moveBtnRef = useRef<HTMLButtonElement | null>(null);
   const startBtnRef = useRef<HTMLButtonElement | null>(null);
   const endBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { trimClipStartToPlayhead, trimClipEndToPlayhead } = useEditorStore(
+  const { moveClipToPlayhead, trimClipStartToPlayhead, trimClipEndToPlayhead } = useEditorStore(
     useShallow((s) => ({
+      moveClipToPlayhead: s.moveClipToPlayhead,
       trimClipStartToPlayhead: s.trimClipStartToPlayhead,
       trimClipEndToPlayhead: s.trimClipEndToPlayhead,
     })),
   );
 
-  const initialPlayhead = useEditorStore.getState().playhead;
-  const initialCanTrimStart =
-    !isLocked &&
-    initialPlayhead > startOnTimeline + 0.0005 &&
-    initialPlayhead < startOnTimeline + duration - 0.1;
-  const initialCanTrimEnd =
-    !isLocked &&
-    initialPlayhead > startOnTimeline + 0.1 &&
-    initialPlayhead < startOnTimeline + duration - 0.0005;
-
   useEffect(() => {
-    const syncDisabled = (playhead: number) => {
-      const canStart =
-        !isLocked &&
-        playhead > startOnTimeline + 0.0005 &&
-        playhead < startOnTimeline + duration - 0.1;
-      const canEnd =
-        !isLocked &&
-        playhead > startOnTimeline + 0.1 &&
-        playhead < startOnTimeline + duration - 0.0005;
-      if (startBtnRef.current) startBtnRef.current.disabled = !canStart;
-      if (endBtnRef.current) endBtnRef.current.disabled = !canEnd;
+    const syncAvailability = (playhead: number) => {
+      const next = computePlayheadActionsAvailability(
+        playhead,
+        startOnTimeline,
+        duration,
+        isLocked,
+      );
+      if (moveBtnRef.current) moveBtnRef.current.disabled = !next.canMove;
+      if (startBtnRef.current) startBtnRef.current.disabled = !next.canStart;
+      if (endBtnRef.current) endBtnRef.current.disabled = !next.canEnd;
     };
 
-    syncDisabled(useEditorStore.getState().playhead);
+    syncAvailability(useEditorStore.getState().playhead);
     return useEditorStore.subscribe((state, prev) => {
       if (state.playhead !== prev.playhead) {
-        syncDisabled(state.playhead);
+        syncAvailability(state.playhead);
       }
     });
   }, [startOnTimeline, duration, isLocked]);
@@ -300,20 +311,40 @@ function PlayheadTrimButtons({
   return (
     <div
       role="group"
-      aria-label="Trim clip to playhead"
+      aria-label="Trim or move clip to playhead"
       className="flex flex-wrap items-center gap-1"
     >
+      <Button
+        ref={moveBtnRef}
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={isLocked}
+        data-testid="move-to-playhead-btn"
+        title="Move clip start position to the current playhead"
+        aria-label="Move to Playhead"
+        className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+        onClick={() => {
+          if (moveBtnRef.current?.disabled) return;
+          if (moveClipToPlayhead(clipId)) {
+            toast.success('Moved clip to playhead');
+          }
+        }}
+      >
+        Move to Playhead
+      </Button>
       <Button
         ref={startBtnRef}
         type="button"
         variant="outline"
         size="sm"
-        disabled={!initialCanTrimStart}
+        disabled={isLocked}
         data-testid="trim-start-to-playhead-btn"
         title="Trim clip start to playhead ([) — press Q for ripple trim"
         aria-label="Trim Start to Playhead"
         className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
         onClick={() => {
+          if (startBtnRef.current?.disabled) return;
           if (trimClipStartToPlayhead(clipId, false)) {
             toast.success('Trimmed clip start to playhead');
           }
@@ -326,12 +357,13 @@ function PlayheadTrimButtons({
         type="button"
         variant="outline"
         size="sm"
-        disabled={!initialCanTrimEnd}
+        disabled={isLocked}
         data-testid="trim-end-to-playhead-btn"
         title="Trim clip end to playhead (]) — press W for ripple trim"
         aria-label="Trim End to Playhead"
         className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
         onClick={() => {
+          if (endBtnRef.current?.disabled) return;
           if (trimClipEndToPlayhead(clipId, false)) {
             toast.success('Trimmed clip end to playhead');
           }
@@ -347,7 +379,7 @@ export function PropertiesPanel() {
   const baseId = useId();
   const {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
-    addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
+    addFilterToClip, applyColorPresetToClip, removeFilterFromClip, clearClipFilters, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
     duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
     closeGapBeforeClip, closeAllGapsOnTrack,
@@ -365,6 +397,7 @@ export function PropertiesPanel() {
       addFilterToClip: s.addFilterToClip,
       applyColorPresetToClip: s.applyColorPresetToClip,
       removeFilterFromClip: s.removeFilterFromClip,
+      clearClipFilters: s.clearClipFilters,
       setClipOpacity: s.setClipOpacity,
       setClipVolume: s.setClipVolume,
       setClipSpeed: s.setClipSpeed,
@@ -1744,19 +1777,41 @@ export function PropertiesPanel() {
           onOpenChange={setShowFilterPicker}
           className="space-y-2 pt-2 border-t border-border/60"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1">
             <span className="text-3xs font-semibold uppercase text-muted-foreground">
               Effects ({selectedClip.filters.length})
             </span>
-            <CollapsibleTrigger asChild>
-              <IconButton
-                variant="ghost"
-                className="h-6 w-6"
-                aria-label="Add filter"
-              >
-                <Plus className="w-3 h-3" aria-hidden="true" />
-              </IconButton>
-            </CollapsibleTrigger>
+            <div className="flex items-center gap-1">
+              {selectedClip.filters.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isLocked}
+                  data-testid="clear-all-filters-btn"
+                  aria-label="Clear All Filters"
+                  title="Remove all applied filters and effects from this clip"
+                  onClick={() => {
+                    if (clearClipFilters(clipId)) {
+                      toast.success('Cleared all filters');
+                    }
+                  }}
+                  className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  Clear All Filters
+                </Button>
+              )}
+              <CollapsibleTrigger asChild>
+                <IconButton
+                  variant="ghost"
+                  className="h-6 w-6"
+                  aria-label="Add filter"
+                >
+                  <Plus className="w-3 h-3" aria-hidden="true" />
+                </IconButton>
+              </CollapsibleTrigger>
+            </div>
           </div>
 
           <CollapsibleContent className="border border-border rounded-md p-1 bg-muted/20 max-h-32 overflow-y-auto grid grid-cols-2 gap-1">

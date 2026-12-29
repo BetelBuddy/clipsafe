@@ -534,6 +534,22 @@ ClipSafe fixes sideways or upside-down iPhone and Android recordings directly in
 URL: https://clipsafe-edit.vercel.app/guides/convert-mpg-or-divx-to-mp4-privately-offline
 ClipSafe converts legacy .mpg (MPEG-1/MPEG-2) and .divx (DivX/Xvid MPEG-4) videos to universal H.264/AAC MP4 100% locally in your browser: open /app/convert, drop your .mpg or .divx file, pick the Universal MP4 (H.264) preset, and transcode privately offline with FFmpeg.wasm.
 
+### Sharpen Blurry Video Online Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/sharpen-blurry-video-online-privately-in-browser
+To sharpen a blurry video without uploading it to a server, open ClipSafe's /app/sharpen tool, pick a one-click preset (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), fine-tune the unsharp mask amount and kernel size (3×3, 5×5, or 7×7), and export locally using in-browser FFmpeg.wasm.
+
+### Add a Cinematic Vignette to Video Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/add-cinematic-vignette-to-video-privately-offline
+Open ClipSafe's /app/vignette tool, drop your video locally, pick one of 4 accessible presets (Subtle Film, Cinema Focus, Dramatic, or Bright Halo), adjust the angle strength in radians if needed, and export an even-dimension MP4 or WebM directly in your browser without uploading.
+
+### Snap and Align Video Clips to the Playhead in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/snap-and-align-video-clips-to-playhead-in-browser
+In ClipSafe's /editor, park the playhead at your target beat or edit point, select the clip you want to align, and click Move to Playhead in the Inspector Timing & Trim section. The clip snaps cleanly to the rounded playhead timestamp in a single undoable step while respecting locked tracks.
+
+### Organize a Multi-Track Video Timeline with Locked and Hidden Tracks
+URL: https://clipsafe-edit.vercel.app/guides/organize-multi-track-timeline-with-locked-and-hidden-tracks
+In ClipSafe's /editor, toggle individual track lock and eye visibility icons on each track header to protect finished cuts or isolate layers during review. Whenever you need to reset the whole timeline, open the Toolbar Overflow Menu and click Unlock All Tracks or Show All Tracks—both actions record a single undo snapshot.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

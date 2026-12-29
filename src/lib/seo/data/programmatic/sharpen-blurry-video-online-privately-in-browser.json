@@ -1,0 +1,73 @@
+{
+  "path": "/guides/sharpen-blurry-video-online-privately-in-browser",
+  "routeType": "guides",
+  "slug": "sharpen-blurry-video-online-privately-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sharpen",
+  "ctaLabel": "Open Sharpen Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Sharpen Blurry Video Online Privately in Browser (Free, No Upload) | ClipSafe",
+  "description": "Sharpen soft or slightly blurry videos directly in your browser using FFmpeg.wasm unsharp masking with 4 one-click presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) and zero file uploads.",
+  "h1": "Sharpen Blurry Video Online Privately in Your Browser",
+  "subtitle": "Enhance soft edges, screen recordings, and slightly out-of-focus clips with one-click unsharp mask presets and live status feedback—100% locally with zero uploads.",
+  "directAnswer": "To sharpen a blurry video without uploading it to a server, open ClipSafe's /app/sharpen tool, pick a one-click preset (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), fine-tune the unsharp mask amount and kernel size (3×3, 5×5, or 7×7), and export locally using in-browser FFmpeg.wasm.",
+  "sourceFormat": "Soft or Slightly Blurry MP4, MOV, WebM, or MKV Video",
+  "targetFormat": "Crisp, Sharpened H.264 MP4 or WebM Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Clarity Presets",
+      "from": "Guessing cryptic unsharp matrix parameters and over-sharpening halos",
+      "to": "4 accessible presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) with live kernel & strength readout"
+    },
+    {
+      "aspect": "Video Privacy & Speed",
+      "from": "Uploading multi-gigabyte raw clips to cloud enhancers with queues and watermarks",
+      "to": "100% local in-browser FFmpeg.wasm processing—zero uploads, zero watermarks, works offline"
+    },
+    {
+      "aspect": "Multi-Clip Timeline Integration",
+      "from": "Sharpening clips in a separate app before importing into your edit",
+      "to": "Use /app/sharpen for quick standalone exports or stack/clear filters inside /editor"
+    }
+  ],
+  "pitfalls": [
+    "Avoid jumping straight to Ultra Detail (2.8, 7×7) on noisy low-light footage—sharpening amplifies sensor grain; run /app/denoise first if needed.",
+    "For text-heavy screen recordings, Subtle Clarity (0.5, 3×3) or Crisp Web (0.9, 3×3) sharpens typography without harsh edge ringing.",
+    "Keep quality CRF at 18–23 so H.264 compression does not blur away the newly restored edge detail."
+  ],
+  "howTo": [
+    {
+      "name": "Load your soft video locally",
+      "text": "Open /app/sharpen and drop your MP4, MOV, or WebM file—the video stays entirely in your browser memory."
+    },
+    {
+      "name": "Choose a sharpen preset or fine-tune sliders",
+      "text": "Click Subtle Clarity, Crisp Web, Punchy, or Ultra Detail (or adjust Sharpen Amount and Kernel Size) while checking the live status summary."
+    },
+    {
+      "name": "Render and download privately",
+      "text": "Click Process Video to run FFmpeg's unsharp filter locally and save your sharpened video with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can browser-based unsharp masking fix completely out-of-focus footage?",
+      "answer": "Unsharp masking dramatically improves soft focus, compression softness, and slightly blurry edges by increasing local edge contrast, though severely out-of-focus footage cannot recover missing optical detail."
+    },
+    {
+      "question": "Which kernel size should I choose (3×3, 5×5, or 7×7)?",
+      "answer": "Use 3×3 for fine textures and crisp UI text, 5×5 for general 1080p video, and 7×7 for broader cinematic micro-contrast on 4K footage."
+    },
+    {
+      "question": "Does ClipSafe upload my video to sharpen it?",
+      "answer": "No. All FFmpeg.wasm filtering happens strictly inside your browser tab with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sharpen",
+    "/app/denoise",
+    "/editor",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}
