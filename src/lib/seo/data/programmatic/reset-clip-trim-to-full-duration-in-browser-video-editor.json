@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-clip-trim-to-full-duration-in-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-clip-trim-to-full-duration-in-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/set-in-out-export-range-to-single-clip-in-browser",
+  "secondaryCtaLabel": "Set In/Out Range to Clip Guide",
+  "title": "Reset Clip Trim to Full Source Duration in Browser Video Editor | ClipSafe",
+  "description": "Restore any trimmed video or audio clip back to its full speed-adjusted source duration in one undoable click—non-destructive browser NLE editing with zero uploads.",
+  "h1": "Reset Clip Trim to Full Source Duration in One Click",
+  "subtitle": "Undo tight in/out trims on any video or audio clip in ClipSafe's Inspector Timing & Trim section—respecting clip speed multipliers, locked tracks, and single-step undo.",
+  "directAnswer": "Select a trimmed video or audio clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Reset Trim. ClipSafe restores trimStart to 0s and expands the clip duration back to its full speed-adjusted source media length in a single undoable snapshot.",
+  "sourceFormat": "Trimmed Video or Audio Clip on Multi-Track Timeline",
+  "targetFormat": "Full-Duration Uncut Clip Ready for Non-Destructive Re-Editing (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Instant Full-Source Recovery",
+      "from": "Dragging both clip handles outward on a zoomed-in timeline or re-importing media from scratch",
+      "to": "Single-click Reset Trim button restores trimStart = 0 and full speed-adjusted source duration immediately"
+    },
+    {
+      "aspect": "Speed-Aware Duration Math",
+      "from": "Manually calculating source duration divided by 0.5x or 2x playback speed",
+      "to": "Automatically computes media.duration / clip.speed so fast-forward and slow-motion clips restore accurately"
+    },
+    {
+      "aspect": "Single-Step Undo & Locked-Track Safety",
+      "from": "Accidental overwrites on locked tracks or irreversible trim edits",
+      "to": "Disabled automatically on locked tracks, text/image clips, or already untrimmed clips; reverts cleanly with Ctrl/Cmd+Z"
+    }
+  ],
+  "pitfalls": [
+    "Reset Trim is disabled when a clip is already at trimStart 0s and full speed-adjusted duration so it never creates redundant undo history.",
+    "Text overlays, shapes, and still/freeze-frame clips have no backing video/audio duration, so Reset Trim stays safely disabled for them.",
+    "Locked tracks are protected from edits—unlock the track first if you want to restore a trimmed clip on it."
+  ],
+  "howTo": [
+    {
+      "name": "Select a trimmed video or audio clip",
+      "text": "Click any trimmed video or audio clip on the /editor timeline to open its Inspector panel."
+    },
+    {
+      "name": "Click Reset Trim in Timing & Trim",
+      "text": "In the Inspector Timing & Trim button row, click Reset Trim to restore trimStart to 0s and recover the full speed-adjusted duration."
+    },
+    {
+      "name": "Undo or re-trim non-destructively",
+      "text": "Press Ctrl/Cmd+Z anytime to revert back to your previous trim bounds, or trim again with zero quality loss."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset Trim preserve my clip's playback speed setting?",
+      "answer": "Yes. Reset Trim keeps your clip's speed multiplier (such as 0.5x or 2x) intact and restores the timeline duration to full source duration divided by speed."
+    },
+    {
+      "question": "Can I undo Reset Trim if I change my mind?",
+      "answer": "Yes. Reset Trim records a single history snapshot, so pressing Ctrl/Cmd+Z immediately restores your previous trimStart and duration."
+    },
+    {
+      "question": "Does non-destructive trimming in ClipSafe upload my footage?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser via WebAssembly and FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/set-in-out-export-range-to-single-clip-in-browser",
+    "/guides/invert-clip-selection-batch-cleanup-browser-video-timeline",
+    "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges"
+  ]
+}

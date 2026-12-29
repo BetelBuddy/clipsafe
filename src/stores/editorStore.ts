@@ -297,6 +297,8 @@ interface EditorState {
   splitAllAtPlayhead: () => number;
   selectClipsFromPlayhead: (trackId?: string) => number;
   selectClipsOnTrack: (trackId: string) => number;
+  invertClipSelection: () => number;
+  resetClipTrim: (clipId: string) => boolean;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -1883,6 +1885,86 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on ${track.label}`,
     });
     return ids.length;
+  },
+
+  invertClipSelection: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const selectedSet = new Set(s.selection);
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const inverted = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && !selectedSet.has(c.id))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    const invertedIds = inverted.map((c) => c.id);
+    set({
+      selection: invertedIds,
+      liveAnnouncement:
+        invertedIds.length > 0
+          ? `Inverted selection: ${invertedIds.length} ${invertedIds.length === 1 ? 'clip' : 'clips'} selected`
+          : 'Selection cleared',
+    });
+    return invertedIds.length;
+  },
+
+  resetClipTrim: (clipId) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return false;
+    const clip = s.clips[clipId];
+    if (!clip) return false;
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      set({ liveAnnouncement: `Track ${track.label} is locked` });
+      return false;
+    }
+    const isMediaClip = clip.type === 'video' || clip.type === 'audio';
+    if (!isMediaClip) return false;
+
+    const media = s.mediaFiles.find((m) => m.id === clip.sourceFileId);
+    if (media?.type === 'image') return false;
+    const rawSourceDuration =
+      media && Number.isFinite(media.duration) && media.duration > 0
+        ? media.duration
+        : clip.sourceDuration && Number.isFinite(clip.sourceDuration) && clip.sourceDuration > 0
+          ? clip.sourceDuration
+          : undefined;
+    if (rawSourceDuration === undefined) return false;
+
+    const speed = clampClipSpeed(clip.speed);
+    const fullDuration = Number((rawSourceDuration / speed).toFixed(3));
+    const currentTrimStart = Number.isFinite(clip.trimStart) ? clip.trimStart : 0;
+    if (Math.abs(currentTrimStart) <= 0.005 && Math.abs(clip.duration - fullDuration) <= 0.005) {
+      return false;
+    }
+
+    const nextTrimEnd = Number(rawSourceDuration.toFixed(3));
+    const clipName = clip.label || clip.sourceFileName || 'clip';
+    s.pushHistory('Reset clip trim');
+    set((st) => {
+      const current = Object.hasOwn(st.clips, clipId) ? st.clips[clipId] : undefined;
+      if (!current) return st;
+      const updatedClip: Clip = {
+        ...current,
+        trimStart: 0,
+        trimEnd: nextTrimEnd,
+        duration: fullDuration,
+      };
+      const nextEnd = updatedClip.startOnTimeline + fullDuration;
+      return {
+        clips: {
+          ...st.clips,
+          [clipId]: updatedClip,
+        },
+        duration: Math.max(st.duration, nextEnd + 10),
+        liveAnnouncement: `Reset trim for ${clipName} to full duration (${fullDuration.toFixed(2)}s)`,
+      };
+    });
+    return true;
   },
 
   trimClipStartToPlayhead: (clipId, ripple = false) => {

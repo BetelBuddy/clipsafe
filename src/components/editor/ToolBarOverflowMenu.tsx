@@ -56,8 +56,8 @@ export function ToolBarOverflowMenu({
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
-    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip,
+    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasUnlockedClip,
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
@@ -72,6 +72,7 @@ export function ToolBarOverflowMenu({
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       splitAllAtPlayhead: s.splitAllAtPlayhead,
       selectClipsFromPlayhead: s.selectClipsFromPlayhead,
+      invertClipSelection: s.invertClipSelection,
       hasSoloedTrack: s.tracks.some((t) => Boolean(t.solo)),
       hasMutedTrack: s.tracks.some((t) => Boolean(t.muted)),
       hasModifiedTrackVolume: s.tracks.some((t) => (t.volume ?? 1) !== 1),
@@ -85,6 +86,10 @@ export function ToolBarOverflowMenu({
       hasDisabledUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => Boolean(c.disabled) && !lockedIds.has(c.trackId));
+      })(),
+      hasUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
       })(),
       clearAllTrackSolos: s.clearAllTrackSolos,
       unmuteAllTracks: s.unmuteAllTracks,
@@ -210,6 +215,12 @@ export function ToolBarOverflowMenu({
         Select clips forward
         <DropdownMenuShortcut>⌥A</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {hasUnlockedClip && (
+        <DropdownMenuItem onSelect={() => invertClipSelection()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Invert Clip Selection
+        </DropdownMenuItem>
+      )}
       {hasSoloedTrack && (
         <DropdownMenuItem onSelect={() => clearAllTrackSolos()}>
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />

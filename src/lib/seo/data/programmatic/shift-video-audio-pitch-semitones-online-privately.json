@@ -1,0 +1,73 @@
+{
+  "path": "/guides/shift-video-audio-pitch-semitones-online-privately",
+  "routeType": "guides",
+  "slug": "shift-video-audio-pitch-semitones-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/pitch-shift",
+  "ctaLabel": "Open Pitch Shift Tool",
+  "secondaryCtaPath": "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+  "secondaryCtaLabel": "Add Echo & Reverb Guide",
+  "title": "Shift Video & Audio Pitch by Semitones Online Privately | ClipSafe",
+  "description": "Raise or lower vocal and music pitch from -12 to +12 semitones without changing video playback duration—4 one-click presets, live FFmpeg status readout, and zero file uploads.",
+  "h1": "Shift Video & Audio Pitch by Semitones Online — 100% Privately",
+  "subtitle": "Transform voices or transpose music tracks locally in your browser with Deep Voice, Warm Baritone, Subtle Bright, and Chipmunk presets while keeping lip-sync duration intact.",
+  "directAnswer": "Open ClipSafe's Pitch Shift tool at /app/pitch-shift, drop your video or audio file, pick a one-click preset (Deep Voice -5 st, Warm Baritone -2 st, Subtle Bright +2 st, or Chipmunk +7 st) or dial any semitone offset from -12 to +12, and export locally with FFmpeg.wasm—preserving original playback duration with zero uploads.",
+  "sourceFormat": "MP4, MOV, WebM, MKV, MP3, or WAV with Original Audio Pitch",
+  "targetFormat": "Pitch-Shifted Video or Audio with Preserved Duration (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Duration-Preserving Pitch Shift",
+      "from": "Naive speed-up/slow-down filters that break video lip-sync and change clip length",
+      "to": "Combines FFmpeg asetrate, chained atempo compensation, and aresample to shift pitch cleanly without altering duration"
+    },
+    {
+      "aspect": "4 Accessible One-Click Presets",
+      "from": "Guessing semitone offsets and sample rates from scratch",
+      "to": "Instant Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), and Chipmunk (+7 st) presets with live status readout"
+    },
+    {
+      "aspect": "Stream-Copied Video & Local Privacy",
+      "from": "Uploading private voiceovers or unreleased tracks to cloud pitch-shifter websites",
+      "to": "Copies the video stream losslessly while processing audio 100% locally in your browser via WebAssembly"
+    }
+  ],
+  "pitfalls": [
+    "Match Base Sample Rate to 48 kHz for camera/video footage or 44.1 kHz for standard music tracks for cleanest resampling.",
+    "Subtle shifts of -2 to +2 semitones preserve natural vocal timbre best for interviews and podcasts.",
+    "Because the video stream is copied without re-encoding, pitch shifting finishes in seconds even on large 1080p MP4 files."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video or audio file in Pitch Shift",
+      "text": "Open /app/pitch-shift and drag in any MP4, MOV, WebM, MP3, or WAV file—it stays strictly on your device."
+    },
+    {
+      "name": "Choose a preset or fine-tune semitones",
+      "text": "Click Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), or adjust the semitone slider and confirm the live status readout."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Click Process to render the pitch-shifted audio locally with FFmpeg.wasm and save your file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does shifting pitch change my video's speed or length?",
+      "answer": "No. ClipSafe automatically pairs asetrate with inverse chained atempo filters so the video and audio stay synced at the exact original duration."
+    },
+    {
+      "question": "Does Pitch Shift re-encode my video quality?",
+      "answer": "No. ClipSafe copies the original video stream directly and only processes the audio track at your chosen bitrate (128k, 192k, or 320k)."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. All FFmpeg audio processing runs 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pitch-shift",
+    "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+    "/guides/equalize-video-audio-5-band-eq-online-privately",
+    "/guides/compress-video-audio-dynamic-range-online-privately"
+  ]
+}

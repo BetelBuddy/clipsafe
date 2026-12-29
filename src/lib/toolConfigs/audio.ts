@@ -218,9 +218,25 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Slapback Studio', values: { delay: 120, decay: 0.35, outGain: 0.85 } },
+      { label: 'Medium Room', values: { delay: 250, decay: 0.45, outGain: 0.85 } },
       { label: 'Large Hall', values: { delay: 450, decay: 0.55, outGain: 0.85 } },
       { label: 'Canyon Repeat', values: { delay: 900, decay: 0.7, outGain: 0.9 } },
     ],
+    getLiveStatus: (p) => {
+      const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));
+      const decay = sanitizeNumber(p.decay, 0.45, 0.1, 0.9);
+      const outGain = sanitizeNumber(p.outGain, 0.85, 0.3, 1);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        delay <= 175
+          ? 'Slapback Studio'
+          : delay <= 325
+            ? 'Medium Room'
+            : delay <= 650
+              ? 'Large Hall'
+              : 'Canyon Repeat';
+      return `Echo: ${delay} ms (${profile}) · Decay: ${Math.round(decay * 100)}% · Output Mix: ${Math.round(outGain * 100)}% · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext) => {
       const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));
       const decay = sanitizeNumber(p.decay, 0.45, 0.1, 0.9);
@@ -300,9 +316,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Deep Voice (-5 st)', values: { semitones: -5 } },
+      { label: 'Warm Baritone (-2 st)', values: { semitones: -2 } },
       { label: 'Subtle Bright (+2 st)', values: { semitones: 2 } },
       { label: 'Chipmunk (+7 st)', values: { semitones: 7 } },
     ],
+    getLiveStatus: (p) => {
+      const semi = Math.round(sanitizeNumber(p.semitones, 3, -12, 12));
+      const sr = String(p.sampleRate) === '48000' ? 48000 : 44100;
+      const bitrate = safeBitrate(p.bitrate);
+      const sign = semi > 0 ? '+' : '';
+      const srLabel = sr === 48000 ? '48 kHz' : '44.1 kHz';
+      const profile =
+        semi === 0
+          ? 'Original Pitch'
+          : semi <= -4
+            ? 'Deep Voice'
+            : semi < 0
+              ? 'Warm Baritone'
+              : semi <= 3
+                ? 'Subtle Bright'
+                : 'Chipmunk / High';
+      return `Pitch: ${sign}${semi} semitones (${profile}) · Sample Rate: ${srLabel} · Audio: ${bitrate} (duration preserved)`;
+    },
     buildArgs: (p, ext) => {
       const semi = sanitizeNumber(p.semitones, 3, -12, 12);
       const sr = String(p.sampleRate) === '48000' ? 48000 : 44100;

@@ -382,7 +382,7 @@ export function PropertiesPanel() {
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, clearClipFilters, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
     duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
-    closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack, setInOutToClip,
+    closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack, setInOutToClip, resetClipTrim,
     deleteSelected, rippleDeleteSelected, clearSelection,
   } = useEditorStore(
     useShallow((s) => ({
@@ -418,6 +418,7 @@ export function PropertiesPanel() {
       setPlayhead: s.setPlayhead,
       selectClipsOnTrack: s.selectClipsOnTrack,
       setInOutToClip: s.setInOutToClip,
+      resetClipTrim: s.resetClipTrim,
       deleteSelected: s.deleteSelected,
       rippleDeleteSelected: s.rippleDeleteSelected,
       clearSelection: s.clearSelection,
@@ -1390,6 +1391,24 @@ export function PropertiesPanel() {
             const isSpeedPresetEligible =
               selectedClip.type !== 'text' && selectedClip.type !== 'image';
             const currentSpeed = clampClipSpeed(selectedClip.speed);
+            const isMediaClipForReset = selectedClip.type === 'video' || selectedClip.type === 'audio';
+            const resetSourceDuration =
+              isMediaClipForReset && clipMedia?.type !== 'image'
+                ? clipMedia?.duration && Number.isFinite(clipMedia.duration) && clipMedia.duration > 0
+                  ? clipMedia.duration
+                  : selectedClip.sourceDuration && Number.isFinite(selectedClip.sourceDuration) && selectedClip.sourceDuration > 0
+                    ? selectedClip.sourceDuration
+                    : undefined
+                : undefined;
+            const fullSpeedAdjustedDuration =
+              resetSourceDuration !== undefined
+                ? Number((resetSourceDuration / currentSpeed).toFixed(3))
+                : undefined;
+            const isAlreadyUntrimmed =
+              fullSpeedAdjustedDuration !== undefined &&
+              Math.abs(Number.isFinite(selectedClip.trimStart) ? selectedClip.trimStart : 0) <= 0.005 &&
+              Math.abs(selectedClip.duration - fullSpeedAdjustedDuration) <= 0.005;
+            const canResetTrim = !isLocked && fullSpeedAdjustedDuration !== undefined && !isAlreadyUntrimmed;
 
             const roundTime = (value: number) => Math.round(value * 1000) / 1000;
 
@@ -1439,6 +1458,23 @@ export function PropertiesPanel() {
                     }}
                   >
                     Set In/Out Range
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!canResetTrim}
+                    data-testid="reset-clip-trim-btn"
+                    title="Reset clip trim to full source duration"
+                    aria-label="Reset clip trim to full source duration"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => {
+                      if (resetClipTrim(clipId)) {
+                        toast.success('Reset clip trim to full duration');
+                      }
+                    }}
+                  >
+                    Reset Trim
                   </Button>
                   <Button
                     type="button"

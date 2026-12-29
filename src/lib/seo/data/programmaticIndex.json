@@ -1230,5 +1230,49 @@
     "subtitle": "After A/B testing alternate takes or muting overlays with Shift+E clip bypass, restore every disabled clip on unlocked tracks in one undoable click—zero uploads required.",
     "sourceFormat": "Multi-Track Timeline with Bypassed / Disabled Clips",
     "targetFormat": "Restored Active Multi-Track Timeline & Local MP4 / WebM Export"
+  },
+  {
+    "path": "/guides/reset-clip-trim-to-full-duration-in-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-clip-trim-to-full-duration-in-browser-video-editor",
+    "title": "Reset Clip Trim to Full Source Duration in Browser Video Editor | ClipSafe",
+    "description": "Restore any trimmed video or audio clip back to its full speed-adjusted source duration in one undoable click—non-destructive browser NLE editing with zero uploads.",
+    "h1": "Reset Clip Trim to Full Source Duration in One Click",
+    "subtitle": "Undo tight in/out trims on any video or audio clip in ClipSafe's Inspector Timing & Trim section—respecting clip speed multipliers, locked tracks, and single-step undo.",
+    "sourceFormat": "Trimmed Video or Audio Clip on Multi-Track Timeline",
+    "targetFormat": "Full-Duration Uncut Clip Ready for Non-Destructive Re-Editing (Zero Uploads)"
+  },
+  {
+    "path": "/guides/invert-clip-selection-batch-cleanup-browser-video-timeline",
+    "routeType": "guides",
+    "slug": "invert-clip-selection-batch-cleanup-browser-video-timeline",
+    "title": "Invert Clip Selection for Fast Timeline Cleanup in Browser Video Editor | ClipSafe",
+    "description": "Select the clips you want to keep, click Invert Clip Selection in the Editor Tools menu, and batch-mute, bypass, color-label, or delete everything else on unlocked tracks—100% locally.",
+    "h1": "Invert Clip Selection for Instant Multi-Track Batch Cleanup",
+    "subtitle": "Keep your hero clips safe and flip selection to every other unlocked clip in one click—then apply bulk mute, bypass, color labels, or delete from ClipSafe's Multi-Clip Inspector.",
+    "sourceFormat": "Multi-Track Timeline with Hero & Secondary Clips",
+    "targetFormat": "Clean, Batch-Organized Timeline Sequence (Zero Uploads)"
+  },
+  {
+    "path": "/guides/shift-video-audio-pitch-semitones-online-privately",
+    "routeType": "guides",
+    "slug": "shift-video-audio-pitch-semitones-online-privately",
+    "title": "Shift Video & Audio Pitch by Semitones Online Privately | ClipSafe",
+    "description": "Raise or lower vocal and music pitch from -12 to +12 semitones without changing video playback duration—4 one-click presets, live FFmpeg status readout, and zero file uploads.",
+    "h1": "Shift Video & Audio Pitch by Semitones Online — 100% Privately",
+    "subtitle": "Transform voices or transpose music tracks locally in your browser with Deep Voice, Warm Baritone, Subtle Bright, and Chipmunk presets while keeping lip-sync duration intact.",
+    "sourceFormat": "MP4, MOV, WebM, MKV, MP3, or WAV with Original Audio Pitch",
+    "targetFormat": "Pitch-Shifted Video or Audio with Preserved Duration (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+    "routeType": "guides",
+    "slug": "add-echo-and-reverb-to-video-audio-online-privately",
+    "title": "Add Echo & Reverb to Video Audio Online Privately | ClipSafe",
+    "description": "Add studio slapback delay, room acoustics, hall reverb, or canyon echo to any video or audio file in your browser—4 one-click presets, live parameter readout, and zero uploads.",
+    "h1": "Add Echo & Reverb to Video Audio Online — 100% Privately",
+    "subtitle": "Shape spatial depth with Slapback Studio, Medium Room, Large Hall, and Canyon Repeat presets powered by FFmpeg aecho—processed locally in your browser with zero uploads.",
+    "sourceFormat": "Dry MP4, MOV, WebM, MP3, or WAV Audio Track",
+    "targetFormat": "Spatial Echo / Reverb Video or Audio Output (Zero Uploads)"
   }
 ]

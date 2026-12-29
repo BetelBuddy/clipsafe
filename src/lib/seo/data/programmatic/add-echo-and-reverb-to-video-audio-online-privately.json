@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+  "routeType": "guides",
+  "slug": "add-echo-and-reverb-to-video-audio-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/echo",
+  "ctaLabel": "Open Echo & Reverb Tool",
+  "secondaryCtaPath": "/guides/shift-video-audio-pitch-semitones-online-privately",
+  "secondaryCtaLabel": "Shift Video Pitch Guide",
+  "title": "Add Echo & Reverb to Video Audio Online Privately | ClipSafe",
+  "description": "Add studio slapback delay, room acoustics, hall reverb, or canyon echo to any video or audio file in your browser—4 one-click presets, live parameter readout, and zero uploads.",
+  "h1": "Add Echo & Reverb to Video Audio Online — 100% Privately",
+  "subtitle": "Shape spatial depth with Slapback Studio, Medium Room, Large Hall, and Canyon Repeat presets powered by FFmpeg aecho—processed locally in your browser with zero uploads.",
+  "directAnswer": "Open ClipSafe's Echo & Reverb tool at /app/echo, drop your video or audio file, select one of four studio presets (Slapback Studio, Medium Room, Large Hall, or Canyon Repeat) or customize delay, decay, and output mix, and export locally via FFmpeg.wasm without re-encoding video.",
+  "sourceFormat": "Dry MP4, MOV, WebM, MP3, or WAV Audio Track",
+  "targetFormat": "Spatial Echo / Reverb Video or Audio Output (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Space Presets",
+      "from": "Trial-and-error tweaking of millisecond delays and decay ratios",
+      "to": "One-click Slapback Studio (120ms), Medium Room (250ms), Large Hall (450ms), and Canyon Repeat (900ms) presets"
+    },
+    {
+      "aspect": "Live Parameter Status Readout",
+      "from": "Processing blind without knowing the exact delay, decay percentage, or output mix",
+      "to": "Polite live status bar displays exact delay (ms), acoustic profile, decay %, output mix %, and audio bitrate"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing",
+      "from": "Uploading client videos or voiceovers to online reverb processors with file-size limits",
+      "to": "Runs FFmpeg aecho locally in WebAssembly while copying the video stream losslessly"
+    }
+  ],
+  "pitfalls": [
+    "Keep decay between 30% and 50% for spoken dialogue so words stay intelligible while gaining spatial depth.",
+    "Use Slapback Studio (120ms) for tight vocal doubling or podcast stingers, and Canyon Repeat (900ms) for dramatic comedic or trailer effects.",
+    "Pair Echo & Reverb with ClipSafe's 5-Band Equalizer or Audio Compressor afterward using Continue in Tool for polished broadcast sound."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video or audio into Echo & Reverb",
+      "text": "Open /app/echo and select any video or audio file—nothing leaves your computer."
+    },
+    {
+      "name": "Pick an acoustic preset or tune delay & decay",
+      "text": "Choose Slapback Studio, Medium Room, Large Hall, or Canyon Repeat, or fine-tune Echo Delay (ms), Decay, and Output Mix."
+    },
+    {
+      "name": "Render locally and download",
+      "text": "Click Process to apply FFmpeg aecho locally while preserving original video quality, then download your file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding echo degrade my video resolution?",
+      "answer": "No. ClipSafe copies your video stream untouched and only filters the audio track, keeping original resolution and sharpness intact."
+    },
+    {
+      "question": "Which preset works best for natural room presence on vocals?",
+      "answer": "Slapback Studio (120 ms, 35% decay) or Medium Room (250 ms, 45% decay) adds natural space without muddying speech."
+    },
+    {
+      "question": "Are there file size limits or watermarks?",
+      "answer": "No watermarks and no server uploads—processing runs directly in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/echo",
+    "/guides/shift-video-audio-pitch-semitones-online-privately",
+    "/guides/equalize-video-audio-5-band-eq-online-privately",
+    "/guides/compress-video-audio-dynamic-range-online-privately"
+  ]
+}

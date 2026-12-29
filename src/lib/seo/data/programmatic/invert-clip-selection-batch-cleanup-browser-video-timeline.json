@@ -1,0 +1,73 @@
+{
+  "path": "/guides/invert-clip-selection-batch-cleanup-browser-video-timeline",
+  "routeType": "guides",
+  "slug": "invert-clip-selection-batch-cleanup-browser-video-timeline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+  "secondaryCtaLabel": "Re-Enable Bypassed Clips Guide",
+  "title": "Invert Clip Selection for Fast Timeline Cleanup in Browser Video Editor | ClipSafe",
+  "description": "Select the clips you want to keep, click Invert Clip Selection in the Editor Tools menu, and batch-mute, bypass, color-label, or delete everything else on unlocked tracks—100% locally.",
+  "h1": "Invert Clip Selection for Instant Multi-Track Batch Cleanup",
+  "subtitle": "Keep your hero clips safe and flip selection to every other unlocked clip in one click—then apply bulk mute, bypass, color labels, or delete from ClipSafe's Multi-Clip Inspector.",
+  "directAnswer": "Select the clip or clips you want to preserve on ClipSafe's /editor timeline, open the Editor Tools overflow menu, and click Invert Clip Selection. ClipSafe immediately selects every other clip on unlocked tracks so you can batch-mute, disable, recolor, or delete them in one step.",
+  "sourceFormat": "Multi-Track Timeline with Hero & Secondary Clips",
+  "targetFormat": "Clean, Batch-Organized Timeline Sequence (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Keep-What-You-Want Workflow",
+      "from": "Shift-clicking dozens of unwanted B-roll or rough-cut clips one by one across tracks",
+      "to": "Select the 1–3 hero clips you want to keep, click Invert Clip Selection, and act on all remaining unlocked clips at once"
+    },
+    {
+      "aspect": "Locked-Track Protection",
+      "from": "Accidentally selecting and deleting locked music beds or master dialogue tracks",
+      "to": "Automatically skips locked tracks so protected layers are never included in the inverted selection"
+    },
+    {
+      "aspect": "Bulk Inspector Integration",
+      "from": "Repeating mute, bypass, or color-label clicks on each clip individually",
+      "to": "Immediately opens the Multi-Clip Selection Inspector Card for one-click bulk mute, bypass, color labels, or ripple delete"
+    }
+  ],
+  "pitfalls": [
+    "If every unlocked clip is already selected, clicking Invert Clip Selection cleanly clears the selection.",
+    "Invert Clip Selection is selection-only and does not pollute your undo history stack—any bulk delete or mute you run afterward remains undoable with Ctrl/Cmd+Z.",
+    "Lock your background music or narration track first if you want Invert Clip Selection to ignore it."
+  ],
+  "howTo": [
+    {
+      "name": "Select the clips you want to exclude",
+      "text": "Click or Shift-click the hero clips you want to keep untouched on the /editor timeline."
+    },
+    {
+      "name": "Click Invert Clip Selection in Editor Tools",
+      "text": "Open the Editor Tools overflow menu and choose Invert Clip Selection to select all other clips on unlocked tracks."
+    },
+    {
+      "name": "Apply bulk actions in the Multi-Clip Inspector",
+      "text": "Mute, bypass, color-label, paste attributes, or delete the inverted selection in one click—100% locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Invert Clip Selection select clips on locked tracks?",
+      "answer": "No. Locked tracks are always skipped so protected music, caption, or master video tracks stay safe."
+    },
+    {
+      "question": "What happens if nothing is selected when I click Invert Clip Selection?",
+      "answer": "ClipSafe selects all clips on unlocked tracks and announces the newly selected clip count for screen readers."
+    },
+    {
+      "question": "Is ClipSafe's multi-track editor private and free?",
+      "answer": "Yes. All editing and FFmpeg.wasm exports happen locally on your device with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-clip-trim-to-full-duration-in-browser-video-editor",
+    "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+    "/guides/select-all-clips-on-video-track-and-jump-to-clip-edges"
+  ]
+}

@@ -582,6 +582,22 @@ Select any clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim
 URL: https://clipsafe-edit.vercel.app/guides/re-enable-all-bypassed-clips-in-browser-video-timeline
 To re-enable all bypassed clips in ClipSafe's /editor, open the Toolbar Overflow Menu and click Enable All Bypassed Clips. ClipSafe restores every disabled clip on unlocked tracks in a single undoable history snapshot while leaving locked tracks untouched.
 
+### Reset Clip Trim to Full Source Duration in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-clip-trim-to-full-duration-in-browser-video-editor
+Select a trimmed video or audio clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Reset Trim. ClipSafe restores trimStart to 0s and expands the clip duration back to its full speed-adjusted source media length in a single undoable snapshot.
+
+### Invert Clip Selection for Instant Multi-Track Batch Cleanup
+URL: https://clipsafe-edit.vercel.app/guides/invert-clip-selection-batch-cleanup-browser-video-timeline
+Select the clip or clips you want to preserve on ClipSafe's /editor timeline, open the Editor Tools overflow menu, and click Invert Clip Selection. ClipSafe immediately selects every other clip on unlocked tracks so you can batch-mute, disable, recolor, or delete them in one step.
+
+### Shift Video & Audio Pitch by Semitones Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/shift-video-audio-pitch-semitones-online-privately
+Open ClipSafe's Pitch Shift tool at /app/pitch-shift, drop your video or audio file, pick a one-click preset (Deep Voice -5 st, Warm Baritone -2 st, Subtle Bright +2 st, or Chipmunk +7 st) or dial any semitone offset from -12 to +12, and export locally with FFmpeg.wasm—preserving original playback duration with zero uploads.
+
+### Add Echo & Reverb to Video Audio Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-echo-and-reverb-to-video-audio-online-privately
+Open ClipSafe's Echo & Reverb tool at /app/echo, drop your video or audio file, select one of four studio presets (Slapback Studio, Medium Room, Large Hall, or Canyon Repeat) or customize delay, decay, and output mix, and export locally via FFmpeg.wasm without re-encoding video.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
