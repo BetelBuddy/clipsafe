@@ -10,6 +10,8 @@ import { formatTimecode } from '@/lib/formatBytes';
 import { computeMulticamAlignment } from '@/lib/multicamSync';
 import { detectAudioBeatMarkers } from '@/lib/sceneAndBeatEngine';
 import { getSpeedRampPreset } from '@/lib/speedRampEngine';
+import { getChromaKeyPreset } from '@/lib/chromaKeyEngine';
+import { getShapeMaskPreset } from '@/lib/shapeMaskEngine';
 import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
@@ -89,6 +91,7 @@ export function ToolBarOverflowMenu({
     selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
     syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
     selectedUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
+    setClipChromaKey, setClipShapeMask,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -718,6 +721,8 @@ export function ToolBarOverflowMenu({
       addBeatMarkers: s.addBeatMarkers,
       splitClipAtTimestamps: s.splitClipAtTimestamps,
       applyClipSpeedRamp: s.applyClipSpeedRamp,
+      setClipChromaKey: s.setClipChromaKey,
+      setClipShapeMask: s.setClipShapeMask,
     })),
   );
 
@@ -854,6 +859,30 @@ export function ToolBarOverflowMenu({
     const applied = applyClipSpeedRamp(selectedUnlockedClipId, scaledPoints, preset.id);
     if (applied) {
       toast.success(`Applied ${preset.label} speed ramp`);
+    }
+  };
+
+  const handleApplyStudioGreenKey = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getChromaKeyPreset('studio-green');
+    if (!preset) return;
+    const applied = setClipChromaKey(selectedUnlockedClipId, { ...preset.config });
+    if (applied) {
+      const message = `Applied ${preset.label} chroma key`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
+    }
+  };
+
+  const handleApplyCirclePipMask = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getShapeMaskPreset('circle-pip');
+    if (!preset) return;
+    const applied = setClipShapeMask(selectedUnlockedClipId, { ...preset.config });
+    if (applied) {
+      const message = `Applied ${preset.label} mask`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
     }
   };
 
@@ -1118,6 +1147,18 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={handleApplyHeroSlowMoRamp}>
           <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Apply Hero Slow-Mo Ramp
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyStudioGreenKey}>
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Studio Green Screen Key
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyCirclePipMask}>
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Circle PiP Mask
         </DropdownMenuItem>
       )}
       {selectedUnlockedClipId !== null && markersInsideSelectedClipCount > 0 && (

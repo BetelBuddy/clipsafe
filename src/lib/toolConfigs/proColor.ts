@@ -311,6 +311,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'ACES Rec.709 Standard', values: { highlightRolloff: 0.85, contrast: 1.12, saturation: 1.08, crf: 20 } },
+      { label: 'Soft Highlight Roll-Off', values: { highlightRolloff: 0.7, contrast: 1.04, saturation: 1.0, crf: 19 } },
+      { label: 'High-Contrast Cinema', values: { highlightRolloff: 0.9, contrast: 1.28, saturation: 1.12, crf: 20 } },
+      { label: 'Vivid Commercial', values: { highlightRolloff: 0.95, contrast: 1.16, saturation: 1.28, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const rolloff = clampNum(p.highlightRolloff, 0.85, 0.5, 1.2, 2);
+      const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
+      const sat = clampNum(p.saturation, 1.08, 0.5, 1.6, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const rolloffKey = rolloff <= 0.75 ? 'soft' : rolloff <= 0.9 ? 'filmic' : 'bright';
+      const rolloffLabels = new Map<string, string>([
+        ['soft', 'Soft Highlight Compression'],
+        ['filmic', 'ACES Filmic Roll-Off'],
+        ['bright', 'Bright Specular Curve'],
+      ]);
+      const rolloffLabel = rolloffLabels.get(rolloffKey) ?? 'ACES Filmic Roll-Off';
+      const contrastKey = contrast <= 1.08 ? 'gentle' : contrast <= 1.2 ? 'balanced' : 'punchy';
+      const contrastLabels = new Map<string, string>([
+        ['gentle', 'Gentle S-Curve'],
+        ['balanced', 'Rec.709 Balanced'],
+        ['punchy', 'Cinema Contrast'],
+      ]);
+      const contrastLabel = contrastLabels.get(contrastKey) ?? 'Rec.709 Balanced';
+      return `ACES Filmic Tone Map · ${rolloffLabel} (Roll-Off ${rolloff}) · ${contrastLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const gamma = clampNum(p.highlightRolloff, 0.85, 0.5, 1.2, 2);
       const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
@@ -365,6 +392,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Broadcast SDR Rec.709', values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 } },
+      { label: 'Soft Highlight Recovery', values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 } },
+      { label: 'Punchy Web SDR', values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 } },
+      { label: 'Vivid Social SDR', values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
+      const contrast = clampNum(p.contrast, 1.22, 0.9, 1.7, 2);
+      const sat = clampNum(p.saturation, 1.28, 0.8, 1.8, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const hcKey = hc <= 0.8 ? 'strong' : hc <= 0.92 ? 'broadcast' : 'open';
+      const hcLabels = new Map<string, string>([
+        ['strong', 'Strong Highlight Recovery'],
+        ['broadcast', 'Broadcast Rec.709 Knee'],
+        ['open', 'Open SDR Highlights'],
+      ]);
+      const hcLabel = hcLabels.get(hcKey) ?? 'Broadcast Rec.709 Knee';
+      const satKey = sat <= 1.18 ? 'natural' : sat <= 1.38 ? 'balanced' : 'vivid';
+      const satLabels = new Map<string, string>([
+        ['natural', 'Natural Color'],
+        ['balanced', 'Balanced Recovery'],
+        ['vivid', 'Vivid Gamut'],
+      ]);
+      const satLabel = satLabels.get(satKey) ?? 'Balanced Recovery';
+      return `HDR to SDR Tone Map · ${hcLabel} (Knee ${hc}) · ${satLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
       const contrast = clampNum(p.contrast, 1.22, 0.9, 1.7, 2);

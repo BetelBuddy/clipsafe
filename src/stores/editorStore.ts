@@ -12,6 +12,8 @@ import {
   type MotionTrackKeyframes,
   type MotionTrackPoint,
 } from '@/lib/motionTracker';
+import type { ChromaKeyConfig } from '@/lib/chromaKeyEngine';
+import type { ShapeMaskConfig } from '@/lib/shapeMaskEngine';
 import {
   clampTransitionDuration,
   computeTrackTransitionUpdates,
@@ -341,6 +343,8 @@ export interface Clip {
     points: SpeedRampPoint[];
   };
   motionTrackKeyframes?: MotionTrackKeyframes;
+  chromaKey?: ChromaKeyConfig;
+  shapeMask?: ShapeMaskConfig;
   fadeIn?: number;
   fadeOut?: number;
   transform?: ClipTransform;
@@ -733,6 +737,9 @@ interface EditorState {
     frameWidth: number,
     frameHeight: number,
   ) => number;
+  // Chroma key green-screen & geometric shape mask mattes
+  setClipChromaKey: (clipId: string, config: ChromaKeyConfig | undefined) => boolean;
+  setClipShapeMask: (clipId: string, config: ShapeMaskConfig | undefined) => boolean;
   toggleRippleMode: () => void;
   // Pro NLE tools, skimmer & proxy mode
   setActiveTool: (tool: EditorToolMode) => void;
@@ -827,6 +834,8 @@ function cloneSingleClip(c: Clip): Clip {
           positionY: c.motionTrackKeyframes.positionY.map((kf) => ({ ...kf })),
         }
       : undefined,
+    chromaKey: c.chromaKey ? { ...c.chromaKey } : undefined,
+    shapeMask: c.shapeMask ? { ...c.shapeMask } : undefined,
   };
 }
 
@@ -7169,6 +7178,100 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Applied ${count} motion track ${count === 1 ? 'keyframe' : 'keyframes'} to ${clip.label || 'clip'}`,
     });
     return count;
+  },
+
+  setClipChromaKey: (clipId, config) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const clamp01 = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
+
+    const nextChromaKey: ChromaKeyConfig | undefined = config
+      ? {
+          enabled: Boolean(config.enabled),
+          keyColorHex:
+            typeof config.keyColorHex === 'string' && config.keyColorHex.trim()
+              ? config.keyColorHex.trim()
+              : '#00b140',
+          similarity: clamp01(config.similarity, 0.38),
+          smoothness: clamp01(config.smoothness, 0.12),
+          spillSuppression: clamp01(config.spillSuppression, 0.65),
+          edgeFeather: clamp01(config.edgeFeather, 0.08),
+        }
+      : undefined;
+
+    const label = nextChromaKey ? 'Apply chroma key' : 'Clear chroma key';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      chromaKey: nextChromaKey,
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: nextChromaKey
+        ? `Applied chroma key (${nextChromaKey.keyColorHex}) to ${clip.label || 'clip'}`
+        : `Cleared chroma key on ${clip.label || 'clip'}`,
+    });
+    return true;
+  },
+
+  setClipShapeMask: (clipId, config) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const clamp01 = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
+    const clampRadius = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0.001, Math.min(2, v)) : fallback;
+
+    const nextShapeMask: ShapeMaskConfig | undefined = config
+      ? {
+          shape: config.shape,
+          centerX: clamp01(config.centerX, 0.5),
+          centerY: clamp01(config.centerY, 0.5),
+          radiusX: clampRadius(config.radiusX, 0.35),
+          radiusY: clampRadius(config.radiusY, 0.35),
+          feather: clamp01(config.feather, 0.05),
+          invert: Boolean(config.invert),
+        }
+      : undefined;
+
+    const label = nextShapeMask ? `Apply shape mask (${nextShapeMask.shape})` : 'Clear shape mask';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      shapeMask: nextShapeMask,
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: nextShapeMask
+        ? `Applied ${nextShapeMask.shape} shape mask to ${clip.label || 'clip'}`
+        : `Cleared shape mask on ${clip.label || 'clip'}`,
+    });
+    return true;
   },
 
   insertGapOrRippleShift: (atTime, duration) => {
