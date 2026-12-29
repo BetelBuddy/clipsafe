@@ -1111,8 +1111,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     presets: [
       { label: 'Green Screen → Dark', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' } },
       { label: 'Blue Screen → White', values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' } },
+      { label: 'Studio Soft Key', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' } },
       { label: 'Flat Graphic RGB Key', values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' } },
     ],
+    getLiveStatus: (p) => {
+      const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
+      const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
+      const sim = clampNum(p.similarity, 0.22, 0.02, 0.6, 2);
+      const blend = clampNum(p.blend, 0.08, 0, 0.4, 2);
+      const keyHex = `#${sanitizeColor(String(p.keyColor), '0x00ff00').slice(2).toUpperCase()}`;
+      const bgHex = `#${sanitizeColor(String(p.bgColor), '0x111827').slice(2).toUpperCase()}`;
+      const engineLabel = keyMode === 'colorkey' ? 'RGB Color Key' : 'YUV Chroma Key';
+      const despillLabels = new Map<string, string>([
+        ['green', 'Green Despill'],
+        ['blue', 'Blue Despill'],
+        ['off', 'Despill Off'],
+      ]);
+      const despillLabel = despillLabels.get(despill) ?? 'Despill Off';
+      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} · ${despillLabel}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
       const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');

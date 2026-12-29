@@ -1582,5 +1582,49 @@
     "subtitle": "Style music videos, gaming intros, and cyberpunk edits with VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal presets—rendered locally via FFmpeg.wasm with zero cloud uploads.",
     "sourceFormat": "MP4, MOV, WebM, or MKV Video",
     "targetFormat": "Stylized RGB Glitch & CRT Scanline Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-video-and-image-clips-by-type-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-video-and-image-clips-by-type-browser-video-editor",
+    "title": "Select All Video or Image Clips by Type in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked video or image clip across multi-track timelines in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+    "h1": "Select All Video or Image Clips by Type in One Click",
+    "subtitle": "Isolate every unlocked video footage clip or still image overlay chronologically across tracks—selection-only so your undo stack stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Mixed Video, Image, Text & Audio Clips",
+    "targetFormat": "Chronological Media-Type Selection Ready for Bulk Editing (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-opacities-to-full-browser-video-editor",
+    "title": "Reset All Clip Opacities to 100% in Browser Video Editor | ClipSafe",
+    "description": "Restore 100% opacity across every semi-transparent clip on unlocked tracks in one undoable step—keeping scale, position, rotation, and locked tracks intact in ClipSafe.",
+    "h1": "Reset All Clip Opacities to 100% in One Click",
+    "subtitle": "Clear accidental transparency or dimmed overlay tests across unlocked tracks in a single undoable step without touching clip scale, rotation, or locked tracks.",
+    "sourceFormat": "Multi-Track Timeline with Semi-Transparent or Dimmed Clips",
+    "targetFormat": "100% Opaque Unlocked Clips with Preserved Transforms (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-green-screen-chroma-key-video-online-privately",
+    "routeType": "guides",
+    "slug": "remove-green-screen-chroma-key-video-online-privately",
+    "title": "Remove Green Screen (Chroma Key) from Video Online Privately | ClipSafe",
+    "description": "Key out green or blue screen backgrounds with YUV chromakey or RGB colorkey, edge spill suppression, and one-click presets directly in your browser—zero uploads.",
+    "h1": "Remove Green Screen (Chroma Key) from Video in Your Browser",
+    "subtitle": "Key out green or blue screen backgrounds locally with FFmpeg.wasm using 4 one-click presets, edge spill suppression (despill), and live status readouts—no server uploads.",
+    "sourceFormat": "Green Screen or Blue Screen Video (MP4, MOV, WebM)",
+    "targetFormat": "Keyed Video with Custom Replacement Background & Despill (100% Local)"
+  },
+  {
+    "path": "/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-ken-burns-zoom-and-pan-motion-to-video-online-privately",
+    "title": "Add Ken Burns Zoom & Pan Motion to Video Online Privately | ClipSafe",
+    "description": "Add smooth documentary-style slow zoom and pan motion to video clips with 4 one-click presets (720p, 1080p, 9:16 vertical) directly in your browser—zero uploads.",
+    "h1": "Add Ken Burns Slow Zoom & Pan Motion to Video Privately",
+    "subtitle": "Animate static shots with documentary zoom-in, cinematic zoom-out, or vertical 9:16 pan motion using 4 curated presets and live status readouts—100% locally in your browser.",
+    "sourceFormat": "Static or Locked-Off Video Clip (MP4, MOV, WebM)",
+    "targetFormat": "30 fps Animated Zoom/Pan Video (720p, 1080p, Square, or 9:16 Vertical)"
   }
 ]

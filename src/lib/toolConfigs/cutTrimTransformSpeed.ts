@@ -663,6 +663,25 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Documentary Zoom In', values: { direction: 'zoom-in', zoomAmount: 1.25, resolution: '1280x720' } },
+      { label: 'Cinematic Zoom Out', values: { direction: 'zoom-out', zoomAmount: 1.35, resolution: '1920x1080' } },
+      { label: 'Vertical 9:16 Pan', values: { direction: 'pan-right', zoomAmount: 1.2, resolution: '1080x1920' } },
+      { label: '1080p Slow Reveal', values: { direction: 'pan-left', zoomAmount: 1.3, resolution: '1920x1080' } },
+    ],
+    getLiveStatus: (p) => {
+      const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');
+      const zMax = clampNum(p.zoomAmount, 1.25, 1.05, 1.6, 2);
+      const size = sanitizeOption(p.resolution, ['1280x720', '1920x1080', '1080x1080', '1080x1920'] as const, '1280x720');
+      const directionLabels = new Map<string, string>([
+        ['zoom-in', 'Slow Zoom In'],
+        ['zoom-out', 'Slow Zoom Out'],
+        ['pan-right', 'Pan Left → Right'],
+        ['pan-left', 'Pan Right → Left'],
+      ]);
+      const dirLabel = directionLabels.get(direction) ?? 'Slow Zoom In';
+      return `Ken Burns: ${dirLabel} · Zoom ${zMax.toFixed(2)}× · Output ${size.replace('x', '×')} @ 30fps`;
+    },
     buildArgs: (p, ext) => {
       const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');
       const zMax = clampNum(p.zoomAmount, 1.25, 1.05, 1.6, 2);

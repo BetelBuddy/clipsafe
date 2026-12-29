@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-video-and-image-clips-by-type-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-video-and-image-clips-by-type-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Opacities Guide",
+  "title": "Select All Video or Image Clips by Type in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked video or image clip across multi-track timelines in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+  "h1": "Select All Video or Image Clips by Type in One Click",
+  "subtitle": "Isolate every unlocked video footage clip or still image overlay chronologically across tracks—selection-only so your undo stack stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Video Clips or Select Image Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Mixed Video, Image, Text & Audio Clips",
+  "targetFormat": "Chronological Media-Type Selection Ready for Bulk Editing (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bulk Color Grading Footage or Adjusting Still Overlays",
+      "from": "Manually Shift-clicking every video clip or image overlay scattered across multiple tracks",
+      "to": "Click Select Video Clips or Select Image Clips once to highlight every matching unlocked clip in chronological order"
+    },
+    {
+      "aspect": "Selection-Only Undo Hygiene",
+      "from": "Editors that clutter undo history with temporary selection changes",
+      "to": "Both media-type selectors are strictly selection-only—zero undo snapshots are created"
+    },
+    {
+      "aspect": "Locked-Track Protection",
+      "from": "Accidentally selecting approved A-roll footage or locked brand watermark images",
+      "to": "Locked tracks are skipped automatically so protected tracks stay untouched"
+    }
+  ],
+  "pitfalls": [
+    "Select Video Clips only appears in Editor Tools when at least one unlocked video clip exists on the timeline.",
+    "Select Image Clips only appears when at least one unlocked image clip exists; text titles and audio clips stay unselected.",
+    "Lock any finished footage or watermark track before running media-type selection to exclude it from bulk actions."
+  ],
+  "howTo": [
+    {
+      "name": "Lock finished tracks if needed",
+      "text": "Click the Lock toggle on any track whose video clips or still images should stay excluded from your selection."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Open the Editor Tools overflow menu and choose Select Video Clips or Select Image Clips."
+    },
+    {
+      "name": "Apply bulk edits to the selected clips",
+      "text": "All matching unlocked clips are selected chronologically so you can color-label, bypass, paste attributes, or nudge them together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Video Clips or Select Image Clips add an undo history step?",
+      "answer": "No. Both actions are selection-only and leave your undo/redo stack completely untouched."
+    },
+    {
+      "question": "What happens if all video or image clips are on locked tracks?",
+      "answer": "Locked tracks are skipped, your current selection is preserved, and ClipSafe announces that no matching clips exist on unlocked tracks."
+    },
+    {
+      "question": "How are selected clips ordered?",
+      "answer": "Clips are ordered chronologically by timeline start time, then by track order from top to bottom, then by clip ID."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-text-and-audio-clips-by-type-browser-video-editor",
+    "/guides/reset-all-clip-opacities-to-full-browser-video-editor",
+    "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor"
+  ]
+}

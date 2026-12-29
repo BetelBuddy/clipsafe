@@ -710,6 +710,22 @@ Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop any audio or video
 URL: https://clipsafe-edit.vercel.app/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately
 Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop your video, and click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal. ClipSafe combines FFmpeg rgbashift, temporal static noise, contrast shaping, and optional CRT scanlines locally in your browser with a live parameter readout and zero uploads.
 
+### Select All Video or Image Clips by Type in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-video-and-image-clips-by-type-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Video Clips or Select Image Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.
+
+### Reset All Clip Opacities to 100% in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-opacities-to-full-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Opacities. ClipSafe restores opacity to 100% on every unlocked clip with modified opacity, preserves all transform settings (position, scale, rotation, flip), skips locked tracks, and records one undoable history snapshot.
+
+### Remove Green Screen (Chroma Key) from Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-green-screen-chroma-key-video-online-privately
+Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your video, choose one of 4 presets (Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key), fine-tune similarity, edge blend, and despill suppression, and export locally via WebAssembly FFmpeg with zero uploads.
+
+### Add Ken Burns Slow Zoom & Pan Motion to Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately
+Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your video clip, select one of 4 presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal), verify the motion style, zoom depth, and output resolution in the live status readout, and render locally with FFmpeg.wasm—no uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
