@@ -199,6 +199,12 @@ export interface CaptionTrimRange {
 
 const CRF_MAP: Record<string, number> = { low: 32, medium: 23, high: 18, lossless: 0 };
 
+/** Return a track's sanitized audio volume multiplier (0..2, defaults to 1). */
+export function getTrackVolumeForExport(track: Track | undefined): number {
+  if (!track || typeof track.volume !== 'number' || !Number.isFinite(track.volume)) return 1;
+  return Math.round(Math.max(0, Math.min(2, track.volume)) * 100) / 100;
+}
+
 /** Check whether a track's audio should be heard on export (respects mute and solo). */
 export function isTrackAudibleForExport(track: Track | undefined, tracks: Track[] | undefined): boolean {
   if (!track || !tracks || tracks.length === 0) return true;
@@ -678,8 +684,10 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
         }
         if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
       }
-      if (clip && clip.volume !== 1) {
-        audioFilters.push(`volume=${clip.volume.toFixed(2)}`);
+      const trackVolume = clip ? getTrackVolumeForExport(trackMap.get(clip.trackId)) : 1;
+      const effectiveMp3Volume = clip ? sanitizeNumber(clip.volume * trackVolume, 1, 0, 20) : 1;
+      if (clip && Math.abs(effectiveMp3Volume - 1) > 0.001) {
+        audioFilters.push(`volume=${effectiveMp3Volume.toFixed(2)}`);
       }
       if (clip?.fadeIn && clip.fadeIn > 0) {
         audioFilters.push(`afade=t=in:st=0:d=${clip.fadeIn.toFixed(2)}`);
@@ -695,7 +703,9 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   }
 
   const videoFilters: string[] = [];
-  const safeVolume = clip ? sanitizeNumber(clip.volume, 1, 0, 10) : 1;
+  const exportTrackMap = new Map((tracks ?? []).map((t) => [t.id, t]));
+  const primaryTrackVolume = clip ? getTrackVolumeForExport(exportTrackMap.get(clip.trackId)) : 1;
+  const safeVolume = clip ? sanitizeNumber(clip.volume * primaryTrackVolume, 1, 0, 20) : 1;
 
   // Speed (video)
   const clipSpeed = clip ? clampClipSpeed(clip.speed) : 1;
@@ -790,7 +800,7 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
     }
 
-    if (clip && safeVolume !== 1) {
+    if (clip && Math.abs(safeVolume - 1) > 0.001) {
       audioFilters.push(`volume=${safeVolume.toFixed(2)}`);
     }
 

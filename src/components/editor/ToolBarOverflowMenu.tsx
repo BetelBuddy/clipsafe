@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
-  Undo2, Redo2, Magnet, Play, Pause, SkipBack, SkipForward,
+  Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
   ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2,
 } from 'lucide-react';
@@ -17,6 +17,7 @@ import { useEditorStore } from '@/stores/editorStore';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
+  prefetchHistoryModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
   prefetchProjectsModal,
@@ -28,6 +29,7 @@ export interface ToolBarOverflowMenuProps {
   onTogglePlay: () => void;
   onShowImportModal: () => void;
   onShowProjectsModal: () => void;
+  onShowHistoryModal?: () => void;
   onShowResetConfirm: () => void;
   onShowShortcuts?: () => void;
 }
@@ -37,6 +39,7 @@ export function ToolBarOverflowMenu({
   onTogglePlay,
   onShowImportModal,
   onShowProjectsModal,
+  onShowHistoryModal,
   onShowResetConfirm,
   onShowShortcuts,
 }: ToolBarOverflowMenuProps) {
@@ -122,6 +125,17 @@ export function ToolBarOverflowMenu({
         Redo
         <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {onShowHistoryModal && (
+        <DropdownMenuItem
+          onSelect={onShowHistoryModal}
+          onPointerEnter={prefetchHistoryModal}
+          onFocus={prefetchHistoryModal}
+          disabled={pastLength === 0 && futureLength === 0}
+        >
+          <History className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Edit history
+        </DropdownMenuItem>
+      )}
       <DropdownMenuCheckboxItem checked={snapEnabled} onCheckedChange={toggleSnap}>
         <Magnet className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Snap to edges

@@ -127,6 +127,7 @@ export interface Track {
   locked: boolean;
   visible?: boolean;
   height: number;
+  volume?: number;
 }
 
 export interface MediaFile {
@@ -242,6 +243,8 @@ interface EditorState {
   addTrack: (type: TrackType, label?: string) => string;
   removeTrack: (id: string) => void;
   reorderTracks: (fromIndex: number, toIndex: number) => void;
+  renameTrack: (trackId: string, name: string) => void;
+  setTrackVolume: (trackId: string, volume: number) => void;
   toggleTrackMute: (id: string) => void;
   toggleTrackSolo: (id: string) => void;
   toggleTrackLock: (id: string) => void;
@@ -310,6 +313,7 @@ interface EditorState {
   commitHistoryTransaction: () => void;
   undo: () => void;
   redo: () => void;
+  jumpToHistory: (direction: 'past' | 'future', index: number) => void;
   setSaveStatus: (status: SaveStatus) => void;
   setHasUnsavedChanges: (dirty: boolean) => void;
   hydrateDraft: (draft: HydratedDraft) => void;
@@ -789,6 +793,34 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         liveAnnouncement: `Moved track ${moved.label} to position ${toIndex + 1} of ${next.length}`,
       };
     });
+  },
+
+  renameTrack: (trackId, name) => {
+    const trimmed = name.trim().slice(0, 60);
+    if (!trimmed) return;
+    const track = get().tracks.find((t) => t.id === trackId);
+    if (!track || track.label === trimmed) return;
+    get().pushHistory(`Rename track ${track.label} to ${trimmed}`);
+    set((s) => ({
+      tracks: s.tracks.map((t) => (t.id === trackId ? { ...t, label: trimmed } : t)),
+      liveAnnouncement: `Renamed track to ${trimmed}`,
+    }));
+  },
+
+  setTrackVolume: (trackId, volume) => {
+    if (typeof volume !== 'number' || !Number.isFinite(volume)) return;
+    const clamped = Math.round(Math.max(0, Math.min(2, volume)) * 100) / 100;
+    const track = get().tracks.find((t) => t.id === trackId);
+    if (!track) return;
+    const currentVolume = typeof track.volume === 'number' && Number.isFinite(track.volume)
+      ? Math.round(Math.max(0, Math.min(2, track.volume)) * 100) / 100
+      : 1;
+    if (Math.abs(currentVolume - clamped) < 0.001) return;
+    get().pushHistory(`Set ${track.label} volume to ${Math.round(clamped * 100)}%`);
+    set((s) => ({
+      tracks: s.tracks.map((t) => (t.id === trackId ? { ...t, volume: clamped } : t)),
+      liveAnnouncement: `Track ${track.label} volume set to ${Math.round(clamped * 100)}%`,
+    }));
   },
 
   toggleTrackMute: (id) => set((s) => ({
@@ -2253,6 +2285,117 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       historyIndex: nextPast.length - 1,
       activeHistoryTransaction: null,
       selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+    };
+  }),
+
+  jumpToHistory: (direction, index) => set((s) => {
+    if (!Number.isInteger(index) || index < 0) return s;
+
+    const makeSnapshot = (
+      source: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'inPoint' | 'outPoint'>,
+      description: string,
+    ): HistorySnapshot => ({
+      tracks: cloneTracks(source.tracks),
+      clips: cloneClips(source.clips),
+      chapters: cloneChapters(source.chapters),
+      inPoint: source.inPoint,
+      outPoint: source.outPoint,
+      description,
+    });
+
+    if (direction === 'past') {
+      const stack = s.past.length > 0 ? s.past : s.history;
+      if (index >= stack.length) return s;
+
+      const target = stack[index];
+      const nextPast = stack.slice(0, index);
+      const nextFuture = [...s.future];
+
+      // Push intermediate states in reverse order so redo() replays every step losslessly
+      for (let i = stack.length - 1; i >= index; i--) {
+        const afterState = i === stack.length - 1 ? s : stack[i + 1];
+        nextFuture.push({
+          tracks: cloneTracks(afterState.tracks),
+          clips: cloneClips(afterState.clips),
+          chapters: afterState.chapters ? cloneChapters(afterState.chapters) : cloneChapters(s.chapters),
+          inPoint: afterState.inPoint !== undefined ? afterState.inPoint : s.inPoint,
+          outPoint: afterState.outPoint !== undefined ? afterState.outPoint : s.outPoint,
+          description: stack[i].description,
+        });
+      }
+      if (nextFuture.length > MAX_HISTORY_ENTRIES) {
+        nextFuture.splice(0, nextFuture.length - MAX_HISTORY_ENTRIES);
+      }
+
+      const restoredTracks = cloneTracks(target.tracks);
+      const restoredClips = cloneClips(target.clips);
+      const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
+      const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
+      const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
+
+      return {
+        tracks: restoredTracks,
+        clips: restoredClips,
+        chapters: restoredChapters,
+        inPoint: restoredInPoint,
+        outPoint: restoredOutPoint,
+        history: nextPast,
+        past: nextPast,
+        future: nextFuture,
+        historyIndex: nextPast.length - 1,
+        activeHistoryTransaction: null,
+        selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+        liveAnnouncement: `Jumped back to ${target.description}`,
+      };
+    }
+
+    // direction === 'future'
+    if (index >= s.future.length) return s;
+
+    const target = s.future[index];
+    const basePast = s.past.length > 0 ? s.past : s.history;
+    const nextPast = [...basePast];
+
+    // Replay redo steps from top of future stack down to index
+    for (let i = s.future.length - 1; i >= index; i--) {
+      const beforeState = i === s.future.length - 1 ? s : s.future[i + 1];
+      nextPast.push(
+        i === s.future.length - 1
+          ? makeSnapshot(s, s.future[i].description)
+          : {
+              tracks: cloneTracks(beforeState.tracks),
+              clips: cloneClips(beforeState.clips),
+              chapters: beforeState.chapters ? cloneChapters(beforeState.chapters) : cloneChapters(s.chapters),
+              inPoint: beforeState.inPoint !== undefined ? beforeState.inPoint : s.inPoint,
+              outPoint: beforeState.outPoint !== undefined ? beforeState.outPoint : s.outPoint,
+              description: s.future[i].description,
+            },
+      );
+    }
+    if (nextPast.length > MAX_HISTORY_ENTRIES) {
+      nextPast.splice(0, nextPast.length - MAX_HISTORY_ENTRIES);
+    }
+
+    const nextFuture = s.future.slice(0, index);
+    const restoredTracks = cloneTracks(target.tracks);
+    const restoredClips = cloneClips(target.clips);
+    const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
+    const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
+    const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
+
+    return {
+      tracks: restoredTracks,
+      clips: restoredClips,
+      chapters: restoredChapters,
+      inPoint: restoredInPoint,
+      outPoint: restoredOutPoint,
+      history: nextPast,
+      past: nextPast,
+      future: nextFuture,
+      historyIndex: nextPast.length - 1,
+      activeHistoryTransaction: null,
+      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+      liveAnnouncement: `Jumped forward to ${target.description}`,
     };
   }),
 

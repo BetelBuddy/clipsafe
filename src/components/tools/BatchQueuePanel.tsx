@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   cancelActiveJob,
   formatBytes,
   runFFmpegCommand,
   triggerDownload,
 } from '@/lib/ffmpeg';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import { useVideoStore } from '@/stores/videoStore';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import {
   CheckCircle2,
   Download,
@@ -57,8 +59,19 @@ export function BatchQueuePanel({
   const [isRunning, setIsRunning] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
   const cancelRequestedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const downloadTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const timer of downloadTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      downloadTimersRef.current = [];
+    };
+  }, []);
 
   const addFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -204,15 +217,53 @@ export function BatchQueuePanel({
     }
   };
 
-  const completedItems = items.filter((i) => i.status === 'done' && i.outputUrl && i.outputFileName);
+  const completedItems = items.filter(
+    (i) => i.status === 'done' && Boolean(i.outputUrl && toSafeBlobUrl(i.outputUrl)) && Boolean(i.outputFileName),
+  );
+  const doneCount = items.filter((i) => i.status === 'done').length;
   const pendingOrErrorCount = items.filter((i) => i.status !== 'done').length;
 
   const handleDownloadAll = () => {
-    for (const item of completedItems) {
-      if (item.outputUrl && item.outputFileName) {
-        triggerDownload(item.outputUrl, item.outputFileName);
-      }
+    const downloadable = completedItems
+      .map((item) => ({
+        safeUrl: item.outputUrl ? toSafeBlobUrl(item.outputUrl) : null,
+        fileName: item.outputFileName,
+      }))
+      .filter((entry): entry is { safeUrl: string; fileName: string } => Boolean(entry.safeUrl && entry.fileName));
+
+    if (downloadable.length === 0) return;
+
+    for (const timer of downloadTimersRef.current) {
+      window.clearTimeout(timer);
     }
+    downloadTimersRef.current = [];
+
+    downloadable.forEach((entry, idx) => {
+      if (idx === 0) {
+        triggerDownload(entry.safeUrl, entry.fileName);
+        return;
+      }
+      const id = window.setTimeout(() => {
+        triggerDownload(entry.safeUrl, entry.fileName);
+      }, idx * 150);
+      downloadTimersRef.current.push(id);
+    });
+
+    const msg = `Downloading ${downloadable.length} completed ${downloadable.length === 1 ? 'file' : 'files'}`;
+    setStatusMessage(msg);
+    toast.success(msg);
+  };
+
+  const handleClearCompleted = () => {
+    const completed = items.filter((i) => i.status === 'done');
+    if (completed.length === 0) return;
+    for (const item of completed) {
+      if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+    }
+    setItems((prev) => prev.filter((i) => i.status !== 'done'));
+    const msg = `Cleared ${completed.length} completed ${completed.length === 1 ? 'item' : 'items'}`;
+    setStatusMessage(msg);
+    toast.success(msg);
   };
 
   return (
@@ -390,14 +441,37 @@ export function BatchQueuePanel({
             </Button>
           )}
 
-          {completedItems.length > 1 && !isRunning && (
-            <Button type="button" variant="secondary" size="sm" onClick={handleDownloadAll}>
-              <Download className="w-3.5 h-3.5 mr-1.5" />
+          {completedItems.length > 0 && !isRunning && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="min-h-7"
+              onClick={handleDownloadAll}
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
               Download All ({completedItems.length})
+            </Button>
+          )}
+
+          {doneCount > 0 && !isRunning && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-7"
+              onClick={handleClearCompleted}
+            >
+              <Trash2 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+              Clear Completed
             </Button>
           )}
         </div>
       )}
+
+      <div role="status" aria-live="polite" className="sr-only">
+        {statusMessage}
+      </div>
     </div>
   );
 }

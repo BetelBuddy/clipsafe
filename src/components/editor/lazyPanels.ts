@@ -191,6 +191,18 @@ const previewGuideOverlayPanel = createLazyPanel(() =>
   })),
 );
 
+const historyModalPanel = createLazyPanel(() =>
+  import('./HistoryModal').then((m) => ({
+    default: m.HistoryModal,
+  })),
+);
+
+const trackVolumePopoverPanel = createLazyPanel(() =>
+  import('./TrackVolumePopover').then((m) => ({
+    default: m.TrackVolumePopover,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -243,3 +255,7 @@ export const LazySilenceRemovalModal = silenceRemovalModalPanel.Component;
 export const prefetchSilenceRemovalModal = silenceRemovalModalPanel.prefetch;
 export const LazyPreviewGuideOverlay = previewGuideOverlayPanel.Component;
 export const prefetchPreviewGuideOverlay = previewGuideOverlayPanel.prefetch;
+export const LazyHistoryModal = historyModalPanel.Component;
+export const prefetchHistoryModal = historyModalPanel.prefetch;
+export const LazyTrackVolumePopover = trackVolumePopoverPanel.Component;
+export const prefetchTrackVolumePopover = trackVolumePopoverPanel.prefetch;

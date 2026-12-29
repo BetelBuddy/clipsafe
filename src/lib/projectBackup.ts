@@ -187,7 +187,14 @@ export function serializeProjectBackup(project: ProjectBackupInput): string {
     projectName: (project.projectName || 'Untitled Project').trim().slice(0, MAX_PROJECT_NAME_LENGTH) || 'Untitled Project',
     aspectRatio: VALID_ASPECT_RATIOS.has(project.aspectRatio) ? project.aspectRatio : '16:9',
     fps: Math.max(1, Math.min(240, toFiniteNumber(project.fps, 30))),
-    tracks: Array.isArray(project.tracks) ? project.tracks : [],
+    tracks: Array.isArray(project.tracks)
+      ? project.tracks.map((t) => ({
+          ...t,
+          ...(typeof t.volume === 'number' && Number.isFinite(t.volume)
+            ? { volume: Math.round(Math.max(0, Math.min(2, t.volume)) * 100) / 100 }
+            : {}),
+        }))
+      : [],
     clips: isPlainRecord(project.clips) ? project.clips : {},
     duration: Math.max(0, toFiniteNumber(project.duration, 0)),
     playhead: Math.max(0, toFiniteNumber(project.playhead, 0)),
@@ -286,15 +293,23 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
     if (typeof entry.type !== 'string' || !VALID_TRACK_TYPES.has(entry.type as TrackType)) {
       throw new Error(`Track "${entry.id}" has an invalid "type".`);
     }
+    if (entry.volume !== undefined && (typeof entry.volume !== 'number' || !Number.isFinite(entry.volume))) {
+      throw new Error(`Track "${entry.id}" has an invalid "volume".`);
+    }
+    const normalizedVolume =
+      typeof entry.volume === 'number'
+        ? Math.round(Math.max(0, Math.min(2, entry.volume)) * 100) / 100
+        : undefined;
     return {
       id: entry.id,
       type: entry.type as TrackType,
-      label: typeof entry.label === 'string' && entry.label.trim() ? entry.label : entry.id,
+      label: typeof entry.label === 'string' && entry.label.trim() ? entry.label.trim().slice(0, 60) : entry.id,
       muted: Boolean(entry.muted),
       solo: Boolean(entry.solo),
       locked: Boolean(entry.locked),
       visible: entry.visible === undefined ? true : Boolean(entry.visible),
       height: Math.max(32, Math.min(240, toFiniteNumber(entry.height, 64))),
+      ...(normalizedVolume !== undefined ? { volume: normalizedVolume } : {}),
     };
   });
 

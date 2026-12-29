@@ -570,5 +570,49 @@
     "subtitle": "Remove black bars, punch in on talking-head shots, or reframe widescreen footage for social media—100% locally in your browser with zero watermarks.",
     "sourceFormat": "Any Video with Black Bars or Wide Framing (MP4 / MOV / WebM)",
     "targetFormat": "Cropped & Zoomed Video (Custom Region, 16:9, 9:16, 1:1, or 4:5 MP4)"
+  },
+  {
+    "path": "/guides/mix-multiple-audio-tracks-in-video-browser",
+    "routeType": "guides",
+    "slug": "mix-multiple-audio-tracks-in-video-browser",
+    "title": "Mix Multiple Audio Tracks in Video Online Free (No Upload) | ClipSafe",
+    "description": "Balance dialogue, background music, and voiceover tracks in one browser-based multi-track video editor. Rename tracks inline, dial per-track 0%–200% gain, mute/solo tracks, and export via local FFmpeg.wasm with zero uploads.",
+    "h1": "Mix Multiple Audio Tracks in Video (Free In-Browser Track Mixer)",
+    "subtitle": "Combine dialogue, music beds, and sound effects with per-track 0%–200% gain controls, mute/solo isolation, inline track labels, and waveform previews—100% locally in your browser.",
+    "sourceFormat": "Video + Multiple Audio Tracks (MP4 / MOV / MP3 / WAV / M4A)",
+    "targetFormat": "Mixed MP4 / WebM / MP3 with Balanced Multi-Track Audio"
+  },
+  {
+    "path": "/guides/boost-or-lower-video-volume-online-free",
+    "routeType": "guides",
+    "slug": "boost-or-lower-video-volume-online-free",
+    "title": "Boost or Lower Video Volume Online Free (Up to 200%, No Upload) | ClipSafe",
+    "description": "Make quiet videos louder or reduce harsh audio volume directly in your browser using FFmpeg.wasm. Adjust gain cleanly without re-encoding video quality, zero uploads, 100% private and offline.",
+    "h1": "Boost or Lower Video Volume Online Free (No Upload)",
+    "subtitle": "Amplify quiet phone recordings or tame loud screen captures locally in your browser with FFmpeg.wasm—zero server uploads and zero watermarks.",
+    "sourceFormat": "Quiet or Loud Video / Audio (MP4 / MOV / WebM / MKV / MP3)",
+    "targetFormat": "Volume-Adjusted Video or Audio with Preserved Video Quality"
+  },
+  {
+    "path": "/guides/batch-compress-or-convert-videos-offline",
+    "routeType": "guides",
+    "slug": "batch-compress-or-convert-videos-offline",
+    "title": "Batch Compress or Convert Multiple Videos Offline in Browser (Free) | ClipSafe",
+    "description": "Queue multiple MP4, MOV, WebM, or MKV videos and compress or convert them sequentially in your browser with FFmpeg.wasm. Download All completed files in one click, Clear Completed items, zero uploads, works offline.",
+    "h1": "Batch Compress or Convert Videos Offline in Your Browser",
+    "subtitle": "Process a whole folder of videos locally with one-click Download All, Clear Completed queue management, remembered settings, and zero server uploads.",
+    "sourceFormat": "Multiple Videos or Audio Files (MP4 / MOV / WebM / MKV / AVI)",
+    "targetFormat": "Batch-Compressed or Converted Local Files (MP4 / WebM / MP3 / GIF)"
+  },
+  {
+    "path": "/guides/convert-m4v-or-flv-to-mp4-in-browser",
+    "routeType": "guides",
+    "slug": "convert-m4v-or-flv-to-mp4-in-browser",
+    "title": "Convert M4V or FLV to MP4 Online Free (No Upload, Private) | ClipSafe",
+    "description": "Convert Apple M4V and legacy Flash FLV video files to universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no watermarks, works offline.",
+    "h1": "Convert M4V or FLV to MP4 Privately in Your Browser",
+    "subtitle": "Turn legacy Flash .flv recordings and unencrypted .m4v videos into universally playable H.264/AAC .mp4 files locally—zero server uploads.",
+    "sourceFormat": "M4V (Unencrypted) or FLV (Flash Video)",
+    "targetFormat": "MP4 (Universal H.264 / AAC)"
   }
 ]

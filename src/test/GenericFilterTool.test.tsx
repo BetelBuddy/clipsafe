@@ -255,6 +255,8 @@ describe('GenericFilterTool UX & behavior', () => {
     // Both items finished -> Download All button appears
     const downloadAllBtn = await screen.findByRole('button', { name: /Download All \(2\)/i });
     fireEvent.click(downloadAllBtn);
-    expect(mockTriggerDownload).toHaveBeenCalledTimes(2);
+    await waitFor(() => {
+      expect(mockTriggerDownload).toHaveBeenCalledTimes(2);
+    });
   });
 });

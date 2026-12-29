@@ -7,7 +7,7 @@ import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAiStore, getActiveCloudProviders } from '@/stores/aiStore';
 import {
-  Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
+  Undo2, Redo2, History, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
   ChevronDown, FolderOpen, Grid2x2,
@@ -21,11 +21,13 @@ import {
 import { Input } from '@/components/ui/input';
 import {
   LazyExportModal,
+  LazyHistoryModal,
   LazyMediaImportModal,
   LazyProjectsModal,
   LazyResetProjectDialog,
   LazyToolBarOverflowMenu,
   prefetchExportModal,
+  prefetchHistoryModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
   prefetchProjectsModal,
@@ -79,6 +81,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [showExport, setShowExport] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showProjectsModal, setShowProjectsModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -243,6 +246,22 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
               </IconButton>
             </TooltipTrigger>
             <TooltipContent>Redo (Cmd+Shift+Z)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                variant="ghost"
+                className="h-7 w-7 shrink-0"
+                onClick={() => setShowHistoryModal(true)}
+                onPointerEnter={prefetchHistoryModal}
+                onFocus={prefetchHistoryModal}
+                disabled={past.length === 0 && future.length === 0}
+                aria-label="Open edit history"
+              >
+                <History className="w-3.5 h-3.5" aria-hidden="true" />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Edit history</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -438,6 +457,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                   onTogglePlay={handleTogglePlay}
                   onShowImportModal={() => setShowImportModal(true)}
                   onShowProjectsModal={() => setShowProjectsModal(true)}
+                  onShowHistoryModal={() => setShowHistoryModal(true)}
                   onShowResetConfirm={() => setShowResetConfirm(true)}
                   onShowShortcuts={onShowShortcuts}
                 />
@@ -473,6 +493,11 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       {showProjectsModal && (
         <LazyPanelBoundary panelName="Projects" modal onClose={() => setShowProjectsModal(false)}>
           <LazyProjectsModal open={showProjectsModal} onOpenChange={setShowProjectsModal} />
+        </LazyPanelBoundary>
+      )}
+      {showHistoryModal && (
+        <LazyPanelBoundary panelName="Edit History" modal onClose={() => setShowHistoryModal(false)}>
+          <LazyHistoryModal open={showHistoryModal} onOpenChange={setShowHistoryModal} />
         </LazyPanelBoundary>
       )}
       {showResetConfirm && (

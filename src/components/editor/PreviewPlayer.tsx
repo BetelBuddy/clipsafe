@@ -520,11 +520,15 @@ export function PreviewPlayer() {
       ) => {
         if (!el) return;
         const baseVol = kfProps.volume !== undefined ? kfProps.volume : active.clip.volume;
+        const trackVol =
+          typeof active.track.volume === 'number' && Number.isFinite(active.track.volume)
+            ? Math.max(0, Math.min(2, active.track.volume))
+            : 1;
         syncElement(
           el,
           active.sourceTime,
           active.clip.speed,
-          baseVol * computeClipAudioFadeMultiplier(active.clip, currentPlayhead),
+          baseVol * trackVol * computeClipAudioFadeMultiplier(active.clip, currentPlayhead),
           isTrackAudioMuted(active.track.id) || Boolean(active.clip.muted),
           currentRate,
           playing,

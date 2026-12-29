@@ -17,13 +17,16 @@ import {
   LazyClipKeyframeDiamonds,
   LazyClipWaveform,
   LazyCopyChaptersButton,
+  LazyTrackVolumePopover,
   LazyTransitionSeamDialog,
+  prefetchTrackVolumePopover,
 } from './lazyPanels';
 import { cn } from '@/lib/utils';
 import {
   Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors,
   Copy, Film, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
   ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine, Bookmark, X,
+  Pencil, Rows3,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -40,6 +43,27 @@ import {
 } from '@/lib/transitions';
 
 const TRACK_HEADER_WIDTH = 148;
+const TIMELINE_DENSITY_STORAGE_KEY = 'clipsafe-timeline-density';
+
+type TimelineDensity = 'compact' | 'standard' | 'tall';
+
+const TIMELINE_DENSITY_ORDER: readonly TimelineDensity[] = ['compact', 'standard', 'tall'] as const;
+
+function readSavedTimelineDensity(): TimelineDensity {
+  try {
+    const raw = window.localStorage.getItem(TIMELINE_DENSITY_STORAGE_KEY);
+    if (raw === 'compact' || raw === 'standard' || raw === 'tall') return raw;
+  } catch {
+    // Ignore storage errors (private browsing / restricted iframes)
+  }
+  return 'standard';
+}
+
+function getEffectiveTrackHeight(baseHeight: number, density: TimelineDensity): number {
+  if (density === 'compact') return Math.max(44, Math.round(baseHeight * 0.72));
+  if (density === 'tall') return Math.min(128, Math.round(baseHeight * 1.38));
+  return baseHeight;
+}
 
 function formatPlayheadTime(seconds: number): string {
   const clamped = Math.max(0, seconds);
@@ -616,7 +640,7 @@ const TrackTransitionSeams = memo(function TrackTransitionSeams({
 
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
-  track, zoom, duration, trackIndex, allTracks, onSnapLine,
+  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard',
 }: {
   track: Track;
   clips?: Clip[];
@@ -625,10 +649,11 @@ export const TrackRow = memo(function TrackRow({
   trackIndex: number;
   allTracks: Track[];
   onSnapLine?: (time: number | null) => void;
+  density?: TimelineDensity;
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
-    removeTrack, reorderTracks, selectClip, moveClip, trimClipLeft, trimClipRight,
+    removeTrack, reorderTracks, renameTrack, selectClip, moveClip, trimClipLeft, trimClipRight,
     snapEnabled,
   } = useEditorStore(
     useShallow((s) => ({
@@ -638,6 +663,7 @@ export const TrackRow = memo(function TrackRow({
       toggleTrackVisibility: s.toggleTrackVisibility,
       removeTrack: s.removeTrack,
       reorderTracks: s.reorderTracks,
+      renameTrack: s.renameTrack,
       selectClip: s.selectClip,
       moveClip: s.moveClip,
       trimClipLeft: s.trimClipLeft,
@@ -655,6 +681,33 @@ export const TrackRow = memo(function TrackRow({
     }),
   );
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [draftLabel, setDraftLabel] = useState(track.label);
+  const [showVolumePopover, setShowVolumePopover] = useState(false);
+
+  const rowHeight = getEffectiveTrackHeight(track.height, density);
+  const trackVolume = typeof track.volume === 'number' && Number.isFinite(track.volume)
+    ? Math.max(0, Math.min(2, track.volume))
+    : 1;
+  const trackVolumePct = Math.round(trackVolume * 100);
+
+  const startRenaming = useCallback(() => {
+    setDraftLabel(track.label);
+    setIsRenaming(true);
+  }, [track.label]);
+
+  const commitRename = useCallback(() => {
+    setIsRenaming(false);
+    const trimmed = draftLabel.trim();
+    if (trimmed && trimmed !== track.label) {
+      renameTrack(track.id, trimmed);
+    }
+  }, [draftLabel, renameTrack, track.id, track.label]);
+
+  const cancelRename = useCallback(() => {
+    setIsRenaming(false);
+    setDraftLabel(track.label);
+  }, [track.label]);
 
   const handleSelectClip = useCallback((clipId: string, multi: boolean) => {
     selectClip(clipId, multi);
@@ -786,7 +839,7 @@ export const TrackRow = memo(function TrackRow({
             onSnapLine?.(snappedTo);
           }
 
-          const trackDelta = Math.round(dy / track.height);
+          const trackDelta = Math.round(dy / rowHeight);
           const newIdx = Math.max(0, Math.min(allTracks.length - 1, trackIndex + trackDelta));
           const candidate = allTracks[newIdx];
           if (candidate && !candidate.locked) {
@@ -842,19 +895,58 @@ export const TrackRow = memo(function TrackRow({
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [track.locked, track.height, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
+    [track.locked, rowHeight, zoom, trimClipLeft, trimClipRight, snapEnabled, onSnapLine, allTracks, trackIndex, moveClip],
   );
 
   return (
-    <div className="flex border-b border-border" style={{ height: track.height }}>
+    <div className="flex border-b border-border" style={{ height: rowHeight }} data-testid={`track-row-${track.id}`}>
       {/* Track controls header */}
       <div
-        className="flex-shrink-0 border-r border-border flex flex-col justify-center gap-0.5 px-1.5 bg-card/90"
+        className="relative flex-shrink-0 border-r border-border flex flex-col justify-center gap-0.5 px-1.5 bg-card/90"
         style={{ width: TRACK_HEADER_WIDTH }}
       >
-        <div className="flex items-center gap-1 min-w-0">
+        <div className="flex items-center gap-0.5 min-w-0">
           <TrackTypeIcon type={track.type} />
-          <span className="text-3xs font-semibold text-foreground/80 flex-1 truncate">{track.label}</span>
+          {isRenaming ? (
+            <input
+              type="text"
+              value={draftLabel}
+              maxLength={60}
+              autoFocus
+              aria-label={`Rename track ${track.label}`}
+              onChange={(e) => setDraftLabel(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitRename();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  cancelRename();
+                }
+              }}
+              className="flex-1 min-w-0 h-5 px-1 text-3xs font-semibold rounded border border-primary bg-background text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
+          ) : (
+            <span
+              className="text-3xs font-semibold text-foreground/80 flex-1 truncate cursor-text"
+              title={`${track.label} (double-click to rename)`}
+              onDoubleClick={startRenaming}
+            >
+              {track.label}
+            </span>
+          )}
+          {!isRenaming && (
+            <button
+              type="button"
+              onClick={startRenaming}
+              className="min-h-6 min-w-6 inline-flex items-center justify-center text-muted-foreground/50 hover:text-foreground hover:bg-muted rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title={`Rename track ${track.label}`}
+              aria-label={`Rename track ${track.label}`}
+            >
+              <Pencil className="w-2.5 h-2.5" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             disabled={trackIndex === 0}
@@ -937,7 +1029,37 @@ export const TrackRow = memo(function TrackRow({
               {track.visible === false ? <EyeOff className="w-3 h-3" aria-hidden="true" /> : <Eye className="w-3 h-3" aria-hidden="true" />}
             </button>
           )}
+
+          {(track.type === 'audio' || track.type === 'video') && (
+            <button
+              type="button"
+              onClick={() => setShowVolumePopover((v) => !v)}
+              onPointerEnter={prefetchTrackVolumePopover}
+              onFocus={prefetchTrackVolumePopover}
+              aria-label={`Adjust volume for track ${track.label} (${trackVolumePct}%)`}
+              aria-expanded={showVolumePopover}
+              title={`Track volume: ${trackVolumePct}%`}
+              className={cn(
+                'min-h-6 min-w-6 px-1 inline-flex items-center justify-center rounded text-[10px] font-mono hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                trackVolumePct !== 100 ? 'text-primary font-semibold bg-primary/10' : 'text-muted-foreground',
+              )}
+            >
+              {trackVolumePct}%
+            </button>
+          )}
         </div>
+
+        {showVolumePopover && (
+          <Suspense fallback={null}>
+            <LazyTrackVolumePopover
+              trackId={track.id}
+              trackLabel={track.label}
+              volume={trackVolume}
+              muted={track.muted}
+              onClose={() => setShowVolumePopover(false)}
+            />
+          </Suspense>
+        )}
       </div>
 
       {/* Track lane */}
@@ -1131,8 +1253,22 @@ export function Timeline() {
     }))
   );
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
+  const [density, setDensity] = useState<TimelineDensity>(readSavedTimelineDensity);
   const scrollRef = useRef<HTMLDivElement>(null);
   const snapListenerRef = useRef<((time: number | null) => void) | null>(null);
+
+  const cycleDensity = useCallback(() => {
+    setDensity((prev) => {
+      const next = TIMELINE_DENSITY_ORDER[(TIMELINE_DENSITY_ORDER.indexOf(prev) + 1) % TIMELINE_DENSITY_ORDER.length];
+      try {
+        window.localStorage.setItem(TIMELINE_DENSITY_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      announce(`Timeline track density: ${next}`);
+      return next;
+    });
+  }, [announce]);
 
   const subscribeSnapLine = useCallback((listener: (time: number | null) => void) => {
     snapListenerRef.current = listener;
@@ -1408,6 +1544,21 @@ export function Timeline() {
         </Button>
 
         <div className="w-px h-4 bg-border mx-1" />
+        <Button
+          type="button"
+          variant={density !== 'standard' ? 'secondary' : 'ghost'}
+          size="sm"
+          data-testid="timeline-density-toggle"
+          className="h-6 min-h-[24px] min-w-[24px] px-1.5 text-3xs gap-1 capitalize"
+          onClick={cycleDensity}
+          aria-label={`Track height density: ${density}. Click to cycle`}
+          title={`Track height density: ${density}`}
+        >
+          <Rows3 className="w-3 h-3" aria-hidden="true" />
+          <span className="hidden sm:inline">{density}</span>
+        </Button>
+
+        <div className="w-px h-4 bg-border mx-1" />
         <IconButton variant="ghost" className="h-6 w-6" onClick={() => setZoom(zoom * 0.75)} aria-label="Zoom out timeline">
           <ZoomOut className="w-3 h-3" aria-hidden="true" />
         </IconButton>
@@ -1445,6 +1596,7 @@ export function Timeline() {
               trackIndex={idx}
               allTracks={tracks}
               onSnapLine={handleSnapLine}
+              density={density}
             />
           ))}
 

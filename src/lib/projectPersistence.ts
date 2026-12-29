@@ -124,6 +124,22 @@ function toSavedProjectMeta(record: StoredProjectRecord): SavedProjectMeta {
   };
 }
 
+function normalizeTracksForPersistence(tracks: SerializableProjectState['tracks']): SerializableProjectState['tracks'] {
+  if (!Array.isArray(tracks)) return [];
+  return tracks.map((track) => {
+    if (track.volume === undefined) return track;
+    if (typeof track.volume !== 'number' || !Number.isFinite(track.volume)) {
+      const { volume: _ignored, ...rest } = track;
+      void _ignored;
+      return rest;
+    }
+    return {
+      ...track,
+      volume: Math.round(Math.max(0, Math.min(2, track.volume)) * 100) / 100,
+    };
+  });
+}
+
 function cloneJsonData<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -259,7 +275,11 @@ export async function saveProjectToIndexedDB(
 
   const projectRecord: StoredProjectRecord = {
     id: projectId,
-    state: { ...state, updatedAt: savedAt },
+    state: {
+      ...state,
+      tracks: normalizeTracksForPersistence(state.tracks),
+      updatedAt: savedAt,
+    },
     keyframes,
     captions,
     captionSourceClipId,
@@ -399,7 +419,10 @@ export async function loadProjectFromIndexedDB(projectId: string): Promise<Loade
     }
 
     return {
-      state: record.state,
+      state: {
+        ...record.state,
+        tracks: normalizeTracksForPersistence(record.state.tracks),
+      },
       mediaFiles,
       keyframes: record.keyframes || [],
       captions: record.captions || [],

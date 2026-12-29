@@ -1,0 +1,83 @@
+{
+  "path": "/guides/batch-compress-or-convert-videos-offline",
+  "routeType": "guides",
+  "slug": "batch-compress-or-convert-videos-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/compress",
+  "ctaLabel": "Open Batch Video Compressor",
+  "secondaryCtaPath": "/app/convert",
+  "secondaryCtaLabel": "Open Batch Video Converter",
+  "title": "Batch Compress or Convert Multiple Videos Offline in Browser (Free) | ClipSafe",
+  "description": "Queue multiple MP4, MOV, WebM, or MKV videos and compress or convert them sequentially in your browser with FFmpeg.wasm. Download All completed files in one click, Clear Completed items, zero uploads, works offline.",
+  "h1": "Batch Compress or Convert Videos Offline in Your Browser",
+  "subtitle": "Process a whole folder of videos locally with one-click Download All, Clear Completed queue management, remembered settings, and zero server uploads.",
+  "directAnswer": "ClipSafe's Batch Queue mode lets you compress, convert, trim, or filter multiple videos sequentially inside your browser with zero uploads: open any batch-enabled tool such as /app/convert or /app/volume, toggle Batch Mode, drop multiple files into the queue, click Process Batch to run local FFmpeg.wasm with per-file progress and size delta readouts, then click Download All (N) to save every finished file or Clear Completed to keep your queue tidy.",
+  "sourceFormat": "Multiple Videos or Audio Files (MP4 / MOV / WebM / MKV / AVI)",
+  "targetFormat": "Batch-Compressed or Converted Local Files (MP4 / WebM / MP3 / GIF)",
+  "comparison": [
+    {
+      "aspect": "One-Click Download All & Queue Cleanup",
+      "from": "Clicking download 20 separate times and manually deleting finished items one by one",
+      "to": "Staggered safe Download All (N) saves every completed output cleanly, plus one-click Clear Completed"
+    },
+    {
+      "aspect": "Zero Upload Bottleneck",
+      "from": "Waiting hours to upload gigabytes of raw clips to a cloud batch converter with per-day file limits",
+      "to": "Process sequentially on your own CPU via FFmpeg.wasm with no daily quotas and full offline PWA support"
+    },
+    {
+      "aspect": "Consistent Settings Memory",
+      "from": "Reconfiguring resolution, bitrate, or format every time you return",
+      "to": "Local preset memory automatically restores your last-used tool settings with one-click Reset Defaults"
+    },
+    {
+      "aspect": "Safe Cancellation & Error Isolation",
+      "from": "One corrupt clip aborting the entire batch job",
+      "to": "Per-file status badges, instant Cancel Batch control, and isolated error reporting so valid files still finish"
+    }
+  ],
+  "pitfalls": [
+    "Browser RAM is shared across tabs—for very large 4K files, batch 5–10 clips at a time and click Clear Completed between batches to release blob memory.",
+    "Some browsers prompt for permission when triggering multiple downloads; allow automatic downloads for the site when using Download All.",
+    "Verify your target settings on a single test clip first so your entire batch uses the exact quality and format you want."
+  ],
+  "howTo": [
+    {
+      "name": "Open a batch-enabled ClipSafe tool",
+      "text": "Open /app/convert, /app/volume, /app/resize, or any FFmpeg filter tool and switch on Batch Mode."
+    },
+    {
+      "name": "Configure your shared output settings",
+      "text": "Choose your target format, quality, or filter parameters once—ClipSafe applies them consistently to every queued file."
+    },
+    {
+      "name": "Drop multiple files and run Process Batch",
+      "text": "Drag your files into the Batch Queue and click Process Batch. Each file encodes locally in sequence with live progress and size savings."
+    },
+    {
+      "name": "Save with Download All and Clear Completed",
+      "text": "Click Download All (N) to save every finished output safely, then click Clear Completed to free browser memory for your next batch."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does batch video processing work without an internet connection?",
+      "answer": "Yes. Once ClipSafe and its FFmpeg.wasm core are cached in your browser, you can batch convert and compress videos completely offline."
+    },
+    {
+      "question": "What does Clear Completed do in the Batch Queue?",
+      "answer": "Clear Completed removes finished items from the queue and revokes their temporary blob URLs to free browser memory while leaving any pending or failed files untouched."
+    },
+    {
+      "question": "Why are files processed sequentially instead of all at once?",
+      "answer": "Sequential processing keeps WebAssembly memory usage predictable and prevents browser tab crashes when encoding large videos."
+    }
+  ],
+  "relatedPaths": [
+    "/app/compress",
+    "/app/convert",
+    "/offline",
+    "/guides/boost-or-lower-video-volume-online-free",
+    "/guides/convert-m4v-or-flv-to-mp4-in-browser"
+  ]
+}

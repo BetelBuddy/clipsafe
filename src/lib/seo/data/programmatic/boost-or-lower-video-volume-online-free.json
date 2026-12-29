@@ -1,0 +1,84 @@
+{
+  "path": "/guides/boost-or-lower-video-volume-online-free",
+  "routeType": "guides",
+  "slug": "boost-or-lower-video-volume-online-free",
+  "toolKind": "tool",
+  "toolId": "volume",
+  "ctaPath": "/app/volume",
+  "ctaLabel": "Open Volume Booster Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Mixer",
+  "title": "Boost or Lower Video Volume Online Free (Up to 200%, No Upload) | ClipSafe",
+  "description": "Make quiet videos louder or reduce harsh audio volume directly in your browser using FFmpeg.wasm. Adjust gain cleanly without re-encoding video quality, zero uploads, 100% private and offline.",
+  "h1": "Boost or Lower Video Volume Online Free (No Upload)",
+  "subtitle": "Amplify quiet phone recordings or tame loud screen captures locally in your browser with FFmpeg.wasm—zero server uploads and zero watermarks.",
+  "directAnswer": "ClipSafe lets you boost or lower video volume privately in your browser at /app/volume (or per-track in /editor): drop your MP4, MOV, WebM, or MKV file, set your target volume multiplier or decibel boost, and process locally via FFmpeg.wasm while copying the video stream without quality loss. Your settings are remembered locally for repeat clips, and Batch Mode lets you process multiple files with one-click Download All.",
+  "sourceFormat": "Quiet or Loud Video / Audio (MP4 / MOV / WebM / MKV / MP3)",
+  "targetFormat": "Volume-Adjusted Video or Audio with Preserved Video Quality",
+  "comparison": [
+    {
+      "aspect": "Video Stream Quality",
+      "from": "Cloud volume tools re-encode the entire video stream, adding compression artifacts",
+      "to": "FFmpeg.wasm adjusts only the audio filter while preserving crisp video quality"
+    },
+    {
+      "aspect": "Single Clip vs Multi-Track Control",
+      "from": "Separate apps for quick gain changes vs full timeline mixing",
+      "to": "Use /app/volume for instant one-file or batch gain adjustments, or /editor for per-track 0%–200% mixing"
+    },
+    {
+      "aspect": "Repeat Workflow Speed",
+      "from": "Re-typing the same gain level on every recording",
+      "to": "Standalone tool preset memory remembers your last volume setting locally with one-click Reset Defaults"
+    },
+    {
+      "aspect": "Privacy & File Limits",
+      "from": "Uploading personal recordings or client interviews to third-party servers",
+      "to": "100% local in-browser processing, zero uploads, works offline after first load"
+    }
+  ],
+  "pitfalls": [
+    "Boosting quiet recordings by more than +12 dB can raise background hiss; pair with ClipSafe's Noise Reduction or Audio Normalizer tool for cleaner speech.",
+    "Check loud peaks after boosting above 150% to avoid digital clipping distortion on mobile speakers.",
+    "If only one section of a video is quiet, open it in /editor and split the clip so you boost only the quiet segment instead of the entire file."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Volume tool or Multi-Track Editor",
+      "text": "Go to /app/volume for fast single-file or batch volume changes, or open /editor if you want per-track 0%–200% mixing."
+    },
+    {
+      "name": "Select your video or audio file",
+      "text": "Drop your MP4, MOV, WebM, or audio file onto the workspace—nothing is uploaded to any server."
+    },
+    {
+      "name": "Set your target volume level",
+      "text": "Drag the volume slider up to amplify quiet recordings or down to lower loud clips."
+    },
+    {
+      "name": "Process and download instantly",
+      "text": "Click Process to apply the FFmpeg volume filter locally in your browser and download the updated file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does boosting video volume reduce video resolution or sharpness?",
+      "answer": "No. ClipSafe applies the FFmpeg audio volume filter while keeping your video stream intact so sharpness and resolution remain unchanged."
+    },
+    {
+      "question": "Can I boost volume on multiple videos at once?",
+      "answer": "Yes. Switch to Batch Mode inside /app/volume to queue multiple videos, process them sequentially in your browser, and save every output with Download All."
+    },
+    {
+      "question": "What if my video's audio is uneven rather than uniformly quiet?",
+      "answer": "Use ClipSafe's Audio Normalize tool (/app/normalize-audio) for consistent loudness across the whole clip, or split and mix tracks individually in /editor."
+    }
+  ],
+  "relatedPaths": [
+    "/app/volume",
+    "/app/normalize-audio",
+    "/editor",
+    "/guides/mix-multiple-audio-tracks-in-video-browser",
+    "/guides/batch-compress-or-convert-videos-offline"
+  ]
+}
