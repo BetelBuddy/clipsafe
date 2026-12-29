@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 456 static SEO/AEO routes (203 tools across 15 categories + 244 local workflow guides)
+Prerendered Coverage: 460 static SEO/AEO routes (203 tools across 15 categories + 248 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1110,6 +1110,22 @@ Select a video or image clip on an unlocked track in ClipSafe's Pro-NLE Video Ed
 ### Use Broadcast Safe-Area & TikTok/Reels/Shorts UI Guides in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor
 Click the Guides toggle pill in ClipSafe's Pro-NLE Studio workspace bar (/editor) to cycle through four non-exported SVG monitor overlays: 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok / Reels / Shorts UI Safe Zone, 4:5 Instagram Feed Safe Zone, and Rule of Thirds & Golden Ratio. Guides never pollute undo history and are never burned into exported videos.
+
+### Use Blade, Slip, Slide & Roll Timeline Trim Tools in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/blade-slip-slide-roll-trim-tools-browser-video-editor
+Press B for Blade, Y for Slip, U for Slide, or N for Roll inside ClipSafe's Pro-NLE Studio Timeline (/editor) to perform frame-accurate editorial trims directly with pointer clicks and drags. Every trim commits as a single-snapshot undoable edit, respects locked tracks, and runs 100% locally in your browser with zero uploads.
+
+### Edit Heavy 4K Video Smoothly With Local Proxy Media in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edit-4k-video-with-proxy-media-in-browser-privately
+Click the Proxy toggle in ClipSafe's Pro-NLE Studio workspace (/editor) to trigger deduplicated background proxy generation for your imported 4K clips. The Program Monitor seamlessly swaps to lightweight local proxy streams for responsive scrubbing and playback, while final exports always render from your full-resolution original files with zero cloud uploads.
+
+### Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS Masters in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser
+Open the Export dialog in ClipSafe's Pro-NLE Editor (/editor) and choose from four curated Broadcast & Social Delivery Presets: YouTube 4K 60fps (-14 LUFS, 45 Mbps MP4), TikTok / Reels 9:16 (-14 LUFS, 1080×1920 MP4), Broadcast 1080p24 (-23 LUFS, 25 Mbps MP4), or Podcast & Web 1080p (-16 LUFS, 8 Mbps WebM). Each preset immediately applies platform specs and displays a live estimated output file size.
+
+### Color Match Multi-Cam Footage & Grade SDR to HDR Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload
+Use ClipSafe's Color Match & Normalize (/app/color-match) and SDR to HDR Look (/app/sdr-to-hdr) tools to balance multi-camera footage or expand Rec.709 SDR highlights locally in your browser. Each tool provides four curated presets with polite live status readouts and processes MP4, MOV, and WebM files 100% on-device with zero cloud uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

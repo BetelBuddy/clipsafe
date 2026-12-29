@@ -1,0 +1,73 @@
+{
+  "path": "/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload",
+  "routeType": "guides",
+  "slug": "color-match-and-sdr-to-hdr-grading-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-match",
+  "ctaLabel": "Open Color Match Tool",
+  "secondaryCtaPath": "/app/sdr-to-hdr",
+  "secondaryCtaLabel": "Open SDR to HDR Look Tool",
+  "title": "Color Match & SDR to HDR Video Grading in Browser (No Upload) | ClipSafe",
+  "description": "Balance multi-camera footage with Color Match & Normalize or expand Rec.709 SDR video into vibrant HDR-style highlights with SDR to HDR Look—4 curated presets each, live status readouts, zero uploads.",
+  "h1": "Color Match Multi-Cam Footage & Grade SDR to HDR Privately in Your Browser",
+  "subtitle": "Normalize white balance and exposure across mismatched cameras or add high-dynamic-range specular punch to Rec.709 clips using one-click studio presets—100% locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "Use ClipSafe's Color Match & Normalize (/app/color-match) and SDR to HDR Look (/app/sdr-to-hdr) tools to balance multi-camera footage or expand Rec.709 SDR highlights locally in your browser. Each tool provides four curated presets with polite live status readouts and processes MP4, MOV, and WebM files 100% on-device with zero cloud uploads.",
+  "sourceFormat": "Mismatched Multi-Cam MP4/MOV Clips or Standard Rec.709 SDR Footage",
+  "targetFormat": "Color-Matched Broadcast Balance or Vivid HDR-Style Graded Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Multi-Camera Consistency",
+      "from": "Noticeable warm/cool color shifts when cutting between A-cam, B-cam, and phone B-roll",
+      "to": "One-click Color Match & Normalize presets that harmonize exposure, gamma, and tint locally"
+    },
+    {
+      "aspect": "Dynamic Range Expansion",
+      "from": "Flat Rec.709 SDR highlights lacking modern HDR-style micro-contrast and luminance roll-off",
+      "to": "Curated SDR to HDR Look presets tuned for subtle cinema glow, vivid streaming punch, and highlight recovery"
+    },
+    {
+      "aspect": "Client-Side Privacy",
+      "from": "Uploading unreleased commercial or client dailies to third-party color grading servers",
+      "to": "100% browser-local FFmpeg.wasm color grading—raw footage never leaves your machine"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking heavy saturation boosts on already-vivid smartphone footage—start with a balanced or subtle preset and inspect skin tones first.",
+    "Match exposure and white balance before applying creative LUTs or SDR-to-HDR highlight expansion so shadows stay clean.",
+    "Use ClipSafe's live video scopes (Waveform & RGB Parade) inside /editor to verify highlights stay below clipping."
+  ],
+  "howTo": [
+    {
+      "name": "Open Color Match or SDR to HDR Look",
+      "text": "Navigate to /app/color-match to harmonize camera balance, or /app/sdr-to-hdr to expand Rec.709 footage into an HDR-style look."
+    },
+    {
+      "name": "Drop your video and select a curated preset",
+      "text": "Load your MP4, MOV, or WebM clip locally and click one of the four curated studio presets while checking the live status readout."
+    },
+    {
+      "name": "Render and download privately",
+      "text": "Run the local FFmpeg.wasm color pass and save your graded video directly to disk with zero watermarks or uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I match footage from two different cameras in my browser?",
+      "answer": "Yes. ClipSafe's Color Match & Normalize tool (/app/color-match) applies deterministic contrast, saturation, and white-balance normalization locally via FFmpeg.wasm."
+    },
+    {
+      "question": "Does SDR to HDR Look require a cloud GPU or account?",
+      "answer": "No. SDR to HDR Look (/app/sdr-to-hdr) runs 100% locally in your browser with zero sign-up, zero watermarks, and zero file uploads."
+    },
+    {
+      "question": "Can I continue editing my graded clip in the multi-track editor?",
+      "answer": "Yes. Every standalone tool supports downloading the graded file or continuing directly inside ClipSafe's multi-track Pro-NLE Editor (/editor)."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-match",
+    "/app/sdr-to-hdr",
+    "/editor",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser"
+  ]
+}

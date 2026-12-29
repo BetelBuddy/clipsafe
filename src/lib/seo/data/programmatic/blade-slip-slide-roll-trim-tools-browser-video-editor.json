@@ -1,0 +1,73 @@
+{
+  "path": "/guides/blade-slip-slide-roll-trim-tools-browser-video-editor",
+  "routeType": "guides",
+  "slug": "blade-slip-slide-roll-trim-tools-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Trim Tools",
+  "secondaryCtaPath": "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+  "secondaryCtaLabel": "Read 4K Proxy Workflow Guide",
+  "title": "Blade, Slip, Slide & Roll Trim Tools in Browser Video Editor | ClipSafe",
+  "description": "Use Pro-NLE Blade (B), Slip (Y), Slide (U), and Roll (N) timeline trim tools directly in your browser with single-snapshot undo, locked-track protection, and zero uploads.",
+  "h1": "Use Blade, Slip, Slide & Roll Timeline Trim Tools in Your Browser",
+  "subtitle": "Cut clips at the exact pointer timestamp, slip source in/out frames without shifting duration, slide clips between neighbors, and roll shared edit seams—100% locally with zero uploads.",
+  "directAnswer": "Press B for Blade, Y for Slip, U for Slide, or N for Roll inside ClipSafe's Pro-NLE Studio Timeline (/editor) to perform frame-accurate editorial trims directly with pointer clicks and drags. Every trim commits as a single-snapshot undoable edit, respects locked tracks, and runs 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Track Timeline Sequence (MP4, MOV, WebM, Audio & B-Roll Clips)",
+  "targetFormat": "Frame-Accurate Trimmed Edit With Preserved Sync & Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Editorial Precision",
+      "from": "Manually dragging clip edges, breaking downstream sync, and re-aligning gaps by hand",
+      "to": "Dedicated Blade (B), Slip (Y), Slide (U), and Roll (N) pointer tools matching desktop NLE workflows"
+    },
+    {
+      "aspect": "Undo & Track Safety",
+      "from": "Multi-step history pollution or accidental edits on locked dialogue/music beds",
+      "to": "Single-snapshot undo per trim gesture with strict locked-track guards and polite status announcements"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading raw footage to cloud editors just to tighten rough cuts",
+      "to": "Instant 0-upload client-side timeline trimming with zero playhead re-render overhead"
+    }
+  ],
+  "pitfalls": [
+    "In Slip (Y) mode, a clip can only shift within its available source media handles—untrimmed clips already using 0% to 100% of source media have no remaining slip handles.",
+    "Roll (N) mode adjusts the shared seam between two touching clips on the same track; ensure both adjacent clips are unlocked and have media handles available.",
+    "Use Blade (B) clicks inside the clip body (at least 0.05s from either edge) to split cleanly without creating micro-sliver clips."
+  ],
+  "howTo": [
+    {
+      "name": "Select a Pro-NLE trim tool",
+      "text": "Open /editor and press B (Blade), Y (Slip), U (Slide), or N (Roll)—or click the corresponding tool button in the Studio toolbar."
+    },
+    {
+      "name": "Click or drag directly on timeline clips",
+      "text": "Click an unlocked clip in Blade mode to split at the pointer timestamp, or drag horizontally in Slip, Slide, or Roll mode to adjust source frames or shared edit boundaries."
+    },
+    {
+      "name": "Review and undo cleanly if needed",
+      "text": "Scrub the Program Monitor to verify timing and press Ctrl/Cmd+Z to undo any trim gesture in a single step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Slip (Y), Slide (U), and Roll (N) edits?",
+      "answer": "Slip (Y) shifts a clip's internal trimStart/trimEnd source window without moving its timeline position or duration. Slide (U) moves a clip earlier or later while proportionally trimming its touching neighbors. Roll (N) moves the shared cut point between two adjacent clips simultaneously."
+    },
+    {
+      "question": "Do Blade, Slip, Slide, and Roll edits protect locked tracks?",
+      "answer": "Yes. Locked tracks are strictly protected from accidental splits or pointer drags, and every valid trim commits cleanly as a single undoable snapshot."
+    },
+    {
+      "question": "Does ClipSafe upload my footage when trimming on the timeline?",
+      "answer": "Never. All timeline state, pointer trims, and exports execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor"
+  ]
+}

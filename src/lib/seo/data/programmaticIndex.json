@@ -2682,5 +2682,49 @@
     "subtitle": "Keep titles, lower thirds, and burned-in captions clear of broadcast overscan and social platform UI buttons with lightweight non-exported SVG monitor guides—100% locally with zero uploads.",
     "sourceFormat": "Any 16:9, 9:16, 4:5, or 1:1 Timeline Sequence in ClipSafe's Pro-NLE Editor",
     "targetFormat": "Cleanly Framed Broadcast or Social Export With Zero Clipped Titles or UI-Obstructed Captions (Zero Uploads)"
+  },
+  {
+    "path": "/guides/blade-slip-slide-roll-trim-tools-browser-video-editor",
+    "routeType": "guides",
+    "slug": "blade-slip-slide-roll-trim-tools-browser-video-editor",
+    "title": "Blade, Slip, Slide & Roll Trim Tools in Browser Video Editor | ClipSafe",
+    "description": "Use Pro-NLE Blade (B), Slip (Y), Slide (U), and Roll (N) timeline trim tools directly in your browser with single-snapshot undo, locked-track protection, and zero uploads.",
+    "h1": "Use Blade, Slip, Slide & Roll Timeline Trim Tools in Your Browser",
+    "subtitle": "Cut clips at the exact pointer timestamp, slip source in/out frames without shifting duration, slide clips between neighbors, and roll shared edit seams—100% locally with zero uploads.",
+    "sourceFormat": "Multi-Track Timeline Sequence (MP4, MOV, WebM, Audio & B-Roll Clips)",
+    "targetFormat": "Frame-Accurate Trimmed Edit With Preserved Sync & Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+    "routeType": "guides",
+    "slug": "edit-4k-video-with-proxy-media-in-browser-privately",
+    "title": "Edit 4K Video With Proxy Media in Browser Privately | ClipSafe",
+    "description": "Toggle background 540p/720p proxy media generation in ClipSafe's browser video editor for silky-smooth 4K scrubbing while keeping full-resolution original masters for final export—zero uploads.",
+    "h1": "Edit Heavy 4K Video Smoothly With Local Proxy Media in Your Browser",
+    "subtitle": "Automatically transcode lightweight local 540p/720p preview proxies in the background, toggle between Proxy and Original playback without losing playhead position, and export from your untouched 4K master—100% privately.",
+    "sourceFormat": "High-Bitrate 4K UHD / 60fps MP4, MOV, or WebM Camera Originals",
+    "targetFormat": "Smooth 540p/720p Proxy Preview Playback + Full-Resolution 4K Master Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "routeType": "guides",
+    "slug": "export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "title": "Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS in Browser | ClipSafe",
+    "description": "Export with one-click Broadcast & Social Delivery Presets (YouTube 4K60 -14 LUFS, TikTok/Reels 9:16 -14 LUFS, Broadcast 1080p24 -23 LUFS, Podcast Web 1080p -16 LUFS) and live file-size estimates—zero uploads.",
+    "h1": "Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS Masters in Your Browser",
+    "subtitle": "Match platform resolution, frame rate, container, bitrate, and EBU R128 / streaming LUFS loudness targets in one click with live estimated file-size readouts—100% client-side with zero uploads.",
+    "sourceFormat": "Edited Multi-Track Timeline Sequence (Video, Audio, Captions & Transitions)",
+    "targetFormat": "Platform-Spec MP4 or WebM Delivery Master With Target LUFS & Estimated Size (Zero Uploads)"
+  },
+  {
+    "path": "/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload",
+    "routeType": "guides",
+    "slug": "color-match-and-sdr-to-hdr-grading-browser-no-upload",
+    "title": "Color Match & SDR to HDR Video Grading in Browser (No Upload) | ClipSafe",
+    "description": "Balance multi-camera footage with Color Match & Normalize or expand Rec.709 SDR video into vibrant HDR-style highlights with SDR to HDR Look—4 curated presets each, live status readouts, zero uploads.",
+    "h1": "Color Match Multi-Cam Footage & Grade SDR to HDR Privately in Your Browser",
+    "subtitle": "Normalize white balance and exposure across mismatched cameras or add high-dynamic-range specular punch to Rec.709 clips using one-click studio presets—100% locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Mismatched Multi-Cam MP4/MOV Clips or Standard Rec.709 SDR Footage",
+    "targetFormat": "Color-Matched Broadcast Balance or Vivid HDR-Style Graded Video (Zero Uploads)"
   }
 ]

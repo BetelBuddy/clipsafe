@@ -28,6 +28,12 @@ import {
   resolveExportPresetSettings,
   type ExportPresetProfileId,
 } from '@/lib/exportPresets';
+import {
+  DELIVERY_PRESETS,
+  DELIVERY_PRESET_MAP,
+  formatDeliveryPresetSummary,
+  type DeliveryPresetId,
+} from '@/lib/deliveryPresets';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -67,6 +73,7 @@ export function ExportModal({ onClose }: Props) {
   const progress = useVideoStore((s) => s.processingProgress);
 
   const [activePresetId, setActivePresetId] = useState<ExportPresetProfileId | null>(null);
+  const [activeDeliveryPresetId, setActiveDeliveryPresetId] = useState<DeliveryPresetId | null>(null);
   const [enginePreference, setEnginePreference] = useState<'auto' | 'ffmpeg'>('auto');
   const [webCodecsProgress, setWebCodecsProgress] = useState<number | null>(null);
   const webCodecsAbortRef = useRef<AbortController | null>(null);
@@ -127,14 +134,21 @@ export function ExportModal({ onClose }: Props) {
     [activePresetId, effectiveExportDuration],
   );
 
+  const activeDeliveryPreset = activeDeliveryPresetId
+    ? DELIVERY_PRESET_MAP.get(activeDeliveryPresetId) ?? null
+    : null;
+
   const effectiveResolution = discordPlan ? discordPlan.resolution : resolution;
-  const effectiveVideoBitrateKbps = discordPlan?.videoBitrateKbps;
+  const effectiveVideoBitrateKbps =
+    discordPlan?.videoBitrateKbps ??
+    (activeDeliveryPreset ? activeDeliveryPreset.videoBitrateMbps * 1000 : undefined);
   const effectiveAudioBitrateKbps = discordPlan?.audioBitrateKbps ?? customAudioBitrateKbps;
   const isAudioOnly = isAudioOnlyExportFormat(format);
 
   const applyPresetProfile = (presetId: ExportPresetProfileId) => {
     const resolved = resolveExportPresetSettings(presetId, effectiveExportDuration);
     setActivePresetId(presetId);
+    setActiveDeliveryPresetId(null);
     setFormat(resolved.format);
     setResolution(resolved.resolution);
     setFps(resolved.fps);
@@ -142,6 +156,20 @@ export function ExportModal({ onClose }: Props) {
     setQuality(resolved.quality);
     setFramingMode(resolved.framingMode);
     setCustomAudioBitrateKbps(resolved.audioBitrateKbps);
+  };
+
+  const applyDeliveryPreset = (presetId: DeliveryPresetId) => {
+    const preset = DELIVERY_PRESET_MAP.get(presetId);
+    if (!preset) return;
+    setActiveDeliveryPresetId(preset.id);
+    setActivePresetId(null);
+    setFormat(preset.container);
+    setResolution(`${preset.width}x${preset.height}`);
+    setFps(preset.fps);
+    setCrf(preset.videoBitrateMbps >= 25 ? 18 : 20);
+    setQuality('high');
+    setFramingMode(preset.aspectRatio === '9:16' ? 'center-crop' : 'letterbox');
+    setCustomAudioBitrateKbps(preset.audioBitrateKbps);
   };
 
   const estimatedBytes = useMemo(
@@ -497,6 +525,49 @@ export function ExportModal({ onClose }: Props) {
           </div>
         </div>
 
+        {/* Broadcast & Social Delivery Presets */}
+        <div className="space-y-1.5">
+          <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+            Delivery Presets (Broadcast &amp; Social)
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Delivery presets">
+            {DELIVERY_PRESETS.map((preset) => {
+              const isSelected = activeDeliveryPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`delivery-preset-${preset.id}`}
+                  title={preset.description}
+                  onClick={() => applyDeliveryPreset(preset.id)}
+                  className={cn(
+                    'min-h-[36px] min-w-[24px] px-2 py-1.5 rounded-md border text-3xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isSelected
+                      ? 'border-primary bg-primary/15 text-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <div className="truncate font-semibold">{preset.name}</div>
+                  <div className="text-3xs opacity-75 truncate">
+                    {preset.aspectRatio} · {preset.targetLufs} LUFS
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="delivery-preset-status"
+            className="text-3xs font-mono text-muted-foreground bg-muted/30 rounded px-2 py-1"
+          >
+            {activeDeliveryPreset
+              ? formatDeliveryPresetSummary(activeDeliveryPreset, effectiveExportDuration)
+              : 'Select a broadcast or social delivery preset to apply target LUFS loudness and bitrate sizing.'}
+          </p>
+        </div>
+
         {/* Format, Resolution, FPS */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
@@ -506,6 +577,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setFormat(v);
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
                 setFramingMode(undefined);
                 setCustomAudioBitrateKbps(undefined);
               }}
@@ -528,6 +600,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setResolution(v);
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
                 setFramingMode(undefined);
               }}
               disabled={isAudioOnly}
@@ -551,6 +624,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setFps(Number(v));
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
               }}
               disabled={isAudioOnly}
             >
@@ -570,9 +644,11 @@ export function ExportModal({ onClose }: Props) {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-2xs">
               <span className="text-muted-foreground">
-                {effectiveVideoBitrateKbps
-                  ? `Target Bitrate: ${effectiveVideoBitrateKbps} kbps (auto-sized under 10 MB)`
-                  : `Quality (CRF: ${crf} — lower is higher quality)`}
+                {discordPlan?.videoBitrateKbps
+                  ? `Target Bitrate: ${discordPlan.videoBitrateKbps} kbps (auto-sized under 10 MB)`
+                  : activeDeliveryPreset
+                    ? `Delivery Bitrate: ${activeDeliveryPreset.videoBitrateMbps} Mbps · ${activeDeliveryPreset.targetLufs} LUFS`
+                    : `Quality (CRF: ${crf} — lower is higher quality)`}
               </span>
               <span className="font-mono text-foreground">{crf <= 18 ? 'High' : crf <= 24 ? 'Balanced' : 'Compact'}</span>
             </div>
@@ -582,6 +658,7 @@ export function ExportModal({ onClose }: Props) {
                 setCrf(v);
                 setQuality(v <= 18 ? 'high' : v <= 26 ? 'medium' : 'low');
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
               }}
               min={12}
               max={35}
