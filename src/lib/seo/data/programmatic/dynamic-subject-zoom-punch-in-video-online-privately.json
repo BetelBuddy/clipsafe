@@ -1,0 +1,73 @@
+{
+  "path": "/guides/dynamic-subject-zoom-punch-in-video-online-privately",
+  "routeType": "guides",
+  "slug": "dynamic-subject-zoom-punch-in-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/face-track-zoom",
+  "ctaLabel": "Open Dynamic Subject Zoom Tool",
+  "secondaryCtaPath": "/guides/apply-retro-halftone-print-effect-to-video-online-privately",
+  "secondaryCtaLabel": "Read Halftone Print Effect Guide",
+  "title": "Dynamic Subject Zoom & Talking-Head Punch-In Online Privately | ClipSafe",
+  "description": "Punch in and re-center talking heads, interviews, or off-center subjects with Lanczos rescaling, 4 curated presets, and a live anchor readout—100% locally in your browser.",
+  "h1": "Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately",
+  "subtitle": "Tighten wide webcam shots, emphasize interview moments, or re-frame off-center speakers using 4 one-click presets (Subtle Punch-In 1.15×, Talking Head Center 1.35×, Close-Up Interview 1.65×, Off-Center Left Subject 1.5×)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop in your video, pick one of 4 one-click presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—verify the live zoom factor and X/Y anchor readout, and export locally via FFmpeg.wasm Lanczos scaling with zero uploads.",
+  "sourceFormat": "Wide Talking-Head, Interview, Podcast, or Screen-Camera MP4/MOV/WebM Video",
+  "targetFormat": "Clean Lanczos-Rescaled Punch-In Video Centered on Your Subject (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Talking-Head Framing",
+      "from": "Manually calculating crop X/Y offsets and rescale ratios to avoid cutting off headroom",
+      "to": "4 curated aria-pressed presets with natural eye-line headroom (35%–40% vertical focus)"
+    },
+    {
+      "aspect": "Anchor Feedback",
+      "from": "Guessing whether your horizontal focus targets Left Third, Center, or Right Third",
+      "to": "Polite live status readout displays exact zoom factor, framing tier, X/Y anchor percentages, and CRF"
+    },
+    {
+      "aspect": "Privacy & Quality",
+      "from": "Uploading private interviews or internal company talks to cloud reframing services",
+      "to": "100% browser-side FFmpeg.wasm Lanczos scaling with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep vertical focus around 35%–40% for talking heads so the speaker's eyes stay in the upper third without clipping headroom.",
+    "Avoid pushing zoom above 1.65× on 720p footage if you want razor-sharp detail; 4K sources tolerate 1.8×–2.0× cleanly.",
+    "Use Off-Center Left Subject (1.5×) when a presenter sits in the left third beside slides or a co-host."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Dynamic Subject Zoom (/app/face-track-zoom)",
+      "text": "Load your MP4, MOV, or WebM recording—all processing stays strictly inside your browser."
+    },
+    {
+      "name": "Select a curated zoom preset",
+      "text": "Pick Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×), then tweak Horizontal/Vertical Focus if needed."
+    },
+    {
+      "name": "Check the live status readout and export",
+      "text": "Review the live zoom multiplier, anchor coordinates, and CRF quality readout, then export locally with Lanczos sharpening."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Dynamic Subject Zoom keep my video's original resolution?",
+      "answer": "Yes. FFmpeg upscales with Lanczos resampling and crops back to your original even-pixel frame dimensions centered on your chosen focus anchor."
+    },
+    {
+      "question": "Is my interview or webcam footage uploaded to a server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm locally in your browser with zero uploads and zero account sign-up."
+    },
+    {
+      "question": "Which preset is best for YouTube jump-cut punch-ins?",
+      "answer": "Subtle Punch-In (1.15×) gives a classic natural YouTube emphasis cut, while Talking Head Center (1.35×) frames tighter for podcasts and tutorials."
+    }
+  ],
+  "relatedPaths": [
+    "/app/face-track-zoom",
+    "/guides/apply-retro-halftone-print-effect-to-video-online-privately",
+    "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+    "/editor"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 432 static SEO/AEO routes (203 tools across 15 categories + 220 local workflow guides)
+Prerendered Coverage: 436 static SEO/AEO routes (203 tools across 15 categories + 224 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1014,6 +1014,22 @@ Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), load your v
 ### Add a Retro Dither & Pixel-Art Effect to Video Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/add-retro-dither-pixel-art-effect-to-video-online-privately
 Open ClipSafe's Retro Dither tool (/app/dither), load your MP4, MOV, WebM, or MKV clip locally, and click one of 4 accessible presets—Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, or 1-Bit Newspaper Lo-Fi. ClipSafe combines nearest-neighbor pixel scaling, uniform dither noise, and color-level quantization via FFmpeg.wasm 100% in your browser with zero uploads.
+
+### Select Unmuted-Track Clips & Online Media Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unmuted-track-and-online-media-clips-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unmuted-Track Clips (N) or Select Online Media Clips (N). Both selection-only helpers strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.
+
+### Delete Short Clips (≤1s) in Your Browser Video Editor in One Undoable Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-short-clips-under-1-second-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Short Clips (≤1s) (N). ClipSafe deletes all unlocked clips with duration ≤ 1 second, skips locked tracks, cleans removed IDs from selection, recalculates project duration, and pushes one single undoable history snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.
+
+### Apply a Retro Halftone Print Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/apply-retro-halftone-print-effect-to-video-online-privately
+Open ClipSafe's Halftone Print tool (/app/halftone), drop in your video, pick one of 4 one-click presets—Fine Newspaper Print, Classic Halftone, Bold Comic Screen, or Heavy Pop-Art Dots—check the live dot coarseness, ink contrast, and color mode readout, and export 100% locally in your browser via FFmpeg.wasm with zero uploads.
+
+### Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/dynamic-subject-zoom-punch-in-video-online-privately
+Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop in your video, pick one of 4 one-click presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—verify the live zoom factor and X/Y anchor readout, and export locally via FFmpeg.wasm Lanczos scaling with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

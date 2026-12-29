@@ -2418,5 +2418,49 @@
     "subtitle": "Give music videos, gaming clips, and lo-fi visuals an authentic ordered-dither palette using 4 one-click presets (Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, 1-Bit Newspaper Lo-Fi)—zero uploads.",
     "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip (Music Videos, Gaming, Lo-Fi Edits)",
     "targetFormat": "Stylized Retro Ordered-Dither & Pixel-Art Video Exported Locally (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+    "routeType": "guides",
+    "slug": "select-unmuted-track-and-online-media-clips-browser-editor",
+    "title": "Select Unmuted-Track & Online Media Clips in Browser Editor | ClipSafe",
+    "description": "Select every unlocked clip on unmuted tracks or every unlocked non-text clip with online media in one click—exact complements of Muted-Track and Offline Media selection.",
+    "h1": "Select Unmuted-Track Clips & Online Media Clips in Your Browser Video Editor",
+    "subtitle": "Need to bulk-adjust active audible tracks or verify every clip backed by live local media? Select all unmuted-track clips or all online media clips in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline with Mixed Muted/Unmuted Tracks and Online/Offline Media Clips",
+    "targetFormat": "Deterministic Batch Selection Ready for Mixing, Grading, Relink Audits, or Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-short-clips-under-1-second-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-short-clips-under-1-second-browser-video-editor",
+    "title": "Delete Short Clips (≤1s) in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Clean up accidental micro-splits and stray flash frames (≤1s) across unlocked tracks in one undoable snapshot while protecting locked tracks—100% locally in your browser.",
+    "h1": "Delete Short Clips (≤1s) in Your Browser Video Editor in One Undoable Click",
+    "subtitle": "Left with stray sub-second fragments after splitting, trimming, or auto-cutting silences? Remove every unlocked short clip (≤1s) in a single undoable snapshot while keeping locked tracks safe.",
+    "sourceFormat": "Multi-Track Timeline Containing Accidental Sub-Second Micro-Splits & Flash Frames (≤1s)",
+    "targetFormat": "Clean Timeline with Short Fragments Removed and Single-Step Undo/Redo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-retro-halftone-print-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "apply-retro-halftone-print-effect-to-video-online-privately",
+    "title": "Apply Retro Halftone Print Effect to Video Online Privately | ClipSafe",
+    "description": "Turn any video into high-contrast B&W newspaper halftone or bold pop-art comic print locally in your browser with 4 curated presets and live status readout—zero uploads.",
+    "h1": "Apply a Retro Halftone Print Effect to Video Online — 100% Privately",
+    "subtitle": "Style music videos, zine promos, and comic edits with crisp newspaper dots or bold CMYK pop-art screens using 4 one-click presets (Fine Newspaper Print, Classic Halftone, Bold Comic Screen, Heavy Pop-Art Dots)—zero uploads.",
+    "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip (Music Videos, Zines, Comic Edits, Promos)",
+    "targetFormat": "Stylized High-Contrast Newspaper or Pop-Art Halftone Video Exported Locally (Zero Uploads)"
+  },
+  {
+    "path": "/guides/dynamic-subject-zoom-punch-in-video-online-privately",
+    "routeType": "guides",
+    "slug": "dynamic-subject-zoom-punch-in-video-online-privately",
+    "title": "Dynamic Subject Zoom & Talking-Head Punch-In Online Privately | ClipSafe",
+    "description": "Punch in and re-center talking heads, interviews, or off-center subjects with Lanczos rescaling, 4 curated presets, and a live anchor readout—100% locally in your browser.",
+    "h1": "Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately",
+    "subtitle": "Tighten wide webcam shots, emphasize interview moments, or re-frame off-center speakers using 4 one-click presets (Subtle Punch-In 1.15×, Talking Head Center 1.35×, Close-Up Interview 1.65×, Off-Center Left Subject 1.5×)—zero uploads.",
+    "sourceFormat": "Wide Talking-Head, Interview, Podcast, or Screen-Camera MP4/MOV/WebM Video",
+    "targetFormat": "Clean Lanczos-Rescaled Punch-In Video Centered on Your Subject (Zero Uploads)"
   }
 ]

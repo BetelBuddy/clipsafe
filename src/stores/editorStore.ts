@@ -567,6 +567,9 @@ interface EditorState {
   selectUnmutedClips: () => number;
   selectClipsOnVisibleTracks: () => number;
   removeClipsOutsideRange: () => number;
+  selectClipsOnUnmutedTracks: () => number;
+  selectClipsWithOnlineMedia: () => number;
+  removeShortClips: (maxSeconds?: number) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -4808,6 +4811,98 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         selection: nextSelection,
         duration: Math.max(10, Number(maxEnd.toFixed(3))),
         liveAnnouncement: `Deleted ${count} ${count === 1 ? 'clip' : 'clips'} outside In/Out range`,
+      };
+    });
+    return count;
+  },
+
+  selectClipsOnUnmutedTracks: () => {
+    const s = get();
+    const unmutedUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => !t.locked && !t.muted).map((t) => t.id),
+    );
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => unmutedUnlockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips on unmuted tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on unmuted tracks`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithOnlineMedia: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const mediaById = new Map(s.mediaFiles.map((m) => [m.id, m]));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => {
+        if (lockedTrackIds.has(c.trackId)) return false;
+        if (!c.sourceFileId || c.type === 'text') return false;
+        return !isMediaFileOffline(mediaById.get(c.sourceFileId));
+      })
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips with online media' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} online media ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  removeShortClips: (maxSeconds = 1) => {
+    const s = get();
+    const threshold = Number.isFinite(maxSeconds) && maxSeconds >= 0 ? maxSeconds : 1;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const removedIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && isShortClip(clip, threshold)) {
+        removedIds.add(id);
+      }
+    }
+    if (removedIds.size === 0) {
+      set({ liveAnnouncement: `No unlocked short clips (≤${threshold}s) to delete` });
+      return 0;
+    }
+    const count = removedIds.size;
+    s.pushHistory(`Delete ${count} short ${count === 1 ? 'clip' : 'clips'} (≤${threshold}s)`);
+    set((st) => {
+      const remaining: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [id, clip] of Object.entries(st.clips)) {
+        if (removedIds.has(id)) continue;
+        remaining[id] = clip;
+        maxEnd = Math.max(maxEnd, clip.startOnTimeline + Math.max(0, clip.duration));
+      }
+      const nextSelection = st.selection.filter((id) => !removedIds.has(id) && Object.hasOwn(remaining, id));
+      return {
+        clips: remaining,
+        selection: nextSelection,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Deleted ${count} short ${count === 1 ? 'clip' : 'clips'} (≤${threshold}s)`,
       };
     });
     return count;

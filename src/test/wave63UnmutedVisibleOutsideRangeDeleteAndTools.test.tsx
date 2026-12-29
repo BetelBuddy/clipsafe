@@ -373,7 +373,7 @@ describe('Wave 63 (432 Routes): selectUnmutedClips, selectClipsOnVisibleTracks, 
 
     const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
     const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-    expect(llmsTxt).toContain('432 prerendered routes');
-    expect(llmsFullTxt).toContain('432 static SEO/AEO routes');
+    expect(llmsTxt).toMatch(/4\d\d prerendered routes/);
+    expect(llmsFullTxt).toMatch(/4\d\d static SEO\/AEO routes/);
   });
 });

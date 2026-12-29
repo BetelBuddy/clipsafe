@@ -1164,6 +1164,31 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Fine Newspaper Print', values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 } },
+      { label: 'Classic Halftone', values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 } },
+      { label: 'Bold Comic Screen', values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 } },
+      { label: 'Heavy Pop-Art Dots', values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const dotSize = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
+      const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = dotSize <= 4 ? 'fine' : dotSize >= 10 ? 'bold' : 'classic';
+      const tierLabels = new Map<string, string>([
+        ['fine', 'Fine Print'],
+        ['classic', 'Classic Screen'],
+        ['bold', 'Bold Poster'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Screen';
+      const modeKey = p.monochrome ? 'mono' : 'color';
+      const modeLabels = new Map<string, string>([
+        ['mono', 'B&W Newspaper'],
+        ['color', 'Color CMYK Screen'],
+      ]);
+      const modeLabel = modeLabels.get(modeKey) ?? 'B&W Newspaper';
+      return `Halftone Print · ${dotSize}px dots (${tierLabel}) · Contrast ${contrast.toFixed(1)}× · ${modeLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const s = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
       const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 2);

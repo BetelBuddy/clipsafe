@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-unmuted-track-and-online-media-clips-browser-editor",
+  "routeType": "guides",
+  "slug": "select-unmuted-track-and-online-media-clips-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-short-clips-under-1-second-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Short Clips Guide",
+  "title": "Select Unmuted-Track & Online Media Clips in Browser Editor | ClipSafe",
+  "description": "Select every unlocked clip on unmuted tracks or every unlocked non-text clip with online media in one click—exact complements of Muted-Track and Offline Media selection.",
+  "h1": "Select Unmuted-Track Clips & Online Media Clips in Your Browser Video Editor",
+  "subtitle": "Need to bulk-adjust active audible tracks or verify every clip backed by live local media? Select all unmuted-track clips or all online media clips in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unmuted-Track Clips (N) or Select Online Media Clips (N). Both selection-only helpers strictly skip locked tracks, sort clips deterministically by track order, start time, and ID, push zero undo history, announce the selected count via a polite live region, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with Mixed Muted/Unmuted Tracks and Online/Offline Media Clips",
+  "targetFormat": "Deterministic Batch Selection Ready for Mixing, Grading, Relink Audits, or Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Targeting Active Audio/Video Tracks",
+      "from": "Manually Ctrl/Cmd-clicking clips across active tracks while avoiding muted scratch tracks",
+      "to": "One-click Select Unmuted-Track Clips (N) — exact complement of Select Clips on Muted Tracks"
+    },
+    {
+      "aspect": "Auditing Live Linked Footage",
+      "from": "Inspecting each clip individually after restoring a portable project backup to confirm online media",
+      "to": "One-click Select Online Media Clips (N) — skips offline media, text overlays, and locked tracks"
+    },
+    {
+      "aspect": "Undo Stack Hygiene",
+      "from": "Polluting Undo/Redo history with temporary selection steps",
+      "to": "Selection-only actions push zero undo snapshots and preserve existing selection on 0-match no-op"
+    }
+  ],
+  "pitfalls": [
+    "Select Unmuted-Track Clips (N) checks track-level mute (!track.muted) on unlocked tracks; locked tracks are always skipped.",
+    "Select Online Media Clips (N) excludes text clips (which have no source media file) and skips any clip whose referenced media is missing or marked offline.",
+    "Both menu items appear conditionally only when at least one matching unlocked clip exists on the timeline."
+  ],
+  "howTo": [
+    {
+      "name": "Open your multi-track project in ClipSafe Editor",
+      "text": "Launch /editor and load your local video, audio, image, and text clips across unlocked and locked tracks."
+    },
+    {
+      "name": "Run Select Unmuted-Track Clips or Select Online Media Clips",
+      "text": "Open the Editor Tools overflow menu and choose Select Unmuted-Track Clips (N) or Select Online Media Clips (N)."
+    },
+    {
+      "name": "Apply bulk Inspector edits or export verification",
+      "text": "Use the Multi-Clip Selection Inspector card to adjust volume, color labels, or attributes across the selected clips in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Unmuted-Track Clips modify my Undo/Redo history?",
+      "answer": "No. Both Select Unmuted-Track Clips and Select Online Media Clips are selection-only helpers that never push undo snapshots."
+    },
+    {
+      "question": "Are text clips included in Select Online Media Clips?",
+      "answer": "No. Just like Select Offline Media Clips, text overlays are excluded because they do not reference an external source media file."
+    },
+    {
+      "question": "What happens if no unlocked clips match?",
+      "answer": "The action cleanly returns 0, preserves your existing selection, and announces via a polite status message that no matching unlocked clips were found."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-short-clips-under-1-second-browser-video-editor",
+    "/guides/select-unmuted-and-visible-track-clips-browser-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor"
+  ]
+}

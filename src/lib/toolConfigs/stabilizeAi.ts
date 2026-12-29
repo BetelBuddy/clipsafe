@@ -491,6 +491,33 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Punch-In (1.15×)', values: { zoom: 1.15, focusX: 50, focusY: 40, crf: 20 } },
+      { label: 'Talking Head Center (1.35×)', values: { zoom: 1.35, focusX: 50, focusY: 40, crf: 20 } },
+      { label: 'Close-Up Interview (1.65×)', values: { zoom: 1.65, focusX: 50, focusY: 35, crf: 19 } },
+      { label: 'Off-Center Left Subject (1.5×)', values: { zoom: 1.5, focusX: 35, focusY: 40, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const zoom = clampNum(p.zoom, 1.35, 1.05, 2.2, 2);
+      const focusX = Math.round(clampNum(p.focusX, 50, 15, 85, 0));
+      const focusY = Math.round(clampNum(p.focusY, 40, 15, 85, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const framingKey = zoom <= 1.2 ? 'subtle' : zoom >= 1.6 ? 'closeup' : 'medium';
+      const framingLabels = new Map<string, string>([
+        ['subtle', 'Subtle Punch-In'],
+        ['medium', 'Medium Framing'],
+        ['closeup', 'Tight Close-Up'],
+      ]);
+      const framingLabel = framingLabels.get(framingKey) ?? 'Medium Framing';
+      const anchorKey = focusX <= 40 ? 'left' : focusX >= 60 ? 'right' : 'center';
+      const anchorLabels = new Map<string, string>([
+        ['left', 'Left Third'],
+        ['center', 'Center Anchor'],
+        ['right', 'Right Third'],
+      ]);
+      const anchorLabel = anchorLabels.get(anchorKey) ?? 'Center Anchor';
+      return `Dynamic Subject Zoom · ${zoom.toFixed(2)}× (${framingLabel}) · Anchor ${focusX}%, ${focusY}% (${anchorLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const z = clampNum(p.zoom, 1.35, 1.05, 2.2, 2);
       const fx = clampNum(p.focusX, 50, 15, 85, 0) / 100;
