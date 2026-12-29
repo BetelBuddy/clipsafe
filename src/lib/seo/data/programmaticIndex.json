@@ -2550,5 +2550,49 @@
     "subtitle": "Monitor exposure and skin tones with Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope displays, apply standards-compliant .cube 3D LUTs on WebGL2 GPU, and verify -14 LUFS YouTube loudness—100% locally.",
     "sourceFormat": "Log, Rec.709, or Smartphone Video Footage Needing Color Grading & Loudness Verification",
     "targetFormat": "Balanced Rec.709 Graded Video With Broadcast-Safe Exposure & Target LUFS Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/sync-multicam-video-audio-waveform-browser-privately",
+    "routeType": "guides",
+    "slug": "sync-multicam-video-audio-waveform-browser-privately",
+    "title": "Sync Multi-Cam Video by Audio Waveform in Browser Privately | ClipSafe",
+    "description": "Align multi-camera interviews, podcasts, and performances automatically by audio waveform cross-correlation locally in your browser—single-step undoable, locked-track safe, and zero uploads.",
+    "h1": "Sync Multi-Cam Video by Audio Waveform in Your Browser — 100% Privately",
+    "subtitle": "Automatically align two or more camera angles using client-side onset energy envelopes and normalized cross-correlation with sub-frame parabolic refinement—no clapperboard software or cloud uploads required.",
+    "sourceFormat": "2+ Unsynced Multi-Camera Video or External Recorder Audio Clips",
+    "targetFormat": "Frame-Aligned Multi-Cam Timeline Ready for Angle Switching & Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/three-point-editing-in-out-lift-extract-browser-video-editor",
+    "routeType": "guides",
+    "slug": "three-point-editing-in-out-lift-extract-browser-video-editor",
+    "title": "Pro 3-Point Editing (In/Out, Lift & Extract) in Browser Video Editor | ClipSafe",
+    "description": "Master keyboard-driven 3-point video editing in your browser using I/O In/Out points, Alt+X clear, semicolon (;) Lift, apostrophe (') Extract, and Source/Program Gang Sync—100% privately.",
+    "h1": "Pro 3-Point Editing (In/Out, Lift & Extract) in Your Browser Video Editor",
+    "subtitle": "Cut interviews and documentaries at desktop NLE speed using I/O range markers, single-key Lift (;) and Extract (') edits, Insert gap ripple shifts, and Source/Program Gang Sync—zero uploads.",
+    "sourceFormat": "Multi-Track Timeline With Rough-Cut Footage, Pauses, or Unwanted Sections",
+    "targetFormat": "Frame-Accurate Edited Sequence Using Non-Destructive Lift & Ripple Extract (Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+    "routeType": "guides",
+    "slug": "auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+    "title": "Auto-Duck Music Under Dialogue & 3-Band EQ in Browser Privately | ClipSafe",
+    "description": "Mix broadcast-ready video audio locally in your browser with 3-band parametric EQ, soft-knee compressor, noise gate, -1.0 dBFS brickwall limiter, and 1-click Auto-Duck Music under dialogue—zero uploads.",
+    "h1": "Auto-Duck Music Under Dialogue With 3-Band EQ & Compressor in Your Browser",
+    "subtitle": "Shape crisp dialogue and balanced music beds using curated Broadcast Voice, Podcast Warm, and Music Bed DSP presets, smooth auto-ducking envelopes, and brickwall limiting—100% client-side.",
+    "sourceFormat": "Multi-Track Timeline With Spoken Dialogue & Background Music Tracks",
+    "targetFormat": "Broadcast-Balanced Mix With Auto-Ducked Music, Clean Dialogue EQ & -1.0 dBFS Ceiling (Zero Uploads)"
+  },
+  {
+    "path": "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "routeType": "guides",
+    "slug": "animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "title": "Animate Cubic-Bezier Keyframes in Browser Video Editor (No Upload) | ClipSafe",
+    "description": "Animate opacity, scale, position, rotation, and volume with smooth cubic-bezier easing curves (Linear, Ease In, Ease Out, Ease In-Out, Hold) locally in your browser—zero uploads.",
+    "h1": "Animate Smooth Cubic-Bezier Keyframes in Your Browser Video Editor",
+    "subtitle": "Replace robotic linear motion with silky Ease In, Ease Out, Ease In-Out, Hold, and custom cubic-bezier curves in ClipSafe's dark-studio SVG Keyframe Curve Editor—100% locally with zero uploads.",
+    "sourceFormat": "Video, Image, Audio, or Text Clip Needing Smooth Motion, Zoom, or Volume Animation",
+    "targetFormat": "Cubic-Bezier Interpolated Keyframe Animation Evaluated Locally in Browser (Zero Uploads)"
   }
 ]

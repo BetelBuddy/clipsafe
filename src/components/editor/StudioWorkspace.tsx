@@ -13,6 +13,7 @@ import { Timeline } from './Timeline';
 import {
   LazyAiChat,
   LazyAudioMeterBar,
+  LazyAudioMixerPanel,
   LazyCaptionsPanel,
   LazyKeyframeGraphPanel,
   LazyMediaBin,
@@ -21,6 +22,7 @@ import {
   LazyVideoScopesPanel,
   prefetchAiChat,
   prefetchAudioMeterBar,
+  prefetchAudioMixerPanel,
   prefetchCaptionsPanel,
   prefetchKeyframeGraphPanel,
   prefetchToolsEffectsPanel,
@@ -85,6 +87,7 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
   const [showScopes, setShowScopes] = useState<boolean>(initialState.presetId === 'color');
   const [showAudioMeter, setShowAudioMeter] = useState<boolean>(initialState.presetId === 'audio');
+  const [showAudioMixer, setShowAudioMixer] = useState<boolean>(initialState.presetId === 'audio');
   const [showKeyframeGraph, setShowKeyframeGraph] = useState<boolean>(false);
   const {
     proxyMode,
@@ -143,7 +146,10 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
       setLeftCollapsed(preset.leftCollapsed);
       setRightCollapsed(preset.rightCollapsed);
       if (preset.id === 'color') setShowScopes(true);
-      if (preset.id === 'audio') setShowAudioMeter(true);
+      if (preset.id === 'audio') {
+        setShowAudioMeter(true);
+        setShowAudioMixer(true);
+      }
       persistState(preset.id, preset.leftCollapsed, preset.rightCollapsed);
 
       try {
@@ -482,6 +488,24 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </button>
           <button
             type="button"
+            data-testid="toggle-audio-mixer"
+            aria-pressed={showAudioMixer}
+            aria-label={showAudioMixer ? 'Hide Audio Mixer' : 'Show Audio Mixer'}
+            title="Toggle broadcast audio DSP mixer (3-band EQ, Compressor, Noise Gate, Auto-Duck)"
+            onClick={() => setShowAudioMixer((v) => !v)}
+            onPointerEnter={prefetchAudioMixerPanel}
+            onFocus={prefetchAudioMixerPanel}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              showAudioMixer
+                ? 'border-primary/50 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>Mixer</span>
+          </button>
+          <button
+            type="button"
             data-testid="gang-sync-toggle"
             aria-pressed={gangSyncEnabled}
             aria-label={
@@ -581,8 +605,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         </div>
       </div>
 
-      {/* Optional Lazy Broadcast Scopes, Keyframe Curve Graph & Stereo Audio Meter Dock */}
-      {(showScopes || showAudioMeter || showKeyframeGraph) && (
+      {/* Optional Lazy Broadcast Scopes, Keyframe Curve Graph, Audio Mixer & Stereo Audio Meter Dock */}
+      {(showScopes || showAudioMeter || showAudioMixer || showKeyframeGraph) && (
         <div
           data-testid="studio-telemetry-dock"
           className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-border bg-muted/10 flex-shrink-0"
@@ -598,6 +622,13 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
             <div className="flex-1 min-w-[280px] max-w-lg">
               <LazyPanelBoundary panelName="Keyframe Curves">
                 <LazyKeyframeGraphPanel onClose={() => setShowKeyframeGraph(false)} />
+              </LazyPanelBoundary>
+            </div>
+          )}
+          {showAudioMixer && (
+            <div className="flex-1 min-w-[320px] max-w-2xl">
+              <LazyPanelBoundary panelName="Audio Mixer">
+                <LazyAudioMixerPanel onClose={() => setShowAudioMixer(false)} />
               </LazyPanelBoundary>
             </div>
           )}

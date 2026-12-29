@@ -30,8 +30,16 @@ import {
   isColorLookFilter,
 } from '@/lib/colorPresets';
 import { formatTimecode } from '@/lib/formatBytes';
+import {
+  AUDIO_DSP_PRESET_MAP,
+  DEFAULT_TRACK_AUDIO_DSP,
+  getAudioDspPresetConfig,
+  normalizeTrackAudioDspConfig,
+  type AudioDspPresetId,
+  type TrackAudioDspConfig,
+} from '@/lib/audioDspEngine';
 
-export type { TimelineChapter };
+export type { TimelineChapter, TrackAudioDspConfig, AudioDspPresetId };
 
 export const MAX_HISTORY_ENTRIES = 50;
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
@@ -398,6 +406,7 @@ export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
   compoundClips?: Record<string, CompoundClipDefinition>;
+  trackAudioDsp?: Record<string, TrackAudioDspConfig>;
   mediaFiles?: MediaFile[];
   chapters?: TimelineChapter[];
   beatMarkers?: BeatMarker[];
@@ -419,6 +428,7 @@ export interface SerializableProjectState {
   tracks: Track[];
   clips: Record<string, Clip>;
   compoundClips?: Record<string, CompoundClipDefinition>;
+  trackAudioDsp?: Record<string, TrackAudioDspConfig>;
   chapters?: TimelineChapter[];
   inPoint?: number | null;
   outPoint?: number | null;
@@ -441,6 +451,7 @@ interface EditorState {
   tracks: Track[];
   clips: Record<string, Clip>;
   compoundClips: Record<string, CompoundClipDefinition>;
+  trackAudioDsp: Record<string, TrackAudioDspConfig>;
   playhead: number;
   zoom: number;
   duration: number;
@@ -705,6 +716,14 @@ interface EditorState {
   extractRange: (start: number, end: number) => number;
   insertGapOrRippleShift: (atTime: number, duration: number) => number;
   toggleGangSync: () => void;
+  // Track-level Broadcast Audio DSP & Auto-Ducking
+  setTrackAudioDsp: (trackId: string, patch: Partial<TrackAudioDspConfig>) => boolean;
+  applyTrackAudioPreset: (trackId: string, presetId: AudioDspPresetId) => boolean;
+  autoDuckMusicUnderDialogue: (
+    dialogueTrackId: string,
+    musicTrackId: string,
+    duckDepthDb?: number,
+  ) => boolean;
   // Chapters
   addChapter: (time: number, label?: string, color?: string) => string;
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
@@ -782,13 +801,42 @@ function cloneCompoundClips(
   return out;
 }
 
+function cloneTrackAudioDsp(
+  dspMap: Record<string, TrackAudioDspConfig>,
+): Record<string, TrackAudioDspConfig> {
+  const map = new Map<string, TrackAudioDspConfig>();
+  for (const [trackId, cfg] of Object.entries(dspMap)) {
+    map.set(trackId, { ...cfg });
+  }
+  return Object.fromEntries(map);
+}
+
+function getTrackAudioDspConfig(
+  dspMap: Record<string, TrackAudioDspConfig>,
+  trackId: string,
+): TrackAudioDspConfig {
+  const map = new Map<string, TrackAudioDspConfig>(Object.entries(dspMap));
+  const existing = map.get(trackId);
+  return existing ? { ...existing } : { ...DEFAULT_TRACK_AUDIO_DSP };
+}
+
+function withTrackAudioDspEntry(
+  dspMap: Record<string, TrackAudioDspConfig>,
+  trackId: string,
+  config: TrackAudioDspConfig,
+): Record<string, TrackAudioDspConfig> {
+  const map = new Map<string, TrackAudioDspConfig>(Object.entries(dspMap));
+  map.set(trackId, config);
+  return Object.fromEntries(map);
+}
+
 function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = true): boolean {
   if (option === undefined) return defaultValue;
   return typeof option === 'boolean' ? option : (option.recordHistory ?? defaultValue);
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'trackAudioDsp' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
@@ -796,6 +844,7 @@ function buildHistoryState(
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
     compoundClips: cloneCompoundClips(s.compoundClips),
+    trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
     mediaFiles: cloneMediaFiles(s.mediaFiles),
     chapters: cloneChapters(s.chapters),
     beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -884,6 +933,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   tracks: defaultTracks(),
   clips: {},
   compoundClips: {},
+  trackAudioDsp: {},
   playhead: 0,
   zoom: 80,
   duration: 60,
@@ -5864,6 +5914,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
         compoundClips: cloneCompoundClips(s.compoundClips),
+        trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
         mediaFiles: cloneMediaFiles(s.mediaFiles),
         chapters: cloneChapters(s.chapters),
         beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5883,6 +5934,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (
       JSON.stringify(tx.tracks) === JSON.stringify(s.tracks) &&
       JSON.stringify(tx.clips) === JSON.stringify(s.clips) &&
+      JSON.stringify(tx.trackAudioDsp ?? {}) === JSON.stringify(s.trackAudioDsp) &&
       JSON.stringify(tx.chapters ?? []) === JSON.stringify(s.chapters) &&
       (tx.inPoint ?? null) === s.inPoint &&
       (tx.outPoint ?? null) === s.outPoint
@@ -5910,6 +5962,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       compoundClips: cloneCompoundClips(s.compoundClips),
+      trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5930,6 +5983,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredCompoundClips = previous.compoundClips
       ? cloneCompoundClips(previous.compoundClips)
       : s.compoundClips;
+    const restoredTrackAudioDsp = previous.trackAudioDsp
+      ? cloneTrackAudioDsp(previous.trackAudioDsp)
+      : s.trackAudioDsp;
     const restoredMediaFiles = previous.mediaFiles ? cloneMediaFiles(previous.mediaFiles) : s.mediaFiles;
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
     const restoredBeatMarkers = previous.beatMarkers ? cloneBeatMarkers(previous.beatMarkers) : s.beatMarkers;
@@ -5944,6 +6000,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: restoredTracks,
       clips: restoredClips,
       compoundClips: restoredCompoundClips,
+      trackAudioDsp: restoredTrackAudioDsp,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -5968,6 +6025,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       compoundClips: cloneCompoundClips(s.compoundClips),
+      trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5988,6 +6046,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredCompoundClips = next.compoundClips
       ? cloneCompoundClips(next.compoundClips)
       : s.compoundClips;
+    const restoredTrackAudioDsp = next.trackAudioDsp
+      ? cloneTrackAudioDsp(next.trackAudioDsp)
+      : s.trackAudioDsp;
     const restoredMediaFiles = next.mediaFiles ? cloneMediaFiles(next.mediaFiles) : s.mediaFiles;
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
     const restoredBeatMarkers = next.beatMarkers ? cloneBeatMarkers(next.beatMarkers) : s.beatMarkers;
@@ -6002,6 +6063,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: restoredTracks,
       clips: restoredClips,
       compoundClips: restoredCompoundClips,
+      trackAudioDsp: restoredTrackAudioDsp,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -7214,6 +7276,84 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return restoredIds.length;
   },
 
+  setTrackAudioDsp: (trackId, patch) => {
+    const s = get();
+    const track = s.tracks.find((t) => t.id === trackId);
+    if (!track || track.locked) {
+      return false;
+    }
+    const current = getTrackAudioDspConfig(s.trackAudioDsp, trackId);
+    const nextConfig = normalizeTrackAudioDspConfig({
+      ...current,
+      ...patch,
+      presetId: patch.presetId ?? 'custom',
+    });
+    const historyPatch = buildHistoryState(s, `Update audio DSP on ${track.label}`);
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, trackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Updated audio DSP on ${track.label}`,
+    });
+    return true;
+  },
+
+  applyTrackAudioPreset: (trackId, presetId) => {
+    const s = get();
+    const track = s.tracks.find((t) => t.id === trackId);
+    if (!track || track.locked) {
+      return false;
+    }
+    const preset = AUDIO_DSP_PRESET_MAP.get(presetId);
+    if (!preset) {
+      return false;
+    }
+    const nextConfig = getAudioDspPresetConfig(preset.id);
+    const historyPatch = buildHistoryState(s, `Apply ${preset.label} preset to ${track.label}`);
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, trackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${preset.label} DSP preset to ${track.label}`,
+    });
+    return true;
+  },
+
+  autoDuckMusicUnderDialogue: (dialogueTrackId, musicTrackId, duckDepthDb = -12) => {
+    const s = get();
+    if (!dialogueTrackId || !musicTrackId || dialogueTrackId === musicTrackId) {
+      return false;
+    }
+    const dialogueTrack = s.tracks.find((t) => t.id === dialogueTrackId);
+    const musicTrack = s.tracks.find((t) => t.id === musicTrackId);
+    if (!dialogueTrack || !musicTrack || musicTrack.locked) {
+      return false;
+    }
+    const safeDepthDb = Number.isFinite(duckDepthDb)
+      ? Math.max(-36, Math.min(0, -Math.abs(duckDepthDb)))
+      : -12;
+    const current = getTrackAudioDspConfig(s.trackAudioDsp, musicTrackId);
+    const nextConfig = normalizeTrackAudioDspConfig({
+      ...current,
+      bypass: false,
+      autoDuckEnabled: true,
+      autoDuckDepthDb: safeDepthDb,
+      duckSourceTrackId: dialogueTrackId,
+      lastAutoDuckedAt: Date.now(),
+    });
+    const historyPatch = buildHistoryState(
+      s,
+      `Auto-duck ${musicTrack.label} under ${dialogueTrack.label}`,
+    );
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, musicTrackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Auto-ducked ${musicTrack.label} (${safeDepthDb} dB) under ${dialogueTrack.label}`,
+    });
+    return true;
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
@@ -7246,6 +7386,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
       clips: data.clips || {},
       compoundClips: data.compoundClips ? cloneCompoundClips(data.compoundClips) : {},
+      trackAudioDsp: data.trackAudioDsp ? cloneTrackAudioDsp(data.trackAudioDsp) : {},
       duration: hydratedDuration,
       playhead: typeof data.playhead === 'number' ? data.playhead : 0,
       zoom: typeof data.zoom === 'number' ? data.zoom : 80,
@@ -7290,6 +7431,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: defaultTracks(),
       clips: {},
       compoundClips: {},
+      trackAudioDsp: {},
       playhead: 0,
       zoom: 80,
       duration: 60,

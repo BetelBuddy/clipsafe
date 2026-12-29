@@ -1,0 +1,73 @@
+{
+  "path": "/guides/sync-multicam-video-audio-waveform-browser-privately",
+  "routeType": "guides",
+  "slug": "sync-multicam-video-audio-waveform-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Video Editor",
+  "secondaryCtaPath": "/guides/three-point-editing-in-out-lift-extract-browser-video-editor",
+  "secondaryCtaLabel": "Read Pro 3-Point Editing Guide",
+  "title": "Sync Multi-Cam Video by Audio Waveform in Browser Privately | ClipSafe",
+  "description": "Align multi-camera interviews, podcasts, and performances automatically by audio waveform cross-correlation locally in your browser—single-step undoable, locked-track safe, and zero uploads.",
+  "h1": "Sync Multi-Cam Video by Audio Waveform in Your Browser — 100% Privately",
+  "subtitle": "Automatically align two or more camera angles using client-side onset energy envelopes and normalized cross-correlation with sub-frame parabolic refinement—no clapperboard software or cloud uploads required.",
+  "directAnswer": "Import your camera angles into ClipSafe's Pro-NLE Video Editor (/editor), select two or more unlocked clips on the timeline, open the Editor Tools overflow menu, and click Sync Multi-Cam Angles. ClipSafe computes audio onset envelopes locally, estimates sub-frame time offsets via normalized cross-correlation, and aligns every angle relative to the master angle in a single undoable step.",
+  "sourceFormat": "2+ Unsynced Multi-Camera Video or External Recorder Audio Clips",
+  "targetFormat": "Frame-Aligned Multi-Cam Timeline Ready for Angle Switching & Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Alignment Accuracy",
+      "from": "Manually nudging clips frame-by-frame while squinting at tiny waveforms",
+      "to": "Normalized cross-correlation with parabolic sub-frame refinement across 15s lag search windows"
+    },
+    {
+      "aspect": "Timeline Safety & Undo",
+      "from": "Destructive shifts that push clips past 0:00 or overwrite locked tracks",
+      "to": "Single-snapshot undoable group alignment that shifts all angles forward if needed and respects locked tracks"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading multi-gigabyte raw camera cards to cloud multi-cam sync services",
+      "to": "100% local browser execution with zero server uploads and zero file-size quotas"
+    }
+  ],
+  "pitfalls": [
+    "Record scratch audio on every camera—even a built-in camera mic—so the cross-correlation solver has shared acoustic transients to lock onto.",
+    "Unlock every track containing clips you want aligned; ClipSafe intentionally skips locked tracks to protect finished audio beds or B-roll.",
+    "If one camera starts significantly earlier than another, ensure both share at least a few seconds of overlapping speech or music."
+  ],
+  "howTo": [
+    {
+      "name": "Place camera angles on separate tracks in ClipSafe",
+      "text": "Open /editor, import your A-cam, B-cam, and external audio files, and stack them on separate timeline tracks."
+    },
+    {
+      "name": "Select the clips and run Sync Multi-Cam Angles",
+      "text": "Shift+Click or drag-select 2 or more unlocked clips, open the Editor Tools overflow menu, and click Sync Multi-Cam Angles."
+    },
+    {
+      "name": "Review alignment and undo or fine-tune anytime",
+      "text": "Play back the synced angles to confirm zero echo, switch active angles, or press Ctrl/Cmd+Z to revert the alignment in one step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's multi-cam audio sync upload my camera footage?",
+      "answer": "No. Onset envelope extraction and normalized cross-correlation run 100% locally in your browser with zero network requests."
+    },
+    {
+      "question": "What happens if an aligned clip would move before 0:00 on the timeline?",
+      "answer": "ClipSafe automatically shifts the entire synced group forward so the earliest angle starts at 0:00 while preserving exact relative sync between every camera."
+    },
+    {
+      "question": "Can I undo a multi-cam sync pass in one click?",
+      "answer": "Yes. Multi-cam alignment is recorded as a single history snapshot, so pressing Ctrl/Cmd+Z restores every clip's original start position immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/three-point-editing-in-out-lift-extract-browser-video-editor",
+    "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+    "/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve"
+  ]
+}

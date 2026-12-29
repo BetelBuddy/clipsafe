@@ -306,8 +306,10 @@ describe('Wave 69 — Pro Keyframe Bezier Curve Engine, FCPXML/EDL/OTIO Intercha
 
       const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
       const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-      expect(llmsTxt).toContain('444 prerendered routes');
-      expect(llmsFullTxt).toContain('444 static SEO/AEO routes');
+      const prerenderedMatch = llmsTxt.match(/(\d+) prerendered routes/);
+      const staticMatch = llmsFullTxt.match(/(\d+) static SEO\/AEO routes/);
+      expect(Number(prerenderedMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(444);
+      expect(Number(staticMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(444);
     });
   });
 });

@@ -239,6 +239,12 @@ const keyframeGraphPanel = createLazyPanel(() =>
   })),
 );
 
+const audioMixerPanel = createLazyPanel(() =>
+  import('./AudioMixerPanel').then((m) => ({
+    default: m.AudioMixerPanel,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -307,3 +313,5 @@ export const LazyAudioMeterBar = audioMeterBarPanel.Component;
 export const prefetchAudioMeterBar = audioMeterBarPanel.prefetch;
 export const LazyKeyframeGraphPanel = keyframeGraphPanel.Component;
 export const prefetchKeyframeGraphPanel = keyframeGraphPanel.prefetch;
+export const LazyAudioMixerPanel = audioMixerPanel.Component;
+export const prefetchAudioMixerPanel = audioMixerPanel.prefetch;

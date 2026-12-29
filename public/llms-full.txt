@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 444 static SEO/AEO routes (203 tools across 15 categories + 232 local workflow guides)
+Prerendered Coverage: 448 static SEO/AEO routes (203 tools across 15 categories + 236 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1062,6 +1062,22 @@ Open ClipSafe's Pro-NLE Editor (/editor) and import your 4K footage. ClipSafe au
 ### Grade Video With 3D .cube LUTs, Broadcast Scopes & LUFS Meters in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser
 Open ClipSafe's Pro-NLE Editor (/editor) and switch to the Color workspace preset (or click Scopes and Meter in the Studio Workspace bar). ClipSafe renders live Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope scopes with crushed-black and clipped-highlight readouts, evaluates Adobe .cube 3D LUTs via WebGL2 TEXTURE_3D (with automatic 2D Canvas fallback), and displays stereo dBFS/LUFS loudness meters with 0 dBFS clipping alerts—100% locally.
+
+### Sync Multi-Cam Video by Audio Waveform in Your Browser — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/sync-multicam-video-audio-waveform-browser-privately
+Import your camera angles into ClipSafe's Pro-NLE Video Editor (/editor), select two or more unlocked clips on the timeline, open the Editor Tools overflow menu, and click Sync Multi-Cam Angles. ClipSafe computes audio onset envelopes locally, estimates sub-frame time offsets via normalized cross-correlation, and aligns every angle relative to the master angle in a single undoable step.
+
+### Pro 3-Point Editing (In/Out, Lift & Extract) in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/three-point-editing-in-out-lift-extract-browser-video-editor
+In ClipSafe's Pro-NLE Video Editor (/editor), press I to mark an In point and O to mark an Out point (or Alt+X to clear). Press semicolon (;) to Lift the marked range without shifting downstream clips, or press apostrophe (') to Extract the range and ripple-close the gap across all unlocked tracks in a single undoable step.
+
+### Auto-Duck Music Under Dialogue With 3-Band EQ & Compressor in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately
+Open ClipSafe's Pro-NLE Video Editor (/editor), click Mixer in the Studio Workspace header (or switch to the Audio workspace preset), select your voice track to apply Broadcast Voice or Podcast Warm, then select your music track and click Auto-Duck Music. All 3-band EQ, soft-knee compression, noise gating, auto-ducking, and -1.0 dBFS brickwall limiting run locally in your browser.
+
+### Animate Smooth Cubic-Bezier Keyframes in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload
+Select a clip in ClipSafe's Pro-NLE Video Editor (/editor), click Curves in the Studio Workspace header to open the lazy Keyframe Bezier Curve Editor, choose an animated property (Opacity, Scale, Position X/Y, Rotation, or Volume), add keyframes at the playhead, and click Linear, Ease In, Ease Out, Ease In-Out, or Hold to shape the motion curve locally.
 
 ## Complete Tool Catalog (203 Tools)
 

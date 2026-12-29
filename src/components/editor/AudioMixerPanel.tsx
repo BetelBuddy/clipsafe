@@ -1,0 +1,380 @@
+import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  AUDIO_DSP_PRESETS,
+  AUDIO_DSP_PRESET_MAP,
+  DEFAULT_TRACK_AUDIO_DSP,
+  type AudioDspPresetId,
+  type TrackAudioDspConfig,
+} from '@/lib/audioDspEngine';
+import { useEditorStore } from '@/stores/editorStore';
+import { cn } from '@/lib/utils';
+
+export interface AudioMixerPanelProps {
+  /** Optional explicit initial track ID to focus. */
+  initialTrackId?: string;
+  /** Optional close handler for docked workspace views. */
+  onClose?: () => void;
+  className?: string;
+}
+
+function formatDb(value: number): string {
+  const rounded = Number(value.toFixed(1));
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)} dB`;
+}
+
+export function AudioMixerPanel({
+  initialTrackId,
+  onClose,
+  className,
+}: AudioMixerPanelProps) {
+  const {
+    tracks,
+    trackAudioDsp,
+    setTrackAudioDsp,
+    applyTrackAudioPreset,
+    autoDuckMusicUnderDialogue,
+    toggleTrackMute,
+    toggleTrackSolo,
+  } = useEditorStore(
+    useShallow((s) => ({
+      tracks: s.tracks,
+      trackAudioDsp: s.trackAudioDsp,
+      setTrackAudioDsp: s.setTrackAudioDsp,
+      applyTrackAudioPreset: s.applyTrackAudioPreset,
+      autoDuckMusicUnderDialogue: s.autoDuckMusicUnderDialogue,
+      toggleTrackMute: s.toggleTrackMute,
+      toggleTrackSolo: s.toggleTrackSolo,
+    })),
+  );
+
+  // Audio-capable channel strips (audio + video tracks; fallback to all tracks if needed)
+  const mixerTracks = useMemo(() => {
+    const audioCapable = tracks.filter((t) => t.type === 'audio' || t.type === 'video');
+    return audioCapable.length > 0 ? audioCapable : tracks;
+  }, [tracks]);
+
+  const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
+    if (initialTrackId) return initialTrackId;
+    const firstAudio = mixerTracks.find((t) => t.type === 'audio');
+    return firstAudio?.id ?? mixerTracks[0]?.id ?? '';
+  });
+
+  const activeTrack = useMemo(() => {
+    const found = mixerTracks.find((t) => t.id === selectedTrackId);
+    if (found) return found;
+    return mixerTracks.find((t) => t.type === 'audio') ?? mixerTracks[0] ?? null;
+  }, [mixerTracks, selectedTrackId]);
+
+  const dspMap = useMemo(
+    () => new Map<string, TrackAudioDspConfig>(Object.entries(trackAudioDsp)),
+    [trackAudioDsp],
+  );
+
+  const activeConfig: TrackAudioDspConfig = useMemo(() => {
+    if (!activeTrack) return { ...DEFAULT_TRACK_AUDIO_DSP };
+    return dspMap.get(activeTrack.id) ?? { ...DEFAULT_TRACK_AUDIO_DSP };
+  }, [activeTrack, dspMap]);
+
+  // Pick a sensible dialogue source track different from the active music track
+  const duckDialogueTrack = useMemo(() => {
+    if (!activeTrack) return null;
+    const candidates = mixerTracks.filter((t) => t.id !== activeTrack.id);
+    if (candidates.length === 0) return null;
+    return candidates.find((t) => t.type === 'video') ?? candidates[0];
+  }, [activeTrack, mixerTracks]);
+
+  const activePresetLabel = useMemo(() => {
+    const preset = AUDIO_DSP_PRESET_MAP.get(activeConfig.presetId);
+    return preset ? preset.label : 'Custom DSP';
+  }, [activeConfig.presetId]);
+
+  const isLocked = Boolean(activeTrack?.locked);
+
+  const handlePresetClick = (presetId: Exclude<AudioDspPresetId, 'custom'>) => {
+    if (!activeTrack || isLocked) return;
+    applyTrackAudioPreset(activeTrack.id, presetId);
+  };
+
+  const handleDspSliderChange = (patch: Partial<TrackAudioDspConfig>) => {
+    if (!activeTrack || isLocked) return;
+    setTrackAudioDsp(activeTrack.id, {
+      ...patch,
+      bypass: false,
+      presetId: 'custom',
+    });
+  };
+
+  const handleAutoDuck = () => {
+    if (!activeTrack || !duckDialogueTrack || isLocked) return;
+    autoDuckMusicUnderDialogue(duckDialogueTrack.id, activeTrack.id, activeConfig.autoDuckDepthDb);
+  };
+
+  return (
+    <section
+      data-testid="audio-mixer-panel"
+      aria-label="Broadcast Audio DSP Mixer"
+      className={cn(
+        'flex flex-col gap-2 rounded border border-border bg-card p-2.5 text-xs',
+        className,
+      )}
+    >
+      {/* Header: Track Channel Strip Selector + Close */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div
+          role="group"
+          aria-label="Audio channel strips"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {mixerTracks.map((track) => {
+            const selected = activeTrack?.id === track.id;
+            const cfg = dspMap.get(track.id);
+            const dspActive = Boolean(cfg && !cfg.bypass);
+            return (
+              <button
+                key={track.id}
+                type="button"
+                data-testid={`mixer-track-${track.id}`}
+                aria-pressed={selected}
+                onClick={() => setSelectedTrackId(track.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                <span>{track.label}</span>
+                {dspActive && (
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    title="DSP active"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1">
+          {activeTrack && (
+            <>
+              <button
+                type="button"
+                data-testid="mixer-track-mute"
+                aria-pressed={activeTrack.muted}
+                onClick={() => toggleTrackMute(activeTrack.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors',
+                  activeTrack.muted
+                    ? 'border-destructive/60 bg-destructive/15 text-destructive'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                )}
+              >
+                M
+              </button>
+              <button
+                type="button"
+                data-testid="mixer-track-solo"
+                aria-pressed={Boolean(activeTrack.solo)}
+                onClick={() => toggleTrackSolo(activeTrack.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors',
+                  activeTrack.solo
+                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                )}
+              >
+                S
+              </button>
+            </>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Audio Mixer"
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Close
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 4 Curated Broadcast DSP Presets */}
+      <div
+        role="group"
+        aria-label="Broadcast audio DSP presets"
+        className="flex flex-wrap items-center gap-1"
+      >
+        {AUDIO_DSP_PRESETS.map((preset) => {
+          const pressed = activeConfig.presetId === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              data-testid={`audio-dsp-preset-${preset.id}`}
+              aria-pressed={pressed}
+              disabled={!activeTrack || isLocked}
+              title={preset.description}
+              onClick={() => handlePresetClick(preset.id)}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+                pressed
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3-Band Parametric EQ + Dynamics Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded border border-border bg-background/60 p-2">
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ Low</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.lowGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="Low EQ Gain (dB)"
+            data-testid="mixer-eq-low"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.lowGainDb}
+            onChange={(e) => handleDspSliderChange({ lowGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ Mid</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.midGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="Mid EQ Gain (dB)"
+            data-testid="mixer-eq-mid"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.midGainDb}
+            onChange={(e) => handleDspSliderChange({ midGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ High</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.highGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="High EQ Gain (dB)"
+            data-testid="mixer-eq-high"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.highGainDb}
+            onChange={(e) => handleDspSliderChange({ highGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>Comp Thr</span>
+            <span className="font-mono text-foreground">
+              {activeConfig.compressorThresholdDb.toFixed(0)} dBFS
+            </span>
+          </span>
+          <input
+            type="range"
+            aria-label="Compressor Threshold (dBFS)"
+            data-testid="mixer-comp-threshold"
+            min={-48}
+            max={0}
+            step={1}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.compressorThresholdDb}
+            onChange={(e) =>
+              handleDspSliderChange({
+                compressorThresholdDb: Number(e.target.value),
+                compressorRatio: activeConfig.compressorRatio <= 1 ? 2.5 : activeConfig.compressorRatio,
+              })
+            }
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>Gate Thr</span>
+            <span className="font-mono text-foreground">
+              {activeConfig.noiseGateThresholdDb.toFixed(0)} dBFS
+            </span>
+          </span>
+          <input
+            type="range"
+            aria-label="Noise Gate Threshold (dBFS)"
+            data-testid="mixer-gate-threshold"
+            min={-80}
+            max={-10}
+            step={1}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.noiseGateThresholdDb}
+            onChange={(e) =>
+              handleDspSliderChange({ noiseGateThresholdDb: Number(e.target.value) })
+            }
+            className="w-full accent-primary"
+          />
+        </label>
+      </div>
+
+      {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          data-testid="mixer-auto-duck-button"
+          disabled={!activeTrack || !duckDialogueTrack || isLocked}
+          onClick={handleAutoDuck}
+          className={cn(
+            'h-6 px-2.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+            activeConfig.autoDuckEnabled
+              ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+              : 'border-primary/50 bg-primary/15 text-foreground hover:bg-primary/25',
+          )}
+        >
+          Auto-Duck Music
+        </button>
+
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="audio-mixer-status"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {activeTrack ? `${activeTrack.label}` : 'No Track'} · {activePresetLabel}
+          {activeConfig.bypass ? ' (Bypass)' : ''} · EQ {formatDb(activeConfig.lowGainDb)} /{' '}
+          {formatDb(activeConfig.midGainDb)} / {formatDb(activeConfig.highGainDb)} · Comp{' '}
+          {activeConfig.compressorThresholdDb.toFixed(0)} dBFS ({activeConfig.compressorRatio}:1) ·
+          Gate {activeConfig.noiseGateThresholdDb.toFixed(0)} dBFS
+          {activeConfig.autoDuckEnabled
+            ? ` · Duck ${activeConfig.autoDuckDepthDb.toFixed(0)} dB`
+            : ''}
+        </div>
+      </div>
+    </section>
+  );
+}
