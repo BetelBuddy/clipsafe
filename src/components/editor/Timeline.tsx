@@ -10,6 +10,7 @@ import {
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
 import { ClipKeyframeDiamonds } from './KeyframeTimeline';
+import { ClipWaveform } from './ClipWaveform';
 import { cn } from '@/lib/utils';
 import {
   Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors,
@@ -133,7 +134,7 @@ function ClipContextMenu({ x, y, clipId, onClose }: { x: number; y: number; clip
 }
 
 export const TimelineClip = memo(function TimelineClip({
-  clipId, trackLabel, zoom, duration, locked,
+  clipId, trackLabel, zoom, duration, locked, muted = false,
   onSelect, onOpenContextMenu, onDragStart,
 }: {
   clipId: string;
@@ -141,22 +142,17 @@ export const TimelineClip = memo(function TimelineClip({
   zoom: number;
   duration: number;
   locked: boolean;
+  muted?: boolean;
   onSelect: (clipId: string, multi: boolean) => void;
   onOpenContextMenu: (x: number, y: number, clipId: string) => void;
   onDragStart: (e: MouseEvent, clip: Clip, edge?: 'left' | 'right') => void;
 }) {
   const clip = useEditorStore((s) => s.clips[clipId]);
   const isSelected = useEditorStore((s) => s.selection.includes(clipId));
-  const { thumbnailUrl, waveform } = useEditorStore(
-    useShallow((s) => {
-      const sourceId = s.clips[clipId]?.sourceFileId;
-      const media = sourceId ? s.mediaFiles.find((m) => m.id === sourceId) : undefined;
-      return {
-        thumbnailUrl: media?.thumbnailUrl,
-        waveform: media?.waveform,
-      };
-    }),
-  );
+  const thumbnailUrl = useEditorStore((s) => {
+    const sourceId = s.clips[clipId]?.sourceFileId;
+    return sourceId ? s.mediaFiles.find((m) => m.id === sourceId)?.thumbnailUrl : undefined;
+  });
 
   const { onKeyDown: handleNudgeKeyDown } = useAccessibleNudge({
     onLeft: (fine) => useEditorStore.getState().nudgeClip(clipId, fine ? -0.1 : -0.5),
@@ -247,17 +243,16 @@ export const TimelineClip = memo(function TimelineClip({
           />
         )}
 
-        {/* Audio waveform visualization bars */}
-        {waveform && waveform.length > 0 && (
-          <div className="absolute inset-x-1 bottom-1 h-4 flex items-end gap-px pointer-events-none opacity-65">
-            {waveform.map((peak, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-white/80 rounded-t-sm"
-                style={{ height: `${Math.max(15, Math.round(peak * 100))}%` }}
-              />
-            ))}
-          </div>
+        {/* Trim-aligned audio waveform visualization bars (render-isolated) */}
+        {clip.type !== 'text' && clip.type !== 'image' && clip.type !== 'overlay' && (
+          <ClipWaveform
+            sourceFileId={clip.sourceFileId}
+            trimStart={clip.trimStart}
+            clipDuration={clip.duration}
+            sourceDuration={clip.sourceDuration}
+            muted={muted || clip.volume === 0}
+            targetBars={Math.max(8, Math.min(48, Math.floor(width / 4)))}
+          />
         )}
 
         <div className="relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none">
@@ -885,6 +880,7 @@ export const TrackRow = memo(function TrackRow({
             zoom={zoom}
             duration={duration}
             locked={track.locked}
+            muted={track.muted}
             onSelect={handleSelectClip}
             onOpenContextMenu={handleOpenContextMenu}
             onDragStart={handleDragStart}
