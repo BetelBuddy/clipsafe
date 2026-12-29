@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 404 static SEO/AEO routes (203 tools across 15 categories + 192 local workflow guides)
+Prerendered Coverage: 408 static SEO/AEO routes (203 tools across 15 categories + 196 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -902,6 +902,22 @@ Open ClipSafe's Rolling Shutter & Jello Fix tool (/app/rolling-shutter-fix), dro
 ### Convert Video to Animated WebP Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-animated-webp-online-privately
 Open ClipSafe's Animated WebP Maker (/app/webp), load your MP4, MOV, or WebM clip, choose from 4 curated presets (Tiny Sticker, Web Banner, Smooth Social, or Single-Play Preview), confirm the live width, FPS, quality, and loop status readout, and export output.webp directly in your browser with zero uploads.
+
+### Select Long Clips (≥10s) & Untrimmed Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-long-and-untrimmed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Long Clips (≥10s) (N) or Select Untrimmed Clips (N). ClipSafe selects every matching unlocked clip in deterministic chronological/track/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.
+
+### Delete All Image Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-image-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Image Clips (N). ClipSafe removes every unlocked image clip in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser with zero uploads.
+
+### Fix Hot & Dead Pixels in Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/fix-hot-and-dead-pixels-video-online-privately
+Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video, choose one of 4 curated presets (Light Hot Pixel, Standard Sensor Fix, Heavy Speckle, or Aggressive Night Sensor), verify the live status readout, and click Process. FFmpeg.wasm removes stuck pixels and exports clean video 100% locally in your browser with zero uploads.
+
+### Export All-Intra Editing Master MOV & NLE Proxies Privately
+URL: https://clipsafe-edit.vercel.app/guides/export-all-intra-editing-master-mov-online-privately
+Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your source clip, pick one of 4 presets (All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k), verify the live status readout, and click Process. ClipSafe encodes an All-Intra MOV file 100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-long-and-untrimmed-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Short & Unlabeled Clips Guide",
+  "title": "Select Long Clips (≥10s) & Untrimmed Clips in Browser Video Editor | ClipSafe",
+  "description": "Find long raw clips (≥10s) and untouched untrimmed media clips across unlocked tracks in one click—deterministically ordered, undo-safe, and 100% local in your browser.",
+  "h1": "Select Long Clips (≥10s) & Untrimmed Clips in Your Browser Video Editor",
+  "subtitle": "Audit pacing bottlenecks by isolating every clip 10 seconds or longer, or spot raw media clips you forgot to trim—without pushing undo history or touching locked tracks.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Long Clips (≥10s) (N) or Select Untrimmed Clips (N). ClipSafe selects every matching unlocked clip in deterministic chronological/track/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Track Rough Cut with Long B-Roll Takes & Unedited Raw Media Clips",
+  "targetFormat": "Clean Multi-Clip Selection Ready for Bulk Pacing, Trimming, or Tagging (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Spotting Pacing Bottlenecks (≥10s)",
+      "from": "Zooming out and manually eyeballing which talking-head or B-roll takes run longer than 10 seconds",
+      "to": "One-click Select Long Clips (≥10s) (N) with live unlocked count in Editor Tools"
+    },
+    {
+      "aspect": "Finding Untouched Raw Media Clips",
+      "from": "Clicking through clips one by one in the Inspector to check trim offsets against source duration",
+      "to": "One-click Select Untrimmed Clips (N) automatically skipping text, image, freeze-frame, and trimmed clips"
+    },
+    {
+      "aspect": "Undo History & Locked Track Safety",
+      "from": "Accidental selection of locked reference beds or cluttered undo stacks",
+      "to": "Selection-only actions (zero undo history push) that strictly respect locked tracks"
+    }
+  ],
+  "pitfalls": [
+    "Select Untrimmed Clips only matches unlocked video and audio clips with a valid finite source duration—text overlays, still images, and freeze frames are automatically excluded.",
+    "Locked tracks are always skipped so your locked music bed or master reference track stays untouched.",
+    "Because both actions are selection-only, pressing Ctrl/Cmd+Z afterwards undoes your last actual edit rather than merely changing selection."
+  ],
+  "howTo": [
+    {
+      "name": "Open your multi-track project in ClipSafe Editor",
+      "text": "Load your timeline in ClipSafe (/editor) and lock any tracks you want excluded from bulk selection."
+    },
+    {
+      "name": "Run Select Long Clips (≥10s) (N) or Select Untrimmed Clips (N)",
+      "text": "Open the Editor Tools overflow menu and choose Select Long Clips (≥10s) (N) to highlight extended takes, or Select Untrimmed Clips (N) to isolate untouched raw video/audio clips."
+    },
+    {
+      "name": "Tag, speed-ramp, or trim in bulk",
+      "text": "Use the Multi-Clip Selection card to apply a color label for review, adjust speed, or jump through each clip to tighten your edit locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Untrimmed Clips include text overlays, images, or freeze frames?",
+      "answer": "No. Select Untrimmed Clips strictly checks unlocked video and audio clips with a valid finite source duration whose trimStart is 0 and whose duration matches their full speed-adjusted source duration."
+    },
+    {
+      "question": "Does selecting long or untrimmed clips add an entry to Undo history?",
+      "answer": "No. Both actions are selection-only and leave your Undo/Redo history stack completely clean."
+    },
+    {
+      "question": "Are my video files uploaded to a server when auditing my timeline?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-all-image-clips-browser-video-editor",
+    "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+    "/guides/select-trimmed-clips-and-reset-trims-browser-video-editor"
+  ]
+}

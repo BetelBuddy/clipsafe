@@ -207,6 +207,18 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Light Hot Pixel (1px, 0)', values: { radius: 1, denoise: 0 } },
+      { label: 'Standard Sensor Fix (1px, 3)', values: { radius: 1, denoise: 3 } },
+      { label: 'Heavy Speckle (2px, 5)', values: { radius: 2, denoise: 5 } },
+      { label: 'Aggressive Night Sensor (3px, 8)', values: { radius: 3, denoise: 8 } },
+    ],
+    getLiveStatus: (p) => {
+      const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
+      const denoise = Math.round(clampNum(p.denoise, 3, 0, 10, 0));
+      const polish = denoise > 0 ? `hqdn3d polish ${denoise}/10` : 'median only (no spatial denoise)';
+      return `Hot / Dead Pixel Fix: ${radius}px median radius · ${polish}`;
+    },
     buildArgs: (p, ext) => {
       const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
       const denoise = Math.round(clampNum(p.denoise, 3, 0, 10, 0));

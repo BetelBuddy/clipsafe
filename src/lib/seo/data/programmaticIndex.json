@@ -2110,5 +2110,49 @@
     "subtitle": "Create smaller, richer-color animations than GIF with 4 one-click WebP presets, live width/FPS/quality/loop readouts, and 100% local FFmpeg.wasm encoding.",
     "sourceFormat": "MP4, MOV, or WebM Video Clip",
     "targetFormat": "Lightweight 24-bit Animated WebP (.webp) for Web, Stickers & Docs (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-long-and-untrimmed-clips-browser-video-editor",
+    "title": "Select Long Clips (≥10s) & Untrimmed Clips in Browser Video Editor | ClipSafe",
+    "description": "Find long raw clips (≥10s) and untouched untrimmed media clips across unlocked tracks in one click—deterministically ordered, undo-safe, and 100% local in your browser.",
+    "h1": "Select Long Clips (≥10s) & Untrimmed Clips in Your Browser Video Editor",
+    "subtitle": "Audit pacing bottlenecks by isolating every clip 10 seconds or longer, or spot raw media clips you forgot to trim—without pushing undo history or touching locked tracks.",
+    "sourceFormat": "Multi-Track Rough Cut with Long B-Roll Takes & Unedited Raw Media Clips",
+    "targetFormat": "Clean Multi-Clip Selection Ready for Bulk Pacing, Trimming, or Tagging (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-all-image-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-all-image-clips-browser-video-editor",
+    "title": "Delete All Image Clips in Browser Video Editor in One Click | ClipSafe",
+    "description": "Remove all unlocked image overlays, slides, logos, and freeze frames in a single undoable snapshot—preserving locked tracks and recalculating duration locally.",
+    "h1": "Delete All Image Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Need a clean B-roll master without logo bugs, slide graphics, or freeze frames? Clear every unlocked image clip in one undoable snapshot while locked tracks stay protected.",
+    "sourceFormat": "Multi-Track Timeline with Logos, Slide Overlays, Still Photos & Freeze Frames",
+    "targetFormat": "Clean Video/Audio Timeline with Single-Step Undo Safety (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-hot-and-dead-pixels-video-online-privately",
+    "routeType": "guides",
+    "slug": "fix-hot-and-dead-pixels-video-online-privately",
+    "title": "Fix Hot & Dead Pixels in Video Online Privately | ClipSafe",
+    "description": "Remove stuck sensor hot pixels, white dots, and salt-and-pepper speckles from night or high-ISO video in your browser with 4 one-click presets and zero uploads.",
+    "h1": "Fix Hot & Dead Pixels in Video Online — 100% Privately",
+    "subtitle": "Clean stuck bright sensor dots and high-ISO speckles using FFmpeg median filtering and optional hqdn3d spatial polish with 4 one-click presets—without uploading raw camera files.",
+    "sourceFormat": "Low-Light, High-ISO, Action Cam, or Mirrorless Video with Stuck Hot/Dead Pixels",
+    "targetFormat": "Clean, Speckle-Free MP4/WebM/MOV Video with Even Dimensions (100% Local)"
+  },
+  {
+    "path": "/guides/export-all-intra-editing-master-mov-online-privately",
+    "routeType": "guides",
+    "slug": "export-all-intra-editing-master-mov-online-privately",
+    "title": "Export All-Intra Editing Master MOV (PCM Audio) Online Privately | ClipSafe",
+    "description": "Transcode sluggish Long-GOP MP4/WebM footage into smooth All-Intra MOV editing masters or 720p proxies with uncompressed PCM audio in your browser—zero uploads.",
+    "h1": "Export All-Intra Editing Master MOV & NLE Proxies Privately",
+    "subtitle": "Convert heavily compressed screen recordings and phone videos into frame-accurate All-Intra MOV masters with PCM 16-bit audio using 4 one-click presets—100% locally via FFmpeg.wasm.",
+    "sourceFormat": "Long-GOP H.264/HEVC Phone Video, Screen Recording, or WebM Clip",
+    "targetFormat": "Frame-Accurate All-Intra MOV Mezzanine or 720p Proxy with PCM 16-bit Audio (100% Local)"
   }
 ]

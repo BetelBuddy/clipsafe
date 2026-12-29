@@ -1,0 +1,73 @@
+{
+  "path": "/guides/export-all-intra-editing-master-mov-online-privately",
+  "routeType": "guides",
+  "slug": "export-all-intra-editing-master-mov-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/prores-export",
+  "ctaLabel": "Open Editing Master Export",
+  "secondaryCtaPath": "/guides/convert-video-to-animated-webp-online-privately",
+  "secondaryCtaLabel": "Read Animated WebP Guide",
+  "title": "Export All-Intra Editing Master MOV (PCM Audio) Online Privately | ClipSafe",
+  "description": "Transcode sluggish Long-GOP MP4/WebM footage into smooth All-Intra MOV editing masters or 720p proxies with uncompressed PCM audio in your browser—zero uploads.",
+  "h1": "Export All-Intra Editing Master MOV & NLE Proxies Privately",
+  "subtitle": "Convert heavily compressed screen recordings and phone videos into frame-accurate All-Intra MOV masters with PCM 16-bit audio using 4 one-click presets—100% locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your source clip, pick one of 4 presets (All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k), verify the live status readout, and click Process. ClipSafe encodes an All-Intra MOV file 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Long-GOP H.264/HEVC Phone Video, Screen Recording, or WebM Clip",
+  "targetFormat": "Frame-Accurate All-Intra MOV Mezzanine or 720p Proxy with PCM 16-bit Audio (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Timeline Scrubbing Performance",
+      "from": "Stuttering Long-GOP playback in Premiere Pro, DaVinci Resolve, or Final Cut Pro",
+      "to": "Every frame encoded as an independent Intra keyframe for instant timeline scrubbing"
+    },
+    {
+      "aspect": "One-Click NLE Mezzanine Presets",
+      "from": "Memorizing FFmpeg -intra, CRF, and pcm_s16le container flags",
+      "to": "4 accessible presets covering HQ + PCM, 720p Proxy, Near-Lossless CRF 12, and Compact AAC 320k"
+    },
+    {
+      "aspect": "Zero-Upload Studio Privacy",
+      "from": "Uploading unreleased client or NDA footage to online transcoding servers",
+      "to": "100% local FFmpeg.wasm transcoding—files never leave your machine"
+    }
+  ],
+  "pitfalls": [
+    "All-Intra MOV files with uncompressed PCM 16-bit audio are intentionally larger than delivery MP4s because every frame is stored independently for fast NLE decoding.",
+    "Use Fast Proxy 720p + PCM when cutting on laptops with limited RAM or storage, then relink to original camera files for final color/export.",
+    "Choose Compact HQ + AAC 320k if you want Intra-frame scrubbing smoothness with slightly smaller file sizes than uncompressed PCM."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your clip into Editing Master Export",
+      "text": "Open /app/prores-export and load any MP4, MOV, MKV, or WebM video directly in your browser."
+    },
+    {
+      "name": "Choose an All-Intra preset",
+      "text": "Click All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k and confirm the live profile + audio readout."
+    },
+    {
+      "name": "Transcode and import into your NLE",
+      "text": "Click Process to generate your editing_master.mov or editing_proxy.mov locally and drop it straight into Premiere, Resolve, Final Cut, or ClipSafe Editor."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why are All-Intra MOV files faster to edit than standard MP4s?",
+      "answer": "Standard MP4s use Long-GOP inter-frame compression where decoding one frame requires decoding dozens of surrounding frames. All-Intra encodes every single frame independently, making scrubbing and reverse playback smooth."
+    },
+    {
+      "question": "Which NLEs support ClipSafe's All-Intra MOV + PCM exports?",
+      "answer": "All-Intra H.264 (yuv420p) in a MOV container with 16-bit PCM WAV audio is universally supported in DaVinci Resolve, Adobe Premiere Pro, Final Cut Pro, Avid Media Composer, and ClipSafe's own browser editor."
+    },
+    {
+      "question": "Are my source clips uploaded during transcoding?",
+      "answer": "No. ClipSafe transcodes everything 100% locally in your browser using FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/prores-export",
+    "/guides/convert-video-to-animated-webp-online-privately",
+    "/guides/compress-video-without-losing-quality-privately",
+    "/guides/convert-mkv-to-mp4-no-upload"
+  ]
+}

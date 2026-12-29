@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-all-image-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-all-image-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Long & Untrimmed Clips Guide",
+  "title": "Delete All Image Clips in Browser Video Editor in One Click | ClipSafe",
+  "description": "Remove all unlocked image overlays, slides, logos, and freeze frames in a single undoable snapshot—preserving locked tracks and recalculating duration locally.",
+  "h1": "Delete All Image Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Need a clean B-roll master without logo bugs, slide graphics, or freeze frames? Clear every unlocked image clip in one undoable snapshot while locked tracks stay protected.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Image Clips (N). ClipSafe removes every unlocked image clip in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Track Timeline with Logos, Slide Overlays, Still Photos & Freeze Frames",
+  "targetFormat": "Clean Video/Audio Timeline with Single-Step Undo Safety (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Image Overlays & Freeze Frames",
+      "from": "Manually clicking and deleting each PNG logo, slide graphic, and freeze frame across overlay tracks",
+      "to": "One-click Delete Image Clips (N) with live unlocked count in the Editor Tools overflow menu"
+    },
+    {
+      "aspect": "Single-Snapshot Undo & Duration",
+      "from": "Multiple fragmented undo steps and stale trailing project duration",
+      "to": "One Ctrl/Cmd+Z snapshot restoring exact clips, selection, and project duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Accidentally deleting a permanent brand watermark or end-card image",
+      "to": "Locked tracks are skipped so protected image layers remain untouched"
+    }
+  ],
+  "pitfalls": [
+    "If you want to preserve a permanent brand logo or end card, lock its track before clicking Delete Image Clips (N).",
+    "Want to inspect which image clips will be removed first? Click Select Image Clips directly above Delete Image Clips (N) in the same menu.",
+    "Need a clean footage-only export? Run Delete Image Clips (N), export locally with FFmpeg.wasm, then press Ctrl/Cmd+Z once to restore every image clip instantly."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks containing permanent image overlays",
+      "text": "Toggle the lock icon on any track whose logos, watermarks, or freeze frames should remain on the timeline."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Image Clips (N)",
+      "text": "Open the Editor Tools overflow menu in ClipSafe (/editor) and select Delete Image Clips (N) to remove all unlocked image clips at once."
+    },
+    {
+      "name": "Export your clean master or undo in one step",
+      "text": "Render your clean video locally in your browser, or press Ctrl/Cmd+Z anytime to restore exact clips, selection, and duration."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Image Clips remove video, audio, or text clips?",
+      "answer": "No. Delete Image Clips strictly removes unlocked clips whose type is 'image'. Video, audio, and text clips remain untouched."
+    },
+    {
+      "question": "Can I undo Delete Image Clips in a single step?",
+      "answer": "Yes. ClipSafe saves a single undoable snapshot preserving exact clips, selection, and duration, so one Ctrl/Cmd+Z restores everything."
+    },
+    {
+      "question": "Does ClipSafe upload my images or videos to the cloud?",
+      "answer": "No. All timeline editing, undo snapshots, and FFmpeg.wasm rendering run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-long-and-untrimmed-clips-browser-video-editor",
+    "/guides/delete-all-text-clips-browser-video-editor",
+    "/guides/select-video-and-image-clips-by-type-browser-video-editor"
+  ]
+}

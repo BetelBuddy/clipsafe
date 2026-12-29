@@ -259,6 +259,22 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC 320 kbps', value: 'aac' },
       ] },
     ],
+    presets: [
+      { label: 'All-Intra HQ + PCM', values: { profile: 'all-intra-hq', audioCodec: 'pcm' } },
+      { label: 'Fast Proxy 720p + PCM', values: { profile: 'all-intra-proxy', audioCodec: 'pcm' } },
+      { label: 'Near-Lossless CRF 12 + PCM', values: { profile: 'near-lossless', audioCodec: 'pcm' } },
+      { label: 'Compact HQ + AAC 320k', values: { profile: 'all-intra-hq', audioCodec: 'aac' } },
+    ],
+    getLiveStatus: (p) => {
+      const profileLabels = new Map<string, string>([
+        ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
+        ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
+        ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
+      ]);
+      const profileLabel = profileLabels.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
+      const audioLabel = p.audioCodec === 'aac' ? 'AAC 320 kbps' : 'PCM 16-bit WAV';
+      return `Editing Master Export: ${profileLabel} · ${audioLabel}`;
+    },
     buildArgs: (p) => {
       const ac = p.audioCodec === 'pcm' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '320k'];
       if (p.profile === 'all-intra-proxy') {
