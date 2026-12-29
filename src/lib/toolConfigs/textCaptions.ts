@@ -183,18 +183,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Top-Right Brand Bug', values: { position: 'top-right', width: 160, opacity: 0.85, margin: 24, crf: 20 } },
+      { label: 'Bottom-Right Subtle', values: { position: 'bottom-right', width: 120, opacity: 0.55, margin: 20, crf: 20 } },
+      { label: 'Center Proof Mark', values: { position: 'center', width: 420, opacity: 0.35, margin: 0, crf: 22 } },
+      { label: 'Top-Left Channel Badge', values: { position: 'top-left', width: 200, opacity: 0.95, margin: 28, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
+      const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.9, 0.1, 1) * 100);
+      const margin = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-right', 'Top-Right'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-right', 'Bottom-Right'],
+        ['center', 'Center'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Right';
+      return `${posLabel} · ${w}px wide · ${opacityPct}% opacity · ${margin}px margin · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const m = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
       const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
       const opacity = sanitizeNumber(p.opacity, 0.9, 0.1, 1);
-      const posMap: Record<string, string> = {
-        'top-left': `${m}:${m}`,
-        'top-right': `W-w-${m}:${m}`,
-        'bottom-left': `${m}:H-h-${m}`,
-        'bottom-right': `W-w-${m}:H-h-${m}`,
-        'center': '(W-w)/2:(H-h)/2',
-      };
-      const xy = posMap[String(p.position)] || posMap['top-right'];
+      const posMap: ReadonlyMap<string, string> = new Map([
+        ['top-left', `${m}:${m}`],
+        ['top-right', `W-w-${m}:${m}`],
+        ['bottom-left', `${m}:H-h-${m}`],
+        ['bottom-right', `W-w-${m}:H-h-${m}`],
+        ['center', '(W-w)/2:(H-h)/2'],
+      ]);
+      const xy = posMap.get(String(p.position)) ?? `W-w-${m}:${m}`;
       const imgName = ctx?.extraFileName || 'overlay_img';
       const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,setpts=PTS-STARTPTS[base];[1:v]scale=${w}:-1,setsar=1,format=rgba,colorchannelmixer=aa=${opacity}[logo];[base][logo]overlay=${xy}:format=auto`;
       return buildVideoFilterArgs(fc, p, ext, {
@@ -219,6 +240,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: '10s Stream Intro', values: { start: 10, fontSize: 84, position: 'center', borderW: 4, boxOpacity: 0.55, crf: 18 } },
+      { label: '30s Workout Interval', values: { start: 30, fontSize: 72, position: 'top-right', borderW: 3, boxOpacity: 0.65, crf: 20 } },
+      { label: '60s Quiz Timer', values: { start: 60, fontSize: 64, position: 'top-center', borderW: 3, boxOpacity: 0.7, crf: 20 } },
+      { label: '5s Rapid Cue', values: { start: 5, fontSize: 96, position: 'center', borderW: 5, boxOpacity: 0.5, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
+      const sz = Math.round(sanitizeNumber(p.fontSize, 72, 20, 160));
+      const boxPct = Math.round(sanitizeNumber(p.boxOpacity, 0.45, 0.1, 1) * 100);
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Center';
+      return `${start}s countdown · ${posLabel} · ${sz}px · Box ${boxPct}% · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
       const { x, y } = positionToXY(String(p.position), 32);

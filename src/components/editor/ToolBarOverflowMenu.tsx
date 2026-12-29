@@ -13,6 +13,12 @@ import { getSpeedRampPreset } from '@/lib/speedRampEngine';
 import { getChromaKeyPreset } from '@/lib/chromaKeyEngine';
 import { getShapeMaskPreset } from '@/lib/shapeMaskEngine';
 import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
+import {
+  createProjectSnapshot,
+  diffProjectSnapshots,
+  loadProjectSnapshots,
+  saveProjectSnapshots,
+} from '@/lib/projectSnapshots';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
@@ -906,6 +912,32 @@ export function ToolBarOverflowMenu({
       useEditorStore.setState({ liveAnnouncement: message });
       toast.success(message);
     }
+  };
+
+  const handleSaveProjectSnapshot = () => {
+    const state = useEditorStore.getState();
+    const effectiveDuration = Object.values(state.clips).reduce(
+      (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+      state.duration,
+    );
+    const existing = loadProjectSnapshots();
+    const snapshotNumber = existing.length + 1;
+    const baseLabel = (state.projectName || 'Project').trim() || 'Project';
+    const snapshot = createProjectSnapshot({
+      id: `snapshot-${Date.now()}-${snapshotNumber}`,
+      label: `${baseLabel} #${snapshotNumber}`,
+      tracks: state.tracks,
+      clips: state.clips,
+      totalDuration: effectiveDuration,
+    });
+    saveProjectSnapshots([...existing, snapshot]);
+
+    const message =
+      existing.length > 0
+        ? `Saved snapshot "${snapshot.label}": ${diffProjectSnapshots(existing[existing.length - 1], snapshot).summary}`
+        : `Saved snapshot "${snapshot.label}" (${snapshot.clipCount} ${snapshot.clipCount === 1 ? 'clip' : 'clips'})`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
   };
 
   const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
@@ -2134,6 +2166,13 @@ export function ToolBarOverflowMenu({
 
       <DropdownMenuSeparator />
 
+      <DropdownMenuItem
+        onSelect={handleSaveProjectSnapshot}
+        data-testid="menu-save-project-snapshot"
+      >
+        <History className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Save Project Snapshot
+      </DropdownMenuItem>
       <DropdownMenuItem
         onSelect={onShowProjectsModal}
         onPointerEnter={prefetchProjectsModal}
