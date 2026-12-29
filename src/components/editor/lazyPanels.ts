@@ -107,6 +107,78 @@ const projectsModalPanel = createLazyPanel(() =>
   })),
 );
 
+const resetProjectDialogPanel = createLazyPanel(() =>
+  import('./ResetProjectDialog').then((m) => ({
+    default: m.ResetProjectDialog,
+  })),
+);
+
+const chapterMarkerBarPanel = createLazyPanel(() =>
+  import('./ChapterMarkerBar').then((m) => ({
+    default: m.ChapterMarkerBar,
+  })),
+);
+
+const copyChaptersButtonPanel = createLazyPanel(() =>
+  import('./ChapterMarkerBar').then((m) => ({
+    default: m.CopyChaptersButton,
+  })),
+);
+
+const clipKeyframeDiamondsPanel = createLazyPanel(() =>
+  import('./KeyframeTimeline').then((m) => ({
+    default: m.ClipKeyframeDiamonds,
+  })),
+);
+
+const clipWaveformPanel = createLazyPanel(() =>
+  import('./ClipWaveform').then((m) => ({
+    default: m.ClipWaveform,
+  })),
+);
+
+const toolBarOverflowMenuPanel = createLazyPanel(() =>
+  import('./ToolBarOverflowMenu').then((m) => ({
+    default: m.ToolBarOverflowMenu,
+  })),
+);
+
+const captionTrackRowPanel = createLazyPanel(() =>
+  import('./TimelineOverlays').then((m) => ({
+    default: m.CaptionTrackRow,
+  })),
+);
+
+const beatMarkersPanel = createLazyPanel(() =>
+  import('./TimelineOverlays').then((m) => ({
+    default: m.BeatMarkers,
+  })),
+);
+
+const transitionSeamDialogPanel = createLazyPanel(() =>
+  import('./TransitionSeamDialog').then((m) => ({
+    default: m.TransitionSeamDialog,
+  })),
+);
+
+const offlineMediaBannerPanel = createLazyPanel(() =>
+  import('./OfflineMediaBanner').then((m) => ({
+    default: m.OfflineMediaBanner,
+  })),
+);
+
+const draftAutosaveControllerPanel = createLazyPanel(() =>
+  import('./DraftAutosaveController').then((m) => ({
+    default: m.DraftAutosaveController,
+  })),
+);
+
+const mediaBinGuardBannerPanel = createLazyPanel(() =>
+  import('./MediaBinGuardBanner').then((m) => ({
+    default: m.MediaBinGuardBanner,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -139,3 +211,19 @@ export const prefetchPropertiesPanel = propertiesPanel.prefetch;
 
 export const LazyProjectsModal = projectsModalPanel.Component;
 export const prefetchProjectsModal = projectsModalPanel.prefetch;
+
+export const LazyResetProjectDialog = resetProjectDialogPanel.Component;
+export const prefetchResetProjectDialog = resetProjectDialogPanel.prefetch;
+
+export const LazyChapterMarkerBar = chapterMarkerBarPanel.Component;
+export const LazyCopyChaptersButton = copyChaptersButtonPanel.Component;
+export const LazyClipKeyframeDiamonds = clipKeyframeDiamondsPanel.Component;
+export const LazyClipWaveform = clipWaveformPanel.Component;
+export const LazyToolBarOverflowMenu = toolBarOverflowMenuPanel.Component;
+export const prefetchToolBarOverflowMenu = toolBarOverflowMenuPanel.prefetch;
+export const LazyCaptionTrackRow = captionTrackRowPanel.Component;
+export const LazyBeatMarkers = beatMarkersPanel.Component;
+export const LazyTransitionSeamDialog = transitionSeamDialogPanel.Component;
+export const LazyOfflineMediaBanner = offlineMediaBannerPanel.Component;
+export const LazyDraftAutosaveController = draftAutosaveControllerPanel.Component;
+export const LazyMediaBinGuardBanner = mediaBinGuardBannerPanel.Component;

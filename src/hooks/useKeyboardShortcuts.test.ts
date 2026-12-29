@@ -105,17 +105,22 @@ describe('useKeyboardShortcuts', () => {
     expect(useEditorStore.getState().playbackRate).toBe(1);
   });
 
-  it('dispatches S, I, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Ctrl+D, Delete, and ? on /editor', () => {
+  it('dispatches S, I, O, Alt+X, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Ctrl+D, Delete, and ? on /editor', () => {
     const splitClipAtPlayhead = vi.fn();
-    const triggerImport = vi.fn();
+    const setInPoint = vi.fn();
+    const setOutPoint = vi.fn();
+    const clearInOutRange = vi.fn();
     const undo = vi.fn();
     const redo = vi.fn();
     const duplicateSelected = vi.fn();
     const deleteSelected = vi.fn();
 
     useEditorStore.setState({
+      playhead: 2.5,
       splitClipAtPlayhead,
-      triggerImport,
+      setInPoint,
+      setOutPoint,
+      clearInOutRange,
       undo,
       redo,
       duplicateSelected,
@@ -134,9 +139,15 @@ describe('useKeyboardShortcuts', () => {
 
     act(() => {
       fireKey('i');
-      fireKey('I', { ctrlKey: true }); // Ctrl+I should not trigger import
+      fireKey('I', { ctrlKey: true }); // Ctrl+I should not set In point
+      fireKey('o');
+      fireKey('x', { altKey: true });
     });
-    expect(triggerImport).toHaveBeenCalledTimes(1);
+    expect(setInPoint).toHaveBeenCalledTimes(1);
+    expect(setInPoint).toHaveBeenCalledWith(2.5);
+    expect(setOutPoint).toHaveBeenCalledTimes(1);
+    expect(setOutPoint).toHaveBeenCalledWith(2.5);
+    expect(clearInOutRange).toHaveBeenCalledTimes(1);
 
     act(() => {
       fireKey('z', { ctrlKey: true });

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/export-clip-section-in-out-range-browser",
+  "routeType": "guides",
+  "slug": "export-clip-section-in-out-range-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Set In/Out Range",
+  "secondaryCtaPath": "/guides/trim-and-cut-mp4-without-re-encoding",
+  "secondaryCtaLabel": "Fast Standalone MP4 Trimmer",
+  "title": "Export a Video Section with In/Out Range in Your Browser (I/O Keys, No Upload) | ClipSafe",
+  "description": "Mark exact In (I) and Out (O) points on a multi-track timeline and export only that selected range—complete with audio, text overlays, captions, and transitions—100% locally in your browser with zero uploads.",
+  "h1": "Export a Clip Section Using In/Out Range in Your Browser",
+  "subtitle": "Use classic NLE shortcuts (I, O, Alt+X) to mark a highlight segment on your multi-track timeline and render only that range—without deleting the rest of your project.",
+  "directAnswer": "ClipSafe's multi-track browser video editor supports classic NLE In/Out range export: press I to mark your In point, press O to mark your Out point (or Alt+X to clear), and open Export with 'Export In/Out range only' enabled. ClipSafe slices and rebases video clips, audio tracks, text overlays, and captions to that exact range and renders locally via FFmpeg.wasm with zero uploads and without altering your full timeline.",
+  "sourceFormat": "Full Multi-Track Timeline Project",
+  "targetFormat": "Trimmed In/Out Highlight Export (MP4 / WebM)",
+  "comparison": [
+    {
+      "aspect": "Non-Destructive Highlight Exports",
+      "from": "Delete or split clips around a highlight, export, then hope you can undo back to your full edit",
+      "to": "Mark In (I) and Out (O) on the ruler and export only that section while your entire timeline stays untouched"
+    },
+    {
+      "aspect": "Multi-Track & Caption Sync",
+      "from": "Simple online trimmers only cut a single flat video file and strip subtitles or music",
+      "to": "Automatically slices and rebases multi-track video, audio, image overlays, text titles, and burned-in captions to start at 0:00"
+    },
+    {
+      "aspect": "Persistence Across Sessions",
+      "from": "Range selections disappear on page refresh",
+      "to": "In/Out points are undoable, auto-saved to local IndexedDB, and preserved inside portable .clipsafe.json backups"
+    },
+    {
+      "aspect": "Privacy & Accessibility",
+      "from": "Cloud editors require uploading full-length source videos before rendering short clips",
+      "to": "100% browser-local FFmpeg.wasm rendering with WCAG 2.1.4 single-character shortcut toggle support"
+    }
+  ],
+  "pitfalls": [
+    "If you set an Out point earlier than your current In point (or vice versa), ClipSafe automatically clamps and orders the range cleanly.",
+    "Disable 'Export In/Out range only' inside the Export modal whenever you want to render the entire timeline without clearing your I/O markers.",
+    "Use Click-to-Jump Timecode in the preview bar to land on exact timestamps before pressing I or O."
+  ],
+  "howTo": [
+    {
+      "name": "Build or open your timeline in ClipSafe Editor",
+      "text": "Open /editor and arrange your video, audio, text, and caption tracks locally with zero uploads."
+    },
+    {
+      "name": "Mark the In point (I)",
+      "text": "Move the playhead to where your highlight should begin and press I on your keyboard."
+    },
+    {
+      "name": "Mark the Out point (O)",
+      "text": "Move the playhead to where your highlight should end and press O. The timeline ruler highlights the active In/Out range and displays its duration."
+    },
+    {
+      "name": "Export In/Out range only",
+      "text": "Click Export, confirm 'Export In/Out range only' is checked, and render your trimmed highlight locally with FFmpeg.wasm and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does exporting an In/Out range modify my timeline clips?",
+      "answer": "No. In/Out range export is 100% non-destructive—ClipSafe slices and rebases a virtual export copy of your clips and captions while leaving your original timeline intact."
+    },
+    {
+      "question": "How do I clear the In/Out range?",
+      "answer": "Press Alt+X on your keyboard or click the Clear In/Out button next to the range badge in the timeline toolbar."
+    },
+    {
+      "question": "Are captions and text overlays included in In/Out range exports?",
+      "answer": "Yes. ClipSafe automatically slices and re-times overlapping text overlays, audio tracks, and burned-in captions so they stay perfectly synchronized inside the exported segment."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/trim-and-cut-mp4-without-re-encoding",
+    "/guides/create-freeze-frame-in-video-online",
+    "/guides/add-chapters-and-timestamps-to-video",
+    "/guides/detach-audio-from-video-in-browser"
+  ]
+}

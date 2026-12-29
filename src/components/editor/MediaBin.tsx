@@ -1,16 +1,12 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
-import { useCaptionsStore } from '@/stores/captionsStore';
 import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles, Sparkles, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
-import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
-import { evaluateFileSizeGuard, evaluateFormatDecodeGuidance } from '@/lib/mediaGuards';
-import { MediaGuardBanner } from '@/components/MediaGuardBanner';
-import { LazyMediaImportModal, prefetchMediaImportModal } from './lazyPanels';
+import { LazyMediaBinGuardBanner, LazyMediaImportModal, prefetchMediaImportModal } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { toast } from 'sonner';
 
@@ -93,6 +89,7 @@ export function MediaBin() {
     setLoadingSample(true);
     try {
       const { generateSampleVideoFile } = await import('@/lib/sampleMedia');
+      const { buildMediaFiles } = await import('@/lib/mediaImport');
       const sampleFile = await generateSampleVideoFile();
       const mediaList = await buildMediaFiles([sampleFile]);
       importMediaBatchToTimeline(mediaList);
@@ -106,32 +103,12 @@ export function MediaBin() {
 
   const handleFiles = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const mediaInputs: File[] = [];
-    for (const file of Array.from(files)) {
-      if (isSubtitleFile(file)) {
-        const text = await file.text();
-        const segs = parseSubtitleText(text);
-        if (segs.length > 0) {
-          useCaptionsStore.getState().setSegments(segs, 'imported-srt');
-          toast.success(`Loaded captions from ${file.name}`);
-        } else {
-          toast.error(`No subtitle cues found in ${file.name}`);
-        }
-      } else {
-        mediaInputs.push(file);
-      }
-    }
-    if (mediaInputs.length > 0) {
-      const mediaList = await buildMediaFiles(mediaInputs);
-      importMediaBatchToTimeline(mediaList);
-      for (const item of mediaList) {
-        const sizeWarn = evaluateFileSizeGuard(item);
-        if (sizeWarn) toast.warning(sizeWarn.title, { description: sizeWarn.message });
-        const decodeFailed = item.type === 'video' && item.duration === 0 && item.width === 0;
-        const fmtGuide = evaluateFormatDecodeGuidance(item, { decodeFailed });
-        if (fmtGuide) toast.warning(fmtGuide.title, { description: fmtGuide.message });
-      }
-    }
+    const { importEditorFiles } = await import('@/lib/editorFileImport');
+    await importEditorFiles(files, {
+      importMediaBatchToTimeline,
+      subtitleSource: 'imported-srt',
+      showMediaGuards: true,
+    });
   }, [importMediaBatchToTimeline]);
 
   const filtered = useMemo(() => {
@@ -147,17 +124,6 @@ export function MediaBin() {
     });
     return items;
   }, [mediaFiles, search, sortBy]);
-
-  const guardCandidate = useMemo(() => {
-    for (const item of mediaFiles) {
-      if (isMediaFileOffline(item)) continue;
-      const decodeFailed = item.type === 'video' && item.duration === 0 && item.width === 0;
-      if (evaluateFileSizeGuard(item) || evaluateFormatDecodeGuidance(item, { decodeFailed })) {
-        return { item, decodeFailed };
-      }
-    }
-    return null;
-  }, [mediaFiles]);
 
   const TypeIcon = ({ type }: { type: string }) => {
     if (type === 'video') return <Film className="w-3.5 h-3.5 text-blue-400" />;
@@ -277,14 +243,10 @@ export function MediaBin() {
         </div>
       )}
 
-      {guardCandidate && (
-        <div className="px-2 pt-2">
-          <MediaGuardBanner
-            file={guardCandidate.item}
-            decodeFailed={guardCandidate.decodeFailed}
-            compact
-          />
-        </div>
+      {mediaFiles.length > 0 && (
+        <Suspense fallback={null}>
+          <LazyMediaBinGuardBanner mediaFiles={mediaFiles} />
+        </Suspense>
       )}
 
       <ScrollArea className="flex-1">

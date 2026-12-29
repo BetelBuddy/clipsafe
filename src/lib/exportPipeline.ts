@@ -1,4 +1,4 @@
-import type { Clip, FilterConfig, AspectRatio, Track } from '@/stores/editorStore';
+import type { Clip, FilterConfig, AspectRatio, Track, TimelineChapter } from '@/stores/editorStore';
 import type { CaptionSegment } from '@/stores/captionsStore';
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
@@ -49,9 +49,16 @@ export const SOCIAL_EXPORT_PRESETS: SocialExportPreset[] = [
   { id: 'youtube-4k', label: 'YouTube 4K', platform: 'YouTube 4K', aspectRatio: '16:9', resolution: '3840x2160', fps: 60, format: 'mp4', crf: 18 },
 ];
 
+export interface ExportInOutRange {
+  start: number;
+  end: number;
+}
+
 export interface ExportOptions {
   clips: Clip[];
   tracks?: Track[];
+  chapters?: TimelineChapter[];
+  inOutRange?: ExportInOutRange | null;
   format: string;
   quality: string;
   crf?: number;
@@ -63,6 +70,105 @@ export interface ExportOptions {
   captions: CaptionSegment[];
   captionStyle: CaptionStyle;
   mediaDuration?: number;
+}
+
+export interface SlicedTimelineForExport {
+  clips: Clip[];
+  captions: CaptionSegment[];
+  chapters: TimelineChapter[];
+  rangeDuration: number;
+}
+
+/**
+ * Slices and clamps overlapping clips (video, audio, image, text, overlay),
+ * captions, and chapters to `[rangeStart, rangeEnd]` and rebases all timeline
+ * timestamps by `-rangeStart` so only the selected section is rendered.
+ */
+export function sliceTimelineForExportRange(input: {
+  clips: Clip[];
+  captions?: CaptionSegment[];
+  chapters?: TimelineChapter[];
+  rangeStart: number;
+  rangeEnd: number;
+}): SlicedTimelineForExport {
+  const rangeStart = Number.isFinite(input.rangeStart) ? Math.max(0, input.rangeStart) : 0;
+  const rangeEnd = Number.isFinite(input.rangeEnd) ? Math.max(rangeStart, input.rangeEnd) : rangeStart;
+  const rangeDuration = Number((rangeEnd - rangeStart).toFixed(3));
+
+  if (rangeDuration <= 0) {
+    return {
+      clips: input.clips,
+      captions: input.captions ?? [],
+      chapters: input.chapters ?? [],
+      rangeDuration: 0,
+    };
+  }
+
+  const slicedClips: Clip[] = [];
+  for (const clip of input.clips) {
+    const clipStart = clip.startOnTimeline;
+    const clipEnd = clip.startOnTimeline + clip.duration;
+    if (clipEnd <= rangeStart || clipStart >= rangeEnd) continue;
+
+    const overlapStart = Math.max(clipStart, rangeStart);
+    const overlapEnd = Math.min(clipEnd, rangeEnd);
+    const newDuration = Number((overlapEnd - overlapStart).toFixed(3));
+    if (newDuration <= 0.001) continue;
+
+    const leftCut = overlapStart - clipStart;
+    const speed = clampClipSpeed(clip.speed);
+    const newTrimStart = Number((clip.trimStart + leftCut * speed).toFixed(3));
+    const newTrimEnd = Number((newTrimStart + newDuration * speed).toFixed(3));
+    const newStartOnTimeline = Number((overlapStart - rangeStart).toFixed(3));
+
+    slicedClips.push({
+      ...clip,
+      startOnTimeline: newStartOnTimeline,
+      duration: newDuration,
+      trimStart: newTrimStart,
+      trimEnd: newTrimEnd,
+    });
+  }
+
+  const slicedCaptions: CaptionSegment[] = [];
+  for (const seg of input.captions ?? []) {
+    if (seg.end <= rangeStart || seg.start >= rangeEnd) continue;
+    const rebasedWords = seg.words
+      .filter((w) => w.end > rangeStart && w.start < rangeEnd)
+      .map((w) => ({
+        ...w,
+        start: Number(Math.max(0, w.start - rangeStart).toFixed(3)),
+        end: Number(Math.min(rangeDuration, w.end - rangeStart).toFixed(3)),
+      }))
+      .filter((w) => w.end > w.start);
+
+    const segStart = Number(Math.max(0, seg.start - rangeStart).toFixed(3));
+    const segEnd = Number(Math.min(rangeDuration, seg.end - rangeStart).toFixed(3));
+    if (segEnd <= segStart || rebasedWords.length === 0) continue;
+
+    slicedCaptions.push({
+      ...seg,
+      start: segStart,
+      end: segEnd,
+      words: rebasedWords,
+    });
+  }
+
+  const slicedChapters: TimelineChapter[] = [];
+  for (const ch of input.chapters ?? []) {
+    if (ch.time < rangeStart || ch.time > rangeEnd) continue;
+    slicedChapters.push({
+      ...ch,
+      time: Number((ch.time - rangeStart).toFixed(3)),
+    });
+  }
+
+  return {
+    clips: slicedClips,
+    captions: slicedCaptions,
+    chapters: slicedChapters,
+    rangeDuration,
+  };
 }
 
 export interface ExportVirtualFile {
@@ -360,20 +466,42 @@ export function buildTextClipDrawtextFilter(clip: Clip, trimOffset = 0): string 
 /** Build complete FFmpeg args from editor state */
 export function buildExportArgs(options: ExportOptions): ExportBuildResult {
   const {
-    clips,
+    clips: rawClips,
     tracks,
+    chapters: rawChapters,
+    inOutRange,
     format,
     quality,
     resolution,
     framingMode = 'letterbox',
     reframeCropFilter,
     burnCaptions,
-    captions,
+    captions: rawCaptions,
     captionStyle,
     fps,
   } = options;
   const args: string[] = [];
   const virtualFiles: ExportVirtualFile[] = [];
+
+  const hasValidRange = Boolean(
+    inOutRange &&
+      Number.isFinite(inOutRange.start) &&
+      Number.isFinite(inOutRange.end) &&
+      inOutRange.start >= 0 &&
+      inOutRange.end > inOutRange.start,
+  );
+  const sliced = hasValidRange && inOutRange
+    ? sliceTimelineForExportRange({
+        clips: rawClips,
+        captions: rawCaptions,
+        chapters: rawChapters,
+        rangeStart: inOutRange.start,
+        rangeEnd: inOutRange.end,
+      })
+    : null;
+
+  const clips = sliced ? sliced.clips : rawClips;
+  const captions = sliced ? sliced.captions : rawCaptions;
 
   const { visualClips, textClips, audioClips, primaryAudioMuted } = filterClipsForExport(clips, tracks);
 
@@ -513,7 +641,10 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
     if (trimStart > 0) {
       args.push('-ss', trimStart.toFixed(3));
     }
-    if (trimEnd > trimStart && mediaDuration !== undefined && mediaDuration > 0 && trimEnd < mediaDuration) {
+    const shouldEmitDuration =
+      trimEnd > trimStart &&
+      (hasValidRange || (mediaDuration !== undefined && mediaDuration > 0 && trimEnd < mediaDuration));
+    if (shouldEmitDuration) {
       trimDuration = trimEnd - trimStart;
       args.push('-t', trimDuration.toFixed(3));
     }
@@ -700,6 +831,15 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
 export function getExportSummary(options: ExportOptions): string[] {
   const items: string[] = [];
+  if (
+    options.inOutRange &&
+    Number.isFinite(options.inOutRange.start) &&
+    Number.isFinite(options.inOutRange.end) &&
+    options.inOutRange.end > options.inOutRange.start
+  ) {
+    const rangeDur = options.inOutRange.end - options.inOutRange.start;
+    items.push(`In/Out ${rangeDur.toFixed(1)}s`);
+  }
   const clip = options.clips[0];
 
   if (clip) {

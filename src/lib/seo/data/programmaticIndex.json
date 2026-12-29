@@ -394,5 +394,49 @@
     "subtitle": "Repeat short clips seamlessly for Reels, Shorts, product demos, and ambient backgrounds directly in your browser with zero uploads.",
     "sourceFormat": "Short Video Clip (MP4 / MOV / WebM)",
     "targetFormat": "Seamless Looped MP4 Video (No Watermark)"
+  },
+  {
+    "path": "/guides/create-freeze-frame-in-video-online",
+    "routeType": "guides",
+    "slug": "create-freeze-frame-in-video-online",
+    "title": "Create a Freeze Frame in Video Online Free (No Upload, 1-Click) | ClipSafe",
+    "description": "Insert a 3-second freeze frame hold at the playhead in any video directly in your browser. ClipSafe captures the current video frame as a lossless PNG, splits the clip, ripples downstream clips, and stays 100% private with zero uploads.",
+    "h1": "Create a Freeze Frame in Video Online (100% Private)",
+    "subtitle": "Pause the action on any frame for dramatic emphasis, callouts, or tutorials—100% locally in your browser with single-step Undo and zero uploads.",
+    "sourceFormat": "Active Video Clip at Playhead",
+    "targetFormat": "Split Video + 3s Freeze-Frame Still Hold"
+  },
+  {
+    "path": "/guides/export-clip-section-in-out-range-browser",
+    "routeType": "guides",
+    "slug": "export-clip-section-in-out-range-browser",
+    "title": "Export a Video Section with In/Out Range in Your Browser (I/O Keys, No Upload) | ClipSafe",
+    "description": "Mark exact In (I) and Out (O) points on a multi-track timeline and export only that selected range—complete with audio, text overlays, captions, and transitions—100% locally in your browser with zero uploads.",
+    "h1": "Export a Clip Section Using In/Out Range in Your Browser",
+    "subtitle": "Use classic NLE shortcuts (I, O, Alt+X) to mark a highlight segment on your multi-track timeline and render only that range—without deleting the rest of your project.",
+    "sourceFormat": "Full Multi-Track Timeline Project",
+    "targetFormat": "Trimmed In/Out Highlight Export (MP4 / WebM)"
+  },
+  {
+    "path": "/guides/add-background-music-to-video-offline",
+    "routeType": "guides",
+    "slug": "add-background-music-to-video-offline",
+    "title": "Add Background Music to Video Offline in Your Browser (Free, No Upload) | ClipSafe",
+    "description": "Layer MP3, WAV, or M4A background music onto any video 100% offline in your browser—with multi-track volume balancing, audio fade-in/fade-out, waveform previews, and zero uploads.",
+    "h1": "Add Background Music to Video Offline in Your Browser",
+    "subtitle": "Mix MP3 or WAV soundtracks under your video clips with independent track volume, fade-in/out envelopes, and live waveforms—completely offline with zero uploads.",
+    "sourceFormat": "Video Clip + MP3 / WAV / AAC Music Track",
+    "targetFormat": "Mixed MP4 / WebM Video with Balanced Background Music"
+  },
+  {
+    "path": "/guides/blur-or-pixelate-video-privately-in-browser",
+    "routeType": "guides",
+    "slug": "blur-or-pixelate-video-privately-in-browser",
+    "title": "Blur or Pixelate Video Privately in Your Browser (Free, No Upload) | ClipSafe",
+    "description": "Blur sensitive faces, license plates, API keys, emails, or confidential screen recordings 100% locally in your browser with FFmpeg.wasm. Never upload unredacted private footage to a third-party server.",
+    "h1": "Blur or Pixelate Video Privately in Your Browser (Zero Uploads)",
+    "subtitle": "Redact sensitive footage, blur backgrounds, or soften screen recordings completely on-device—so unredacted video never leaves your computer.",
+    "sourceFormat": "Unredacted Video (Screen Recording / Camera Clip)",
+    "targetFormat": "Blurred or Pixelated MP4 (Zero Uploads)"
   }
 ]

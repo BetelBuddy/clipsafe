@@ -16,6 +16,9 @@ export const SHORTCUTS = [
   { keys: ['K'], action: 'Pause / Stop' },
   { keys: ['L'], action: 'Play forward (tap for speed)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['I'], action: 'Set In point at playhead (Editor)' },
+  { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
+  { keys: ['Alt', 'X'], action: 'Clear In/Out export range' },
   { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
@@ -23,7 +26,6 @@ export const SHORTCUTS = [
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
   { keys: ['Ctrl', 'A'], action: 'Select all clips' },
-  { keys: ['O'], action: 'Open file picker' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
@@ -165,6 +167,27 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // I — set In point at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'i' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.setInPoint(store.playhead);
+        return;
+      }
+
+      // O — set Out point at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'o' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.setOutPoint(store.playhead);
+        return;
+      }
+
+      // Alt+X — clear In/Out export range
+      if (e.altKey && !ctrl && key === 'x') {
+        e.preventDefault();
+        store.clearInOutRange();
+        return;
+      }
+
       // Shift+Delete/Backspace — ripple delete selected clip(s)
       if (e.shiftKey && !ctrl && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
         e.preventDefault();
@@ -283,16 +306,12 @@ export function useKeyboardShortcuts() {
       }
     }
 
-    // O or I — open file / import
-    if (singleCharShortcutsEnabled && (e.key === 'o' || e.key === 'O' || e.key === 'i' || e.key === 'I')) {
-      if (ctrl) return; // don't intercept Ctrl+I
+    // O or I — open file picker on non-editor routes
+    if (!isEditor && singleCharShortcutsEnabled && (key === 'o' || key === 'i')) {
+      if (ctrl || e.altKey) return; // don't intercept Ctrl+I / Alt+O
       e.preventDefault();
-      if (isEditor) {
-        useEditorStore.getState().triggerImport();
-      } else {
-        const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-        input?.click();
-      }
+      const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+      input?.click();
       return;
     }
 

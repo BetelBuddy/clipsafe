@@ -1,0 +1,83 @@
+{
+  "path": "/guides/blur-or-pixelate-video-privately-in-browser",
+  "routeType": "guides",
+  "slug": "blur-or-pixelate-video-privately-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur",
+  "ctaLabel": "Open Private Video Blur Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Video Editor",
+  "title": "Blur or Pixelate Video Privately in Your Browser (Free, No Upload) | ClipSafe",
+  "description": "Blur sensitive faces, license plates, API keys, emails, or confidential screen recordings 100% locally in your browser with FFmpeg.wasm. Never upload unredacted private footage to a third-party server.",
+  "h1": "Blur or Pixelate Video Privately in Your Browser (Zero Uploads)",
+  "subtitle": "Redact sensitive footage, blur backgrounds, or soften screen recordings completely on-device—so unredacted video never leaves your computer.",
+  "directAnswer": "ClipSafe lets you blur or pixelate sensitive video footage 100% locally in your browser via FFmpeg.wasm: open ClipSafe's Blur tool (/app/blur) or multi-track Editor (/editor), choose your blur strength or pixelation effect, preview locally, and export a clean MP4—without ever uploading your unredacted source video to an external server.",
+  "sourceFormat": "Unredacted Video (Screen Recording / Camera Clip)",
+  "targetFormat": "Blurred or Pixelated MP4 (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Redaction Privacy",
+      "from": "Uploading confidential footage containing passwords, faces, or PII to a cloud server just to blur it defeats the purpose of privacy",
+      "to": "100% client-side FFmpeg.wasm processing—unredacted pixels never leave your device's RAM"
+    },
+    {
+      "aspect": "Instant Local Preview & Control",
+      "from": "Wait for upload and remote re-encode before checking if sensitive text is unreadable",
+      "to": "Adjust blur intensity locally and verify the rendered output immediately before sharing"
+    },
+    {
+      "aspect": "Chain With Trim, Compress, or Editor",
+      "from": "Download and re-upload to separate sites to trim or compress for Slack/Discord",
+      "to": "Use 'Continue in Tool...' to trim, compress under 10 MB for Discord/Slack, or bring into the multi-track Editor in one click"
+    },
+    {
+      "aspect": "No Watermarks or Accounts",
+      "from": "Free cloud redaction tools stamp logos or cap resolution at 480p",
+      "to": "Full-resolution local exports with zero watermarks, no sign-up, and MIT open-source transparency"
+    }
+  ],
+  "pitfalls": [
+    "Always verify blurred text or license plates at 100% zoom before sharing—light Gaussian blur can sometimes leave large text partially legible.",
+    "Never upload unredacted internal demos or customer recordings to cloud blur sites when you can redact locally in your browser.",
+    "After blurring, use ClipSafe's Slack or Discord target-size compressor to shrink the redacted clip for instant team sharing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Blur tool or Editor",
+      "text": "Navigate to /app/blur for quick one-step blurring or /editor for multi-track visual filters and timeline redaction."
+    },
+    {
+      "name": "Load your sensitive video locally",
+      "text": "Select or drag-and-drop your MP4, MOV, or WebM file—it loads directly into local browser memory with zero network upload."
+    },
+    {
+      "name": "Adjust blur or pixelation strength",
+      "text": "Set the blur intensity until sensitive details are completely obscured while keeping the rest of your clip clear."
+    },
+    {
+      "name": "Render and download privately",
+      "text": "Export your redacted MP4 locally via FFmpeg.wasm, then optionally chain into Compress or Trim without ever touching a cloud server."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is local browser blurring safer than cloud video blur tools?",
+      "answer": "If you upload an unredacted video containing passwords, medical info, or private faces to a cloud blur site, that third-party server receives the unredacted original. ClipSafe processes everything inside your browser with zero uploads."
+    },
+    {
+      "question": "Does ClipSafe work offline for redacting confidential footage?",
+      "answer": "Yes. Once loaded or installed as a PWA, ClipSafe can blur, trim, and export videos completely offline on air-gapped networks."
+    },
+    {
+      "question": "Can I combine blurring with trimming or compressing for Slack?",
+      "answer": "Yes. After blurring in /app/blur, click 'Continue in Tool...' to pass the output directly into ClipSafe's Trim or Compress tools without re-uploading."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur",
+    "/editor",
+    "/no-upload",
+    "/compress/video-for-slack",
+    "/guides/trim-and-cut-mp4-without-re-encoding"
+  ]
+}

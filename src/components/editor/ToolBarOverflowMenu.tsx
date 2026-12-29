@@ -1,0 +1,242 @@
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from 'next-themes';
+import {
+  Undo2, Redo2, Magnet, Play, Pause, SkipBack, SkipForward,
+  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
+  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2,
+} from 'lucide-react';
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from '@/components/ui/dropdown-menu';
+import { useEditorStore } from '@/stores/editorStore';
+import { useLayoutStore } from '@/stores/layoutStore';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  prefetchKeyboardShortcutsModal,
+  prefetchMediaImportModal,
+  prefetchProjectsModal,
+  prefetchResetProjectDialog,
+} from './lazyPanels';
+
+export interface ToolBarOverflowMenuProps {
+  isCloudAiActive: boolean;
+  onTogglePlay: () => void;
+  onShowImportModal: () => void;
+  onShowProjectsModal: () => void;
+  onShowResetConfirm: () => void;
+  onShowShortcuts?: () => void;
+}
+
+export function ToolBarOverflowMenu({
+  isCloudAiActive,
+  onTogglePlay,
+  onShowImportModal,
+  onShowProjectsModal,
+  onShowResetConfirm,
+  onShowShortcuts,
+}: ToolBarOverflowMenuProps) {
+  const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
+
+  const {
+    undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
+    isPlaying, setPlayhead, splitClipAtPlayhead, zoom, setZoom,
+  } = useEditorStore(
+    useShallow((s) => ({
+      undo: s.undo,
+      redo: s.redo,
+      pastLength: s.past.length,
+      futureLength: s.future.length,
+      snapEnabled: s.snapEnabled,
+      toggleSnap: s.toggleSnap,
+      isPlaying: s.isPlaying,
+      setPlayhead: s.setPlayhead,
+      splitClipAtPlayhead: s.splitClipAtPlayhead,
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+    })),
+  );
+
+  const {
+    showMediaBin,
+    showProperties,
+    showCaptions,
+    toggleShowMediaBin,
+    toggleShowProperties,
+    toggleShowCaptions,
+    setActiveMobileTab,
+  } = useLayoutStore(
+    useShallow((s) => ({
+      showMediaBin: s.showMediaBin,
+      showProperties: s.showProperties,
+      showCaptions: s.showCaptions,
+      toggleShowMediaBin: s.toggleShowMediaBin,
+      toggleShowProperties: s.toggleShowProperties,
+      toggleShowCaptions: s.toggleShowCaptions,
+      setActiveMobileTab: s.setActiveMobileTab,
+    })),
+  );
+
+  return (
+    <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuLabel className="flex items-center justify-between text-xs">
+        <span>Editor Tools</span>
+        <span className="text-3xs font-normal text-muted-foreground">
+          {isCloudAiActive ? 'Cloud AI Active' : 'Local Only'}
+        </span>
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={onShowImportModal}
+        onPointerEnter={prefetchMediaImportModal}
+        onFocus={prefetchMediaImportModal}
+      >
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Import media
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={onTogglePlay}>
+        {isPlaying ? (
+          <Pause className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        ) : (
+          <Play className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        )}
+        {isPlaying ? 'Pause' : 'Play'}
+        <DropdownMenuShortcut>Space</DropdownMenuShortcut>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={undo} disabled={pastLength === 0}>
+        <Undo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Undo
+        <DropdownMenuShortcut>⌘Z</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={redo} disabled={futureLength === 0}>
+        <Redo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Redo
+        <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuCheckboxItem checked={snapEnabled} onCheckedChange={toggleSnap}>
+        <Magnet className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Snap to edges
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuItem onSelect={splitClipAtPlayhead}>
+        <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Split at playhead
+        <DropdownMenuShortcut>S</DropdownMenuShortcut>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}>
+        <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Skip back 5s
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setPlayhead(useEditorStore.getState().playhead + 5)}>
+        <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Skip forward 5s
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem onSelect={() => setZoom(Math.min(200, zoom + 20))}>
+        <ZoomIn className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Zoom in timeline
+        <DropdownMenuShortcut>{Math.round(zoom)}%</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setZoom(Math.max(20, zoom - 20))}>
+        <ZoomOut className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Zoom out timeline
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuCheckboxItem
+        checked={showProperties}
+        onCheckedChange={() => {
+          toggleShowProperties();
+          setActiveMobileTab('properties');
+        }}
+      >
+        <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Inspector panel
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuItem onSelect={() => setActiveMobileTab('tools')}>
+        <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Effects &amp; Tools
+      </DropdownMenuItem>
+      <DropdownMenuCheckboxItem
+        checked={showMediaBin}
+        onCheckedChange={() => {
+          toggleShowMediaBin();
+          setActiveMobileTab('media');
+        }}
+      >
+        <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Media bin
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        checked={showCaptions}
+        onCheckedChange={() => {
+          toggleShowCaptions();
+          setActiveMobileTab('captions');
+        }}
+      >
+        <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Captions panel
+      </DropdownMenuCheckboxItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={onShowProjectsModal}
+        onPointerEnter={prefetchProjectsModal}
+        onFocus={prefetchProjectsModal}
+      >
+        <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Projects
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onSelect={onShowResetConfirm}
+        onPointerEnter={prefetchResetProjectDialog}
+        onFocus={prefetchResetProjectDialog}
+      >
+        <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        New blank project
+      </DropdownMenuItem>
+      {onShowShortcuts && (
+        <DropdownMenuItem
+          onSelect={onShowShortcuts}
+          onPointerEnter={prefetchKeyboardShortcutsModal}
+          onFocus={prefetchKeyboardShortcutsModal}
+        >
+          <Keyboard className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Keyboard shortcuts
+          <DropdownMenuShortcut>?</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        {theme === 'dark' ? (
+          <Sun className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        ) : (
+          <Moon className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        )}
+        Switch to {theme === 'dark' ? 'light' : 'dark'} theme
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => navigate('/app')}>
+        <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        All Tools
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => navigate('/')}>
+        <Home className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Back to Home
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
+}

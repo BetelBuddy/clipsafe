@@ -1,5 +1,5 @@
 import { useState, useMemo, useId } from 'react';
-import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark } from 'lucide-react';
+import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,12 +34,14 @@ interface Props {
 export function ExportModal({ onClose }: Props) {
   const baseId = useId();
   const [showBatch, setShowBatch] = useState(false);
-  const { clips, mediaFiles, tracks, chapters, projectName, projectFps } = useEditorStore(
+  const { clips, mediaFiles, tracks, chapters, inPoint, outPoint, projectName, projectFps } = useEditorStore(
     useShallow((s) => ({
       clips: s.clips,
       mediaFiles: s.mediaFiles,
       tracks: s.tracks,
       chapters: s.chapters,
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
       projectName: s.projectName,
       projectFps: s.fps,
     }))
@@ -59,6 +61,8 @@ export function ExportModal({ onClose }: Props) {
   const [fps, setFps] = useState(projectFps || 30);
   const [resolution, setResolution] = useState('1920x1080');
   const [burnCaptions, setBurnCaptions] = useState(captions.length > 0);
+  const hasValidInOutRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
+  const [exportRangeOnly, setExportRangeOnly] = useState(hasValidInOutRange);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -87,10 +91,20 @@ export function ExportModal({ onClose }: Props) {
     setCrf(preset.crf);
   };
 
+  const activeInOutRange = useMemo(
+    () =>
+      hasValidInOutRange && exportRangeOnly && inPoint !== null && outPoint !== null
+        ? { start: inPoint, end: outPoint }
+        : null,
+    [hasValidInOutRange, exportRangeOnly, inPoint, outPoint],
+  );
+
   const exportOptions = useMemo(
     () => ({
       clips: clipList,
       tracks,
+      chapters,
+      inOutRange: activeInOutRange,
       format,
       quality,
       crf,
@@ -101,7 +115,7 @@ export function ExportModal({ onClose }: Props) {
       captionStyle,
       mediaDuration: media?.duration,
     }),
-    [clipList, tracks, format, quality, crf, fps, resolution, burnCaptions, captions, captionStyle, media],
+    [clipList, tracks, chapters, activeInOutRange, format, quality, crf, fps, resolution, burnCaptions, captions, captionStyle, media],
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
@@ -303,6 +317,35 @@ export function ExportModal({ onClose }: Props) {
               min={12}
               max={35}
               step={1}
+            />
+          </div>
+        )}
+
+        {/* Export In/Out Range Toggle */}
+        {hasValidInOutRange && inPoint !== null && outPoint !== null && (
+          <div
+            data-testid="export-in-out-range-row"
+            className="flex items-center justify-between gap-2 py-1.5 border-t border-border/60"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Scissors className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <Label
+                  htmlFor={`${baseId}-in-out-range`}
+                  className="text-xs font-medium block cursor-pointer"
+                >
+                  Export In/Out range only
+                </Label>
+                <span className="text-3xs text-muted-foreground font-mono">
+                  {inPoint.toFixed(2)}s – {outPoint.toFixed(2)}s ({(outPoint - inPoint).toFixed(2)}s trimmed)
+                </span>
+              </div>
+            </div>
+            <Switch
+              id={`${baseId}-in-out-range`}
+              checked={exportRangeOnly}
+              onCheckedChange={setExportRangeOnly}
+              aria-label="Export In/Out range only"
             />
           </div>
         )}

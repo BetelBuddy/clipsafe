@@ -12,7 +12,7 @@ ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video edit
 - **Zero-Key On-Device Whisper Auto-Captions & SRT**: Available by default in the Video Editor (`/editor`), Captions Pro (`/app/captions-pro`), and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
 - **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
 - **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in in both the Editor and standalone SmartCrop tool.
-- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, one-click Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
+- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, In/Out Export Range (`I`/`O`/`Alt+X`) for non-destructive highlight rendering, one-click Insert Freeze Frame (3s) at playhead, Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
 - **Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
 - **WCAG 2.2 AA Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI (24×24px interactive targets, skip-to-content landmarks, reduced-motion support, single-character shortcut toggle, route-level ErrorBoundary resilience) and ultra-lightweight offline PWA (~430 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
@@ -277,6 +277,22 @@ ClipSafe's Resize tool (/app/resize) scales 4K, 1440p, or non-standard videos to
 ### Loop a Video Online Without Watermarks (100% Private)
 URL: https://clipsafe-edit.vercel.app/guides/loop-video-online-without-watermark
 ClipSafe's Loop tool (/app/loop) repeats any MP4, MOV, or WebM clip seamlessly (2×, 3×, 5×, or custom counts) 100% locally in your browser using FFmpeg.wasm—with zero uploads and zero watermarks. Need custom pacing or transitions between repeats? Open the multi-track Editor (/editor) and press Ctrl/Cmd+D to duplicate clips end-to-end.
+
+### Create a Freeze Frame in Video Online (100% Private)
+URL: https://clipsafe-edit.vercel.app/guides/create-freeze-frame-in-video-online
+ClipSafe's multi-track browser video editor creates a freeze frame in one click: move the playhead to the exact frame you want to hold, click Freeze Frame (3s) in the preview transport bar, and ClipSafe captures a lossless PNG of that frame, splits the active video clip, ripples downstream clips on unlocked tracks by 3 seconds, and inserts the freeze-frame clip—fully undoable in a single step and 100% private with zero server uploads.
+
+### Export a Clip Section Using In/Out Range in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-clip-section-in-out-range-browser
+ClipSafe's multi-track browser video editor supports classic NLE In/Out range export: press I to mark your In point, press O to mark your Out point (or Alt+X to clear), and open Export with 'Export In/Out range only' enabled. ClipSafe slices and rebases video clips, audio tracks, text overlays, and captions to that exact range and renders locally via FFmpeg.wasm with zero uploads and without altering your full timeline.
+
+### Add Background Music to Video Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-background-music-to-video-offline
+ClipSafe lets you add background music to any video 100% offline in your browser: install or open ClipSafe's local-first PWA at /editor, drop your video and MP3/WAV music file onto separate timeline tracks, adjust clip volume and fade-in/fade-out curves in the Inspector, and export locally with FFmpeg.wasm—zero cloud uploads, no account, and zero watermarks.
+
+### Blur or Pixelate Video Privately in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/blur-or-pixelate-video-privately-in-browser
+ClipSafe lets you blur or pixelate sensitive video footage 100% locally in your browser via FFmpeg.wasm: open ClipSafe's Blur tool (/app/blur) or multi-track Editor (/editor), choose your blur strength or pixelation effect, preview locally, and export a clean MP4—without ever uploading your unredacted source video to an external server.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,4 +1,4 @@
-import { useRef, useCallback, useMemo, useState, useEffect, memo, type MouseEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useRef, useCallback, useMemo, useState, useEffect, memo, Suspense, type MouseEvent, type KeyboardEvent, type RefObject } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
   useEditorStore,
@@ -8,15 +8,22 @@ import {
   getNextClipColor,
 } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
+import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
-import { ClipKeyframeDiamonds } from './KeyframeTimeline';
-import { ClipWaveform } from './ClipWaveform';
-import { ChapterMarkerBar, CopyChaptersButton } from './ChapterMarkerBar';
+import {
+  LazyBeatMarkers,
+  LazyCaptionTrackRow,
+  LazyChapterMarkerBar,
+  LazyClipKeyframeDiamonds,
+  LazyClipWaveform,
+  LazyCopyChaptersButton,
+  LazyTransitionSeamDialog,
+} from './lazyPanels';
 import { cn } from '@/lib/utils';
 import {
   Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors,
-  Copy, Film, Captions, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
-  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine, Bookmark,
+  Copy, Film, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
+  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine, Bookmark, X,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -26,16 +33,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Slider } from '@/components/ui/slider';
-import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
-import { groupActiveCaptionWords } from '@/lib/subtitleUtils';
 import {
   clampTransitionDuration,
   getTransitionLabel,
   normalizeTransitionType,
-  TRANSITION_PRESETS,
 } from '@/lib/transitions';
-import { toast } from 'sonner';
 
 const TRACK_HEADER_WIDTH = 148;
 
@@ -50,9 +52,17 @@ function formatPlayheadTime(seconds: number): string {
 }
 
 export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
+  const { inPoint, outPoint } = useEditorStore(
+    useShallow((s) => ({
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+    })),
+  );
   const marks: number[] = [];
   const step = zoom < 25 ? 10 : zoom < 70 ? 5 : zoom < 180 ? 1 : 0.5;
   for (let t = 0; t <= duration; t += step) marks.push(Number(t.toFixed(2)));
+
+  const hasValidRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
 
   return (
     <div className="flex border-b border-border bg-muted/30 flex-shrink-0">
@@ -60,6 +70,41 @@ export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: num
         TIMELINE
       </div>
       <div className="h-6 relative flex-shrink-0" style={{ width: duration * zoom }}>
+        {hasValidRange && (
+          <div
+            data-testid="timeline-in-out-range"
+            aria-label={`Export range from ${formatPlayheadTime(inPoint)} to ${formatPlayheadTime(outPoint)}`}
+            className="absolute top-0 bottom-0 bg-primary/20 border-x-2 border-primary pointer-events-none z-10"
+            style={{
+              left: inPoint * zoom,
+              width: Math.max(2, (outPoint - inPoint) * zoom),
+            }}
+          />
+        )}
+        {inPoint !== null && (
+          <div
+            data-testid="timeline-in-marker"
+            title={`In point: ${formatPlayheadTime(inPoint)} (I)`}
+            className="absolute top-0 bottom-0 w-0.5 bg-primary pointer-events-none z-20"
+            style={{ left: inPoint * zoom }}
+          >
+            <span className="absolute top-0 left-0 px-1 rounded-br bg-primary text-primary-foreground text-[9px] font-bold leading-tight">
+              I
+            </span>
+          </div>
+        )}
+        {outPoint !== null && (
+          <div
+            data-testid="timeline-out-marker"
+            title={`Out point: ${formatPlayheadTime(outPoint)} (O)`}
+            className="absolute top-0 bottom-0 w-0.5 bg-primary pointer-events-none z-20"
+            style={{ left: outPoint * zoom }}
+          >
+            <span className="absolute top-0 right-0 px-1 rounded-bl bg-primary text-primary-foreground text-[9px] font-bold leading-tight">
+              O
+            </span>
+          </div>
+        )}
         {marks.map((t) => (
           <div key={t} className="absolute top-0 h-full flex flex-col items-start" style={{ left: t * zoom }}>
             <div className="w-px h-2 bg-border" />
@@ -163,6 +208,15 @@ export const TimelineClip = memo(function TimelineClip({
     requireAlt: true,
   });
 
+  const hasWaveform = useEditorStore((s) =>
+    clip
+      ? Boolean(s.mediaFiles.find((m) => m.id === clip.sourceFileId)?.waveform?.length)
+      : false,
+  );
+  const hasKeyframes = useKeyframeStore((s) =>
+    s.keyframes.some((k) => k.clipId === clipId),
+  );
+
   const handleClipKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -244,16 +298,18 @@ export const TimelineClip = memo(function TimelineClip({
           />
         )}
 
-        {/* Trim-aligned audio waveform visualization bars (render-isolated) */}
-        {clip.type !== 'text' && clip.type !== 'image' && clip.type !== 'overlay' && (
-          <ClipWaveform
-            sourceFileId={clip.sourceFileId}
-            trimStart={clip.trimStart}
-            clipDuration={clip.duration}
-            sourceDuration={clip.sourceDuration}
-            muted={muted || clip.volume === 0}
-            targetBars={Math.max(8, Math.min(48, Math.floor(width / 4)))}
-          />
+        {/* Trim-aligned audio waveform visualization bars (render-isolated, lazy-loaded) */}
+        {hasWaveform && clip.type !== 'text' && clip.type !== 'image' && clip.type !== 'overlay' && (
+          <Suspense fallback={null}>
+            <LazyClipWaveform
+              sourceFileId={clip.sourceFileId}
+              trimStart={clip.trimStart}
+              clipDuration={clip.duration}
+              sourceDuration={clip.sourceDuration}
+              muted={muted || clip.volume === 0}
+              targetBars={Math.max(8, Math.min(48, Math.floor(width / 4)))}
+            />
+          </Suspense>
         )}
 
         <div className="relative z-10 px-2.5 py-0.5 flex items-center gap-1 text-white drop-shadow pointer-events-none">
@@ -267,13 +323,17 @@ export const TimelineClip = memo(function TimelineClip({
           )}
         </div>
 
-        {/* Keyframe diamonds on clip */}
-        <ClipKeyframeDiamonds
-          clipId={clip.id}
-          clipStart={clip.startOnTimeline}
-          clipDuration={clip.duration}
-          zoom={zoom}
-        />
+        {/* Keyframe diamonds on clip (lazy-loaded only when clip has keyframes) */}
+        {hasKeyframes && (
+          <Suspense fallback={null}>
+            <LazyClipKeyframeDiamonds
+              clipId={clip.id}
+              clipStart={clip.startOnTimeline}
+              clipDuration={clip.duration}
+              zoom={zoom}
+            />
+          </Suspense>
+        )}
       </div>
 
       {showHandles && (
@@ -503,67 +563,16 @@ const TrackTransitionSeams = memo(function TrackTransitionSeams({
               {seam.transitionType && <span>{seam.duration.toFixed(1)}s</span>}
             </button>
             {isOpen && (
-              <div
-                role="dialog"
-                aria-label="Clip transition settings"
-                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-60 p-3 space-y-2.5 rounded-md border border-border bg-popover text-popover-foreground shadow-lg"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">Clip Transition</span>
-                  {seam.transitionType && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-1.5 text-3xs text-destructive hover:text-destructive"
-                      onClick={() => {
-                        setClipTransition(seam.rightClipId, 'in', undefined);
-                        setClipTransition(seam.leftClipId, 'out', undefined);
-                      }}
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-1">
-                  {TRANSITION_PRESETS.slice(0, 8).map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => setClipTransition(seam.rightClipId, 'in', preset.id, seam.duration)}
-                      className={cn(
-                        'px-2 py-1 rounded text-3xs text-left border transition-colors truncate',
-                        seam.transitionType === preset.id
-                          ? 'bg-primary text-primary-foreground border-primary'
-                          : 'border-border hover:bg-accent text-foreground',
-                      )}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                {seam.transitionType && (
-                  <div className="space-y-1 pt-1 border-t border-border">
-                    <div className="flex items-center justify-between text-3xs text-muted-foreground">
-                      <span>Duration</span>
-                      <span className="font-mono">
-                        {seam.duration.toFixed(2)}s (max {seam.maxDuration.toFixed(2)}s)
-                      </span>
-                    </div>
-                    <Slider
-                      aria-label="Transition duration"
-                      value={[seam.duration]}
-                      min={Math.min(0.1, seam.maxDuration)}
-                      max={seam.maxDuration}
-                      step={0.05}
-                      onValueChange={([v]) =>
-                        setClipTransition(seam.rightClipId, 'in', seam.transitionType, v)
-                      }
-                    />
-                  </div>
-                )}
-              </div>
+              <Suspense fallback={null}>
+                <LazyTransitionSeamDialog
+                  leftClipId={seam.leftClipId}
+                  rightClipId={seam.rightClipId}
+                  transitionType={seam.transitionType}
+                  duration={seam.duration}
+                  maxDuration={seam.maxDuration}
+                  onSetTransition={setClipTransition}
+                />
+              </Suspense>
             )}
           </div>
         );
@@ -928,95 +937,6 @@ export const TrackRow = memo(function TrackRow({
   );
 });
 
-/* ───── Caption Track Block - MEMOIZED LEAF ───── */
-const CaptionTrackBlock = memo(function CaptionTrackBlock({
-  block,
-  zoom,
-}: {
-  block: { text: string; start: number; end: number };
-  zoom: number;
-}) {
-  const isActive = useEditorStore((s) => s.playhead >= block.start && s.playhead <= block.end);
-  const setPlayhead = useEditorStore((s) => s.setPlayhead);
-  const left = block.start * zoom;
-  const width = Math.max((block.end - block.start) * zoom, 10);
-
-  return (
-    <button
-      type="button"
-      onClick={() => setPlayhead(block.start)}
-      className={cn(
-        'absolute top-1 bottom-1 rounded text-3xs font-medium overflow-hidden select-none px-1.5 flex items-center text-left',
-        isActive
-          ? 'bg-cyan-500/35 ring-1 ring-cyan-400 text-foreground'
-          : 'bg-cyan-500/15 text-foreground/80 hover:bg-cyan-500/25',
-      )}
-      style={{ left, width }}
-      title={block.text}
-    >
-      <span className="truncate">{block.text}</span>
-    </button>
-  );
-});
-
-/* ───── Caption Track Row ───── */
-export const CaptionTrackRow = memo(function CaptionTrackRow({ zoom }: { zoom: number; duration?: number }) {
-  const segments = useCaptionsStore((s) => s.segments);
-
-  const captionBlocks = useMemo(() => {
-    return groupActiveCaptionWords(segments, { maxGapSeconds: 0.5, maxWordsPerGroup: 10 }).map(
-      (group) => ({
-        text: group.map((cw) => cw.text).join(' '),
-        start: group[0].start,
-        end: group[group.length - 1].end,
-      }),
-    );
-  }, [segments]);
-
-  if (segments.length === 0) return null;
-
-  return (
-    <div className="flex border-b border-border" style={{ height: 34 }}>
-      <div className="flex-shrink-0 border-r border-border flex items-center gap-1.5 px-2 bg-card/90" style={{ width: TRACK_HEADER_WIDTH }}>
-        <Captions className="w-3 h-3 text-cyan-400" aria-hidden="true" />
-        <span className="text-3xs font-semibold text-muted-foreground">Captions</span>
-      </div>
-      <div className="flex-1 relative bg-muted/10">
-        {captionBlocks.map((block, i) => (
-          <CaptionTrackBlock key={i} block={block} zoom={zoom} />
-        ))}
-      </div>
-    </div>
-  );
-});
-
-/* ───── Beat Markers Display ───── */
-function BeatMarkers({ zoom }: { zoom: number }) {
-  const beatMarkers = useEditorStore((s) => s.beatMarkers);
-  const bpm = useEditorStore((s) => s.bpm);
-
-  if (beatMarkers.length === 0) return null;
-
-  return (
-    <>
-      <div className="absolute top-7 left-2 z-30 flex items-center gap-1 bg-accent/80 px-1.5 py-0.5 rounded text-3xs font-mono text-accent-foreground">
-        <Music className="w-3 h-3" aria-hidden="true" />
-        {bpm} BPM
-      </div>
-      {beatMarkers.map((beat, i) => (
-        <div
-          key={i}
-          className="absolute top-6 bottom-0 w-px pointer-events-none z-10"
-          style={{
-            left: TRACK_HEADER_WIDTH + beat.time * zoom,
-            backgroundColor: `hsl(var(--primary) / ${0.3 + beat.strength * 0.5})`,
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
 /* ───── Playhead Cursor Leaf ───── */
 export const PlayheadCursor = memo(function PlayheadCursor({
   scrollRef,
@@ -1143,6 +1063,7 @@ export function Timeline() {
     selectedClipId, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
+    hasChapters, hasBeatMarkers, inPoint, outPoint, clearInOutRange,
   } = useEditorStore(
     useShallow((s) => ({
       tracks: s.tracks,
@@ -1168,8 +1089,14 @@ export function Timeline() {
       trimClipEdge: s.trimClipEdge,
       moveClipToAdjacentTrack: s.moveClipToAdjacentTrack,
       announce: s.announce,
+      hasChapters: s.chapters.length > 0,
+      hasBeatMarkers: s.beatMarkers.length > 0,
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+      clearInOutRange: s.clearInOutRange,
     }))
   );
+  const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const snapListenerRef = useRef<((time: number | null) => void) | null>(null);
 
@@ -1238,22 +1165,11 @@ export function Timeline() {
       }
 
       if (e.dataTransfer.files.length > 0) {
-        const mediaInputs: File[] = [];
-        for (const file of Array.from(e.dataTransfer.files)) {
-          if (isSubtitleFile(file)) {
-            const segs = parseSubtitleText(await file.text());
-            if (segs.length > 0) {
-              useCaptionsStore.getState().setSegments(segs, 'dropped-sub');
-              toast.success(`Imported captions from ${file.name}`);
-            }
-          } else {
-            mediaInputs.push(file);
-          }
-        }
-        if (mediaInputs.length > 0) {
-          const mediaList = await buildMediaFiles(mediaInputs);
-          importMediaBatchToTimeline(mediaList);
-        }
+        const { importEditorFiles } = await import('@/lib/editorFileImport');
+        await importEditorFiles(e.dataTransfer.files, {
+          importMediaBatchToTimeline,
+          subtitleSource: 'dropped-sub',
+        });
       }
     },
     [zoom, tracks, addTrack, addClip, importMediaBatchToTimeline],
@@ -1313,7 +1229,35 @@ export function Timeline() {
           <Bookmark className="w-3 h-3 text-amber-500" aria-hidden="true" /> + Chapter
         </Button>
 
-        <CopyChaptersButton compact />
+        {hasChapters && (
+          <Suspense fallback={null}>
+            <LazyCopyChaptersButton compact />
+          </Suspense>
+        )}
+
+        {(inPoint !== null || outPoint !== null) && (
+          <div
+            data-testid="timeline-in-out-badge"
+            className="inline-flex items-center gap-1 pl-2 pr-0.5 h-6 rounded bg-primary/15 border border-primary/30 text-3xs font-mono text-primary flex-shrink-0"
+          >
+            <span>
+              {inPoint !== null && outPoint !== null && outPoint > inPoint
+                ? `In/Out ${(outPoint - inPoint).toFixed(1)}s`
+                : inPoint !== null
+                  ? `In ${inPoint.toFixed(1)}s`
+                  : `Out ${(outPoint ?? 0).toFixed(1)}s`}
+            </span>
+            <button
+              type="button"
+              onClick={clearInOutRange}
+              aria-label="Clear In/Out"
+              title="Clear In/Out range (Alt+X)"
+              className="min-h-[24px] min-w-[24px] h-6 px-1 inline-flex items-center justify-center rounded hover:bg-primary/20 text-primary transition-colors"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <div className="w-px h-4 bg-border mx-0.5" />
 
@@ -1433,7 +1377,11 @@ export function Timeline() {
         <div style={{ width: Math.max(duration * zoom + TRACK_HEADER_WIDTH, 900), minHeight: '100%' }} className="relative">
           <div onClick={handleRulerClick} className="cursor-crosshair sticky top-0 z-20">
             <TimeRuler zoom={zoom} duration={duration} />
-            <ChapterMarkerBar zoom={zoom} duration={duration} />
+            {hasChapters && (
+              <Suspense fallback={null}>
+                <LazyChapterMarkerBar zoom={zoom} duration={duration} />
+              </Suspense>
+            )}
           </div>
 
           {tracks.map((track, idx) => (
@@ -1448,10 +1396,18 @@ export function Timeline() {
             />
           ))}
 
-          <CaptionTrackRow zoom={zoom} />
+          {hasCaptions && (
+            <Suspense fallback={null}>
+              <LazyCaptionTrackRow zoom={zoom} />
+            </Suspense>
+          )}
 
           {/* Beat Markers */}
-          <BeatMarkers zoom={zoom} />
+          {hasBeatMarkers && (
+            <Suspense fallback={null}>
+              <LazyBeatMarkers zoom={zoom} />
+            </Suspense>
+          )}
 
           {/* Snap guide line (isolated leaf) */}
           <SnapGuideLine zoom={zoom} subscribe={subscribeSnapLine} />

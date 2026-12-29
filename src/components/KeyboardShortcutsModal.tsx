@@ -24,7 +24,7 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: Props) {
               Single-character shortcuts
             </Label>
             <p className="text-2xs text-muted-foreground">
-              Disable unmodified keys (J, K, L, M, S, O, ,, ., 1–8, Space, ?) to avoid conflicts with speech input.
+              Disable unmodified keys (I, O, J, K, L, M, S, ,, ., 1–8, Space, ?) to avoid conflicts with speech input.
             </p>
           </div>
           <Switch

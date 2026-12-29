@@ -36,6 +36,8 @@ function isBlankDefaultWorkspace(): boolean {
     captions.length === 0 &&
     editor.beatMarkers.length === 0 &&
     editor.chapters.length === 0 &&
+    editor.inPoint === null &&
+    editor.outPoint === null &&
     editor.bpm === 0
   );
 }
@@ -74,6 +76,8 @@ export function useDraftAutosave() {
           bpm: latest.bpm,
           rippleMode: latest.rippleMode,
           chapters: latest.chapters,
+          inPoint: latest.inPoint,
+          outPoint: latest.outPoint,
           updatedAt: now,
         },
         latest.mediaFiles,
@@ -194,7 +198,9 @@ export function useDraftAutosave() {
         state.beatMarkers !== prevState.beatMarkers ||
         state.bpm !== prevState.bpm ||
         state.rippleMode !== prevState.rippleMode ||
-        state.chapters !== prevState.chapters;
+        state.chapters !== prevState.chapters ||
+        state.inPoint !== prevState.inPoint ||
+        state.outPoint !== prevState.outPoint;
 
       if (!persistedChanged) return;
       scheduleAutosave();

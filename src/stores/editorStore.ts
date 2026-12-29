@@ -13,6 +13,7 @@ import {
   sortChapters,
   type TimelineChapter,
 } from '@/lib/chapters';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 
 export type { TimelineChapter };
 
@@ -135,6 +136,8 @@ export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
   chapters?: TimelineChapter[];
+  inPoint?: number | null;
+  outPoint?: number | null;
   description: string;
 }
 
@@ -148,6 +151,8 @@ export interface SerializableProjectState {
   tracks: Track[];
   clips: Record<string, Clip>;
   chapters?: TimelineChapter[];
+  inPoint?: number | null;
+  outPoint?: number | null;
   duration: number;
   playhead?: number;
   zoom?: number;
@@ -187,6 +192,9 @@ interface EditorState {
   rippleMode: boolean;
   // Named timeline chapter markers
   chapters: TimelineChapter[];
+  // In/Out export range markers (seconds, null when unset)
+  inPoint: number | null;
+  outPoint: number | null;
   // Accessibility live region
   liveAnnouncement: string;
   lastSavedAt: number | null;
@@ -226,6 +234,7 @@ interface EditorState {
   selectAdjacentClip: (direction: 'prev' | 'next') => void;
   announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
+  insertFreezeFrame: (file: File, blobUrl: string, durationSec?: number) => string | null;
   detachAudioFromClip: (clipId: string) => string | null;
   duplicateClip: (clipId: string) => string | null;
   duplicateSelected: () => void;
@@ -273,6 +282,10 @@ interface EditorState {
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
   removeChapter: (id: string) => void;
   clearChapters: () => void;
+  // In/Out export range
+  setInPoint: (time: number | null) => void;
+  setOutPoint: (time: number | null) => void;
+  clearInOutRange: () => void;
   // Persistence
   setLastSavedAt: (ts: number | null) => void;
   hydrateProject: (data: SerializableProjectState, mediaFiles: MediaFile[], projectId?: string) => void;
@@ -318,7 +331,7 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
@@ -326,6 +339,8 @@ function buildHistoryState(
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
     chapters: cloneChapters(s.chapters),
+    inPoint: s.inPoint,
+    outPoint: s.outPoint,
     description: desc,
   };
   const nextHistory = [...s.past, snapshot];
@@ -423,6 +438,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   bpm: 0,
   rippleMode: false,
   chapters: [],
+  inPoint: null,
+  outPoint: null,
   liveAnnouncement: '',
   lastSavedAt: null,
 
@@ -1236,6 +1253,191 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }));
   },
 
+  insertFreezeFrame: (file, blobUrl, durationSec = 3) => {
+    const safeUrl = toSafeBlobUrl(blobUrl);
+    if (!safeUrl || !file) return null;
+
+    const safeDuration = Number.isFinite(durationSec)
+      ? Math.max(0.1, Math.min(60, Number(durationSec.toFixed(3))))
+      : 3;
+
+    const state = get();
+    const playhead = Math.max(0, Number(state.playhead.toFixed(3)));
+    const trackById = new Map(state.tracks.map((t) => [t.id, t]));
+
+    // Identify active video/image clip under playhead (prefer selected clip if it intersects)
+    const isVisualClip = (c: Clip) => c.type !== 'audio' && c.type !== 'text';
+    const intersectsPlayhead = (c: Clip) =>
+      playhead >= c.startOnTimeline && playhead <= c.startOnTimeline + c.duration;
+
+    let activeClip: Clip | undefined;
+    if (state.selection.length === 1) {
+      const sel = state.clips[state.selection[0]];
+      if (sel && isVisualClip(sel) && intersectsPlayhead(sel)) {
+        activeClip = sel;
+      }
+    }
+    if (!activeClip) {
+      for (const track of state.tracks) {
+        if (track.type !== 'video') continue;
+        const found = Object.values(state.clips).find(
+          (c) => c.trackId === track.id && isVisualClip(c) && intersectsPlayhead(c),
+        );
+        if (found) {
+          activeClip = found;
+          break;
+        }
+      }
+    }
+
+    if (activeClip) {
+      const activeTrack = trackById.get(activeClip.trackId);
+      if (activeTrack?.locked) {
+        set({ liveAnnouncement: `Track ${activeTrack.label} is locked` });
+        return null;
+      }
+    } else {
+      // Check if all existing video tracks are locked
+      const videoTracks = state.tracks.filter((t) => t.type === 'video');
+      if (videoTracks.length > 0 && videoTracks.every((t) => t.locked)) {
+        set({ liveAnnouncement: 'All video tracks are locked' });
+        return null;
+      }
+    }
+
+    const mediaId = genId();
+    const freezeClipId = genId();
+
+    set((s) => {
+      const historyPatch = buildHistoryState(s, 'Insert freeze frame');
+      const nextTracks = cloneTracks(s.tracks);
+      const nextTrackMap = new Map(nextTracks.map((t) => [t.id, t]));
+
+      let targetTrack = activeClip
+        ? nextTrackMap.get(activeClip.trackId)
+        : nextTracks.find((t) => t.type === 'video' && !t.locked);
+
+      if (!targetTrack) {
+        const count = nextTracks.filter((t) => t.type === 'video').length + 1;
+        targetTrack = {
+          id: genId(),
+          type: 'video',
+          label: `${defaultTrackPrefix('video')}${count}`,
+          muted: false,
+          solo: false,
+          locked: false,
+          visible: true,
+          height: defaultTrackHeight('video'),
+        };
+        nextTracks.push(targetTrack);
+        nextTrackMap.set(targetTrack.id, targetTrack);
+      }
+
+      const sourceMedia = activeClip
+        ? s.mediaFiles.find((m) => m.id === activeClip.sourceFileId)
+        : undefined;
+      const dims = ASPECT_RATIO_DIMENSIONS[s.aspectRatio];
+      const freezeMedia: MediaFile = {
+        id: mediaId,
+        file,
+        url: safeUrl,
+        name: file.name || `freeze-frame-${playhead.toFixed(2)}s.png`,
+        duration: safeDuration,
+        width: sourceMedia?.width || dims.width,
+        height: sourceMedia?.height || dims.height,
+        size: file.size || 0,
+        type: 'image',
+        addedAt: Date.now(),
+        thumbnailUrl: safeUrl,
+      };
+
+      const nextClips = cloneClips(s.clips);
+      const strictlyInsideActive =
+        activeClip !== undefined &&
+        playhead > activeClip.startOnTimeline + 0.05 &&
+        playhead < activeClip.startOnTimeline + activeClip.duration - 0.05;
+
+      // Shift all downstream clips on unlocked tracks by +safeDuration
+      for (const [id, c] of Object.entries(nextClips)) {
+        if (activeClip && id === activeClip.id && strictlyInsideActive) continue;
+        const tr = nextTrackMap.get(c.trackId);
+        if (tr?.locked) continue;
+        if (c.startOnTimeline >= playhead - 0.001) {
+          c.startOnTimeline = Number((c.startOnTimeline + safeDuration).toFixed(3));
+        }
+      }
+
+      if (activeClip && strictlyInsideActive) {
+        const currentActive = nextClips[activeClip.id];
+        if (currentActive) {
+          const relSplit = Number((playhead - currentActive.startOnTimeline).toFixed(3));
+          const speed = clampClipSpeed(currentActive.speed);
+          const sourceSplitOffset = Number((relSplit * speed).toFixed(3));
+          const leftClip: Clip = {
+            ...currentActive,
+            duration: relSplit,
+            trimEnd: Number((currentActive.trimStart + sourceSplitOffset).toFixed(3)),
+          };
+          const rightClipId = genId();
+          const rightClip: Clip = {
+            ...currentActive,
+            id: rightClipId,
+            startOnTimeline: Number((playhead + safeDuration).toFixed(3)),
+            trimStart: Number((currentActive.trimStart + sourceSplitOffset).toFixed(3)),
+            duration: Number((currentActive.duration - relSplit).toFixed(3)),
+            filters: currentActive.filters.map((f) => ({
+              ...f,
+              id: genId(),
+              params: { ...f.params },
+            })),
+            transform: currentActive.transform ? { ...currentActive.transform } : undefined,
+            textContent: currentActive.textContent ? { ...currentActive.textContent } : undefined,
+          };
+          nextClips[currentActive.id] = leftClip;
+          nextClips[rightClipId] = rightClip;
+        }
+      }
+
+      const freezeClip: Clip = {
+        id: freezeClipId,
+        trackId: targetTrack.id,
+        type: 'image',
+        sourceFileId: mediaId,
+        sourceFileName: freezeMedia.name,
+        startOnTimeline: playhead,
+        trimStart: 0,
+        trimEnd: safeDuration,
+        duration: safeDuration,
+        sourceDuration: safeDuration,
+        filters: [],
+        color: getNextClipColor(),
+        label: 'Freeze Frame',
+        opacity: 1,
+        volume: 0,
+        muted: true,
+        speed: 1,
+      };
+      nextClips[freezeClipId] = freezeClip;
+
+      const maxEnd = Object.values(nextClips).reduce(
+        (max, c) => Math.max(max, c.startOnTimeline + c.duration),
+        0,
+      );
+
+      return {
+        ...(historyPatch ?? {}),
+        tracks: nextTracks,
+        mediaFiles: [...s.mediaFiles, freezeMedia],
+        clips: nextClips,
+        selection: [freezeClipId],
+        duration: Math.max(s.duration, maxEnd + 10),
+        liveAnnouncement: `Inserted ${safeDuration}s freeze frame at ${playhead.toFixed(2)}s`,
+      };
+    });
+
+    return freezeClipId;
+  },
+
   detachAudioFromClip: (clipId) => {
     const state = get();
     const clip = state.clips[clipId];
@@ -1577,6 +1779,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
         chapters: cloneChapters(s.chapters),
+        inPoint: s.inPoint,
+        outPoint: s.outPoint,
         description: desc,
       },
     };
@@ -1588,7 +1792,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (
       JSON.stringify(tx.tracks) === JSON.stringify(s.tracks) &&
       JSON.stringify(tx.clips) === JSON.stringify(s.clips) &&
-      JSON.stringify(tx.chapters ?? []) === JSON.stringify(s.chapters)
+      JSON.stringify(tx.chapters ?? []) === JSON.stringify(s.chapters) &&
+      (tx.inPoint ?? null) === s.inPoint &&
+      (tx.outPoint ?? null) === s.outPoint
     ) {
       return { activeHistoryTransaction: null };
     }
@@ -1613,6 +1819,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       chapters: cloneChapters(s.chapters),
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
       description: previous.description,
     };
     const nextPast = stack.slice(0, -1);
@@ -1623,10 +1831,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
+    const restoredInPoint = previous.inPoint !== undefined ? previous.inPoint : s.inPoint;
+    const restoredOutPoint = previous.outPoint !== undefined ? previous.outPoint : s.outPoint;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
       chapters: restoredChapters,
+      inPoint: restoredInPoint,
+      outPoint: restoredOutPoint,
       history: nextPast,
       past: nextPast,
       future: nextFuture,
@@ -1644,6 +1856,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
       chapters: cloneChapters(s.chapters),
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
       description: next.description,
     };
     const basePast = s.past.length > 0 ? s.past : s.history;
@@ -1654,10 +1868,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
+    const restoredInPoint = next.inPoint !== undefined ? next.inPoint : s.inPoint;
+    const restoredOutPoint = next.outPoint !== undefined ? next.outPoint : s.outPoint;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
       chapters: restoredChapters,
+      inPoint: restoredInPoint,
+      outPoint: restoredOutPoint,
       history: nextPast,
       past: nextPast,
       future: restFuture,
@@ -1689,6 +1907,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: draft.bpm,
       rippleMode: draft.rippleMode,
       chapters: [],
+      inPoint: null,
+      outPoint: null,
       selection: [],
       isPlaying: false,
       history: [],
@@ -1794,6 +2014,65 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  setInPoint: (time) => {
+    const s = get();
+    if (time === null) {
+      if (s.inPoint === null) return;
+      s.pushHistory('Clear In point');
+      set({
+        inPoint: null,
+        liveAnnouncement: 'Cleared In point',
+      });
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const maxDur = Number.isFinite(s.duration) && s.duration > 0 ? s.duration : 0;
+    const clamped = Math.max(0, Math.min(maxDur, Number(time.toFixed(3))));
+    const nextOut = s.outPoint !== null && clamped >= s.outPoint ? null : s.outPoint;
+    if (s.inPoint === clamped && s.outPoint === nextOut) return;
+    s.pushHistory('Set In point');
+    set({
+      inPoint: clamped,
+      outPoint: nextOut,
+      liveAnnouncement: `Set In point at ${formatChapterTimestamp(clamped)}`,
+    });
+  },
+
+  setOutPoint: (time) => {
+    const s = get();
+    if (time === null) {
+      if (s.outPoint === null) return;
+      s.pushHistory('Clear Out point');
+      set({
+        outPoint: null,
+        liveAnnouncement: 'Cleared Out point',
+      });
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const maxDur = Number.isFinite(s.duration) && s.duration > 0 ? s.duration : 0;
+    const clamped = Math.max(0, Math.min(maxDur, Number(time.toFixed(3))));
+    const nextIn = s.inPoint !== null && clamped <= s.inPoint ? null : s.inPoint;
+    if (s.outPoint === clamped && s.inPoint === nextIn) return;
+    s.pushHistory('Set Out point');
+    set({
+      inPoint: nextIn,
+      outPoint: clamped,
+      liveAnnouncement: `Set Out point at ${formatChapterTimestamp(clamped)}`,
+    });
+  },
+
+  clearInOutRange: () => {
+    const s = get();
+    if (s.inPoint === null && s.outPoint === null) return;
+    s.pushHistory('Clear In/Out range');
+    set({
+      inPoint: null,
+      outPoint: null,
+      liveAnnouncement: 'Cleared In/Out export range',
+    });
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
@@ -1804,6 +2083,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
     }
     const targetId = projectId ?? get().activeProjectId ?? get().projectId;
+    const hydratedDuration = data.duration || 60;
+    const rawIn = typeof data.inPoint === 'number' && Number.isFinite(data.inPoint)
+      ? Math.max(0, Math.min(hydratedDuration, Number(data.inPoint.toFixed(3))))
+      : null;
+    const rawOut = typeof data.outPoint === 'number' && Number.isFinite(data.outPoint)
+      ? Math.max(0, Math.min(hydratedDuration, Number(data.outPoint.toFixed(3))))
+      : null;
+    const hydratedInPoint = rawIn;
+    const hydratedOutPoint =
+      rawOut !== null && (hydratedInPoint === null || rawOut > hydratedInPoint) ? rawOut : null;
     set({
       projectId: targetId,
       activeProjectId: targetId,
@@ -1812,13 +2101,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       fps: data.fps || 30,
       tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
       clips: data.clips || {},
-      duration: data.duration || 60,
+      duration: hydratedDuration,
       playhead: typeof data.playhead === 'number' ? data.playhead : 0,
       zoom: typeof data.zoom === 'number' ? data.zoom : 80,
       beatMarkers: Array.isArray(data.beatMarkers) ? data.beatMarkers : [],
       bpm: typeof data.bpm === 'number' ? data.bpm : 0,
       rippleMode: Boolean(data.rippleMode),
       chapters: Array.isArray(data.chapters) ? sortChapters(data.chapters) : [],
+      inPoint: hydratedInPoint,
+      outPoint: hydratedOutPoint,
       mediaFiles,
       selection: [],
       isPlaying: false,
@@ -1864,6 +2155,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: 0,
       rippleMode: false,
       chapters: [],
+      inPoint: null,
+      outPoint: null,
       saveStatus: 'idle',
       hasUnsavedChanges: false,
       lastSavedAt: null,

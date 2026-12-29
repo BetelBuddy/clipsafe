@@ -12,12 +12,12 @@ import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import {
   Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
-  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2, Camera,
+  Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2, Camera, Snowflake,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
-import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   buildClipVisualEffects,
   clampMediaPlaybackRate,
@@ -290,6 +290,7 @@ export function PreviewPlayer() {
   const [editingTextDraft, setEditingTextDraft] = useState('');
   const [loadingSample, setLoadingSample] = useState(false);
   const [capturingSnapshot, setCapturingSnapshot] = useState(false);
+  const [insertingFreezeFrame, setInsertingFreezeFrame] = useState(false);
   const [snapshotStatus, setSnapshotStatus] = useState('');
 
   const handleTrySampleVideo = useCallback(async () => {
@@ -297,6 +298,7 @@ export function PreviewPlayer() {
     setLoadingSample(true);
     try {
       const { generateSampleVideoFile } = await import('@/lib/sampleMedia');
+      const { buildMediaFiles } = await import('@/lib/mediaImport');
       const sampleFile = await generateSampleVideoFile();
       const mediaList = await buildMediaFiles([sampleFile]);
       importMediaBatchToTimeline(mediaList);
@@ -606,25 +608,11 @@ export function PreviewPlayer() {
   const handleImportFiles = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return;
-      const mediaInputs: File[] = [];
-      for (const file of Array.from(files)) {
-        if (isSubtitleFile(file)) {
-          const text = await file.text();
-          const segs = parseSubtitleText(text);
-          if (segs.length > 0) {
-            useCaptionsStore.getState().setSegments(segs, 'imported-subtitle');
-            toast.success(`Imported captions from ${file.name}`);
-          } else {
-            toast.error(`Could not parse subtitles in ${file.name}`);
-          }
-        } else {
-          mediaInputs.push(file);
-        }
-      }
-      if (mediaInputs.length > 0) {
-        const mediaList = await buildMediaFiles(mediaInputs);
-        importMediaBatchToTimeline(mediaList);
-      }
+      const { importEditorFiles } = await import('@/lib/editorFileImport');
+      await importEditorFiles(files, {
+        importMediaBatchToTimeline,
+        subtitleSource: 'imported-subtitle',
+      });
     },
     [importMediaBatchToTimeline],
   );
@@ -812,6 +800,79 @@ export function PreviewPlayer() {
       setCapturingSnapshot(false);
     }
   }, [capturingSnapshot, primaryVisualClip]);
+
+  const primaryVisualTrackLocked = useMemo(() => {
+    if (!primaryVisualClip) return false;
+    return Boolean(tracks.find((t) => t.id === primaryVisualClip.trackId)?.locked);
+  }, [primaryVisualClip, tracks]);
+
+  const canInsertFreezeFrame = Boolean(
+    primaryVisualClip &&
+      primaryVisualClip.type !== 'audio' &&
+      primaryVisualClip.type !== 'text' &&
+      !primaryVisualTrackLocked &&
+      !isMediaFileOffline(mediaFiles.find((m) => m.id === primaryVisualClip.sourceFileId)),
+  );
+
+  const handleInsertFreezeFrame = useCallback(async () => {
+    if (insertingFreezeFrame) return;
+    if (!primaryVisualClip || primaryVisualTrackLocked) {
+      const msg = primaryVisualTrackLocked
+        ? 'Unlock the active video track before inserting a freeze frame'
+        : 'Move the playhead over an active video frame to insert a freeze frame';
+      setSnapshotStatus(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setInsertingFreezeFrame(true);
+    try {
+      const activeVideoEl = videoElsRef.current.get(primaryVisualClip.id) ?? fallbackVideoRef.current;
+      const { captureVideoFrameToPngBlob, formatSnapshotTimecode } = await import('@/lib/frameSnapshot');
+      const blob = await captureVideoFrameToPngBlob(activeVideoEl, {
+        filter: activeVideoEl?.style.filter || undefined,
+      });
+
+      if (!blob) {
+        const msg = 'No active video frame available for freeze frame';
+        setSnapshotStatus(msg);
+        toast.error(msg);
+        return;
+      }
+
+      const state = useEditorStore.getState();
+      const tc = formatSnapshotTimecode(state.playhead);
+      const filename = `${state.projectName || 'clipsafe'}-freeze-${tc}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+      const rawUrl = URL.createObjectURL(file);
+      const safeUrl = toSafeBlobUrl(rawUrl);
+      if (!safeUrl) {
+        URL.revokeObjectURL(rawUrl);
+        const msg = 'Could not create safe URL for freeze frame';
+        setSnapshotStatus(msg);
+        toast.error(msg);
+        return;
+      }
+
+      const insertedId = state.insertFreezeFrame(file, safeUrl, 3);
+      if (insertedId) {
+        const msg = `Inserted 3s freeze frame at ${tc}`;
+        setSnapshotStatus(msg);
+        toast.success(msg);
+      } else {
+        URL.revokeObjectURL(rawUrl);
+        const msg = 'Could not insert freeze frame (track may be locked)';
+        setSnapshotStatus(msg);
+        toast.error(msg);
+      }
+    } catch {
+      const msg = 'Failed to insert freeze frame';
+      setSnapshotStatus(msg);
+      toast.error(msg);
+    } finally {
+      setInsertingFreezeFrame(false);
+    }
+  }, [insertingFreezeFrame, primaryVisualClip, primaryVisualTrackLocked]);
 
   const showBlackFrame =
     hasClips &&
@@ -1311,6 +1372,24 @@ export function PreviewPlayer() {
             >
               <Camera className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 min-h-[24px] px-1.5 text-3xs gap-1"
+              aria-label="Freeze Frame (3s)"
+              title={
+                primaryVisualTrackLocked
+                  ? 'Unlock track to insert freeze frame'
+                  : 'Insert 3-second freeze frame at playhead'
+              }
+              disabled={!canInsertFreezeFrame || insertingFreezeFrame}
+              onClick={() => void handleInsertFreezeFrame()}
+            >
+              <Snowflake className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Freeze Frame (3s)</span>
+            </Button>
 
             <IconButton variant="ghost" className="h-7 w-7" aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>
               {isFullscreen ? <Minimize className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize className="w-3.5 h-3.5" aria-hidden="true" />}

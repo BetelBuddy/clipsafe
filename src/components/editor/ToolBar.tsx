@@ -1,39 +1,21 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Link, useNavigate } from 'react-router-dom';
-import { useTheme } from 'next-themes';
+import { Link } from 'react-router-dom';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAiStore, getActiveCloudProviders } from '@/stores/aiStore';
-import { useLayoutStore } from '@/stores/layoutStore';
 import {
   Undo2, Redo2, Download, Magnet, Play, Pause, SkipBack, SkipForward,
-  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
+  Scissors, Upload, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
-  ZoomIn, ZoomOut, ChevronDown, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2,
+  ChevronDown, FolderOpen, Grid2x2,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -41,13 +23,16 @@ import {
   LazyExportModal,
   LazyMediaImportModal,
   LazyProjectsModal,
+  LazyResetProjectDialog,
+  LazyToolBarOverflowMenu,
   prefetchExportModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
   prefetchProjectsModal,
+  prefetchResetProjectDialog,
+  prefetchToolBarOverflowMenu,
 } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
-import { buildMediaFiles, isSubtitleFile, parseSubtitleText } from '@/lib/mediaImport';
 import { clearProjectFromIndexedDB } from '@/lib/projectPersistence';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -55,14 +40,11 @@ import { toast } from 'sonner';
 const COMPACT_TOOLBAR_REM_THRESHOLD = 68;
 
 export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
-  const { theme, setTheme } = useTheme();
-  const navigate = useNavigate();
   const {
     undo, redo, past, future, snapEnabled, toggleSnap,
     isPlaying, setPlaying, setPlayhead, playbackRate, setPlaybackRate,
     projectId, projectName, setProjectName, splitClipAtPlayhead,
     importMediaBatchToTimeline, saveStatus, resetProject,
-    zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -83,27 +65,6 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
       saveStatus: s.saveStatus,
       resetProject: s.resetProject,
-      zoom: s.zoom,
-      setZoom: s.setZoom,
-    }))
-  );
-  const {
-    showMediaBin,
-    showProperties,
-    showCaptions,
-    toggleShowMediaBin,
-    toggleShowProperties,
-    toggleShowCaptions,
-    setActiveMobileTab,
-  } = useLayoutStore(
-    useShallow((s) => ({
-      showMediaBin: s.showMediaBin,
-      showProperties: s.showProperties,
-      showCaptions: s.showCaptions,
-      toggleShowMediaBin: s.toggleShowMediaBin,
-      toggleShowProperties: s.toggleShowProperties,
-      toggleShowCaptions: s.toggleShowCaptions,
-      setActiveMobileTab: s.setActiveMobileTab,
     }))
   );
   const { chatConsent, transcriptionConsent } = useAiStore(
@@ -119,6 +80,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [showImportModal, setShowImportModal] = useState(false);
   const [showProjectsModal, setShowProjectsModal] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [overflowOpen, setOverflowOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -153,22 +115,11 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const handleImport = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return;
-      const mediaInputs: File[] = [];
-      for (const file of Array.from(files)) {
-        if (isSubtitleFile(file)) {
-          const segs = parseSubtitleText(await file.text());
-          if (segs.length > 0) {
-            useCaptionsStore.getState().setSegments(segs, 'imported-sub');
-            toast.success(`Imported captions from ${file.name}`);
-          }
-        } else {
-          mediaInputs.push(file);
-        }
-      }
-      if (mediaInputs.length > 0) {
-        const mediaList = await buildMediaFiles(mediaInputs);
-        importMediaBatchToTimeline(mediaList);
-      }
+      const { importEditorFiles } = await import('@/lib/editorFileImport');
+      await importEditorFiles(files, {
+        importMediaBatchToTimeline,
+        subtitleSource: 'imported-sub',
+      });
     },
     [importMediaBatchToTimeline],
   );
@@ -432,7 +383,14 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton variant="ghost" className="h-7 w-7" onClick={() => setShowResetConfirm(true)} aria-label="New project">
+                <IconButton
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onClick={() => setShowResetConfirm(true)}
+                  onPointerEnter={prefetchResetProjectDialog}
+                  onFocus={prefetchResetProjectDialog}
+                  aria-label="New project"
+                >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 </IconButton>
               </TooltipTrigger>
@@ -460,169 +418,31 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
             <ThemeToggle className="h-7 w-7" iconClassName="h-3.5 w-3.5" />
           </div>
 
-          {/* Overflow More Menu (Visible on narrow or zoomed viewports) */}
-          <DropdownMenu>
+          {/* Overflow More Menu (Visible on narrow or zoomed viewports, lazy-loaded on open) */}
+          <DropdownMenu open={overflowOpen} onOpenChange={setOverflowOpen}>
             <DropdownMenuTrigger asChild>
               <IconButton
                 variant="ghost"
                 className={cn('h-7 w-7 shrink-0', isCompact ? 'inline-flex' : 'inline-flex xl:hidden')}
                 aria-label="More editor tools"
+                onPointerEnter={prefetchToolBarOverflowMenu}
+                onFocus={prefetchToolBarOverflowMenu}
               >
                 <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
               </IconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="flex items-center justify-between text-xs">
-                <span>Editor Tools</span>
-                <span className="text-3xs font-normal text-muted-foreground">
-                  {isCloudAiActive ? 'Cloud AI Active' : 'Local Only'}
-                </span>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onSelect={() => setShowImportModal(true)}
-                onPointerEnter={prefetchMediaImportModal}
-                onFocus={prefetchMediaImportModal}
-              >
-                <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Import media
-                <DropdownMenuShortcut>I</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={handleTogglePlay}>
-                {isPlaying ? (
-                  <Pause className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                ) : (
-                  <Play className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                )}
-                {isPlaying ? 'Pause' : 'Play'}
-                <DropdownMenuShortcut>Space</DropdownMenuShortcut>
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onSelect={undo} disabled={past.length === 0}>
-                <Undo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Undo
-                <DropdownMenuShortcut>⌘Z</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={redo} disabled={future.length === 0}>
-                <Redo2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Redo
-                <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuCheckboxItem checked={snapEnabled} onCheckedChange={toggleSnap}>
-                <Magnet className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Snap to edges
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuItem onSelect={splitClipAtPlayhead}>
-                <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Split at playhead
-                <DropdownMenuShortcut>S</DropdownMenuShortcut>
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onSelect={() => setPlayhead(Math.max(0, useEditorStore.getState().playhead - 5))}>
-                <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Skip back 5s
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setPlayhead(useEditorStore.getState().playhead + 5)}>
-                <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Skip forward 5s
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onSelect={() => setZoom(Math.min(200, zoom + 20))}>
-                <ZoomIn className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Zoom in timeline
-                <DropdownMenuShortcut>{Math.round(zoom)}%</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setZoom(Math.max(20, zoom - 20))}>
-                <ZoomOut className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Zoom out timeline
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuCheckboxItem
-                checked={showProperties}
-                onCheckedChange={() => {
-                  toggleShowProperties();
-                  setActiveMobileTab('properties');
-                }}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Inspector panel
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuItem onSelect={() => setActiveMobileTab('tools')}>
-                <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Effects &amp; Tools
-              </DropdownMenuItem>
-              <DropdownMenuCheckboxItem
-                checked={showMediaBin}
-                onCheckedChange={() => {
-                  toggleShowMediaBin();
-                  setActiveMobileTab('media');
-                }}
-              >
-                <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Media bin
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={showCaptions}
-                onCheckedChange={() => {
-                  toggleShowCaptions();
-                  setActiveMobileTab('captions');
-                }}
-              >
-                <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Captions panel
-              </DropdownMenuCheckboxItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onSelect={() => setShowProjectsModal(true)}
-                onPointerEnter={prefetchProjectsModal}
-                onFocus={prefetchProjectsModal}
-              >
-                <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Projects
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setShowResetConfirm(true)}>
-                <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                New blank project
-              </DropdownMenuItem>
-              {onShowShortcuts && (
-                <DropdownMenuItem
-                  onSelect={onShowShortcuts}
-                  onPointerEnter={prefetchKeyboardShortcutsModal}
-                  onFocus={prefetchKeyboardShortcutsModal}
-                >
-                  <Keyboard className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                  Keyboard shortcuts
-                  <DropdownMenuShortcut>?</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-                {theme === 'dark' ? (
-                  <Sun className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                )}
-                Switch to {theme === 'dark' ? 'light' : 'dark'} theme
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate('/app')}>
-                <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                All Tools
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate('/')}>
-                <Home className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
-                Back to Home
-              </DropdownMenuItem>
-            </DropdownMenuContent>
+            {overflowOpen && (
+              <Suspense fallback={null}>
+                <LazyToolBarOverflowMenu
+                  isCloudAiActive={isCloudAiActive}
+                  onTogglePlay={handleTogglePlay}
+                  onShowImportModal={() => setShowImportModal(true)}
+                  onShowProjectsModal={() => setShowProjectsModal(true)}
+                  onShowResetConfirm={() => setShowResetConfirm(true)}
+                  onShowShortcuts={onShowShortcuts}
+                />
+              </Suspense>
+            )}
           </DropdownMenu>
 
           {/* Export (Pinned right edge) */}
@@ -655,22 +475,15 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
           <LazyProjectsModal open={showProjectsModal} onOpenChange={setShowProjectsModal} />
         </LazyPanelBoundary>
       )}
-      <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Start a new blank project?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently clear the current timeline, media bin, captions, keyframes, and locally saved draft.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { void handleConfirmResetProject(); }}>
-              Start Blank Project
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {showResetConfirm && (
+        <LazyPanelBoundary panelName="New Project" modal onClose={() => setShowResetConfirm(false)}>
+          <LazyResetProjectDialog
+            open={showResetConfirm}
+            onOpenChange={setShowResetConfirm}
+            onConfirm={() => { void handleConfirmResetProject(); }}
+          />
+        </LazyPanelBoundary>
+      )}
     </>
   );
 }

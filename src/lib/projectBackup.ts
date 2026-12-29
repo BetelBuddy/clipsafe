@@ -66,6 +66,8 @@ export interface ProjectBackupV1 {
   bpm: number;
   rippleMode: boolean;
   chapters: TimelineChapter[];
+  inPoint: number | null;
+  outPoint: number | null;
   keyframes: Keyframe[];
   captions: CaptionSegment[];
   captionSourceClipId: string | null;
@@ -85,6 +87,8 @@ export interface ProjectBackupInput {
   bpm?: number;
   rippleMode?: boolean;
   chapters?: TimelineChapter[];
+  inPoint?: number | null;
+  outPoint?: number | null;
   keyframes?: Keyframe[];
   captions?: CaptionSegment[];
   captionSourceClipId?: string | null;
@@ -200,6 +204,14 @@ export function serializeProjectBackup(project: ProjectBackupInput): string {
           })),
         )
       : [],
+    inPoint:
+      typeof project.inPoint === 'number' && Number.isFinite(project.inPoint) && project.inPoint >= 0
+        ? Math.min(MAX_CHAPTER_TIME_SECONDS, Number(project.inPoint.toFixed(3)))
+        : null,
+    outPoint:
+      typeof project.outPoint === 'number' && Number.isFinite(project.outPoint) && project.outPoint >= 0
+        ? Math.min(MAX_CHAPTER_TIME_SECONDS, Number(project.outPoint.toFixed(3)))
+        : null,
     keyframes: Array.isArray(project.keyframes) ? project.keyframes : [],
     captions: Array.isArray(project.captions) ? project.captions : [],
     captionSourceClipId: typeof project.captionSourceClipId === 'string' ? project.captionSourceClipId : null,
@@ -392,6 +404,35 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
   const captionSourceClipId =
     typeof sanitized.captionSourceClipId === 'string' ? sanitized.captionSourceClipId : null;
 
+  let inPoint: number | null = null;
+  if (sanitized.inPoint !== undefined && sanitized.inPoint !== null) {
+    if (
+      typeof sanitized.inPoint !== 'number' ||
+      !Number.isFinite(sanitized.inPoint) ||
+      sanitized.inPoint < 0 ||
+      sanitized.inPoint > MAX_CHAPTER_TIME_SECONDS
+    ) {
+      throw new Error('Project backup has an invalid "inPoint" value.');
+    }
+    inPoint = Number(sanitized.inPoint.toFixed(3));
+  }
+
+  let outPoint: number | null = null;
+  if (sanitized.outPoint !== undefined && sanitized.outPoint !== null) {
+    if (
+      typeof sanitized.outPoint !== 'number' ||
+      !Number.isFinite(sanitized.outPoint) ||
+      sanitized.outPoint < 0 ||
+      sanitized.outPoint > MAX_CHAPTER_TIME_SECONDS
+    ) {
+      throw new Error('Project backup has an invalid "outPoint" value.');
+    }
+    outPoint = Number(sanitized.outPoint.toFixed(3));
+  }
+  if (inPoint !== null && outPoint !== null && outPoint <= inPoint) {
+    outPoint = null;
+  }
+
   if (sanitized.mediaManifest !== undefined && !Array.isArray(sanitized.mediaManifest)) {
     throw new Error('Project backup "mediaManifest" must be an array.');
   }
@@ -435,6 +476,8 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
     bpm,
     rippleMode,
     chapters,
+    inPoint,
+    outPoint,
     keyframes,
     captions,
     captionSourceClipId,
@@ -470,6 +513,8 @@ export async function exportProjectBackup(
           bpm: loaded.state.bpm,
           rippleMode: loaded.state.rippleMode,
           chapters: loaded.state.chapters,
+          inPoint: loaded.state.inPoint ?? null,
+          outPoint: loaded.state.outPoint ?? null,
           keyframes: loaded.keyframes,
           captions: loaded.captions,
           captionSourceClipId: loaded.captionSourceClipId,
@@ -505,6 +550,8 @@ export async function exportProjectBackup(
       bpm: editor.bpm,
       rippleMode: editor.rippleMode,
       chapters: editor.chapters,
+      inPoint: editor.inPoint,
+      outPoint: editor.outPoint,
       keyframes,
       captions: captions.segments,
       captionSourceClipId: captions.sourceClipId,
@@ -564,6 +611,8 @@ export async function importProjectBackupToIndexedDB(
     bpm: backup.bpm,
     rippleMode: backup.rippleMode,
     chapters: backup.chapters,
+    inPoint: backup.inPoint,
+    outPoint: backup.outPoint,
     updatedAt: Date.now(),
   };
 
