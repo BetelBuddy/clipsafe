@@ -1,0 +1,73 @@
+{
+  "path": "/guides/make-slow-motion-video-in-browser-free",
+  "routeType": "guides",
+  "slug": "make-slow-motion-video-in-browser-free",
+  "toolKind": "cta",
+  "ctaPath": "/app/speed-change",
+  "ctaLabel": "Open Speed Change Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Make Slow-Motion Video in Browser Free (0.25x–0.5x, No Upload) | ClipSafe",
+  "description": "Slow down MP4, MOV, and WebM videos to 0.25x or 0.5x directly in your browser using local FFmpeg.wasm setpts and chained atempo audio filters—with proportional timeline duration scaling, zero uploads, and no watermarks.",
+  "h1": "Make Slow-Motion Video in Your Browser Free (No Upload)",
+  "subtitle": "Create smooth 0.25x or 0.5x slow-motion clips with pitch-preserved chained audio tempo and live output duration readouts—100% locally.",
+  "directAnswer": "ClipSafe lets you make slow-motion videos (0.25x or 0.5x) directly in your browser without uploading footage. Open Speed Change (/app/speed-change) to click the 0.5x Slow-Mo preset with a live projected output duration readout, or select any clip in the Multi-Track Editor (/editor) and use Inspector → Speed Presets (0.25x–4x), which proportionally rescales timeline clip duration and chains FFmpeg atempo filters automatically.",
+  "sourceFormat": "Standard MP4 / MOV / WebM Video (30–60 fps)",
+  "targetFormat": "Slow-Motion MP4 / WebM with Synced Chained Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Extreme Slow-Mo Audio Sync",
+      "from": "Tools that fail or mute audio below 0.5x because FFmpeg's single atempo stage only accepts 0.5–2.0",
+      "to": "Automatic multi-stage chained atempo filters (e.g., 0.25x → atempo=0.5,atempo=0.5000) keeping audio aligned"
+    },
+    {
+      "aspect": "Timeline Duration Accuracy",
+      "from": "Editors that leave slowed clips truncated on the timeline after changing playback speed",
+      "to": "Proportional timeline duration recalculation in one undoable step whenever speed presets are clicked"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Uploading private sports, family, or action footage to cloud servers with watermarked free tiers",
+      "to": "100% local FFmpeg.wasm execution in your browser—zero uploads, zero accounts, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Slowing 30 fps footage to 0.25x produces an effective 7.5 fps look; whenever possible, shoot at 60 fps or 120 fps for silky slow motion, or enable frame blending in Slow Motion (/app/slow-motion).",
+    "Slowing a clip down lengthens its output duration (for example, a 30-second clip at 0.5x becomes 1:00)—check ClipSafe's live Output duration readout before exporting.",
+    "Always lock finished tracks in the Multi-Track Editor so accidental speed or trim edits cannot shift downstream clips."
+  ],
+  "howTo": [
+    {
+      "name": "Open Speed Change or Multi-Track Editor",
+      "text": "Visit /app/speed-change for a fast single-clip slowdown, or /editor to slow down individual clips on a multi-track timeline."
+    },
+    {
+      "name": "Click a one-click Slow-Mo preset",
+      "text": "Click 0.5x Slow-Mo (or 0.25x in the Editor Inspector) and verify the projected output duration readout immediately."
+    },
+    {
+      "name": "Export locally with chained audio tempo",
+      "text": "Click Apply Speed Change or Export to render your slow-motion MP4/WebM locally via FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does 0.25x slow motion keep audio synchronized without FFmpeg errors?",
+      "answer": "Yes. FFmpeg's atempo filter only accepts values between 0.5 and 2.0 per stage, so ClipSafe automatically chains two 0.5 stages (atempo=0.5,atempo=0.5000) for 0.25x playback."
+    },
+    {
+      "question": "Does changing clip speed in the Editor automatically adjust clip length on the timeline?",
+      "answer": "Yes. Selecting any speed preset (0.25x to 4x) in the Inspector proportionally rescales the clip's timeline duration and total timeline length in a single undoable snapshot."
+    },
+    {
+      "question": "Are my videos uploaded to a server when making slow motion?",
+      "answer": "Never. All video decoding, setpts/atempo filtering, and encoding run 100% inside your browser using local FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/speed-change",
+    "/app/slow-motion",
+    "/editor",
+    "/guides/create-timelapse-or-hyperlapse-video-offline"
+  ]
+}

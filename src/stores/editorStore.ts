@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import { calculateRescaledClipDuration } from '@/lib/speedUtils';
 import {
   clampTransitionDuration,
   DEFAULT_TRANSITION_DURATION,
@@ -268,6 +269,8 @@ interface EditorState {
   removeClip: (id: string) => void;
   rippleDeleteClip: (id: string) => void;
   rippleDeleteSelected: () => void;
+  closeGapBeforeClip: (clipId: string) => boolean;
+  closeAllGapsOnTrack: (trackId: string) => boolean;
   moveClip: (id: string, newStart: number, newTrackId?: string, recordHistory?: HistoryOption) => void;
   trimClipLeft: (id: string, newStart: number, recordHistory?: HistoryOption) => void;
   trimClipRight: (id: string, newDuration: number, recordHistory?: HistoryOption) => void;
@@ -1132,6 +1135,93 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
       return { clips: nextClips, selection: s.selection.filter((x) => x !== id) };
     });
+  },
+
+  closeGapBeforeClip: (clipId) => {
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip) return false;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const sameTrackClips = Object.values(state.clips)
+      .filter((c) => c.trackId === clip.trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+
+    const idx = sameTrackClips.findIndex((c) => c.id === clipId);
+    if (idx === -1) return false;
+
+    const prevEnd =
+      idx === 0
+        ? 0
+        : sameTrackClips
+            .slice(0, idx)
+            .reduce((maxEnd, c) => Math.max(maxEnd, c.startOnTimeline + c.duration), 0);
+
+    const gap = clip.startOnTimeline - prevEnd;
+    if (gap < 0.001) return false;
+
+    const downstreamIds = new Set(sameTrackClips.slice(idx).map((c) => c.id));
+    state.pushHistory('Close gap');
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [cid, c] of Object.entries(s.clips)) {
+        const nextClip = downstreamIds.has(cid)
+          ? { ...c, startOnTimeline: Math.max(0, Number((c.startOnTimeline - gap).toFixed(3))) }
+          : c;
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+      return {
+        clips: nextClips,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+      };
+    });
+    return true;
+  },
+
+  closeAllGapsOnTrack: (trackId) => {
+    const state = get();
+    const track = state.tracks.find((t) => t.id === trackId);
+    if (!track || track.locked) return false;
+
+    const trackClips = Object.values(state.clips)
+      .filter((c) => c.trackId === trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+
+    if (trackClips.length === 0) return false;
+
+    const nextStarts = new Map<string, number>();
+    let cursor = 0;
+    let changed = false;
+    for (const c of trackClips) {
+      const targetStart = Number(cursor.toFixed(3));
+      if (Math.abs(c.startOnTimeline - targetStart) >= 0.001) {
+        changed = true;
+      }
+      nextStarts.set(c.id, targetStart);
+      cursor += c.duration;
+    }
+
+    if (!changed) return false;
+
+    state.pushHistory(`Close all gaps on ${track.label}`);
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [cid, c] of Object.entries(s.clips)) {
+        const packedStart = nextStarts.get(cid);
+        const nextClip = packedStart !== undefined ? { ...c, startOnTimeline: packedStart } : c;
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+      return {
+        clips: nextClips,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+      };
+    });
+    return true;
   },
 
   rippleDeleteSelected: () => {
@@ -2259,12 +2349,32 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   setClipSpeed: (clipId, speed) => {
     const safeSpeed = clampClipSpeed(speed);
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip) return;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return;
+
+    const currentSpeed = clampClipSpeed(clip.speed);
+    if (Math.abs(safeSpeed - currentSpeed) < 1e-6) return;
+
+    const nextDuration = calculateRescaledClipDuration(clip.duration, currentSpeed, safeSpeed);
+    state.pushHistory(`Set speed to ${safeSpeed}x`);
     set((s) => {
-      const clip = s.clips[clipId];
-      if (!clip) return s;
-      const track = s.tracks.find((t) => t.id === clip.trackId);
-      if (track?.locked) return s;
-      return { clips: { ...s.clips, [clipId]: { ...clip, speed: safeSpeed } } };
+      const current = s.clips[clipId];
+      if (!current) return s;
+      const nextClips: Record<string, Clip> = {
+        ...s.clips,
+        [clipId]: { ...current, speed: safeSpeed, duration: nextDuration },
+      };
+      const maxEnd = Object.values(nextClips).reduce(
+        (max, c) => Math.max(max, c.startOnTimeline + c.duration),
+        0,
+      );
+      return {
+        clips: nextClips,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+      };
     });
   },
 

@@ -7,6 +7,7 @@ import {
   sanitizeColor,
   validateTimeRange,
 } from '@/lib/ffmpegHelpers';
+import { buildAtempoFilterChain, formatCompactDuration } from '@/lib/speedUtils';
 import {
   buildVideoFilterArgs,
   OUTPUT_FORMAT_PARAM,
@@ -432,17 +433,23 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: '0.25× Ultra Slow', values: { speed: 0.25, keepAudio: true } },
-      { label: '0.5× Half Speed', values: { speed: 0.5, keepAudio: true } },
-      { label: '1.5× Fast', values: { speed: 1.5, keepAudio: true } },
-      { label: '2× Double', values: { speed: 2, keepAudio: true } },
-      { label: '4× Hyperlapse', values: { speed: 4, keepAudio: false } },
+      { label: '0.5x Slow-Mo', description: 'Half-speed smooth slow motion with synced audio', values: { speed: 0.5, keepAudio: true } },
+      { label: '1.25x Crisp', description: 'Slightly brisker pace for tutorials and demos', values: { speed: 1.25, keepAudio: true } },
+      { label: '1.5x Fast', description: 'Fast playback with pitch-preserved audio', values: { speed: 1.5, keepAudio: true } },
+      { label: '2x Timelapse', description: 'Double-speed timelapse with synced audio', values: { speed: 2, keepAudio: true } },
+      { label: '4x Hyperlapse', description: '4× fast-forward hyperlapse (muted by default)', values: { speed: 4, keepAudio: false } },
     ],
+    getLiveStatus: (p, ctx) => {
+      if (!ctx.duration || !Number.isFinite(ctx.duration) || ctx.duration <= 0) return null;
+      const speed = clampNum(p.speed, 1.5, 0.25, 8, 3);
+      const outDuration = Math.max(0.1, ctx.duration / speed);
+      return `Output duration: ${formatCompactDuration(outDuration)} (from ${formatCompactDuration(ctx.duration)} at ${speed}x)`;
+    },
     buildArgs: (p, ext) => {
       const speed = clampNum(p.speed, 1.5, 0.25, 8, 3);
       const pts = (1 / speed).toFixed(5);
       const vf = withEvenDimensions(`setpts=${pts}*PTS`);
-      const af = buildAtempoChain(speed);
+      const af = buildAtempoFilterChain(speed, { max: 8 }) || 'atempo=1.0';
       return buildVideoFilterArgs(vf, p, ext, {
         audioArgs: p.keepAudio ? ['-af', af] : undefined,
         prefix: 'speed',

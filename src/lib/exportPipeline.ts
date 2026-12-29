@@ -2,6 +2,7 @@ import type { Clip, FilterConfig, AspectRatio, Track, TimelineChapter } from '@/
 import type { CaptionSegment } from '@/stores/captionsStore';
 import { type CaptionStyle } from '@/lib/captionStyles';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import { buildAtempoFilterChain } from '@/lib/speedUtils';
 import { FFMPEG_FONTS_DIR } from '@/lib/ffmpeg';
 import {
   ASS_PLAY_RES_X,
@@ -24,8 +25,6 @@ import {
 } from '@/lib/transitions';
 
 export { colorToAss, escapeAssText, formatAssTimestamp };
-
-const MAX_ATEMPO_ITERATIONS = 8;
 
 export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mp3' | 'wav' | 'mov';
 export type FramingMode = 'auto-reframe' | 'center-crop' | 'letterbox';
@@ -697,19 +696,8 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
       audioFilters.push('volume=0.00');
     } else {
       if (clip && clip.speed !== 1) {
-        let speed = clampClipSpeed(clip.speed);
-        let iterations = 0;
-        while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
-          audioFilters.push('atempo=2.0');
-          speed /= 2.0;
-          iterations++;
-        }
-        while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
-          audioFilters.push('atempo=0.5');
-          speed *= 2.0;
-          iterations++;
-        }
-        if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
+        const atempoChain = buildAtempoFilterChain(clampClipSpeed(clip.speed));
+        if (atempoChain) audioFilters.push(atempoChain);
       }
       const trackVolume = clip ? getTrackVolumeForExport(trackMap.get(clip.trackId)) : 1;
       const effectiveAudioVolume = clip ? sanitizeNumber(clip.volume * trackVolume, 1, 0, 20) : 1;
@@ -819,20 +807,8 @@ export function buildExportArgs(options: ExportOptions): ExportBuildResult {
 
   if (!primaryAudioMuted) {
     if (clip && clipSpeed !== 1) {
-      // atempo only supports 0.5-2.0, chain for extreme values with a defensive iteration cap
-      let speed = clipSpeed;
-      let iterations = 0;
-      while (speed > 2.0 && iterations < MAX_ATEMPO_ITERATIONS) {
-        audioFilters.push('atempo=2.0');
-        speed /= 2.0;
-        iterations++;
-      }
-      while (speed < 0.5 && iterations < MAX_ATEMPO_ITERATIONS) {
-        audioFilters.push('atempo=0.5');
-        speed *= 2.0;
-        iterations++;
-      }
-      if (speed !== 1.0) audioFilters.push(`atempo=${speed.toFixed(4)}`);
+      const atempoChain = buildAtempoFilterChain(clipSpeed);
+      if (atempoChain) audioFilters.push(atempoChain);
     }
 
     if (clip && Math.abs(safeVolume - 1) > 0.001) {

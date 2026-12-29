@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import { parseTimecodeInput } from '@/lib/frameSnapshot';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import { SPEED_PRESETS } from '@/lib/speedUtils';
 import { TEXT_PRESETS as QUICK_TEXT_PRESETS } from '@/lib/textPresets';
 import {
   COLOR_PRESETS,
@@ -246,6 +247,7 @@ export function PropertiesPanel() {
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
+    closeGapBeforeClip, closeAllGapsOnTrack,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -271,6 +273,8 @@ export function PropertiesPanel() {
       copyClipAttributes: s.copyClipAttributes,
       pasteClipAttributes: s.pasteClipAttributes,
       applyTextPresetToClip: s.applyTextPresetToClip,
+      closeGapBeforeClip: s.closeGapBeforeClip,
+      closeAllGapsOnTrack: s.closeAllGapsOnTrack,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
@@ -932,10 +936,105 @@ export function PropertiesPanel() {
               </div>
             );
           })()}
-          <div>
-            <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block mb-1">Speed: {(selectedClip.speed ?? 1).toFixed(2)}×</Label>
-            <Slider disabled={isLocked} aria-labelledby={`${baseId}-speed`} aria-valuetext={`${(selectedClip.speed ?? 1).toFixed(2)}x`} value={[(selectedClip.speed ?? 1) * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />
-          </div>
+          {(() => {
+            const sameTrackClips = Object.values(clips)
+              .filter((c) => c.trackId === selectedClip.trackId)
+              .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+            const selectedIdx = sameTrackClips.findIndex((c) => c.id === clipId);
+            const prevEnd =
+              selectedIdx <= 0
+                ? 0
+                : sameTrackClips
+                    .slice(0, selectedIdx)
+                    .reduce((maxEnd, c) => Math.max(maxEnd, c.startOnTimeline + c.duration), 0);
+            const hasGapBeforeSelected = selectedClip.startOnTimeline - prevEnd >= 0.001;
+            let trackCursor = 0;
+            let hasAnyGapOnTrack = false;
+            for (const c of sameTrackClips) {
+              if (Math.abs(c.startOnTimeline - trackCursor) >= 0.001) {
+                hasAnyGapOnTrack = true;
+                break;
+              }
+              trackCursor += c.duration;
+            }
+            const isSpeedPresetEligible =
+              selectedClip.type !== 'text' && selectedClip.type !== 'image';
+            const currentSpeed = clampClipSpeed(selectedClip.speed);
+
+            return (
+              <div className="space-y-2.5">
+                <div className="space-y-1.5">
+                  <Label id={`${baseId}-speed`} className="text-3xs font-normal text-muted-foreground block">Speed: {currentSpeed.toFixed(2)}×</Label>
+                  {isSpeedPresetEligible && (
+                    <div
+                      role="group"
+                      aria-label="Speed presets"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {SPEED_PRESETS.map((preset) => {
+                        const isActive = Math.abs(currentSpeed - preset) < 0.01;
+                        return (
+                          <Button
+                            key={preset}
+                            type="button"
+                            variant={isActive ? 'default' : 'outline'}
+                            size="sm"
+                            disabled={isLocked}
+                            aria-pressed={isActive}
+                            data-testid={`speed-preset-${preset}`}
+                            className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                            onClick={() => setClipSpeed(clipId, preset)}
+                          >
+                            {`${preset}x`}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <Slider disabled={isLocked} aria-labelledby={`${baseId}-speed`} aria-valuetext={`${currentSpeed.toFixed(2)}x`} value={[currentSpeed * 100]} onValueChange={([v]) => setClipSpeed(clipId, v / 100)} min={25} max={400} step={5} />
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Timeline gap cleanup"
+                  className="flex flex-wrap items-center gap-1 pt-1"
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isLocked || !hasGapBeforeSelected}
+                    data-testid="close-gap-btn"
+                    title="Shift this clip and downstream clips left to remove the gap before it"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => {
+                      if (closeGapBeforeClip(clipId)) {
+                        toast.success('Closed gap before clip');
+                      }
+                    }}
+                  >
+                    Close Gap
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isLocked || !hasAnyGapOnTrack}
+                    data-testid="close-track-gaps-btn"
+                    title="Pack all clips on this track sequentially from 0:00"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => {
+                      if (closeAllGapsOnTrack(selectedClip.trackId)) {
+                        toast.success('Closed all gaps on track');
+                      }
+                    }}
+                  >
+                    Close Track Gaps
+                  </Button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Audio & Fades */}

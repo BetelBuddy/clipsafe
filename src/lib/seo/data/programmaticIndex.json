@@ -790,5 +790,49 @@
     "subtitle": "Modernize Ogg Theora (.ogv) and legacy MPEG (.mpeg / .mpg) archives into universally playable H.264/AAC MP4 files directly in your browser—with zero uploads.",
     "sourceFormat": "Ogg Video (.ogv / Theora + Vorbis) or MPEG (.mpeg / .mpg)",
     "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/make-slow-motion-video-in-browser-free",
+    "routeType": "guides",
+    "slug": "make-slow-motion-video-in-browser-free",
+    "title": "Make Slow-Motion Video in Browser Free (0.25x–0.5x, No Upload) | ClipSafe",
+    "description": "Slow down MP4, MOV, and WebM videos to 0.25x or 0.5x directly in your browser using local FFmpeg.wasm setpts and chained atempo audio filters—with proportional timeline duration scaling, zero uploads, and no watermarks.",
+    "h1": "Make Slow-Motion Video in Your Browser Free (No Upload)",
+    "subtitle": "Create smooth 0.25x or 0.5x slow-motion clips with pitch-preserved chained audio tempo and live output duration readouts—100% locally.",
+    "sourceFormat": "Standard MP4 / MOV / WebM Video (30–60 fps)",
+    "targetFormat": "Slow-Motion MP4 / WebM with Synced Chained Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-timelapse-or-hyperlapse-video-offline",
+    "routeType": "guides",
+    "slug": "create-timelapse-or-hyperlapse-video-offline",
+    "title": "Create Timelapse or Hyperlapse Video Offline in Browser (2x–4x+, Free) | ClipSafe",
+    "description": "Speed up long footage into crisp 2x timelapses or 4x hyperlapses 100% offline in your browser with one-click presets, live output duration readouts, and chained FFmpeg atempo audio—zero uploads and zero watermarks.",
+    "h1": "Create a Timelapse or Hyperlapse Video Offline in Your Browser",
+    "subtitle": "Turn long recordings, road trips, and screen demos into punchy 2x timelapses or 4x hyperlapses locally with instant output duration estimates.",
+    "sourceFormat": "Long MP4 / MOV / WebM / Screen Recording",
+    "targetFormat": "Accelerated Timelapse / Hyperlapse MP4 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-gaps-between-video-clips-on-timeline",
+    "routeType": "guides",
+    "slug": "remove-gaps-between-video-clips-on-timeline",
+    "title": "Remove Gaps Between Video Clips on a Timeline Free (One-Click Close Gap) | ClipSafe",
+    "description": "Eliminate awkward black frames and empty timeline gaps in one click using ClipSafe's undoable Close Gap and Close Track Gaps tools in the browser—locked-track safe, zero uploads, and no watermarks.",
+    "h1": "Remove Gaps Between Video Clips on Your Timeline in One Click",
+    "subtitle": "Snap a clip flush against the previous clip with Close Gap, or pack an entire track sequentially from 0:00 with Close Track Gaps—100% undoable and locked-track safe.",
+    "sourceFormat": "Multi-Clip Timeline with Empty Gaps or Black Frames",
+    "targetFormat": "Tightly Packed, Gap-Free Timeline Ready for Export"
+  },
+  {
+    "path": "/guides/convert-mts-or-m2ts-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-mts-or-m2ts-to-mp4-privately-offline",
+    "title": "Convert MTS or M2TS (AVCHD) to MP4 Privately Offline Free | ClipSafe",
+    "description": "Convert Sony, Panasonic, and Canon camcorder AVCHD .mts and Blu-ray .m2ts files to universal H.264 MP4 directly in your browser using local FFmpeg.wasm. Zero uploads, works offline, no watermarks.",
+    "h1": "Convert MTS or M2TS (AVCHD) to MP4 Privately Offline",
+    "subtitle": "Turn Sony, Canon, and Panasonic camcorder .mts / .m2ts recordings into universal MP4 videos directly in your browser—with zero uploads.",
+    "sourceFormat": "AVCHD Camcorder MTS / M2TS (MPEG-2 Transport Stream)",
+    "targetFormat": "Universal MP4 (H.264 / AAC, yuv420p, +faststart)"
   }
 ]

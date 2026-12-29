@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-gaps-between-video-clips-on-timeline",
+  "routeType": "guides",
+  "slug": "remove-gaps-between-video-clips-on-timeline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/remove-silence",
+  "secondaryCtaLabel": "Auto-Remove Silence Tool",
+  "title": "Remove Gaps Between Video Clips on a Timeline Free (One-Click Close Gap) | ClipSafe",
+  "description": "Eliminate awkward black frames and empty timeline gaps in one click using ClipSafe's undoable Close Gap and Close Track Gaps tools in the browser—locked-track safe, zero uploads, and no watermarks.",
+  "h1": "Remove Gaps Between Video Clips on Your Timeline in One Click",
+  "subtitle": "Snap a clip flush against the previous clip with Close Gap, or pack an entire track sequentially from 0:00 with Close Track Gaps—100% undoable and locked-track safe.",
+  "directAnswer": "In ClipSafe's Multi-Track Editor (/editor), select any clip and open Inspector → Timing & Trim to click Close Gap (which shifts the selected clip and all downstream clips on that track left to remove the empty space before it) or Close Track Gaps (which packs every clip on the track sequentially starting at 0:00 in chronological order). Both actions record a single Undo/Redo snapshot and automatically skip locked tracks.",
+  "sourceFormat": "Multi-Clip Timeline with Empty Gaps or Black Frames",
+  "targetFormat": "Tightly Packed, Gap-Free Timeline Ready for Export",
+  "comparison": [
+    {
+      "aspect": "Single Gap Cleanup",
+      "from": "Manually dragging every downstream clip left one by one after trimming or speeding up a clip",
+      "to": "One-click Close Gap snaps the selected clip and all downstream clips on the track flush in a single undoable step"
+    },
+    {
+      "aspect": "Whole-Track Packing",
+      "from": "Zooming in and hunting for tiny 0.1s black-frame gaps across a long rough cut",
+      "to": "One-click Close Track Gaps packs every clip on the track sequentially from 0:00 while preserving order"
+    },
+    {
+      "aspect": "Safety & Undo",
+      "from": "Accidentally shifting synced audio or B-roll tracks during cleanup",
+      "to": "Per-track scope with locked-track protection, disabled buttons when already flush, and full Ctrl/Cmd+Z undo"
+    }
+  ],
+  "pitfalls": [
+    "Lock background music or voiceover tracks before running Close Track Gaps on your main video track if you want those layers to stay anchored.",
+    "After speeding up clips with Inspector Speed Presets, clips become shorter and leave trailing gaps—click Close Track Gaps once to tighten the whole sequence.",
+    "Want to cut silent dead air inside a single talking-head clip and close gaps automatically? Use Auto-Cut Silences in the Inspector with ripple gap closing enabled."
+  ],
+  "howTo": [
+    {
+      "name": "Select a clip after a timeline gap",
+      "text": "Open /editor, arrange or trim your clips, and click any clip that has empty space before it on the timeline."
+    },
+    {
+      "name": "Click Close Gap or Close Track Gaps",
+      "text": "In Inspector → Timing & Trim, click Close Gap to pull the clip and downstream clips left, or Close Track Gaps to pack the entire track from 0:00."
+    },
+    {
+      "name": "Preview and export locally",
+      "text": "Press Space to verify smooth transitions with zero black frames, then export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Close Gap and Close Track Gaps?",
+      "answer": "Close Gap removes only the empty space immediately before the selected clip (shifting that clip and downstream clips on the same track left by the same delta). Close Track Gaps packs every clip on the selected track sequentially from 0:00 in chronological order."
+    },
+    {
+      "question": "Can I undo Close Gap or Close Track Gaps if I change my mind?",
+      "answer": "Yes. Both operations push a single Undo/Redo snapshot so Ctrl/Cmd+Z immediately restores your previous clip positions."
+    },
+    {
+      "question": "Will Close Track Gaps modify a locked track?",
+      "answer": "No. Both buttons are automatically disabled on locked tracks and enforced in the editor store."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/auto-cut-silence-and-dead-air-from-video-free",
+    "/guides/make-slow-motion-video-in-browser-free",
+    "/guides/trim-and-cut-mp4-without-re-encoding"
+  ]
+}

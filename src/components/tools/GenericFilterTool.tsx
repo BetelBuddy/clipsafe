@@ -116,6 +116,7 @@ export interface FilterToolConfig {
   buildArgs: (params: ParamRecord, inputExt: string, ctx?: Partial<BuildArgsContext>) => BuildArgsResult;
   getPreviewStyle?: (params: ParamRecord) => React.CSSProperties;
   getPreviewOverlay?: (params: ParamRecord) => PreviewOverlayConfig | null;
+  getLiveStatus?: (params: ParamRecord, ctx: BuildArgsContext) => string | null;
   parseAnalysis?: (logs: string[], params: ParamRecord, ctx: BuildArgsContext) => AnalysisSummary;
   actionLabel?: string;
 }
@@ -462,6 +463,17 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
     }
   }, [config, values]);
 
+  const liveStatusText = useMemo<string | null>(() => {
+    if (!config.getLiveStatus || !file || !Number.isFinite(fileDuration) || fileDuration <= 0) {
+      return null;
+    }
+    try {
+      return config.getLiveStatus(values, { ...buildCtx, duration: fileDuration });
+    } catch {
+      return null;
+    }
+  }, [config, file, fileDuration, values, buildCtx]);
+
   const handleAddExtraVideos = (files: FileList | null) => {
     if (!files || !config.multiInput) return;
     const max = config.multiInput.maxExtra;
@@ -619,7 +631,7 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
                   size="sm"
                   aria-pressed={isActive}
                   title={preset.description}
-                  className="h-7 text-xs px-2.5"
+                  className="h-7 min-h-[24px] min-w-[24px] text-xs px-2.5"
                   onClick={() => applyPreset(preset)}
                 >
                   {preset.label}
@@ -800,6 +812,17 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
           </div>
         );
       })}
+
+      {liveStatusText && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="tool-live-status"
+          className="rounded-md border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground font-mono"
+        >
+          {liveStatusText}
+        </div>
+      )}
 
       {showApplyButton && errorMsg && (
         <div
