@@ -288,6 +288,19 @@ export function isMediaFileOffline(
   return Boolean(media.isOffline || !media.url || !media.file);
 }
 
+export function getUnusedMediaIds(
+  mediaFiles: MediaFile[],
+  clips: Record<string, Clip>,
+): string[] {
+  const usedMediaIds = new Set<string>();
+  for (const clip of Object.values(clips)) {
+    if (clip.sourceFileId) {
+      usedMediaIds.add(clip.sourceFileId);
+    }
+  }
+  return mediaFiles.filter((m) => !usedMediaIds.has(m.id)).map((m) => m.id);
+}
+
 export interface BeatMarker {
   time: number;
   strength: number;
@@ -296,6 +309,7 @@ export interface BeatMarker {
 export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
+  mediaFiles?: MediaFile[];
   chapters?: TimelineChapter[];
   beatMarkers?: BeatMarker[];
   bpm?: number;
@@ -372,6 +386,7 @@ interface EditorState {
   addMediaFile: (file: MediaFile) => void;
   setMediaWaveform: (mediaId: string, waveform: number[]) => void;
   removeMediaFile: (id: string) => void;
+  removeUnusedMedia: () => number;
   relinkMediaFile: (mediaId: string, file: File) => Promise<boolean>;
   relinkMediaFiles: (files: File[]) => Promise<{ relinkedIds: string[]; unmatchedFiles: File[] }>;
   importAndAddToTimeline: (file: MediaFile) => string;
@@ -459,6 +474,8 @@ interface EditorState {
   selectClipsWithKeyframes: () => number;
   selectClipsAtPlayhead: () => number;
   selectClipsBeforePlayhead: (trackId?: string) => number;
+  selectClipsWithOfflineMedia: () => number;
+  selectClipsOnHiddenTracks: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -568,6 +585,13 @@ function cloneBeatMarkers(markers: BeatMarker[]): BeatMarker[] {
   return markers.map((m) => ({ ...m }));
 }
 
+function cloneMediaFiles(mediaFiles: MediaFile[]): MediaFile[] {
+  return mediaFiles.map((m) => ({
+    ...m,
+    waveform: m.waveform ? [...m.waveform] : undefined,
+  }));
+}
+
 function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
   const out: Record<string, Clip> = {};
   for (const [k, c] of Object.entries(clips)) {
@@ -587,13 +611,14 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
   const snapshot: HistorySnapshot = {
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
+    mediaFiles: cloneMediaFiles(s.mediaFiles),
     chapters: cloneChapters(s.chapters),
     beatMarkers: cloneBeatMarkers(s.beatMarkers),
     bpm: s.bpm,
@@ -725,6 +750,25 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     void deleteProjectMediaBlob(id);
     set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
+  },
+
+  removeUnusedMedia: () => {
+    const state = get();
+    const unusedIds = getUnusedMediaIds(state.mediaFiles, state.clips);
+    if (unusedIds.length === 0) {
+      set({ liveAnnouncement: 'No unused media to remove' });
+      return 0;
+    }
+    const unusedSet = new Set(unusedIds);
+    const historyPatch = buildHistoryState(state, 'Remove unused media');
+    const nextMediaFiles = state.mediaFiles.filter((m) => !unusedSet.has(m.id));
+    set({
+      ...(historyPatch ?? {}),
+      mediaFiles: nextMediaFiles,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Removed ${unusedIds.length} unused media ${unusedIds.length === 1 ? 'item' : 'items'}`,
+    });
+    return unusedIds.length;
   },
 
   relinkMediaFile: async (mediaId, file) => {
@@ -3718,6 +3762,63 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return ids.length;
   },
 
+  selectClipsWithOfflineMedia: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const mediaById = new Map(s.mediaFiles.map((m) => [m.id, m]));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => {
+        if (lockedTrackIds.has(c.trackId)) return false;
+        if (!c.sourceFileId || c.type === 'text') return false;
+        return isMediaFileOffline(mediaById.get(c.sourceFileId));
+      })
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips with offline media' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} offline media ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  selectClipsOnHiddenTracks: () => {
+    const s = get();
+    const hiddenUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => t.visible === false && !t.locked).map((t) => t.id),
+    );
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => hiddenUnlockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips on hidden tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on hidden tracks`,
+    });
+    return ids.length;
+  },
+
   copyClipAttributes: (clipId) => {
     const state = get();
     const targetId = clipId ?? state.selection[0];
@@ -4474,6 +4575,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activeHistoryTransaction: {
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
+        mediaFiles: cloneMediaFiles(s.mediaFiles),
         chapters: cloneChapters(s.chapters),
         beatMarkers: cloneBeatMarkers(s.beatMarkers),
         bpm: s.bpm,
@@ -4516,6 +4618,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
       bpm: s.bpm,
@@ -4530,6 +4633,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
+    const restoredMediaFiles = previous.mediaFiles ? cloneMediaFiles(previous.mediaFiles) : s.mediaFiles;
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
     const restoredBeatMarkers = previous.beatMarkers ? cloneBeatMarkers(previous.beatMarkers) : s.beatMarkers;
     const restoredBpm = previous.bpm !== undefined ? previous.bpm : s.bpm;
@@ -4538,6 +4642,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
       bpm: restoredBpm,
@@ -4559,6 +4664,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
       bpm: s.bpm,
@@ -4573,6 +4679,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
+    const restoredMediaFiles = next.mediaFiles ? cloneMediaFiles(next.mediaFiles) : s.mediaFiles;
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
     const restoredBeatMarkers = next.beatMarkers ? cloneBeatMarkers(next.beatMarkers) : s.beatMarkers;
     const restoredBpm = next.bpm !== undefined ? next.bpm : s.bpm;
@@ -4581,6 +4688,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
       bpm: restoredBpm,
@@ -4599,11 +4707,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!Number.isInteger(index) || index < 0) return s;
 
     const makeSnapshot = (
-      source: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint'>,
+      source: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint'>,
       description: string,
     ): HistorySnapshot => ({
       tracks: cloneTracks(source.tracks),
       clips: cloneClips(source.clips),
+      mediaFiles: cloneMediaFiles(source.mediaFiles),
       chapters: cloneChapters(source.chapters),
       beatMarkers: cloneBeatMarkers(source.beatMarkers),
       bpm: source.bpm,
@@ -4626,6 +4735,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         nextFuture.push({
           tracks: cloneTracks(afterState.tracks),
           clips: cloneClips(afterState.clips),
+          mediaFiles: afterState.mediaFiles ? cloneMediaFiles(afterState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
           chapters: afterState.chapters ? cloneChapters(afterState.chapters) : cloneChapters(s.chapters),
           beatMarkers: afterState.beatMarkers ? cloneBeatMarkers(afterState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
           bpm: afterState.bpm !== undefined ? afterState.bpm : s.bpm,
@@ -4640,6 +4750,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
       const restoredTracks = cloneTracks(target.tracks);
       const restoredClips = cloneClips(target.clips);
+      const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
       const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
       const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
       const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
@@ -4649,6 +4760,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return {
         tracks: restoredTracks,
         clips: restoredClips,
+        mediaFiles: restoredMediaFiles,
         chapters: restoredChapters,
         beatMarkers: restoredBeatMarkers,
         bpm: restoredBpm,
@@ -4680,6 +4792,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           : {
               tracks: cloneTracks(beforeState.tracks),
               clips: cloneClips(beforeState.clips),
+              mediaFiles: beforeState.mediaFiles ? cloneMediaFiles(beforeState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
               chapters: beforeState.chapters ? cloneChapters(beforeState.chapters) : cloneChapters(s.chapters),
               beatMarkers: beforeState.beatMarkers ? cloneBeatMarkers(beforeState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
               bpm: beforeState.bpm !== undefined ? beforeState.bpm : s.bpm,
@@ -4696,6 +4809,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const nextFuture = s.future.slice(0, index);
     const restoredTracks = cloneTracks(target.tracks);
     const restoredClips = cloneClips(target.clips);
+    const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
     const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
     const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
     const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
@@ -4705,6 +4819,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
       bpm: restoredBpm,

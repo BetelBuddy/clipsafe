@@ -1934,5 +1934,49 @@
     "subtitle": "Export full 24-bit color animated PNGs without GIF's 256-color banding using 4 accessible one-click presets and an instant live status readout—processed locally via FFmpeg.wasm with zero uploads.",
     "sourceFormat": "Short Video Clip, UI Recording, Sticker, or Motion Graphic (MP4, MOV, WebM)",
     "targetFormat": "Lossless 24-Bit Animated PNG (.apng) with Lanczos Scaling & Loop Control (100% Local)"
+  },
+  {
+    "path": "/guides/remove-unused-media-browser-video-editor",
+    "routeType": "guides",
+    "slug": "remove-unused-media-browser-video-editor",
+    "title": "Remove Unused Media in Browser Video Editor | ClipSafe",
+    "description": "Clean up unreferenced video, audio, and image assets from your Media Bin in one undoable click inside ClipSafe—with live unused counts, single-step Ctrl/Cmd+Z restore, and zero uploads.",
+    "h1": "Remove Unused Media from Your Project Bin in One Click",
+    "subtitle": "Automatically identify and clear imported media files that are no longer referenced by any clip on your timeline—with a live unused count and full single-snapshot Undo/Redo recovery, 100% locally in your browser.",
+    "sourceFormat": "Media Bin with Active Timeline Footage & Unreferenced Imported Takes",
+    "targetFormat": "Clean Media Bin Containing Only Active Timeline Assets (Single-Step Undo, Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-offline-media-and-hidden-track-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-offline-media-and-hidden-track-clips-browser-video-editor",
+    "title": "Select Offline Media & Hidden-Track Clips in Browser Video Editor | ClipSafe",
+    "description": "Find and select all unlocked timeline clips with offline media or on hidden tracks chronologically in one click inside ClipSafe—locked-track safe, selection-only, with live counts and zero uploads.",
+    "h1": "Select Offline Media Clips & Hidden-Track Clips in One Click",
+    "subtitle": "Audit complex multi-track edits instantly by selecting every unlocked clip pointing to offline media or living on a hidden track in chronological order—without touching undo history or uploading files.",
+    "sourceFormat": "Multi-Track Timeline with Restored Offline Clips or Hidden Overlay Tracks",
+    "targetFormat": "Chronological Selection of Offline Media or Hidden-Track Clips (Zero Uploads)"
+  },
+  {
+    "path": "/guides/straighten-tilted-horizon-video-online-privately",
+    "routeType": "guides",
+    "slug": "straighten-tilted-horizon-video-online-privately",
+    "title": "Straighten Tilted Horizon in Video Online Privately | ClipSafe",
+    "description": "Level crooked handheld, drone, or tripod video horizons in your browser with 4 curated presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, Dutch Angle +8°) and auto-zoom corner crop—zero uploads.",
+    "h1": "Straighten a Tilted Horizon in Video Privately in Your Browser",
+    "subtitle": "Fix crooked tripod, action-cam, and drone horizons down to 0.5° precision with 4 accessible one-click presets, automatic corner-crop zoom, and a live status readout—processed locally via FFmpeg.wasm.",
+    "sourceFormat": "Tilted Handheld, Drone, Action-Cam, or Tripod Video (MP4, MOV, WebM)",
+    "targetFormat": "Level Horizon Video with Clean Auto-Zoom Corner Crop & Even Dimensions (100% Local)"
+  },
+  {
+    "path": "/guides/extract-video-frames-to-zip-online-privately",
+    "routeType": "guides",
+    "slug": "extract-video-frames-to-zip-online-privately",
+    "title": "Extract Video Frames to ZIP Online Privately | ClipSafe",
+    "description": "Extract PNG or JPEG image sequences from any video into a single downloadable ZIP archive using 4 curated presets (Storyboard 0.5 fps, 1 Frame/Sec PNG, Action Burst 4 fps, Compact Web 2 fps)—100% locally.",
+    "h1": "Extract Video Frames to a ZIP Archive Privately in Your Browser",
+    "subtitle": "Export crisp lossless PNG or lightweight JPEG image sequences at your exact FPS and resolution with 4 accessible one-click presets and a live status readout—packaged locally into a ZIP with zero uploads.",
+    "sourceFormat": "Any Video Clip, Screen Recording, Animation, or Footage (MP4, MOV, WebM)",
+    "targetFormat": "Sequentially Numbered PNG or JPEG Frames Packaged in extracted_frames.zip (100% Local)"
   }
 ]

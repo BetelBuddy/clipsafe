@@ -167,6 +167,19 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: [
+      { label: 'Storyboard (0.5 fps JPG)', values: { fps: 0.5, format: 'jpg', width: 1280 } },
+      { label: '1 Frame / Sec (PNG)', values: { fps: 1, format: 'png', width: 0 } },
+      { label: 'Action Burst (4 fps PNG)', values: { fps: 4, format: 'png', width: 1920 } },
+      { label: 'Compact Web (2 fps JPG)', values: { fps: 2, format: 'jpg', width: 720 } },
+    ],
+    getLiveStatus: (p) => {
+      const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
+      const width = sanitizeNumber(p.width, 0, 0, 3840);
+      const fmt = p.format === 'jpg' ? 'JPEG' : 'Lossless PNG';
+      const resLabel = width > 0 ? `${ensureEven(width, 64)}px max width` : 'Original resolution';
+      return `Frame Export · ${fps.toFixed(1)} fps · ${fmt} · ${resLabel} · ZIP archive`;
+    },
     buildArgs: (p) => {
       const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
       const width = sanitizeNumber(p.width, 0, 0, 3840);

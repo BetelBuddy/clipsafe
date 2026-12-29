@@ -838,6 +838,22 @@ Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), drop your video file, c
 URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-animated-png-apng-online-privately
 Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video clip, select one of 4 one-click presets—Sticker Loop (12 fps, 320px), Standard Web (12 fps, 480px), Smooth HD (24 fps, 720px), or Play Once (15 fps, 480px)—verify the frame rate, width, and loop mode in the live status readout, and export locally with zero uploads.
 
+### Remove Unused Media from Your Project Bin in One Click
+URL: https://clipsafe-edit.vercel.app/guides/remove-unused-media-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the toolbar overflow menu, and click Remove Unused Media (N) whenever unreferenced assets exist in your Media Bin. ClipSafe removes only media items not referenced by any timeline clip in a single undoable history snapshot, keeping blob URLs intact so Ctrl/Cmd+Z restores them instantly.
+
+### Select Offline Media Clips & Hidden-Track Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-offline-media-and-hidden-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor) and open the toolbar overflow menu. Click Select Offline Media Clips (N) to highlight every unlocked clip referencing missing/offline media, or Select Clips on Hidden Tracks (N) to target every unlocked clip on tracks toggled invisible—both ordered chronologically and locked-track safe.
+
+### Straighten a Tilted Horizon in Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/straighten-tilted-horizon-video-online-privately
+Open ClipSafe's Horizon Leveler (/app/horizon-level), drop your MP4, MOV, or WebM clip, and pick one of 4 one-click presets (Subtle Tilt +1.5°, Level Right +3°, Level Left -3°, or Dutch Angle +8° No Crop) or fine-tune the angle slider. Auto-zoom scales and crops out black corners automatically—100% locally with zero uploads.
+
+### Extract Video Frames to a ZIP Archive Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-video-frames-to-zip-online-privately
+Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video clip, and choose one of 4 one-click presets—Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG)—then click Extract Frames to ZIP to download every frame packaged locally in a single archive.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

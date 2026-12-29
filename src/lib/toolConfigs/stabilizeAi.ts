@@ -84,6 +84,19 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Tilt (+1.5°)', values: { angle: 1.5, autoZoom: true } },
+      { label: 'Level Right (+3°)', values: { angle: 3, autoZoom: true } },
+      { label: 'Level Left (-3°)', values: { angle: -3, autoZoom: true } },
+      { label: 'Dutch Angle (+8°, No Crop)', values: { angle: 8, autoZoom: false } },
+    ],
+    getLiveStatus: (p) => {
+      const deg = clampNum(p.angle, 2.0, -25, 25, 1);
+      const sign = deg > 0 ? '+' : '';
+      const zoomPct = p.autoZoom ? Math.round((1 + Math.abs(deg) * 0.022) * 100) : 100;
+      const cropLabel = p.autoZoom ? `Auto-zoom ${zoomPct}%` : 'No auto-crop (black corners)';
+      return `Horizon Level · ${sign}${deg.toFixed(1)}° · ${cropLabel}`;
+    },
     getPreviewStyle: (p) => {
       const deg = clampNum(p.angle, 2.0, -25, 25, 1);
       const zoom = p.autoZoom ? 1 + Math.abs(deg) * 0.02 : 1;
