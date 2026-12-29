@@ -81,6 +81,7 @@ export function ToolBarOverflowMenu({
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
     hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, unmutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, withAudioUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, visibleTrackClipsCount, mutedTrackClipsCount, unmutedTrackClipsCount, soloTrackClipsCount, nonSoloTrackClipsCount, offlineMediaClipsCount, onlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
     clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -646,6 +647,30 @@ export function ToolBarOverflowMenu({
       resetAllClipTransforms: s.resetAllClipTransforms,
       zoom: s.zoom,
       setZoom: s.setZoom,
+      selectedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        const seen = new Set<string>();
+        for (const id of s.selection) {
+          if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+          seen.add(id);
+          if (!lockedIds.has(s.clips[id].trackId)) count += 1;
+        }
+        return count;
+      })(),
+      selectedCompoundClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (clip.isCompound && !lockedIds.has(clip.trackId)) {
+            return clip.id;
+          }
+        }
+        return null;
+      })(),
+      createCompoundClip: s.createCompoundClip,
+      breakApartCompoundClip: s.breakApartCompoundClip,
     })),
   );
 
@@ -778,6 +803,32 @@ export function ToolBarOverflowMenu({
         Split all tracks at playhead
         <DropdownMenuShortcut>⇧⌘K</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {selectedUnlockedClipsCount >= 2 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const id = createCompoundClip();
+            if (id) {
+              toast.success(`Created compound clip from ${selectedUnlockedClipsCount} clips`);
+            }
+          }}
+        >
+          <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Create Compound Clip ({selectedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {selectedCompoundClipId !== null && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const restored = breakApartCompoundClip(selectedCompoundClipId);
+            if (restored > 0) {
+              toast.success(`Broke apart compound clip into ${restored} clips`);
+            }
+          }}
+        >
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Break Apart Compound Clip
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem onSelect={() => selectClipsFromPlayhead()}>
         <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Select clips forward

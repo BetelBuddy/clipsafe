@@ -325,6 +325,16 @@ export interface Clip {
   transitionIn?: string;
   transitionOut?: string;
   transitionDuration?: number;
+  isCompound?: boolean;
+  compoundClipId?: string;
+}
+
+export interface CompoundClipDefinition {
+  id: string;
+  name: string;
+  duration: number;
+  childClips: Clip[];
+  createdAt: number;
 }
 
 export interface Track {
@@ -387,6 +397,7 @@ export interface BeatMarker {
 export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips?: Record<string, CompoundClipDefinition>;
   mediaFiles?: MediaFile[];
   chapters?: TimelineChapter[];
   beatMarkers?: BeatMarker[];
@@ -407,6 +418,7 @@ export interface SerializableProjectState {
   fps: number;
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips?: Record<string, CompoundClipDefinition>;
   chapters?: TimelineChapter[];
   inPoint?: number | null;
   outPoint?: number | null;
@@ -428,6 +440,7 @@ interface EditorState {
   mediaFiles: MediaFile[];
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips: Record<string, CompoundClipDefinition>;
   playhead: number;
   zoom: number;
   duration: number;
@@ -679,6 +692,8 @@ interface EditorState {
   slipClip: (clipId: string, deltaSec: number) => boolean;
   slideClip: (clipId: string, deltaSec: number) => boolean;
   rollEdit: (leftClipId: string, rightClipId: string, deltaSec: number) => boolean;
+  createCompoundClip: (clipIds?: string[], name?: string) => string | null;
+  breakApartCompoundClip: (compoundClipId: string) => number;
   // Chapters
   addChapter: (time: number, label?: string, color?: string) => string;
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
@@ -726,14 +741,31 @@ function cloneMediaFiles(mediaFiles: MediaFile[]): MediaFile[] {
   }));
 }
 
+function cloneSingleClip(c: Clip): Clip {
+  return {
+    ...c,
+    filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
+    transform: c.transform ? { ...c.transform } : undefined,
+    textContent: c.textContent ? { ...c.textContent } : undefined,
+  };
+}
+
 function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
   const out: Record<string, Clip> = {};
   for (const [k, c] of Object.entries(clips)) {
+    out[k] = cloneSingleClip(c);
+  }
+  return out;
+}
+
+function cloneCompoundClips(
+  compoundClips: Record<string, CompoundClipDefinition>,
+): Record<string, CompoundClipDefinition> {
+  const out: Record<string, CompoundClipDefinition> = {};
+  for (const [k, def] of Object.entries(compoundClips)) {
     out[k] = {
-      ...c,
-      filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
-      transform: c.transform ? { ...c.transform } : undefined,
-      textContent: c.textContent ? { ...c.textContent } : undefined,
+      ...def,
+      childClips: def.childClips.map((child) => cloneSingleClip(child)),
     };
   }
   return out;
@@ -745,13 +777,14 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
   const snapshot: HistorySnapshot = {
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
+    compoundClips: cloneCompoundClips(s.compoundClips),
     mediaFiles: cloneMediaFiles(s.mediaFiles),
     chapters: cloneChapters(s.chapters),
     beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -839,6 +872,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   mediaFiles: [],
   tracks: defaultTracks(),
   clips: {},
+  compoundClips: {},
   playhead: 0,
   zoom: 80,
   duration: 60,
@@ -5816,6 +5850,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activeHistoryTransaction: {
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
+        compoundClips: cloneCompoundClips(s.compoundClips),
         mediaFiles: cloneMediaFiles(s.mediaFiles),
         chapters: cloneChapters(s.chapters),
         beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5861,6 +5896,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      compoundClips: cloneCompoundClips(s.compoundClips),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5878,6 +5914,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
+    const restoredCompoundClips = previous.compoundClips
+      ? cloneCompoundClips(previous.compoundClips)
+      : s.compoundClips;
     const restoredMediaFiles = previous.mediaFiles ? cloneMediaFiles(previous.mediaFiles) : s.mediaFiles;
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
     const restoredBeatMarkers = previous.beatMarkers ? cloneBeatMarkers(previous.beatMarkers) : s.beatMarkers;
@@ -5891,6 +5930,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -5914,6 +5954,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      compoundClips: cloneCompoundClips(s.compoundClips),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5931,6 +5972,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
+    const restoredCompoundClips = next.compoundClips
+      ? cloneCompoundClips(next.compoundClips)
+      : s.compoundClips;
     const restoredMediaFiles = next.mediaFiles ? cloneMediaFiles(next.mediaFiles) : s.mediaFiles;
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
     const restoredBeatMarkers = next.beatMarkers ? cloneBeatMarkers(next.beatMarkers) : s.beatMarkers;
@@ -5944,6 +5988,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -5964,11 +6009,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!Number.isInteger(index) || index < 0) return s;
 
     const makeSnapshot = (
-      source: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection'>,
+      source: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection'>,
       description: string,
     ): HistorySnapshot => ({
       tracks: cloneTracks(source.tracks),
       clips: cloneClips(source.clips),
+      compoundClips: cloneCompoundClips(source.compoundClips),
       mediaFiles: cloneMediaFiles(source.mediaFiles),
       chapters: cloneChapters(source.chapters),
       beatMarkers: cloneBeatMarkers(source.beatMarkers),
@@ -5994,6 +6040,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         nextFuture.push({
           tracks: cloneTracks(afterState.tracks),
           clips: cloneClips(afterState.clips),
+          compoundClips: afterState.compoundClips ? cloneCompoundClips(afterState.compoundClips) : cloneCompoundClips(s.compoundClips),
           mediaFiles: afterState.mediaFiles ? cloneMediaFiles(afterState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
           chapters: afterState.chapters ? cloneChapters(afterState.chapters) : cloneChapters(s.chapters),
           beatMarkers: afterState.beatMarkers ? cloneBeatMarkers(afterState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
@@ -6011,6 +6058,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
       const restoredTracks = cloneTracks(target.tracks);
       const restoredClips = cloneClips(target.clips);
+      const restoredCompoundClips = target.compoundClips ? cloneCompoundClips(target.compoundClips) : s.compoundClips;
       const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
       const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
       const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
@@ -6025,6 +6073,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return {
         tracks: restoredTracks,
         clips: restoredClips,
+        compoundClips: restoredCompoundClips,
         mediaFiles: restoredMediaFiles,
         chapters: restoredChapters,
         beatMarkers: restoredBeatMarkers,
@@ -6058,6 +6107,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           : {
               tracks: cloneTracks(beforeState.tracks),
               clips: cloneClips(beforeState.clips),
+              compoundClips: beforeState.compoundClips ? cloneCompoundClips(beforeState.compoundClips) : cloneCompoundClips(s.compoundClips),
               mediaFiles: beforeState.mediaFiles ? cloneMediaFiles(beforeState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
               chapters: beforeState.chapters ? cloneChapters(beforeState.chapters) : cloneChapters(s.chapters),
               beatMarkers: beforeState.beatMarkers ? cloneBeatMarkers(beforeState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
@@ -6077,6 +6127,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const nextFuture = s.future.slice(0, index);
     const restoredTracks = cloneTracks(target.tracks);
     const restoredClips = cloneClips(target.clips);
+    const restoredCompoundClips = target.compoundClips ? cloneCompoundClips(target.compoundClips) : s.compoundClips;
     const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
     const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
     const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
@@ -6091,6 +6142,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -6615,6 +6667,195 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return true;
   },
 
+  createCompoundClip: (clipIds, name) => {
+    const s = get();
+    const rawIds = clipIds && clipIds.length > 0 ? clipIds : s.selection;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+
+    const seen = new Set<string>();
+    const targetClips: Clip[] = [];
+    for (const id of rawIds) {
+      if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+      seen.add(id);
+      const clip = s.clips[id];
+      if (lockedTrackIds.has(clip.trackId)) continue;
+      targetClips.push(clip);
+    }
+
+    if (targetClips.length < 2) {
+      return null;
+    }
+
+    targetClips.sort(
+      (a, b) =>
+        a.startOnTimeline - b.startOnTimeline ||
+        (trackOrder.get(a.trackId) ?? 0) - (trackOrder.get(b.trackId) ?? 0) ||
+        a.id.localeCompare(b.id),
+    );
+
+    const earliest = targetClips[0];
+    const minStart = Number(
+      Math.min(...targetClips.map((c) => Math.max(0, c.startOnTimeline))).toFixed(3),
+    );
+    const maxEnd = Number(
+      Math.max(...targetClips.map((c) => Math.max(0, c.startOnTimeline) + Math.max(0.1, c.duration))).toFixed(3),
+    );
+    const compoundDuration = Number(Math.max(0.1, maxEnd - minStart).toFixed(3));
+    const compoundId = genId();
+    const existingCount = Object.keys(s.compoundClips).length;
+    const compoundName = name?.trim() || `Compound Clip ${existingCount + 1}`;
+
+    const normalizedChildren: Clip[] = targetClips.map((c) => ({
+      ...cloneSingleClip(c),
+      startOnTimeline: Number(Math.max(0, c.startOnTimeline - minStart).toFixed(3)),
+    }));
+
+    const compoundDef: CompoundClipDefinition = {
+      id: compoundId,
+      name: compoundName,
+      duration: compoundDuration,
+      childClips: normalizedChildren,
+      createdAt: Date.now(),
+    };
+
+    const compoundClip: Clip = {
+      id: compoundId,
+      trackId: earliest.trackId,
+      type: earliest.type ?? 'video',
+      sourceFileId: earliest.sourceFileId,
+      sourceFileName: compoundName,
+      startOnTimeline: minStart,
+      trimStart: 0,
+      trimEnd: compoundDuration,
+      duration: compoundDuration,
+      sourceDuration: compoundDuration,
+      filters: [],
+      color: getNextClipColor(),
+      colorLabel: 'violet',
+      label: compoundName,
+      opacity: 1,
+      volume: 1,
+      speed: 1,
+      fadeIn: 0,
+      fadeOut: 0,
+      isCompound: true,
+      compoundClipId: compoundId,
+    };
+
+    const historyPatch = buildHistoryState(s, 'Create compound clip');
+    const removeSet = new Set(targetClips.map((c) => c.id));
+    const nextClips: Record<string, Clip> = {};
+    for (const [id, c] of Object.entries(s.clips)) {
+      if (!removeSet.has(id)) {
+        nextClips[id] = c;
+      }
+    }
+    nextClips[compoundId] = compoundClip;
+
+    const nextCompoundClips: Record<string, CompoundClipDefinition> = {
+      ...s.compoundClips,
+      [compoundId]: compoundDef,
+    };
+
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      compoundClips: nextCompoundClips,
+      selection: [compoundId],
+      duration: Number(nextDuration.toFixed(3)),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Created compound clip "${compoundName}" from ${targetClips.length} clips`,
+    });
+    return compoundId;
+  },
+
+  breakApartCompoundClip: (compoundClipId) => {
+    const s = get();
+    if (!Object.hasOwn(s.clips, compoundClipId)) {
+      return 0;
+    }
+    const compoundClip = s.clips[compoundClipId];
+    if (!compoundClip.isCompound) {
+      return 0;
+    }
+    const defId = compoundClip.compoundClipId ?? compoundClip.id;
+    if (!Object.hasOwn(s.compoundClips, defId)) {
+      return 0;
+    }
+    const def = s.compoundClips[defId];
+    if (!def.childClips.length) {
+      return 0;
+    }
+
+    const trackMap = new Map(s.tracks.map((t) => [t.id, t]));
+    const hostTrack = trackMap.get(compoundClip.trackId);
+    if (hostTrack?.locked) {
+      return 0;
+    }
+    for (const child of def.childClips) {
+      const childTrack = trackMap.get(child.trackId);
+      if (childTrack?.locked) {
+        return 0;
+      }
+    }
+
+    const historyPatch = buildHistoryState(s, 'Break apart compound clip');
+    const nextClips: Record<string, Clip> = {};
+    for (const [id, c] of Object.entries(s.clips)) {
+      if (id !== compoundClipId) {
+        nextClips[id] = c;
+      }
+    }
+
+    const restoredIds: string[] = [];
+    for (const child of def.childClips) {
+      const restoredId = Object.hasOwn(nextClips, child.id) ? genId() : child.id;
+      const targetTrackId = trackMap.has(child.trackId) ? child.trackId : compoundClip.trackId;
+      const shiftedStart = Number(
+        Math.max(0, compoundClip.startOnTimeline + child.startOnTimeline).toFixed(3),
+      );
+      nextClips[restoredId] = {
+        ...cloneSingleClip(child),
+        id: restoredId,
+        trackId: targetTrackId,
+        startOnTimeline: shiftedStart,
+      };
+      restoredIds.push(restoredId);
+    }
+
+    const stillReferenced = Object.values(nextClips).some(
+      (c) => c.isCompound && (c.compoundClipId ?? c.id) === defId,
+    );
+    const nextCompoundClips: Record<string, CompoundClipDefinition> = {};
+    for (const [id, entry] of Object.entries(s.compoundClips)) {
+      if (id !== defId || stillReferenced) {
+        nextCompoundClips[id] = entry;
+      }
+    }
+
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      compoundClips: nextCompoundClips,
+      selection: restoredIds,
+      duration: Number(nextDuration.toFixed(3)),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Broke apart compound clip "${def.name}" into ${restoredIds.length} clips`,
+    });
+    return restoredIds.length;
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
@@ -6646,6 +6887,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       fps: data.fps || 30,
       tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
       clips: data.clips || {},
+      compoundClips: data.compoundClips ? cloneCompoundClips(data.compoundClips) : {},
       duration: hydratedDuration,
       playhead: typeof data.playhead === 'number' ? data.playhead : 0,
       zoom: typeof data.zoom === 'number' ? data.zoom : 80,
@@ -6689,6 +6931,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       mediaFiles: [],
       tracks: defaultTracks(),
       clips: {},
+      compoundClips: {},
       playhead: 0,
       zoom: 80,
       duration: 60,

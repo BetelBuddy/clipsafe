@@ -12,13 +12,17 @@ import { PreviewPlayer } from './PreviewPlayer';
 import { Timeline } from './Timeline';
 import {
   LazyAiChat,
+  LazyAudioMeterBar,
   LazyCaptionsPanel,
   LazyMediaBin,
   LazyPropertiesPanel,
   LazyToolsEffectsPanel,
+  LazyVideoScopesPanel,
   prefetchAiChat,
+  prefetchAudioMeterBar,
   prefetchCaptionsPanel,
   prefetchToolsEffectsPanel,
+  prefetchVideoScopesPanel,
 } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import {
@@ -77,6 +81,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const [rightCollapsed, setRightCollapsed] = useState<boolean>(initialState.rightCollapsed);
   const [leftTab, setLeftTab] = useState<LeftTab>('media');
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
+  const [showScopes, setShowScopes] = useState<boolean>(initialState.presetId === 'color');
+  const [showAudioMeter, setShowAudioMeter] = useState<boolean>(initialState.presetId === 'audio');
   const { proxyMode, toggleProxyMode, readyProxyCount, generatingProxyCount } = useEditorStore(
     useShallow((s) => {
       let ready = 0;
@@ -118,6 +124,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
       setActivePresetId(preset.id);
       setLeftCollapsed(preset.leftCollapsed);
       setRightCollapsed(preset.rightCollapsed);
+      if (preset.id === 'color') setShowScopes(true);
+      if (preset.id === 'audio') setShowAudioMeter(true);
       persistState(preset.id, preset.leftCollapsed, preset.rightCollapsed);
 
       try {
@@ -402,6 +410,42 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            data-testid="toggle-video-scopes"
+            aria-pressed={showScopes}
+            aria-label={showScopes ? 'Hide Video Scopes' : 'Show Video Scopes'}
+            title="Toggle broadcast video scopes (Waveform, RGB Parade, Histogram, Vectorscope)"
+            onClick={() => setShowScopes((v) => !v)}
+            onPointerEnter={prefetchVideoScopesPanel}
+            onFocus={prefetchVideoScopesPanel}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              showScopes
+                ? 'border-primary/50 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>Scopes</span>
+          </button>
+          <button
+            type="button"
+            data-testid="toggle-audio-meter"
+            aria-pressed={showAudioMeter}
+            aria-label={showAudioMeter ? 'Hide Audio Meter' : 'Show Audio Meter'}
+            title="Toggle stereo dBFS / LUFS broadcast audio meter"
+            onClick={() => setShowAudioMeter((v) => !v)}
+            onPointerEnter={prefetchAudioMeterBar}
+            onFocus={prefetchAudioMeterBar}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              showAudioMeter
+                ? 'border-primary/50 bg-primary/15 text-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span>Meter</span>
+          </button>
+          <button
+            type="button"
             data-testid="proxy-mode-toggle"
             aria-pressed={proxyMode}
             aria-label={
@@ -459,6 +503,27 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </button>
         </div>
       </div>
+
+      {/* Optional Lazy Broadcast Scopes & Stereo Audio Meter Dock */}
+      {(showScopes || showAudioMeter) && (
+        <div
+          data-testid="studio-telemetry-dock"
+          className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-border bg-muted/10 flex-shrink-0"
+        >
+          {showScopes && (
+            <div className="flex-1 min-w-[260px] max-w-md">
+              <LazyPanelBoundary panelName="Video Scopes">
+                <LazyVideoScopesPanel onClose={() => setShowScopes(false)} />
+              </LazyPanelBoundary>
+            </div>
+          )}
+          {showAudioMeter && (
+            <LazyPanelBoundary panelName="Audio Meter">
+              <LazyAudioMeterBar />
+            </LazyPanelBoundary>
+          )}
+        </div>
+      )}
 
       {/* Multi-Pane Pro-NLE Resizable Grid (desktop lg+ with responsive stacked fallback on < lg) */}
       {isDesktopStudio ? (

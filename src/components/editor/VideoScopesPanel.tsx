@@ -1,0 +1,304 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  computeHistogram,
+  computeLumaWaveform,
+  computeRgbParade,
+  computeVectorscope,
+  type VideoScopeMode,
+} from '@/lib/videoScopes';
+import { cn } from '@/lib/utils';
+
+export interface VideoScopesPanelProps {
+  /** Optional RGBA pixel buffer from the active monitor frame. */
+  rgba?: Uint8ClampedArray | null;
+  /** Width of the RGBA buffer in pixels. */
+  width?: number;
+  /** Height of the RGBA buffer in pixels. */
+  height?: number;
+  /** Initial scope mode. */
+  initialMode?: VideoScopeMode;
+  /** Optional close handler for docked/overlay views. */
+  onClose?: () => void;
+  className?: string;
+}
+
+const SCOPE_MODES: ReadonlyArray<{ id: VideoScopeMode; label: string; title: string }> = [
+  { id: 'waveform', label: 'Waveform', title: 'Rec.709 Luma Waveform (0–100 IRE)' },
+  { id: 'parade', label: 'RGB Parade', title: 'Separate R, G, B vertical waveform parades' },
+  { id: 'histogram', label: 'Histogram', title: 'RGB & Luma tonal distribution histogram' },
+  { id: 'vectorscope', label: 'Vectorscope', title: 'Rec.709 Cb/Cr chroma scatter & skin-tone line' },
+];
+
+const FALLBACK_WIDTH = 32;
+const FALLBACK_HEIGHT = 18;
+
+/** Generates a lightweight neutral SMPTE-inspired reference gradient when no live frame is supplied. */
+function buildReferenceFrame(): Uint8ClampedArray {
+  const buf = new Uint8ClampedArray(FALLBACK_WIDTH * FALLBACK_HEIGHT * 4);
+  for (let y = 0; y < FALLBACK_HEIGHT; y += 1) {
+    for (let x = 0; x < FALLBACK_WIDTH; x += 1) {
+      const idx = (y * FALLBACK_WIDTH + x) * 4;
+      const t = x / Math.max(1, FALLBACK_WIDTH - 1);
+      const v = Math.round(24 + t * 208);
+      buf[idx] = v;
+      buf[idx + 1] = Math.round(v * 0.96);
+      buf[idx + 2] = Math.round(255 - (255 - v) * 0.9);
+      buf[idx + 3] = 255;
+    }
+  }
+  return buf;
+}
+
+const DEFAULT_REFERENCE_FRAME = buildReferenceFrame();
+
+export function VideoScopesPanel({
+  rgba,
+  width,
+  height,
+  initialMode = 'waveform',
+  onClose,
+  className,
+}: VideoScopesPanelProps) {
+  const [mode, setMode] = useState<VideoScopeMode>(initialMode);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const frameData = useMemo(() => {
+    if (rgba && width && height && width > 0 && height > 0 && rgba.length >= width * height * 4) {
+      return { buffer: rgba, width, height, isLive: true };
+    }
+    return {
+      buffer: DEFAULT_REFERENCE_FRAME,
+      width: FALLBACK_WIDTH,
+      height: FALLBACK_HEIGHT,
+      isLive: false,
+    };
+  }, [rgba, width, height]);
+
+  const histogram = useMemo(
+    () => computeHistogram(frameData.buffer, 128),
+    [frameData.buffer],
+  );
+
+  const waveform = useMemo(
+    () =>
+      mode === 'waveform'
+        ? computeLumaWaveform(frameData.buffer, frameData.width, frameData.height, 96, 48)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  const parade = useMemo(
+    () =>
+      mode === 'parade'
+        ? computeRgbParade(frameData.buffer, frameData.width, frameData.height, 48, 48)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  const vectorscope = useMemo(
+    () =>
+      mode === 'vectorscope'
+        ? computeVectorscope(frameData.buffer, frameData.width, frameData.height, 96)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle broadcast graticule lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 3; i += 1) {
+      const gy = Math.round((h * i) / 4) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
+
+    if (mode === 'histogram') {
+      const bins = histogram.bins;
+      const barW = w / bins;
+      const drawChannel = (arr: Float32Array, color: string) => {
+        ctx.fillStyle = color;
+        for (let i = 0; i < bins; i += 1) {
+          const barH = arr[i] * (h - 6);
+          if (barH > 0.25) {
+            ctx.fillRect(i * barW, h - barH, Math.max(1, barW), barH);
+          }
+        }
+      };
+      drawChannel(histogram.r, 'rgba(239,68,68,0.45)');
+      drawChannel(histogram.g, 'rgba(34,197,94,0.45)');
+      drawChannel(histogram.b, 'rgba(59,130,246,0.45)');
+      drawChannel(histogram.luma, 'rgba(250,250,250,0.65)');
+      return;
+    }
+
+    if (mode === 'waveform' && waveform) {
+      const cellW = w / waveform.columns;
+      const cellH = h / waveform.rows;
+      for (let r = 0; r < waveform.rows; r += 1) {
+        const py = h - (r + 1) * cellH;
+        for (let c = 0; c < waveform.columns; c += 1) {
+          const intensity = waveform.matrix[r * waveform.columns + c];
+          if (intensity <= 0.01) continue;
+          ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, 0.2 + intensity * 0.8)})`;
+          ctx.fillRect(c * cellW, py, Math.max(1, cellW), Math.max(1, cellH));
+        }
+      }
+      return;
+    }
+
+    if (mode === 'parade' && parade) {
+      const thirdW = w / 3;
+      const cellW = thirdW / parade.columns;
+      const cellH = h / parade.rows;
+      const drawParadeChannel = (
+        mat: Float32Array,
+        offsetX: number,
+        rgb: string,
+      ) => {
+        for (let r = 0; r < parade.rows; r += 1) {
+          const py = h - (r + 1) * cellH;
+          for (let c = 0; c < parade.columns; c += 1) {
+            const intensity = mat[r * parade.columns + c];
+            if (intensity <= 0.01) continue;
+            ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, 0.25 + intensity * 0.75)})`;
+            ctx.fillRect(offsetX + c * cellW, py, Math.max(1, cellW), Math.max(1, cellH));
+          }
+        }
+      };
+      drawParadeChannel(parade.r, 0, '239, 68, 68');
+      drawParadeChannel(parade.g, thirdW, '34, 197, 94');
+      drawParadeChannel(parade.b, thirdW * 2, '59, 130, 246');
+      return;
+    }
+
+    if (mode === 'vectorscope' && vectorscope) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(w, h) * 0.44;
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Skin-tone I-line indicator
+      const rad = (vectorscope.skinToneAngleDeg * Math.PI) / 180;
+      ctx.strokeStyle = 'rgba(251,191,36,0.6)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(rad) * radius, cy - Math.sin(rad) * radius);
+      ctx.stroke();
+
+      const scale = (radius * 2) / vectorscope.size;
+      const originX = cx - radius;
+      const originY = cy - radius;
+      for (let y = 0; y < vectorscope.size; y += 1) {
+        for (let x = 0; x < vectorscope.size; x += 1) {
+          const density = vectorscope.grid[y * vectorscope.size + x];
+          if (density <= 0.01) continue;
+          ctx.fillStyle = `rgba(52, 211, 153, ${Math.min(1, 0.25 + density * 0.75)})`;
+          ctx.fillRect(originX + x * scale, originY + y * scale, Math.max(1.5, scale), Math.max(1.5, scale));
+        }
+      }
+    }
+  }, [histogram, mode, parade, vectorscope, waveform]);
+
+  const hasClippingWarning =
+    histogram.crushedBlacksPct >= 5 || histogram.clippedHighlightsPct >= 5;
+
+  return (
+    <section
+      data-testid="video-scopes-panel"
+      aria-label="Broadcast Video Scopes"
+      className={cn(
+        'flex flex-col gap-1.5 rounded border border-border bg-card p-2 text-xs',
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Video scope mode"
+          className="flex items-center gap-1"
+        >
+          {SCOPE_MODES.map((item) => {
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`scope-mode-${item.id}`}
+                aria-pressed={active}
+                title={item.title}
+                onClick={() => setMode(item.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close Video Scopes"
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Close
+          </button>
+        )}
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        width={288}
+        height={112}
+        data-testid="video-scopes-canvas"
+        aria-label={`${mode} scope display`}
+        className="w-full h-28 rounded border border-border bg-background"
+      />
+
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="video-scopes-status"
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2 text-3xs font-mono',
+          hasClippingWarning ? 'text-amber-400' : 'text-muted-foreground',
+        )}
+      >
+        <span>
+          Blacks: {histogram.crushedBlacksPct.toFixed(1)}% · Highlights:{' '}
+          {histogram.clippedHighlightsPct.toFixed(1)}%
+        </span>
+        <span>
+          {vectorscope
+            ? `Chroma ${vectorscope.maxSaturationPct.toFixed(0)}% · Skin ${vectorscope.skinToneAngleDeg}°`
+            : frameData.isLive
+              ? 'Rec.709 Live'
+              : 'Rec.709 Reference'}
+        </span>
+      </div>
+    </section>
+  );
+}

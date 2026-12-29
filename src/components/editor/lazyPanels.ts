@@ -221,6 +221,18 @@ const timelineSearchModalPanel = createLazyPanel(() =>
   })),
 );
 
+const videoScopesPanel = createLazyPanel(() =>
+  import('./VideoScopesPanel').then((m) => ({
+    default: m.VideoScopesPanel,
+  })),
+);
+
+const audioMeterBarPanel = createLazyPanel(() =>
+  import('./AudioMeterBar').then((m) => ({
+    default: m.AudioMeterBar,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -283,3 +295,7 @@ export const LazyMediaBin = mediaBinPanel.Component;
 export const prefetchMediaBin = mediaBinPanel.prefetch;
 export const LazyTimelineSearchModal = timelineSearchModalPanel.Component;
 export const prefetchTimelineSearchModal = timelineSearchModalPanel.prefetch;
+export const LazyVideoScopesPanel = videoScopesPanel.Component;
+export const prefetchVideoScopesPanel = videoScopesPanel.prefetch;
+export const LazyAudioMeterBar = audioMeterBarPanel.Component;
+export const prefetchAudioMeterBar = audioMeterBarPanel.prefetch;
