@@ -6,11 +6,21 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatBytes, formatTime } from '@/lib/ffmpeg';
+import {
+  filterAndSortMediaFiles,
+  type MediaBinSortBy,
+  type MediaBinTypeFilter,
+} from '@/lib/mediaBinFilter';
 import { LazyMediaBinGuardBanner, LazyMediaImportModal, prefetchMediaImportModal } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { toast } from 'sonner';
 
-type SortMode = 'name' | 'date' | 'size' | 'duration';
+const MEDIA_TYPE_FILTERS: readonly { value: MediaBinTypeFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'video', label: 'Video' },
+  { value: 'audio', label: 'Audio' },
+  { value: 'image', label: 'Image' },
+];
 
 export function MediaBin() {
   const {
@@ -37,7 +47,8 @@ export function MediaBin() {
   const relinkAllInputRef = useRef<HTMLInputElement>(null);
   const relinkTargetIdRef = useRef<string | null>(null);
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<SortMode>('date');
+  const [typeFilter, setTypeFilter] = useState<MediaBinTypeFilter>('all');
+  const [sortBy, setSortBy] = useState<MediaBinSortBy>('recent');
   const [gridView, setGridView] = useState(true);
   const [showImportModal, setShowImportModal] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
@@ -111,19 +122,11 @@ export function MediaBin() {
     });
   }, [importMediaBatchToTimeline]);
 
-  const filtered = useMemo(() => {
-    let items = [...mediaFiles];
-    if (search) items = items.filter((f) => f.name.toLowerCase().includes(search.toLowerCase()));
-    items.sort((a, b) => {
-      switch (sortBy) {
-        case 'name': return a.name.localeCompare(b.name);
-        case 'size': return b.size - a.size;
-        case 'duration': return b.duration - a.duration;
-        default: return b.addedAt - a.addedAt;
-      }
-    });
-    return items;
-  }, [mediaFiles, search, sortBy]);
+  const filtered = useMemo(
+    () => filterAndSortMediaFiles(mediaFiles, { query: search, typeFilter, sortBy }),
+    [mediaFiles, search, typeFilter, sortBy],
+  );
+  const hasActiveFilters = search.trim().length > 0 || typeFilter !== 'all';
 
   const TypeIcon = ({ type }: { type: string }) => {
     if (type === 'video') return <Film className="w-3.5 h-3.5 text-blue-400" />;
@@ -224,22 +227,44 @@ export function MediaBin() {
       )}
 
       {mediaFiles.length > 0 && (
-        <div className="px-2 py-1.5 flex gap-1 border-b border-border">
-          <div className="relative flex-1">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" aria-hidden="true" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." aria-label="Search media" className="h-6 text-3xs pl-6" />
+        <div className="px-2 py-1.5 space-y-1.5 border-b border-border">
+          <div className="flex gap-1">
+            <div className="relative flex-1">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" aria-hidden="true" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search media..." aria-label="Search media" className="h-6 text-3xs pl-6" />
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as MediaBinSortBy)}
+              aria-label="Sort media files"
+              className="h-6 text-3xs bg-transparent border border-border rounded px-1 text-muted-foreground"
+            >
+              <option value="recent">Recent</option>
+              <option value="name">Name</option>
+              <option value="duration">Duration</option>
+              <option value="size">Size</option>
+            </select>
           </div>
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortMode)}
-            aria-label="Sort media by"
-            className="h-6 text-3xs bg-transparent border border-border rounded px-1 text-muted-foreground"
-          >
-            <option value="date">Recent</option>
-            <option value="name">Name</option>
-            <option value="size">Size</option>
-            <option value="duration">Length</option>
-          </select>
+          <div role="group" aria-label="Filter media by type" className="flex flex-wrap gap-1">
+            {MEDIA_TYPE_FILTERS.map((opt) => {
+              const active = typeFilter === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTypeFilter(opt.value)}
+                  className={`min-h-6 min-w-6 px-2 rounded text-3xs border transition-colors ${
+                    active
+                      ? 'border-primary bg-primary/10 text-foreground font-medium'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -251,23 +276,43 @@ export function MediaBin() {
 
       <ScrollArea className="flex-1">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="flex flex-col items-center justify-center w-full rounded-lg gap-2.5 p-3 hover:bg-accent/30 transition-colors cursor-pointer"
+          mediaFiles.length > 0 && hasActiveFilters ? (
+            <div
+              data-testid="media-bin-no-matches"
+              className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4 text-center"
             >
-              <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
-                <Upload className="w-5 h-5 opacity-60" aria-hidden="true" />
-              </div>
-              <span className="font-medium">{search ? 'No results' : 'Import Media & Captions'}</span>
-              {!search && (
+              <span className="font-medium text-foreground">No matching media</span>
+              <span className="text-3xs opacity-75">
+                Try a different search term or type filter.
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-3xs"
+                onClick={() => {
+                  setSearch('');
+                  setTypeFilter('all');
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="flex flex-col items-center justify-center w-full rounded-lg gap-2.5 p-3 hover:bg-accent/30 transition-colors cursor-pointer"
+              >
+                <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
+                  <Upload className="w-5 h-5 opacity-60" aria-hidden="true" />
+                </div>
+                <span className="font-medium">Import Media &amp; Captions</span>
                 <span className="text-3xs opacity-70 text-center">
                   Video, Audio, Images, SRT/VTT
                 </span>
-              )}
-            </button>
-            {!search && (
+              </button>
               <Button
                 type="button"
                 variant="outline"
@@ -285,8 +330,8 @@ export function MediaBin() {
                 )}
                 <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
               </Button>
-            )}
-          </div>
+            </div>
+          )
         ) : gridView ? (
           <div className="p-2 grid grid-cols-2 gap-1.5">
             {filtered.map((f) => {

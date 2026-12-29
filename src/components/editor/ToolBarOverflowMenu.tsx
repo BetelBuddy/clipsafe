@@ -3,7 +3,7 @@ import { useTheme } from 'next-themes';
 import {
   Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
-  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2,
+  ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2, Settings,
 } from 'lucide-react';
 import {
   DropdownMenuCheckboxItem,
@@ -20,6 +20,7 @@ import {
   prefetchHistoryModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
+  prefetchProjectSettingsModal,
   prefetchProjectsModal,
   prefetchResetProjectDialog,
 } from './lazyPanels';
@@ -30,6 +31,7 @@ export interface ToolBarOverflowMenuProps {
   onShowImportModal: () => void;
   onShowProjectsModal: () => void;
   onShowHistoryModal?: () => void;
+  onShowSettingsModal?: () => void;
   onShowResetConfirm: () => void;
   onShowShortcuts?: () => void;
 }
@@ -40,6 +42,7 @@ export function ToolBarOverflowMenu({
   onShowImportModal,
   onShowProjectsModal,
   onShowHistoryModal,
+  onShowSettingsModal,
   onShowResetConfirm,
   onShowShortcuts,
 }: ToolBarOverflowMenuProps) {
@@ -216,6 +219,17 @@ export function ToolBarOverflowMenu({
         <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Projects
       </DropdownMenuItem>
+      {onShowSettingsModal && (
+        <DropdownMenuItem
+          onSelect={onShowSettingsModal}
+          onPointerEnter={prefetchProjectSettingsModal}
+          onFocus={prefetchProjectSettingsModal}
+          aria-label="Project settings"
+        >
+          <Settings className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Project settings
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem
         onSelect={onShowResetConfirm}
         onPointerEnter={prefetchResetProjectDialog}

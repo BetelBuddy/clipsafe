@@ -1,0 +1,77 @@
+{
+  "path": "/guides/create-split-screen-or-pip-video-in-browser",
+  "routeType": "guides",
+  "slug": "create-split-screen-or-pip-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/resize",
+  "secondaryCtaLabel": "Resize Video Tool",
+  "title": "Create Split-Screen or Picture-in-Picture (PiP) Video in Browser Free | ClipSafe",
+  "description": "Combine two videos side-by-side in split-screen or layer a webcam overlay as Picture-in-Picture (PiP) directly in your browser. Multi-track timeline, real-time preview, zero uploads, zero watermarks.",
+  "h1": "Create Split-Screen or Picture-in-Picture (PiP) Video in Your Browser",
+  "subtitle": "Layer multiple video tracks, scale and position each clip on the canvas, balance per-track audio volume, and export locally via FFmpeg.wasm with zero uploads.",
+  "directAnswer": "In ClipSafe's multi-track Editor (/editor), you can create split-screen comparisons or Picture-in-Picture (PiP) webcam overlays completely offline. Import both videos into the searchable Media Bin, place them on separate video tracks (V1 and V2), adjust each clip's Scale and X/Y Position in the Inspector (or drag directly on the preview canvas), and export to MP4 locally via FFmpeg.wasm.",
+  "sourceFormat": "Two or More Video Clips (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Composited Split-Screen or PiP H.264 MP4",
+  "comparison": [
+    {
+      "aspect": "Multi-Track Compositing",
+      "from": "Single-track online editors that only allow sequential cuts without overlays",
+      "to": "True multi-track timeline with independent scale, position, opacity, and per-track audio volume"
+    },
+    {
+      "aspect": "Media Organization",
+      "from": "Scrolling through dozens of unnamed clips when building reaction or tutorial edits",
+      "to": "Searchable Media Bin with Video/Audio/Image type filters and Recent/Name/Duration sorting"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Uploading screen recordings and webcam feeds to subscription cloud editors",
+      "to": "100% browser-local rendering with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For side-by-side split-screen in 16:9, scale both clips cleanly and align their X positions symmetrically; turn on the Rule of Thirds guide in Preview to check balance.",
+    "Mute or lower the track volume of background gameplay/screen footage in the Track Mixer so your Picture-in-Picture commentary stays clear.",
+    "Set your Canvas Aspect Ratio (16:9 for YouTube, 9:16 for vertical top/bottom split-screen Shorts) in Project Settings before positioning overlays."
+  ],
+  "howTo": [
+    {
+      "name": "Import both clips into the Media Bin",
+      "text": "Open /editor, import your main footage and overlay/comparison clip, and use Media Bin search or type filters to locate assets quickly."
+    },
+    {
+      "name": "Stack clips on two video tracks",
+      "text": "Place your base clip on V1 and your overlay or second camera angle on V2 above it on the timeline."
+    },
+    {
+      "name": "Position and scale for PiP or split-screen",
+      "text": "Select the top clip and adjust Scale and X/Y Position in the Inspector to place a corner webcam overlay or 50/50 split-screen layout."
+    },
+    {
+      "name": "Export locally as MP4",
+      "text": "Click Export, choose a platform preset (such as YouTube 1080p or TikTok / Reels 9:16), and render your composited video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I make a vertical 9:16 top-and-bottom split-screen for TikTok or Reels?",
+      "answer": "Yes. Open Project Settings in /editor, switch Canvas Aspect Ratio to 9:16 Vertical (1080×1920), place two clips on stacked video tracks, and position one on the top half and one on the bottom half."
+    },
+    {
+      "question": "Can I control the volume of each video separately in a PiP layout?",
+      "answer": "Yes. Each track has its own volume/gain mixer (0%–200%) and mute/solo toggles, and individual clips also have per-clip volume and fade controls."
+    },
+    {
+      "question": "Is there any watermark on exported split-screen or PiP videos?",
+      "answer": "No. ClipSafe exports clean, watermark-free MP4 files locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/resize",
+    "/guides/resize-video-for-instagram-square-and-portrait",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

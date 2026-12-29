@@ -203,6 +203,18 @@ const trackVolumePopoverPanel = createLazyPanel(() =>
   })),
 );
 
+const projectSettingsModalPanel = createLazyPanel(() =>
+  import('./ProjectSettingsModal').then((m) => ({
+    default: m.ProjectSettingsModal,
+  })),
+);
+
+const mediaBinPanel = createLazyPanel(() =>
+  import('./MediaBin').then((m) => ({
+    default: m.MediaBin,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -259,3 +271,7 @@ export const LazyHistoryModal = historyModalPanel.Component;
 export const prefetchHistoryModal = historyModalPanel.prefetch;
 export const LazyTrackVolumePopover = trackVolumePopoverPanel.Component;
 export const prefetchTrackVolumePopover = trackVolumePopoverPanel.prefetch;
+export const LazyProjectSettingsModal = projectSettingsModalPanel.Component;
+export const prefetchProjectSettingsModal = projectSettingsModalPanel.prefetch;
+export const LazyMediaBin = mediaBinPanel.Component;
+export const prefetchMediaBin = mediaBinPanel.prefetch;

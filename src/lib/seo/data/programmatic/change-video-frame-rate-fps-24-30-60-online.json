@@ -1,0 +1,74 @@
+{
+  "path": "/guides/change-video-frame-rate-fps-24-30-60-online",
+  "routeType": "guides",
+  "slug": "change-video-frame-rate-fps-24-30-60-online",
+  "toolKind": "cta",
+  "ctaPath": "/app/framerate",
+  "ctaLabel": "Open Frame Rate Converter",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Set Timeline FPS in Editor",
+  "title": "Change Video Frame Rate (24, 25, 30, 60 FPS) Online Free (No Upload) | ClipSafe",
+  "description": "Convert video frame rate between 24 fps cinematic, 25 fps PAL, 30 fps standard, and 60 fps smooth playback directly in your browser using FFmpeg.wasm. Zero uploads, zero watermarks, works offline.",
+  "h1": "Change Video Frame Rate (24, 25, 30, 60 FPS) in Your Browser",
+  "subtitle": "Convert between cinematic 24 fps, PAL 25 fps, standard 30 fps, and smooth 60 fps locally with zero server uploads—or set project FPS directly in the multi-track editor.",
+  "directAnswer": "ClipSafe lets you change video frame rate to 24, 25, 30, or 60 FPS directly in your browser without uploading files. Use the standalone Frame Rate tool (/app/framerate) for quick single-file FPS conversion, or open Project Settings in the multi-track Editor (/editor) to lock your entire timeline, frame-step nudging, and FFmpeg export to 24, 25, 30, or 60 FPS.",
+  "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Constant Frame Rate MP4 (24 / 25 / 30 / 60 FPS)",
+  "comparison": [
+    {
+      "aspect": "Variable to Constant FPS",
+      "from": "Phone screen recordings with variable frame rates causing audio drift in editors",
+      "to": "Clean constant frame rate (24, 25, 30, or 60 FPS) H.264 MP4 output"
+    },
+    {
+      "aspect": "Editor Project Settings",
+      "from": "Hard-coded 30 fps timelines that misalign 24 fps cinema or 25 fps PAL footage",
+      "to": "Configurable 24 / 25 / 30 / 60 FPS Project Settings synced with frame stepping and export"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte 60 fps screen recordings to cloud converters",
+      "to": "100% browser-local FFmpeg.wasm processing—zero uploads, works offline"
+    }
+  ],
+  "pitfalls": [
+    "Converting 30 fps footage up to 60 fps duplicates frames and increases file size without adding true motion detail; use 60 fps when your source is already 60 fps or higher.",
+    "Match your Project Settings FPS (24, 25, 30, or 60) to your primary camera footage before making frame-accurate cuts so 1-frame nudging stays locked to source frames.",
+    "If phone recordings drift out of sync in other editors, re-encoding to constant 30 fps or 60 fps resolves variable frame rate (VFR) timestamps."
+  ],
+  "howTo": [
+    {
+      "name": "Open Frame Rate Converter or Editor Project Settings",
+      "text": "Visit /app/framerate for a single clip, or open /editor and click the Project Settings gear icon in the toolbar."
+    },
+    {
+      "name": "Choose your target frame rate (24, 25, 30, or 60 FPS)",
+      "text": "Select 24 fps for cinema, 25 fps for PAL broadcast, 30 fps for web standard, or 60 fps for gaming and smooth motion."
+    },
+    {
+      "name": "Convert or export locally",
+      "text": "Run the local FFmpeg.wasm render and save your constant-frame-rate MP4 straight to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which frame rate should I pick for YouTube, TikTok, or Instagram?",
+      "answer": "Use 30 fps for talking-head, tutorials, and general social video, 24 fps for cinematic storytelling, 25 fps for European PAL footage, and 60 fps for gaming, sports, or fast-motion clips."
+    },
+    {
+      "question": "Does changing Project Settings FPS in ClipSafe Editor update export and frame stepping?",
+      "answer": "Yes. Selecting 24, 25, 30, or 60 FPS in Project Settings persists in IndexedDB and .clipsafe.json backups, updates 1-frame Inspector nudging and timecode display, and pre-selects the matching frame rate in Export."
+    },
+    {
+      "question": "Are my videos uploaded to a server when changing FPS?",
+      "answer": "Never. All frame-rate conversion runs 100% locally in your browser using WebAssembly FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/framerate",
+    "/editor",
+    "/app/trim",
+    "/guides/trim-video-frame-by-frame-in-browser",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

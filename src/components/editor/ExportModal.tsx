@@ -401,6 +401,7 @@ export function ExportModal({ onClose }: Props) {
               <SelectTrigger id={`${baseId}-fps`} className="h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="24">24 fps</SelectItem>
+                <SelectItem value="25">25 fps</SelectItem>
                 <SelectItem value="30">30 fps</SelectItem>
                 <SelectItem value="60">60 fps</SelectItem>
               </SelectContent>

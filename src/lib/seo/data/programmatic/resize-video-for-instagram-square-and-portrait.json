@@ -1,0 +1,73 @@
+{
+  "path": "/guides/resize-video-for-instagram-square-and-portrait",
+  "routeType": "guides",
+  "slug": "resize-video-for-instagram-square-and-portrait",
+  "toolKind": "cta",
+  "ctaPath": "/app/resize",
+  "ctaLabel": "Open Resize & Crop Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Reframe in Multi-Track Editor",
+  "title": "Resize Video for Instagram Square (1:1) & Portrait (4:5 / 9:16) Free | ClipSafe",
+  "description": "Resize videos to Instagram Square (1080×1080), Instagram Portrait 4:5 (1080×1350), or Reels 9:16 (1080×1920) with one-click presets directly in your browser. Zero uploads, H.264 even-safe dimensions.",
+  "h1": "Resize Video for Instagram Square (1:1) & Portrait (4:5 / 9:16)",
+  "subtitle": "Apply one-click Instagram Square (1080×1080), Instagram 4:5 (1080×1350), or TikTok / Reels (1080×1920) resolution presets with Fit (Pad) or Fill (Crop) modes—100% locally in your browser.",
+  "directAnswer": "ClipSafe's Resize & Crop tool (/app/resize) includes one-click social resolution presets for Instagram Square (1080×1080), Instagram 4:5 (1080×1350), TikTok / Reels (1080×1920), YouTube 1080p (1920×1080), and HD 720p (1280×720). Pick Fit (Pad) to keep the entire frame with custom background bars or Fill (Crop) to center-crop without distortion, all processed locally via FFmpeg.wasm with H.264 even-safe dimensions.",
+  "sourceFormat": "Landscape or Vertical Video (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "Instagram-Ready H.264 MP4 (1080×1080 / 1080×1350 / 1080×1920)",
+  "comparison": [
+    {
+      "aspect": "Instagram Feed Dimensions",
+      "from": "Typing pixel dimensions by hand and hitting odd-pixel H.264 encoding errors",
+      "to": "One-click Instagram Square (1080×1080), Instagram 4:5 (1080×1350), and Reels (1080×1920) chips with automatic even-pixel rounding"
+    },
+    {
+      "aspect": "Aspect Ratio Fit Modes",
+      "from": "Stretched or awkwardly squashed landscape clips on Instagram feeds",
+      "to": "Explicit Fit (Pad with custom color), Fill (Center Crop), or Stretch modes"
+    },
+    {
+      "aspect": "Privacy & Quality",
+      "from": "Uploading client reels to cloud resizers that add watermarks or compress aggressively",
+      "to": "100% browser-local FFmpeg.wasm scaling—zero uploads, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Instagram 4:5 portrait (1080×1350) occupies 25% more vertical feed real estate than 1:1 square (1080×1080) while staying compatible with standard feed posts.",
+    "Use Fill (Crop) when your subject is centered; switch to Fit (Pad) when resizing slides, screen recordings, or text-heavy videos so edges are never cut off.",
+    "If you need dynamic pan/reframe or safe-zone overlays for captions, open the clip in ClipSafe Editor (/editor) and set Canvas Aspect Ratio in Project Settings."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Resize & Crop",
+      "text": "Open /app/resize and drop your MP4, MOV, WebM, or MKV clip directly into the browser."
+    },
+    {
+      "name": "Click an Instagram or social preset chip",
+      "text": "Choose Instagram Square (1080×1080), Instagram 4:5 (1080×1350), or TikTok / Reels (1080×1920) to set exact even-safe dimensions."
+    },
+    {
+      "name": "Select Fit (Pad) or Fill (Crop) and export",
+      "text": "Pick how to handle aspect-ratio differences, click Resize, and download your Instagram-ready MP4 immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the best resolution for Instagram portrait feed videos?",
+      "answer": "1080×1350 (4:5 aspect ratio) is the highest-resolution vertical format supported in the main Instagram feed, while 1080×1920 (9:16) is ideal for Instagram Reels and Stories."
+    },
+    {
+      "question": "Does ClipSafe prevent stretching when resizing 16:9 to 1:1 or 4:5?",
+      "answer": "Yes. Fit (Pad) preserves your full 16:9 frame with your chosen background color, and Fill (Crop) scales proportionally and center-crops cleanly without distorting shapes."
+    },
+    {
+      "question": "Does resizing work offline without uploading my video?",
+      "answer": "Yes. All resizing and cropping runs locally inside your browser using FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/resize",
+    "/editor",
+    "/guides/export-video-for-youtube-tiktok-discord-presets",
+    "/guides/change-video-frame-rate-fps-24-30-60-online"
+  ]
+}

@@ -658,5 +658,49 @@
     "subtitle": "Modernize old mobile .3gp clips and Windows .wmv archives into universally playable H.264/AAC .mp4 files locally—zero uploads and zero watermarks.",
     "sourceFormat": "3GP (Legacy Mobile) or WMV (Windows Media Video)",
     "targetFormat": "MP4 (Universal H.264 / AAC)"
+  },
+  {
+    "path": "/guides/change-video-frame-rate-fps-24-30-60-online",
+    "routeType": "guides",
+    "slug": "change-video-frame-rate-fps-24-30-60-online",
+    "title": "Change Video Frame Rate (24, 25, 30, 60 FPS) Online Free (No Upload) | ClipSafe",
+    "description": "Convert video frame rate between 24 fps cinematic, 25 fps PAL, 30 fps standard, and 60 fps smooth playback directly in your browser using FFmpeg.wasm. Zero uploads, zero watermarks, works offline.",
+    "h1": "Change Video Frame Rate (24, 25, 30, 60 FPS) in Your Browser",
+    "subtitle": "Convert between cinematic 24 fps, PAL 25 fps, standard 30 fps, and smooth 60 fps locally with zero server uploads—or set project FPS directly in the multi-track editor.",
+    "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Constant Frame Rate MP4 (24 / 25 / 30 / 60 FPS)"
+  },
+  {
+    "path": "/guides/resize-video-for-instagram-square-and-portrait",
+    "routeType": "guides",
+    "slug": "resize-video-for-instagram-square-and-portrait",
+    "title": "Resize Video for Instagram Square (1:1) & Portrait (4:5 / 9:16) Free | ClipSafe",
+    "description": "Resize videos to Instagram Square (1080×1080), Instagram Portrait 4:5 (1080×1350), or Reels 9:16 (1080×1920) with one-click presets directly in your browser. Zero uploads, H.264 even-safe dimensions.",
+    "h1": "Resize Video for Instagram Square (1:1) & Portrait (4:5 / 9:16)",
+    "subtitle": "Apply one-click Instagram Square (1080×1080), Instagram 4:5 (1080×1350), or TikTok / Reels (1080×1920) resolution presets with Fit (Pad) or Fill (Crop) modes—100% locally in your browser.",
+    "sourceFormat": "Landscape or Vertical Video (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Instagram-Ready H.264 MP4 (1080×1080 / 1080×1350 / 1080×1920)"
+  },
+  {
+    "path": "/guides/convert-mkv-or-webm-to-mp3-audio-offline",
+    "routeType": "guides",
+    "slug": "convert-mkv-or-webm-to-mp3-audio-offline",
+    "title": "Convert MKV or WebM to MP3 Audio Offline Free (No Upload) | ClipSafe",
+    "description": "Extract clean MP3 audio from MKV or WebM videos directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no file-size limits, and works completely offline.",
+    "h1": "Convert MKV or WebM to MP3 Audio Offline in Your Browser",
+    "subtitle": "Turn OBS MKV recordings or browser WebM clips into lightweight, universally playable MP3 audio tracks locally—with zero server uploads and zero watermarks.",
+    "sourceFormat": "MKV (Matroska / OBS Recording) or WebM (VP8/VP9/Opus)",
+    "targetFormat": "MP3 (Universal Compressed Audio)"
+  },
+  {
+    "path": "/guides/create-split-screen-or-pip-video-in-browser",
+    "routeType": "guides",
+    "slug": "create-split-screen-or-pip-video-in-browser",
+    "title": "Create Split-Screen or Picture-in-Picture (PiP) Video in Browser Free | ClipSafe",
+    "description": "Combine two videos side-by-side in split-screen or layer a webcam overlay as Picture-in-Picture (PiP) directly in your browser. Multi-track timeline, real-time preview, zero uploads, zero watermarks.",
+    "h1": "Create Split-Screen or Picture-in-Picture (PiP) Video in Your Browser",
+    "subtitle": "Layer multiple video tracks, scale and position each clip on the canvas, balance per-track audio volume, and export locally via FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "Two or More Video Clips (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "Composited Split-Screen or PiP H.264 MP4"
   }
 ]

@@ -32,6 +32,19 @@ const padColors = [
   { label: 'Navy', value: '#0f172a' },
 ];
 
+const QUICK_SOCIAL_PRESETS: readonly {
+  id: string;
+  label: string;
+  w: number;
+  h: number;
+}[] = [
+  { id: 'youtube', label: 'YouTube 1080p (1920×1080)', w: 1920, h: 1080 },
+  { id: '720p', label: 'HD 720p (1280×720)', w: 1280, h: 720 },
+  { id: 'reels', label: 'TikTok / Reels (1080×1920)', w: 1080, h: 1920 },
+  { id: 'square', label: 'Instagram Square (1080×1080)', w: 1080, h: 1080 },
+  { id: 'portrait-4-5', label: 'Instagram 4:5 (1080×1350)', w: 1080, h: 1350 },
+];
+
 export default function ResizeTool() {
   const { file, fileUrl, fileWidth, fileHeight, isProcessing } = useVideoStore(
     useShallow((s) => ({
@@ -150,6 +163,34 @@ export default function ResizeTool() {
                 <p className="font-mono font-medium text-primary">
                   {safeW} × {safeH}
                 </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Quick Social &amp; Standard Presets</p>
+              <div
+                role="group"
+                aria-label="Quick social and standard resolution presets"
+                className="flex flex-wrap gap-1.5"
+              >
+                {QUICK_SOCIAL_PRESETS.map((preset) => {
+                  const active = safeW === preset.w && safeH === preset.h;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => applyPreset(preset.id, preset.w, preset.h)}
+                      className={`min-h-7 min-w-7 px-2.5 py-1 rounded-md text-xs border transition-colors ${
+                        active
+                          ? 'border-primary bg-primary/10 text-foreground font-medium'
+                          : 'border-border bg-card text-muted-foreground hover:border-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

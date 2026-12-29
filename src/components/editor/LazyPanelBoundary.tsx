@@ -139,6 +139,7 @@ interface LazyPanelBoundaryProps {
   panelName: string;
   modal?: boolean;
   onClose?: () => void;
+  fallback?: ReactNode;
   children: ReactNode;
 }
 
@@ -146,11 +147,12 @@ export function LazyPanelBoundary({
   panelName,
   modal = false,
   onClose,
+  fallback,
   children,
 }: LazyPanelBoundaryProps) {
   return (
     <PanelErrorBoundary panelName={panelName} modal={modal} onClose={onClose}>
-      <Suspense fallback={<PanelLoadingFallback modal={modal} />}>
+      <Suspense fallback={fallback ?? <PanelLoadingFallback modal={modal} />}>
         {children}
       </Suspense>
     </PanelErrorBoundary>

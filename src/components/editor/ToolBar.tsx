@@ -10,7 +10,7 @@ import {
   Undo2, Redo2, History, Download, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Keyboard, Home, RotateCcw,
   Check, Loader2, AlertTriangle, Shield, Cloud, MoreHorizontal,
-  ChevronDown, FolderOpen, Grid2x2,
+  ChevronDown, FolderOpen, Grid2x2, SlidersHorizontal,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -23,6 +23,7 @@ import {
   LazyExportModal,
   LazyHistoryModal,
   LazyMediaImportModal,
+  LazyProjectSettingsModal,
   LazyProjectsModal,
   LazyResetProjectDialog,
   LazyToolBarOverflowMenu,
@@ -30,6 +31,7 @@ import {
   prefetchHistoryModal,
   prefetchKeyboardShortcutsModal,
   prefetchMediaImportModal,
+  prefetchProjectSettingsModal,
   prefetchProjectsModal,
   prefetchResetProjectDialog,
   prefetchToolBarOverflowMenu,
@@ -82,6 +84,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
   const [showImportModal, setShowImportModal] = useState(false);
   const [showProjectsModal, setShowProjectsModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -405,6 +408,22 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                 <IconButton
                   variant="ghost"
                   className="h-7 w-7"
+                  onClick={() => setShowSettingsModal(true)}
+                  onPointerEnter={prefetchProjectSettingsModal}
+                  onFocus={prefetchProjectSettingsModal}
+                  aria-label="Project settings"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent>Project settings (FPS &amp; aspect ratio)</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton
+                  variant="ghost"
+                  className="h-7 w-7"
                   onClick={() => setShowResetConfirm(true)}
                   onPointerEnter={prefetchResetProjectDialog}
                   onFocus={prefetchResetProjectDialog}
@@ -458,6 +477,7 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
                   onShowImportModal={() => setShowImportModal(true)}
                   onShowProjectsModal={() => setShowProjectsModal(true)}
                   onShowHistoryModal={() => setShowHistoryModal(true)}
+                  onShowSettingsModal={() => setShowSettingsModal(true)}
                   onShowResetConfirm={() => setShowResetConfirm(true)}
                   onShowShortcuts={onShowShortcuts}
                 />
@@ -498,6 +518,11 @@ export function ToolBar({ onShowShortcuts }: { onShowShortcuts?: () => void }) {
       {showHistoryModal && (
         <LazyPanelBoundary panelName="Edit History" modal onClose={() => setShowHistoryModal(false)}>
           <LazyHistoryModal open={showHistoryModal} onOpenChange={setShowHistoryModal} />
+        </LazyPanelBoundary>
+      )}
+      {showSettingsModal && (
+        <LazyPanelBoundary panelName="Project Settings" modal onClose={() => setShowSettingsModal(false)}>
+          <LazyProjectSettingsModal open={showSettingsModal} onOpenChange={setShowSettingsModal} />
         </LazyPanelBoundary>
       )}
       {showResetConfirm && (
