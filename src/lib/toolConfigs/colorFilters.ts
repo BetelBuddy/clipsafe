@@ -1021,6 +1021,26 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Print Grain', values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 } },
+      { label: 'Classic 16-Bit Dither', values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 } },
+      { label: 'Chunky 8-Bit Arcade', values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 } },
+      { label: '1-Bit Newspaper Lo-Fi', values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const levels = Math.round(clampNum(p.levels, 4, 2, 12, 0));
+      const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));
+      const pixelScale = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const tierKey = levels <= 2 ? '1bit' : levels <= 5 ? 'retro' : 'subtle';
+      const tierLabels = new Map<string, string>([
+        ['1bit', '1-Bit Lo-Fi'],
+        ['retro', 'Retro Palette'],
+        ['subtle', 'Fine Ordered Dither'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Retro Palette';
+      return `Retro Dither · ${levels} levels (${tierLabel}) · Grain ${grain} · ${pixelScale}× pixel scale · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const s = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
       const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));

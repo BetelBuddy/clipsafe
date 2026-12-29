@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-clips-outside-in-out-range-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-clips-outside-in-out-range-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+  "secondaryCtaLabel": "Read Select Outside-Range Clips Guide",
+  "title": "Delete Clips Outside In/Out Range in Browser Editor | ClipSafe",
+  "description": "Trim a multi-track timeline to your In/Out range by deleting all unlocked clips outside the range in one undoable snapshot—100% locally in your browser.",
+  "h1": "Delete Clips Outside Your In/Out Range in One Undoable Click",
+  "subtitle": "Turning a long recording into a tight highlight cut? Frame the keeper section with I and O, then delete every unlocked clip outside the In/Out range in a single undoable snapshot while preserving overlapping and locked clips.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), press I and O to set your In/Out range, open the Editor Tools overflow menu, and click Delete Clips Outside In/Out Range (N). ClipSafe removes all unlocked clips completely outside the range in one single undoable snapshot, preserves every clip overlapping the range and every locked track, cleans selection, recalculates timeline duration, and runs 100% locally in your browser.",
+  "sourceFormat": "Long Multi-Track Timeline with Active In/Out Keeper Range",
+  "targetFormat": "Trimmed Timeline with Only In-Range & Locked Clips Preserved and Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Trimming Down Long Timelines",
+      "from": "Manually lasso-selecting clips before the In point and after the Out point across every track",
+      "to": "One-click Delete Clips Outside In/Out Range (N) with live unlocked clip count"
+    },
+    {
+      "aspect": "Boundary & Locked-Track Safety",
+      "from": "Accidentally deleting clips that overlap the In/Out boundary or locked soundtrack layers",
+      "to": "Preserves all clips overlapping the In/Out range and strictly skips locked tracks"
+    },
+    {
+      "aspect": "Undo / Redo Precision",
+      "from": "Multi-step deletions that require hitting Ctrl+Z dozens of times to recover",
+      "to": "Single undoable snapshot restoring exact clips, selection, and timeline duration on Ctrl+Z"
+    }
+  ],
+  "pitfalls": [
+    "Delete Clips Outside In/Out Range (N) only appears when an active In or Out point is set and at least one unlocked clip falls completely outside that range.",
+    "Clips that partially overlap the In or Out boundary are kept so you never lose a transition or spanning audio bed unintentionally.",
+    "If both In and Out points are unset, the action safely no-ops without mutating timeline state or pushing undo history."
+  ],
+  "howTo": [
+    {
+      "name": "Mark your In and Out points",
+      "text": "Position the playhead on the timeline ruler and press I for In and O for Out around the section you want to keep."
+    },
+    {
+      "name": "Click Delete Clips Outside In/Out Range (N)",
+      "text": "Open the Editor Tools overflow menu and select Delete Clips Outside In/Out Range (N) to clear surrounding unlocked clips in one snapshot."
+    },
+    {
+      "name": "Undo anytime or export locally",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted clip, selection, and duration instantly—or export your trimmed sequence locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Clips Outside In/Out Range delete clips that straddle the In or Out mark?",
+      "answer": "No. Any clip overlapping the In/Out range is preserved; only unlocked clips completely outside the range are deleted."
+    },
+    {
+      "question": "Can I undo the deletion in a single step?",
+      "answer": "Yes. ClipSafe pushes exactly one history snapshot before deleting, so Undo restores all removed clips, your prior selection, and exact timeline duration."
+    },
+    {
+      "question": "Are my video files uploaded to a server during timeline editing?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero file uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-outside-in-out-range-and-active-clips-browser-editor",
+    "/guides/select-unmuted-and-visible-track-clips-browser-editor",
+    "/guides/delete-muted-track-clips-browser-video-editor"
+  ]
+}

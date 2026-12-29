@@ -287,6 +287,30 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
+    presets: [
+      { label: 'Light Voice Pops', values: { threshold: 3.5, window: 45, bitrate: '192k' } },
+      { label: 'Balanced De-Click', values: { threshold: 2, window: 55, bitrate: '192k' } },
+      { label: 'Vinyl Crackle Repair', values: { threshold: 1.5, window: 70, bitrate: '192k' } },
+      { label: 'Studio Master 320k', values: { threshold: 2, window: 55, bitrate: '320k' } },
+    ],
+    getLiveStatus: (p) => {
+      const threshold = clampNum(p.threshold, 2, 1, 10, 1);
+      const windowMs = Math.round(clampNum(p.window, 55, 20, 100, 0));
+      const tierKey = threshold <= 1.5 ? 'aggressive' : threshold >= 3.5 ? 'gentle' : 'balanced';
+      const tierLabels = new Map<string, string>([
+        ['aggressive', 'Aggressive'],
+        ['balanced', 'Balanced'],
+        ['gentle', 'Gentle'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Balanced';
+      const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
+      const bitrateLabels = new Map<string, string>([
+        ['192k', '192 kbps'],
+        ['320k', '320 kbps'],
+      ]);
+      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      return `Audio Click & Pop Remover · Threshold ${threshold.toFixed(1)} (${tierLabel}) · ${windowMs} ms window · ${bitrateLabel}`;
+    },
     buildArgs: (p, ext) => buildAudioFilterArgs(`adeclick=w=${p.window}:t=${p.threshold}`, p, ext, 'declicked'),
   },
 

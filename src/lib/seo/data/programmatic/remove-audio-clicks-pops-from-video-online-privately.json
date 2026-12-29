@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-audio-clicks-pops-from-video-online-privately",
+  "routeType": "guides",
+  "slug": "remove-audio-clicks-pops-from-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-click-remove",
+  "ctaLabel": "Open Audio Click & Pop Remover",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Timeline Video Editor",
+  "title": "Remove Audio Clicks & Pops from Video Online Privately | ClipSafe",
+  "description": "Repair microphone pops, mouth clicks, vinyl crackle, and digital glitches locally in your browser with FFmpeg adeclick, 4 curated presets, and a live status readout.",
+  "h1": "Remove Audio Clicks, Pops & Crackle from Video Online — 100% Privately",
+  "subtitle": "Clean up microphone plosives, digital buffer clicks, and vinyl crackle in seconds using 4 one-click presets (Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, Studio Master 320k)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), load your video or audio file locally, and pick one of 4 accessible presets—Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k. ClipSafe runs FFmpeg's adeclick impulse-repair filter 100% in your browser via WebAssembly while copying your video stream losslessly with zero file uploads.",
+  "sourceFormat": "MP4, MOV, WebM, WAV, or MP3 with Microphone Pops, Digital Clicks, or Vinyl Crackle",
+  "targetFormat": "Clean De-Clicked Video or Audio Exported Locally (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Impulse Click & Pop Repair",
+      "from": "Cutting out clicks manually on a waveform or smearing dialogue with heavy denoising",
+      "to": "FFmpeg adeclick autoregressive impulse interpolation with tunable threshold and window"
+    },
+    {
+      "aspect": "One-Click Accessible Presets",
+      "from": "Trial-and-error guessing of adeclick threshold and millisecond analysis windows",
+      "to": "4 curated presets with polite live status readout showing threshold tier, window, and bitrate"
+    },
+    {
+      "aspect": "Audio & Video Privacy",
+      "from": "Uploading unreleased podcasts, interviews, or client masters to third-party cloud tools",
+      "to": "100% local FFmpeg.wasm processing in your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Lower detection thresholds (e.g., 1.5 in Vinyl Crackle Repair) catch fainter impulses, while higher thresholds (e.g., 3.5 in Light Voice Pops) preserve natural vocal transients.",
+    "Increase the analysis window (up to 70–100 ms) for longer vinyl crackle bursts; keep 45–55 ms for crisp speech recordings.",
+    "Choose Studio Master 320k when exporting audio you plan to bring back into a multi-track timeline."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video or audio file locally",
+      "text": "Open /app/audio-click-remove and select your MP4, MOV, WebM, WAV, or MP3 file—nothing leaves your device."
+    },
+    {
+      "name": "Pick a de-click preset",
+      "text": "Click Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k and check the live status bar."
+    },
+    {
+      "name": "Process and download locally",
+      "text": "Click Process to run FFmpeg adeclick locally and download your clean, pop-free video or audio."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does removing audio clicks re-encode my video stream?",
+      "answer": "No. ClipSafe stream-copies your video untouched while filtering only the audio track through FFmpeg's adeclick filter."
+    },
+    {
+      "question": "Which preset should I use for podcast mouth clicks vs. vinyl crackle?",
+      "answer": "Start with Light Voice Pops or Balanced De-Click for voiceovers and podcasts, and use Vinyl Crackle Repair for dense archival crackle."
+    },
+    {
+      "question": "Are my recordings uploaded to any server?",
+      "answer": "Never. Everything runs 100% locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-click-remove",
+    "/app/audio-hum-remove",
+    "/editor",
+    "/guides/remove-50hz-60hz-audio-hum-from-video-online-privately"
+  ]
+}
