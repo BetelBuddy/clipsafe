@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-lower-third-titles-to-video-online-free",
+  "routeType": "guides",
+  "slug": "add-lower-third-titles-to-video-online-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/app/text-overlay",
+  "secondaryCtaLabel": "Quick Text Overlay Tool",
+  "title": "Add Lower Third Titles & Callouts to Video Online Free (No Upload) | ClipSafe",
+  "description": "Add speaker lower thirds, bold title cards, subtle captions, callout badges, and end-screen CTAs directly in your browser. Zero uploads, zero watermarks, 100% local FFmpeg export.",
+  "h1": "Add Lower Third Titles, Title Cards & Callout Badges to Video in Your Browser",
+  "subtitle": "Insert one-click Title Card, Lower Third, Subtle Caption, Callout Badge, and End Screen CTA presets onto your timeline with live canvas preview and zero server uploads.",
+  "directAnswer": "ClipSafe lets you add professional lower thirds, title cards, subtle captions, callout badges, and end-screen CTAs directly in your browser without uploading footage. Open the multi-track Editor (/editor), click any one-click preset in Effects & Tools → Quick-Add Titles to insert a 4-second styled text clip at your playhead, double-click the canvas to edit text inline, and export locally with FFmpeg.wasm.",
+  "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+  "targetFormat": "MP4 / WebM with Burned-In Styled Titles & Lower Thirds",
+  "comparison": [
+    {
+      "aspect": "One-Click Title Presets",
+      "from": "Manually tweaking font size, colors, background boxes, and screen coordinates for every title",
+      "to": "5 built-in NLE presets (Title Card, Lower Third, Subtle Caption, Callout Badge, End Screen CTA) inserted at playhead or applied to existing text clips"
+    },
+    {
+      "aspect": "Interactive Positioning",
+      "from": "Guessing pixel coordinates in static text generators",
+      "to": "Live canvas drag, arrow-key nudge, double-click inline editing, and one-click Center/Top/Bottom/Left/Right alignment"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Cloud video editors adding watermarks or uploading interviews to external servers",
+      "to": "100% browser-local rendering with zero watermarks, zero accounts, and offline support"
+    }
+  ],
+  "pitfalls": [
+    "Keep lower thirds inside the 90% Action Safe / 80% Title Safe preview guides (especially on 9:16 TikTok/Reels/Shorts where platform captions sit at the bottom).",
+    "Use a semi-opaque dark background behind light text (like ClipSafe's Lower Third preset) so speaker names stay legible over bright or busy video frames.",
+    "Lock your text track once timing is finalized so accidental timeline drags don't shift titles out of sync."
+  ],
+  "howTo": [
+    {
+      "name": "Import your video into ClipSafe Editor",
+      "text": "Open /editor and drop your MP4, MOV, or WebM clip onto the timeline, then move the playhead to where the title should appear."
+    },
+    {
+      "name": "Click a one-click text preset",
+      "text": "In Effects & Tools → Quick-Add Titles, click Lower Third, Title Card, Subtle Caption, Callout Badge, or End Screen CTA to insert a 4-second styled clip."
+    },
+    {
+      "name": "Customize text and export locally",
+      "text": "Double-click the title on the preview canvas to edit the wording, adjust timing or style in the Inspector, and export directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I switch an existing text clip to a Lower Third or Callout style without retyping?",
+      "answer": "Yes. Select any text clip on the timeline and click any Quick Style Preset in the Inspector to update typography, colors, background, and position while keeping your existing text intact."
+    },
+    {
+      "question": "Are text preset insertions and style changes undoable?",
+      "answer": "Yes. Every Quick-Add preset insertion and Quick Style Preset change is recorded in the editor Undo/Redo history and respects locked tracks."
+    },
+    {
+      "question": "Does ClipSafe add a watermark to exported title videos?",
+      "answer": "Never. ClipSafe exports clean, watermark-free video locally on your device using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/text-overlay",
+    "/guides/center-or-reposition-video-overlay-in-browser",
+    "/guides/export-video-for-youtube-tiktok-discord-presets"
+  ]
+}

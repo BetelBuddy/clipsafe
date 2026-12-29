@@ -702,5 +702,49 @@
     "subtitle": "Layer multiple video tracks, scale and position each clip on the canvas, balance per-track audio volume, and export locally via FFmpeg.wasm with zero uploads.",
     "sourceFormat": "Two or More Video Clips (MP4 / MOV / WebM / MKV)",
     "targetFormat": "Composited Split-Screen or PiP H.264 MP4"
+  },
+  {
+    "path": "/guides/add-lower-third-titles-to-video-online-free",
+    "routeType": "guides",
+    "slug": "add-lower-third-titles-to-video-online-free",
+    "title": "Add Lower Third Titles & Callouts to Video Online Free (No Upload) | ClipSafe",
+    "description": "Add speaker lower thirds, bold title cards, subtle captions, callout badges, and end-screen CTAs directly in your browser. Zero uploads, zero watermarks, 100% local FFmpeg export.",
+    "h1": "Add Lower Third Titles, Title Cards & Callout Badges to Video in Your Browser",
+    "subtitle": "Insert one-click Title Card, Lower Third, Subtle Caption, Callout Badge, and End Screen CTA presets onto your timeline with live canvas preview and zero server uploads.",
+    "sourceFormat": "Any Browser-Supported Video (MP4 / MOV / WebM / MKV)",
+    "targetFormat": "MP4 / WebM with Burned-In Styled Titles & Lower Thirds"
+  },
+  {
+    "path": "/guides/convert-video-for-iphone-android-universal-mp4",
+    "routeType": "guides",
+    "slug": "convert-video-for-iphone-android-universal-mp4",
+    "title": "Convert Video for iPhone & Android (Universal H.264 MP4) Free Offline | ClipSafe",
+    "description": "Convert any video to Universal MP4 (H.264 + AAC + yuv420p + faststart) so it plays reliably on iPhone, iPad, Android, WhatsApp, Discord, and every web browser—100% locally with no upload.",
+    "h1": "Convert Video for iPhone & Android (Universal H.264 MP4) Locally",
+    "subtitle": "Fix unplayable videos on iOS, Android, and messaging apps with one-click Universal MP4 (H.264) conversion—100% browser-local with zero uploads.",
+    "sourceFormat": "MKV / WebM / AVI / MOV / HEVC / TS / VOB",
+    "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/center-or-reposition-video-overlay-in-browser",
+    "routeType": "guides",
+    "slug": "center-or-reposition-video-overlay-in-browser",
+    "title": "Center, Align & Reset Video or Text Overlays in Your Browser | ClipSafe",
+    "description": "Snap video overlays, logos, PiP clips, and text titles to Center, Top, Bottom, Left, or Right—or reset transform and opacity in one click. 100% browser-local editor with undo/redo.",
+    "h1": "Center, Align & Reset Video or Text Overlays in Your Browser",
+    "subtitle": "Snap any video, image, logo, or title clip to exact Center, Top, Bottom, Left, or Right positions—and reset transform plus opacity in a single undoable click.",
+    "sourceFormat": "Video / Image / Logo / Text Overlay Clips",
+    "targetFormat": "Aligned Multi-Track Video Export (MP4 / WebM)"
+  },
+  {
+    "path": "/guides/convert-ts-or-vob-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-ts-or-vob-to-mp4-privately-offline",
+    "title": "Convert TS or VOB to MP4 Privately Offline (No Upload, Free) | ClipSafe",
+    "description": "Convert MPEG-TS (.ts) broadcast captures and DVD (.vob) files to Universal H.264 MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, works offline.",
+    "h1": "Convert TS or VOB Video to MP4 Privately in Your Browser",
+    "subtitle": "Turn legacy MPEG-TS (.ts) recordings and DVD (.vob) files into modern, universally playable H.264 MP4s with zero server uploads.",
+    "sourceFormat": "MPEG-TS (.ts) / DVD Video Object (.vob)",
+    "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
   }
 ]

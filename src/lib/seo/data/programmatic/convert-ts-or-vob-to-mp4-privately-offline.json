@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-ts-or-vob-to-mp4-privately-offline",
+  "routeType": "guides",
+  "slug": "convert-ts-or-vob-to-mp4-privately-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Video Converter",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Edit Video in Browser",
+  "title": "Convert TS or VOB to MP4 Privately Offline (No Upload, Free) | ClipSafe",
+  "description": "Convert MPEG-TS (.ts) broadcast captures and DVD (.vob) files to Universal H.264 MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, works offline.",
+  "h1": "Convert TS or VOB Video to MP4 Privately in Your Browser",
+  "subtitle": "Turn legacy MPEG-TS (.ts) recordings and DVD (.vob) files into modern, universally playable H.264 MP4s with zero server uploads.",
+  "directAnswer": "ClipSafe converts MPEG-TS (.ts) transport streams and DVD (.vob) files into modern H.264 + AAC MP4 videos directly in your browser using FFmpeg.wasm. Open Convert Video (/app/convert), drop your .ts or .vob file, pick the Universal MP4 (H.264) preset, and save a clean yuv420p +faststart MP4 without uploading private recordings to any server.",
+  "sourceFormat": "MPEG-TS (.ts) / DVD Video Object (.vob)",
+  "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)",
+  "comparison": [
+    {
+      "aspect": "Modern Playback",
+      "from": "Legacy .ts DVR recordings and .vob DVD rips that fail to open on phones, browsers, or modern editors",
+      "to": "Standard H.264 + AAC MP4 with yuv420p and +faststart for instant playback everywhere"
+    },
+    {
+      "aspect": "File Privacy",
+      "from": "Uploading personal home-movie DVD rips or broadcast captures to remote converter servers",
+      "to": "100% browser-local WebAssembly conversion—files never leave your computer"
+    },
+    {
+      "aspect": "Workflow Continuity",
+      "from": "Downloading converted files and re-uploading them to another site to trim or compress",
+      "to": "One-click Continue in Tool chaining to Trim, Compress, Resize, or Multi-Track Editor"
+    }
+  ],
+  "pitfalls": [
+    "DVD .vob files often use MPEG-2 video and AC-3 audio, which browsers cannot play natively—converting to H.264 + AAC MP4 makes them playable everywhere.",
+    "Very large multi-gigabyte .ts/.vob archives may exceed browser RAM limits; if a file is over 1–2 GB, trim or split segments first.",
+    "Encrypted commercial DVDs cannot be decrypted in a browser; only unencrypted home-movie or personal .vob/.ts files can be converted."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Convert Video",
+      "text": "Navigate to /app/convert and drop your .ts or .vob file into the drop zone."
+    },
+    {
+      "name": "Choose Universal MP4 (H.264)",
+      "text": "Click the Universal MP4 (H.264) compatibility preset (and optionally select High Quality for archival rips)."
+    },
+    {
+      "name": "Convert and save locally",
+      "text": "Click Convert to MP4 to transcode locally via FFmpeg.wasm and download your ready-to-share MP4."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can ClipSafe convert .ts and .vob files completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded, FFmpeg.wasm runs 100% locally inside your browser with zero network uploads."
+    },
+    {
+      "question": "Why won't my .vob or .ts file play on iPhone, Mac, or Chrome?",
+      "answer": ".vob and .ts files typically contain MPEG-2 video and AC-3 audio streams that mobile operating systems and web browsers do not support natively. Converting to Universal MP4 (H.264 + AAC) resolves playback immediately."
+    },
+    {
+      "question": "Can I trim or compress the MP4 right after converting?",
+      "answer": "Yes. Use ClipSafe's Continue in Tool menu after conversion to pass the output straight into Trim, Compress, Resize, or the Multi-Track Editor without re-selecting files."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/guides/convert-video-for-iphone-android-universal-mp4",
+    "/guides/convert-3gp-or-wmv-to-mp4-privately-offline",
+    "/guides/convert-mkv-or-webm-to-mp3-audio-offline"
+  ]
+}

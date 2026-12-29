@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import { parseTimecodeInput } from '@/lib/frameSnapshot';
 import { clampClipSpeed } from '@/lib/clipSpeed';
+import { TEXT_PRESETS as QUICK_TEXT_PRESETS } from '@/lib/textPresets';
 
 function formatTimingValue(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0.00';
@@ -233,7 +234,7 @@ export function PropertiesPanel() {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
-    copiedClipAttributes, copyClipAttributes, pasteClipAttributes,
+    copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -257,6 +258,7 @@ export function PropertiesPanel() {
       copiedClipAttributes: s.copiedClipAttributes,
       copyClipAttributes: s.copyClipAttributes,
       pasteClipAttributes: s.pasteClipAttributes,
+      applyTextPresetToClip: s.applyTextPresetToClip,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
@@ -686,6 +688,36 @@ export function PropertiesPanel() {
                 </SelectContent>
               </Select>
             </div>
+
+            <div>
+              <span id={`${baseId}-quick-style-presets`} className="text-3xs font-normal text-muted-foreground block mb-1">
+                Quick Style Presets
+              </span>
+              <div
+                role="group"
+                aria-labelledby={`${baseId}-quick-style-presets`}
+                className="flex flex-wrap gap-1"
+              >
+                {QUICK_TEXT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={isLocked}
+                    data-testid={`apply-text-preset-${preset.id}`}
+                    aria-label={`Apply ${preset.label} style`}
+                    title={preset.description}
+                    onClick={() => {
+                      if (applyTextPresetToClip(clipId, preset.id)) {
+                        toast.success(`Applied "${preset.label}" style`);
+                      }
+                    }}
+                    className="min-h-[24px] min-w-[24px] px-2 py-0.5 rounded border border-border bg-background hover:border-primary/50 hover:text-foreground text-3xs font-medium text-muted-foreground transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -715,15 +747,63 @@ export function PropertiesPanel() {
                 >
                   <FlipVertical2 className="w-3 h-3" aria-hidden="true" />
                 </IconButton>
-                <IconButton
-                  variant="ghost"
-                  className="h-6 w-6"
-                  onClick={() => updateClipTransform(clipId, { ...DEFAULT_CLIP_TRANSFORM })}
-                  title="Reset Transform"
-                  aria-label="Reset transform"
+              </div>
+            </div>
+
+            {/* Quick Alignment & Reset Transform Controls */}
+            <div className="space-y-1.5">
+              <div
+                role="group"
+                aria-label="Align clip position"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {([
+                  { id: 'center', label: 'Center', ariaLabel: 'Center clip', patch: { x: 0, y: 0 } },
+                  { id: 'top', label: 'Top', ariaLabel: 'Align clip top', patch: { y: -35 } },
+                  { id: 'bottom', label: 'Bottom', ariaLabel: 'Align clip bottom', patch: { y: 35 } },
+                  { id: 'left', label: 'Left', ariaLabel: 'Align clip left', patch: { x: -35 } },
+                  { id: 'right', label: 'Right', ariaLabel: 'Align clip right', patch: { x: 35 } },
+                ] as const).map((item) => (
+                  <Button
+                    key={item.id}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isLocked}
+                    data-testid={`align-clip-${item.id}`}
+                    aria-label={item.ariaLabel}
+                    onClick={() =>
+                      updateClip(
+                        clipId,
+                        { transform: { ...DEFAULT_CLIP_TRANSFORM, ...transform, ...item.patch } },
+                        true,
+                      )
+                    }
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isLocked}
+                  data-testid="reset-transform-btn"
+                  aria-label="Reset Transform"
+                  title="Reset position, scale, rotation, flip, and opacity"
+                  onClick={() =>
+                    updateClip(
+                      clipId,
+                      { transform: { ...DEFAULT_CLIP_TRANSFORM }, opacity: 1 },
+                      true,
+                    )
+                  }
+                  className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                </IconButton>
+                  Reset Transform
+                </Button>
               </div>
             </div>
 

@@ -14,6 +14,11 @@ import {
   type TimelineChapter,
 } from '@/lib/chapters';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
+import {
+  buildTextConfigFromPreset,
+  getTextPresetById,
+  type TextPresetId,
+} from '@/lib/textPresets';
 
 export type { TimelineChapter };
 
@@ -251,6 +256,8 @@ interface EditorState {
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
   addTextClip: (text?: string, startTime?: number) => string;
+  addTextPresetClip: (presetId: TextPresetId, startTime?: number) => string | null;
+  applyTextPresetToClip: (clipId: string, presetId: TextPresetId) => boolean;
   updateClip: (id: string, updates: Partial<Clip>, recordHistory?: HistoryOption) => void;
   updateClipTransform: (id: string, transform: Partial<ClipTransform>) => void;
   removeClip: (id: string) => void;
@@ -895,6 +902,95 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
     set({ selection: [clipId] });
     return clipId;
+  },
+
+  addTextPresetClip: (presetId, startTime) => {
+    const preset = getTextPresetById(presetId);
+    if (!preset) return null;
+    get().pushHistory(`Add ${preset.label}`);
+    const state = get();
+    let textTrack = state.tracks.find((t) => t.type === 'text' && !t.locked);
+    let nextTracks = state.tracks;
+    if (!textTrack) {
+      const textCount = state.tracks.filter((t) => t.type === 'text').length + 1;
+      textTrack = {
+        id: genId(),
+        type: 'text',
+        label: `T${textCount}`,
+        muted: false,
+        solo: false,
+        locked: false,
+        visible: true,
+        height: defaultTrackHeight('text'),
+      };
+      nextTracks = [...state.tracks, textTrack];
+    }
+    const clipId = genId();
+    const start = Math.max(0, startTime ?? state.playhead);
+    const clipDuration = preset.defaultDuration;
+    const textContent = buildTextConfigFromPreset(preset);
+    const newClip: Clip = {
+      id: clipId,
+      trackId: textTrack.id,
+      type: 'text',
+      sourceFileId: '',
+      sourceFileName: 'Text',
+      startOnTimeline: start,
+      trimStart: 0,
+      trimEnd: clipDuration,
+      duration: clipDuration,
+      sourceDuration: 60,
+      filters: [],
+      color: 'hsl(280 75% 58%)',
+      label: preset.label,
+      opacity: 1,
+      volume: 1,
+      speed: 1,
+      fadeIn: 0,
+      fadeOut: 0,
+      transform: { ...DEFAULT_CLIP_TRANSFORM, ...preset.transform },
+      textContent,
+    };
+    set((s) => {
+      const newDuration = Math.max(s.duration, newClip.startOnTimeline + newClip.duration + 10);
+      return {
+        tracks: nextTracks,
+        clips: { ...s.clips, [clipId]: newClip },
+        duration: newDuration,
+        selection: [clipId],
+      };
+    });
+    return clipId;
+  },
+
+  applyTextPresetToClip: (clipId, presetId) => {
+    const preset = getTextPresetById(presetId);
+    if (!preset) return false;
+    const state = get();
+    const existing = state.clips[clipId];
+    if (!existing || existing.type !== 'text' || !existing.textContent) return false;
+    const track = state.tracks.find((t) => t.id === existing.trackId);
+    if (track?.locked) return false;
+    get().pushHistory(`Apply ${preset.label} preset`);
+    set((s) => {
+      const current = s.clips[clipId];
+      if (!current || !current.textContent) return s;
+      return {
+        clips: {
+          ...s.clips,
+          [clipId]: {
+            ...current,
+            textContent: buildTextConfigFromPreset(preset, current.textContent.text),
+            transform: {
+              ...DEFAULT_CLIP_TRANSFORM,
+              ...current.transform,
+              ...preset.transform,
+            },
+          },
+        },
+      };
+    });
+    return true;
   },
 
   updateClip: (id, updates, recordHistory = true) => {

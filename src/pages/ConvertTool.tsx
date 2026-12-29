@@ -18,6 +18,54 @@ export interface ConvertToolProps {
   embedded?: boolean;
 }
 
+interface ConvertCompatibilityPreset {
+  id: string;
+  label: string;
+  hint: string;
+  format: string;
+  quality: ConvertQualityId;
+  webmCodec?: WebmCodecId;
+}
+
+const CONVERT_COMPATIBILITY_PRESETS: readonly ConvertCompatibilityPreset[] = [
+  {
+    id: 'universal-mp4',
+    label: 'Universal MP4 (H.264)',
+    hint: 'Works on every phone, browser & social app',
+    format: 'mp4',
+    quality: 'balanced',
+  },
+  {
+    id: 'web-webm',
+    label: 'Web-Ready WebM',
+    hint: 'Lightweight web embed',
+    format: 'webm',
+    quality: 'balanced',
+    webmCodec: 'vp9',
+  },
+  {
+    id: 'apple-mov',
+    label: 'Apple / QuickTime MOV',
+    hint: 'macOS & iOS editing',
+    format: 'mov',
+    quality: 'high',
+  },
+  {
+    id: 'animated-gif',
+    label: 'Animated GIF',
+    hint: 'Looping shareable clip',
+    format: 'gif',
+    quality: 'balanced',
+  },
+  {
+    id: 'audio-mp3',
+    label: 'Audio Only (MP3)',
+    hint: 'Extract soundtrack',
+    format: 'mp3',
+    quality: 'balanced',
+  },
+] as const;
+
 export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }: ConvertToolProps = {}) {
   const { file, fileUrl, isProcessing } = useVideoStore(
     useShallow((s) => ({
@@ -59,6 +107,47 @@ export default function ConvertTool({ defaultFormat = 'mp4', embedded = false }:
       {file && fileUrl && (
         <>
           <div className="space-y-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Quick Compatibility Presets
+              </p>
+              <div
+                role="group"
+                aria-label="Compatibility presets"
+                className="flex flex-wrap gap-2"
+              >
+                {CONVERT_COMPATIBILITY_PRESETS.map((preset) => {
+                  const isActive =
+                    format === preset.format &&
+                    quality === preset.quality &&
+                    (!preset.webmCodec || webmCodec === preset.webmCodec);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      data-testid={`convert-preset-${preset.id}`}
+                      title={preset.hint}
+                      onClick={() => {
+                        setFormat(preset.format);
+                        setQuality(preset.quality);
+                        if (preset.webmCodec) {
+                          setWebmCodec(preset.webmCodec);
+                        }
+                      }}
+                      className={`min-h-[24px] min-w-[24px] px-3 py-1.5 rounded-full text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isActive
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 Video &amp; Animation Formats

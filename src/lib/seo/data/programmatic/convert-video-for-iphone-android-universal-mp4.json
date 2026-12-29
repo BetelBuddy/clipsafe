@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-video-for-iphone-android-universal-mp4",
+  "routeType": "guides",
+  "slug": "convert-video-for-iphone-android-universal-mp4",
+  "toolKind": "cta",
+  "ctaPath": "/app/convert",
+  "ctaLabel": "Open Video Converter",
+  "secondaryCtaPath": "/app/compress",
+  "secondaryCtaLabel": "Compress Video for Sharing",
+  "title": "Convert Video for iPhone & Android (Universal H.264 MP4) Free Offline | ClipSafe",
+  "description": "Convert any video to Universal MP4 (H.264 + AAC + yuv420p + faststart) so it plays reliably on iPhone, iPad, Android, WhatsApp, Discord, and every web browser—100% locally with no upload.",
+  "h1": "Convert Video for iPhone & Android (Universal H.264 MP4) Locally",
+  "subtitle": "Fix unplayable videos on iOS, Android, and messaging apps with one-click Universal MP4 (H.264) conversion—100% browser-local with zero uploads.",
+  "directAnswer": "To make any video play reliably on iPhone, Android, Windows, macOS, and social apps, convert it to H.264 MP4 with yuv420p pixel format, AAC audio, and +faststart metadata. Open ClipSafe's Convert Video tool (/app/convert), choose the one-click Universal MP4 (H.264) compatibility preset, and convert locally in your browser without uploading your file.",
+  "sourceFormat": "MKV / WebM / AVI / MOV / HEVC / TS / VOB",
+  "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)",
+  "comparison": [
+    {
+      "aspect": "Cross-Device Compatibility",
+      "from": "10-bit HEVC, VP9 WebM, or MKV files that show a black screen or fail to play on iPhone or WhatsApp",
+      "to": "8-bit yuv420p H.264 + AAC MP4 with +faststart that plays everywhere"
+    },
+    {
+      "aspect": "One-Click Presets",
+      "from": "Guessing codec, container, and pixel-format flags manually",
+      "to": "5 one-click compatibility presets (Universal MP4, Web-Ready WebM, Apple QuickTime MOV, Animated GIF, Audio Only MP3)"
+    },
+    {
+      "aspect": "Privacy",
+      "from": "Uploading private family or client videos to ad-heavy online converters",
+      "to": "100% client-side FFmpeg.wasm conversion—files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "iOS QuickTime and many Android messaging apps reject 10-bit or yuv444p H.264 streams; ClipSafe automatically outputs standard 8-bit yuv420p with even dimensions.",
+    "Always include +faststart (moov atom at the start of the MP4) so mobile browsers and chat apps begin playback immediately without downloading the entire file.",
+    "If you need to hit a strict 10 MB Discord or 16 MB WhatsApp upload limit after converting, chain directly into ClipSafe's Compress Video tool."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Convert Video",
+      "text": "Open /app/convert and drop your source video file directly into the browser."
+    },
+    {
+      "name": "Select Universal MP4 (H.264)",
+      "text": "Click the Universal MP4 (H.264) compatibility preset (or pick Web-Ready WebM, Apple MOV, Animated GIF, or Audio Only MP3)."
+    },
+    {
+      "name": "Convert and save to your device",
+      "text": "Click Convert to MP4 and download your universally playable video—no server upload required."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does my MP4 or MKV video have no picture on iPhone or QuickTime?",
+      "answer": "Most playback failures on iPhone and QuickTime come from unsupported containers (MKV/WebM), non-standard chroma subsampling (yuv444p or 10-bit), or odd frame dimensions. ClipSafe's Universal MP4 preset normalizes to H.264 yuv420p, even dimensions, AAC audio, and +faststart."
+    },
+    {
+      "question": "Can I also convert to Apple QuickTime MOV or WebM in one click?",
+      "answer": "Yes. Convert Video includes one-click compatibility presets for Universal MP4 (H.264), Web-Ready WebM (VP9 + Opus), Apple / QuickTime MOV (High Quality), Animated GIF, and Audio Only (MP3)."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to convert them?",
+      "answer": "No. Conversion runs 100% locally in your browser using WebAssembly FFmpeg.wasm and works even offline."
+    }
+  ],
+  "relatedPaths": [
+    "/app/convert",
+    "/app/compress",
+    "/guides/convert-ts-or-vob-to-mp4-privately-offline",
+    "/guides/convert-mkv-or-webm-to-mp3-audio-offline"
+  ]
+}
