@@ -502,6 +502,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'YouTube Red Bottom', values: { color: '#ef4444', height: 10, position: 'bottom', crf: 20 } },
+      { label: 'Shorts Neon Top', values: { color: '#22d3ee', height: 8, position: 'top', crf: 20 } },
+      { label: 'Minimal White Thin', values: { color: '#ffffff', height: 6, position: 'bottom', crf: 18 } },
+      { label: 'Podcast Gold Thick', values: { color: '#f59e0b', height: 16, position: 'top', crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const colorLabels: ReadonlyMap<string, string> = new Map([
+        ['#ef4444', 'YouTube Red'],
+        ['#22d3ee', 'Neon Cyan'],
+        ['#ffffff', 'Minimal White'],
+        ['#f59e0b', 'Podcast Gold'],
+      ]);
+      const positionLabels: ReadonlyMap<string, string> = new Map([
+        ['bottom', 'Bottom Edge'],
+        ['top', 'Top Edge'],
+      ]);
+      const colorLabel = colorLabels.get(String(p.color ?? '').toLowerCase()) ?? 'Custom Color';
+      const posLabel = positionLabels.get(String(p.position ?? 'bottom')) ?? 'Bottom Edge';
+      const height = Math.round(sanitizeNumber(p.height, 10, 4, 32));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${colorLabel} · ${height}px · ${posLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       // Real animated progress bar using color source + animated overlay x='-W+(t/dur)*W'
       const w = ensureEven(ctx?.width || 1280, 64);
@@ -529,6 +552,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Bottom Fade', values: { size: 48, position: 'bottom-center', startTime: 0.5, fadeDur: 1.0, color: '#ffffff', crf: 20 } },
+      { label: 'Fast Hook Reveal', values: { size: 64, position: 'center', startTime: 0.2, fadeDur: 0.4, color: '#facc15', crf: 18 } },
+      { label: 'Cinematic Slow Title', values: { size: 56, position: 'center', startTime: 1.0, fadeDur: 2.2, color: '#f8fafc', crf: 18 } },
+      { label: 'Top-Center Info Cue', values: { size: 40, position: 'top-center', startTime: 0.5, fadeDur: 0.8, color: '#38bdf8', crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const positionLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = positionLabels.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
+      const size = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const startTime = sanitizeNumber(p.startTime, 0.5, 0, 3600);
+      const fadeDur = sanitizeNumber(p.fadeDur, 1.0, 0.2, 5);
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${posLabel} · ${size}px · Starts ${startTime}s · Fade ${fadeDur}s · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
@@ -19,6 +20,13 @@ import {
   loadProjectSnapshots,
   saveProjectSnapshots,
 } from '@/lib/projectSnapshots';
+import {
+  computeRippleCloseAllGapsPlan,
+  detectFlashFrames,
+  detectTimelineGaps,
+  summarizeGapReport,
+  type GapCleanerTrack,
+} from '@/lib/timelineGapCleaner';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
@@ -75,6 +83,32 @@ export interface ToolBarOverflowMenuProps {
   onShowTimelineSearch?: () => void;
 }
 
+function toGapCleanerTracks(
+  tracks: readonly { id: string; label?: string; locked?: boolean }[],
+  clips: Record<string, { id: string; trackId: string; label?: string; startOnTimeline: number; duration: number }>,
+): GapCleanerTrack[] {
+  const clipsByTrack = new Map<string, Array<{ id: string; name?: string; startTime: number; duration: number }>>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push({
+      id: clip.id,
+      name: clip.label,
+      startTime: clip.startOnTimeline,
+      duration: clip.duration,
+    });
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    locked: Boolean(track.locked),
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
 export function ToolBarOverflowMenu({
   isCloudAiActive,
   onTogglePlay,
@@ -88,6 +122,7 @@ export function ToolBarOverflowMenu({
 }: ToolBarOverflowMenuProps) {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
+  const [gapCleanerFeedback, setGapCleanerFeedback] = useState<string>('');
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
@@ -98,6 +133,7 @@ export function ToolBarOverflowMenu({
     syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
     selectedUnlockedClipId, selectedVisualUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
     setClipChromaKey, setClipShapeMask, applySmartReframeToClip,
+    gapCleanerTotalGaps, gapCleanerUnlockedGaps, gapCleanerGapDurationSec, gapCleanerFlashFrames, gapCleanerUnlockedFlashFrames, gapCleanerHeadline,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -741,6 +777,22 @@ export function ToolBarOverflowMenu({
       setClipChromaKey: s.setClipChromaKey,
       setClipShapeMask: s.setClipShapeMask,
       applySmartReframeToClip: s.applySmartReframeToClip,
+      ...(() => {
+        const cleanerTracks = toGapCleanerTracks(s.tracks, s.clips);
+        const allGaps = detectTimelineGaps(cleanerTracks, { includeLeadingGap: true });
+        const allFlash = detectFlashFrames(cleanerTracks);
+        const report = summarizeGapReport(allGaps, allFlash);
+        const unlockedGaps = allGaps.filter((g) => !g.locked).length;
+        const unlockedFlash = allFlash.filter((f) => !f.locked).length;
+        return {
+          gapCleanerTotalGaps: report.totalGaps,
+          gapCleanerUnlockedGaps: unlockedGaps,
+          gapCleanerGapDurationSec: report.totalGapDurationSec,
+          gapCleanerFlashFrames: report.flashFrameCount,
+          gapCleanerUnlockedFlashFrames: unlockedFlash,
+          gapCleanerHeadline: report.headline,
+        };
+      })(),
     })),
   );
 
@@ -937,6 +989,82 @@ export function ToolBarOverflowMenu({
         ? `Saved snapshot "${snapshot.label}": ${diffProjectSnapshots(existing[existing.length - 1], snapshot).summary}`
         : `Saved snapshot "${snapshot.label}" (${snapshot.clipCount} ${snapshot.clipCount === 1 ? 'clip' : 'clips'})`;
     useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
+
+  const handleRunGapCleaner = (removeFlashFrames: boolean) => {
+    const state = useEditorStore.getState();
+    const cleanerTracks = toGapCleanerTracks(state.tracks, state.clips);
+    const plan = computeRippleCloseAllGapsPlan(cleanerTracks, {
+      respectLockedTracks: true,
+      removeFlashFrames,
+      includeLeadingGap: true,
+    });
+
+    if (plan.closedGapCount === 0 && plan.removedFlashFrameCount === 0) {
+      const noOpMessage =
+        plan.skippedLockedTrackIds.length > 0
+          ? 'No unlocked timeline gaps or flash frames to clean (locked tracks preserved)'
+          : 'Timeline is already clean — no gaps to close';
+      setGapCleanerFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+
+    const removedIdSet = new Set(plan.removedClipIds);
+    const nextStartByClipId = new Map<string, number>();
+    for (const track of plan.updatedTracks) {
+      for (const clip of track.clips) {
+        nextStartByClipId.set(clip.id, clip.startTime);
+      }
+    }
+
+    const historyLabel = removeFlashFrames
+      ? `Clean ${plan.removedFlashFrameCount} flash ${plan.removedFlashFrameCount === 1 ? 'frame' : 'frames'} & close ${plan.closedGapCount} ${plan.closedGapCount === 1 ? 'gap' : 'gaps'}`
+      : `Close ${plan.closedGapCount} timeline ${plan.closedGapCount === 1 ? 'gap' : 'gaps'}`;
+
+    state.pushHistory(historyLabel);
+
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = [];
+    let maxEnd = 0;
+    for (const [clipId, clip] of Object.entries(state.clips)) {
+      if (removedIdSet.has(clipId)) continue;
+      const nextStart = nextStartByClipId.get(clipId);
+      const updatedClip =
+        nextStart !== undefined && Math.abs(clip.startOnTimeline - nextStart) > 0.0005
+          ? { ...clip, startOnTimeline: nextStart }
+          : clip;
+      nextClipEntries.push([clipId, updatedClip]);
+      maxEnd = Math.max(maxEnd, updatedClip.startOnTimeline + Math.max(0, updatedClip.duration));
+    }
+
+    const nextClips = Object.fromEntries(nextClipEntries);
+    const nextSelection = state.selection.filter((id) => !removedIdSet.has(id));
+    const lockedNote =
+      plan.skippedLockedTrackIds.length > 0
+        ? ` (${plan.skippedLockedTrackIds.length} locked ${plan.skippedLockedTrackIds.length === 1 ? 'track' : 'tracks'} preserved)`
+        : '';
+    const summaryParts: string[] = [];
+    if (plan.removedFlashFrameCount > 0) {
+      summaryParts.push(
+        `Removed ${plan.removedFlashFrameCount} flash ${plan.removedFlashFrameCount === 1 ? 'frame' : 'frames'}`,
+      );
+    }
+    if (plan.closedGapCount > 0) {
+      summaryParts.push(
+        `closed ${plan.closedGapCount} ${plan.closedGapCount === 1 ? 'gap' : 'gaps'} (${plan.totalTimeRemovedSec}s)`,
+      );
+    }
+    const message = `${summaryParts.join(' and ')}${lockedNote}`;
+
+    useEditorStore.setState({
+      clips: nextClips,
+      selection: nextSelection,
+      duration: Math.max(10, Number(maxEnd.toFixed(3))),
+      liveAnnouncement: message,
+    });
+    setGapCleanerFeedback(message);
     toast.success(message);
   };
 
@@ -2145,6 +2273,42 @@ export function ToolBarOverflowMenu({
         <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Captions panel
       </DropdownMenuCheckboxItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+        Timeline Gap &amp; Flash-Frame Cleaner
+      </DropdownMenuLabel>
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="gap-cleaner-status"
+        className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+      >
+        {gapCleanerFeedback || gapCleanerHeadline}
+        {!gapCleanerFeedback && (gapCleanerTotalGaps > 0 || gapCleanerFlashFrames > 0) && (
+          <span className="block text-[10px] opacity-80">
+            {gapCleanerTotalGaps} {gapCleanerTotalGaps === 1 ? 'gap' : 'gaps'} ({gapCleanerGapDurationSec}s) · {gapCleanerFlashFrames} flash {gapCleanerFlashFrames === 1 ? 'frame' : 'frames'}
+          </span>
+        )}
+      </div>
+      <DropdownMenuItem
+        disabled={gapCleanerUnlockedGaps === 0}
+        onSelect={() => handleRunGapCleaner(false)}
+        data-testid="gap-cleaner-close-all"
+      >
+        <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Close All Gaps{gapCleanerUnlockedGaps > 0 ? ` (${gapCleanerUnlockedGaps})` : ''}
+      </DropdownMenuItem>
+      {gapCleanerUnlockedFlashFrames > 0 && (
+        <DropdownMenuItem
+          onSelect={() => handleRunGapCleaner(true)}
+          data-testid="gap-cleaner-remove-flash-and-close"
+        >
+          <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Remove Flash Frames &amp; Close Gaps ({gapCleanerUnlockedFlashFrames})
+        </DropdownMenuItem>
+      )}
 
       <DropdownMenuSeparator />
 
