@@ -1054,5 +1054,49 @@
     "subtitle": "Modernize legacy Windows Media (.asf) and RealMedia (.rmvb) archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
     "sourceFormat": "Windows Media ASF (.asf) or RealMedia Variable Bitrate (.rmvb)",
     "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/adjust-video-overlay-opacity-and-transparency-in-browser",
+    "routeType": "guides",
+    "slug": "adjust-video-overlay-opacity-and-transparency-in-browser",
+    "title": "Adjust Video Overlay Opacity & Transparency in Browser (Free, No Upload) | ClipSafe",
+    "description": "Set exact video, image, logo, or text overlay opacity with one-click 25%, 50%, 75%, and 100% presets plus a 0–100% slider directly in your browser. Single-step undo, locked-track protection, and zero uploads.",
+    "h1": "Adjust Video Overlay Opacity and Transparency in Your Browser",
+    "subtitle": "Blend picture-in-picture videos, watermarks, logos, and text overlays smoothly using one-click 25%, 50%, 75%, and 100% opacity presets in the Inspector—100% locally with zero uploads.",
+    "sourceFormat": "Video, Image, Logo PNG, or Text Overlay Clips on Multi-Track Timeline",
+    "targetFormat": "Blended Multi-Track MP4 / WebM Export with Exact Overlay Opacity (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clean-microphone-hum-and-background-noise-from-podcasts-offline",
+    "routeType": "guides",
+    "slug": "clean-microphone-hum-and-background-noise-from-podcasts-offline",
+    "title": "Clean Microphone Hum & Background Noise from Podcasts Offline (Free, No Upload) | ClipSafe",
+    "description": "Silence microphone hiss, AC hum, fan noise, and room tone between spoken words 100% offline in your browser using one-click Light Room Hum, Podcast Voice, Heavy Background Noise, and Aggressive Clean presets.",
+    "h1": "Clean Microphone Hum and Background Noise from Podcasts Offline",
+    "subtitle": "Eliminate AC hum, laptop fan hiss, and room static between sentences using one-click Noise Gate presets and live threshold readouts—powered by local FFmpeg.wasm with zero cloud uploads.",
+    "sourceFormat": "Podcast & Voice Recordings with Hum, Hiss, or Fan Noise (MP4 / MOV / MP3 / WAV)",
+    "targetFormat": "Clean Gated Audio / Video with Preserved Video Stream Copy (Zero Uploads)"
+  },
+  {
+    "path": "/guides/rotate-sideways-iphone-and-android-videos-90-degrees-locally",
+    "routeType": "guides",
+    "slug": "rotate-sideways-iphone-and-android-videos-90-degrees-locally",
+    "title": "Rotate Sideways iPhone & Android Videos 90° / 270° Locally (Free, No Upload) | ClipSafe",
+    "description": "Fix sideways or upside-down iPhone and Android videos with one-click 0°, 90°, 180°, and 270° rotation presets in ClipSafe Editor or the standalone Rotate tool—100% locally in your browser with zero uploads.",
+    "h1": "Rotate Sideways iPhone and Android Videos 90° / 270° Locally",
+    "subtitle": "Straighten sideways phone footage in one click with 0°, 90°, 180°, and 270° rotation presets, single-step undo, and local FFmpeg.wasm export—without uploading personal videos.",
+    "sourceFormat": "Sideways or Upside-Down iPhone MOV / Android MP4 Videos",
+    "targetFormat": "Upright H.264 MP4 Video (0° / 90° / 180° / 270°, Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-mpg-or-divx-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-mpg-or-divx-to-mp4-privately-offline",
+    "title": "Convert MPG or DivX to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+    "description": "Convert legacy MPEG-1/MPEG-2 (.mpg) and DivX / Xvid (.divx) video files to universal H.264/AAC MP4 directly in your browser using local FFmpeg.wasm. 100% private, zero uploads, works offline.",
+    "h1": "Convert MPG or DivX Video to MP4 Privately Offline",
+    "subtitle": "Modernize legacy .mpg camcorder clips and .divx archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
+    "sourceFormat": "Legacy MPEG (.mpg) or DivX / Xvid (.divx) Video",
+    "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
   }
 ]

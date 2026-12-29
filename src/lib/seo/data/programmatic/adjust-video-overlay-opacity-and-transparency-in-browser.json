@@ -1,0 +1,73 @@
+{
+  "path": "/guides/adjust-video-overlay-opacity-and-transparency-in-browser",
+  "routeType": "guides",
+  "slug": "adjust-video-overlay-opacity-and-transparency-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Adjust Opacity",
+  "secondaryCtaPath": "/app/watermark",
+  "secondaryCtaLabel": "Open Watermark Tool",
+  "title": "Adjust Video Overlay Opacity & Transparency in Browser (Free, No Upload) | ClipSafe",
+  "description": "Set exact video, image, logo, or text overlay opacity with one-click 25%, 50%, 75%, and 100% presets plus a 0–100% slider directly in your browser. Single-step undo, locked-track protection, and zero uploads.",
+  "h1": "Adjust Video Overlay Opacity and Transparency in Your Browser",
+  "subtitle": "Blend picture-in-picture videos, watermarks, logos, and text overlays smoothly using one-click 25%, 50%, 75%, and 100% opacity presets in the Inspector—100% locally with zero uploads.",
+  "directAnswer": "ClipSafe lets you control video, image, and text overlay transparency directly in your browser without uploading footage: open /editor, select any visual clip on an upper track, and click 25%, 50%, 75%, or 100% in the Inspector Opacity preset row (or drag the 0–100% slider) with single-step undo and instant live preview.",
+  "sourceFormat": "Video, Image, Logo PNG, or Text Overlay Clips on Multi-Track Timeline",
+  "targetFormat": "Blended Multi-Track MP4 / WebM Export with Exact Overlay Opacity (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Consistent Overlay Transparency",
+      "from": "Trying to drag a tiny slider to exactly 50% or 75% on every watermark or B-roll overlay",
+      "to": "One-click 25%, 50%, 75%, and 100% opacity presets with aria-pressed state and single-step undo"
+    },
+    {
+      "aspect": "Multi-Track Blending Preview",
+      "from": "Waiting for cloud render previews to see whether a 25% watermark or 50% double-exposure looks right",
+      "to": "Real-time browser canvas preview across stacked video, image, and text tracks before local FFmpeg.wasm export"
+    },
+    {
+      "aspect": "Privacy & File Security",
+      "from": "Uploading unreleased brand assets, logos, or confidential demos to cloud editing servers",
+      "to": "100% on-device editing and FFmpeg.wasm rendering—zero files ever leave your browser"
+    }
+  ],
+  "pitfalls": [
+    "Use 25% or 50% opacity for subtle corner watermarks and subtle double-exposure B-roll so underlying footage stays readable.",
+    "Use 75% opacity for translucent callout cards or lower-third backgrounds to keep foreground text legible.",
+    "Lock your base video track before adjusting upper overlay tracks so you never accidentally shift the background clip."
+  ],
+  "howTo": [
+    {
+      "name": "Stack your base video and overlay clip",
+      "text": "Open /editor, place your main video on Track V1, and drop your logo, B-roll, or text clip onto an upper video or text track."
+    },
+    {
+      "name": "Click a quick Opacity preset or drag the slider",
+      "text": "Select the overlay clip and click 25%, 50%, 75%, or 100% in the Inspector Transform → Opacity row (or fine-tune with the slider)."
+    },
+    {
+      "name": "Preview and export locally",
+      "text": "Scrub the timeline to verify your blend, press Ctrl/Cmd+Z for single-step undo if needed, and export MP4 or WebM locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I make a video clip semi-transparent over another video in my browser?",
+      "answer": "Yes. Place the overlay clip on a higher track in ClipSafe Editor, select it, and click 25%, 50%, or 75% opacity (or any custom percentage on the slider) to blend it over the track below."
+    },
+    {
+      "question": "Does changing opacity record a single undo step?",
+      "answer": "Yes. Every quick opacity preset (25%, 50%, 75%, 100%) records a single undoable snapshot and is automatically disabled when the clip's track is locked."
+    },
+    {
+      "question": "Are my videos or brand logos uploaded to a server?",
+      "answer": "Never. Both the live multi-track preview and final FFmpeg.wasm export execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser",
+    "/guides/add-text-overlay-to-video-online-free",
+    "/guides/multi-track-video-editor-in-browser-no-upload"
+  ]
+}

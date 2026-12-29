@@ -25,10 +25,12 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { AlertCircle } from 'lucide-react';
 
 const ENHANCE_PRESETS = [
+  { id: 'quieter-50', label: '50% Quieter (-6 dB)', volumeDb: -6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
+  { id: 'boost-150', label: '150% Boost (+3.5 dB)', volumeDb: 3.5, loudnorm: false, fadeIn: 0, fadeOut: 0 },
+  { id: 'loud-200', label: '200% Loud (+6 dB)', volumeDb: 6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
+  { id: 'max-300', label: '300% Max Boost (+9.5 dB)', volumeDb: 9.5, loudnorm: false, fadeIn: 0, fadeOut: 0 },
   { id: 'podcast', label: 'Broadcast Loudnorm (-16 LUFS)', volumeDb: 0, loudnorm: true, fadeIn: 0, fadeOut: 0 },
-  { id: 'boost', label: 'Boost +6 dB', volumeDb: 6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
   { id: 'smooth-fade', label: 'Smooth Fade In/Out (1.5s)', volumeDb: 0, loudnorm: false, fadeIn: 1.5, fadeOut: 1.5 },
-  { id: 'quiet', label: 'Reduce Volume (-6 dB)', volumeDb: -6, loudnorm: false, fadeIn: 0, fadeOut: 0 },
 ];
 
 export default function AudioTool() {
@@ -145,22 +147,39 @@ export default function AudioTool() {
             <div className="rounded-lg bg-card border border-border p-5 space-y-5">
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-2">Quick Presets</p>
-                <div className="flex flex-wrap gap-2">
-                  {ENHANCE_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setVolumeDb(p.volumeDb);
-                        setLoudnorm(p.loudnorm);
-                        setFadeInSec(p.fadeIn);
-                        setFadeOutSec(p.fadeOut);
-                      }}
-                      className="px-3 py-1.5 rounded-md text-xs border border-border bg-surface-elevated hover:border-primary/60 transition-colors"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+                <div
+                  role="group"
+                  aria-label="Volume boost and enhance presets"
+                  className="flex flex-wrap gap-2"
+                >
+                  {ENHANCE_PRESETS.map((p) => {
+                    const isActive =
+                      Math.abs(volumeDb - p.volumeDb) < 0.05 &&
+                      loudnorm === p.loudnorm &&
+                      Math.abs(fadeInSec - p.fadeIn) < 0.05 &&
+                      Math.abs(fadeOutSec - p.fadeOut) < 0.05;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        data-testid={`audio-enhance-preset-${p.id}`}
+                        onClick={() => {
+                          setVolumeDb(p.volumeDb);
+                          setLoudnorm(p.loudnorm);
+                          setFadeInSec(p.fadeIn);
+                          setFadeOutSec(p.fadeOut);
+                        }}
+                        className={`min-h-[24px] min-w-[24px] px-3 py-1.5 rounded-md text-xs border transition-colors ${
+                          isActive
+                            ? 'border-primary bg-primary/10 text-primary font-medium'
+                            : 'border-border bg-surface-elevated text-foreground hover:border-primary/60'
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -220,6 +239,15 @@ export default function AudioTool() {
                   />
                 </div>
               </div>
+
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="audio-enhance-live-status"
+                className="text-xs font-mono text-muted-foreground rounded-md border border-border bg-surface-elevated px-3 py-2"
+              >
+                {`Volume: ${volumeDb > 0 ? `+${volumeDb.toFixed(1)}` : volumeDb.toFixed(1)} dB (${Math.round(Math.pow(10, volumeDb / 20) * 100)}%) · ${loudnorm ? 'Loudnorm (-16 LUFS) ON' : 'Direct Gain'} · Fades: ${fadeInSec.toFixed(1)}s in / ${fadeOutSec.toFixed(1)}s out`}
+              </p>
 
               <Button
                 onClick={handleEnhanceAudio}

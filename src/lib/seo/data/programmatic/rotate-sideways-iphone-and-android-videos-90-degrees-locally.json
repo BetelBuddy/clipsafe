@@ -1,0 +1,73 @@
+{
+  "path": "/guides/rotate-sideways-iphone-and-android-videos-90-degrees-locally",
+  "routeType": "guides",
+  "slug": "rotate-sideways-iphone-and-android-videos-90-degrees-locally",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Rotate Clips",
+  "secondaryCtaPath": "/app/rotate",
+  "secondaryCtaLabel": "Open Quick Rotate Tool",
+  "title": "Rotate Sideways iPhone & Android Videos 90° / 270° Locally (Free, No Upload) | ClipSafe",
+  "description": "Fix sideways or upside-down iPhone and Android videos with one-click 0°, 90°, 180°, and 270° rotation presets in ClipSafe Editor or the standalone Rotate tool—100% locally in your browser with zero uploads.",
+  "h1": "Rotate Sideways iPhone and Android Videos 90° / 270° Locally",
+  "subtitle": "Straighten sideways phone footage in one click with 0°, 90°, 180°, and 270° rotation presets, single-step undo, and local FFmpeg.wasm export—without uploading personal videos.",
+  "directAnswer": "ClipSafe fixes sideways or upside-down iPhone and Android recordings directly in your browser without uploading a single byte: open /editor, select your clip, and click 0°, 90°, 180°, or 270° in the Inspector Rotation preset row (with single-step undo), or use /app/rotate for one-click standalone transposition.",
+  "sourceFormat": "Sideways or Upside-Down iPhone MOV / Android MP4 Videos",
+  "targetFormat": "Upright H.264 MP4 Video (0° / 90° / 180° / 270°, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Exact Right-Angle Alignment",
+      "from": "Struggling to land a rotation slider on exactly 90° or 270° without slight tilt",
+      "to": "Exact one-click 0°, 90°, 180°, and 270° accessible preset buttons with single-step undo"
+    },
+    {
+      "aspect": "Multi-Clip Timeline vs Standalone",
+      "from": "Re-exporting every sideways clip separately before assembling a montage",
+      "to": "Rotate individual clips right inside the multi-track Editor or batch-rotate in /app/rotate"
+    },
+    {
+      "aspect": "Personal Phone Footage Privacy",
+      "from": "Uploading family videos or private mobile recordings to ad-heavy online rotators",
+      "to": "100% local in-browser FFmpeg.wasm rendering—zero uploads, zero watermarks, works offline"
+    }
+  ],
+  "pitfalls": [
+    "If your phone video is rotated counter-clockwise, click 90°; if it is rotated clockwise, click 270°; if it is upside-down, click 180°.",
+    "Combine rotation with 100% Fit or 115% Punch-In scale presets in the Inspector if you want rotated footage to fill a 16:9 or 9:16 canvas.",
+    "Unlock the video track if the rotation presets are disabled—locked tracks protect finished layers from accidental edits."
+  ],
+  "howTo": [
+    {
+      "name": "Import your sideways phone video",
+      "text": "Open /editor (for multi-clip projects) or /app/rotate (for a quick standalone fix) and drop your iPhone .MOV or Android .MP4 file."
+    },
+    {
+      "name": "Click 90°, 180°, or 270° rotation preset",
+      "text": "In the Inspector Transform → Rotation row, click 90°, 180°, or 270° (or 0° to reset) to snap the clip upright in one undoable step."
+    },
+    {
+      "name": "Export an upright MP4 locally",
+      "text": "Verify the upright orientation in the live canvas preview and export a universally compatible H.264 MP4 directly from your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do iPhone and Android videos sometimes appear sideways on desktop?",
+      "answer": "Phones often store a rotation metadata flag instead of rotating the raw pixels. Older players and some web apps ignore that flag, whereas baking the rotation with ClipSafe fixes playback everywhere."
+    },
+    {
+      "question": "Can I undo a 90° or 270° rotation preset in one click?",
+      "answer": "Yes. Each quick rotation preset (0°, 90°, 180°, 270°) pushes a single undo snapshot so Ctrl/Cmd+Z immediately restores the prior angle."
+    },
+    {
+      "question": "Does ClipSafe add a watermark when rotating videos?",
+      "answer": "Never. ClipSafe is free, runs locally in your browser via FFmpeg.wasm, and adds zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/rotate",
+    "/guides/rotate-or-flip-video-online-privately",
+    "/guides/convert-mov-to-mp4-without-uploading"
+  ]
+}

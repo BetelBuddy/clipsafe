@@ -159,9 +159,25 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Warm Podcast (+4 dB)', values: { gain: 4, freq: 110 } },
+      { label: 'Punchy Music (+8 dB)', values: { gain: 8, freq: 100 } },
       { label: 'Club Punch (+10 dB)', values: { gain: 10, freq: 90 } },
       { label: 'Sub Bass (+14 dB)', values: { gain: 14, freq: 65 } },
     ],
+    getLiveStatus: (p) => {
+      const gain = sanitizeNumber(p.gain, 8, -12, 20);
+      const freq = sanitizeNumber(p.freq, 100, 40, 250);
+      const bitrate = safeBitrate(p.bitrate);
+      const sign = gain > 0 ? `+${gain}` : `${gain}`;
+      const profile =
+        gain <= 0
+          ? 'Low-End Cut'
+          : gain <= 5
+            ? 'Warm Podcast'
+            : gain <= 11
+              ? 'Club Punch'
+              : 'Heavy Sub Bass';
+      return `Bass: ${sign} dB at ${freq} Hz (${profile}) · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const gain = sanitizeNumber(p.gain, 8, -12, 20);
       const freq = sanitizeNumber(p.freq, 100, 40, 250);
@@ -349,6 +365,27 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'release', label: 'Release Time', type: 'slider', defaultValue: 150, min: 20, max: 1000, step: 10, unit: 'ms' },
       AUDIO_BITRATE_PARAM,
     ],
+    presets: [
+      { label: 'Light Room Hum', values: { threshold: -45, attack: 15, release: 250 } },
+      { label: 'Podcast Voice', values: { threshold: -35, attack: 10, release: 150 } },
+      { label: 'Heavy Background Noise', values: { threshold: -26, attack: 6, release: 110 } },
+      { label: 'Aggressive Clean', values: { threshold: -18, attack: 4, release: 80 } },
+    ],
+    getLiveStatus: (p) => {
+      const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);
+      const attack = sanitizeNumber(p.attack, 10, 1, 100);
+      const release = sanitizeNumber(p.release, 150, 20, 1000);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        threshDb <= -42
+          ? 'Light Room Hum'
+          : threshDb <= -32
+            ? 'Podcast Voice'
+            : threshDb <= -22
+              ? 'Heavy Background Noise'
+              : 'Aggressive Clean';
+      return `Gate Threshold: ${threshDb} dB (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext) => {
       const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);
       const attack = sanitizeNumber(p.attack, 10, 1, 100);

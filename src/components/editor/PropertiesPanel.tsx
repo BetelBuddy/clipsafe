@@ -1167,12 +1167,80 @@ export function PropertiesPanel() {
 
             <div>
               <Label id={`${baseId}-rotation`} className="text-3xs font-normal text-muted-foreground block mb-1">Rotation: {transform.rotation}°</Label>
-              <Slider disabled={isLocked} aria-labelledby={`${baseId}-rotation`} aria-valuetext={`${transform.rotation} degrees`} value={[transform.rotation]} onValueChange={([v]) => updateClipTransform(clipId, { rotation: v })} min={-180} max={180} step={1} />
+              <Slider disabled={isLocked} aria-labelledby={`${baseId}-rotation`} aria-valuetext={`${transform.rotation} degrees`} value={[transform.rotation]} onValueChange={([v]) => updateClipTransform(clipId, { rotation: v })} min={-180} max={360} step={1} />
+              <div
+                role="group"
+                aria-label="Quick rotation presets"
+                data-testid="quick-rotation-presets"
+                className="flex flex-wrap items-center gap-1 mt-1.5"
+              >
+                {([
+                  { id: '0', label: '0°', degrees: 0 },
+                  { id: '90', label: '90°', degrees: 90 },
+                  { id: '180', label: '180°', degrees: 180 },
+                  { id: '270', label: '270°', degrees: 270 },
+                ] as const).map((preset) => {
+                  const normalizedRotation = ((Math.round(transform.rotation) % 360) + 360) % 360;
+                  const isActive = normalizedRotation === preset.degrees;
+                  return (
+                    <Button
+                      key={preset.id}
+                      type="button"
+                      variant={isActive ? 'secondary' : 'outline'}
+                      size="sm"
+                      disabled={isLocked}
+                      aria-pressed={isActive}
+                      data-testid={`rotation-preset-${preset.id}`}
+                      onClick={() =>
+                        updateClip(
+                          clipId,
+                          { transform: { ...DEFAULT_CLIP_TRANSFORM, ...transform, rotation: preset.degrees } },
+                          true,
+                        )
+                      }
+                      className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                    >
+                      {preset.label}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>
               <Label id={`${baseId}-opacity`} className="text-3xs font-normal text-muted-foreground block mb-1">Opacity: {Math.round((selectedClip.opacity ?? 1) * 100)}%</Label>
               <Slider disabled={isLocked} aria-labelledby={`${baseId}-opacity`} aria-valuetext={`${Math.round((selectedClip.opacity ?? 1) * 100)}%`} value={[(selectedClip.opacity ?? 1) * 100]} onValueChange={([v]) => setClipOpacity(clipId, v / 100)} min={0} max={100} step={1} />
+              <div
+                role="group"
+                aria-label="Quick opacity presets"
+                data-testid="quick-opacity-presets"
+                className="flex flex-wrap items-center gap-1 mt-1.5"
+              >
+                {([
+                  { id: '25', label: '25%', opacity: 0.25 },
+                  { id: '50', label: '50%', opacity: 0.5 },
+                  { id: '75', label: '75%', opacity: 0.75 },
+                  { id: '100', label: '100%', opacity: 1 },
+                ] as const).map((preset) => {
+                  const currentOpacity = selectedClip.opacity ?? 1;
+                  const isActive = Math.abs(currentOpacity - preset.opacity) < 0.005;
+                  return (
+                    <Button
+                      key={preset.id}
+                      type="button"
+                      variant={isActive ? 'secondary' : 'outline'}
+                      size="sm"
+                      disabled={isLocked}
+                      aria-pressed={isActive}
+                      data-testid={`opacity-preset-${preset.id}`}
+                      onClick={() => updateClip(clipId, { opacity: preset.opacity }, true)}
+                      className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                    >
+                      {preset.label}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}

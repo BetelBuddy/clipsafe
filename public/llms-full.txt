@@ -518,6 +518,22 @@ Never upload a screen recording containing sensitive data just to blur it: open 
 URL: https://clipsafe-edit.vercel.app/guides/convert-asf-or-rmvb-to-mp4-privately-offline
 ClipSafe converts legacy .asf (Advanced Systems Format) and .rmvb (RealMedia Variable Bitrate) videos to universal H.264/AAC MP4 completely offline in your browser: open /app/convert, drop your .asf or .rmvb file, pick the Universal MP4 (H.264) preset, and export locally with FFmpeg.wasm—no uploads or desktop installs required.
 
+### Adjust Video Overlay Opacity and Transparency in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/adjust-video-overlay-opacity-and-transparency-in-browser
+ClipSafe lets you control video, image, and text overlay transparency directly in your browser without uploading footage: open /editor, select any visual clip on an upper track, and click 25%, 50%, 75%, or 100% in the Inspector Opacity preset row (or drag the 0–100% slider) with single-step undo and instant live preview.
+
+### Clean Microphone Hum and Background Noise from Podcasts Offline
+URL: https://clipsafe-edit.vercel.app/guides/clean-microphone-hum-and-background-noise-from-podcasts-offline
+ClipSafe removes microphone hum and background room noise from podcasts and videos completely offline in your browser: open /app/noise-gate, drop your MP4, MOV, MP3, or WAV file, choose Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB), verify the live status readout, and process locally with FFmpeg.wasm.
+
+### Rotate Sideways iPhone and Android Videos 90° / 270° Locally
+URL: https://clipsafe-edit.vercel.app/guides/rotate-sideways-iphone-and-android-videos-90-degrees-locally
+ClipSafe fixes sideways or upside-down iPhone and Android recordings directly in your browser without uploading a single byte: open /editor, select your clip, and click 0°, 90°, 180°, or 270° in the Inspector Rotation preset row (with single-step undo), or use /app/rotate for one-click standalone transposition.
+
+### Convert MPG or DivX Video to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-mpg-or-divx-to-mp4-privately-offline
+ClipSafe converts legacy .mpg (MPEG-1/MPEG-2) and .divx (DivX/Xvid MPEG-4) videos to universal H.264/AAC MP4 100% locally in your browser: open /app/convert, drop your .mpg or .divx file, pick the Universal MP4 (H.264) preset, and transcode privately offline with FFmpeg.wasm.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

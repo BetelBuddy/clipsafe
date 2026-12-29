@@ -2,9 +2,11 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
   Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
-  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw,
+  Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw, Copy,
   ZoomIn, ZoomOut, SlidersHorizontal, FolderOpen, Mic, Wand2, Grid2x2, Settings, Search,
 } from 'lucide-react';
+import { toast } from 'sonner';
+import { formatTimecode } from '@/lib/formatBytes';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -55,7 +57,7 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
-    hasSoloedTrack, hasMutedTrack, clearAllTrackSolos, unmuteAllTracks, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -71,12 +73,36 @@ export function ToolBarOverflowMenu({
       selectClipsFromPlayhead: s.selectClipsFromPlayhead,
       hasSoloedTrack: s.tracks.some((t) => Boolean(t.solo)),
       hasMutedTrack: s.tracks.some((t) => Boolean(t.muted)),
+      hasModifiedTrackVolume: s.tracks.some((t) => (t.volume ?? 1) !== 1),
       clearAllTrackSolos: s.clearAllTrackSolos,
       unmuteAllTracks: s.unmuteAllTracks,
+      resetAllTrackVolumes: s.resetAllTrackVolumes,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
   );
+
+  const handleCopyPlayheadTimecode = () => {
+    const state = useEditorStore.getState();
+    const projectFps = Number.isFinite(state.fps) && state.fps > 0 ? state.fps : 30;
+    const formatted = formatTimecode(state.playhead, projectFps);
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      void clipboard
+        .writeText(formatted)
+        .then(() => {
+          toast.success(`Copied playhead timecode ${formatted}`);
+          useEditorStore.setState({ liveAnnouncement: `Copied playhead timecode ${formatted}` });
+        })
+        .catch(() => {
+          toast.info(`Playhead timecode: ${formatted}`);
+          useEditorStore.setState({ liveAnnouncement: `Playhead timecode ${formatted} (clipboard unavailable)` });
+        });
+    } else {
+      toast.info(`Playhead timecode: ${formatted}`);
+      useEditorStore.setState({ liveAnnouncement: `Playhead timecode ${formatted} (clipboard unavailable)` });
+    }
+  };
 
   const {
     showMediaBin,
@@ -180,6 +206,16 @@ export function ToolBarOverflowMenu({
           Unmute All Tracks
         </DropdownMenuItem>
       )}
+      {hasModifiedTrackVolume && (
+        <DropdownMenuItem onSelect={() => resetAllTrackVolumes()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset Track Volumes
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>
+        <Copy className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Copy Playhead Timecode
+      </DropdownMenuItem>
       {onShowTimelineSearch && (
         <DropdownMenuItem
           onSelect={onShowTimelineSearch}

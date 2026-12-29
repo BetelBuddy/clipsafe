@@ -263,6 +263,7 @@ interface EditorState {
   toggleTrackSolo: (id: string) => void;
   clearAllTrackSolos: () => number;
   unmuteAllTracks: () => number;
+  resetAllTrackVolumes: () => number;
   toggleTrackLock: (id: string) => void;
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
@@ -886,6 +887,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Unmuted ${mutedCount} ${mutedCount === 1 ? 'track' : 'tracks'}`,
     }));
     return mutedCount;
+  },
+
+  resetAllTrackVolumes: () => {
+    const s = get();
+    const isModifiedVolume = (vol: number | undefined): boolean =>
+      vol !== undefined && Number.isFinite(vol) && Math.abs(vol - 1) >= 0.001;
+    const modifiedCount = s.tracks.filter((t) => isModifiedVolume(t.volume)).length;
+    if (modifiedCount === 0) return 0;
+    s.pushHistory('Reset all track volumes');
+    set((st) => ({
+      tracks: st.tracks.map((t) => (isModifiedVolume(t.volume) ? { ...t, volume: 1 } : t)),
+      liveAnnouncement: `Reset volume to 100% on ${modifiedCount} ${modifiedCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return modifiedCount;
   },
 
   toggleTrackLock: (id) => set((s) => ({
