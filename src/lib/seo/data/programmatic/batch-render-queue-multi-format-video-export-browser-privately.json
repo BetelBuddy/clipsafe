@@ -1,0 +1,73 @@
+{
+  "path": "/guides/batch-render-queue-multi-format-video-export-browser-privately",
+  "routeType": "guides",
+  "slug": "batch-render-queue-multi-format-video-export-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor Batch Render Queue",
+  "secondaryCtaPath": "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+  "secondaryCtaLabel": "Read Delivery Export Presets Guide",
+  "title": "Batch Render Queue & Multi-Format Video Export in Browser Privately | ClipSafe",
+  "description": "Plan and queue multiple delivery formats (YouTube 4K60, TikTok/Reels 9:16, Broadcast 1080p24, Podcast WebM) with sanitized filenames, size estimates, and WebCodecs vs FFmpeg timing—zero uploads.",
+  "h1": "Plan a Multi-Format Batch Render Queue Privately in Your Browser",
+  "subtitle": "Queue YouTube 4K60, TikTok/Reels 9:16, Broadcast 1080p24, and Podcast WebM deliverables from one timeline with automatic filename slugs, size budgets, and local render-time estimates.",
+  "directAnswer": "Open Export in ClipSafe's Pro-NLE Editor (/editor), pick a Broadcast or Social Delivery Preset, and click Add Preset to Queue inside the Batch Render Queue planner. ClipSafe generates a sanitized lowercase output filename (e.g., my-project-youtube-4k60.mp4), estimates output file size in MB, compares WebCodecs hardware vs FFmpeg.wasm render time, and tracks total queue size and duration 100% locally.",
+  "sourceFormat": "Single Multi-Track Timeline Project in ClipSafe Pro-NLE Editor",
+  "targetFormat": "Multi-Format Delivery Queue (YouTube 4K60 MP4, TikTok 9:16 MP4, Broadcast 1080p24 MP4, Podcast 1080p WebM)",
+  "comparison": [
+    {
+      "aspect": "Multi-Platform Delivery Planning",
+      "from": "Exporting one format, waiting, manually re-typing resolution/bitrate/filename, and repeating for every social channel",
+      "to": "Queuing YouTube 4K60, TikTok/Reels 9:16, Broadcast 1080p24, and Podcast WebM deliverables together with live combined MB and render-time totals"
+    },
+    {
+      "aspect": "Output Filename Consistency",
+      "from": "Overwriting previous exports or ending up with spaces and special characters in deliverable filenames",
+      "to": "Automatic lowercase ASCII slug sanitization combining your project name, delivery preset ID, and container extension"
+    },
+    {
+      "aspect": "Hardware vs Software Timing Awareness",
+      "from": "Guessing how long a batch of 4K and 1080p exports will take in the browser",
+      "to": "Resolution- and frame-rate-aware render duration estimates distinguishing WebCodecs hardware acceleration from universal FFmpeg.wasm"
+    }
+  ],
+  "pitfalls": [
+    "Run ClipSafe's Export Preflight check first so offline media or muted tracks are fixed before queuing multiple deliverables.",
+    "Watch total estimated MB in the Batch Render Queue status bar when exporting long 4K60 timelines on memory-constrained laptops.",
+    "Remove unneeded duplicate jobs from the queue before exporting to avoid redundant local encode passes."
+  ],
+  "howTo": [
+    {
+      "name": "Select a Delivery Preset in the Export modal",
+      "text": "Open Export in ClipSafe's Pro-NLE Editor (/editor) and pick YouTube 4K 60fps, TikTok / Reels 9:16, Broadcast 1080p24, or Podcast & Web 1080p."
+    },
+    {
+      "name": "Add presets to the Batch Render Queue",
+      "text": "Click Add Preset to Queue for each target platform. ClipSafe appends each job with a sanitized filename, estimated MB, and estimated render time."
+    },
+    {
+      "name": "Review queue totals and remove or refine jobs",
+      "text": "Check the live status readout for total jobs, combined estimated MB, and total render time, removing any job in one click before rendering locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many jobs can I stage in ClipSafe's Batch Render Queue?",
+      "answer": "By default, ClipSafe's Batch Render Queue caps staged deliverables at 12 jobs with automatic ID deduplication so your delivery plan stays organized and predictable."
+    },
+    {
+      "question": "How does ClipSafe name each queued deliverable?",
+      "answer": "ClipSafe sanitizes your project name into a clean lowercase slug and appends the delivery preset ID and container extension—for example, my-project-youtube-4k60.mp4 or my-project-podcast-web-1080p.webm."
+    },
+    {
+      "question": "Why are WebCodecs render estimates faster than FFmpeg.wasm?",
+      "answer": "When your browser supports WebCodecs hardware encoding for MP4 or WebM, ClipSafe leverages GPU/hardware acceleration, which renders significantly faster than software FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/fix-missing-media-relink-and-export-preflight-browser-editor",
+    "/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately"
+  ]
+}

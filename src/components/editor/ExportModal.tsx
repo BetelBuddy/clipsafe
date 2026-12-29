@@ -40,6 +40,13 @@ import {
   exportPodcastChaptersJson,
   exportWebVttChapters,
 } from '@/lib/chapterExporter';
+import {
+  createRenderQueueJob,
+  addRenderQueueJob,
+  removeRenderQueueJob,
+  summarizeRenderQueue,
+  type RenderQueueJob,
+} from '@/lib/renderQueueEngine';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -97,6 +104,8 @@ export function ExportModal({ onClose }: Props) {
   const [showPreflightIssues, setShowPreflightIssues] = useState(true);
   const [showChaptersSection, setShowChaptersSection] = useState(false);
   const [chaptersStatus, setChaptersStatus] = useState('');
+  const [renderQueue, setRenderQueue] = useState<readonly RenderQueueJob[]>([]);
+  const renderQueueSeqRef = useRef(0);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const validationErrorId = `${baseId}-validation-error`;
@@ -247,6 +256,10 @@ export function ExportModal({ onClose }: Props) {
   const youtubeChaptersExport = useMemo(
     () => exportYouTubeChapters(chapters, effectiveExportDuration),
     [chapters, effectiveExportDuration],
+  );
+  const renderQueueSummary = useMemo(
+    () => summarizeRenderQueue(renderQueue),
+    [renderQueue],
   );
   const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
 
@@ -412,6 +425,23 @@ export function ExportModal({ onClose }: Props) {
     const msg = `Downloaded ${label} chapters (${safeName}.${ext}).`;
     setChaptersStatus(msg);
     toast.success(msg);
+  };
+
+  const handleAddPresetToQueue = () => {
+    const targetPresetId = activeDeliveryPresetId ?? DELIVERY_PRESETS[0].id;
+    renderQueueSeqRef.current += 1;
+    const job = createRenderQueueJob({
+      id: `rq-${targetPresetId}-${renderQueueSeqRef.current}`,
+      presetId: targetPresetId,
+      projectName: projectName || 'clipsafe-export',
+      durationSeconds: effectiveExportDuration,
+      hardwareAccelerated: webCodecsEligibility.canAccelerate,
+    });
+    setRenderQueue((prev) => addRenderQueueJob(prev, job));
+  };
+
+  const handleRemoveQueueJob = (jobId: string) => {
+    setRenderQueue((prev) => removeRenderQueueJob(prev, jobId));
   };
 
   const handleExport = async () => {
@@ -642,6 +672,67 @@ export function ExportModal({ onClose }: Props) {
             {activeDeliveryPreset
               ? formatDeliveryPresetSummary(activeDeliveryPreset, effectiveExportDuration)
               : 'Select a broadcast or social delivery preset to apply target LUFS loudness and bitrate sizing.'}
+          </p>
+        </div>
+
+        {/* Batch Render Queue & Delivery Planner */}
+        <div
+          data-testid="render-queue-section"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground">
+              Batch Render Queue
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="render-queue-add-btn"
+              onClick={handleAddPresetToQueue}
+              disabled={exporting || renderQueue.length >= 12}
+              className="h-7 min-h-[24px] px-2 text-3xs gap-1"
+            >
+              Add Preset to Queue
+            </Button>
+          </div>
+          {renderQueue.length > 0 && (
+            <ul
+              data-testid="render-queue-list"
+              className="space-y-1 max-h-28 overflow-y-auto"
+            >
+              {renderQueue.map((job) => (
+                <li
+                  key={job.id}
+                  data-testid={`render-queue-item-${job.id}`}
+                  className="flex items-center justify-between gap-2 rounded bg-background/80 border border-border/60 px-2 py-1 text-3xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium text-foreground truncate">{job.outputFilename}</div>
+                    <div className="text-muted-foreground font-mono truncate">
+                      {job.label} · ~{job.estimatedSizeMb.toFixed(1)} MB · ~{Math.round(job.estimatedRenderSeconds)}s
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`render-queue-remove-${job.id}`}
+                    aria-label={`Remove ${job.outputFilename} from render queue`}
+                    onClick={() => handleRemoveQueueJob(job.id)}
+                    className="min-h-[24px] min-w-[24px] inline-flex items-center justify-center rounded text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="render-queue-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {renderQueueSummary.summary}
           </p>
         </div>
 

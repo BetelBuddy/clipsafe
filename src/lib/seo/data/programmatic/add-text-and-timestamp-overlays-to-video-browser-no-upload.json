@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-text-and-timestamp-overlays-to-video-browser-no-upload",
+  "routeType": "guides",
+  "slug": "add-text-and-timestamp-overlays-to-video-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/text-overlay",
+  "ctaLabel": "Open Text Overlay Tool",
+  "secondaryCtaPath": "/app/timestamp",
+  "secondaryCtaLabel": "Open Timestamp Overlay Tool",
+  "title": "Add Text & Timestamp Overlays to Video in Browser — No Upload | ClipSafe",
+  "description": "Burn clean lower-third titles, bold center callouts, corner watermarks, and SMPTE/dashcam timecode overlays onto video directly in your browser using curated presets—zero uploads.",
+  "h1": "Add Text & Timestamp Overlays to Video Privately in Your Browser",
+  "subtitle": "Apply one-click Text Overlay and Timestamp Overlay studio presets (Lower Third, Bold Center, Corner Watermark, Broadcast SMPTE, Dashcam Timecode) with live status readouts and zero uploads.",
+  "directAnswer": "Open ClipSafe's Text Overlay (/app/text-overlay) or Timestamp Overlay (/app/timestamp) tool, drop your local MP4, MOV, or WebM clip, pick one of four curated presets (such as Lower Third, Bold Center, Broadcast SMPTE, or Dashcam Stamp), adjust text or position if needed, and render 100% locally via FFmpeg.wasm with zero uploads and no watermarks.",
+  "sourceFormat": "Local MP4, MOV, WebM, or MKV Video File",
+  "targetFormat": "MP4 Video With Burned-In Text Title or Live Timecode/Timestamp Overlay (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Typography & Placement Speed",
+      "from": "Manually guessing pixel coordinates, font sizes, and background pill opacity on every export",
+      "to": "Four curated one-click presets in both Text Overlay and Timestamp Overlay with live position, font-size, and background status readouts"
+    },
+    {
+      "aspect": "Review & Compliance Timecodes",
+      "from": "Opening heavy desktop NLEs just to burn in a client review timecode or dashcam/CCTV timestamp",
+      "to": "Instant local SMPTE, Dashcam, Minimal Corner, and Review Burn-In presets directly in your browser"
+    },
+    {
+      "aspect": "Footage Confidentiality",
+      "from": "Uploading unreleased client cuts, dashcam footage, or legal evidence to cloud watermark websites",
+      "to": "100% client-side FFmpeg.wasm rendering—video files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "Avoid placing text or timecodes too close to screen edges if your video will be posted to TikTok, Reels, or YouTube Shorts—use Center or safe-margin presets.",
+    "Enable a semi-transparent pill or box background when burning white text onto bright outdoor footage so titles stay legible.",
+    "Double-check your live status readout for position, font size, and format before clicking Process to save a re-encode pass."
+  ],
+  "howTo": [
+    {
+      "name": "Load your local video in Text Overlay or Timestamp Overlay",
+      "text": "Open /app/text-overlay for titles and callouts or /app/timestamp for burned-in timecodes, then drop your local video file."
+    },
+    {
+      "name": "Choose a curated studio preset",
+      "text": "Click one of the four curated presets to configure position, font size, color, and pill/box background instantly, and review the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Click Process to burn the overlay into your video via local FFmpeg.wasm and save the finished file directly to disk with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I add both custom text titles and running timecodes without uploading?",
+      "answer": "Yes. Both ClipSafe's Text Overlay (/app/text-overlay) and Timestamp Overlay (/app/timestamp) tools process video 100% locally in your browser using FFmpeg.wasm."
+    },
+    {
+      "question": "What presets are included in Text Overlay and Timestamp Overlay?",
+      "answer": "Each tool includes four curated presets covering lower-third callouts, bold center titles, corner watermarks, and broadcast/review timecode burn-ins, plus full manual customization."
+    },
+    {
+      "question": "Does ClipSafe add its own watermark to exported videos?",
+      "answer": "Never. ClipSafe is 100% free and open-source (MIT) and never adds watermarks to your exports."
+    }
+  ],
+  "relatedPaths": [
+    "/app/text-overlay",
+    "/app/timestamp",
+    "/editor",
+    "/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately"
+  ]
+}

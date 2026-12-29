@@ -2770,5 +2770,49 @@
     "subtitle": "Design multi-point speed-ramp retiming curves with accurate duration integration and generate planar motion-track keyframes to pin text, graphics, or privacy blurs—100% client-side with zero uploads.",
     "sourceFormat": "Action, Sports, Product, or Vlog Video Clips (MP4, MOV, WebM)",
     "targetFormat": "Speed-Ramped & Motion-Tracked Edited Video Master (Zero Uploads, No Watermarks)"
+  },
+  {
+    "path": "/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately",
+    "routeType": "guides",
+    "slug": "export-youtube-chapters-podcast-json-webvtt-browser-privately",
+    "title": "Export YouTube Chapters, Podcast 2.0 JSON & WebVTT in Browser Privately | ClipSafe",
+    "description": "Export timeline chapter markers as YouTube description timestamps (auto-00:00 Intro + spacing checks), Podcasting 2.0 JSON (1.2.0), and WebVTT chapter tracks 100% locally in your browser.",
+    "h1": "Export YouTube Chapters, Podcast JSON & WebVTT Privately in Your Browser",
+    "subtitle": "Place timeline markers with M and export copy-ready YouTube timestamps, Podcasting 2.0 application/json+chapters, and WEBVTT chapter cues directly from the Export modal—zero uploads.",
+    "sourceFormat": "Multi-Track Timeline Chapter Markers Placed Locally in ClipSafe Editor",
+    "targetFormat": "YouTube Description Timestamps, Podcasting 2.0 JSON (.chapters.json), or WebVTT (.chapters.vtt)"
+  },
+  {
+    "path": "/guides/premiere-resolve-fcp-keyboard-shortcuts-browser-video-editor",
+    "routeType": "guides",
+    "slug": "premiere-resolve-fcp-keyboard-shortcuts-browser-video-editor",
+    "title": "Premiere Pro, DaVinci Resolve & Final Cut Pro Keyboard Shortcuts in Browser | ClipSafe",
+    "description": "Switch between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro keyboard shortcut profiles in your browser video editor—100% local persistence, zero uploads.",
+    "h1": "Use Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser",
+    "subtitle": "Keep your desktop muscle memory with four built-in NLE keymap profiles (ClipSafe Default, Premiere Pro, DaVinci Resolve, Final Cut Pro) stored locally in your browser with zero accounts.",
+    "sourceFormat": "Desktop NLE Editing Habits (Premiere Pro, DaVinci Resolve, Final Cut Pro)",
+    "targetFormat": "Instant Browser-Local NLE Keyboard Shortcut Profile With J/K/L Shuttle & Mark In/Out"
+  },
+  {
+    "path": "/guides/batch-render-queue-multi-format-video-export-browser-privately",
+    "routeType": "guides",
+    "slug": "batch-render-queue-multi-format-video-export-browser-privately",
+    "title": "Batch Render Queue & Multi-Format Video Export in Browser Privately | ClipSafe",
+    "description": "Plan and queue multiple delivery formats (YouTube 4K60, TikTok/Reels 9:16, Broadcast 1080p24, Podcast WebM) with sanitized filenames, size estimates, and WebCodecs vs FFmpeg timing—zero uploads.",
+    "h1": "Plan a Multi-Format Batch Render Queue Privately in Your Browser",
+    "subtitle": "Queue YouTube 4K60, TikTok/Reels 9:16, Broadcast 1080p24, and Podcast WebM deliverables from one timeline with automatic filename slugs, size budgets, and local render-time estimates.",
+    "sourceFormat": "Single Multi-Track Timeline Project in ClipSafe Pro-NLE Editor",
+    "targetFormat": "Multi-Format Delivery Queue (YouTube 4K60 MP4, TikTok 9:16 MP4, Broadcast 1080p24 MP4, Podcast 1080p WebM)"
+  },
+  {
+    "path": "/guides/add-text-and-timestamp-overlays-to-video-browser-no-upload",
+    "routeType": "guides",
+    "slug": "add-text-and-timestamp-overlays-to-video-browser-no-upload",
+    "title": "Add Text & Timestamp Overlays to Video in Browser — No Upload | ClipSafe",
+    "description": "Burn clean lower-third titles, bold center callouts, corner watermarks, and SMPTE/dashcam timecode overlays onto video directly in your browser using curated presets—zero uploads.",
+    "h1": "Add Text & Timestamp Overlays to Video Privately in Your Browser",
+    "subtitle": "Apply one-click Text Overlay and Timestamp Overlay studio presets (Lower Third, Bold Center, Corner Watermark, Broadcast SMPTE, Dashcam Timecode) with live status readouts and zero uploads.",
+    "sourceFormat": "Local MP4, MOV, WebM, or MKV Video File",
+    "targetFormat": "MP4 Video With Burned-In Text Title or Live Timecode/Timestamp Overlay (Zero Uploads)"
   }
 ]
