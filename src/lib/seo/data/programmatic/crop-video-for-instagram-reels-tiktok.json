@@ -1,0 +1,83 @@
+{
+  "path": "/guides/crop-video-for-instagram-reels-tiktok",
+  "routeType": "guides",
+  "slug": "crop-video-for-instagram-reels-tiktok",
+  "toolKind": "cta",
+  "ctaPath": "/app/crop",
+  "ctaLabel": "Open Private Video Cropper",
+  "secondaryCtaPath": "/app/smart-crop",
+  "secondaryCtaLabel": "Try SmartCrop 9:16 Auto-Reframe",
+  "title": "Crop Video for Instagram Reels & TikTok Free (No Upload, 9:16) | ClipSafe",
+  "description": "Crop horizontal or square videos to 9:16 (1080×1920) for Instagram Reels, TikTok, and YouTube Shorts 100% locally in your browser with FFmpeg.wasm. Zero uploads, zero watermarks.",
+  "h1": "Crop Video for Instagram Reels & TikTok in Your Browser",
+  "subtitle": "Frame 16:9 or 4:3 footage cleanly into 9:16 vertical, 4:5 portrait, or 1:1 square ratios locally—with zero server uploads and zero watermarks.",
+  "directAnswer": "ClipSafe crops any MP4, MOV, or WebM video to 9:16 (Instagram Reels, TikTok, YouTube Shorts), 4:5 (Instagram feed), or 1:1 square directly in your browser using local FFmpeg.wasm—or automatically tracks the active subject with SmartCrop Auto-Reframe. Zero files are uploaded and no watermark is ever added.",
+  "sourceFormat": "16:9 Landscape or Raw Camera Video",
+  "targetFormat": "9:16 Vertical (1080×1920) Reels / TikTok MP4",
+  "comparison": [
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Online croppers upload full-resolution footage to third-party servers before trimming the frame",
+      "to": "Crops locally in browser memory via FFmpeg.wasm — zero bytes leave your device"
+    },
+    {
+      "aspect": "Manual vs. Subject-Aware Framing",
+      "from": "Center-only crop cuts off speakers sitting on the left or right third",
+      "to": "Choose exact manual crop coordinates (/app/crop) or automatic subject-aware SmartCrop (/app/smart-crop)"
+    },
+    {
+      "aspect": "Watermarks & Resolution Caps",
+      "from": "Free tiers cap exports at 720p or stamp a corner logo onto vertical clips",
+      "to": "Full 1080×1920 HD output with zero watermarks and no sign-up"
+    },
+    {
+      "aspect": "Captions & Compression Chaining",
+      "from": "Requires re-uploading to another site to add subtitles or shrink file size",
+      "to": "Chain directly into On-Device Whisper Captions or Target-Size Compress via Continue in Tool"
+    }
+  ],
+  "pitfalls": [
+    "Instagram Reels and TikTok overlay UI buttons on the bottom 20% and right edge—keep captions and key visuals inside the center safe zone.",
+    "Always export even pixel dimensions (like 1080×1920 or 720×1280) so H.264 yuv420p encoding stays crisp across iOS and Android.",
+    "If your subject moves horizontally across the frame, use SmartCrop Auto-Reframe (/app/smart-crop) instead of a static center crop."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Crop or SmartCrop",
+      "text": "Launch /app/crop for custom framing and preset aspect ratios, or /app/smart-crop for automatic 9:16 subject reframing."
+    },
+    {
+      "name": "Select your local video file",
+      "text": "Drop your MP4, MOV, or WebM clip into the browser. It opens instantly locally without uploading."
+    },
+    {
+      "name": "Pick 9:16 vertical (or 4:5 / 1:1) and align the frame",
+      "text": "Choose the 9:16 preset for Reels and TikTok and position the crop window over your subject."
+    },
+    {
+      "name": "Export locally with zero watermark",
+      "text": "Click Crop Video to render a crisp H.264 MP4 locally via FFmpeg.wasm and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What aspect ratio and resolution should I use for Instagram Reels and TikTok?",
+      "answer": "Use 9:16 vertical at 1080×1920 pixels (30 or 60 fps, H.264 MP4 with AAC audio) for full-screen playback without black bars."
+    },
+    {
+      "question": "Can I crop a video for TikTok without uploading it to a cloud server?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm completely inside your browser tab, so your raw clips stay private on your device and even work offline once loaded."
+    },
+    {
+      "question": "How do I add captions after cropping my video to 9:16?",
+      "answer": "After cropping, click Continue in Tool to send the vertical clip straight into Captions Pro or the Multi-Track Editor for zero-key on-device Whisper auto-captions."
+    }
+  ],
+  "relatedPaths": [
+    "/app/crop",
+    "/app/smart-crop",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+    "/guides/ai-auto-captions-without-api-key",
+    "/guides/rotate-or-flip-video-online-privately"
+  ]
+}

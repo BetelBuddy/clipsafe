@@ -1,5 +1,5 @@
 import { useState, useMemo, useId } from 'react';
-import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw } from 'lucide-react';
+import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,6 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { LazyBatchExportModal, prefetchBatchExportModal } from './lazyPanels';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
+import { CopyChaptersButton } from './ChapterMarkerBar';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -33,11 +34,12 @@ interface Props {
 export function ExportModal({ onClose }: Props) {
   const baseId = useId();
   const [showBatch, setShowBatch] = useState(false);
-  const { clips, mediaFiles, tracks, projectName, projectFps } = useEditorStore(
+  const { clips, mediaFiles, tracks, chapters, projectName, projectFps } = useEditorStore(
     useShallow((s) => ({
       clips: s.clips,
       mediaFiles: s.mediaFiles,
       tracks: s.tracks,
+      chapters: s.chapters,
       projectName: s.projectName,
       projectFps: s.fps,
     }))
@@ -320,6 +322,22 @@ export function ExportModal({ onClose }: Props) {
               </div>
             </div>
             <Switch checked={burnCaptions} onCheckedChange={setBurnCaptions} disabled={captions.length === 0} />
+          </div>
+        )}
+
+        {/* YouTube Chapters Export */}
+        {chapters.length > 0 && (
+          <div className="flex items-center justify-between gap-2 py-1.5 border-t border-border/60">
+            <div className="flex items-center gap-2 min-w-0">
+              <Bookmark className="w-4 h-4 text-amber-500 flex-shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="text-xs font-medium block">YouTube Chapters</span>
+                <span className="text-3xs text-muted-foreground">
+                  {chapters.length} timeline {chapters.length === 1 ? 'marker' : 'markers'} ready to paste
+                </span>
+              </div>
+            </div>
+            <CopyChaptersButton />
           </div>
         )}
 

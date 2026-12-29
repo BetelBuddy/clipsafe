@@ -7,6 +7,14 @@ import {
 } from '@/lib/transitions';
 import type { HydratedDraft } from '@/lib/draftStorage';
 import { deleteProjectMediaBlob } from '@/lib/projectPersistence';
+import {
+  DEFAULT_CHAPTER_COLORS,
+  formatChapterTimestamp,
+  sortChapters,
+  type TimelineChapter,
+} from '@/lib/chapters';
+
+export type { TimelineChapter };
 
 export const MAX_HISTORY_ENTRIES = 50;
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
@@ -125,6 +133,7 @@ export interface BeatMarker {
 export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
+  chapters?: TimelineChapter[];
   description: string;
 }
 
@@ -137,6 +146,7 @@ export interface SerializableProjectState {
   fps: number;
   tracks: Track[];
   clips: Record<string, Clip>;
+  chapters?: TimelineChapter[];
   duration: number;
   playhead?: number;
   zoom?: number;
@@ -174,6 +184,8 @@ interface EditorState {
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  // Named timeline chapter markers
+  chapters: TimelineChapter[];
   // Accessibility live region
   liveAnnouncement: string;
   lastSavedAt: number | null;
@@ -253,6 +265,11 @@ interface EditorState {
   clearBeatMarkers: () => void;
   snapToNearestBeat: () => void;
   toggleRippleMode: () => void;
+  // Chapters
+  addChapter: (time: number, label?: string, color?: string) => string;
+  updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
+  removeChapter: (id: string) => void;
+  clearChapters: () => void;
   // Persistence
   setLastSavedAt: (ts: number | null) => void;
   hydrateProject: (data: SerializableProjectState, mediaFiles: MediaFile[], projectId?: string) => void;
@@ -275,6 +292,10 @@ function cloneTracks(tracks: Track[]): Track[] {
   return tracks.map((t) => ({ ...t }));
 }
 
+function cloneChapters(chapters: TimelineChapter[]): TimelineChapter[] {
+  return chapters.map((c) => ({ ...c }));
+}
+
 function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
   const out: Record<string, Clip> = {};
   for (const [k, c] of Object.entries(clips)) {
@@ -294,13 +315,14 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'chapters' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
   const snapshot: HistorySnapshot = {
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
+    chapters: cloneChapters(s.chapters),
     description: desc,
   };
   const nextHistory = [...s.past, snapshot];
@@ -397,6 +419,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
+  chapters: [],
   liveAnnouncement: '',
   lastSavedAt: null,
 
@@ -554,6 +577,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const snapshot: HistorySnapshot = {
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
+        chapters: cloneChapters(s.chapters),
         description: mediaList.length === 1 ? 'Add clip' : `Import ${mediaList.length} clips`,
       };
       const newHistory = [...s.history, snapshot];
@@ -1405,6 +1429,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activeHistoryTransaction: {
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
+        chapters: cloneChapters(s.chapters),
         description: desc,
       },
     };
@@ -1415,7 +1440,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!tx) return s;
     if (
       JSON.stringify(tx.tracks) === JSON.stringify(s.tracks) &&
-      JSON.stringify(tx.clips) === JSON.stringify(s.clips)
+      JSON.stringify(tx.clips) === JSON.stringify(s.clips) &&
+      JSON.stringify(tx.chapters ?? []) === JSON.stringify(s.chapters)
     ) {
       return { activeHistoryTransaction: null };
     }
@@ -1439,6 +1465,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      chapters: cloneChapters(s.chapters),
       description: previous.description,
     };
     const nextPast = stack.slice(0, -1);
@@ -1448,9 +1475,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
+    const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      chapters: restoredChapters,
       history: nextPast,
       past: nextPast,
       future: nextFuture,
@@ -1467,6 +1496,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      chapters: cloneChapters(s.chapters),
       description: next.description,
     };
     const basePast = s.past.length > 0 ? s.past : s.history;
@@ -1476,9 +1506,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
+    const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      chapters: restoredChapters,
       history: nextPast,
       past: nextPast,
       future: restFuture,
@@ -1509,6 +1541,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       beatMarkers: draft.beatMarkers,
       bpm: draft.bpm,
       rippleMode: draft.rippleMode,
+      chapters: [],
       selection: [],
       isPlaying: false,
       history: [],
@@ -1540,6 +1573,80 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   toggleRippleMode: () => set((s) => ({ rippleMode: !s.rippleMode })),
 
+  addChapter: (time, label, color) => {
+    const id = genId();
+    const safeTime = Number.isFinite(time) ? Math.max(0, Number(time.toFixed(3))) : 0;
+    const existing = get().chapters;
+    const resolvedLabel =
+      typeof label === 'string' && label.trim().length > 0
+        ? label.trim()
+        : `Chapter ${existing.length + 1}`;
+    const resolvedColor =
+      typeof color === 'string' && color.trim().length > 0
+        ? color.trim()
+        : DEFAULT_CHAPTER_COLORS[existing.length % DEFAULT_CHAPTER_COLORS.length];
+
+    get().pushHistory(`Add chapter ${resolvedLabel}`);
+    set((s) => ({
+      chapters: sortChapters([
+        ...s.chapters,
+        { id, time: safeTime, label: resolvedLabel, color: resolvedColor },
+      ]),
+      liveAnnouncement: `Added chapter ${resolvedLabel} at ${formatChapterTimestamp(safeTime)}`,
+    }));
+    return id;
+  },
+
+  updateChapter: (id, patch) => {
+    const existing = get().chapters.find((c) => c.id === id);
+    if (!existing) return;
+    get().pushHistory(`Update chapter ${existing.label}`);
+    set((s) => ({
+      chapters: sortChapters(
+        s.chapters.map((chapter) => {
+          if (chapter.id !== id) return chapter;
+          const nextTime =
+            patch.time !== undefined && Number.isFinite(patch.time)
+              ? Math.max(0, Number(patch.time.toFixed(3)))
+              : chapter.time;
+          const nextLabel =
+            patch.label !== undefined
+              ? patch.label.trim() || chapter.label
+              : chapter.label;
+          const nextColor =
+            patch.color !== undefined
+              ? patch.color.trim() || undefined
+              : chapter.color;
+          return {
+            ...chapter,
+            time: nextTime,
+            label: nextLabel,
+            color: nextColor,
+          };
+        }),
+      ),
+    }));
+  },
+
+  removeChapter: (id) => {
+    const existing = get().chapters.find((c) => c.id === id);
+    if (!existing) return;
+    get().pushHistory(`Remove chapter ${existing.label}`);
+    set((s) => ({
+      chapters: s.chapters.filter((c) => c.id !== id),
+      liveAnnouncement: `Removed chapter ${existing.label}`,
+    }));
+  },
+
+  clearChapters: () => {
+    if (get().chapters.length === 0) return;
+    get().pushHistory('Clear chapters');
+    set({
+      chapters: [],
+      liveAnnouncement: 'Cleared all chapter markers',
+    });
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
@@ -1564,6 +1671,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       beatMarkers: Array.isArray(data.beatMarkers) ? data.beatMarkers : [],
       bpm: typeof data.bpm === 'number' ? data.bpm : 0,
       rippleMode: Boolean(data.rippleMode),
+      chapters: Array.isArray(data.chapters) ? sortChapters(data.chapters) : [],
       mediaFiles,
       selection: [],
       isPlaying: false,
@@ -1608,6 +1716,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       beatMarkers: [],
       bpm: 0,
       rippleMode: false,
+      chapters: [],
       saveStatus: 'idle',
       hasUnsavedChanges: false,
       lastSavedAt: null,

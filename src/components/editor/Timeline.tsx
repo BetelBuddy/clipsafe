@@ -11,11 +11,12 @@ import { useCaptionsStore } from '@/stores/captionsStore';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
 import { ClipKeyframeDiamonds } from './KeyframeTimeline';
 import { ClipWaveform } from './ClipWaveform';
+import { ChapterMarkerBar, CopyChaptersButton } from './ChapterMarkerBar';
 import { cn } from '@/lib/utils';
 import {
   Volume2, VolumeX, Lock, Unlock, Plus, ZoomIn, ZoomOut, Trash2, Scissors,
   Copy, Film, Captions, Music, Type, Sparkles, Eye, EyeOff, Headphones, Magnet,
-  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine,
+  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowRightToLine, ArrowLeftToLine, Bookmark,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -641,9 +642,9 @@ export const TrackRow = memo(function TrackRow({
 
       // Precompute, sort, and deduplicate snap edges once per drag gesture for O(log N) lookup
       let snapEdges: number[] | null = null;
-      if (!edge && snapEnabled) {
+      if (snapEnabled) {
         const state = useEditorStore.getState();
-        const rawEdges: number[] = [0, state.playhead];
+        const rawEdges: number[] = [0, state.playhead, ...state.chapters.map((ch) => ch.time)];
         for (const c of Object.values(state.clips)) {
           if (c.id === clip.id) continue;
           rawEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
@@ -674,18 +675,45 @@ export const TrackRow = memo(function TrackRow({
         const dy = clientY - startY;
 
         if (edge === 'left') {
-          const clampedStart = Math.max(minLeftStart, Math.min(maxLeftStart, originalStart + dx));
-          if (clampedStart !== lastAppliedStart) {
-            trimClipLeft(clip.id, clampedStart, { recordHistory: !hasRecordedHistory });
+          let nextStart = Math.max(minLeftStart, Math.min(maxLeftStart, originalStart + dx));
+          let snappedTo: number | null = null;
+          if (snapEdges) {
+            const leftSnap = findNearestSnapEdge(snapEdges, nextStart, snapThreshold);
+            if (leftSnap !== null && leftSnap >= minLeftStart && leftSnap <= maxLeftStart) {
+              nextStart = leftSnap;
+              snappedTo = leftSnap;
+            }
+          }
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
+          }
+          if (nextStart !== lastAppliedStart) {
+            trimClipLeft(clip.id, nextStart, { recordHistory: !hasRecordedHistory });
             hasRecordedHistory = true;
-            lastAppliedStart = clampedStart;
+            lastAppliedStart = nextStart;
           }
         } else if (edge === 'right') {
-          const clampedDur = Math.max(0.1, Math.min(maxRightDur, originalDuration + dx));
-          if (clampedDur !== lastAppliedDuration) {
-            trimClipRight(clip.id, clampedDur, { recordHistory: !hasRecordedHistory });
+          let nextDur = Math.max(0.1, Math.min(maxRightDur, originalDuration + dx));
+          let snappedTo: number | null = null;
+          if (snapEdges) {
+            const rightSnap = findNearestSnapEdge(snapEdges, originalStart + nextDur, snapThreshold);
+            if (rightSnap !== null) {
+              const snappedDur = rightSnap - originalStart;
+              if (snappedDur >= 0.1 && snappedDur <= maxRightDur) {
+                nextDur = snappedDur;
+                snappedTo = rightSnap;
+              }
+            }
+          }
+          if (snappedTo !== lastSnapLine) {
+            lastSnapLine = snappedTo;
+            onSnapLine?.(snappedTo);
+          }
+          if (nextDur !== lastAppliedDuration) {
+            trimClipRight(clip.id, nextDur, { recordHistory: !hasRecordedHistory });
             hasRecordedHistory = true;
-            lastAppliedDuration = clampedDur;
+            lastAppliedDuration = nextDur;
           }
         } else {
           let newStart = Math.max(0, originalStart + dx);
@@ -1270,6 +1298,22 @@ export function Timeline() {
           <Type className="w-3 h-3" aria-hidden="true" /> + Text
         </Button>
 
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 min-h-[24px] text-3xs gap-1"
+          title="Add chapter marker at playhead (M)"
+          onClick={() => {
+            const s = useEditorStore.getState();
+            s.addChapter(s.playhead);
+          }}
+        >
+          <Bookmark className="w-3 h-3 text-amber-500" aria-hidden="true" /> + Chapter
+        </Button>
+
+        <CopyChaptersButton compact />
+
         <div className="w-px h-4 bg-border mx-0.5" />
 
         <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
@@ -1378,6 +1422,7 @@ export function Timeline() {
         <div style={{ width: Math.max(duration * zoom + TRACK_HEADER_WIDTH, 900), minHeight: '100%' }} className="relative">
           <div onClick={handleRulerClick} className="cursor-crosshair sticky top-0 z-20">
             <TimeRuler zoom={zoom} duration={duration} />
+            <ChapterMarkerBar zoom={zoom} duration={duration} />
           </div>
 
           {tracks.map((track, idx) => (

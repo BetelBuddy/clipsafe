@@ -246,6 +246,22 @@ ClipSafe converts QuickTime and iPhone .mov videos into universal H.264/AAC .mp4
 URL: https://clipsafe-edit.vercel.app/guides/make-gif-from-mp4-offline
 ClipSafe turns MP4, MOV, and WebM video clips into crisp animated GIFs directly inside your browser using FFmpeg's two-pass palettegen/paletteuse optimization—completely locally and offline with zero uploads, no account, and zero watermarks.
 
+### Add Chapters and YouTube Timestamps to Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-chapters-and-timestamps-to-video
+ClipSafe lets you place named chapter markers directly on your multi-track timeline (press M or click + Chapter), jump between chapters with Alt+Left/Right, snap clips cleanly to chapter boundaries, and copy a YouTube-formatted timestamp list (automatically starting at 0:00 Intro) to your clipboard—100% locally in your browser with zero uploads.
+
+### Crop Video for Instagram Reels & TikTok in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/crop-video-for-instagram-reels-tiktok
+ClipSafe crops any MP4, MOV, or WebM video to 9:16 (Instagram Reels, TikTok, YouTube Shorts), 4:5 (Instagram feed), or 1:1 square directly in your browser using local FFmpeg.wasm—or automatically tracks the active subject with SmartCrop Auto-Reframe. Zero files are uploaded and no watermark is ever added.
+
+### Mute or Remove Audio from Video Free in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/mute-or-remove-audio-from-video-free
+ClipSafe removes the audio track from MP4, MOV, MKV, and WebM videos directly inside your browser using local FFmpeg.wasm with video stream copy (-c:v copy -an), preserving 100% of original video clarity in seconds without uploading private footage to any server.
+
+### Convert WebM to MP4 Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-webm-to-mp4-in-browser
+ClipSafe converts WebM (VP8/VP9 + Opus) videos into universally playable H.264/AAC MP4 files directly inside your browser using local FFmpeg.wasm—with zero server uploads, no file-count limits, no watermarks, and full offline PWA support.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

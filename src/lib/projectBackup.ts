@@ -14,9 +14,11 @@ import {
   type Clip,
   type MediaFile,
   type SerializableProjectState,
+  type TimelineChapter,
   type Track,
   type TrackType,
 } from '@/stores/editorStore';
+import { sortChapters } from '@/lib/chapters';
 import { useKeyframeStore, type Keyframe } from '@/stores/keyframeStore';
 import { useCaptionsStore, type CaptionSegment } from '@/stores/captionsStore';
 import { loadProjectById, saveProjectToIndexedDB } from '@/lib/projectPersistence';
@@ -28,6 +30,12 @@ const MAX_PROJECT_NAME_LENGTH = 160;
 const MAX_TRACKS = 64;
 const MAX_CLIPS = 2000;
 const MAX_MEDIA_MANIFEST = 1000;
+const MAX_CHAPTERS = 500;
+const MAX_CHAPTER_ID_LENGTH = 120;
+const MAX_CHAPTER_LABEL_LENGTH = 120;
+const MAX_CHAPTER_COLOR_LENGTH = 40;
+const MAX_CHAPTER_TIME_SECONDS = 86400 * 7; // 7 days upper bound
+const SAFE_CHAPTER_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|(rgb|hsl)a?\([0-9.,%\s/]+\)|[a-zA-Z]{3,24})$/;
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const VALID_ASPECT_RATIOS = new Set<AspectRatio>(['16:9', '9:16', '1:1', '4:5']);
@@ -57,6 +65,7 @@ export interface ProjectBackupV1 {
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  chapters: TimelineChapter[];
   keyframes: Keyframe[];
   captions: CaptionSegment[];
   captionSourceClipId: string | null;
@@ -75,6 +84,7 @@ export interface ProjectBackupInput {
   beatMarkers?: BeatMarker[];
   bpm?: number;
   rippleMode?: boolean;
+  chapters?: TimelineChapter[];
   keyframes?: Keyframe[];
   captions?: CaptionSegment[];
   captionSourceClipId?: string | null;
@@ -178,6 +188,18 @@ export function serializeProjectBackup(project: ProjectBackupInput): string {
     beatMarkers: Array.isArray(project.beatMarkers) ? project.beatMarkers : [],
     bpm: Math.max(0, toFiniteNumber(project.bpm, 0)),
     rippleMode: Boolean(project.rippleMode),
+    chapters: Array.isArray(project.chapters)
+      ? sortChapters(
+          project.chapters.slice(0, MAX_CHAPTERS).map((c) => ({
+            id: String(c.id).slice(0, MAX_CHAPTER_ID_LENGTH),
+            time: Math.max(0, Math.min(MAX_CHAPTER_TIME_SECONDS, toFiniteNumber(c.time, 0))),
+            label: String(c.label ?? '').trim().slice(0, MAX_CHAPTER_LABEL_LENGTH) || 'Chapter',
+            ...(typeof c.color === 'string' && c.color.trim().length > 0
+              ? { color: c.color.trim().slice(0, MAX_CHAPTER_COLOR_LENGTH) }
+              : {}),
+          })),
+        )
+      : [],
     keyframes: Array.isArray(project.keyframes) ? project.keyframes : [],
     captions: Array.isArray(project.captions) ? project.captions : [],
     captionSourceClipId: typeof project.captionSourceClipId === 'string' ? project.captionSourceClipId : null,
@@ -312,6 +334,53 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
         }))
     : [];
 
+  if (sanitized.chapters !== undefined && !Array.isArray(sanitized.chapters)) {
+    throw new Error('Project backup "chapters" must be an array.');
+  }
+  const rawChapters = Array.isArray(sanitized.chapters) ? sanitized.chapters : [];
+  if (rawChapters.length > MAX_CHAPTERS) {
+    throw new Error(`Project backup exceeds the maximum of ${MAX_CHAPTERS} chapters.`);
+  }
+  const chapters: TimelineChapter[] = sortChapters(
+    rawChapters.map((entry, idx) => {
+      if (!isPlainRecord(entry)) {
+        throw new Error(`Chapter at index ${idx} is not an object.`);
+      }
+      if (typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > MAX_CHAPTER_ID_LENGTH) {
+        throw new Error(`Chapter at index ${idx} is missing a valid "id".`);
+      }
+      if (
+        typeof entry.time !== 'number' ||
+        !Number.isFinite(entry.time) ||
+        entry.time < 0 ||
+        entry.time > MAX_CHAPTER_TIME_SECONDS
+      ) {
+        throw new Error(`Chapter "${entry.id}" has an invalid "time" value.`);
+      }
+      if (typeof entry.label !== 'string' || !entry.label.trim()) {
+        throw new Error(`Chapter "${entry.id}" is missing a valid "label".`);
+      }
+      let color: string | undefined;
+      if (entry.color !== undefined) {
+        if (
+          typeof entry.color !== 'string' ||
+          entry.color.trim().length === 0 ||
+          entry.color.trim().length > MAX_CHAPTER_COLOR_LENGTH ||
+          !SAFE_CHAPTER_COLOR_RE.test(entry.color.trim())
+        ) {
+          throw new Error(`Chapter "${entry.id}" has an invalid "color" value.`);
+        }
+        color = entry.color.trim();
+      }
+      return {
+        id: entry.id.trim(),
+        time: entry.time,
+        label: entry.label.trim().slice(0, MAX_CHAPTER_LABEL_LENGTH),
+        ...(color ? { color } : {}),
+      };
+    }),
+  );
+
   const keyframes: Keyframe[] = Array.isArray(sanitized.keyframes)
     ? (sanitized.keyframes.filter((k) => isPlainRecord(k)) as unknown as Keyframe[])
     : [];
@@ -365,6 +434,7 @@ export function parseAndValidateProjectBackup(rawJson: string): ProjectBackupV1 
     beatMarkers,
     bpm,
     rippleMode,
+    chapters,
     keyframes,
     captions,
     captionSourceClipId,
@@ -399,6 +469,7 @@ export async function exportProjectBackup(
           beatMarkers: loaded.state.beatMarkers,
           bpm: loaded.state.bpm,
           rippleMode: loaded.state.rippleMode,
+          chapters: loaded.state.chapters,
           keyframes: loaded.keyframes,
           captions: loaded.captions,
           captionSourceClipId: loaded.captionSourceClipId,
@@ -433,6 +504,7 @@ export async function exportProjectBackup(
       beatMarkers: editor.beatMarkers,
       bpm: editor.bpm,
       rippleMode: editor.rippleMode,
+      chapters: editor.chapters,
       keyframes,
       captions: captions.segments,
       captionSourceClipId: captions.sourceClipId,
@@ -491,6 +563,7 @@ export async function importProjectBackupToIndexedDB(
     beatMarkers: backup.beatMarkers,
     bpm: backup.bpm,
     rippleMode: backup.rippleMode,
+    chapters: backup.chapters,
     updatedAt: Date.now(),
   };
 

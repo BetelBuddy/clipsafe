@@ -1,0 +1,83 @@
+{
+  "path": "/guides/add-chapters-and-timestamps-to-video",
+  "routeType": "guides",
+  "slug": "add-chapters-and-timestamps-to-video",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor & Chapter Markers",
+  "secondaryCtaPath": "/tools/video-link-transcript",
+  "secondaryCtaLabel": "Open Video Link Studio",
+  "title": "Add Chapters & YouTube Timestamps to Video Free (No Upload) | ClipSafe",
+  "description": "Drop named timeline chapter markers with one keystroke (M), snap clips to chapters, jump with Alt+Arrows, and copy YouTube-ready timestamps (0:00 Intro) 100% locally in your browser.",
+  "h1": "Add Chapters and YouTube Timestamps to Video in Your Browser",
+  "subtitle": "Mark timeline sections with named chapter pins, snap edits to markers, and copy YouTube-ready chapter lists in one click—with zero uploads.",
+  "directAnswer": "ClipSafe lets you place named chapter markers directly on your multi-track timeline (press M or click + Chapter), jump between chapters with Alt+Left/Right, snap clips cleanly to chapter boundaries, and copy a YouTube-formatted timestamp list (automatically starting at 0:00 Intro) to your clipboard—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Unstructured Long-Form Video or Tutorial",
+  "targetFormat": "Chaptered Timeline + YouTube Timestamp List",
+  "comparison": [
+    {
+      "aspect": "Chapter Marker Workflow",
+      "from": "Manually scrubbing a video player and typing 0:00 timestamps in Notepad",
+      "to": "Press M at the playhead to drop named pins, snap clips to markers, and copy formatted YouTube chapters in one click"
+    },
+    {
+      "aspect": "YouTube Formatting Rules",
+      "from": "Easy to forget the required 0:00 opening entry or mistype H:MM:SS padding",
+      "to": "Automatically sorts ascending, formats M:SS / H:MM:SS, and prepends 0:00 Intro when needed"
+    },
+    {
+      "aspect": "Project Persistence & Backups",
+      "from": "Chapter notes live in a separate text file that drifts out of sync with edits",
+      "to": "Chapters persist inside IndexedDB autosave and portable .clipsafe.json project backups"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Cloud editors require uploading gigabytes of raw video before marking sections",
+      "to": "100% browser-local timeline with instant scrubbing, keyboard navigation, and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "YouTube requires the first chapter to start at 0:00 and at least three chapters of 10 seconds or longer—ClipSafe automatically prepends 0:00 Intro if your first marker starts later.",
+    "Keep chapter labels concise (under 50 characters) so viewers can scan them easily on mobile YouTube scrubbers.",
+    "Use Alt+ArrowLeft and Alt+ArrowRight to audit every chapter boundary before copying your final timestamp list."
+  ],
+  "howTo": [
+    {
+      "name": "Open your video in the ClipSafe Editor",
+      "text": "Launch /editor and import your local MP4, MOV, or WebM file into the timeline—zero server upload required."
+    },
+    {
+      "name": "Drop chapter markers as you scrub",
+      "text": "Move the playhead to each section start and press M (or click + Chapter in the timeline toolbar) to drop a named marker pin."
+    },
+    {
+      "name": "Rename pins and snap clips to chapters",
+      "text": "Click the pencil icon next to any chapter pin to rename it or adjust its timestamp. Enable Snap so clip moves and trims lock cleanly onto chapter markers."
+    },
+    {
+      "name": "Copy YouTube-ready chapters in one click",
+      "text": "Click Copy Chapters in the timeline toolbar or Export modal to copy the sorted M:SS / H:MM:SS chapter list straight into your YouTube description."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe format chapters automatically for YouTube descriptions?",
+      "answer": "Yes. Clicking Copy Chapters sorts your markers chronologically, formats timestamps as M:SS (or H:MM:SS for videos over an hour), and automatically prepends 0:00 Intro if your first marker starts after zero."
+    },
+    {
+      "question": "Are chapter markers saved with my local project?",
+      "answer": "Yes. Chapter markers are stored in your local IndexedDB workspace, support full Undo/Redo, and round-trip cleanly inside portable .clipsafe.json project backups."
+    },
+    {
+      "question": "Can I navigate between chapters using keyboard shortcuts?",
+      "answer": "Yes. Press M to add a chapter at the playhead (respecting WCAG 2.1.4 single-character shortcut settings) and press Alt+Left or Alt+Right to jump directly to the previous or next chapter marker."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/tools/video-link-transcript",
+    "/guides/youtube-transcript-and-clip-extractor",
+    "/guides/edit-video-offline-in-browser",
+    "/guides/ai-auto-captions-without-api-key"
+  ]
+}

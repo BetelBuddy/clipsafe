@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
+import { findAdjacentChapterTime } from '@/lib/chapters';
 import { useSingleCharShortcutsPreference } from '@/lib/shortcutPreferences';
 
 const toolPaths = [
@@ -15,6 +16,7 @@ export const SHORTCUTS = [
   { keys: ['K'], action: 'Pause / Stop' },
   { keys: ['L'], action: 'Play forward (tap for speed)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
   { keys: ['Ctrl', 'D'], action: 'Duplicate selected' },
@@ -26,7 +28,7 @@ export const SHORTCUTS = [
   { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
-  { keys: ['Alt', '← / →'], action: 'Nudge focused clip left / right' },
+  { keys: ['Alt', '← / →'], action: 'Jump to prev / next chapter (or nudge clip)' },
   { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
   { keys: ['-'], action: 'Zoom out timeline' },
@@ -156,6 +158,13 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // M — add chapter marker at playhead (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && key === 'm' && !ctrl && !e.altKey) {
+        e.preventDefault();
+        store.addChapter(store.playhead);
+        return;
+      }
+
       // Shift+Delete/Backspace — ripple delete selected clip(s)
       if (e.shiftKey && !ctrl && !e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
         e.preventDefault();
@@ -241,6 +250,18 @@ export function useKeyboardShortcuts() {
         e.preventDefault();
         store.setPlayhead(store.duration);
         return;
+      }
+
+      // Alt+ArrowLeft / Alt+ArrowRight — jump to previous / next chapter marker
+      // (Focused clips handle Alt+Arrow first via e.preventDefault() for clip nudging.)
+      if (e.altKey && !ctrl && !isSliderOrOverlay && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const direction = e.key === 'ArrowLeft' ? 'prev' : 'next';
+        const targetTime = findAdjacentChapterTime(store.chapters, store.playhead, direction);
+        if (targetTime !== null) {
+          e.preventDefault();
+          store.setPlayhead(targetTime);
+          return;
+        }
       }
 
       // Arrow keys — seek (preserve Alt+Arrow for clip nudging and arrows for sliders/overlays)

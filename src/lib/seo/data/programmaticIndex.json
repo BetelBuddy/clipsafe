@@ -306,5 +306,49 @@
     "subtitle": "Create sharp, lightweight looping GIFs with custom FPS, width, and palette optimization using local FFmpeg.wasm—even without an internet connection.",
     "sourceFormat": "MP4 / MOV / WebM Video Clip",
     "targetFormat": "Palette-Optimized Animated GIF (Offline)"
+  },
+  {
+    "path": "/guides/add-chapters-and-timestamps-to-video",
+    "routeType": "guides",
+    "slug": "add-chapters-and-timestamps-to-video",
+    "title": "Add Chapters & YouTube Timestamps to Video Free (No Upload) | ClipSafe",
+    "description": "Drop named timeline chapter markers with one keystroke (M), snap clips to chapters, jump with Alt+Arrows, and copy YouTube-ready timestamps (0:00 Intro) 100% locally in your browser.",
+    "h1": "Add Chapters and YouTube Timestamps to Video in Your Browser",
+    "subtitle": "Mark timeline sections with named chapter pins, snap edits to markers, and copy YouTube-ready chapter lists in one click—with zero uploads.",
+    "sourceFormat": "Unstructured Long-Form Video or Tutorial",
+    "targetFormat": "Chaptered Timeline + YouTube Timestamp List"
+  },
+  {
+    "path": "/guides/crop-video-for-instagram-reels-tiktok",
+    "routeType": "guides",
+    "slug": "crop-video-for-instagram-reels-tiktok",
+    "title": "Crop Video for Instagram Reels & TikTok Free (No Upload, 9:16) | ClipSafe",
+    "description": "Crop horizontal or square videos to 9:16 (1080×1920) for Instagram Reels, TikTok, and YouTube Shorts 100% locally in your browser with FFmpeg.wasm. Zero uploads, zero watermarks.",
+    "h1": "Crop Video for Instagram Reels & TikTok in Your Browser",
+    "subtitle": "Frame 16:9 or 4:3 footage cleanly into 9:16 vertical, 4:5 portrait, or 1:1 square ratios locally—with zero server uploads and zero watermarks.",
+    "sourceFormat": "16:9 Landscape or Raw Camera Video",
+    "targetFormat": "9:16 Vertical (1080×1920) Reels / TikTok MP4"
+  },
+  {
+    "path": "/guides/mute-or-remove-audio-from-video-free",
+    "routeType": "guides",
+    "slug": "mute-or-remove-audio-from-video-free",
+    "title": "Mute or Remove Audio from Video Free Online (No Upload, Instant) | ClipSafe",
+    "description": "Strip background sound, wind noise, or private conversations from MP4, MOV, and WebM videos in seconds using local FFmpeg.wasm (-an stream copy). Zero uploads, zero quality loss.",
+    "h1": "Mute or Remove Audio from Video Free in Your Browser",
+    "subtitle": "Strip the audio track from any MP4, MOV, or WebM clip cleanly in seconds—keeping original video quality with zero uploads.",
+    "sourceFormat": "MP4 / MOV / WebM Video With Audio",
+    "targetFormat": "Silent Video (Audio Track Removed, Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-webm-to-mp4-in-browser",
+    "routeType": "guides",
+    "slug": "convert-webm-to-mp4-in-browser",
+    "title": "Convert WebM to MP4 in Your Browser Free (No Upload, Offline) | ClipSafe",
+    "description": "Convert Chrome screen recordings, OBS clips, and VP8/VP9 WebM videos to universal H.264/AAC MP4 directly in your browser using local FFmpeg.wasm. Zero uploads, no watermarks.",
+    "h1": "Convert WebM to MP4 Privately in Your Browser",
+    "subtitle": "Turn Chrome screen recordings and VP8/VP9 .webm files into universally compatible H.264/AAC .mp4 videos—100% locally with zero uploads.",
+    "sourceFormat": "WebM (VP8 / VP9 + Opus)",
+    "targetFormat": "Universal MP4 (H.264 + AAC, Zero Uploads)"
   }
 ]

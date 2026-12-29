@@ -84,6 +84,7 @@ async function persistActiveProjectIfNeeded(): Promise<void> {
     Object.keys(editor.clips).length > 0 ||
     captions.segments.length > 0 ||
     keyframes.length > 0 ||
+    editor.chapters.length > 0 ||
     editor.projectName !== 'Untitled Project';
 
   if (!hasContent) return;
@@ -97,6 +98,7 @@ async function persistActiveProjectIfNeeded(): Promise<void> {
       fps: editor.fps,
       tracks: editor.tracks,
       clips: editor.clips,
+      chapters: editor.chapters,
       duration: editor.duration,
       playhead: editor.playhead,
       zoom: editor.zoom,

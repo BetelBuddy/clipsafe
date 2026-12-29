@@ -9,6 +9,12 @@ import {
   calculateTargetBitrate,
   estimateCompressedSizeBytes,
 } from '@/lib/standaloneToolBuilders';
+import {
+  TARGET_SIZE_PRESETS,
+  buildTargetSizeCompressArgs,
+  calculateTargetCompressionPlan,
+  type TargetSizePreset,
+} from '@/lib/compressPresets';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
@@ -30,32 +36,61 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
     })),
   );
   const [preset, setPreset] = useState(defaultPreset);
+  const [activeTargetPresetId, setActiveTargetPresetId] = useState<TargetSizePreset['id'] | null>(null);
   const [customTargetMB, setCustomTargetMB] = useState(10);
   const [removeAudio, setRemoveAudio] = useState(false);
+
+  const activeTargetPreset = useMemo(
+    () => TARGET_SIZE_PRESETS.find((p) => p.id === activeTargetPresetId) ?? null,
+    [activeTargetPresetId],
+  );
+
+  const targetPlan = useMemo(() => {
+    if (!activeTargetPreset) return null;
+    return calculateTargetCompressionPlan(
+      activeTargetPreset.targetMb,
+      fileDuration,
+      fileSize,
+      removeAudio,
+    );
+  }, [activeTargetPreset, fileDuration, fileSize, removeAudio]);
 
   const selectedPreset = useMemo(
     () => COMPRESS_PRESETS.find((p) => p.id === preset),
     [preset]
   );
 
-  const targetMB = preset === 'custom' ? customTargetMB : selectedPreset?.targetMB;
+  const targetMB = activeTargetPreset
+    ? activeTargetPreset.targetMb
+    : preset === 'custom'
+      ? customTargetMB
+      : selectedPreset?.targetMB;
 
   const bitratePreview = useMemo(() => {
+    if (targetPlan && fileDuration > 0.1) {
+      return {
+        videoBitrateKbps: targetPlan.targetVideoBitrateKbps,
+        audioBitrateKbps: targetPlan.targetAudioBitrateKbps,
+        maxHeight: targetPlan.recommendedMaxHeight ?? undefined,
+        usedTargetSize: true,
+      };
+    }
     if (!targetMB || !fileDuration || fileDuration <= 0.1) return null;
     return calculateTargetBitrate(targetMB, fileDuration, removeAudio);
-  }, [targetMB, fileDuration, removeAudio]);
+  }, [targetPlan, targetMB, fileDuration, removeAudio]);
 
-  const estimatedBytes = useMemo(
-    () =>
-      estimateCompressedSizeBytes({
-        presetId: preset,
-        durationSec: fileDuration,
-        originalSizeBytes: fileSize,
-        customTargetMB,
-        removeAudio,
-      }),
-    [preset, fileDuration, fileSize, customTargetMB, removeAudio]
-  );
+  const estimatedBytes = useMemo(() => {
+    if (targetPlan) {
+      return targetPlan.estimatedOutputBytes;
+    }
+    return estimateCompressedSizeBytes({
+      presetId: preset,
+      durationSec: fileDuration,
+      originalSizeBytes: fileSize,
+      customTargetMB,
+      removeAudio,
+    });
+  }, [targetPlan, preset, fileDuration, fileSize, customTargetMB, removeAudio]);
 
   const estimatedSavingsPct =
     fileSize > 0 ? Math.max(0, Math.round(((fileSize - estimatedBytes) / fileSize) * 100)) : 0;
@@ -63,18 +98,21 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
   const actualSavingsPct =
     fileSize > 0 && outputSize > 0 ? Math.round(((fileSize - outputSize) / fileSize) * 100) : null;
 
-  const alreadyUnderTarget =
-    targetMB !== undefined && fileSize > 0 && fileSize <= targetMB * 1024 * 1024;
+  const alreadyUnderTarget = targetPlan
+    ? targetPlan.alreadyUnderTarget
+    : targetMB !== undefined && fileSize > 0 && fileSize <= targetMB * 1024 * 1024;
 
   const handleCompress = async () => {
     if (!file) return;
-    const { args, outputFileName } = buildCompressArgs({
-      presetId: preset,
-      durationSec: fileDuration,
-      originalSizeBytes: fileSize,
-      customTargetMB,
-      removeAudio,
-    });
+    const { args, outputFileName } = targetPlan
+      ? buildTargetSizeCompressArgs(targetPlan, fileDuration, removeAudio)
+      : buildCompressArgs({
+          presetId: preset,
+          durationSec: fileDuration,
+          originalSizeBytes: fileSize,
+          customTargetMB,
+          removeAudio,
+        });
     useVideoStore.getState().setProcessing(true, 'Compressing video...');
     await runFFmpegCommand(file, args, outputFileName, {
       label: 'Compressing video...',
@@ -113,13 +151,87 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
           </div>
 
           <div className="space-y-3">
+            {/* One-Click Target-Size Presets */}
+            <div className="rounded-lg bg-card border border-border p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  One-Click Target Size
+                </span>
+                {activeTargetPreset && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTargetPresetId(null)}
+                    className="min-h-[24px] px-2 rounded text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Clear target
+                  </button>
+                )}
+              </div>
+              <div
+                role="group"
+                aria-label="One-click target file size presets"
+                className="flex flex-wrap gap-2"
+              >
+                {TARGET_SIZE_PRESETS.map((tp) => {
+                  const isActive = activeTargetPresetId === tp.id;
+                  return (
+                    <button
+                      key={tp.id}
+                      type="button"
+                      data-testid={`target-preset-${tp.id}`}
+                      aria-pressed={isActive}
+                      onClick={() => setActiveTargetPresetId(isActive ? null : tp.id)}
+                      className={`min-h-[32px] min-w-[32px] px-3 py-1.5 rounded-md border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isActive
+                          ? 'border-primary bg-primary/15 text-foreground ring-1 ring-primary/30'
+                          : 'border-border bg-surface-elevated text-foreground hover:border-muted-foreground'
+                      }`}
+                    >
+                      {tp.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {activeTargetPreset && targetPlan && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="target-preset-status"
+                  className="rounded-md border border-border/80 bg-muted/30 px-3 py-2 text-xs text-foreground"
+                >
+                  {targetPlan.alreadyUnderTarget ? (
+                    <span>
+                      Already under {activeTargetPreset.targetMb} MB — no re-encoding needed unless you want it smaller.
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>{activeTargetPreset.label}:</strong> Est. output{' '}
+                      <span className="font-mono">{formatBytes(targetPlan.estimatedOutputBytes)}</span> ·{' '}
+                      <span className="font-mono">
+                        {targetPlan.targetVideoBitrateKbps} kbps video
+                        {targetPlan.targetAudioBitrateKbps > 0
+                          ? ` + ${targetPlan.targetAudioBitrateKbps} kbps audio`
+                          : ' (muted)'}
+                      </span>
+                      {targetPlan.recommendedMaxHeight
+                        ? ` · auto-scale ≤${targetPlan.recommendedMaxHeight}p`
+                        : ''}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
             <ToggleGroup
               type="single"
               variant="unstyled"
               size="none"
-              value={preset}
+              value={activeTargetPresetId ? '' : preset}
               onValueChange={(v) => {
-                if (v) setPreset(v);
+                if (v) {
+                  setActiveTargetPresetId(null);
+                  setPreset(v);
+                }
               }}
               aria-label="Compression preset"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch justify-start"
@@ -166,7 +278,7 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
               </ToggleGroupItem>
             </ToggleGroup>
 
-            {preset === 'custom' && (
+            {!activeTargetPreset && preset === 'custom' && (
               <div className="rounded-lg bg-card border border-border p-4 flex flex-wrap items-center gap-4">
                 <label htmlFor="compress-target-mb" className="text-sm font-medium">
                   Target Size (MB)
@@ -207,7 +319,7 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
               )}
             </div>
 
-            {alreadyUnderTarget && (
+            {alreadyUnderTarget && !activeTargetPreset && (
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
                 Your video ({formatBytes(fileSize)}) is already smaller than the {targetMB} MB target. You can still compress to shrink it further.
               </div>
