@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-animated-video-progress-bar-and-caption-fade-in-browser",
+  "routeType": "guides",
+  "slug": "add-animated-video-progress-bar-and-caption-fade-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/progress-bar",
+  "ctaLabel": "Open Progress Bar Tool",
+  "secondaryCtaPath": "/app/caption-fade-in",
+  "secondaryCtaLabel": "Open Caption Fade-In Tool",
+  "title": "Add Animated Video Progress Bar & Caption Fade-In in Browser | ClipSafe",
+  "description": "Overlay sleek animated video progress bars (Social Red, Neon Cyan, Minimal White, Bold Banner) and smooth fade-in title captions using curated one-click presets locally in your browser—zero uploads.",
+  "h1": "Add Animated Video Progress Bars and Fade-In Captions Privately in Your Browser",
+  "subtitle": "Boost retention on YouTube Shorts, TikTok, Reels, and LinkedIn clips with curated 1-click progress bar overlays and smooth fade-in text captions rendered locally via FFmpeg.wasm.",
+  "directAnswer": "Use ClipSafe's standalone Progress Bar (/app/progress-bar) and Caption Fade-In (/app/caption-fade-in) tools to stamp animated progress bars and smooth fade-in captions onto any MP4, MOV, or WebM video without uploading a single byte. Each tool includes 4 curated one-click presets, a live status readout showing exact pixel height, edge placement, timing, and CRF quality, and full FFmpeg.wasm local rendering.",
+  "sourceFormat": "Vertical or Landscape Social Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "MP4 Video With Animated Progress Bar Overlay or Smooth Fade-In Caption (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Retention Progress Bars",
+      "from": "Animating keyframed rectangle masks in desktop software every time you export a short-form clip",
+      "to": "4 one-click presets (Social Red, Neon Cyan, Minimal White, Bold Banner) with live height, edge, and CRF readout"
+    },
+    {
+      "aspect": "Smooth Title Fade-Ins",
+      "from": "Hard-cutting static text overlays that pop abruptly onto the frame",
+      "to": "Curated Caption Fade-In presets with configurable start time, fade duration, font size, and screen position"
+    },
+    {
+      "aspect": "Privacy & Watermarks",
+      "from": "Uploading client clips to cloud social-video generators that stamp watermarks on free exports",
+      "to": "100% browser-side FFmpeg.wasm rendering with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Place your progress bar at the Top Edge for TikTok and Instagram Reels so platform captions and scrubber controls at the bottom do not cover it.",
+    "Match your Caption Fade-In start time (e.g., 0.2s–0.5s) to the first spoken hook so viewers see the title smoothly reveal without blocking the opening frame.",
+    "Use CRF 18–20 for crisp text edges and saturated progress bars; higher CRF values can introduce compression halos around thin colored bars."
+  ],
+  "howTo": [
+    {
+      "name": "Load your clip in Progress Bar or Caption Fade-In",
+      "text": "Open ClipSafe's Progress Bar (/app/progress-bar) or Caption Fade-In (/app/caption-fade-in) tool and drop your local MP4, MOV, or WebM file."
+    },
+    {
+      "name": "Pick a curated preset and check the live readout",
+      "text": "Click one of the 4 one-click presets (such as Neon Cyan Top Edge or Center 64px Fade-In) and confirm the live status readout matches your target layout and CRF."
+    },
+    {
+      "name": "Render locally and chain tools if needed",
+      "text": "Click Process to render 100% locally in your browser, then download your clean MP4 or use Continue in Tool to chain Progress Bar and Caption Fade-In together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I combine both an animated progress bar and a fade-in caption on the same video?",
+      "answer": "Yes. Run your video through Progress Bar (/app/progress-bar) first, then click Continue in Tool to send the rendered clip directly into Caption Fade-In (/app/caption-fade-in) without leaving your browser."
+    },
+    {
+      "question": "Which progress bar edge works best for vertical 9:16 Reels and Shorts?",
+      "answer": "Top Edge (such as the Neon Cyan 8px Top Edge preset) avoids overlapping the bottom UI caption area on TikTok, Reels, and YouTube Shorts."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add the progress bar or caption?",
+      "answer": "No. Both tools execute FFmpeg.wasm filtergraphs locally on your device with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/progress-bar",
+    "/app/caption-fade-in",
+    "/guides/create-broadcast-lower-thirds-and-scrolling-credits-browser",
+    "/guides/add-safe-zones-for-tiktok-reels-shorts"
+  ]
+}

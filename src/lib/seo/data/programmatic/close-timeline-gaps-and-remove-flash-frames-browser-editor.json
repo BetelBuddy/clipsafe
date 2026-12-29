@@ -1,0 +1,73 @@
+{
+  "path": "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+  "routeType": "guides",
+  "slug": "close-timeline-gaps-and-remove-flash-frames-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Gap & Flash-Frame Cleaner",
+  "secondaryCtaPath": "/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser",
+  "secondaryCtaLabel": "Read Equal-Power Crossfades & Film Dissolves Guide",
+  "title": "Close Timeline Gaps & Remove Flash Frames in Browser Editor | ClipSafe",
+  "description": "Detect unintended black gaps, micro-gaps (< 0.1s), and accidental 1–3 frame flash-frame slivers across multi-track timelines, then ripple-close all unlocked tracks in one undoable click—zero uploads.",
+  "h1": "Close Timeline Gaps and Remove Flash Frames Privately in Your Browser",
+  "subtitle": "Scan unlocked video and audio tracks for silent gaps and sub-100ms flash frames inside ClipSafe's Pro-NLE overflow menu, then ripple-pack your edit cleanly in a single undoable snapshot.",
+  "directAnswer": "Open the overflow menu in ClipSafe's Pro-NLE Editor (/editor) and scroll to Timeline Gap & Flash-Frame Cleaner. ClipSafe automatically detects silent gaps (>= 1ms), micro-gaps (< 100ms), and accidental flash-frame slivers (<= 0.1s, roughly 1–3 frames at 30fps), then lets you click Close All Gaps or Remove Flash Frames & Close Gaps in one undoable history snapshot while preserving locked tracks—100% locally with zero uploads.",
+  "sourceFormat": "Multi-Track Video & Audio Timeline With Unintended Gaps or Sub-100ms Flash Frames",
+  "targetFormat": "Clean, Tightly Packed Multi-Track Timeline With Locked Tracks Preserved (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Flash-Frame Detection",
+      "from": "Zooming in to 200% across a 20-minute edit hunting for stray 1-frame black flashes before export",
+      "to": "Automatic detection of accidental micro-clips (<= 0.1s) with live count and 1-click removal + ripple close"
+    },
+    {
+      "aspect": "Track Lock Safety",
+      "from": "Accidentally shifting synced music beds or locked voiceover tracks while closing video gaps",
+      "to": "Locked tracks are skipped automatically by default so reference audio and synced stems stay pinned"
+    },
+    {
+      "aspect": "Undo & Speed",
+      "from": "Dragging dozens of clips left one by one and polluting undo history with 40 separate moves",
+      "to": "Single undoable history snapshot that closes every unlocked gap at once and reverts cleanly with Ctrl/Cmd+Z"
+    }
+  ],
+  "pitfalls": [
+    "Lock your background music or ambient room-tone track before clicking Close All Gaps if you only want B-roll and dialogue tracks to ripple left.",
+    "Micro-gaps under 0.1 seconds often look invisible when zoomed out on a long timeline but produce jarring black flashes on export—use the live status badge to catch them before rendering.",
+    "If you intentionally placed a 2-frame graphic accent on an overlay track, lock that track before running Remove Flash Frames & Close Gaps."
+  ],
+  "howTo": [
+    {
+      "name": "Open Timeline Gap & Flash-Frame Cleaner in ClipSafe Editor",
+      "text": "Load your multi-track project in ClipSafe Editor (/editor) and open the toolbar overflow menu to view the live Timeline Gap & Flash-Frame Cleaner readout."
+    },
+    {
+      "name": "Lock any reference tracks you want pinned",
+      "text": "Click the Lock icon on music beds or synced reference tracks so the ripple cleaner skips them automatically."
+    },
+    {
+      "name": "Run Close All Gaps or Remove Flash Frames & Close Gaps",
+      "text": "Click Close All Gaps to ripple-pack unlocked tracks, or Remove Flash Frames & Close Gaps to purge stray <= 0.1s slivers and close every gap in a single undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What counts as a flash frame in ClipSafe's cleaner?",
+      "answer": "By default, any clip with a duration strictly greater than 0 seconds and less than or equal to 0.1 seconds (about 1 to 3 frames at 30fps) is flagged as a potential accidental flash frame."
+    },
+    {
+      "question": "Will closing gaps shift clips on my locked tracks?",
+      "answer": "No. ClipSafe's ripple-close planner respects locked tracks by default and leaves every clip on locked tracks at its exact original timestamp."
+    },
+    {
+      "question": "Can I undo a full timeline gap cleanup if I change my mind?",
+      "answer": "Yes. Both Close All Gaps and Remove Flash Frames & Close Gaps commit as a single undoable history snapshot, so one press of Ctrl/Cmd+Z restores the entire timeline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor",
+    "/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser",
+    "/guides/remove-gaps-between-video-clips-on-timeline"
+  ]
+}

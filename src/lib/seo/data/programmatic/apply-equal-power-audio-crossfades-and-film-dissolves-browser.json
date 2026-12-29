@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser",
+  "routeType": "guides",
+  "slug": "apply-equal-power-audio-crossfades-and-film-dissolves-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Transition & Crossfade Presets",
+  "secondaryCtaPath": "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+  "secondaryCtaLabel": "Read Timeline Gap & Flash-Frame Cleaner Guide",
+  "title": "Apply Equal-Power Audio Crossfades & Film Dissolves in Browser | ClipSafe",
+  "description": "Batch-apply Film Dissolve (S-curve), Constant-Power Audio (equal-power cos/sin with zero mid-transition volume dip), Dip to Black, or Fast Cut Blend across unlocked adjacent cuts in 1 click—zero uploads.",
+  "h1": "Apply Equal-Power Audio Crossfades and Film Dissolves Privately in Your Browser",
+  "subtitle": "Smooth multi-track cuts with curated optical S-curve dissolves, constant-power audio crossfades, and dip-to-black transitions that clamp automatically to short clip durations and respect locked tracks.",
+  "directAnswer": "Open the toolbar overflow menu in ClipSafe's Pro-NLE Editor (/editor) and use Transition & Crossfade Presets. Choose Film Dissolve (0.75s S-curve), Constant-Power Audio (0.5s equal-power cos/sin curve with zero mid-fade loudness dip), Dip to Black (1.0s), or Fast Cut Blend (0.2s linear), verify the live adjacent-cut count, and click Apply to Adjacent Cuts to update every eligible unlocked cut in one undoable snapshot—100% locally with zero uploads.",
+  "sourceFormat": "Multi-Track Video & Audio Timeline With Adjacent Cuts",
+  "targetFormat": "Smooth Crossfaded Timeline With Clamped Transition & Audio Fade Metadata (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mid-Transition Loudness",
+      "from": "Linear audio crossfades that drop perceived volume by -3 dB right at the 50% cut point",
+      "to": "Constant-Power Audio (cos/sin) curve where outgoing² + incoming² = 1 for steady perceived loudness across the seam"
+    },
+    {
+      "aspect": "Short Clip Safety",
+      "from": "Applying a 1.0s dissolve onto a 0.6s B-roll shot and breaking transition overlap math",
+      "to": "Automatic safe duration clamping (<= min(prev, next) / 2) plus automatic skipping of sub-0.1s micro-clips"
+    },
+    {
+      "aspect": "Multi-Track Batch Speed",
+      "from": "Clicking every single cut seam on V1, V2, and A1 manually to set dissolve type and fade durations",
+      "to": "One-click Apply to Adjacent Cuts across all unlocked tracks in a single undoable history snapshot"
+    }
+  ],
+  "pitfalls": [
+    "Use Constant-Power Audio for uncorrelated dialogue, room tone, and music crossfades to eliminate the audible mid-cut volume dip.",
+    "Use Fast Cut Blend (0.2s) on fast-paced talking-head jump cuts and Film Dissolve (0.75s S-curve) on slower documentary or B-roll montages.",
+    "If two clips have a gap wider than 50ms between them, run Close All Gaps first so they touch and register as eligible adjacent cuts."
+  ],
+  "howTo": [
+    {
+      "name": "Open Transition & Crossfade Presets in ClipSafe Editor",
+      "text": "Arrange your adjacent clips on unlocked tracks in ClipSafe Editor (/editor) and open the toolbar overflow menu to locate Transition & Crossfade Presets."
+    },
+    {
+      "name": "Select a curated transition curve preset",
+      "text": "Pick Film Dissolve, Constant-Power Audio, Dip to Black, or Fast Cut Blend and check the live status readout showing how many adjacent cut points are ready."
+    },
+    {
+      "name": "Click Apply to Adjacent Cuts",
+      "text": "Click Apply to Adjacent Cuts to apply safely clamped transition and audio fade metadata across all eligible unlocked cuts in one undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does an equal-power crossfade sound smoother than a linear crossfade?",
+      "answer": "In a linear fade, both tracks sit at 0.5 amplitude at the midpoint, creating a noticeable perceived loudness dip. Equal-power curves use cos(t·π/2) and sin(t·π/2) so out² + in² ≈ 1 throughout the crossfade."
+    },
+    {
+      "question": "What happens if an adjacent clip is shorter than the preset's transition duration?",
+      "answer": "ClipSafe automatically clamps the transition duration to at most half the shorter clip's duration (<= min(prev, next) / 2) and skips micro-clips shorter than 0.1 seconds."
+    },
+    {
+      "question": "Does Apply to Adjacent Cuts modify locked tracks?",
+      "answer": "No. Locked tracks are skipped automatically and preserved untouched, and the live status readout reports how many locked tracks were protected."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-smooth-transitions-between-video-clips-online",
+    "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+    "/guides/add-smooth-audio-fade-in-and-fade-out-offline-in-browser"
+  ]
+}

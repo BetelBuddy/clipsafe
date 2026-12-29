@@ -27,6 +27,12 @@ import {
   summarizeGapReport,
   type GapCleanerTrack,
 } from '@/lib/timelineGapCleaner';
+import {
+  TRANSITION_PRESETS as TRANSITION_CURVE_PRESETS,
+  computeAdjacentTransitionPlan,
+  getTransitionPreset,
+  type TransitionPresetId,
+} from '@/lib/transitionCurves';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
@@ -123,6 +129,9 @@ export function ToolBarOverflowMenu({
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [gapCleanerFeedback, setGapCleanerFeedback] = useState<string>('');
+  const [selectedTransitionPresetId, setSelectedTransitionPresetId] =
+    useState<TransitionPresetId>('film-dissolve');
+  const [transitionFeedback, setTransitionFeedback] = useState<string>('');
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
@@ -134,6 +143,7 @@ export function ToolBarOverflowMenu({
     selectedUnlockedClipId, selectedVisualUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
     setClipChromaKey, setClipShapeMask, applySmartReframeToClip,
     gapCleanerTotalGaps, gapCleanerUnlockedGaps, gapCleanerGapDurationSec, gapCleanerFlashFrames, gapCleanerUnlockedFlashFrames, gapCleanerHeadline,
+    transitionReadyCutCount, transitionSkippedShortCount, transitionLockedTrackCount,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -784,6 +794,7 @@ export function ToolBarOverflowMenu({
         const report = summarizeGapReport(allGaps, allFlash);
         const unlockedGaps = allGaps.filter((g) => !g.locked).length;
         const unlockedFlash = allFlash.filter((f) => !f.locked).length;
+        const transitionPlan = computeAdjacentTransitionPlan(cleanerTracks, 'film-dissolve');
         return {
           gapCleanerTotalGaps: report.totalGaps,
           gapCleanerUnlockedGaps: unlockedGaps,
@@ -791,6 +802,9 @@ export function ToolBarOverflowMenu({
           gapCleanerFlashFrames: report.flashFrameCount,
           gapCleanerUnlockedFlashFrames: unlockedFlash,
           gapCleanerHeadline: report.headline,
+          transitionReadyCutCount: transitionPlan.appliedCount,
+          transitionSkippedShortCount: transitionPlan.skippedShortCount,
+          transitionLockedTrackCount: transitionPlan.skippedLockedTrackIds.length,
         };
       })(),
     })),
@@ -1065,6 +1079,95 @@ export function ToolBarOverflowMenu({
       liveAnnouncement: message,
     });
     setGapCleanerFeedback(message);
+    toast.success(message);
+  };
+
+  const activeTransitionPreset =
+    getTransitionPreset(selectedTransitionPresetId) ?? TRANSITION_CURVE_PRESETS[0];
+
+  const handleApplyTransitionPreset = () => {
+    const state = useEditorStore.getState();
+    const planTracks = toGapCleanerTracks(state.tracks, state.clips);
+    const plan = computeAdjacentTransitionPlan(planTracks, selectedTransitionPresetId);
+
+    if (plan.appliedCount === 0) {
+      const noOpMessage =
+        plan.skippedLockedTrackIds.length > 0
+          ? 'No unlocked adjacent cuts ready for transitions (locked tracks preserved)'
+          : 'No eligible adjacent cuts found on unlocked tracks';
+      setTransitionFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+
+    const preset = getTransitionPreset(plan.presetId) ?? TRANSITION_CURVE_PRESETS[0];
+    const cutWord = plan.appliedCount === 1 ? 'cut' : 'cuts';
+    state.pushHistory(`Apply ${preset.label} to ${plan.appliedCount} adjacent ${cutWord}`);
+
+    interface ClipTransitionPatch {
+      transitionIn?: string;
+      transitionOut?: string;
+      transitionDuration?: number;
+      fadeIn?: number;
+      fadeOut?: number;
+    }
+
+    const patchByClipId = new Map<string, ClipTransitionPatch>();
+    for (const tr of plan.transitions) {
+      const outPatch = patchByClipId.get(tr.outgoingClipId) ?? {};
+      outPatch.transitionOut = tr.transitionType;
+      outPatch.transitionDuration =
+        outPatch.transitionDuration !== undefined
+          ? Math.min(outPatch.transitionDuration, tr.durationSec)
+          : tr.durationSec;
+      outPatch.fadeOut = tr.durationSec;
+      patchByClipId.set(tr.outgoingClipId, outPatch);
+
+      const inPatch = patchByClipId.get(tr.incomingClipId) ?? {};
+      inPatch.transitionIn = tr.transitionType;
+      inPatch.transitionDuration =
+        inPatch.transitionDuration !== undefined
+          ? Math.min(inPatch.transitionDuration, tr.durationSec)
+          : tr.durationSec;
+      inPatch.fadeIn = tr.durationSec;
+      patchByClipId.set(tr.incomingClipId, inPatch);
+    }
+
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = [];
+    for (const [clipId, clip] of Object.entries(state.clips)) {
+      const patch = patchByClipId.get(clipId);
+      if (!patch) {
+        nextClipEntries.push([clipId, clip]);
+        continue;
+      }
+      nextClipEntries.push([
+        clipId,
+        {
+          ...clip,
+          ...(patch.transitionIn !== undefined ? { transitionIn: patch.transitionIn } : {}),
+          ...(patch.transitionOut !== undefined ? { transitionOut: patch.transitionOut } : {}),
+          ...(patch.transitionDuration !== undefined
+            ? { transitionDuration: patch.transitionDuration }
+            : {}),
+          ...(patch.fadeIn !== undefined ? { fadeIn: patch.fadeIn } : {}),
+          ...(patch.fadeOut !== undefined ? { fadeOut: patch.fadeOut } : {}),
+        },
+      ]);
+    }
+
+    const nextClips = Object.fromEntries(nextClipEntries);
+    const lockedNote =
+      plan.skippedLockedTrackIds.length > 0
+        ? ` (${plan.skippedLockedTrackIds.length} locked ${plan.skippedLockedTrackIds.length === 1 ? 'track' : 'tracks'} preserved)`
+        : '';
+    const message = `Applied ${preset.label} (${preset.curve}, ${preset.durationSec}s) to ${plan.appliedCount} adjacent ${cutWord}${lockedNote}`;
+
+    useEditorStore.setState({
+      clips: nextClips,
+      liveAnnouncement: message,
+    });
+    setTransitionFeedback(message);
     toast.success(message);
   };
 
@@ -2309,6 +2412,71 @@ export function ToolBarOverflowMenu({
           Remove Flash Frames &amp; Close Gaps ({gapCleanerUnlockedFlashFrames})
         </DropdownMenuItem>
       )}
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="transition-presets-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Transition &amp; Crossfade Presets
+        </DropdownMenuLabel>
+        <div
+          className="grid grid-cols-2 gap-1 px-2 py-1"
+          role="group"
+          aria-label="Transition curve presets"
+        >
+          {TRANSITION_CURVE_PRESETS.map((preset) => {
+            const isSelected = selectedTransitionPresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isSelected}
+                data-testid={`transition-preset-${preset.id}`}
+                onClick={() => {
+                  setSelectedTransitionPresetId(preset.id);
+                  setTransitionFeedback('');
+                }}
+                className={`rounded border px-2 py-1 text-left text-3xs font-medium transition-colors ${
+                  isSelected
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'border-border bg-background/60 text-foreground hover:bg-accent'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="transition-presets-status"
+          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+        >
+          {transitionFeedback ||
+            `${transitionReadyCutCount} adjacent ${transitionReadyCutCount === 1 ? 'cut' : 'cuts'} ready · ${activeTransitionPreset.label} (${activeTransitionPreset.curve}, ${activeTransitionPreset.durationSec}s)`}
+          {!transitionFeedback &&
+            (transitionSkippedShortCount > 0 || transitionLockedTrackCount > 0) && (
+              <span className="block text-[10px] opacity-80">
+                {transitionSkippedShortCount > 0
+                  ? `${transitionSkippedShortCount} short skipped`
+                  : ''}
+                {transitionSkippedShortCount > 0 && transitionLockedTrackCount > 0 ? ' · ' : ''}
+                {transitionLockedTrackCount > 0
+                  ? `${transitionLockedTrackCount} locked ${transitionLockedTrackCount === 1 ? 'track' : 'tracks'} preserved`
+                  : ''}
+              </span>
+            )}
+        </div>
+        <DropdownMenuItem
+          disabled={transitionReadyCutCount === 0}
+          onSelect={handleApplyTransitionPreset}
+          data-testid="transition-presets-apply"
+        >
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply to Adjacent Cuts{transitionReadyCutCount > 0 ? ` (${transitionReadyCutCount})` : ''}
+        </DropdownMenuItem>
+      </div>
 
       <DropdownMenuSeparator />
 
