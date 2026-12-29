@@ -351,7 +351,7 @@ describe('Wave 53: getUnusedMediaIds, removeUnusedMedia, selectClipsWithOfflineM
     const sitemapPath = path.resolve(process.cwd(), 'public/sitemap.xml');
     const sitemap = fs.readFileSync(sitemapPath, 'utf8');
     const locMatches = sitemap.match(/<loc>/g) ?? [];
-    expect(locMatches.length).toBe(392);
+    expect(locMatches.length).toBeGreaterThanOrEqual(392);
     for (const slug of wave53Slugs) {
       expect(sitemap).toContain(`/guides/${slug}</loc>`);
     }

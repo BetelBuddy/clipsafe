@@ -854,6 +854,22 @@ Open ClipSafe's Horizon Leveler (/app/horizon-level), drop your MP4, MOV, or Web
 URL: https://clipsafe-edit.vercel.app/guides/extract-video-frames-to-zip-online-privately
 Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video clip, and choose one of 4 one-click presets—Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG)—then click Extract Frames to ZIP to download every frame packaged locally in a single archive.
 
+### Select Clips on Muted & Solo Tracks in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), mute or solo any track in the track header, and open the Editor Tools overflow menu. Click Select Clips on Muted Tracks (N) or Select Clips on Solo Tracks (N) to highlight every matching unlocked clip in chronological order without pushing an undo history step.
+
+### Delete All Bypassed Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-bypassed-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Bypassed Clips (N). ClipSafe deletes every unlocked disabled clip in one undoable history snapshot, cleans up active selection, and recalculates project duration—100% locally in your browser.
+
+### Remove LED, Fluorescent & Timelapse Flicker from Video Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-video-flicker-led-fluorescent-online-privately
+Open ClipSafe's Flicker Remover (/app/flicker-remove), drop your MP4, MOV, or WebM video, and pick one of 4 one-click presets (LED / Indoor 5f Mean, Fluorescent 60Hz 7f Smooth, Timelapse Smooth 15f Smooth, or Heavy Spike Guard 11f Median) or tune the temporal window slider. FFmpeg.wasm deflickers your video locally with zero uploads.
+
+### Auto-Balance Video Shadows & Highlights Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-levels-balance-video-exposure-online-privately
+Open ClipSafe's Auto Levels tool (/app/auto-levels), drop your MP4, MOV, or WebM clip, and click one of 4 curated presets (Subtle Balance 20%, Natural Pop 35%, Punchy Contrast 60%, or High-Contrast Rescue 85%) or dial Equalization Strength and Blend Intensity manually. Processing runs 100% locally with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

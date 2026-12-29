@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-bypassed-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-bypassed-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+  "secondaryCtaLabel": "Read Re-Enable Bypassed Clips Guide",
+  "title": "Delete All Bypassed & Disabled Clips in Browser Video Editor | ClipSafe",
+  "description": "Permanently clean up all disabled or bypassed timeline clips across unlocked tracks in a single undoable click—automatically recalculating project duration with zero uploads.",
+  "h1": "Delete All Bypassed Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Finished A/B testing alternate takes with Shift+E clip bypass? Remove every disabled clip across unlocked tracks in a single undoable snapshot while keeping locked tracks protected.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Bypassed Clips (N). ClipSafe deletes every unlocked disabled clip in one undoable history snapshot, cleans up active selection, and recalculates project duration—100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with Bypassed / Disabled Alternate Takes",
+  "targetFormat": "Clean Final Timeline with Recalculated Duration & Single-Step Undo Safety (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Final Cut Cleanup",
+      "from": "Hunting down disabled alternate takes track by track and deleting each clip manually",
+      "to": "One-click Delete Bypassed Clips (N) with live count in the Editor Tools overflow menu"
+    },
+    {
+      "aspect": "Undo & Duration Safety",
+      "from": "Multiple fragmented undo steps and stale timeline duration after bulk cleanup",
+      "to": "Single-snapshot Ctrl/Cmd+Z undo/redo restoring exact clips, selection, and project duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Risking deletion of disabled reference tracks you meant to archive",
+      "to": "Locked tracks are strictly skipped so archived disabled clips stay untouched"
+    }
+  ],
+  "pitfalls": [
+    "Lock any reference or alternate-cut track before clicking Delete Bypassed Clips if you want to keep its disabled clips intact.",
+    "Want to inspect bypassed clips before deleting them? Click Select Bypassed Clips first, or use Ctrl/Cmd+Z immediately afterward to undo the entire batch in one step.",
+    "After deleting bypassed clips, run Remove Unused Media (N) in the same menu to clear unreferenced source files from your Media Bin."
+  ],
+  "howTo": [
+    {
+      "name": "Bypass alternate clips while editing",
+      "text": "Press Shift+E on selected clips in ClipSafe's Timeline Editor (/editor) to disable alternate takes non-destructively during review."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Bypassed Clips (N)",
+      "text": "When your cut is locked, open the Editor Tools overflow menu and click Delete Bypassed Clips (N) to remove all unlocked disabled clips at once."
+    },
+    {
+      "name": "Undo or export cleanly",
+      "text": "Press Ctrl/Cmd+Z if you ever want to restore the exact clips, selection, and timeline duration, or export directly via local FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I undo Delete Bypassed Clips if I change my mind?",
+      "answer": "Yes. ClipSafe records a single undoable history snapshot before deleting, so one press of Ctrl/Cmd+Z restores every deleted clip, your previous selection, and the original timeline duration."
+    },
+    {
+      "question": "Will Delete Bypassed Clips remove disabled clips on locked tracks?",
+      "answer": "No. Locked tracks are strictly protected and skipped by all bulk cleanup actions."
+    },
+    {
+      "question": "Does this upload my project or video files to a server?",
+      "answer": "No. All timeline editing, cleanup, and rendering happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+    "/guides/remove-unused-media-browser-video-editor",
+    "/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor"
+  ]
+}

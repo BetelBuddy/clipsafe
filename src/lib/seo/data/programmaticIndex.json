@@ -1978,5 +1978,49 @@
     "subtitle": "Export crisp lossless PNG or lightweight JPEG image sequences at your exact FPS and resolution with 4 accessible one-click presets and a live status readout—packaged locally into a ZIP with zero uploads.",
     "sourceFormat": "Any Video Clip, Screen Recording, Animation, or Footage (MP4, MOV, WebM)",
     "targetFormat": "Sequentially Numbered PNG or JPEG Frames Packaged in extracted_frames.zip (100% Local)"
+  },
+  {
+    "path": "/guides/select-clips-on-muted-and-solo-tracks-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-on-muted-and-solo-tracks-browser-video-editor",
+    "title": "Select Clips on Muted & Solo Tracks in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked clip on muted or soloed timeline tracks in chronological order with one click inside ClipSafe's Editor Tools menu—zero undo history pollution and zero uploads.",
+    "h1": "Select Clips on Muted & Solo Tracks in Your Browser Video Editor",
+    "subtitle": "Audit scratch audio, isolated dialogue stems, or muted B-roll tracks in one click—skipping locked tracks, preserving your undo stack, and running 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Muted or Soloed Video & Audio Tracks",
+    "targetFormat": "Chronologically Selected Unlocked Clips Ready for Bulk Editing or Cleanup (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-bypassed-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-bypassed-clips-browser-video-editor",
+    "title": "Delete All Bypassed & Disabled Clips in Browser Video Editor | ClipSafe",
+    "description": "Permanently clean up all disabled or bypassed timeline clips across unlocked tracks in a single undoable click—automatically recalculating project duration with zero uploads.",
+    "h1": "Delete All Bypassed Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Finished A/B testing alternate takes with Shift+E clip bypass? Remove every disabled clip across unlocked tracks in a single undoable snapshot while keeping locked tracks protected.",
+    "sourceFormat": "Multi-Track Timeline with Bypassed / Disabled Alternate Takes",
+    "targetFormat": "Clean Final Timeline with Recalculated Duration & Single-Step Undo Safety (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-video-flicker-led-fluorescent-online-privately",
+    "routeType": "guides",
+    "slug": "remove-video-flicker-led-fluorescent-online-privately",
+    "title": "Remove LED & Fluorescent Video Flicker Online Privately | ClipSafe",
+    "description": "Eliminate LED banding, fluorescent 60Hz flicker, and timelapse exposure pulsing in your browser using FFmpeg deflicker with 4 curated presets and zero uploads.",
+    "h1": "Remove LED, Fluorescent & Timelapse Flicker from Video Privately",
+    "subtitle": "Smooth out indoor lighting strobing and timelapse brightness pulsing in one click with 4 accessible FFmpeg deflicker presets and a live status readout—processed 100% locally in your browser.",
+    "sourceFormat": "Flickering Indoor LED, Fluorescent, Slow-Motion, or Timelapse Video (MP4, MOV, WebM)",
+    "targetFormat": "Smooth, Deflickered Video with Even Dimensions & Consistent Luminance (100% Local)"
+  },
+  {
+    "path": "/guides/auto-levels-balance-video-exposure-online-privately",
+    "routeType": "guides",
+    "slug": "auto-levels-balance-video-exposure-online-privately",
+    "title": "Auto Levels Video Exposure & Contrast Online Privately | ClipSafe",
+    "description": "Automatically balance flat shadows, muddy midtones, and dull highlights in your browser using FFmpeg histogram equalization with 4 curated presets and zero uploads.",
+    "h1": "Auto-Balance Video Shadows & Highlights Privately in Your Browser",
+    "subtitle": "Rescue washed-out or underexposed footage in one click with 4 accessible Auto Levels presets (20% to 85% equalization) and a live status readout—processed 100% locally via FFmpeg.wasm.",
+    "sourceFormat": "Flat, Washed-Out, Muddy, or Underexposed Video (MP4, MOV, WebM)",
+    "targetFormat": "Balanced High-Clarity Video with Histogram-Equalized Contrast (100% Local)"
   }
 ]

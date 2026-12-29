@@ -315,6 +315,8 @@ export interface HistorySnapshot {
   bpm?: number;
   inPoint?: number | null;
   outPoint?: number | null;
+  duration?: number;
+  selection?: string[];
   description: string;
 }
 
@@ -476,6 +478,9 @@ interface EditorState {
   selectClipsBeforePlayhead: (trackId?: string) => number;
   selectClipsWithOfflineMedia: () => number;
   selectClipsOnHiddenTracks: () => number;
+  selectClipsOnMutedTracks: () => number;
+  selectClipsOnSoloTracks: () => number;
+  removeDisabledClips: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -611,7 +616,7 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
@@ -624,6 +629,8 @@ function buildHistoryState(
     bpm: s.bpm,
     inPoint: s.inPoint,
     outPoint: s.outPoint,
+    duration: s.duration,
+    selection: [...s.selection],
     description: desc,
   };
   const nextHistory = [...s.past, snapshot];
@@ -3819,6 +3826,94 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return ids.length;
   },
 
+  selectClipsOnMutedTracks: () => {
+    const s = get();
+    const mutedUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => t.muted === true && !t.locked).map((t) => t.id),
+    );
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => mutedUnlockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips on muted tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on muted tracks`,
+    });
+    return ids.length;
+  },
+
+  selectClipsOnSoloTracks: () => {
+    const s = get();
+    const soloUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => t.solo === true && !t.locked).map((t) => t.id),
+    );
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => soloUnlockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips on solo tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on solo tracks`,
+    });
+    return ids.length;
+  },
+
+  removeDisabledClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const removedIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (clip.disabled === true && !lockedTrackIds.has(clip.trackId)) {
+        removedIds.add(id);
+      }
+    }
+    if (removedIds.size === 0) {
+      set({ liveAnnouncement: 'No bypassed clips to delete' });
+      return 0;
+    }
+    const count = removedIds.size;
+    s.pushHistory(`Delete ${count} bypassed ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => {
+      const remaining: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [id, clip] of Object.entries(st.clips)) {
+        if (removedIds.has(id)) continue;
+        remaining[id] = clip;
+        maxEnd = Math.max(maxEnd, clip.startOnTimeline + Math.max(0, clip.duration));
+      }
+      const nextSelection = st.selection.filter((id) => !removedIds.has(id) && Object.hasOwn(remaining, id));
+      return {
+        clips: remaining,
+        selection: nextSelection,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Deleted ${count} bypassed ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
   copyClipAttributes: (clipId) => {
     const state = get();
     const targetId = clipId ?? state.selection[0];
@@ -4581,6 +4676,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         bpm: s.bpm,
         inPoint: s.inPoint,
         outPoint: s.outPoint,
+        duration: s.duration,
+        selection: [...s.selection],
         description: desc,
       },
     };
@@ -4624,6 +4721,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: s.bpm,
       inPoint: s.inPoint,
       outPoint: s.outPoint,
+      duration: s.duration,
+      selection: [...s.selection],
       description: previous.description,
     };
     const nextPast = stack.slice(0, -1);
@@ -4639,6 +4738,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredBpm = previous.bpm !== undefined ? previous.bpm : s.bpm;
     const restoredInPoint = previous.inPoint !== undefined ? previous.inPoint : s.inPoint;
     const restoredOutPoint = previous.outPoint !== undefined ? previous.outPoint : s.outPoint;
+    const restoredDuration = previous.duration !== undefined ? previous.duration : s.duration;
+    const restoredSelection = previous.selection
+      ? previous.selection.filter((id) => Boolean(restoredClips[id]))
+      : s.selection.filter((id) => Boolean(restoredClips[id]));
     return {
       tracks: restoredTracks,
       clips: restoredClips,
@@ -4648,12 +4751,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
+      duration: restoredDuration,
       history: nextPast,
       past: nextPast,
       future: nextFuture,
       historyIndex: nextPast.length - 1,
       activeHistoryTransaction: null,
-      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+      selection: restoredSelection,
     };
   }),
 
@@ -4670,6 +4774,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: s.bpm,
       inPoint: s.inPoint,
       outPoint: s.outPoint,
+      duration: s.duration,
+      selection: [...s.selection],
       description: next.description,
     };
     const basePast = s.past.length > 0 ? s.past : s.history;
@@ -4685,6 +4791,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredBpm = next.bpm !== undefined ? next.bpm : s.bpm;
     const restoredInPoint = next.inPoint !== undefined ? next.inPoint : s.inPoint;
     const restoredOutPoint = next.outPoint !== undefined ? next.outPoint : s.outPoint;
+    const restoredDuration = next.duration !== undefined ? next.duration : s.duration;
+    const restoredSelection = next.selection
+      ? next.selection.filter((id) => Boolean(restoredClips[id]))
+      : s.selection.filter((id) => Boolean(restoredClips[id]));
     return {
       tracks: restoredTracks,
       clips: restoredClips,
@@ -4694,12 +4804,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
+      duration: restoredDuration,
       history: nextPast,
       past: nextPast,
       future: restFuture,
       historyIndex: nextPast.length - 1,
       activeHistoryTransaction: null,
-      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+      selection: restoredSelection,
     };
   }),
 
@@ -4707,7 +4818,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!Number.isInteger(index) || index < 0) return s;
 
     const makeSnapshot = (
-      source: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint'>,
+      source: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection'>,
       description: string,
     ): HistorySnapshot => ({
       tracks: cloneTracks(source.tracks),
@@ -4718,6 +4829,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: source.bpm,
       inPoint: source.inPoint,
       outPoint: source.outPoint,
+      duration: source.duration,
+      selection: [...source.selection],
       description,
     });
 
@@ -4741,6 +4854,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           bpm: afterState.bpm !== undefined ? afterState.bpm : s.bpm,
           inPoint: afterState.inPoint !== undefined ? afterState.inPoint : s.inPoint,
           outPoint: afterState.outPoint !== undefined ? afterState.outPoint : s.outPoint,
+          duration: afterState.duration !== undefined ? afterState.duration : s.duration,
+          selection: afterState.selection ? [...afterState.selection] : [...s.selection],
           description: stack[i].description,
         });
       }
@@ -4756,6 +4871,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
       const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
       const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
+      const restoredDuration = target.duration !== undefined ? target.duration : s.duration;
+      const restoredSelection = target.selection
+        ? target.selection.filter((id) => Boolean(restoredClips[id]))
+        : s.selection.filter((id) => Boolean(restoredClips[id]));
 
       return {
         tracks: restoredTracks,
@@ -4766,12 +4885,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         bpm: restoredBpm,
         inPoint: restoredInPoint,
         outPoint: restoredOutPoint,
+        duration: restoredDuration,
         history: nextPast,
         past: nextPast,
         future: nextFuture,
         historyIndex: nextPast.length - 1,
         activeHistoryTransaction: null,
-        selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+        selection: restoredSelection,
         liveAnnouncement: `Jumped back to ${target.description}`,
       };
     }
@@ -4798,6 +4918,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
               bpm: beforeState.bpm !== undefined ? beforeState.bpm : s.bpm,
               inPoint: beforeState.inPoint !== undefined ? beforeState.inPoint : s.inPoint,
               outPoint: beforeState.outPoint !== undefined ? beforeState.outPoint : s.outPoint,
+              duration: beforeState.duration !== undefined ? beforeState.duration : s.duration,
+              selection: beforeState.selection ? [...beforeState.selection] : [...s.selection],
               description: s.future[i].description,
             },
       );
@@ -4815,6 +4937,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const restoredBpm = target.bpm !== undefined ? target.bpm : s.bpm;
     const restoredInPoint = target.inPoint !== undefined ? target.inPoint : s.inPoint;
     const restoredOutPoint = target.outPoint !== undefined ? target.outPoint : s.outPoint;
+    const restoredDuration = target.duration !== undefined ? target.duration : s.duration;
+    const restoredSelection = target.selection
+      ? target.selection.filter((id) => Boolean(restoredClips[id]))
+      : s.selection.filter((id) => Boolean(restoredClips[id]));
 
     return {
       tracks: restoredTracks,
@@ -4825,12 +4951,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       bpm: restoredBpm,
       inPoint: restoredInPoint,
       outPoint: restoredOutPoint,
+      duration: restoredDuration,
       history: nextPast,
       past: nextPast,
       future: nextFuture,
       historyIndex: nextPast.length - 1,
       activeHistoryTransaction: null,
-      selection: s.selection.filter((id) => Boolean(restoredClips[id])),
+      selection: restoredSelection,
       liveAnnouncement: `Jumped forward to ${target.description}`,
     };
   }),

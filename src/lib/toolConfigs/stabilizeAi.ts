@@ -150,6 +150,23 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'LED / Indoor (5f Mean)', values: { size: 5, mode: 'am' } },
+      { label: 'Fluorescent 60Hz (7f Smooth)', values: { size: 7, mode: 'gm' } },
+      { label: 'Timelapse Smooth (15f Smooth)', values: { size: 15, mode: 'gm' } },
+      { label: 'Heavy Spike Guard (11f Median)', values: { size: 11, mode: 'median' } },
+    ],
+    getLiveStatus: (p) => {
+      const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
+      const mode = sanitizeOption(p.mode, ['am', 'gm', 'median'] as const, 'am');
+      const modeLabels = new Map<string, string>([
+        ['am', 'Arithmetic Mean'],
+        ['gm', 'Geometric Mean (Smooth)'],
+        ['median', 'Median (Spike Resistant)'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Arithmetic Mean';
+      return `Deflicker · ${size}-frame window · ${modeLabel}`;
+    },
     buildArgs: (p, ext) => {
       const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
       const mode = sanitizeOption(p.mode, ['am', 'gm', 'median'] as const, 'am');

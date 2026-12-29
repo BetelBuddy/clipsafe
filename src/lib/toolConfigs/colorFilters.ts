@@ -1202,6 +1202,17 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Balance (20%)', values: { strength: 0.2, intensity: 0.2 } },
+      { label: 'Natural Pop (35%)', values: { strength: 0.35, intensity: 0.3 } },
+      { label: 'Punchy Contrast (60%)', values: { strength: 0.6, intensity: 0.45 } },
+      { label: 'High-Contrast Rescue (85%)', values: { strength: 0.85, intensity: 0.65 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
+      const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
+      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend`;
+    },
     buildArgs: (p, ext) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
       const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
