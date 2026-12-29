@@ -1186,5 +1186,49 @@
     "subtitle": "Declutter sprawling multi-layer edits after moving or deleting clips with one-click, single-step undoable Remove Empty Tracks—while keeping locked tracks safe.",
     "sourceFormat": "Cluttered Multi-Track Timeline with Unused Empty Layers",
     "targetFormat": "Streamlined Multi-Track Timeline & Local MP4 / WebM Export"
+  },
+  {
+    "path": "/guides/equalize-video-audio-5-band-eq-online-privately",
+    "routeType": "guides",
+    "slug": "equalize-video-audio-5-band-eq-online-privately",
+    "title": "Equalize Video Audio with 5-Band EQ Online Privately (Free, No Upload) | ClipSafe",
+    "description": "Sculpt video and podcast audio across 5 studio frequency bands (60Hz, 230Hz, 1kHz, 3.5kHz, 12kHz) with 4 one-click presets (Voice Clarity, Bass & Sparkle, Warm Radio, Flat Neutral) and zero uploads.",
+    "h1": "Equalize Video Audio with a 5-Band EQ Privately in Your Browser",
+    "subtitle": "Boost vocal presence, cut low-end rumble, or add studio sparkle with 4 accessible one-click EQ presets and polite live status readouts—100% locally via FFmpeg.wasm.",
+    "sourceFormat": "MP4, MOV, WebM, MKV, MP3, or WAV Media",
+    "targetFormat": "5-Band Equalized Video (Stream-Copied Video) or Clean Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/compress-video-audio-dynamic-range-online-privately",
+    "routeType": "guides",
+    "slug": "compress-video-audio-dynamic-range-online-privately",
+    "title": "Compress Video Audio Dynamic Range Online Privately (Free, No Upload) | ClipSafe",
+    "description": "Even out loud peaks and quiet dialogue in your browser with FFmpeg studio dynamic range compression—featuring 4 one-click presets (Vocal Leveler, Podcast Broadcast, Gentle Master, Punchy Limiter) and zero uploads.",
+    "h1": "Compress Video Audio Dynamic Range Privately in Your Browser",
+    "subtitle": "Tame sudden volume spikes and bring up quiet speech with 4 accessible compression presets and live threshold/ratio status readouts—100% locally with zero uploads.",
+    "sourceFormat": "Uneven Dialogue, Podcast, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Balanced, Even-Volume Video or Audio (Video Stream Copied, Zero Uploads)"
+  },
+  {
+    "path": "/guides/set-in-out-export-range-to-single-clip-in-browser",
+    "routeType": "guides",
+    "slug": "set-in-out-export-range-to-single-clip-in-browser",
+    "title": "Set In/Out Export Range to a Single Clip in Browser Video Editor | ClipSafe",
+    "description": "Snap your timeline In and Out export markers to any selected clip's exact start and end in one undoable click—for instant clip-only review loops and targeted MP4/WebM exports with zero uploads.",
+    "h1": "Set Your In/Out Export Range to a Single Clip in One Click",
+    "subtitle": "Isolate any timeline clip for looped playback or single-clip export with the undoable Set In/Out Range button in ClipSafe's Inspector—100% locally in your browser.",
+    "sourceFormat": "Multi-Clip Timeline Sequence in Browser Video Editor",
+    "targetFormat": "Targeted Single-Clip MP4, WebM, MP3, or WAV Export (Zero Uploads)"
+  },
+  {
+    "path": "/guides/re-enable-all-bypassed-clips-in-browser-video-timeline",
+    "routeType": "guides",
+    "slug": "re-enable-all-bypassed-clips-in-browser-video-timeline",
+    "title": "Re-Enable All Bypassed & Disabled Clips in Browser Video Timeline | ClipSafe",
+    "description": "Restore every disabled or bypassed clip across unlocked timeline tracks in one undoable click—keeping locked tracks protected and 100% private in your browser.",
+    "h1": "Re-Enable All Bypassed Clips in Your Browser Video Timeline",
+    "subtitle": "After A/B testing alternate takes or muting overlays with Shift+E clip bypass, restore every disabled clip on unlocked tracks in one undoable click—zero uploads required.",
+    "sourceFormat": "Multi-Track Timeline with Bypassed / Disabled Clips",
+    "targetFormat": "Restored Active Multi-Track Timeline & Local MP4 / WebM Export"
   }
 ]

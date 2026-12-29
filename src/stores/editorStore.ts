@@ -306,6 +306,7 @@ interface EditorState {
   setSelectedClipsColorLabel: (colorLabel: ClipColorLabel) => number;
   setSelectedClipsMuted: (muted: boolean) => number;
   toggleSelectedClipsDisabled: () => void;
+  enableAllDisabledClips: () => number;
   copyClipAttributes: (clipId?: string) => boolean;
   pasteClipAttributes: (targetClipIds?: string[]) => number;
   insertFreezeFrame: (file: File, blobUrl: string, durationSec?: number) => string | null;
@@ -373,6 +374,7 @@ interface EditorState {
   // In/Out export range
   setInPoint: (time: number | null) => void;
   setOutPoint: (time: number | null) => void;
+  setInOutToClip: (clipId: string) => boolean;
   clearInOutRange: () => void;
   // Persistence
   setLastSavedAt: (ts: number | null) => void;
@@ -2365,6 +2367,29 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  enableAllDisabledClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const disabledIdSet = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (clip.disabled && !lockedTrackIds.has(clip.trackId)) {
+        disabledIdSet.add(id);
+      }
+    }
+    if (disabledIdSet.size === 0) return 0;
+    const count = disabledIdSet.size;
+    s.pushHistory(`Enable ${count} bypassed ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          disabledIdSet.has(id) ? [id, { ...clip, disabled: false }] : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Enabled ${count} bypassed ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
+  },
+
   copyClipAttributes: (clipId) => {
     const state = get();
     const targetId = clipId ?? state.selection[0];
@@ -3514,6 +3539,27 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       outPoint: clamped,
       liveAnnouncement: `Set Out point at ${formatChapterTimestamp(clamped)}`,
     });
+  },
+
+  setInOutToClip: (clipId) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return false;
+    const clip = s.clips[clipId];
+    if (!clip || !Number.isFinite(clip.duration) || clip.duration <= 0 || !Number.isFinite(clip.startOnTimeline)) {
+      return false;
+    }
+    const roundTime = (value: number) => Math.round(value * 1000) / 1000;
+    const nextIn = roundTime(Math.max(0, clip.startOnTimeline));
+    const nextOut = roundTime(Math.max(nextIn + 0.01, clip.startOnTimeline + clip.duration));
+    if (s.inPoint === nextIn && s.outPoint === nextOut) return false;
+    s.pushHistory('Set In/Out range to clip');
+    const clipName = clip.label || clip.sourceFileName || 'clip';
+    set({
+      inPoint: nextIn,
+      outPoint: nextOut,
+      liveAnnouncement: `Set In/Out range to ${clipName} (${formatChapterTimestamp(nextIn)}–${formatChapterTimestamp(nextOut)})`,
+    });
+    return true;
   },
 
   clearInOutRange: () => {

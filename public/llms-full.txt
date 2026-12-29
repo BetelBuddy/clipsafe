@@ -566,6 +566,22 @@ In ClipSafe's /editor Inspector (Timing & Trim section), click Jump to Start or 
 URL: https://clipsafe-edit.vercel.app/guides/clean-up-empty-tracks-in-browser-video-timeline
 To remove unused empty tracks in ClipSafe's /editor, open the Toolbar Overflow Menu and click Remove Empty Tracks. ClipSafe removes all unlocked tracks containing zero clips in a single undoable history snapshot, while preserving locked tracks and always keeping at least one track.
 
+### Equalize Video Audio with a 5-Band EQ Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/equalize-video-audio-5-band-eq-online-privately
+Open ClipSafe's /app/equalizer tool, drop your video or audio file, and click a one-click preset—Voice Clarity, Bass & Sparkle (V-Shape), Warm Radio, or Flat Neutral—or adjust the 60 Hz, 230 Hz, 1 kHz, 3.5 kHz, and 12 kHz sliders. ClipSafe processes the audio locally in your browser with zero file uploads.
+
+### Compress Video Audio Dynamic Range Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/compress-video-audio-dynamic-range-online-privately
+Open ClipSafe's /app/compressor tool, drop your video or audio file, and choose a one-click preset—Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter—to automatically configure threshold, ratio, attack, release, and makeup gain. Processing runs 100% locally in your browser with zero uploads.
+
+### Set Your In/Out Export Range to a Single Clip in One Click
+URL: https://clipsafe-edit.vercel.app/guides/set-in-out-export-range-to-single-clip-in-browser
+Select any clip on ClipSafe's /editor timeline, open the Inspector Timing & Trim section, and click Set In/Out Range. ClipSafe snaps both the timeline In and Out points to that clip's exact start and end timestamps in a single undoable action, ready for loop playback or In/Out range export.
+
+### Re-Enable All Bypassed Clips in Your Browser Video Timeline
+URL: https://clipsafe-edit.vercel.app/guides/re-enable-all-bypassed-clips-in-browser-video-timeline
+To re-enable all bypassed clips in ClipSafe's /editor, open the Toolbar Overflow Menu and click Enable All Bypassed Clips. ClipSafe restores every disabled clip on unlocked tracks in a single undoable history snapshot while leaving locked tracks untouched.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

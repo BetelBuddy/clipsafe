@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -82,12 +82,17 @@ export function ToolBarOverflowMenu({
         const nonEmpty = new Set(Object.values(s.clips).map((c) => c.trackId));
         return s.tracks.some((t) => !t.locked && !nonEmpty.has(t.id));
       })(),
+      hasDisabledUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some((c) => Boolean(c.disabled) && !lockedIds.has(c.trackId));
+      })(),
       clearAllTrackSolos: s.clearAllTrackSolos,
       unmuteAllTracks: s.unmuteAllTracks,
       resetAllTrackVolumes: s.resetAllTrackVolumes,
       unlockAllTracks: s.unlockAllTracks,
       showAllTracks: s.showAllTracks,
       removeEmptyTracks: s.removeEmptyTracks,
+      enableAllDisabledClips: s.enableAllDisabledClips,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -239,6 +244,12 @@ export function ToolBarOverflowMenu({
         <DropdownMenuItem onSelect={() => removeEmptyTracks()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Remove Empty Tracks
+        </DropdownMenuItem>
+      )}
+      {hasDisabledUnlockedClip && (
+        <DropdownMenuItem onSelect={() => enableAllDisabledClips()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Enable All Bypassed Clips
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

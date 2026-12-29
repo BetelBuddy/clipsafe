@@ -410,8 +410,26 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     presets: [
       { label: 'Vocal Leveler', values: { threshold: -18, ratio: 3.5, attack: 10, release: 150, makeup: 2 } },
       { label: 'Podcast Broadcast', values: { threshold: -22, ratio: 5, attack: 8, release: 200, makeup: 2.5 } },
-      { label: 'Gentle Master', values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.3 } },
+      { label: 'Gentle Master', values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.5 } },
+      { label: 'Punchy Limiter', values: { threshold: -24, ratio: 8, attack: 5, release: 120, makeup: 3 } },
     ],
+    getLiveStatus: (p) => {
+      const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
+      const ratio = sanitizeNumber(p.ratio, 4, 1.5, 16);
+      const attack = sanitizeNumber(p.attack, 15, 1, 100);
+      const release = sanitizeNumber(p.release, 200, 30, 1000);
+      const makeup = sanitizeNumber(p.makeup, 2, 1, 8);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        ratio <= 2.5
+          ? 'Gentle Master'
+          : ratio <= 4
+            ? 'Vocal Leveler'
+            : ratio <= 6.5
+              ? 'Podcast Broadcast'
+              : 'Punchy Limiter';
+      return `Threshold: ${threshDb} dB · Ratio: ${ratio}:1 (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Makeup: ${makeup}× · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext) => {
       const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
       const ratio = sanitizeNumber(p.ratio, 4, 1.5, 16);
@@ -440,7 +458,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Voice Clarity', values: { b60: -4, b230: -2, b1k: 2, b3k: 4, b12k: 2 } },
       { label: 'Bass & Sparkle (V-Shape)', values: { b60: 6, b230: 2, b1k: -2, b3k: 3, b12k: 5 } },
       { label: 'Warm Radio', values: { b60: 3, b230: 4, b1k: 1, b3k: -1, b12k: -2 } },
+      { label: 'Flat Neutral', values: { b60: 0, b230: 0, b1k: 0, b3k: 0, b12k: 0 } },
     ],
+    getLiveStatus: (p) => {
+      const b60 = sanitizeNumber(p.b60, 0, -12, 12);
+      const b230 = sanitizeNumber(p.b230, 0, -12, 12);
+      const b1k = sanitizeNumber(p.b1k, 0, -12, 12);
+      const b3k = sanitizeNumber(p.b3k, 0, -12, 12);
+      const b12k = sanitizeNumber(p.b12k, 0, -12, 12);
+      const bitrate = safeBitrate(p.bitrate);
+      const fmt = (v: number) => `${v > 0 ? '+' : ''}${v}`;
+      const isFlat = b60 === 0 && b230 === 0 && b1k === 0 && b3k === 0 && b12k === 0;
+      const profile = isFlat
+        ? 'Flat Neutral'
+        : b60 < 0 && b3k >= 3
+          ? 'Voice Clarity'
+          : b60 >= 4 && b12k >= 4 && b1k < 0
+            ? 'V-Shape Boost'
+            : b230 >= 3 && b12k <= 0
+              ? 'Warm Radio'
+              : 'Custom 5-Band EQ';
+      return `5-Band EQ (${profile}) · 60Hz ${fmt(b60)} · 230Hz ${fmt(b230)} · 1kHz ${fmt(b1k)} · 3.5kHz ${fmt(b3k)} · 12kHz ${fmt(b12k)} dB · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext) => {
       const b60 = sanitizeNumber(p.b60, 0, -12, 12);
       const b230 = sanitizeNumber(p.b230, 0, -12, 12);

@@ -382,7 +382,7 @@ export function PropertiesPanel() {
     addFilterToClip, applyColorPresetToClip, removeFilterFromClip, clearClipFilters, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition, applyTransitionToTrack,
     duplicateClip, detachAudioFromClip, setClipColorLabel, setSelectedClipsColorLabel, setSelectedClipsMuted, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
-    closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack,
+    closeGapBeforeClip, closeAllGapsOnTrack, setPlayhead, selectClipsOnTrack, setInOutToClip,
     deleteSelected, rippleDeleteSelected, clearSelection,
   } = useEditorStore(
     useShallow((s) => ({
@@ -417,6 +417,7 @@ export function PropertiesPanel() {
       closeAllGapsOnTrack: s.closeAllGapsOnTrack,
       setPlayhead: s.setPlayhead,
       selectClipsOnTrack: s.selectClipsOnTrack,
+      setInOutToClip: s.setInOutToClip,
       deleteSelected: s.deleteSelected,
       rippleDeleteSelected: s.rippleDeleteSelected,
       clearSelection: s.clearSelection,
@@ -1422,6 +1423,22 @@ export function PropertiesPanel() {
                     onClick={() => setPlayhead(roundTime(selectedClip.startOnTimeline + selectedClip.duration))}
                   >
                     Jump to End
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="set-in-out-to-clip-btn"
+                    title="Set export In/Out range to this clip"
+                    aria-label="Set export In/Out range to this clip"
+                    className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    onClick={() => {
+                      if (setInOutToClip(clipId)) {
+                        toast.success('Set In/Out range to clip');
+                      }
+                    }}
+                  >
+                    Set In/Out Range
                   </Button>
                   <Button
                     type="button"
