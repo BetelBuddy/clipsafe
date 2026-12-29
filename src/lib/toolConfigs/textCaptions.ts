@@ -299,6 +299,25 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinema End Credits', values: { direction: 'up', speed: 60, fontSize: 44, borderW: 2, box: false, crf: 18 } },
+      { label: 'Breaking News Ticker', values: { direction: 'left', speed: 140, fontSize: 36, borderW: 1, box: true, crf: 20 } },
+      { label: 'Fast Social Marquee', values: { direction: 'left', speed: 200, fontSize: 48, borderW: 3, box: true, crf: 20 } },
+      { label: 'Slow Documentary Roll', values: { direction: 'up', speed: 40, fontSize: 38, borderW: 2, box: false, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const dirLabels: ReadonlyMap<string, string> = new Map([
+        ['up', 'Vertical Credits'],
+        ['left', 'Horizontal Ticker'],
+      ]);
+      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Vertical Credits';
+      const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
+      const sz = Math.round(sanitizeNumber(p.fontSize, 40, 16, 100));
+      const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
+      const boxState = p.box ? 'Pill Box' : 'No Box';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${dirLabel} · ${speed} px/s · ${sz}px · ${borderW}px outline · ${boxState} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter scrolling text.' : null),
     buildArgs: (p, ext) => {
       const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
@@ -409,6 +428,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Broadcast News Blue', values: { accentColor: '#2563eb', boxOpacity: 0.9, fontSize: 30, startTime: 0, duration: 6, crf: 18 } },
+      { label: 'Documentary Slate', values: { accentColor: '#334155', boxOpacity: 0.84, fontSize: 28, startTime: 1, duration: 8, crf: 20 } },
+      { label: 'Creator Coral Pop', values: { accentColor: '#e11d48', boxOpacity: 0.92, fontSize: 34, startTime: 0.5, duration: 5, crf: 20 } },
+      { label: 'Persistent Interview Tag', values: { accentColor: '#0f766e', boxOpacity: 0.8, fontSize: 26, startTime: 0, duration: 0, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const themeLabels: ReadonlyMap<string, string> = new Map([
+        ['#2563eb', 'Broadcast Blue'],
+        ['#334155', 'Documentary Slate'],
+        ['#e11d48', 'Creator Coral'],
+        ['#0f766e', 'Interview Teal'],
+      ]);
+      const themeLabel = themeLabels.get(String(p.accentColor ?? '').toLowerCase()) ?? 'Custom Banner';
+      const sz = Math.round(sanitizeNumber(p.fontSize, 30, 20, 48));
+      const opacityPct = Math.round(sanitizeNumber(p.boxOpacity, 0.88, 0.3, 1) * 100);
+      const startTime = sanitizeNumber(p.startTime, 0, 0, 3600);
+      const duration = sanitizeNumber(p.duration, 6, 0, 3600);
+      const timing = duration > 0 ? `${startTime}s for ${duration}s` : 'Always on';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${themeLabel} · ${sz}px · ${opacityPct}% opacity · ${timing} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.name || '').trim() ? 'Please enter a main title/name.' : null),
     getPreviewOverlay: (p) => ({
       text: `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ''}`,

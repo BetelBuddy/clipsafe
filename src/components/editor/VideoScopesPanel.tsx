@@ -6,6 +6,14 @@ import {
   computeVectorscope,
   type VideoScopeMode,
 } from '@/lib/videoScopes';
+import {
+  COLOR_LOOK_PRESETS,
+  buildCssFilterFromLook,
+  computeSplitScreenClipPaths,
+  getColorLookPreset,
+  type ColorLookPreset,
+  type ColorLookPresetId,
+} from '@/lib/colorLookPresets';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -17,6 +25,8 @@ export interface VideoScopesPanelProps {
   height?: number;
   /** Initial scope mode. */
   initialMode?: VideoScopeMode;
+  /** Optional callback fired when active look preset or split comparison toggles. */
+  onLookChange?: (preset: ColorLookPreset, cssFilter: string, splitEnabled: boolean) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -56,11 +66,33 @@ export function VideoScopesPanel({
   width,
   height,
   initialMode = 'waveform',
+  onLookChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
   const [mode, setMode] = useState<VideoScopeMode>(initialMode);
+  const [activeLookId, setActiveLookId] = useState<ColorLookPresetId>('neutral-rec709');
+  const [splitEnabled, setSplitEnabled] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
+  const activeCssFilter = useMemo(() => buildCssFilterFromLook(activeLook, 1), [activeLook]);
+  const splitPaths = useMemo(
+    () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
+    [splitEnabled],
+  );
+
+  const handleSelectLook = (presetId: ColorLookPresetId) => {
+    setActiveLookId(presetId);
+    const nextPreset = getColorLookPreset(presetId);
+    onLookChange?.(nextPreset, buildCssFilterFromLook(nextPreset, 1), splitEnabled);
+  };
+
+  const handleToggleSplit = () => {
+    const nextSplit = !splitEnabled;
+    setSplitEnabled(nextSplit);
+    onLookChange?.(activeLook, activeCssFilter, nextSplit);
+  };
 
   const frameData = useMemo(() => {
     if (rgba && width && height && width > 0 && height > 0 && rgba.length >= width * height * 4) {
@@ -279,6 +311,58 @@ export function VideoScopesPanel({
       />
 
       <div
+        data-testid="color-look-presets-panel"
+        aria-label="Look Presets and Before/After Split"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Color look presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            {COLOR_LOOK_PRESETS.map((preset) => {
+              const active = activeLook.id === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`color-look-preset-${preset.id}`}
+                  aria-pressed={active}
+                  title={preset.description}
+                  onClick={() => handleSelectLook(preset.id)}
+                  className={cn(
+                    'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    active
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="color-look-split-toggle"
+            aria-pressed={splitEnabled}
+            title="Toggle 50/50 split-screen Before/After comparison"
+            onClick={handleToggleSplit}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              splitEnabled
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            Before / After Split
+          </button>
+        </div>
+      </div>
+
+      <div
         role="status"
         aria-live="polite"
         data-testid="video-scopes-status"
@@ -297,6 +381,10 @@ export function VideoScopesPanel({
             : frameData.isLive
               ? 'Rec.709 Live'
               : 'Rec.709 Reference'}
+        </span>
+        <span data-testid="color-look-status" className="w-full text-muted-foreground">
+          Look: {activeLook.label} · {activeCssFilter} · Split:{' '}
+          {splitEnabled ? `${splitPaths.dividerPercent}%` : 'Off'}
         </span>
       </div>
     </section>
