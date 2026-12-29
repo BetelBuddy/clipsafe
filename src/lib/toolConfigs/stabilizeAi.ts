@@ -379,6 +379,26 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Center Face Blur', values: { style: 'blur', xPct: 35, yPct: 20, wPct: 30, hPct: 35, blur: 18 } },
+      { label: 'License Plate Mosaic', values: { style: 'pixelate', xPct: 30, yPct: 65, wPct: 40, hPct: 20, blur: 14 } },
+      { label: 'Top-Right Logo Blur', values: { style: 'blur', xPct: 75, yPct: 5, wPct: 20, hPct: 15, blur: 16 } },
+      { label: 'Lower-Third Privacy Bar', values: { style: 'pixelate', xPct: 5, yPct: 75, wPct: 80, hPct: 20, blur: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');
+      const styleLabels = new Map<string, string>([
+        ['blur', 'Smooth Gaussian Blur'],
+        ['pixelate', 'Mosaic Pixelate'],
+      ]);
+      const styleLabel = styleLabels.get(style) ?? 'Smooth Gaussian Blur';
+      const xPct = Math.round(clampNum(p.xPct, 35, 0, 90, 0));
+      const yPct = Math.round(clampNum(p.yPct, 25, 0, 90, 0));
+      const wPct = Math.round(clampNum(p.wPct, 30, 10, 80, 0));
+      const hPct = Math.round(clampNum(p.hPct, 30, 10, 80, 0));
+      const blur = Math.round(clampNum(p.blur, 16, 4, 35, 0));
+      return `Region Privacy Blur · ${styleLabel} · Box ${xPct}%, ${yPct}% (${wPct}%×${hPct}%) · ${blur}px intensity`;
+    },
     buildArgs: (p, ext, ctx) => {
       const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');
       const vw = ensureEven(ctx?.width || 1280, 128);

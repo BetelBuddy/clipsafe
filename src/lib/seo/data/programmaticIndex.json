@@ -2154,5 +2154,49 @@
     "subtitle": "Convert heavily compressed screen recordings and phone videos into frame-accurate All-Intra MOV masters with PCM 16-bit audio using 4 one-click presets—100% locally via FFmpeg.wasm.",
     "sourceFormat": "Long-GOP H.264/HEVC Phone Video, Screen Recording, or WebM Clip",
     "targetFormat": "Frame-Accurate All-Intra MOV Mezzanine or 720p Proxy with PCM 16-bit Audio (100% Local)"
+  },
+  {
+    "path": "/guides/select-overlapping-and-default-transform-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-overlapping-and-default-transform-clips-browser-video-editor",
+    "title": "Select Overlapping & Default-Transform Clips in Browser Video Editor | ClipSafe",
+    "description": "Isolate overlapping clips on the same track or select every unlocked clip still at default transform values in one click—deterministically ordered, undo-safe, and 100% local.",
+    "h1": "Select Overlapping & Default-Transform Clips in Your Browser Video Editor",
+    "subtitle": "Catch accidental same-track clip collisions before export, or target untouched default-transform clips for bulk framing—without pushing undo history or touching locked tracks.",
+    "sourceFormat": "Multi-Track Timeline with Overlapping Same-Track Clips or Mixed Framing Transforms",
+    "targetFormat": "Clean Multi-Clip Selection Ready for Collision Cleanup or Bulk Reframing (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-all-audio-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-all-audio-clips-browser-video-editor",
+    "title": "Delete All Audio Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove all unlocked audio clips—music beds, voiceovers, and SFX—in a single undoable snapshot while preserving locked tracks and recalculating duration locally.",
+    "h1": "Delete All Audio Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Need a clean picture-only cut or want to strip scratch voiceovers and temp music before a fresh mix? Clear every unlocked audio clip in one undoable snapshot while locked tracks stay protected.",
+    "sourceFormat": "Multi-Track Timeline with Temp Music Beds, Voiceovers & Scratch SFX Clips",
+    "targetFormat": "Clean Video/Visual Timeline with Single-Step Undo Safety (Zero Uploads)"
+  },
+  {
+    "path": "/guides/blur-face-license-plate-region-video-online-privately",
+    "routeType": "guides",
+    "slug": "blur-face-license-plate-region-video-online-privately",
+    "title": "Blur Faces, License Plates & Logos in Video Online Privately | ClipSafe",
+    "description": "Censor faces, license plates, corner watermarks, or lower-third text with Gaussian blur or mosaic pixelation in your browser—4 one-click presets and zero uploads.",
+    "h1": "Blur Faces, License Plates & Sensitive Regions in Video — 100% Privately",
+    "subtitle": "Redact sensitive areas using FFmpeg Gaussian blur or mosaic pixelation with 4 one-click presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, Lower-Third Privacy Bar)—without uploading private footage.",
+    "sourceFormat": "Dashcam, Street Interview, Screen Recording, or Vlog Footage with Sensitive Regions",
+    "targetFormat": "Privacy-Redacted MP4/WebM/MOV Video with Gaussian Blur or Mosaic Pixelation (100% Local)"
+  },
+  {
+    "path": "/guides/turn-video-into-oil-painting-effect-online-privately",
+    "routeType": "guides",
+    "slug": "turn-video-into-oil-painting-effect-online-privately",
+    "title": "Turn Video Into Oil Painting Effect Online Privately | ClipSafe",
+    "description": "Transform video into a painterly oil canvas with brushstroke smoothing, rich pigment saturation, and crisp edge detail using 4 one-click presets—100% locally in your browser.",
+    "h1": "Turn Video Into an Oil Painting Effect Online — 100% Privately",
+    "subtitle": "Style music videos, travel reels, and creative shorts with FFmpeg brushstroke smoothing and rich pigment boosts using 4 curated presets—zero uploads and zero watermarks.",
+    "sourceFormat": "Standard MP4, WebM, or MOV Video Clip (Music Video, Travel Reel, Portrait, or B-Roll)",
+    "targetFormat": "Painterly Oil-Canvas Video with Rich Pigment & Crisp Brushstroke Detail (100% Local)"
   }
 ]

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/blur-face-license-plate-region-video-online-privately",
+  "routeType": "guides",
+  "slug": "blur-face-license-plate-region-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/object-blur",
+  "ctaLabel": "Open Region / Privacy Blur Tool",
+  "secondaryCtaPath": "/guides/fix-hot-and-dead-pixels-video-online-privately",
+  "secondaryCtaLabel": "Read Hot & Dead Pixel Fix Guide",
+  "title": "Blur Faces, License Plates & Logos in Video Online Privately | ClipSafe",
+  "description": "Censor faces, license plates, corner watermarks, or lower-third text with Gaussian blur or mosaic pixelation in your browser—4 one-click presets and zero uploads.",
+  "h1": "Blur Faces, License Plates & Sensitive Regions in Video — 100% Privately",
+  "subtitle": "Redact sensitive areas using FFmpeg Gaussian blur or mosaic pixelation with 4 one-click presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, Lower-Third Privacy Bar)—without uploading private footage.",
+  "directAnswer": "Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, pick one of 4 one-click presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar), and fine-tune X/Y position, width/height, and blur intensity. FFmpeg.wasm renders the censored region directly on your device with zero server uploads.",
+  "sourceFormat": "Dashcam, Street Interview, Screen Recording, or Vlog Footage with Sensitive Regions",
+  "targetFormat": "Privacy-Redacted MP4/WebM/MOV Video with Gaussian Blur or Mosaic Pixelation (100% Local)",
+  "comparison": [
+    {
+      "aspect": "Privacy When Redacting Sensitive Footage",
+      "from": "Uploading unredacted faces, license plates, or confidential screens to a cloud server first",
+      "to": "100% local FFmpeg.wasm region blur & mosaic pixelation—unredacted video never leaves your device"
+    },
+    {
+      "aspect": "Fast Region Placement",
+      "from": "Manually guessing pixel coordinates for common face, plate, logo, and lower-third zones",
+      "to": "4 curated one-click presets with live status readout showing style, box %, and intensity"
+    },
+    {
+      "aspect": "Blur vs. Mosaic Flexibility",
+      "from": "Single hardcoded blur filter that can look muddy on small text",
+      "to": "Instant toggle between Smooth Gaussian Blur (gblur) and Mosaic Pixelate (nearest-neighbor)"
+    }
+  ],
+  "pitfalls": [
+    "Always keep unredacted personal or dashcam footage off third-party cloud servers—local browser processing ensures the original frames never leave your machine.",
+    "For small text or license plates, Mosaic Pixelate at 14–20px intensity often obscures characters more reliably than a light Gaussian blur.",
+    "After picking a preset, fine-tune X/Y and Width/Height sliders to tightly cover your subject."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in Region / Privacy Blur",
+      "text": "Open /app/object-blur in ClipSafe and select your MP4, WebM, or MOV file locally—no upload occurs."
+    },
+    {
+      "name": "Choose a one-click privacy preset",
+      "text": "Click Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar and verify the live status readout."
+    },
+    {
+      "name": "Export your redacted video locally",
+      "text": "Adjust region coordinates or intensity if needed, choose CRF quality, and render your privacy-safe video directly in the browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my unredacted video to blur a face or license plate?",
+      "answer": "Never. All video decoding, region cropping, blurring/pixelation, and re-encoding run locally in your browser via FFmpeg.wasm."
+    },
+    {
+      "question": "Should I use Smooth Gaussian Blur or Mosaic Pixelate?",
+      "answer": "Smooth Gaussian Blur looks natural for faces and corner logos, while Mosaic Pixelate provides strong block redaction for license plates and lower-third text."
+    },
+    {
+      "question": "Can I customize the blur box size after clicking a preset?",
+      "answer": "Yes. Presets populate X%, Y%, Width%, Height%, style, and intensity, and you can fine-tune every slider freely."
+    }
+  ],
+  "relatedPaths": [
+    "/app/object-blur",
+    "/guides/turn-video-into-oil-painting-effect-online-privately",
+    "/guides/fix-hot-and-dead-pixels-video-online-privately",
+    "/editor"
+  ]
+}

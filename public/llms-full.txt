@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 408 static SEO/AEO routes (203 tools across 15 categories + 196 local workflow guides)
+Prerendered Coverage: 412 static SEO/AEO routes (203 tools across 15 categories + 200 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -918,6 +918,22 @@ Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video
 ### Export All-Intra Editing Master MOV & NLE Proxies Privately
 URL: https://clipsafe-edit.vercel.app/guides/export-all-intra-editing-master-mov-online-privately
 Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your source clip, pick one of 4 presets (All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k), verify the live status readout, and click Process. ClipSafe encodes an All-Intra MOV file 100% locally in your browser with zero uploads.
+
+### Select Overlapping & Default-Transform Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-overlapping-and-default-transform-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Overlapping Clips (N) or Select Default-Transform Clips (N). ClipSafe selects every matching unlocked clip in deterministic track/timeline/ID order, skips locked tracks, emits a polite status announcement, and leaves undo history untouched—100% locally in your browser with zero uploads.
+
+### Delete All Audio Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-audio-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), lock any audio track you want to keep, open the Editor Tools overflow menu, and click Delete Audio Clips (N). ClipSafe deletes every unlocked audio clip in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Blur Faces, License Plates & Sensitive Regions in Video — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/blur-face-license-plate-region-video-online-privately
+Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, pick one of 4 one-click presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar), and fine-tune X/Y position, width/height, and blur intensity. FFmpeg.wasm renders the censored region directly on your device with zero server uploads.
+
+### Turn Video Into an Oil Painting Effect Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/turn-video-into-oil-painting-effect-online-privately
+Open ClipSafe's Oil Paint tool (/app/oil-paint), load your video locally, pick one of 4 curated presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold), and export directly in your browser via FFmpeg.wasm with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

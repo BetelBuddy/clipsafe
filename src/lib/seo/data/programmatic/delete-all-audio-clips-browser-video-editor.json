@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-all-audio-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-all-audio-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-all-image-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Image Clips Guide",
+  "title": "Delete All Audio Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove all unlocked audio clips—music beds, voiceovers, and SFX—in a single undoable snapshot while preserving locked tracks and recalculating duration locally.",
+  "h1": "Delete All Audio Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Need a clean picture-only cut or want to strip scratch voiceovers and temp music before a fresh mix? Clear every unlocked audio clip in one undoable snapshot while locked tracks stay protected.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), lock any audio track you want to keep, open the Editor Tools overflow menu, and click Delete Audio Clips (N). ClipSafe deletes every unlocked audio clip in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline with Temp Music Beds, Voiceovers & Scratch SFX Clips",
+  "targetFormat": "Clean Video/Visual Timeline with Single-Step Undo Safety (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Temp Audio Tracks",
+      "from": "Manually shift-clicking dozens of detached voiceover and SFX clips across audio lanes",
+      "to": "One-click Delete Audio Clips (N) with live unlocked count in Editor Tools"
+    },
+    {
+      "aspect": "Protecting Master Dialogue or Music",
+      "from": "Risking accidental deletion of your approved narration track",
+      "to": "Locked tracks are strictly preserved while all unlocked audio clips are cleared"
+    },
+    {
+      "aspect": "Undo & Redo Safety",
+      "from": "Multi-step deletion requiring dozens of Undo presses to recover",
+      "to": "Single undoable snapshot restoring exact clips, selection, and timeline duration"
+    }
+  ],
+  "pitfalls": [
+    "Only clips with type 'audio' on unlocked tracks are deleted—video clips (even with embedded audio), text overlays, and still images remain intact.",
+    "Lock any dialogue or music track before running Delete Audio Clips (N) to protect those audio clips.",
+    "If no unlocked audio clips exist, the menu item is automatically hidden and the store action is a clean 0-match no-op without pushing undo history."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any audio tracks you want to keep",
+      "text": "In ClipSafe Editor (/editor), toggle the Lock button on any audio track containing clips you want preserved."
+    },
+    {
+      "name": "Click Delete Audio Clips (N) in Editor Tools",
+      "text": "Open the Editor Tools overflow menu and select Delete Audio Clips (N) to remove all unlocked audio clips in one atomic snapshot."
+    },
+    {
+      "name": "Undo anytime with Ctrl/Cmd+Z",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted audio clip, your previous selection, and exact timeline duration in a single step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Audio Clips remove video clips that contain embedded audio?",
+      "answer": "No. It strictly removes standalone unlocked clips with type 'audio', leaving video, image, and text clips untouched."
+    },
+    {
+      "question": "Can I undo Delete Audio Clips in one step?",
+      "answer": "Yes. All unlocked audio clips are removed inside a single history snapshot, so Undo/Redo restores exact clips, selection, and timeline duration."
+    },
+    {
+      "question": "Does ClipSafe upload my project or audio files?",
+      "answer": "Never. Editing, timeline cleanup, and rendering happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-overlapping-and-default-transform-clips-browser-video-editor",
+    "/guides/delete-all-image-clips-browser-video-editor",
+    "/guides/delete-all-text-clips-browser-video-editor"
+  ]
+}

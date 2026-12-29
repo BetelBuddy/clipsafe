@@ -169,6 +169,36 @@ export function isLongClip(clip: Clip, minSeconds = 10): boolean {
   return clip.duration >= minSeconds - 0.005;
 }
 
+export function isClipOverlappingAnother(
+  clip: Clip,
+  clips: Clip[],
+  epsilon = 0.005,
+): boolean {
+  if (
+    !Number.isFinite(clip.startOnTimeline) ||
+    !Number.isFinite(clip.duration) ||
+    clip.duration <= 0 ||
+    !Number.isFinite(epsilon) ||
+    epsilon < 0
+  ) {
+    return false;
+  }
+  const aStart = clip.startOnTimeline;
+  const aEnd = aStart + clip.duration;
+  for (const other of clips) {
+    if (other.id === clip.id || other.trackId !== clip.trackId) continue;
+    if (!Number.isFinite(other.startOnTimeline) || !Number.isFinite(other.duration) || other.duration <= 0) {
+      continue;
+    }
+    const bStart = other.startOnTimeline;
+    const bEnd = bStart + other.duration;
+    if (Math.min(aEnd, bEnd) - Math.max(aStart, bStart) > epsilon) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function hasModifiedClipTransform(clip: Clip): boolean {
   if ((clip.opacity ?? 1) !== 1) return true;
   const t = clip.transform;
@@ -519,6 +549,9 @@ interface EditorState {
   selectLongClips: (minSeconds?: number) => number;
   selectUntrimmedClips: () => number;
   removeImageClips: () => number;
+  selectOverlappingClips: () => number;
+  selectClipsWithDefaultTransform: () => number;
+  removeAudioClips: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -4208,6 +4241,99 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         selection: nextSelection,
         duration: Math.max(10, Number(maxEnd.toFixed(3))),
         liveAnnouncement: `Deleted ${count} image ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
+  selectOverlappingClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const unlockedClips = Object.values(s.clips).filter((c) => !lockedTrackIds.has(c.trackId));
+    const matching = unlockedClips
+      .filter((c) => isClipOverlappingAnother(c, unlockedClips))
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked overlapping clips' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} overlapping ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithDefaultTransform: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter(
+        (c) =>
+          !lockedTrackIds.has(c.trackId) &&
+          !hasModifiedClipPosition(c) &&
+          !hasModifiedClipScale(c) &&
+          !hasModifiedClipRotation(c) &&
+          !hasModifiedClipFlip(c) &&
+          !hasModifiedClipOpacity(c),
+      )
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips with default transform' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} default-transform ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  removeAudioClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const removedIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (clip.type === 'audio' && !lockedTrackIds.has(clip.trackId)) {
+        removedIds.add(id);
+      }
+    }
+    if (removedIds.size === 0) {
+      set({ liveAnnouncement: 'No audio clips to delete' });
+      return 0;
+    }
+    const count = removedIds.size;
+    s.pushHistory(`Delete ${count} audio ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => {
+      const remaining: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [id, clip] of Object.entries(st.clips)) {
+        if (removedIds.has(id)) continue;
+        remaining[id] = clip;
+        maxEnd = Math.max(maxEnd, clip.startOnTimeline + Math.max(0, clip.duration));
+      }
+      const nextSelection = st.selection.filter((id) => !removedIds.has(id) && Object.hasOwn(remaining, id));
+      return {
+        clips: remaining,
+        selection: nextSelection,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Deleted ${count} audio ${count === 1 ? 'clip' : 'clips'}`,
       };
     });
     return count;

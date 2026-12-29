@@ -1085,6 +1085,19 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Canvas Wash', values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 } },
+      { label: 'Classic Oil Portrait', values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 } },
+      { label: 'Impressionist Brush', values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 } },
+      { label: 'Heavy Impasto Bold', values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 } },
+    ],
+    getLiveStatus: (p) => {
+      const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
+      const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
+      const edge = clampNum(p.edgeBoost, 1.5, 0.5, 3, 1);
+      const style = r >= 9 ? 'Heavy Impasto' : r >= 6 ? 'Impressionist' : r <= 2 ? 'Subtle Wash' : 'Classic Oil';
+      return `Oil Paint · ${style} (Radius ${r}) · Pigment ${sat.toFixed(2)}× · Brush Detail ${edge.toFixed(1)}`;
+    },
     buildArgs: (p, ext) => {
       const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);

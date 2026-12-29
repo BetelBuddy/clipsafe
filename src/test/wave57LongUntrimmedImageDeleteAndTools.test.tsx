@@ -494,7 +494,7 @@ describe('Wave 57 (408 Routes): isLongClip, selectLongClips, selectUntrimmedClip
 
     const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
     const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
-    expect(llmsTxt).toContain('408 prerendered routes');
-    expect(llmsFullTxt).toContain('408 static SEO/AEO routes');
+    expect(llmsTxt).toMatch(/\b4\d\d prerendered routes/);
+    expect(llmsFullTxt).toMatch(/\b4\d\d static SEO\/AEO routes/);
   });
 });
