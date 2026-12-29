@@ -39,6 +39,21 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error
 export type TrackType = 'video' | 'audio' | 'text' | 'overlay';
 export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
 export type ClipColorLabel = 'default' | 'blue' | 'emerald' | 'amber' | 'rose' | 'violet';
+export type EditorToolMode = 'select' | 'blade' | 'ripple' | 'roll' | 'slip' | 'slide' | 'range';
+export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'error';
+export type ProxyResolution = '540p' | '720p';
+
+export const EDITOR_TOOL_MODES: readonly EditorToolMode[] = [
+  'select',
+  'blade',
+  'ripple',
+  'roll',
+  'slip',
+  'slide',
+  'range',
+] as const;
+
+const VALID_EDITOR_TOOL_MODE_SET = new Set<string>(EDITOR_TOOL_MODES);
 
 export const CLIP_COLOR_LABELS: readonly ClipColorLabel[] = [
   'default',
@@ -338,6 +353,10 @@ export interface MediaFile {
   thumbnailUrl?: string;
   waveform?: number[];
   isOffline?: boolean;
+  proxyUrl?: string;
+  proxyStatus?: ProxyStatus;
+  proxyResolution?: ProxyResolution;
+  proxyProgress?: number;
 }
 
 export function isMediaFileOffline(
@@ -429,6 +448,11 @@ interface EditorState {
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  // Pro NLE tool mode, hover skimmer & 4K proxy playback toggle
+  activeTool: EditorToolMode;
+  skimmerTime: number | null;
+  skimmerEnabled: boolean;
+  proxyMode: boolean;
   // Named timeline chapter markers
   chapters: TimelineChapter[];
   // In/Out export range markers (seconds, null when unset)
@@ -446,6 +470,10 @@ interface EditorState {
   setFps: (fps: number) => void;
   addMediaFile: (file: MediaFile) => void;
   setMediaWaveform: (mediaId: string, waveform: number[]) => void;
+  setMediaProxyState: (
+    mediaId: string,
+    patch: Partial<Pick<MediaFile, 'proxyUrl' | 'proxyStatus' | 'proxyResolution' | 'proxyProgress'>>,
+  ) => void;
   removeMediaFile: (id: string) => void;
   removeUnusedMedia: () => number;
   relinkMediaFile: (mediaId: string, file: File) => Promise<boolean>;
@@ -642,6 +670,15 @@ interface EditorState {
   clearBeatMarkers: () => number;
   snapToNearestBeat: () => void;
   toggleRippleMode: () => void;
+  // Pro NLE tools, skimmer & proxy mode
+  setActiveTool: (tool: EditorToolMode) => void;
+  setSkimmerTime: (time: number | null) => void;
+  toggleSkimmer: () => void;
+  toggleProxyMode: () => void;
+  setProxyMode: (enabled: boolean) => void;
+  slipClip: (clipId: string, deltaSec: number) => boolean;
+  slideClip: (clipId: string, deltaSec: number) => boolean;
+  rollEdit: (leftClipId: string, rightClipId: string, deltaSec: number) => boolean;
   // Chapters
   addChapter: (time: number, label?: string, color?: string) => string;
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
@@ -820,6 +857,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
+  activeTool: 'select',
+  skimmerTime: null,
+  skimmerEnabled: true,
+  proxyMode: false,
   chapters: [],
   inPoint: null,
   outPoint: null,
@@ -842,10 +883,31 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       next[idx] = { ...next[idx], waveform };
       return { mediaFiles: next };
     }),
+  setMediaProxyState: (mediaId, patch) =>
+    set((s) => {
+      const idx = s.mediaFiles.findIndex((f) => f.id === mediaId);
+      if (idx === -1) return s;
+      const existing = s.mediaFiles[idx];
+      if (
+        patch.proxyUrl &&
+        existing.proxyUrl &&
+        existing.proxyUrl !== patch.proxyUrl &&
+        existing.proxyUrl.startsWith('blob:') &&
+        typeof URL.revokeObjectURL === 'function'
+      ) {
+        URL.revokeObjectURL(existing.proxyUrl);
+      }
+      const next = [...s.mediaFiles];
+      next[idx] = { ...existing, ...patch };
+      return { mediaFiles: next };
+    }),
   removeMediaFile: (id) => {
     const existing = get().mediaFiles.find((f) => f.id === id);
     if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(existing.url);
+    }
+    if (existing?.proxyUrl?.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(existing.proxyUrl);
     }
     void deleteProjectMediaBlob(id);
     set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
@@ -6267,12 +6329,301 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  setActiveTool: (tool) => {
+    if (!VALID_EDITOR_TOOL_MODE_SET.has(tool)) return;
+    const prev = get().activeTool;
+    if (prev === tool) return;
+    set({
+      activeTool: tool,
+      liveAnnouncement: `Active tool: ${tool}`,
+    });
+  },
+
+  setSkimmerTime: (time) => {
+    if (time === null) {
+      if (get().skimmerTime !== null) {
+        set({ skimmerTime: null });
+      }
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const clamped = Math.max(0, Number(time.toFixed(4)));
+    if (get().skimmerTime !== clamped) {
+      set({ skimmerTime: clamped });
+    }
+  },
+
+  toggleSkimmer: () => {
+    const next = !get().skimmerEnabled;
+    set({
+      skimmerEnabled: next,
+      skimmerTime: next ? get().skimmerTime : null,
+      liveAnnouncement: next ? 'Hover skimmer enabled' : 'Hover skimmer disabled',
+    });
+  },
+
+  toggleProxyMode: () => {
+    const next = !get().proxyMode;
+    set({
+      proxyMode: next,
+      liveAnnouncement: next
+        ? 'Proxy playback mode enabled (exports always use original masters)'
+        : 'Original media playback mode enabled',
+    });
+  },
+
+  setProxyMode: (enabled) => {
+    const next = Boolean(enabled);
+    if (get().proxyMode === next) return;
+    set({
+      proxyMode: next,
+      liveAnnouncement: next
+        ? 'Proxy playback mode enabled (exports always use original masters)'
+        : 'Original media playback mode enabled',
+    });
+  },
+
+  slipClip: (clipId, deltaSec) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId) || !Number.isFinite(deltaSec) || deltaSec === 0) {
+      return false;
+    }
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      return false;
+    }
+    const rawSourceDuration =
+      resolveClipRawSourceDuration(clip, s.mediaFiles) ??
+      (clip.sourceDuration && Number.isFinite(clip.sourceDuration) && clip.sourceDuration > 0
+        ? clip.sourceDuration
+        : undefined);
+    if (rawSourceDuration === undefined) {
+      return false;
+    }
+    const speed = clampClipSpeed(clip.speed);
+    const currentTrimStart = Number.isFinite(clip.trimStart) ? Math.max(0, clip.trimStart) : 0;
+    const sourceSpan =
+      Number.isFinite(clip.trimEnd) && clip.trimEnd > currentTrimStart
+        ? clip.trimEnd - currentTrimStart
+        : clip.duration * speed;
+    const maxTrimStart = Math.max(0, rawSourceDuration - sourceSpan);
+    const nextTrimStart = Number(Math.max(0, Math.min(maxTrimStart, currentTrimStart + deltaSec)).toFixed(3));
+    const nextTrimEnd = Number(Math.min(rawSourceDuration, nextTrimStart + sourceSpan).toFixed(3));
+    if (Math.abs(nextTrimStart - currentTrimStart) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Slip clip');
+    const nextClips: Record<string, Clip> = {
+      ...s.clips,
+      [clipId]: {
+        ...clip,
+        trimStart: nextTrimStart,
+        trimEnd: nextTrimEnd,
+      },
+    };
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Slipped ${clip.label} source window to ${nextTrimStart.toFixed(2)}s–${nextTrimEnd.toFixed(2)}s`,
+    });
+    return true;
+  },
+
+  slideClip: (clipId, deltaSec) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId) || !Number.isFinite(deltaSec) || deltaSec === 0) {
+      return false;
+    }
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      return false;
+    }
+
+    const trackClips = Object.values(s.clips)
+      .filter((c) => c.trackId === clip.trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+    const idx = trackClips.findIndex((c) => c.id === clipId);
+    if (idx === -1) return false;
+
+    const TOUCH_EPS = 0.05;
+    const prevCandidate = idx > 0 ? trackClips[idx - 1] : undefined;
+    const nextCandidate = idx < trackClips.length - 1 ? trackClips[idx + 1] : undefined;
+    const prevTouching =
+      prevCandidate && Math.abs(prevCandidate.startOnTimeline + prevCandidate.duration - clip.startOnTimeline) <= TOUCH_EPS
+        ? prevCandidate
+        : undefined;
+    const nextTouching =
+      nextCandidate && Math.abs(nextCandidate.startOnTimeline - (clip.startOnTimeline + clip.duration)) <= TOUCH_EPS
+        ? nextCandidate
+        : undefined;
+
+    let minDelta = -clip.startOnTimeline;
+    let maxDelta = Infinity;
+
+    if (prevTouching) {
+      const prevSpeed = clampClipSpeed(prevTouching.speed);
+      minDelta = Math.max(minDelta, -(prevTouching.duration - 0.1));
+      const prevSourceDur = resolveClipRawSourceDuration(prevTouching, s.mediaFiles) ?? prevTouching.sourceDuration;
+      if (prevSourceDur && Number.isFinite(prevSourceDur) && prevSourceDur > 0) {
+        const prevTrimStart = Number.isFinite(prevTouching.trimStart) ? Math.max(0, prevTouching.trimStart) : 0;
+        const prevMaxTimelineDur = Math.max(0.1, (prevSourceDur - prevTrimStart) / prevSpeed);
+        maxDelta = Math.min(maxDelta, Math.max(0, prevMaxTimelineDur - prevTouching.duration));
+      }
+    } else if (prevCandidate) {
+      minDelta = Math.max(minDelta, prevCandidate.startOnTimeline + prevCandidate.duration - clip.startOnTimeline);
+    }
+
+    if (nextTouching) {
+      const nextSpeed = clampClipSpeed(nextTouching.speed);
+      maxDelta = Math.min(maxDelta, nextTouching.duration - 0.1);
+      const nextSourceDur = resolveClipRawSourceDuration(nextTouching, s.mediaFiles) ?? nextTouching.sourceDuration;
+      if (nextSourceDur && Number.isFinite(nextSourceDur) && nextSourceDur > 0) {
+        const nextTrimStart = Number.isFinite(nextTouching.trimStart) ? Math.max(0, nextTouching.trimStart) : 0;
+        minDelta = Math.max(minDelta, -(nextTrimStart / nextSpeed));
+      }
+    } else if (nextCandidate) {
+      maxDelta = Math.min(maxDelta, nextCandidate.startOnTimeline - (clip.startOnTimeline + clip.duration));
+    }
+
+    const effectiveDelta = Number(Math.max(minDelta, Math.min(maxDelta, deltaSec)).toFixed(3));
+    if (!Number.isFinite(effectiveDelta) || Math.abs(effectiveDelta) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Slide clip');
+    const nextClips: Record<string, Clip> = { ...s.clips };
+    nextClips[clipId] = {
+      ...clip,
+      startOnTimeline: Number(Math.max(0, clip.startOnTimeline + effectiveDelta).toFixed(3)),
+    };
+
+    if (prevTouching) {
+      const prevSpeed = clampClipSpeed(prevTouching.speed);
+      const nextPrevDur = Number(Math.max(0.1, prevTouching.duration + effectiveDelta).toFixed(3));
+      const nextPrevTrimEnd = Number(Math.max(prevTouching.trimStart + 0.01, prevTouching.trimEnd + effectiveDelta * prevSpeed).toFixed(3));
+      nextClips[prevTouching.id] = {
+        ...prevTouching,
+        duration: nextPrevDur,
+        trimEnd: nextPrevTrimEnd,
+      };
+    }
+
+    if (nextTouching) {
+      const nextSpeed = clampClipSpeed(nextTouching.speed);
+      const nextRightStart = Number(Math.max(0, nextTouching.startOnTimeline + effectiveDelta).toFixed(3));
+      const nextRightDur = Number(Math.max(0.1, nextTouching.duration - effectiveDelta).toFixed(3));
+      const nextRightTrimStart = Number(Math.max(0, nextTouching.trimStart + effectiveDelta * nextSpeed).toFixed(3));
+      nextClips[nextTouching.id] = {
+        ...nextTouching,
+        startOnTimeline: nextRightStart,
+        duration: nextRightDur,
+        trimStart: nextRightTrimStart,
+      };
+    }
+
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Slid ${clip.label} by ${effectiveDelta >= 0 ? '+' : ''}${effectiveDelta.toFixed(2)}s`,
+    });
+    return true;
+  },
+
+  rollEdit: (leftClipId, rightClipId, deltaSec) => {
+    const s = get();
+    if (
+      !leftClipId ||
+      !rightClipId ||
+      leftClipId === rightClipId ||
+      !Object.hasOwn(s.clips, leftClipId) ||
+      !Object.hasOwn(s.clips, rightClipId) ||
+      !Number.isFinite(deltaSec) ||
+      deltaSec === 0
+    ) {
+      return false;
+    }
+
+    const left = s.clips[leftClipId];
+    const right = s.clips[rightClipId];
+    if (left.trackId !== right.trackId) {
+      return false;
+    }
+    const track = s.tracks.find((t) => t.id === left.trackId);
+    if (track?.locked) {
+      return false;
+    }
+
+    const TOUCH_EPS = 0.05;
+    if (Math.abs(left.startOnTimeline + left.duration - right.startOnTimeline) > TOUCH_EPS) {
+      return false;
+    }
+
+    const leftSpeed = clampClipSpeed(left.speed);
+    const rightSpeed = clampClipSpeed(right.speed);
+
+    let minDelta = -(left.duration - 0.1);
+    let maxDelta = right.duration - 0.1;
+
+    const leftSourceDur = resolveClipRawSourceDuration(left, s.mediaFiles) ?? left.sourceDuration;
+    if (leftSourceDur && Number.isFinite(leftSourceDur) && leftSourceDur > 0) {
+      const leftTrimStart = Number.isFinite(left.trimStart) ? Math.max(0, left.trimStart) : 0;
+      const leftMaxTimelineDur = Math.max(0.1, (leftSourceDur - leftTrimStart) / leftSpeed);
+      maxDelta = Math.min(maxDelta, Math.max(0, leftMaxTimelineDur - left.duration));
+    }
+
+    const rightSourceDur = resolveClipRawSourceDuration(right, s.mediaFiles) ?? right.sourceDuration;
+    if (rightSourceDur && Number.isFinite(rightSourceDur) && rightSourceDur > 0) {
+      const rightTrimStart = Number.isFinite(right.trimStart) ? Math.max(0, right.trimStart) : 0;
+      minDelta = Math.max(minDelta, -(rightTrimStart / rightSpeed));
+    }
+
+    const effectiveDelta = Number(Math.max(minDelta, Math.min(maxDelta, deltaSec)).toFixed(3));
+    if (!Number.isFinite(effectiveDelta) || Math.abs(effectiveDelta) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Roll edit');
+    const nextLeftDur = Number(Math.max(0.1, left.duration + effectiveDelta).toFixed(3));
+    const nextLeftTrimEnd = Number(Math.max(left.trimStart + 0.01, left.trimEnd + effectiveDelta * leftSpeed).toFixed(3));
+    const nextRightStart = Number(Math.max(0, right.startOnTimeline + effectiveDelta).toFixed(3));
+    const nextRightDur = Number(Math.max(0.1, right.duration - effectiveDelta).toFixed(3));
+    const nextRightTrimStart = Number(Math.max(0, right.trimStart + effectiveDelta * rightSpeed).toFixed(3));
+
+    const nextClips: Record<string, Clip> = {
+      ...s.clips,
+      [leftClipId]: {
+        ...left,
+        duration: nextLeftDur,
+        trimEnd: nextLeftTrimEnd,
+      },
+      [rightClipId]: {
+        ...right,
+        startOnTimeline: nextRightStart,
+        duration: nextRightDur,
+        trimStart: nextRightTrimStart,
+      },
+    };
+
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Rolled edit point between ${left.label} and ${right.label} by ${effectiveDelta >= 0 ? '+' : ''}${effectiveDelta.toFixed(2)}s`,
+    });
+    return true;
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
       for (const file of get().mediaFiles) {
         if (file.url.startsWith('blob:')) {
           URL.revokeObjectURL(file.url);
+        }
+        if (file.proxyUrl?.startsWith('blob:')) {
+          URL.revokeObjectURL(file.proxyUrl);
         }
       }
     }
@@ -6323,6 +6674,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (file.url.startsWith('blob:')) {
           URL.revokeObjectURL(file.url);
         }
+        if (file.proxyUrl?.startsWith('blob:')) {
+          URL.revokeObjectURL(file.proxyUrl);
+        }
       }
     }
     const targetId = nextProjectId ?? get().activeProjectId ?? get().projectId;
@@ -6348,6 +6702,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       beatMarkers: [],
       bpm: 0,
       rippleMode: false,
+      activeTool: 'select',
+      skimmerTime: null,
+      skimmerEnabled: true,
+      proxyMode: false,
       chapters: [],
       inPoint: null,
       outPoint: null,

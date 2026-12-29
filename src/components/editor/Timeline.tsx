@@ -5,8 +5,19 @@ import {
   type Track,
   type TrackType,
   type Clip,
+  type EditorToolMode,
   getNextClipColor,
 } from '@/stores/editorStore';
+import {
+  computeRulerTicks,
+  computeSnapPoints,
+  computeVisibleTimeWindow,
+  filterVisibleClips,
+  formatSmpteTimecode,
+  type VisibleTimeWindow,
+} from '@/lib/timelineVirtualizer';
+import { requestClipFilmstrip, type FilmstripFrameEntry } from '@/lib/filmstripCache';
+import { detectWebCodecsCapabilities } from '@/lib/webcodecsEngine';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import { useAccessibleNudge } from '@/hooks/useAccessibleNudge';
@@ -44,6 +55,18 @@ import {
 
 const TRACK_HEADER_WIDTH = 148;
 const TIMELINE_DENSITY_STORAGE_KEY = 'clipsafe-timeline-density';
+const DEFAULT_VIEWPORT_WIDTH_PX = 1200;
+const VIRTUALIZER_OVERSCAN_PX = 320;
+
+const PRO_NLE_TOOLS: ReadonlyArray<{ id: EditorToolMode; label: string; key: string }> = [
+  { id: 'select', label: 'Select', key: 'V' },
+  { id: 'blade', label: 'Blade', key: 'B' },
+  { id: 'ripple', label: 'Ripple', key: 'R' },
+  { id: 'roll', label: 'Roll', key: 'N' },
+  { id: 'slip', label: 'Slip', key: 'Y' },
+  { id: 'slide', label: 'Slide', key: 'U' },
+  { id: 'range', label: 'Range', key: 'G' },
+];
 
 type TimelineDensity = 'compact' | 'standard' | 'tall';
 
@@ -75,16 +98,32 @@ function formatPlayheadTime(seconds: number): string {
   return `${secs.toFixed(2)}s`;
 }
 
-export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: number; duration: number }) {
-  const { inPoint, outPoint } = useEditorStore(
+export const TimeRuler = memo(function TimeRuler({
+  zoom,
+  duration,
+  visibleWindow,
+}: {
+  zoom: number;
+  duration: number;
+  visibleWindow?: VisibleTimeWindow;
+}) {
+  const { inPoint, outPoint, fps } = useEditorStore(
     useShallow((s) => ({
       inPoint: s.inPoint,
       outPoint: s.outPoint,
+      fps: s.fps,
     })),
   );
-  const marks: number[] = [];
-  const step = zoom < 25 ? 10 : zoom < 70 ? 5 : zoom < 180 ? 1 : 0.5;
-  for (let t = 0; t <= duration; t += step) marks.push(Number(t.toFixed(2)));
+  const ticks = useMemo(() => {
+    const startSec = visibleWindow ? Math.max(0, visibleWindow.startTimeSec) : 0;
+    const endSec = visibleWindow ? Math.min(duration, visibleWindow.endTimeSec) : duration;
+    const windowForTicks: VisibleTimeWindow = {
+      startTimeSec: startSec,
+      endTimeSec: Math.max(startSec, endSec),
+      totalVisibleSec: Math.max(0, endSec - startSec),
+    };
+    return computeRulerTicks(windowForTicks, zoom, fps);
+  }, [visibleWindow, duration, zoom, fps]);
 
   const hasValidRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
 
@@ -93,7 +132,7 @@ export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: num
       <div className="flex-shrink-0 border-r border-border px-2 flex items-center text-3xs font-mono text-muted-foreground" style={{ width: TRACK_HEADER_WIDTH }}>
         TIMELINE
       </div>
-      <div className="h-6 relative flex-shrink-0" style={{ width: duration * zoom }}>
+      <div className="h-6 relative flex-shrink-0" style={{ width: duration * zoom }} data-testid="timeline-ruler">
         {hasValidRange && (
           <div
             data-testid="timeline-in-out-range"
@@ -129,12 +168,19 @@ export const TimeRuler = memo(function TimeRuler({ zoom, duration }: { zoom: num
             </span>
           </div>
         )}
-        {marks.map((t) => (
-          <div key={t} className="absolute top-0 h-full flex flex-col items-start" style={{ left: t * zoom }}>
-            <div className="w-px h-2 bg-border" />
-            <span className="text-3xs text-muted-foreground font-mono pl-1">
-              {t >= 60 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : `${t}s`}
-            </span>
+        {ticks.map((tick) => (
+          <div
+            key={tick.timeSec}
+            data-ruler-tick={tick.isMajor ? 'major' : 'minor'}
+            className="absolute top-0 h-full flex flex-col items-start pointer-events-none"
+            style={{ left: tick.timeSec * zoom }}
+          >
+            <div className={cn('w-px bg-border', tick.isMajor ? 'h-2.5' : 'h-1.5 opacity-60')} />
+            {tick.isMajor && (
+              <span className="text-3xs text-muted-foreground font-mono pl-1 whitespace-nowrap">
+                {tick.label}
+              </span>
+            )}
           </div>
         ))}
       </div>
@@ -210,6 +256,72 @@ const COLOR_LABEL_STYLES: Record<string, { border: string; header: string }> = {
   rose: { border: 'border-rose-400/80', header: 'bg-rose-500/35' },
   violet: { border: 'border-violet-400/80', header: 'bg-violet-500/35' },
 };
+
+const ClipFilmstripTiles = memo(function ClipFilmstripTiles({
+  sourceFileId,
+  trimStart,
+  duration,
+  widthPx,
+}: {
+  sourceFileId: string;
+  trimStart: number;
+  duration: number;
+  widthPx: number;
+}) {
+  const mediaFile = useEditorStore((s) => s.mediaFiles.find((m) => m.id === sourceFileId)?.file);
+  const [frames, setFrames] = useState<FilmstripFrameEntry[]>([]);
+
+  const tileCount = Math.max(1, Math.min(12, Math.floor(widthPx / 64)));
+
+  useEffect(() => {
+    if (!mediaFile || widthPx < 64 || !detectWebCodecsCapabilities().videoDecode) {
+      return;
+    }
+    const controller = new AbortController();
+    const timestamps: number[] = [];
+    for (let i = 0; i < tileCount; i++) {
+      const ratio = tileCount === 1 ? 0.5 : i / (tileCount - 1);
+      timestamps.push(Math.max(0, trimStart + ratio * Math.max(0.1, duration)));
+    }
+
+    void requestClipFilmstrip({
+      mediaId: sourceFileId,
+      file: mediaFile,
+      timestampsSec: timestamps,
+      maxWidth: 96,
+      quality: 0.65,
+      signal: controller.signal,
+    }).then((result) => {
+      if (!controller.signal.aborted && result.length > 0) {
+        setFrames(result);
+      }
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [mediaFile, sourceFileId, trimStart, duration, tileCount, widthPx]);
+
+  if (frames.length === 0) return null;
+
+  return (
+    <div
+      data-testid="clip-filmstrip"
+      aria-hidden="true"
+      className="absolute inset-0 flex overflow-hidden opacity-35 pointer-events-none"
+    >
+      {frames.map((frame) => (
+        <img
+          key={frame.key}
+          src={frame.url}
+          alt=""
+          draggable={false}
+          className="h-full flex-1 object-cover min-w-0"
+        />
+      ))}
+    </div>
+  );
+});
 
 export const TimelineClip = memo(function TimelineClip({
   clipId, trackLabel, zoom, duration, locked, muted = false,
@@ -294,6 +406,7 @@ export const TimelineClip = memo(function TimelineClip({
 
   return (
     <div
+      data-clip-id={clip.id}
       data-color-label={clip.colorLabel ?? 'default'}
       data-disabled={isDisabled ? 'true' : undefined}
       className={cn(
@@ -344,6 +457,16 @@ export const TimelineClip = memo(function TimelineClip({
           <div
             className="absolute inset-0 opacity-30 bg-repeat-x bg-contain pointer-events-none"
             style={{ backgroundImage: `url(${thumbnailUrl})` }}
+          />
+        )}
+
+        {/* Lazy-populated Mediabunny LRU filmstrip tiles for visible video clips */}
+        {clip.type === 'video' && width >= 64 && (
+          <ClipFilmstripTiles
+            sourceFileId={clip.sourceFileId}
+            trimStart={clip.trimStart}
+            duration={clip.duration}
+            widthPx={width}
           />
         )}
 
@@ -441,37 +564,6 @@ export const TimelineClip = memo(function TimelineClip({
     </div>
   );
 });
-
-function findNearestSnapEdge(edges: readonly number[], target: number, threshold: number): number | null {
-  const len = edges.length;
-  if (len === 0) return null;
-  let lo = 0;
-  let hi = len;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (edges[mid] < target) {
-      lo = mid + 1;
-    } else {
-      hi = mid;
-    }
-  }
-  let best: number | null = null;
-  let bestDist = threshold;
-  if (lo < len) {
-    const d = Math.abs(edges[lo] - target);
-    if (d < bestDist) {
-      bestDist = d;
-      best = edges[lo];
-    }
-  }
-  if (lo > 0) {
-    const d = Math.abs(edges[lo - 1] - target);
-    if (d < bestDist) {
-      best = edges[lo - 1];
-    }
-  }
-  return best;
-}
 
 const TrackTypeIcon = ({ type }: { type: TrackType }) => {
   switch (type) {
@@ -640,7 +732,7 @@ const TrackTransitionSeams = memo(function TrackTransitionSeams({
 
 /* ───── Track row - MEMOIZED ───── */
 export const TrackRow = memo(function TrackRow({
-  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard',
+  track, zoom, duration, trackIndex, allTracks, onSnapLine, density = 'standard', visibleWindow,
 }: {
   track: Track;
   clips?: Clip[];
@@ -650,6 +742,7 @@ export const TrackRow = memo(function TrackRow({
   allTracks: Track[];
   onSnapLine?: (time: number | null) => void;
   density?: TimelineDensity;
+  visibleWindow?: VisibleTimeWindow;
 }) {
   const {
     toggleTrackMute, toggleTrackSolo, toggleTrackLock, toggleTrackVisibility,
@@ -673,11 +766,14 @@ export const TrackRow = memo(function TrackRow({
   );
   const clipIds = useEditorStore(
     useShallow((s) => {
-      const ids: string[] = [];
+      const trackClips: Clip[] = [];
       for (const c of Object.values(s.clips)) {
-        if (c.trackId === track.id) ids.push(c.id);
+        if (c.trackId === track.id) trackClips.push(c);
       }
-      return ids;
+      if (!visibleWindow) {
+        return trackClips.map((c) => c.id);
+      }
+      return filterVisibleClips(trackClips, visibleWindow).visible.map((c) => c.id);
     }),
   );
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; clipId: string } | null>(null);
@@ -735,22 +831,15 @@ export const TrackRow = memo(function TrackRow({
       let lastAppliedTrackId = originalTrackId;
       let lastSnapLine: number | null = null;
 
-      // Precompute, sort, and deduplicate snap edges once per drag gesture for O(log N) lookup
-      let snapEdges: number[] | null = null;
+      // Snapshot clips, playhead, and chapter markers once per drag gesture for fast magnetic snapping
+      let snapContext: { clips: Clip[]; playhead: number; markers: number[] } | null = null;
       if (snapEnabled) {
         const state = useEditorStore.getState();
-        const rawEdges: number[] = [0, state.playhead, ...state.chapters.map((ch) => ch.time)];
-        for (const c of Object.values(state.clips)) {
-          if (c.id === clip.id) continue;
-          rawEdges.push(c.startOnTimeline, c.startOnTimeline + c.duration);
-        }
-        rawEdges.sort((a, b) => a - b);
-        snapEdges = [];
-        for (let i = 0; i < rawEdges.length; i++) {
-          if (i === 0 || rawEdges[i] !== rawEdges[i - 1]) {
-            snapEdges.push(rawEdges[i]);
-          }
-        }
+        snapContext = {
+          clips: Object.values(state.clips),
+          playhead: state.playhead,
+          markers: state.chapters.map((ch) => ch.time),
+        };
       }
 
       const snapThreshold = 8 / zoom;
@@ -772,11 +861,18 @@ export const TrackRow = memo(function TrackRow({
         if (edge === 'left') {
           let nextStart = Math.max(minLeftStart, Math.min(maxLeftStart, originalStart + dx));
           let snappedTo: number | null = null;
-          if (snapEdges) {
-            const leftSnap = findNearestSnapEdge(snapEdges, nextStart, snapThreshold);
-            if (leftSnap !== null && leftSnap >= minLeftStart && leftSnap <= maxLeftStart) {
-              nextStart = leftSnap;
-              snappedTo = leftSnap;
+          if (snapContext) {
+            const snap = computeSnapPoints(
+              snapContext.clips,
+              snapContext.playhead,
+              snapContext.markers,
+              clip.id,
+              snapThreshold,
+              nextStart,
+            );
+            if (snap.guideTimeSec !== null && snap.snappedTimeSec >= minLeftStart && snap.snappedTimeSec <= maxLeftStart) {
+              nextStart = snap.snappedTimeSec;
+              snappedTo = snap.guideTimeSec;
             }
           }
           if (snappedTo !== lastSnapLine) {
@@ -791,13 +887,20 @@ export const TrackRow = memo(function TrackRow({
         } else if (edge === 'right') {
           let nextDur = Math.max(0.1, Math.min(maxRightDur, originalDuration + dx));
           let snappedTo: number | null = null;
-          if (snapEdges) {
-            const rightSnap = findNearestSnapEdge(snapEdges, originalStart + nextDur, snapThreshold);
-            if (rightSnap !== null) {
-              const snappedDur = rightSnap - originalStart;
+          if (snapContext) {
+            const snap = computeSnapPoints(
+              snapContext.clips,
+              snapContext.playhead,
+              snapContext.markers,
+              clip.id,
+              snapThreshold,
+              originalStart + nextDur,
+            );
+            if (snap.guideTimeSec !== null) {
+              const snappedDur = snap.snappedTimeSec - originalStart;
               if (snappedDur >= 0.1 && snappedDur <= maxRightDur) {
                 nextDur = snappedDur;
-                snappedTo = rightSnap;
+                snappedTo = snap.guideTimeSec;
               }
             }
           }
@@ -814,23 +917,37 @@ export const TrackRow = memo(function TrackRow({
           let newStart = Math.max(0, originalStart + dx);
           let snappedTo: number | null = null;
 
-          if (snapEdges) {
-            const startSnap = findNearestSnapEdge(snapEdges, newStart, snapThreshold);
-            const endSnap = findNearestSnapEdge(snapEdges, newStart + clip.duration, snapThreshold);
-            if (startSnap !== null && endSnap !== null) {
-              if (Math.abs(newStart - startSnap) <= Math.abs(newStart + clip.duration - endSnap)) {
-                newStart = startSnap;
-                snappedTo = startSnap;
+          if (snapContext) {
+            const startSnap = computeSnapPoints(
+              snapContext.clips,
+              snapContext.playhead,
+              snapContext.markers,
+              clip.id,
+              snapThreshold,
+              newStart,
+            );
+            const endSnap = computeSnapPoints(
+              snapContext.clips,
+              snapContext.playhead,
+              snapContext.markers,
+              clip.id,
+              snapThreshold,
+              newStart + clip.duration,
+            );
+            if (startSnap.guideTimeSec !== null && endSnap.guideTimeSec !== null) {
+              if (Math.abs(newStart - startSnap.snappedTimeSec) <= Math.abs(newStart + clip.duration - endSnap.snappedTimeSec)) {
+                newStart = startSnap.snappedTimeSec;
+                snappedTo = startSnap.guideTimeSec;
               } else {
-                newStart = endSnap - clip.duration;
-                snappedTo = endSnap;
+                newStart = endSnap.snappedTimeSec - clip.duration;
+                snappedTo = endSnap.guideTimeSec;
               }
-            } else if (startSnap !== null) {
-              newStart = startSnap;
-              snappedTo = startSnap;
-            } else if (endSnap !== null) {
-              newStart = endSnap - clip.duration;
-              snappedTo = endSnap;
+            } else if (startSnap.guideTimeSec !== null) {
+              newStart = startSnap.snappedTimeSec;
+              snappedTo = startSnap.guideTimeSec;
+            } else if (endSnap.guideTimeSec !== null) {
+              newStart = endSnap.snappedTimeSec - clip.duration;
+              snappedTo = endSnap.guideTimeSec;
             }
           }
           newStart = Math.max(0, newStart);
@@ -1205,9 +1322,39 @@ const SnapGuideLine = memo(function SnapGuideLine({
 
   return (
     <div
+      data-testid="timeline-snap-guide"
       className="absolute top-6 bottom-0 w-px bg-amber-400 z-20 pointer-events-none"
       style={{ left: TRACK_HEADER_WIDTH + snapLineTime * zoom }}
     />
+  );
+});
+
+/* ───── FCP-Style Hover Skimmer Leaf (isolated from Timeline re-renders) ───── */
+const SkimmerLine = memo(function SkimmerLine({ zoom }: { zoom: number }) {
+  const { skimmerTime, skimmerEnabled, fps } = useEditorStore(
+    useShallow((s) => ({
+      skimmerTime: s.skimmerTime,
+      skimmerEnabled: s.skimmerEnabled,
+      fps: s.fps,
+    })),
+  );
+
+  if (!skimmerEnabled || skimmerTime === null) return null;
+
+  return (
+    <div
+      data-testid="timeline-skimmer-line"
+      aria-hidden="true"
+      className="absolute top-0 bottom-0 w-px bg-amber-500/90 z-20 pointer-events-none"
+      style={{ left: TRACK_HEADER_WIDTH + skimmerTime * zoom }}
+    >
+      <span
+        data-testid="timeline-skimmer-timecode"
+        className="absolute top-0 left-1 px-1 py-0.5 rounded bg-amber-500 text-background text-[9px] font-mono font-semibold leading-none whitespace-nowrap shadow-sm"
+      >
+        {formatSmpteTimecode(skimmerTime, fps)}
+      </span>
+    </div>
   );
 });
 
@@ -1217,6 +1364,7 @@ export function Timeline() {
     tracks, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
     selectedClipId, selectedCount, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
+    activeTool, setActiveTool, skimmerEnabled, toggleSkimmer,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
     hasChapters, hasBeatMarkers, inPoint, outPoint, clearInOutRange,
   } = useEditorStore(
@@ -1241,6 +1389,10 @@ export function Timeline() {
       toggleSnap: s.toggleSnap,
       rippleMode: s.rippleMode,
       toggleRippleMode: s.toggleRippleMode,
+      activeTool: s.activeTool,
+      setActiveTool: s.setActiveTool,
+      skimmerEnabled: s.skimmerEnabled,
+      toggleSkimmer: s.toggleSkimmer,
       nudgeClip: s.nudgeClip,
       trimClipEdge: s.trimClipEdge,
       moveClipToAdjacentTrack: s.moveClipToAdjacentTrack,
@@ -1254,8 +1406,83 @@ export function Timeline() {
   );
   const hasCaptions = useCaptionsStore((s) => s.segments.length > 0);
   const [density, setDensity] = useState<TimelineDensity>(readSavedTimelineDensity);
+  const [viewportMetrics, setViewportMetrics] = useState<{ scrollLeft: number; viewportWidth: number }>({
+    scrollLeft: 0,
+    viewportWidth: DEFAULT_VIEWPORT_WIDTH_PX,
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
   const snapListenerRef = useRef<((time: number | null) => void) | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      const nextWidth = el.clientWidth > 0 ? el.clientWidth : DEFAULT_VIEWPORT_WIDTH_PX;
+      setViewportMetrics((prev) =>
+        prev.viewportWidth === nextWidth ? prev : { ...prev, viewportWidth: nextWidth },
+      );
+    };
+    syncSize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    };
+  }, []);
+
+  const visibleWindow = useMemo(
+    () =>
+      computeVisibleTimeWindow(
+        viewportMetrics.scrollLeft,
+        viewportMetrics.viewportWidth,
+        zoom,
+        VIRTUALIZER_OVERSCAN_PX,
+      ),
+    [viewportMetrics.scrollLeft, viewportMetrics.viewportWidth, zoom],
+  );
+
+  const handleTimelineScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const nextScroll = el.scrollLeft;
+      const nextWidth = el.clientWidth > 0 ? el.clientWidth : DEFAULT_VIEWPORT_WIDTH_PX;
+      setViewportMetrics((prev) =>
+        prev.scrollLeft === nextScroll && prev.viewportWidth === nextWidth
+          ? prev
+          : { scrollLeft: nextScroll, viewportWidth: nextWidth },
+      );
+    });
+  }, []);
+
+  const handleTimelineMouseMove = useCallback(
+    (e: MouseEvent<HTMLDivElement>) => {
+      const state = useEditorStore.getState();
+      if (!state.skimmerEnabled) return;
+      const el = scrollRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left + el.scrollLeft - TRACK_HEADER_WIDTH;
+      if (x < 0) {
+        state.setSkimmerTime(null);
+        return;
+      }
+      const nextTime = Math.max(0, Math.min(duration, x / zoom));
+      state.setSkimmerTime(nextTime);
+    },
+    [duration, zoom],
+  );
+
+  const handleTimelineMouseLeave = useCallback(() => {
+    useEditorStore.getState().setSkimmerTime(null);
+  }, []);
 
   const cycleDensity = useCallback(() => {
     setDensity((prev) => {
@@ -1437,6 +1664,49 @@ export function Timeline() {
         <Button type="button" variant={rippleMode ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleRippleMode} aria-pressed={rippleMode}>
           Ripple
         </Button>
+        <Button
+          type="button"
+          variant={skimmerEnabled ? 'secondary' : 'ghost'}
+          size="sm"
+          data-testid="skimmer-toggle"
+          className="h-6 text-3xs gap-1"
+          onClick={toggleSkimmer}
+          aria-pressed={skimmerEnabled}
+          title="Toggle hover skimmer (Shift+S)"
+        >
+          Skim
+        </Button>
+
+        <div className="w-px h-4 bg-border mx-0.5" />
+
+        <div
+          role="group"
+          aria-label="Edit tool modes"
+          className="inline-flex items-center gap-0.5 flex-shrink-0"
+        >
+          {PRO_NLE_TOOLS.map((tool) => {
+            const isActive = activeTool === tool.id;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                data-testid={`tool-mode-${tool.id}`}
+                aria-pressed={isActive}
+                aria-label={`${tool.label} tool (${tool.key})`}
+                title={`${tool.label} (${tool.key})`}
+                onClick={() => setActiveTool(tool.id)}
+                className={cn(
+                  'h-6 px-1.5 rounded border text-3xs font-mono font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  isActive
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {tool.key}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="flex-1" />
 
@@ -1573,13 +1843,16 @@ export function Timeline() {
         className="flex-1 overflow-auto relative"
         ref={scrollRef}
         data-timeline-viewport="true"
+        onScroll={handleTimelineScroll}
+        onMouseMove={handleTimelineMouseMove}
+        onMouseLeave={handleTimelineMouseLeave}
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
         onWheel={handleWheel}
       >
         <div style={{ width: Math.max(duration * zoom + TRACK_HEADER_WIDTH, 900), minHeight: '100%' }} className="relative">
           <div onClick={handleRulerClick} className="cursor-crosshair sticky top-0 z-20">
-            <TimeRuler zoom={zoom} duration={duration} />
+            <TimeRuler zoom={zoom} duration={duration} visibleWindow={visibleWindow} />
             {hasChapters && (
               <Suspense fallback={null}>
                 <LazyChapterMarkerBar zoom={zoom} duration={duration} />
@@ -1597,6 +1870,7 @@ export function Timeline() {
               allTracks={tracks}
               onSnapLine={handleSnapLine}
               density={density}
+              visibleWindow={visibleWindow}
             />
           ))}
 
@@ -1615,6 +1889,9 @@ export function Timeline() {
 
           {/* Snap guide line (isolated leaf) */}
           <SnapGuideLine zoom={zoom} subscribe={subscribeSnapLine} />
+
+          {/* Hover skimmer line (isolated leaf) */}
+          <SkimmerLine zoom={zoom} />
 
           {/* Playhead - isolated leaf component with keyboard slider accessibility */}
           <PlayheadCursor scrollRef={scrollRef} />

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { useEditorStore } from '@/stores/editorStore';
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -75,6 +77,22 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   const [rightCollapsed, setRightCollapsed] = useState<boolean>(initialState.rightCollapsed);
   const [leftTab, setLeftTab] = useState<LeftTab>('media');
   const [rightTab, setRightTab] = useState<RightTab>('inspector');
+  const { proxyMode, toggleProxyMode, readyProxyCount, generatingProxyCount } = useEditorStore(
+    useShallow((s) => {
+      let ready = 0;
+      let generating = 0;
+      for (const m of s.mediaFiles) {
+        if (m.proxyStatus === 'ready') ready += 1;
+        else if (m.proxyStatus === 'generating') generating += 1;
+      }
+      return {
+        proxyMode: s.proxyMode,
+        toggleProxyMode: s.toggleProxyMode,
+        readyProxyCount: ready,
+        generatingProxyCount: generating,
+      };
+    }),
+  );
 
   const verticalGroupRef = useRef<GroupImperativeHandle | null>(null);
   const horizontalGroupRef = useRef<GroupImperativeHandle | null>(null);
@@ -382,6 +400,42 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="proxy-mode-toggle"
+            aria-pressed={proxyMode}
+            aria-label={
+              proxyMode
+                ? 'Switch playback to Original media'
+                : 'Switch playback to Proxy media'
+            }
+            title={
+              proxyMode
+                ? 'Proxy Mode active — smooth 4K scrubbing (exports always use Original masters)'
+                : 'Original Media active — click to switch to lightweight Proxy playback'
+            }
+            onClick={toggleProxyMode}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              proxyMode
+                ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'w-1.5 h-1.5 rounded-full',
+                proxyMode ? 'bg-amber-400' : 'bg-emerald-400',
+              )}
+            />
+            <span>{proxyMode ? 'Proxy' : 'Original'}</span>
+            {generatingProxyCount > 0 ? (
+              <span className="font-mono opacity-80">({generatingProxyCount}…)</span>
+            ) : readyProxyCount > 0 ? (
+              <span className="font-mono opacity-80">({readyProxyCount})</span>
+            ) : null}
+          </button>
           <button
             type="button"
             data-testid="toggle-right-panel"
