@@ -1,0 +1,73 @@
+{
+  "path": "/guides/change-audio-speed-and-tempo-without-pitch-shift-online-privately",
+  "routeType": "guides",
+  "slug": "change-audio-speed-and-tempo-without-pitch-shift-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-speed",
+  "ctaLabel": "Open Audio Speed / Tempo Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Timeline Editor",
+  "title": "Change Audio Speed & Tempo Without Pitch Shift Online (No Upload) | ClipSafe",
+  "description": "Speed up or slow down audio playback tempo from 0.25x to 4x without changing voice pitch locally in your browser with 4 curated presets and live projected duration—zero uploads.",
+  "h1": "Change Audio Speed & Tempo Without Pitch Shift Online — 100% Privately",
+  "subtitle": "Accelerate lectures or slow down music with 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, and 2× Double presets—using chained FFmpeg atempo filters with zero uploads.",
+  "directAnswer": "Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your audio or video file, pick one of 4 one-click presets (0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double) or adjust the tempo slider, and export locally. ClipSafe chains FFmpeg atempo filters in WebAssembly to preserve natural voice pitch while copying video streams untouched—zero files ever leave your device.",
+  "sourceFormat": "MP4, MOV, WebM, MP3, WAV, or M4A Audio/Video Track",
+  "targetFormat": "Pitch-Preserved Time-Stretched Audio Output (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Natural Voice Pitch Preservation",
+      "from": "Naive sample-rate speedups that turn speakers into chipmunks or slow drones",
+      "to": "Chained FFmpeg atempo filters keep vocal timbre natural across the entire 0.25× to 4× range"
+    },
+    {
+      "aspect": "One-Click Presets & Projected Duration",
+      "from": "Guessing how long a 45-minute lecture will be after speeding it up",
+      "to": "Click 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double and read the projected output duration immediately in the live status bar"
+    },
+    {
+      "aspect": "100% Private Local Processing",
+      "from": "Uploading private voice memos, meetings, or podcasts to cloud audio converters",
+      "to": "Runs completely offline in your browser via FFmpeg.wasm with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use 1.25× Podcast Fast or 1.5× Study / Lecture for spoken-word clarity without audio artifacts.",
+    "When speeding up video + audio together so picture and sound stay synchronized, use ClipSafe's Speed Change tool or multi-track Timeline Editor (/editor).",
+    "Choose 192 kbps or 320 kbps audio bitrate when time-stretching music or complex acoustic recordings."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your audio or video file locally",
+      "text": "Open /app/audio-speed and load your file. All processing stays inside local browser memory."
+    },
+    {
+      "name": "Select a tempo preset or drag the multiplier slider",
+      "text": "Click 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double, or fine-tune between 0.25× and 4×."
+    },
+    {
+      "name": "Confirm projected output duration and export",
+      "text": "Check the live status readout for tempo profile, projected duration, and audio bitrate, then export immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does changing audio speed change the voice pitch?",
+      "answer": "No. ClipSafe uses chained FFmpeg atempo filters to stretch or compress playback duration while preserving natural vocal pitch."
+    },
+    {
+      "question": "Can I see how long the output file will be before exporting?",
+      "answer": "Yes. The polite live status bar calculates and displays the projected output duration as soon as you load a file and adjust the tempo."
+    },
+    {
+      "question": "Are my voice memos or lectures uploaded to any server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm entirely on your device with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-speed",
+    "/editor",
+    "/guides/fix-audio-video-sync-delay-in-video-online-privately",
+    "/guides/shift-audio-pitch-up-or-down-online-privately"
+  ]
+}

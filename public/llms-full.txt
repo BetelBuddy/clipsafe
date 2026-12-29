@@ -662,6 +662,22 @@ Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your video, cho
 URL: https://clipsafe-edit.vercel.app/guides/add-fade-in-and-fade-out-to-video-online-privately
 Open ClipSafe's Fade In / Out tool (/app/fade), drop your video, select one of 4 accessible presets (Quick Black 0.5s, Cinema Black 1.5s, White Flash 1.0s, or Fade Out Only 2.0s), and export locally. ClipSafe synchronizes visual and audio fades automatically via FFmpeg WebAssembly with zero cloud uploads.
 
+### Clear All Audio Fades & Reset All Clip Volumes in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and choose Clear All Audio Fades or Reset All Clip Volumes. Each bulk action updates every matching unlocked clip in a single undoable snapshot, skips locked tracks automatically, and announces the updated clip count via a polite live region.
+
+### Select All Muted & Zero-Volume Clips Across Your Timeline in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-muted-clips-in-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Muted Clips. ClipSafe selects every unlocked clip that is explicitly muted or set to 0% volume in chronological timeline order, skips locked tracks automatically, keeps your undo stack clean, and announces the selected count via a polite live region.
+
+### Change Audio Speed & Tempo Without Pitch Shift Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/change-audio-speed-and-tempo-without-pitch-shift-online-privately
+Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your audio or video file, pick one of 4 one-click presets (0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double) or adjust the tempo slider, and export locally. ClipSafe chains FFmpeg atempo filters in WebAssembly to preserve natural voice pitch while copying video streams untouched—zero files ever leave your device.
+
+### Invert Video Colors & Apply Film Negative Effects Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/invert-video-colors-negative-effect-online-privately
+Open ClipSafe's Invert / Negative tool (/app/invert), drop your video, choose one of 4 one-click presets (Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative) or adjust the mode and contrast slider, preview the effect in real time, and export locally via FFmpeg WebAssembly—zero files ever leave your device.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

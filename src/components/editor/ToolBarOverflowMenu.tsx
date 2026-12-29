@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasFilteredUnlockedClip, hasMutedUnlockedClip, hasMutedOrZeroVolumeUnlockedClip, hasAudioFadeUnlockedClip, hasModifiedClipVolumeUnlocked, hasColorLabeledUnlockedClip, hasTransitionUnlockedClip, hasModifiedTransformUnlockedClip, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, clearAllClipFilters, selectClipsWithFilters, unmuteAllClips, selectMutedClips, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -105,6 +105,24 @@ export function ToolBarOverflowMenu({
           (c) => !lockedIds.has(c.trackId) && c.muted === true,
         );
       })(),
+      hasMutedOrZeroVolumeUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && (c.muted === true || c.volume === 0),
+        );
+      })(),
+      hasAudioFadeUnlockedClip: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && ((c.fadeIn ?? 0) > 0 || (c.fadeOut ?? 0) > 0),
+        );
+      })(),
+      hasModifiedClipVolumeUnlocked: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && (c.volume ?? 1) !== 1,
+        );
+      })(),
       hasColorLabeledUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some(
@@ -139,6 +157,9 @@ export function ToolBarOverflowMenu({
       clearAllClipFilters: s.clearAllClipFilters,
       selectClipsWithFilters: s.selectClipsWithFilters,
       unmuteAllClips: s.unmuteAllClips,
+      selectMutedClips: s.selectMutedClips,
+      clearAllAudioFades: s.clearAllAudioFades,
+      resetAllClipVolumes: s.resetAllClipVolumes,
       clearAllClipColorLabels: s.clearAllClipColorLabels,
       clearAllTransitions: s.clearAllTransitions,
       resetAllClipTransforms: s.resetAllClipTransforms,
@@ -331,10 +352,28 @@ export function ToolBarOverflowMenu({
           Clear All Clip Filters
         </DropdownMenuItem>
       )}
+      {hasMutedOrZeroVolumeUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectMutedClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Muted Clips
+        </DropdownMenuItem>
+      )}
       {hasMutedUnlockedClip && (
         <DropdownMenuItem onSelect={() => unmuteAllClips()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Unmute All Clips
+        </DropdownMenuItem>
+      )}
+      {hasAudioFadeUnlockedClip && (
+        <DropdownMenuItem onSelect={() => clearAllAudioFades()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Audio Fades
+        </DropdownMenuItem>
+      )}
+      {hasModifiedClipVolumeUnlocked && (
+        <DropdownMenuItem onSelect={() => resetAllClipVolumes()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Volumes
         </DropdownMenuItem>
       )}
       {hasColorLabeledUnlockedClip && (

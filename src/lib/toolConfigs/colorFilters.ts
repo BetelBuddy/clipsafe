@@ -543,6 +543,26 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Classic Negative', values: { mode: 'all', contrast: 1.0 } },
+      { label: 'High-Contrast Negative', values: { mode: 'all', contrast: 1.4 } },
+      { label: 'X-Ray Monochrome', values: { mode: 'gray', contrast: 1.25 } },
+      { label: 'Soft Film Negative', values: { mode: 'all', contrast: 0.85 } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');
+      const contrast = clampNum(p.contrast, 1.0, 0.6, 1.8, 2);
+      const modeLabel = mode === 'gray' ? 'Grayscale Negative' : 'Full Color Negative';
+      const profile =
+        mode === 'gray'
+          ? 'X-Ray Monochrome'
+          : contrast >= 1.3
+            ? 'High-Contrast Negative'
+            : contrast <= 0.9
+              ? 'Soft Film Negative'
+              : 'Classic Negative';
+      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}×`;
+    },
     getPreviewStyle: (p) => ({
       filter: `${p.mode === 'gray' ? 'grayscale(1) ' : ''}invert(1) contrast(${clampNum(p.contrast, 1.0, 0.6, 1.8, 2)})`,
     }),

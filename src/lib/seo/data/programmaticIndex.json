@@ -1450,5 +1450,49 @@
     "subtitle": "Polish video openings and endings with Quick Black (0.5s), Cinema Black (1.5s), White Flash (1.0s), and Fade Out Only (2.0s) presets—complete with synced audio fades and zero uploads.",
     "sourceFormat": "Abruptly Starting or Ending MP4, MOV, WebM, or MKV Video",
     "targetFormat": "Polished Video with Smooth Visual & Synced Audio Fades (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+    "routeType": "guides",
+    "slug": "clear-all-audio-fades-and-reset-clip-volumes-browser-video-editor",
+    "title": "Clear All Audio Fades & Reset Clip Volumes in Browser Editor | ClipSafe",
+    "description": "Remove audio fade-ins/fade-outs or reset every unlocked clip's volume back to 100% in a single undoable click inside ClipSafe—skipping locked tracks with zero uploads.",
+    "h1": "Clear All Audio Fades & Reset All Clip Volumes in One Click",
+    "subtitle": "Clean up rough-cut audio fades and inconsistent per-clip gain tweaks across multi-track timelines in a single undoable snapshot while keeping locked tracks completely untouched—100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Audio Fades or Uneven Clip Volumes",
+    "targetFormat": "Clean 100% Unity-Gain Sequence Ready for Final Mixing (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-muted-clips-in-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-muted-clips-in-browser-video-editor",
+    "title": "Select All Muted & Zero-Volume Clips in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked muted or 0% volume timeline clip in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+    "h1": "Select All Muted & Zero-Volume Clips Across Your Timeline in One Click",
+    "subtitle": "Instantly audit muted B-roll or zero-volume dialogue clips across multi-track timelines in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Muted or 0%-Volume Clips",
+    "targetFormat": "Chronological Selection of Silent Clips Ready for Bulk Audit or Unmute (Zero Uploads)"
+  },
+  {
+    "path": "/guides/change-audio-speed-and-tempo-without-pitch-shift-online-privately",
+    "routeType": "guides",
+    "slug": "change-audio-speed-and-tempo-without-pitch-shift-online-privately",
+    "title": "Change Audio Speed & Tempo Without Pitch Shift Online (No Upload) | ClipSafe",
+    "description": "Speed up or slow down audio playback tempo from 0.25x to 4x without changing voice pitch locally in your browser with 4 curated presets and live projected duration—zero uploads.",
+    "h1": "Change Audio Speed & Tempo Without Pitch Shift Online — 100% Privately",
+    "subtitle": "Accelerate lectures or slow down music with 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, and 2× Double presets—using chained FFmpeg atempo filters with zero uploads.",
+    "sourceFormat": "MP4, MOV, WebM, MP3, WAV, or M4A Audio/Video Track",
+    "targetFormat": "Pitch-Preserved Time-Stretched Audio Output (Zero Uploads)"
+  },
+  {
+    "path": "/guides/invert-video-colors-negative-effect-online-privately",
+    "routeType": "guides",
+    "slug": "invert-video-colors-negative-effect-online-privately",
+    "title": "Invert Video Colors & Film Negative Effect Online (No Upload) | ClipSafe",
+    "description": "Invert video RGB colors or create a grayscale X-ray film negative effect locally in your browser with 4 curated presets, real-time preview, and live readout—zero uploads.",
+    "h1": "Invert Video Colors & Apply Film Negative Effects Online — 100% Privately",
+    "subtitle": "Transform footage with Classic Negative, High-Contrast Negative, X-Ray Monochrome, and Soft Film Negative presets—complete with live preview and zero cloud uploads.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Inverted Full-Color or X-Ray Monochrome Negative Video (Zero Uploads)"
   }
 ]

@@ -312,8 +312,29 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
     presets: [
       { label: '0.5× Half Speed', values: { tempo: 0.5 } },
       { label: '1.25× Podcast Fast', values: { tempo: 1.25 } },
+      { label: '1.5× Study / Lecture', values: { tempo: 1.5 } },
       { label: '2× Double', values: { tempo: 2 } },
     ],
+    getLiveStatus: (p, ctx) => {
+      const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);
+      const bitrate = safeBitrate(p.bitrate);
+      const tempoLabel = `${Number(tempo.toFixed(2))}×`;
+      const profile =
+        Math.abs(tempo - 1) < 0.01
+          ? 'Original Tempo'
+          : tempo < 1
+            ? 'Half Speed / Slow'
+            : tempo <= 1.35
+              ? 'Podcast Fast'
+              : tempo <= 1.75
+                ? 'Study / Lecture'
+                : 'Double / Fast';
+      const durationNote =
+        ctx?.duration && ctx.duration > 0
+          ? ` · Output: ~${(ctx.duration / tempo).toFixed(1)}s (from ${ctx.duration.toFixed(1)}s)`
+          : '';
+      return `Tempo: ${tempoLabel} (${profile}) · Pitch Preserved${durationNote} · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);
       return safeAudioArgs(buildAtempoChain(tempo), p, ext, 'audio_speed');
