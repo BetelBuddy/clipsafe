@@ -472,6 +472,36 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'enhance', label: 'Boost Thumbnail Pop', type: 'toggle', defaultValue: true },
     ],
+    presets: [
+      { label: 'YouTube HD (16:9)', values: { resolution: '1280x720', format: 'jpg', enhance: true } },
+      { label: 'Full HD 1080p PNG', values: { resolution: '1920x1080', format: 'png', enhance: true } },
+      { label: 'Reels / Shorts (9:16)', values: { resolution: '1080x1920', format: 'jpg', enhance: true } },
+      { label: 'Square Post (1:1)', values: { resolution: '1080x1080', format: 'jpg', enhance: false } },
+    ],
+    getLiveStatus: (p) => {
+      const res = sanitizeOption(
+        p.resolution,
+        ['1280x720', '1920x1080', '1080x1080', '1080x1920', 'original'] as const,
+        '1280x720',
+      );
+      const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
+      const t = clampNum(p.time, 1, 0, 3600, 1);
+      const resLabels = new Map<string, string>([
+        ['1280x720', '1280×720 HD'],
+        ['1920x1080', '1920×1080 Full HD'],
+        ['1080x1080', '1080×1080 Square'],
+        ['1080x1920', '1080×1920 Vertical'],
+        ['original', 'Original Resolution'],
+      ]);
+      const fmtLabels = new Map<string, string>([
+        ['jpg', 'JPEG'],
+        ['png', 'Lossless PNG'],
+      ]);
+      const resLabel = resLabels.get(res) ?? '1280×720 HD';
+      const fmtLabel = fmtLabels.get(ext) ?? 'JPEG';
+      const popLabel = p.enhance ? 'Pop Enhance On' : 'Natural Frame';
+      return `Social Thumbnail · ${resLabel} · ${fmtLabel} @ ${t.toFixed(1)}s · ${popLabel}`;
+    },
     validate: (p) => (Number(p.time) < 0 ? 'Timestamp cannot be negative.' : null),
     buildArgs: (p) => {
       const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');

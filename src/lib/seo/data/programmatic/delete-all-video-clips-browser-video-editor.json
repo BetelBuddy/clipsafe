@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-all-video-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-all-video-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-all-audio-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Audio Clips Guide",
+  "title": "Delete All Video Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove all unlocked video clips in one undoable snapshot while preserving audio beds, text titles, images, and locked tracks—recalculating duration locally.",
+  "h1": "Delete All Video Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Reusing a proven podcast intro, music bed, and caption template with brand-new footage? Clear every unlocked video clip in a single undoable snapshot while keeping audio, text, images, and locked tracks intact.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), lock any video track you want to preserve, open the Editor Tools overflow menu, and click Delete Video Clips (N). ClipSafe deletes every unlocked clip with type 'video' in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline Template with Old Video Footage, Narration, Music & Captions",
+  "targetFormat": "Clean Audio/Title/Image Template Ready for Fresh Video Clips with Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Old B-Roll from a Template",
+      "from": "Manually selecting and deleting dozens of video clips while dodging captions and narration",
+      "to": "One-click Delete Video Clips (N) with live unlocked count in Editor Tools"
+    },
+    {
+      "aspect": "Preserving Non-Video Layers & Locked Tracks",
+      "from": "Accidentally wiping out synced voiceovers, lower thirds, or locked hero shots",
+      "to": "Strictly deletes unlocked 'video' clips while keeping audio, image, text, and locked tracks untouched"
+    },
+    {
+      "aspect": "Undo & Redo Safety",
+      "from": "Pressing Undo dozens of times to recover removed shots",
+      "to": "Single undoable snapshot restoring exact clips, selection, and timeline duration"
+    }
+  ],
+  "pitfalls": [
+    "Only unlocked clips with type 'video' are deleted—audio clips, text overlays, still images, and clips on locked tracks are preserved.",
+    "Lock any hero video track before running Delete Video Clips (N) if you only want to clear unlocked B-roll lanes.",
+    "If no unlocked video clips exist, the menu item hides automatically and removeVideoClips() cleanly no-ops returning 0 without pushing undo history."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any video tracks you want to keep",
+      "text": "In ClipSafe Editor (/editor), toggle the Lock button on any video track containing clips you want protected."
+    },
+    {
+      "name": "Click Delete Video Clips (N) in Editor Tools",
+      "text": "Open the Editor Tools overflow menu and select Delete Video Clips (N) to remove all unlocked video clips in one atomic snapshot."
+    },
+    {
+      "name": "Undo anytime with Ctrl/Cmd+Z",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted video clip, your previous selection, and exact timeline duration in a single step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Video Clips remove my audio, image, or text clips?",
+      "answer": "No. It strictly removes unlocked clips with type 'video', leaving audio, image, and text clips intact."
+    },
+    {
+      "question": "Can I undo Delete Video Clips in a single step?",
+      "answer": "Yes. All unlocked video clips are removed inside a single history snapshot, so Undo/Redo restores exact clips, selection, and timeline duration."
+    },
+    {
+      "question": "Does ClipSafe upload my project or footage?",
+      "answer": "Never. All timeline operations and video rendering happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+    "/guides/delete-all-audio-clips-browser-video-editor",
+    "/guides/delete-all-image-clips-browser-video-editor"
+  ]
+}

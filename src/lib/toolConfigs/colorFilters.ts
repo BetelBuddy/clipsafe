@@ -726,6 +726,31 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Vintage Film Look', values: { preset: 'vintage', saturation: 0.9 } },
+      { label: 'Cinematic Punch', values: { preset: 'strong_contrast', saturation: 1.15 } },
+      { label: 'Cross-Process Pop', values: { preset: 'cross_process', saturation: 1.25 } },
+      { label: 'Bright Airy Lift', values: { preset: 'lighter', saturation: 1.05 } },
+    ],
+    getLiveStatus: (p) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['vintage', 'strong_contrast', 'medium_contrast', 'cross_process', 'lighter', 'darker', 'linear_contrast'] as const,
+        'vintage',
+      );
+      const sat = clampNum(p.saturation, 1.0, 0.2, 2, 2);
+      const presetLabels = new Map<string, string>([
+        ['vintage', 'Vintage Film'],
+        ['strong_contrast', 'Strong Contrast'],
+        ['medium_contrast', 'Medium Contrast'],
+        ['cross_process', 'Cross Process'],
+        ['lighter', 'Lighter Lift'],
+        ['darker', 'Darker Mood'],
+        ['linear_contrast', 'Linear Contrast'],
+      ]);
+      const presetLabel = presetLabels.get(preset) ?? 'Vintage Film';
+      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}×`;
+    },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(
         p.preset,

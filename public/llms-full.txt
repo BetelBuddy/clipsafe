@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 412 static SEO/AEO routes (203 tools across 15 categories + 200 local workflow guides)
+Prerendered Coverage: 416 static SEO/AEO routes (203 tools across 15 categories + 204 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -934,6 +934,22 @@ Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video l
 ### Turn Video Into an Oil Painting Effect Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/turn-video-into-oil-painting-effect-online-privately
 Open ClipSafe's Oil Paint tool (/app/oil-paint), load your video locally, pick one of 4 curated presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold), and export directly in your browser via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Select Unfiltered & Transition-Free Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-unfiltered-and-transition-free-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unfiltered Clips (N) to highlight every unlocked clip with no color/effect filters, or Select Clips Without Transitions (N) to highlight every unlocked clip lacking both transitionIn and transitionOut. Both actions sort deterministically by track order, timeline start, and clip ID, skip locked tracks, emit polite screen-reader announcements, and never pollute your Undo stack.
+
+### Delete All Video Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-all-video-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), lock any video track you want to preserve, open the Editor Tools overflow menu, and click Delete Video Clips (N). ClipSafe deletes every unlocked clip with type 'video' in a single undoable history snapshot, cleans up selection, recalculates timeline duration, and lets you restore exact clips, selection, and duration with one Ctrl/Cmd+Z—100% locally in your browser.
+
+### Generate YouTube, Reels & Square Video Thumbnails Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/generate-youtube-reels-video-thumbnail-online-privately
+Open ClipSafe's Social Thumbnail Generator (/app/thumbnail-generator), drop your MP4, MOV, or WebM video, enter the exact capture timestamp, and click one of the 4 accessible presets—YouTube HD (16:9), Full HD 1080p PNG, Reels / Shorts (9:16), or Square Post (1:1). A polite live status readout shows your resolution, image format, timestamp, and pop-enhance state, and FFmpeg.wasm exports the crisp thumbnail locally with zero uploads and zero watermarks.
+
+### Apply Cinematic Tone Curves Color Grading to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/apply-cinematic-tone-curves-color-grading-video-online-privately
+Open ClipSafe's Tone Curves tool (/app/curves), drop your video, and click one of 4 curated aria-pressed presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—then fine-tune the Saturation slider (0.2×–2.0×) while watching the polite live status readout. ClipSafe runs FFmpeg's curves and eq filters 100% locally in your browser with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

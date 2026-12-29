@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-unfiltered-and-transition-free-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-overlapping-and-default-transform-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Overlapping & Default-Transform Guide",
+  "title": "Select Unfiltered & Transition-Free Clips in Browser Video Editor | ClipSafe",
+  "description": "Find every unlocked clip without color filters or without transitions in one click to batch-apply grades or transitions—locked-track safe with zero undo clutter.",
+  "h1": "Select Unfiltered & Transition-Free Clips in Your Browser Video Editor",
+  "subtitle": "Finished grading most of your timeline or adding crossfades between scenes, but missed a few shots? Highlight every unlocked unfiltered clip or transition-free clip in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Unfiltered Clips (N) to highlight every unlocked clip with no color/effect filters, or Select Clips Without Transitions (N) to highlight every unlocked clip lacking both transitionIn and transitionOut. Both actions sort deterministically by track order, timeline start, and clip ID, skip locked tracks, emit polite screen-reader announcements, and never pollute your Undo stack.",
+  "sourceFormat": "Multi-Track Timeline with Partially Graded Shots & Unfinished Scene Cuts",
+  "targetFormat": "Clean Batch Selection Ready for Consistent Color Grading or Transitions (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Ungraded B-Roll",
+      "from": "Clicking through dozens of timeline clips one by one to inspect the Filters panel",
+      "to": "One-click Select Unfiltered Clips (N) with live unlocked count in Editor Tools"
+    },
+    {
+      "aspect": "Spotting Hard Cuts Without Transitions",
+      "from": "Scrubbing every edit point to verify where dissolve or wipe transitions were missed",
+      "to": "One-click Select Clips Without Transitions (N) matching the exact complement of clips with transitions"
+    },
+    {
+      "aspect": "Undo Stack & Locked Track Safety",
+      "from": "Accidental selection of locked reference tracks or extra undo entries",
+      "to": "Strictly skips locked tracks and updates selection without pushing undo snapshots"
+    }
+  ],
+  "pitfalls": [
+    "Locked tracks are always skipped so protected reference or master layers are never included in bulk selections.",
+    "Clips with transitionIn or transitionOut set to 'none' or empty are treated as transition-free—matching the exact negation of Select Clips with Transitions.",
+    "If every unlocked clip already has a filter or transition, the corresponding menu item hides automatically and the action cleanly no-ops returning 0."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any tracks you want to exclude",
+      "text": "In ClipSafe Editor (/editor), toggle the Lock button on any audio, text, or reference track you do not want selected."
+    },
+    {
+      "name": "Choose Select Unfiltered Clips (N) or Select Clips Without Transitions (N)",
+      "text": "Open the Editor Tools overflow menu and pick either selection action to highlight all matching unlocked clips in deterministic timeline order."
+    },
+    {
+      "name": "Apply batch filters or transitions in the Inspector",
+      "text": "Use Paste Clip Attributes or the Inspector controls to bring the remaining unfiltered or transition-free shots in line with the rest of your cut."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Unfiltered Clips or Select Clips Without Transitions add an Undo entry?",
+      "answer": "No. Both are pure selection actions that update selection and polite live announcements without modifying timeline data or pushing an undo snapshot."
+    },
+    {
+      "question": "How are selected clips ordered?",
+      "answer": "Matching unlocked clips are deterministically sorted by track index, timeline start time, and clip ID."
+    },
+    {
+      "question": "Does ClipSafe upload my project or media?",
+      "answer": "Never. All timeline inspection, editing, and FFmpeg WebAssembly rendering run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-all-video-clips-browser-video-editor",
+    "/guides/select-overlapping-and-default-transform-clips-browser-video-editor",
+    "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately"
+  ]
+}

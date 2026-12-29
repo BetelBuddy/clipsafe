@@ -2198,5 +2198,49 @@
     "subtitle": "Style music videos, travel reels, and creative shorts with FFmpeg brushstroke smoothing and rich pigment boosts using 4 curated presets—zero uploads and zero watermarks.",
     "sourceFormat": "Standard MP4, WebM, or MOV Video Clip (Music Video, Travel Reel, Portrait, or B-Roll)",
     "targetFormat": "Painterly Oil-Canvas Video with Rich Pigment & Crisp Brushstroke Detail (100% Local)"
+  },
+  {
+    "path": "/guides/select-unfiltered-and-transition-free-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-unfiltered-and-transition-free-clips-browser-video-editor",
+    "title": "Select Unfiltered & Transition-Free Clips in Browser Video Editor | ClipSafe",
+    "description": "Find every unlocked clip without color filters or without transitions in one click to batch-apply grades or transitions—locked-track safe with zero undo clutter.",
+    "h1": "Select Unfiltered & Transition-Free Clips in Your Browser Video Editor",
+    "subtitle": "Finished grading most of your timeline or adding crossfades between scenes, but missed a few shots? Highlight every unlocked unfiltered clip or transition-free clip in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline with Partially Graded Shots & Unfinished Scene Cuts",
+    "targetFormat": "Clean Batch Selection Ready for Consistent Color Grading or Transitions (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-all-video-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-all-video-clips-browser-video-editor",
+    "title": "Delete All Video Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove all unlocked video clips in one undoable snapshot while preserving audio beds, text titles, images, and locked tracks—recalculating duration locally.",
+    "h1": "Delete All Video Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Reusing a proven podcast intro, music bed, and caption template with brand-new footage? Clear every unlocked video clip in a single undoable snapshot while keeping audio, text, images, and locked tracks intact.",
+    "sourceFormat": "Multi-Track Timeline Template with Old Video Footage, Narration, Music & Captions",
+    "targetFormat": "Clean Audio/Title/Image Template Ready for Fresh Video Clips with Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/generate-youtube-reels-video-thumbnail-online-privately",
+    "routeType": "guides",
+    "slug": "generate-youtube-reels-video-thumbnail-online-privately",
+    "title": "Generate YouTube & Reels Video Thumbnails Online Privately | ClipSafe",
+    "description": "Capture crisp YouTube HD (16:9), Full HD 1080p PNG, Reels/Shorts (9:16), or Square (1:1) thumbnails from any video timestamp in your browser—4 presets, zero uploads.",
+    "h1": "Generate YouTube, Reels & Square Video Thumbnails Online — 100% Privately",
+    "subtitle": "Pick any frame from your video and export platform-ready thumbnails with 4 one-click presets (YouTube HD 16:9, Full HD 1080p PNG, Reels/Shorts 9:16, Square Post 1:1) and optional contrast/sharpness pop—without uploading unreleased videos.",
+    "sourceFormat": "Any MP4, MOV, WebM, or MKV Video File (YouTube Draft, Reel, Short, or Podcast Episode)",
+    "targetFormat": "Platform-Sized JPEG or Lossless PNG Thumbnail (1280×720, 1920×1080, 1080×1920, or 1080×1080 — 100% Local)"
+  },
+  {
+    "path": "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+    "routeType": "guides",
+    "slug": "apply-cinematic-tone-curves-color-grading-video-online-privately",
+    "title": "Apply Cinematic Tone Curves Color Grading to Video Online Privately | ClipSafe",
+    "description": "Grade video with studio FFmpeg tone curves—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift—and live saturation readouts 100% locally.",
+    "h1": "Apply Cinematic Tone Curves Color Grading to Video Online — 100% Privately",
+    "subtitle": "Shape shadows, midtones, and highlights in seconds using FFmpeg studio tone curves and 4 curated presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) — zero uploads and zero watermarks.",
+    "sourceFormat": "Flat, Log-Like, or Unstyled MP4, MOV, or WebM Video Footage",
+    "targetFormat": "Studio Tone-Curve Color-Graded Video with Custom Saturation (100% Local)"
   }
 ]
