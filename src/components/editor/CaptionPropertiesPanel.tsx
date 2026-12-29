@@ -1,4 +1,9 @@
 import { type CaptionStyle, DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
+import {
+  buildCaptionOverlayStyles,
+  CAPTION_STYLE_PRESETS,
+  type CaptionStylePresetId,
+} from '@/lib/captionStyleEngine';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,7 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { X, RotateCcw, Type, Palette, Move, Sparkles } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 interface Props {
   style: CaptionStyle;
@@ -50,7 +55,18 @@ type Section = 'typography' | 'colors' | 'position' | 'effects';
 export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
   const baseId = useId();
   const [activeSection, setActiveSection] = useState<Section>('typography');
+  const [activeBurnInPresetId, setActiveBurnInPresetId] =
+    useState<CaptionStylePresetId>('hormozi-bold-pop');
   const update = (partial: Partial<CaptionStyle>) => onChange({ ...style, ...partial });
+
+  const burnInOverlaySpec = useMemo(
+    () =>
+      buildCaptionOverlayStyles(activeBurnInPresetId, {
+        fontSizePx: style.fontSize,
+        activeWordColor: style.activeWordColor,
+      }),
+    [activeBurnInPresetId, style.fontSize, style.activeWordColor],
+  );
 
   const sections: { id: Section; label: string; icon: React.ReactNode }[] = [
     { id: 'typography', label: 'Type', icon: <Type className="w-3 h-3" /> },
@@ -72,6 +88,51 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
         <IconButton variant="ghost" className="h-5 w-5" onClick={onClose} aria-label="Close caption properties">
           <X className="w-3 h-3" aria-hidden="true" />
         </IconButton>
+      </div>
+
+      {/* Burn-In Karaoke Caption Style Engine */}
+      <div className="border-b border-border px-2 py-1.5 space-y-1.5">
+        <div className="text-3xs font-medium text-muted-foreground">Burn-In Caption Style</div>
+        <div
+          role="group"
+          aria-label="Burn-In Caption Style Presets"
+          className="grid grid-cols-2 gap-1"
+        >
+          {CAPTION_STYLE_PRESETS.map((preset) => {
+            const pressed = activeBurnInPresetId === preset.id;
+            return (
+              <Button
+                key={preset.id}
+                type="button"
+                variant={pressed ? 'default' : 'outline'}
+                size="sm"
+                data-testid={`caption-burnin-preset-${preset.id}`}
+                aria-pressed={pressed}
+                title={preset.description}
+                className="h-6 text-3xs px-2 justify-start truncate"
+                onClick={() => {
+                  setActiveBurnInPresetId(preset.id);
+                  update(preset.stylePatch);
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-2 rounded-full mr-1.5 shrink-0 border border-border"
+                  style={{ backgroundColor: preset.activeWordColor }}
+                />
+                <span className="truncate">{preset.name}</span>
+              </Button>
+            );
+          })}
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="caption-burnin-status"
+          className="text-3xs font-mono text-muted-foreground truncate"
+        >
+          {burnInOverlaySpec.summary}
+        </div>
       </div>
 
       {/* Presets */}

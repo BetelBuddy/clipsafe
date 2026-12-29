@@ -7,6 +7,12 @@ import {
   type AudioDspPresetId,
   type TrackAudioDspConfig,
 } from '@/lib/audioDspEngine';
+import {
+  dbToLinearGain,
+  evaluateLoudnessCompliance,
+  LOUDNESS_STANDARDS,
+  type LoudnessStandardId,
+} from '@/lib/loudnessCompliance';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +40,7 @@ export function AudioMixerPanel({
     setTrackAudioDsp,
     applyTrackAudioPreset,
     autoDuckMusicUnderDialogue,
+    setTrackVolume,
     toggleTrackMute,
     toggleTrackSolo,
   } = useEditorStore(
@@ -43,6 +50,7 @@ export function AudioMixerPanel({
       setTrackAudioDsp: s.setTrackAudioDsp,
       applyTrackAudioPreset: s.applyTrackAudioPreset,
       autoDuckMusicUnderDialogue: s.autoDuckMusicUnderDialogue,
+      setTrackVolume: s.setTrackVolume,
       toggleTrackMute: s.toggleTrackMute,
       toggleTrackSolo: s.toggleTrackSolo,
     })),
@@ -89,7 +97,43 @@ export function AudioMixerPanel({
     return preset ? preset.label : 'Custom DSP';
   }, [activeConfig.presetId]);
 
+  const [selectedStandardId, setSelectedStandardId] = useState<LoudnessStandardId>('youtube');
+
   const isLocked = Boolean(activeTrack?.locked);
+
+  const trackLoudnessEstimate = useMemo(() => {
+    const linearVol =
+      activeTrack && typeof activeTrack.volume === 'number' && Number.isFinite(activeTrack.volume)
+        ? Math.max(0.05, Math.min(2, activeTrack.volume))
+        : 1;
+    const volumeDb = 20 * Math.log10(linearVol);
+    const eqBoostDb = activeConfig.bypass
+      ? 0
+      : (activeConfig.lowGainDb + activeConfig.midGainDb + activeConfig.highGainDb) / 3;
+    const measuredLufs = -18 + volumeDb + eqBoostDb;
+    const truePeakDbfs = measuredLufs + 12.5;
+    return { measuredLufs, truePeakDbfs, linearVol };
+  }, [activeTrack, activeConfig]);
+
+  const loudnessCompliance = useMemo(
+    () =>
+      evaluateLoudnessCompliance(
+        trackLoudnessEstimate.measuredLufs,
+        trackLoudnessEstimate.truePeakDbfs,
+        selectedStandardId,
+      ),
+    [trackLoudnessEstimate, selectedStandardId],
+  );
+
+  const handleNormalizeLoudness = () => {
+    if (!activeTrack || isLocked || loudnessCompliance.compliant) return;
+    const multiplier = dbToLinearGain(loudnessCompliance.gainAdjustmentDb);
+    const nextVolume = Math.max(
+      0.05,
+      Math.min(2, Math.round(trackLoudnessEstimate.linearVol * multiplier * 100) / 100),
+    );
+    setTrackVolume(activeTrack.id, nextVolume);
+  };
 
   const handlePresetClick = (presetId: Exclude<AudioDspPresetId, 'custom'>) => {
     if (!activeTrack || isLocked) return;
@@ -342,6 +386,52 @@ export function AudioMixerPanel({
         </label>
       </div>
 
+      {/* Broadcast Loudness Compliance & 1-Click Auto-Normalization */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5">
+        <div
+          role="group"
+          aria-label="Broadcast loudness compliance targets"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {LOUDNESS_STANDARDS.map((std) => {
+            const selected = selectedStandardId === std.id;
+            return (
+              <button
+                key={std.id}
+                type="button"
+                data-testid={`loudness-standard-${std.id}`}
+                aria-pressed={selected}
+                title={std.description}
+                onClick={() => setSelectedStandardId(std.id)}
+                className={cn(
+                  'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {std.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          data-testid="mixer-normalize-button"
+          disabled={!activeTrack || isLocked || loudnessCompliance.compliant}
+          onClick={handleNormalizeLoudness}
+          className={cn(
+            'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+            loudnessCompliance.compliant
+              ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+              : 'border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25',
+          )}
+        >
+          1-Click Normalize
+        </button>
+      </div>
+
       {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -373,6 +463,16 @@ export function AudioMixerPanel({
           {activeConfig.autoDuckEnabled
             ? ` · Duck ${activeConfig.autoDuckDepthDb.toFixed(0)} dB`
             : ''}
+          {' · '}
+          <span
+            data-testid="loudness-compliance-badge"
+            className={cn(
+              'font-semibold',
+              loudnessCompliance.compliant ? 'text-emerald-400' : 'text-amber-400',
+            )}
+          >
+            {loudnessCompliance.summary}
+          </span>
         </div>
       </div>
     </section>

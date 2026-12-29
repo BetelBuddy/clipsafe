@@ -682,6 +682,32 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Hormozi Yellow Pop', values: { wordDur: 0.4, size: 64, position: 'center', activeColor: '#facc15', crf: 20 } },
+      { label: 'Neon Cyan Shorts', values: { wordDur: 0.5, size: 58, position: 'bottom-center', activeColor: '#22d3ee', crf: 20 } },
+      { label: 'Broadcast Sky Bar', values: { wordDur: 0.7, size: 44, position: 'bottom-center', activeColor: '#38bdf8', crf: 18 } },
+      { label: 'Slow Lyric Ballad', values: { wordDur: 1.2, size: 52, position: 'bottom-center', activeColor: '#fde68a', crf: 21 } },
+    ],
+    getLiveStatus: (p) => {
+      const words = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
+      const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
+      const sz = Math.round(sanitizeNumber(p.size, 56, 24, 120));
+      const color = sanitizeColor(String(p.activeColor), '#facc15').replace(/^0x/i, '#');
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top Left'],
+        ['top-center', 'Top Center'],
+        ['top-right', 'Top Right'],
+        ['center-left', 'Center Left'],
+        ['center', 'Center'],
+        ['center-right', 'Center Right'],
+        ['bottom-left', 'Bottom Left'],
+        ['bottom-center', 'Bottom Center'],
+        ['bottom-right', 'Bottom Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom Center';
+      const totalDur = (words.length * wd).toFixed(1);
+      return `${words.length} ${words.length === 1 ? 'word' : 'words'} · ${wd.toFixed(1)}s/word (${totalDur}s) · ${sz}px · ${posLabel} · Highlight ${color}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter at least one word.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -967,6 +993,24 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'TikTok Viral Bold', values: { style: 'tiktok', size: 58, crf: 20 } },
+      { label: 'YouTube Clean White', values: { style: 'youtube', size: 46, crf: 18 } },
+      { label: 'Broadcast News Bar', values: { style: 'news', size: 40, crf: 18 } },
+      { label: 'Minimal Cinema', values: { style: 'minimal', size: 36, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 20, 110));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const styleLabels: ReadonlyMap<string, string> = new Map([
+        ['tiktok', 'TikTok Bold Yellow (#facc15, UPPERCASE)'],
+        ['youtube', 'YouTube Clean White (#ffffff)'],
+        ['news', 'Broadcast News Bar (Navy Box)'],
+        ['minimal', 'Minimal Cinema (Soft Ivory)'],
+      ]);
+      const styleLabel = styleLabels.get(String(p.style)) ?? 'TikTok Bold Yellow (#facc15, UPPERCASE)';
+      return `${styleLabel} · ${sz}px · CRF ${crf}`;
+    },
     validate: (p, ctx) => {
       if (ctx.hasExtraFile) {
         const cues = parseSRT(ctx.extraFileText || '');
