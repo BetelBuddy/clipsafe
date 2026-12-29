@@ -1127,6 +1127,42 @@ export function PropertiesPanel() {
             <div>
               <Label id={`${baseId}-scale`} className="text-3xs font-normal text-muted-foreground block mb-1">Scale: {Math.round(transform.scale * 100)}%</Label>
               <Slider disabled={isLocked} aria-labelledby={`${baseId}-scale`} aria-valuetext={`${Math.round(transform.scale * 100)}%`} value={[transform.scale * 100]} onValueChange={([v]) => updateClipTransform(clipId, { scale: v / 100 })} min={10} max={300} step={1} />
+              <div
+                role="group"
+                aria-label="Quick scale presets"
+                data-testid="quick-scale-presets"
+                className="flex flex-wrap items-center gap-1 mt-1.5"
+              >
+                {([
+                  { id: 'pip-50', label: '50% PiP', scale: 0.5 },
+                  { id: 'fit-100', label: '100% Fit', scale: 1 },
+                  { id: 'punch-115', label: '115% Punch-In', scale: 1.15 },
+                  { id: 'closeup-130', label: '130% Close-Up', scale: 1.3 },
+                ] as const).map((preset) => {
+                  const isActive = Math.abs(transform.scale - preset.scale) < 0.005;
+                  return (
+                    <Button
+                      key={preset.id}
+                      type="button"
+                      variant={isActive ? 'secondary' : 'outline'}
+                      size="sm"
+                      disabled={isLocked}
+                      aria-pressed={isActive}
+                      data-testid={`scale-preset-${preset.id}`}
+                      onClick={() =>
+                        updateClip(
+                          clipId,
+                          { transform: { ...DEFAULT_CLIP_TRANSFORM, ...transform, scale: preset.scale } },
+                          true,
+                        )
+                      }
+                      className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                    >
+                      {preset.label}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>

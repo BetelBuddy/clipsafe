@@ -106,7 +106,7 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Fade Out Only', value: 'out' },
         { label: 'Both Fade In & Fade Out', value: 'both' },
       ] },
-      { id: 'duration', label: 'Fade Duration', type: 'slider', defaultValue: 2, min: 0.2, max: 10, step: 0.2, unit: 's' },
+      { id: 'duration', label: 'Fade Duration', type: 'slider', defaultValue: 2, min: 0.2, max: 10, step: 0.1, unit: 's' },
       { id: 'curve', label: 'Fade Curve', type: 'select', defaultValue: 'tri', options: [
         { label: 'Linear (Smooth)', value: 'tri' },
         { label: 'Exponential (Natural)', value: 'exp' },
@@ -114,6 +114,27 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       AUDIO_BITRATE_PARAM,
     ],
+    presets: [
+      { label: 'Quick 0.5s', values: { type: 'both', duration: 0.5, curve: 'tri' } },
+      { label: 'Smooth 1.5s', values: { type: 'both', duration: 1.5, curve: 'exp' } },
+      { label: 'Cinematic 3s', values: { type: 'both', duration: 3, curve: 'exp' } },
+      { label: 'Fade Out Only', values: { type: 'out', duration: 2, curve: 'log' } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const d = sanitizeNumber(p.duration, 2, 0.2, 10);
+      const fadeType = ALLOWED_FADE_TYPES.has(String(p.type)) ? String(p.type) : 'both';
+      const curve = ALLOWED_FADE_CURVES.has(String(p.curve)) ? String(p.curve) : 'tri';
+      const modeLabel =
+        fadeType === 'in'
+          ? 'Fade In Only'
+          : fadeType === 'out'
+            ? 'Fade Out Only'
+            : 'Fade In & Out';
+      const curveLabel = curve === 'exp' ? 'Exponential' : curve === 'log' ? 'Logarithmic' : 'Linear';
+      const bitrate = safeBitrate(p.bitrate);
+      const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
+      return `${modeLabel} · ${d}s (${curveLabel} curve)${durationNote} · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const d = sanitizeNumber(p.duration, 2, 0.2, 10);
       const fadeType = ALLOWED_FADE_TYPES.has(String(p.type)) ? String(p.type) : 'both';

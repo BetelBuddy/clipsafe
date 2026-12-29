@@ -26,10 +26,31 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     ],
     presets: [
       { label: 'Soft Focus', values: { type: 'gblur', intensity: 3 } },
-      { label: 'Privacy Heavy', values: { type: 'boxblur', intensity: 18 } },
-      { label: 'Dreamy Glow', values: { type: 'gblur', intensity: 10 } },
-      { label: 'Speed Pan Blur', values: { type: 'hblur', intensity: 14 } },
+      { label: 'Privacy Blur', values: { type: 'gblur', intensity: 12 } },
+      { label: 'Heavy Censorship', values: { type: 'boxblur', intensity: 24 } },
+      { label: 'Background Bokeh', values: { type: 'gblur', intensity: 8 } },
     ],
+    getLiveStatus: (p) => {
+      const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
+      const intensity = clampNum(p.intensity, 6, 1, 30, 1);
+      const algoLabel =
+        type === 'boxblur'
+          ? 'Box Blur'
+          : type === 'hblur'
+            ? 'Horizontal Motion Blur'
+            : type === 'vblur'
+              ? 'Vertical Motion Blur'
+              : 'Gaussian Blur';
+      const strengthTier =
+        intensity <= 4
+          ? 'Soft Focus'
+          : intensity <= 10
+            ? 'Background Bokeh'
+            : intensity <= 18
+              ? 'Privacy Blur'
+              : 'Heavy Censorship';
+      return `${algoLabel} · Strength: ${intensity}px (${strengthTier})`;
+    },
     getPreviewStyle: (p) => ({ filter: `blur(${Math.min(18, clampNum(p.intensity, 6, 1, 30, 1) * 0.6)}px)` }),
     buildArgs: (p, ext) => {
       const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');

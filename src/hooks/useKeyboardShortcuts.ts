@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { findAdjacentChapterTime } from '@/lib/chapters';
+import { findAdjacentClipBoundaryTime } from '@/lib/timelineNavigation';
 import { useSingleCharShortcutsPreference } from '@/lib/shortcutPreferences';
 
 const toolPaths = [
@@ -42,6 +43,8 @@ export const SHORTCUTS = [
   { keys: ['Alt', ', / .'], action: 'Nudge selected clips -/+ 1 second' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
+  { keys: ['↑'], action: 'Jump to previous clip edit boundary' },
+  { keys: ['↓'], action: 'Jump to next clip edit boundary' },
   { keys: ['Alt', '← / →'], action: 'Jump to prev / next chapter (or nudge clip)' },
   { keys: ['Alt', '↑ / ↓'], action: 'Move focused clip across tracks' },
   { keys: ['+'], action: 'Zoom in timeline' },
@@ -85,6 +88,9 @@ export function useKeyboardShortcuts() {
     const isSliderOrOverlay =
       elTarget?.getAttribute('role') === 'slider' ||
       Boolean(elTarget?.closest('[role="slider"], [data-caption-overlay="true"]'));
+    const isDialogMenuOrListbox = Boolean(
+      elTarget?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="menubar"], [role="combobox"]'),
+    );
 
     const ctrl = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
@@ -358,17 +364,41 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Home/End (skip when a slider or overlay handles its own navigation)
+      // Home/End (skip when a slider, overlay, dialog, menu, or listbox handles its own navigation)
       if (e.key === 'Home') {
-        if (isSliderOrOverlay) return;
+        if (isSliderOrOverlay || isDialogMenuOrListbox) return;
         e.preventDefault();
         store.setPlayhead(0);
         return;
       }
       if (e.key === 'End') {
-        if (isSliderOrOverlay) return;
+        if (isSliderOrOverlay || isDialogMenuOrListbox) return;
         e.preventDefault();
         store.setPlayhead(store.duration);
+        return;
+      }
+
+      // ArrowUp / ArrowDown — jump playhead to previous / next clip edit boundary
+      // (Skip modified keys such as Alt+ArrowUp/Down for track movement, sliders, overlays, dialogs/menus/listboxes.)
+      if (
+        !e.altKey &&
+        !ctrl &&
+        !e.shiftKey &&
+        !isSliderOrOverlay &&
+        !isDialogMenuOrListbox &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+      ) {
+        const direction = e.key === 'ArrowUp' ? 'prev' : 'next';
+        const targetTime = findAdjacentClipBoundaryTime(
+          store.clips,
+          store.playhead,
+          direction,
+          store.duration,
+        );
+        if (targetTime !== null) {
+          e.preventDefault();
+          store.setPlayhead(targetTime);
+        }
         return;
       }
 

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser",
+  "routeType": "guides",
+  "slug": "punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Punch-In Zoom",
+  "secondaryCtaPath": "/app/crop",
+  "secondaryCtaLabel": "Open Crop & Reframe Tool",
+  "title": "Punch-In Zoom Jump Cuts for Talking-Head Videos in Browser (Free, No Upload) | ClipSafe",
+  "description": "Hide awkward jump cuts in YouTube talking-head videos with one-click 115% Punch-In, 130% Close-Up, 100% Fit, and 50% PiP scale presets plus ArrowUp/ArrowDown clip boundary shortcuts directly in your browser.",
+  "h1": "Add Punch-In Zoom Jump Cuts to Talking-Head Videos in Your Browser",
+  "subtitle": "Jump between clip edits with ArrowUp / ArrowDown and apply 115% Punch-In or 130% Close-Up scale presets in one click to make talking-head jump cuts feel dynamic—100% locally with zero uploads.",
+  "directAnswer": "ClipSafe lets you add smooth talking-head punch-in jump cuts directly in your browser without uploading your footage: open /editor, press S to split around pauses, jump between clip edit boundaries with ArrowUp / ArrowDown (or Home / End), and click 115% Punch-In or 130% Close-Up in the Inspector Scale section with single-step undo.",
+  "sourceFormat": "Talking-Head MP4, MOV, WebM, or Screen + Webcam Video Recordings",
+  "targetFormat": "Dynamic Multi-Framing MP4 / WebM Export with Clean Jump-Cut Punch-Ins",
+  "comparison": [
+    {
+      "aspect": "Framing Consistency Across Cuts",
+      "from": "Dragging tiny scale sliders manually on every second clip and guessing 114% vs 118%",
+      "to": "Exact one-click 50% PiP, 100% Fit, 115% Punch-In, and 130% Close-Up scale presets with single-step undo"
+    },
+    {
+      "aspect": "Edit-Point Navigation Speed",
+      "from": "Zooming in and scrubbing the timeline with a mouse to find every jump-cut seam",
+      "to": "Pro NLE ArrowUp / ArrowDown clip boundary jump shortcuts plus Home / End timeline navigation"
+    },
+    {
+      "aspect": "Privacy & File Limits",
+      "from": "Uploading multi-gigabyte 4K talking-head A-roll to cloud editors before cutting",
+      "to": "100% local browser preview and FFmpeg.wasm export—your raw camera footage never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Alternate between 100% Fit and 115% Punch-In (or 130% Close-Up for emphasis) on adjacent clips rather than zooming every cut by the exact same amount.",
+    "Use 115% Punch-In on 1080p/4K footage to keep facial details crisp without noticeable upscaling softness.",
+    "Lock your background music or B-roll track before making cuts so only your primary A-roll track is adjusted."
+  ],
+  "howTo": [
+    {
+      "name": "Cut pauses and navigate edit points",
+      "text": "Open /editor, place your talking-head clip on the timeline, split pauses with S (or Auto-Cut Silence), and step between clip boundaries using ArrowUp and ArrowDown."
+    },
+    {
+      "name": "Apply one-click Punch-In or Close-Up presets",
+      "text": "Select every other clip and click 115% Punch-In or 130% Close-Up in the Inspector Transform → Scale row (or 50% PiP for picture-in-picture overlays)."
+    },
+    {
+      "name": "Preview and export locally",
+      "text": "Press Home to jump to 0:00, play back with Space or J/K/L to check pacing, and export your finished MP4 locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How much should I zoom in for a natural talking-head jump cut?",
+      "answer": "115% Punch-In is the sweet spot for subtle YouTube jump cuts that hide edits naturally, while 130% Close-Up works well for emphasizing punchlines or key takeaways."
+    },
+    {
+      "question": "Can I undo a quick scale preset in one step?",
+      "answer": "Yes. Every quick scale preset (50% PiP, 100% Fit, 115% Punch-In, 130% Close-Up) records a single undoable snapshot and respects locked tracks."
+    },
+    {
+      "question": "How do I quickly jump between clip cuts on the timeline?",
+      "answer": "Press ArrowUp to jump to the previous clip boundary, ArrowDown to jump to the next clip boundary, Home to jump to the start (0:00), and End to jump to the end of your project."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/ripple-trim-and-cut-video-with-keyboard-shortcuts",
+    "/guides/nudge-and-sync-video-audio-clips-frame-by-frame",
+    "/guides/crop-and-zoom-video-in-browser-free"
+  ]
+}

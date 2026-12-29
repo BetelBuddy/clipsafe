@@ -1010,5 +1010,49 @@
     "subtitle": "Transcode OGG Vorbis, FLAC lossless audio, or OGV video into universal MP3, 48 kHz WAV, or H.264 MP4 completely offline with zero file-size upload limits.",
     "sourceFormat": "OGG (Vorbis / Opus), FLAC Lossless Audio, or OGV Video Files",
     "targetFormat": "Universal MP3 (128k–320k), Lossless WAV, M4A, or H.264 MP4"
+  },
+  {
+    "path": "/guides/punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser",
+    "routeType": "guides",
+    "slug": "punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser",
+    "title": "Punch-In Zoom Jump Cuts for Talking-Head Videos in Browser (Free, No Upload) | ClipSafe",
+    "description": "Hide awkward jump cuts in YouTube talking-head videos with one-click 115% Punch-In, 130% Close-Up, 100% Fit, and 50% PiP scale presets plus ArrowUp/ArrowDown clip boundary shortcuts directly in your browser.",
+    "h1": "Add Punch-In Zoom Jump Cuts to Talking-Head Videos in Your Browser",
+    "subtitle": "Jump between clip edits with ArrowUp / ArrowDown and apply 115% Punch-In or 130% Close-Up scale presets in one click to make talking-head jump cuts feel dynamic—100% locally with zero uploads.",
+    "sourceFormat": "Talking-Head MP4, MOV, WebM, or Screen + Webcam Video Recordings",
+    "targetFormat": "Dynamic Multi-Framing MP4 / WebM Export with Clean Jump-Cut Punch-Ins"
+  },
+  {
+    "path": "/guides/add-smooth-audio-fade-in-and-fade-out-offline-in-browser",
+    "routeType": "guides",
+    "slug": "add-smooth-audio-fade-in-and-fade-out-offline-in-browser",
+    "title": "Add Smooth Audio Fade In & Fade Out Offline in Browser (Free, No Upload) | ClipSafe",
+    "description": "Eliminate harsh audio pops and abrupt endings with one-click Quick 0.5s, Smooth 1.5s, Cinematic 3s, and Fade Out Only presets, exponential/logarithmic FFmpeg afade curves, and live status readout—100% offline.",
+    "h1": "Add Smooth Audio Fade In and Fade Out Offline in Your Browser",
+    "subtitle": "Polish podcast intros, music outros, and video soundtracks with one-click Quick 0.5s, Smooth 1.5s, Cinematic 3s, and Fade Out Only presets—powered by local FFmpeg.wasm with zero uploads.",
+    "sourceFormat": "MP4, MOV, WebM, MKV, MP3, WAV, or M4A Files with Abrupt Audio Cuts",
+    "targetFormat": "Clean Video or Audio with Smooth Linear, Exponential, or Logarithmic FFmpeg afade"
+  },
+  {
+    "path": "/guides/blur-sensitive-info-in-screen-recordings-privately",
+    "routeType": "guides",
+    "slug": "blur-sensitive-info-in-screen-recordings-privately",
+    "title": "Blur Sensitive Info in Screen Recordings Privately in Browser (Zero Upload) | ClipSafe",
+    "description": "Blur API keys, email addresses, customer dashboards, and confidential UI in screen recordings 100% locally in your browser with Soft Focus, Privacy Blur, Heavy Censorship, and Background Bokeh presets.",
+    "h1": "Blur Sensitive Info in Screen Recordings Privately in Your Browser",
+    "subtitle": "Protect confidential dashboards, customer emails, and internal tokens with one-click Soft Focus, Privacy Blur, Heavy Censorship, and Background Bokeh presets—without ever uploading sensitive footage.",
+    "sourceFormat": "Confidential Screen Recordings, Product Demos, Bug Reports (MP4 / WebM / MOV)",
+    "targetFormat": "Redacted MP4 / WebM Video with Gaussian or Box Privacy Blur (Zero Server Uploads)"
+  },
+  {
+    "path": "/guides/convert-asf-or-rmvb-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-asf-or-rmvb-to-mp4-privately-offline",
+    "title": "Convert ASF or RMVB to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+    "description": "Convert legacy Windows Media (.asf) and RealMedia Variable Bitrate (.rmvb) videos to Universal H.264/AAC MP4 directly in your browser using local FFmpeg.wasm. 100% private, zero uploads, works offline.",
+    "h1": "Convert ASF or RMVB Video to MP4 Privately Offline",
+    "subtitle": "Modernize legacy Windows Media (.asf) and RealMedia (.rmvb) archive videos into universally playable H.264/AAC MP4 files directly in your browser—with zero server uploads.",
+    "sourceFormat": "Windows Media ASF (.asf) or RealMedia Variable Bitrate (.rmvb)",
+    "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
   }
 ]

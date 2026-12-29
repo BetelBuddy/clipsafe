@@ -502,6 +502,22 @@ ClipSafe's browser-based Multi-Track Editor (/editor) supports frame-accurate mu
 URL: https://clipsafe-edit.vercel.app/guides/convert-ogg-or-flac-audio-and-video-locally-in-browser
 ClipSafe converts OGG and FLAC files locally in your browser via FFmpeg.wasm with zero uploads: open /app/convert (for video containers like OGV/MP4/WebM) or /app/audio (for MP3/M4A/WAV audio presets), drop your local file, pick a target preset, and download the converted output directly from browser memory.
 
+### Add Punch-In Zoom Jump Cuts to Talking-Head Videos in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/punch-in-zoom-jump-cuts-for-talking-head-videos-in-browser
+ClipSafe lets you add smooth talking-head punch-in jump cuts directly in your browser without uploading your footage: open /editor, press S to split around pauses, jump between clip edit boundaries with ArrowUp / ArrowDown (or Home / End), and click 115% Punch-In or 130% Close-Up in the Inspector Scale section with single-step undo.
+
+### Add Smooth Audio Fade In and Fade Out Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-smooth-audio-fade-in-and-fade-out-offline-in-browser
+ClipSafe adds smooth audio fade-ins and fade-outs offline inside your browser without uploading files: open /app/audio-fade, drop your MP4, MOV, WebM, MP3, or WAV file, choose a one-click preset (Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only), verify the live fade summary, and export locally with FFmpeg afade.
+
+### Blur Sensitive Info in Screen Recordings Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/blur-sensitive-info-in-screen-recordings-privately
+Never upload a screen recording containing sensitive data just to blur it: open ClipSafe's /app/blur (full-frame blur) or /app/object-blur (targeted rectangular region blur), pick a preset like Privacy Blur or Heavy Censorship, preview the blur live in your browser, and render locally with FFmpeg.wasm.
+
+### Convert ASF or RMVB Video to MP4 Privately Offline
+URL: https://clipsafe-edit.vercel.app/guides/convert-asf-or-rmvb-to-mp4-privately-offline
+ClipSafe converts legacy .asf (Advanced Systems Format) and .rmvb (RealMedia Variable Bitrate) videos to universal H.264/AAC MP4 completely offline in your browser: open /app/convert, drop your .asf or .rmvb file, pick the Universal MP4 (H.264) preset, and export locally with FFmpeg.wasm—no uploads or desktop installs required.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)
