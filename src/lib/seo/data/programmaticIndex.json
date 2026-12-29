@@ -922,5 +922,49 @@
     "subtitle": "Cut a single recording into scenes, reorder clips on a multi-track timeline, close gaps automatically, and export locally with zero watermarks.",
     "sourceFormat": "Long MP4, MOV, WebM, or Screen Recording with Multiple Takes",
     "targetFormat": "Cleanly Reordered & Transition-Polished MP4 / WebM Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/multi-track-video-editor-in-browser-no-upload",
+    "routeType": "guides",
+    "slug": "multi-track-video-editor-in-browser-no-upload",
+    "title": "Multi-Track Video Editor in Browser (No Upload, Free & Private) | ClipSafe",
+    "description": "Edit video, B-roll, voiceover, music, and text tracks simultaneously in your browser with FFmpeg.wasm, track locks, split-all playhead cuts (Ctrl/Cmd+Shift+K), and zero cloud uploads.",
+    "h1": "Multi-Track Video Editor in Your Browser (No Upload)",
+    "subtitle": "Layer video, audio, image overlays, and text titles on a local multi-track timeline with pro NLE shortcuts, IndexedDB autosave, and zero watermarks.",
+    "sourceFormat": "Multiple MP4, MOV, WebM, Audio (MP3/WAV), Image & Text Tracks",
+    "targetFormat": "Export-Ready Multi-Track MP4, WebM, or Audio Master (Zero Uploads)"
+  },
+  {
+    "path": "/guides/split-all-video-and-audio-tracks-at-once-online",
+    "routeType": "guides",
+    "slug": "split-all-video-and-audio-tracks-at-once-online",
+    "title": "Split All Video & Audio Tracks at Once Online (Ctrl+Shift+K) | ClipSafe",
+    "description": "Cut every unlocked video, audio, and text track at the playhead simultaneously in your browser with Ctrl/Cmd+Shift+K, single-step undo, and Alt+A Track Select Forward—100% private.",
+    "h1": "Split All Video & Audio Tracks at Once in Your Browser",
+    "subtitle": "Press Ctrl/Cmd+Shift+K to slice every unlocked track at the playhead in one undoable step, while locked tracks stay untouched.",
+    "sourceFormat": "Synchronized Multi-Track Video, Audio & Text Timeline",
+    "targetFormat": "Cleanly Split Multi-Track Segments with Preserved Sync & Single-Step Undo"
+  },
+  {
+    "path": "/guides/merge-mp4-clips-without-re-encoding-free",
+    "routeType": "guides",
+    "slug": "merge-mp4-clips-without-re-encoding-free",
+    "title": "Merge MP4 Clips Without Re-Encoding Free (Instant Stream Copy) | ClipSafe",
+    "description": "Combine multiple MP4 video clips in your browser with instant lossless FFmpeg stream copy or automatic resolution/FPS normalization, live total duration & size summary, and zero uploads.",
+    "h1": "Merge MP4 Clips Without Re-Encoding (Free & Private)",
+    "subtitle": "Queue clips, reorder with drag or keyboard controls, inspect the live duration/size/mode summary, and concatenate locally with fast stream copy.",
+    "sourceFormat": "2 or More MP4 / MOV / WebM Video Clips",
+    "targetFormat": "Single Merged MP4 Video (Fast Stream Copy or Normalized Re-Encode)"
+  },
+  {
+    "path": "/guides/check-browser-storage-and-edit-offline-video-safely",
+    "routeType": "guides",
+    "slug": "check-browser-storage-and-edit-offline-video-safely",
+    "title": "Check Browser Storage & Edit Offline Video Safely (IndexedDB Diagnostics) | ClipSafe",
+    "description": "Monitor browser storage quota, project media footprint, online vs offline media status, and clip breakdowns inside ClipSafe's Project Settings while editing 100% offline.",
+    "h1": "Check Browser Storage & Edit Offline Video Safely",
+    "subtitle": "Inspect live browser storage quota, project media size, online/offline asset counts, and clip type breakdowns directly in Project Settings—no cloud account required.",
+    "sourceFormat": "Local IndexedDB Video Workspace & On-Device Media Assets",
+    "targetFormat": "Verified, Quota-Safe Offline Video Project & Portable .clipsafe.json Backup"
   }
 ]

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -11,7 +11,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEditorStore, type AspectRatio } from '@/stores/editorStore';
-import { formatTime } from '@/lib/ffmpeg';
+import { formatBytes, formatTime } from '@/lib/ffmpeg';
+import {
+  computeProjectMediaBreakdown,
+  formatStorageQuotaSummary,
+  getStorageQuotaEstimate,
+  type StorageQuotaEstimate,
+} from '@/lib/storageDiagnostics';
 import { cn } from '@/lib/utils';
 
 export interface ProjectSettingsModalProps {
@@ -62,7 +68,31 @@ export function ProjectSettingsModal({ open, onOpenChange }: ProjectSettingsModa
     })),
   );
 
-  const clipCount = Object.keys(clips).length;
+  const [storageEstimate, setStorageEstimate] = useState<StorageQuotaEstimate | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void getStorageQuotaEstimate().then((estimate) => {
+      if (!cancelled) setStorageEstimate(estimate);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mediaFiles.length]);
+
+  const breakdown = useMemo(
+    () =>
+      computeProjectMediaBreakdown({
+        mediaFiles,
+        tracks,
+        clips,
+        chapters,
+      }),
+    [mediaFiles, tracks, clips, chapters],
+  );
+
+  const clipCount = breakdown.totalClipCount;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -192,6 +222,64 @@ export function ProjectSettingsModal({ open, onOpenChange }: ProjectSettingsModa
                 <dt className="text-muted-foreground">Total Duration</dt>
                 <dd className="font-mono font-medium" data-testid="summary-total-duration">
                   {formatTime(duration)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Local Storage & Project Diagnostics */}
+          <div
+            data-testid="project-storage-diagnostics"
+            className="rounded-lg border border-border bg-muted/20 p-3 space-y-2"
+          >
+            <div className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Local Storage &amp; Project Diagnostics
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-muted-foreground">Browser Storage</span>
+                <span className="font-mono font-medium" data-testid="storage-quota-summary">
+                  {storageEstimate
+                    ? formatStorageQuotaSummary(storageEstimate)
+                    : 'On-device IndexedDB storage active'}
+                </span>
+              </div>
+              {storageEstimate?.supported && (
+                <div
+                  role="progressbar"
+                  aria-label="Browser storage usage"
+                  aria-valuenow={storageEstimate.percentUsed}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="w-full h-1.5 rounded-full bg-muted overflow-hidden"
+                >
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${storageEstimate.percentUsed}%` }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs pt-1 border-t border-border/60">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Project Media</dt>
+                <dd className="font-mono font-medium" data-testid="diagnostics-media-bytes">
+                  {formatBytes(breakdown.totalMediaBytes)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Media Status</dt>
+                <dd className="font-mono font-medium" data-testid="diagnostics-media-status">
+                  {breakdown.onlineMediaCount} online
+                  {breakdown.offlineMediaCount > 0 ? ` · ${breakdown.offlineMediaCount} offline` : ''}
+                </dd>
+              </div>
+              <div className="col-span-2 flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Clip Types</dt>
+                <dd className="font-mono text-2xs" data-testid="diagnostics-clip-types">
+                  Video: {breakdown.videoClipCount} · Audio: {breakdown.audioClipCount} · Image: {breakdown.imageClipCount} · Text: {breakdown.textClipCount}
                 </dd>
               </div>
             </dl>

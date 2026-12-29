@@ -16,6 +16,7 @@ export const SHORTCUTS = [
   { keys: ['K'], action: 'Shuttle pause & reset speed (1x)' },
   { keys: ['L'], action: 'Shuttle forward (1x / 2x / 4x)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'K'], action: 'Split all unlocked tracks at playhead' },
   { keys: ['Q'], action: 'Ripple trim clip start to playhead' },
   { keys: ['W'], action: 'Ripple trim clip end to playhead' },
   { keys: ['['], action: 'Trim clip start to playhead' },
@@ -34,6 +35,7 @@ export const SHORTCUTS = [
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
   { keys: ['Ctrl/Cmd', 'A'], action: 'Select all unlocked clips' },
+  { keys: ['Alt', 'A'], action: 'Select clips forward from playhead' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
@@ -237,6 +239,13 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // Ctrl+Shift+K / Cmd+Shift+K — split all unlocked tracks at playhead
+      if (ctrl && e.shiftKey && !e.altKey && key === 'k') {
+        e.preventDefault();
+        store.splitAllAtPlayhead();
+        return;
+      }
+
       // Ctrl+Shift+F / Cmd+Shift+F — find clip or chapter on timeline
       if (ctrl && e.shiftKey && !e.altKey && key === 'f') {
         e.preventDefault();
@@ -283,8 +292,15 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // Alt+A — select clips forward from playhead on unlocked tracks
+      if (e.altKey && !ctrl && !e.shiftKey && key === 'a') {
+        e.preventDefault();
+        store.selectClipsFromPlayhead();
+        return;
+      }
+
       // Ctrl+A / Cmd+A — select all unlocked clips
-      if (ctrl && key === 'a') {
+      if (ctrl && !e.altKey && key === 'a') {
         e.preventDefault();
         store.selectAllUnlockedClips();
         return;

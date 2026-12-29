@@ -207,12 +207,13 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
   RotateTool: {
     id: 'rotate',
     title: 'Rotate Video',
-    description: 'Rotate video by 90°, 180°, 270°, or any custom angle with configurable background fill.',
+    description: 'Rotate video by 90°, 180°, 270°, mirror horizontally, or apply any custom angle with configurable background fill.',
     params: [
       { id: 'angle', label: 'Rotation Preset', type: 'select', defaultValue: '90', options: [
         { label: '90° Clockwise', value: '90' },
         { label: '180° (Upside Down)', value: '180' },
         { label: '270° (90° Counter-Clockwise)', value: '270' },
+        { label: 'Flip Horizontal (Mirror)', value: 'hflip' },
         { label: 'Custom Angle', value: 'custom' },
       ] },
       { id: 'customDeg', label: 'Custom Angle', type: 'slider', defaultValue: 15, min: -180, max: 180, step: 1, unit: '°' },
@@ -220,15 +221,43 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: '90° Clockwise', values: { angle: '90' } },
+      { label: '90° Counter-Clockwise', values: { angle: '270' } },
+      { label: '180° Upside Down', values: { angle: '180' } },
+      { label: 'Flip Horizontal', values: { angle: 'hflip' } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const mode = sanitizeOption(p.angle, ['90', '180', '270', 'hflip', 'custom'] as const, '90');
+      const hasDims = ctx.width > 0 && ctx.height > 0;
+      if (mode === '90') {
+        return `Rotate 90° Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
+      }
+      if (mode === '270') {
+        return `Rotate 90° Counter-Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
+      }
+      if (mode === '180') {
+        return `Rotate 180° Upside Down${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
+      }
+      if (mode === 'hflip') {
+        return `Flip Horizontal (Mirror)${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
+      }
+      const deg = clampNum(p.customDeg, 15, -180, 180, 0);
+      return `Custom rotation: ${deg}°${hasDims ? ` · Source: ${ctx.width}×${ctx.height}` : ''}`;
+    },
     getPreviewStyle: (p) => {
+      if (p.angle === 'hflip') {
+        return { transform: 'scaleX(-1)' };
+      }
       const deg = p.angle === 'custom' ? clampNum(p.customDeg, 15, -180, 180, 0) : clampNum(p.angle, 90, 0, 360, 0);
       return { transform: `rotate(${deg}deg)` };
     },
     buildArgs: (p, ext) => {
-      const mode = sanitizeOption(p.angle, ['90', '180', '270', 'custom'] as const, '90');
+      const mode = sanitizeOption(p.angle, ['90', '180', '270', 'hflip', 'custom'] as const, '90');
       let vf = 'transpose=1';
       if (mode === '180') vf = 'transpose=2,transpose=2';
       else if (mode === '270') vf = 'transpose=2';
+      else if (mode === 'hflip') vf = 'hflip';
       else if (mode === 'custom') {
         const bg = sanitizeColor(String(p.bgColor), 'black');
         const deg = clampNum(p.customDeg, 15, -180, 180, 1);

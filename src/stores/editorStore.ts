@@ -285,6 +285,8 @@ interface EditorState {
   selectAdjacentClip: (direction: 'prev' | 'next') => void;
   announce: (message: string) => void;
   splitClipAtPlayhead: () => void;
+  splitAllAtPlayhead: () => number;
+  selectClipsFromPlayhead: (trackId?: string) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -1581,6 +1583,107 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       clips: { ...st.clips, [targetClip!.id]: leftClip, [rightClip.id]: rightClip },
       selection: [rightClip.id],
     }));
+  },
+
+  splitAllAtPlayhead: () => {
+    const s = get();
+    const splitPoint = s.playhead;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+
+    const matchingClips = Object.values(s.clips)
+      .filter((c) => {
+        if (lockedTrackIds.has(c.trackId)) return false;
+        return splitPoint > c.startOnTimeline + 0.1 && splitPoint < c.startOnTimeline + c.duration - 0.1;
+      })
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.startOnTimeline - b.startOnTimeline;
+      });
+
+    if (matchingClips.length === 0) return 0;
+
+    s.pushHistory('Split all clips at playhead');
+
+    const newRightIds: string[] = [];
+    set((st) => {
+      const clipMap = new Map<string, Clip>(Object.entries(st.clips));
+      for (const clip of matchingClips) {
+        const current = clipMap.get(clip.id);
+        if (!current) continue;
+        const relSplit = splitPoint - current.startOnTimeline;
+        const speed = Number.isFinite(current.speed) && current.speed > 0 ? current.speed : 1;
+        const sourceOffset = relSplit * speed;
+        const leftClip: Clip = {
+          ...current,
+          duration: relSplit,
+          trimEnd: current.trimStart + sourceOffset,
+        };
+        const rightId = genId();
+        const rightClip: Clip = {
+          ...current,
+          id: rightId,
+          startOnTimeline: splitPoint,
+          trimStart: current.trimStart + sourceOffset,
+          duration: current.duration - relSplit,
+          filters: current.filters.map((f) => ({ ...f, id: genId(), params: { ...f.params } })),
+          transform: current.transform ? { ...current.transform } : undefined,
+          textContent: current.textContent ? { ...current.textContent } : undefined,
+        };
+        clipMap.set(current.id, leftClip);
+        clipMap.set(rightId, rightClip);
+        newRightIds.push(rightId);
+      }
+      const safeTime = Math.max(0, Number.isFinite(splitPoint) ? splitPoint : 0);
+      const mins = Math.floor(safeTime / 60);
+      const secs = safeTime - mins * 60;
+      const formattedTime = `${String(mins).padStart(2, '0')}:${secs.toFixed(1).padStart(4, '0')}`;
+      return {
+        clips: Object.fromEntries(clipMap),
+        selection: newRightIds,
+        liveAnnouncement: `Split ${newRightIds.length} ${newRightIds.length === 1 ? 'clip' : 'clips'} at ${formattedTime}`,
+      };
+    });
+
+    return newRightIds.length;
+  },
+
+  selectClipsFromPlayhead: (trackId) => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    if (trackId) {
+      const targetTrack = s.tracks.find((t) => t.id === trackId);
+      if (targetTrack?.locked) {
+        set({ liveAnnouncement: `Track ${targetTrack.label} is locked` });
+        return 0;
+      }
+    }
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const playhead = s.playhead;
+    const matching = Object.values(s.clips)
+      .filter((c) => {
+        if (lockedTrackIds.has(c.trackId)) return false;
+        if (trackId && c.trackId !== trackId) return false;
+        return c.startOnTimeline + c.duration >= playhead;
+      })
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        return ta - tb;
+      });
+
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement:
+        ids.length > 0
+          ? `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} from playhead forward`
+          : 'No unlocked clips at or after playhead',
+    });
+    return ids.length;
   },
 
   trimClipStartToPlayhead: (clipId, ripple = false) => {

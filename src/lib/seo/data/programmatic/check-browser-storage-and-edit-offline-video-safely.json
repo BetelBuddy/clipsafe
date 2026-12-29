@@ -1,0 +1,73 @@
+{
+  "path": "/guides/check-browser-storage-and-edit-offline-video-safely",
+  "routeType": "guides",
+  "slug": "check-browser-storage-and-edit-offline-video-safely",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Offline Video Editor",
+  "secondaryCtaPath": "/offline",
+  "secondaryCtaLabel": "Offline PWA Guide",
+  "title": "Check Browser Storage & Edit Offline Video Safely (IndexedDB Diagnostics) | ClipSafe",
+  "description": "Monitor browser storage quota, project media footprint, online vs offline media status, and clip breakdowns inside ClipSafe's Project Settings while editing 100% offline.",
+  "h1": "Check Browser Storage & Edit Offline Video Safely",
+  "subtitle": "Inspect live browser storage quota, project media size, online/offline asset counts, and clip type breakdowns directly in Project Settings—no cloud account required.",
+  "directAnswer": "ClipSafe stores your video projects and imported media locally in browser IndexedDB so you can edit completely offline. Open Project Settings in the Video Editor (/editor) to inspect the Local Storage & Project Diagnostics panel, which queries navigator.storage.estimate() for live browser storage quota usage alongside your project's total media size, online vs offline media count, and video/audio/image/text clip breakdown.",
+  "sourceFormat": "Local IndexedDB Video Workspace & On-Device Media Assets",
+  "targetFormat": "Verified, Quota-Safe Offline Video Project & Portable .clipsafe.json Backup",
+  "comparison": [
+    {
+      "aspect": "Storage Visibility",
+      "from": "Hitting unexpected browser quota errors mid-edit without knowing how much IndexedDB space remains",
+      "to": "Built-in Local Storage & Project Diagnostics progress bar showing live browser storage usage vs available quota"
+    },
+    {
+      "aspect": "Missing / Offline Media Tracking",
+      "from": "Discovering a missing source file only when an export fails",
+      "to": "Instant online vs offline media count in Project Settings plus one-click Missing Media Relink in the Media Bin"
+    },
+    {
+      "aspect": "Offline Reliability",
+      "from": "Cloud editors locking you out when Wi-Fi drops on a flight or commute",
+      "to": "Installable offline PWA (~400 KiB app-shell precache) with cached FFmpeg.wasm and local IndexedDB persistence"
+    }
+  ],
+  "pitfalls": [
+    "In private/incognito browsing windows, browsers allocate a much smaller temporary IndexedDB quota; use a standard window for large 4K projects.",
+    "Delete unused projects in the Projects modal to trigger reference-counted media blob garbage collection and reclaim local disk space.",
+    "Export a portable .clipsafe.json project backup before clearing browser site data so you can restore your timeline and relink media anytime."
+  ],
+  "howTo": [
+    {
+      "name": "Open Project Settings in the Video Editor",
+      "text": "Click the gear icon or open Editor Tools → Project settings in /editor to view your project configuration and diagnostics."
+    },
+    {
+      "name": "Inspect Browser Storage & Project Media",
+      "text": "Check the Browser Storage usage bar (powered by navigator.storage.estimate()), total project media size, online vs offline media counts, and clip type breakdown."
+    },
+    {
+      "name": "Reclaim space or back up before clearing cache",
+      "text": "Remove unneeded projects in the Projects manager to free IndexedDB blobs, or save a .clipsafe.json backup for portable offline archiving."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where does ClipSafe store my video projects when editing offline?",
+      "answer": "All project timelines and media blobs are saved locally in your browser's IndexedDB storage on your own device—never on external servers."
+    },
+    {
+      "question": "What happens if my browser does not support navigator.storage.estimate()?",
+      "answer": "ClipSafe gracefully displays 'On-device IndexedDB storage active' while still computing your exact project media footprint, online/offline counts, and clip type breakdown."
+    },
+    {
+      "question": "How do I free up browser storage used by old video projects?",
+      "answer": "Open the Projects modal in /editor and delete finished projects. ClipSafe automatically runs reference-counted garbage collection to remove unreferenced media blobs."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/offline",
+    "/guides/multi-track-video-editor-in-browser-no-upload",
+    "/guides/edit-4k-video-privately-in-browser-without-uploading"
+  ]
+}

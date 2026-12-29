@@ -220,8 +220,15 @@ export default function MergeTool() {
     files.length > 1 &&
     files.every((f) => getSafeMediaExtension(f.file.name) === getSafeMediaExtension(files[0].file.name));
   const canFastCopy = allSameRes && allSameContainer;
+  const willUseFastCopy = canFastCopy && !forceNormalize && resPreset === 'match-first';
   const totalDuration = files.reduce((a, f) => a + f.duration, 0);
   const totalSize = files.reduce((a, f) => a + f.file.size, 0);
+  const mergeModeLabel =
+    files.length < 2
+      ? 'Add 1 more clip to merge'
+      : willUseFastCopy
+        ? 'Fast stream copy'
+        : 'Re-encode & normalize';
 
   const handleMerge = async () => {
     if (files.length < 2) return;
@@ -444,8 +451,14 @@ export default function MergeTool() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground mt-2 font-mono">
-              {files.length} clips · Total Duration: {formatTime(totalDuration)} · Total Size: {formatBytes(totalSize)}
+            <p
+              role="status"
+              aria-live="polite"
+              data-testid="merge-live-summary"
+              className="text-xs text-muted-foreground mt-2 font-mono"
+            >
+              {files.length} {files.length === 1 ? 'clip' : 'clips'} · {formatTime(totalDuration)} · {formatBytes(totalSize)} · {mergeModeLabel}
+              {announcement ? <span className="sr-only"> — {announcement}</span> : null}
             </p>
           </div>
 
@@ -460,9 +473,11 @@ export default function MergeTool() {
         </div>
       )}
 
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {announcement}
-      </div>
+      {files.length === 0 && (
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {announcement}
+        </div>
+      )}
     </ToolPageShell>
   );
 }

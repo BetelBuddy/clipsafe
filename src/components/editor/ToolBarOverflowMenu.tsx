@@ -54,7 +54,7 @@ export function ToolBarOverflowMenu({
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
-    isPlaying, setPlayhead, splitClipAtPlayhead, zoom, setZoom,
+    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -66,6 +66,8 @@ export function ToolBarOverflowMenu({
       isPlaying: s.isPlaying,
       setPlayhead: s.setPlayhead,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
+      splitAllAtPlayhead: s.splitAllAtPlayhead,
+      selectClipsFromPlayhead: s.selectClipsFromPlayhead,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -150,6 +152,16 @@ export function ToolBarOverflowMenu({
         <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Split at playhead
         <DropdownMenuShortcut>S</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => splitAllAtPlayhead()}>
+        <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Split all tracks at playhead
+        <DropdownMenuShortcut>⇧⌘K</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => selectClipsFromPlayhead()}>
+        <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Select clips forward
+        <DropdownMenuShortcut>⌥A</DropdownMenuShortcut>
       </DropdownMenuItem>
       {onShowTimelineSearch && (
         <DropdownMenuItem

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/merge-mp4-clips-without-re-encoding-free",
+  "routeType": "guides",
+  "slug": "merge-mp4-clips-without-re-encoding-free",
+  "toolKind": "cta",
+  "ctaPath": "/app/merge",
+  "ctaLabel": "Open Merge Videos Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Editor",
+  "title": "Merge MP4 Clips Without Re-Encoding Free (Instant Stream Copy) | ClipSafe",
+  "description": "Combine multiple MP4 video clips in your browser with instant lossless FFmpeg stream copy or automatic resolution/FPS normalization, live total duration & size summary, and zero uploads.",
+  "h1": "Merge MP4 Clips Without Re-Encoding (Free & Private)",
+  "subtitle": "Queue clips, reorder with drag or keyboard controls, inspect the live duration/size/mode summary, and concatenate locally with fast stream copy.",
+  "directAnswer": "ClipSafe's Merge Videos tool (/app/merge) joins multiple MP4 clips directly in your browser using FFmpeg.wasm with zero uploads. When all queued clips share the same resolution and container format, you can uncheck Safe normalize & re-encode to run instant lossless FFmpeg concat stream copy (-c copy) while monitoring total clip count, combined duration, total file size, and active encoding mode in the live status summary.",
+  "sourceFormat": "2 or More MP4 / MOV / WebM Video Clips",
+  "targetFormat": "Single Merged MP4 Video (Fast Stream Copy or Normalized Re-Encode)",
+  "comparison": [
+    {
+      "aspect": "Merge Speed & Quality",
+      "from": "Waiting for slow server uploads and lossy re-encoding even when all clips came from the same camera",
+      "to": "Instant local FFmpeg -c copy stream concatenation with zero generational quality loss when clips match"
+    },
+    {
+      "aspect": "Mixed-Camera Compatibility",
+      "from": "Broken audio sync or green frames when combining 1080p landscape and 9:16 portrait clips",
+      "to": "Automatic resolution, FPS (24/30/60), aspect fit (pad or crop), and audio normalization fallback"
+    },
+    {
+      "aspect": "Pre-Export Visibility",
+      "from": "Guessing combined runtime, total input size, or whether a fast copy or re-encode will run",
+      "to": "Live polite status summary displaying clip count, combined duration, total size, and Fast stream copy vs Re-encode & normalize"
+    }
+  ],
+  "pitfalls": [
+    "Fast stream copy requires matching codecs, resolution, and container format; keep Safe normalize & re-encode checked if clips come from different phones or screen recorders.",
+    "Use the accessible Up/Down reorder buttons or Alt+Up/Down keyboard shortcuts on each row to arrange clips in exact playback order.",
+    "For crossfade transitions or background music between clips, open the Multi-Track Video Editor (/editor) instead."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your MP4 clips into Merge Videos",
+      "text": "Open /app/merge and select or drop two or more video files. ClipSafe reads duration, resolution, and container metadata locally."
+    },
+    {
+      "name": "Check the live summary and stream-copy mode",
+      "text": "Reorder clips as needed. When all clips share the same resolution and container, keep Match First Clip and uncheck Safe normalize & re-encode to enable Fast stream copy."
+    },
+    {
+      "name": "Merge and download locally",
+      "text": "Click Merge Videos to concatenate in-browser with FFmpeg.wasm and save your merged MP4 immediately with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does merging MP4 clips without re-encoding lose video quality?",
+      "answer": "No. Fast stream copy (-c copy) copies the original video and audio bitstreams directly into the merged MP4 container with zero quality loss."
+    },
+    {
+      "question": "What if my clips have different resolutions or frame rates?",
+      "answer": "ClipSafe automatically detects mismatched resolutions or containers and switches to Re-encode & normalize mode so the merged video plays smoothly everywhere."
+    },
+    {
+      "question": "Is there a file size limit or cloud upload when merging videos in ClipSafe?",
+      "answer": "There are zero cloud uploads or account limits. Merging runs entirely in your browser's local memory via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/merge",
+    "/editor",
+    "/guides/multi-track-video-editor-in-browser-no-upload",
+    "/guides/split-and-rearrange-video-scenes-without-uploading"
+  ]
+}
