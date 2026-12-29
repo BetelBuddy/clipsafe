@@ -2814,5 +2814,49 @@
     "subtitle": "Apply one-click Text Overlay and Timestamp Overlay studio presets (Lower Third, Bold Center, Corner Watermark, Broadcast SMPTE, Dashcam Timecode) with live status readouts and zero uploads.",
     "sourceFormat": "Local MP4, MOV, WebM, or MKV Video File",
     "targetFormat": "MP4 Video With Burned-In Text Title or Live Timecode/Timestamp Overlay (Zero Uploads)"
+  },
+  {
+    "path": "/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor",
+    "routeType": "guides",
+    "slug": "export-youtube-podcast-webvtt-chapters-browser-video-editor",
+    "title": "Export YouTube, Podcast & WebVTT Chapters in Browser Video Editor | ClipSafe",
+    "description": "Generate copy-ready YouTube description timestamps (with automatic 00:00 Intro & 10-second spacing checks), Podcasting 2.0 JSON, and WebVTT chapter tracks directly from your browser timeline—zero uploads.",
+    "h1": "Export YouTube, Podcast 2.0 & WebVTT Chapters Directly From Your Browser Video Editor",
+    "subtitle": "Drop chapter markers on your timeline with M and export validated YouTube timestamps, Podcasting 2.0 JSON 1.2.0 chapters, and HTML5 WebVTT chapter tracks 100% locally.",
+    "sourceFormat": "Multi-Track Timeline Chapter Markers in ClipSafe Pro-NLE Editor",
+    "targetFormat": "YouTube Description Timestamps, Podcasting 2.0 JSON (1.2.0), and HTML5 WebVTT Chapter Cues"
+  },
+  {
+    "path": "/guides/customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor",
+    "routeType": "guides",
+    "slug": "customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor",
+    "title": "Customize Premiere Pro, DaVinci Resolve & FCP Keyboard Shortcuts in Browser | ClipSafe",
+    "description": "Switch your browser video editor between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro keyboard shortcut profiles—persisted locally with zero accounts or uploads.",
+    "h1": "Customize Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser Editor",
+    "subtitle": "Keep your desktop editing muscle memory for Blade/Razor, Selection, Ripple Trim, J/K/L shuttle, and Mark In/Out with four instant NLE keymap profiles saved locally.",
+    "sourceFormat": "Desktop NLE Muscle Memory (Premiere Pro, DaVinci Resolve, Final Cut Pro)",
+    "targetFormat": "Instant Browser-Local Keyboard Shortcut Profile With Full Pro-NLE Editing Hotkeys"
+  },
+  {
+    "path": "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "routeType": "guides",
+    "slug": "version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "title": "Version Project Snapshots & Timeline Diff in Browser Video Editor | ClipSafe",
+    "description": "Save named project snapshots of your multi-track timeline and compare exact timeline diffs (added, removed, moved/resized clips, track & duration deltas) 100% locally in your browser.",
+    "h1": "Save Project Snapshots & Compare Timeline Diffs Privately in Your Browser",
+    "subtitle": "Capture milestone checkpoints before client revisions or experimental recuts and inspect instant timeline diffs (+added, -removed, moved clips, track and duration deltas) with zero cloud sync.",
+    "sourceFormat": "Active Multi-Track Timeline Project in ClipSafe Pro-NLE Editor",
+    "targetFormat": "Versioned Local Project Snapshots & Human-Readable Timeline Diff Summaries"
+  },
+  {
+    "path": "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor",
+    "routeType": "guides",
+    "slug": "route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor",
+    "title": "Route Audio Stems & Dialogue/Music/SFX Submix Buses in Browser | ClipSafe",
+    "description": "Group timeline tracks into Dialogue, Music, SFX, and Master submix buses with Solo/Mute precedence, finite-safe dB gain staging, and live stem export planning—100% privately in your browser.",
+    "h1": "Route Audio Stems & Dialogue / Music / SFX Submix Buses Privately in Your Browser",
+    "subtitle": "Isolate Dialogue, Music, and SFX submix buses with broadcast-style Solo (S) and Mute (M) controls and plan clean multi-stem deliverables inside ClipSafe's lazy-loaded Audio Mixer.",
+    "sourceFormat": "Multi-Track Video & Audio Timeline (Dialogue, Voiceover, Music Beds, SFX Tracks)",
+    "targetFormat": "Clean Dialogue, Music & SFX Submix Bus Mix and Active Stem Export Plan (Zero Uploads)"
   }
 ]

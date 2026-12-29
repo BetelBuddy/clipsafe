@@ -13,6 +13,16 @@ import {
   LOUDNESS_STANDARDS,
   type LoudnessStandardId,
 } from '@/lib/loudnessCompliance';
+import {
+  AUDIO_STEM_BUSES,
+  buildStemExportPlan,
+  createDefaultBusMixState,
+  inferDefaultBusRole,
+  setBusMute,
+  setBusSolo,
+  type AudioBusMixState,
+  type AudioBusRole,
+} from '@/lib/audioSubmixEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -98,6 +108,43 @@ export function AudioMixerPanel({
   }, [activeConfig.presetId]);
 
   const [selectedStandardId, setSelectedStandardId] = useState<LoudnessStandardId>('youtube');
+  const [busMixState, setBusMixState] = useState<AudioBusMixState>(() => createDefaultBusMixState());
+
+  const trackBusAssignments = useMemo(() => {
+    const map = new Map<string, AudioBusRole>();
+    for (const track of mixerTracks) {
+      map.set(track.id, inferDefaultBusRole(track));
+    }
+    return map;
+  }, [mixerTracks]);
+
+  const stemExportPlan = useMemo(
+    () => buildStemExportPlan(mixerTracks, trackBusAssignments, busMixState),
+    [mixerTracks, trackBusAssignments, busMixState],
+  );
+
+  const stemExportSummary = useMemo(() => {
+    if (stemExportPlan.length === 0) {
+      return 'Stems: 0 active';
+    }
+    const roles = stemExportPlan.map((stem) => stem.label).join(', ');
+    const noun = stemExportPlan.length === 1 ? 'stem' : 'stems';
+    return `Stems: ${stemExportPlan.length} active ${noun} (${roles})`;
+  }, [stemExportPlan]);
+
+  const handleToggleBusMute = (role: AudioBusRole) => {
+    setBusMixState((prev) => {
+      const current = prev.get(role);
+      return setBusMute(prev, role, !current?.muted);
+    });
+  };
+
+  const handleToggleBusSolo = (role: AudioBusRole) => {
+    setBusMixState((prev) => {
+      const current = prev.get(role);
+      return setBusSolo(prev, role, !current?.soloed);
+    });
+  };
 
   const isLocked = Boolean(activeTrack?.locked);
 
@@ -432,6 +479,72 @@ export function AudioMixerPanel({
         </button>
       </div>
 
+      {/* Submix Buses & Stems (Dialogue / Music / SFX) */}
+      <div
+        data-testid="audio-submix-panel"
+        aria-label="Submix Buses and Stems"
+        className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div
+          role="group"
+          aria-label="Audio submix bus solo and mute controls"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-3xs font-medium text-muted-foreground">Submix Buses</span>
+          {AUDIO_STEM_BUSES.map((bus) => {
+            const channel = busMixState.get(bus.role);
+            const muted = Boolean(channel?.muted);
+            const soloed = Boolean(channel?.soloed);
+            return (
+              <div
+                key={bus.role}
+                className="inline-flex items-center gap-1 rounded border border-border bg-muted/20 px-1.5 py-0.5"
+              >
+                <span className="text-3xs font-medium text-foreground">{bus.label}</span>
+                <button
+                  type="button"
+                  data-testid={`submix-bus-solo-${bus.role}`}
+                  aria-label={`Solo ${bus.label} bus`}
+                  aria-pressed={soloed}
+                  onClick={() => handleToggleBusSolo(bus.role)}
+                  className={cn(
+                    'h-5 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    soloed
+                      ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                      : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  S
+                </button>
+                <button
+                  type="button"
+                  data-testid={`submix-bus-mute-${bus.role}`}
+                  aria-label={`Mute ${bus.label} bus`}
+                  aria-pressed={muted}
+                  onClick={() => handleToggleBusMute(bus.role)}
+                  className={cn(
+                    'h-5 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    muted
+                      ? 'border-destructive/60 bg-destructive/15 text-destructive'
+                      : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  M
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <span
+          data-testid="audio-submix-summary"
+          aria-live="polite"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {stemExportSummary}
+        </span>
+      </div>
+
       {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -473,6 +586,8 @@ export function AudioMixerPanel({
           >
             {loudnessCompliance.summary}
           </span>
+          {' · '}
+          <span data-testid="audio-submix-status">{stemExportSummary}</span>
         </div>
       </div>
     </section>

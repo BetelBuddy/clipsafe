@@ -1,0 +1,73 @@
+{
+  "path": "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor",
+  "routeType": "guides",
+  "slug": "route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Audio Submix Bus Mixer",
+  "secondaryCtaPath": "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+  "secondaryCtaLabel": "Read Project Snapshots Guide",
+  "title": "Route Audio Stems & Dialogue/Music/SFX Submix Buses in Browser | ClipSafe",
+  "description": "Group timeline tracks into Dialogue, Music, SFX, and Master submix buses with Solo/Mute precedence, finite-safe dB gain staging, and live stem export planning—100% privately in your browser.",
+  "h1": "Route Audio Stems & Dialogue / Music / SFX Submix Buses Privately in Your Browser",
+  "subtitle": "Isolate Dialogue, Music, and SFX submix buses with broadcast-style Solo (S) and Mute (M) controls and plan clean multi-stem deliverables inside ClipSafe's lazy-loaded Audio Mixer.",
+  "directAnswer": "Open the Audio Mixer inside ClipSafe's Pro-NLE Editor (/editor) to access the Submix Buses & Stems panel. ClipSafe organizes your audio-capable tracks into Dialogue, Music, and SFX submix buses with Solo (S) and Mute (M) toggles, honors solo precedence and master mute in effective linear gain calculations, and updates a live stem export summary showing active stem roles—100% locally with zero uploads.",
+  "sourceFormat": "Multi-Track Video & Audio Timeline (Dialogue, Voiceover, Music Beds, SFX Tracks)",
+  "targetFormat": "Clean Dialogue, Music & SFX Submix Bus Mix and Active Stem Export Plan (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bus-Level Mix Isolation",
+      "from": "Manually muting five separate tracks every time you want to audition Dialogue without Music or SFX",
+      "to": "Dedicated Dialogue, Music, and SFX submix buses with one-click Solo (S) and Mute (M) precedence"
+    },
+    {
+      "aspect": "Stem Delivery Planning",
+      "from": "Guessing which tracks belong in a clean Dialogue-only or Music-and-Effects (M&E) stem export",
+      "to": "Automatic non-muted, non-empty stem export plan with standardized filename slugs (stem-dialogue, stem-music, stem-sfx)"
+    },
+    {
+      "aspect": "Gain Staging & Loudness Safety",
+      "from": "Stacking uncontrolled gain offsets that clip or produce NaN audio glitches",
+      "to": "Finite-safe dB gain clamping ([-24, +12] dB) paired with ClipSafe's broadcast loudness compliance checker"
+    }
+  ],
+  "pitfalls": [
+    "Remember that Solo (S) takes precedence over unsoloed buses—clear active bus solos before exporting your full master mix.",
+    "Name tracks clearly (e.g., Dialogue, Music Bed, SFX) so ClipSafe routes each channel strip to the right default submix bus automatically.",
+    "Check the live stem summary readout in the Audio Mixer before rendering to confirm no required stem bus is accidentally muted."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Launch ClipSafe's Pro-NLE Editor (/editor) and toggle the Audio Mixer panel to reveal track DSP controls, loudness compliance, and Submix Buses."
+    },
+    {
+      "name": "Audition Dialogue, Music, and SFX buses",
+      "text": "Click S (Solo) or M (Mute) on the Dialogue, Music, or SFX submix bus strips to isolate vocals, check music beds, or silence sound effects."
+    },
+    {
+      "name": "Verify active stems in the live export summary",
+      "text": "Check the polite live status readout to confirm the exact count and roles of active non-muted stems ready for delivery."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Solo/Mute precedence work in ClipSafe's Submix Bus Engine?",
+      "answer": "Mute on a bus or on the Master bus always silences that bus (gain = 0). When one or more buses are soloed, only soloed non-muted buses remain active while non-soloed buses are muted."
+    },
+    {
+      "question": "What gain range do ClipSafe's submix buses support?",
+      "answer": "Each submix bus supports finite-safe gain adjustments clamped between -24 dB and +12 dB, converted to linear amplitude via 10^(gainDb / 20)."
+    },
+    {
+      "question": "Does the Audio Submix Bus panel increase ClipSafe's initial page load size?",
+      "answer": "No. The AudioMixerPanel and audioSubmixEngine are lazy-loaded on demand when you open the Audio Mixer, adding 0 bytes to Entry JS and EditorLayout."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "/guides/batch-render-queue-multi-format-video-export-browser-privately",
+    "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately"
+  ]
+}

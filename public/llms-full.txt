@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 468 static SEO/AEO routes (203 tools across 15 categories + 256 local workflow guides)
+Prerendered Coverage: 472 static SEO/AEO routes (203 tools across 15 categories + 260 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1158,6 +1158,22 @@ Open Export in ClipSafe's Pro-NLE Editor (/editor), pick a Broadcast or Social D
 ### Add Text & Timestamp Overlays to Video Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/add-text-and-timestamp-overlays-to-video-browser-no-upload
 Open ClipSafe's Text Overlay (/app/text-overlay) or Timestamp Overlay (/app/timestamp) tool, drop your local MP4, MOV, or WebM clip, pick one of four curated presets (such as Lower Third, Bold Center, Broadcast SMPTE, or Dashcam Stamp), adjust text or position if needed, and render 100% locally via FFmpeg.wasm with zero uploads and no watermarks.
+
+### Export YouTube, Podcast 2.0 & WebVTT Chapters Directly From Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor
+In ClipSafe's Pro-NLE Editor (/editor), press M at key edit points to add chapter markers, then open Export and select the Chapter Markers Exporter. ClipSafe validates YouTube's 00:00 start rule and 10-second minimum spacing, builds copy-ready YouTube description timestamps, and downloads standards-compliant Podcasting 2.0 JSON (.chapters.json) or WebVTT (.chapters.vtt) sidecar files without uploading your video.
+
+### Customize Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor
+Press ? inside ClipSafe's Pro-NLE Editor (/editor) to open the Keyboard Shortcuts modal and switch between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro profiles. ClipSafe immediately remaps tool modes (such as C for Premiere Razor or A for Final Cut Select), updates shortcut labels across the modal, and persists your choice in localStorage with zero accounts.
+
+### Save Project Snapshots & Compare Timeline Diffs Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/version-project-snapshots-and-timeline-diff-browser-video-editor
+Open the Toolbar Overflow Menu in ClipSafe's Pro-NLE Editor (/editor) and click Save Project Snapshot. ClipSafe captures an immutable, schema-validated snapshot of your tracks, clips, and duration in localStorage (up to 20 rolling snapshots) and immediately computes a concise diff against your previous snapshot showing added, removed, and moved/resized clips plus track and duration deltas.
+
+### Route Audio Stems & Dialogue / Music / SFX Submix Buses Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor
+Open the Audio Mixer inside ClipSafe's Pro-NLE Editor (/editor) to access the Submix Buses & Stems panel. ClipSafe organizes your audio-capable tracks into Dialogue, Music, and SFX submix buses with Solo (S) and Mute (M) toggles, honors solo precedence and master mute in effective linear gain calculations, and updates a live stem export summary showing active stem roles—100% locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

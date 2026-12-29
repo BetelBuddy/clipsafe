@@ -1,0 +1,73 @@
+{
+  "path": "/guides/customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor",
+  "routeType": "guides",
+  "slug": "customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor Shortcut Profiles",
+  "secondaryCtaPath": "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+  "secondaryCtaLabel": "Read Project Snapshots Guide",
+  "title": "Customize Premiere Pro, DaVinci Resolve & FCP Keyboard Shortcuts in Browser | ClipSafe",
+  "description": "Switch your browser video editor between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro keyboard shortcut profiles—persisted locally with zero accounts or uploads.",
+  "h1": "Customize Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser Editor",
+  "subtitle": "Keep your desktop editing muscle memory for Blade/Razor, Selection, Ripple Trim, J/K/L shuttle, and Mark In/Out with four instant NLE keymap profiles saved locally.",
+  "directAnswer": "Press ? inside ClipSafe's Pro-NLE Editor (/editor) to open the Keyboard Shortcuts modal and switch between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro profiles. ClipSafe immediately remaps tool modes (such as C for Premiere Razor or A for Final Cut Select), updates shortcut labels across the modal, and persists your choice in localStorage with zero accounts.",
+  "sourceFormat": "Desktop NLE Muscle Memory (Premiere Pro, DaVinci Resolve, Final Cut Pro)",
+  "targetFormat": "Instant Browser-Local Keyboard Shortcut Profile With Full Pro-NLE Editing Hotkeys",
+  "comparison": [
+    {
+      "aspect": "Cross-NLE Tool Switching",
+      "from": "Accidentally hitting C for Razor or A for Select in a web editor that only supports one fixed keymap",
+      "to": "Dedicated Premiere Pro (V/C/B/N/Y/U), DaVinci Resolve (A/B/T/N), Final Cut Pro (A/B/T/P), and ClipSafe Default profiles"
+    },
+    {
+      "aspect": "Local Persistence & Privacy",
+      "from": "Creating cloud accounts just to sync basic editor preferences",
+      "to": "Zero-account localStorage persistence that restores your active NLE profile automatically on every visit"
+    },
+    {
+      "aspect": "Discoverable Reference Sheet",
+      "from": "Guessing which keys changed after switching profiles",
+      "to": "Live-updating Keyboard Shortcuts modal (?) showing exact remapped keys for playback, trim, blade, and markers"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pressing shortcut keys while typing inside a text clip or timecode input—ClipSafe guards form inputs automatically so you never trigger accidental edits.",
+    "Remember that browser-reserved combos like Ctrl/Cmd+W or Ctrl/Cmd+T stay owned by the browser; ClipSafe maps NLE actions to conflict-free single-key and modifier combos.",
+    "Check the live profile badge inside the Keyboard Shortcuts modal (?) whenever switching between desktop machines or incognito sessions."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Keyboard Shortcuts modal",
+      "text": "Launch ClipSafe's Pro-NLE Editor (/editor) and press ? (or click Shortcuts in the toolbar overflow menu) to view the shortcut reference."
+    },
+    {
+      "name": "Select your preferred NLE keymap profile",
+      "text": "Choose ClipSafe Default, Premiere Pro, DaVinci Resolve, or Final Cut Pro from the NLE Shortcut Profile switcher."
+    },
+    {
+      "name": "Edit at full speed with local persistence",
+      "text": "Close the modal and edit immediately with J/K/L shuttle, Blade/Razor, Mark In/Out, and Ripple Trim—your selected profile is saved locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which desktop NLE shortcut profiles are built into ClipSafe?",
+      "answer": "ClipSafe includes four built-in profiles: ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Apple Final Cut Pro."
+    },
+    {
+      "question": "Do J/K/L shuttle and I/O Mark In/Out work across all profiles?",
+      "answer": "Yes. Standard broadcast transport keys (J/K/L shuttle, Space play/pause, I/O mark in/out, and M add marker) work consistently across all four NLE profiles."
+    },
+    {
+      "question": "Is my chosen keyboard profile uploaded to a server?",
+      "answer": "No. Your keymap preference is stored strictly in your browser's localStorage and never leaves your device."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor",
+    "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor"
+  ]
+}

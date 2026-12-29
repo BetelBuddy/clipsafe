@@ -1,0 +1,73 @@
+{
+  "path": "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+  "routeType": "guides",
+  "slug": "version-project-snapshots-and-timeline-diff-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor Snapshot Versioning",
+  "secondaryCtaPath": "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor",
+  "secondaryCtaLabel": "Read Audio Submix Stems Guide",
+  "title": "Version Project Snapshots & Timeline Diff in Browser Video Editor | ClipSafe",
+  "description": "Save named project snapshots of your multi-track timeline and compare exact timeline diffs (added, removed, moved/resized clips, track & duration deltas) 100% locally in your browser.",
+  "h1": "Save Project Snapshots & Compare Timeline Diffs Privately in Your Browser",
+  "subtitle": "Capture milestone checkpoints before client revisions or experimental recuts and inspect instant timeline diffs (+added, -removed, moved clips, track and duration deltas) with zero cloud sync.",
+  "directAnswer": "Open the Toolbar Overflow Menu in ClipSafe's Pro-NLE Editor (/editor) and click Save Project Snapshot. ClipSafe captures an immutable, schema-validated snapshot of your tracks, clips, and duration in localStorage (up to 20 rolling snapshots) and immediately computes a concise diff against your previous snapshot showing added, removed, and moved/resized clips plus track and duration deltas.",
+  "sourceFormat": "Active Multi-Track Timeline Project in ClipSafe Pro-NLE Editor",
+  "targetFormat": "Versioned Local Project Snapshots & Human-Readable Timeline Diff Summaries",
+  "comparison": [
+    {
+      "aspect": "Client Revision Checkpoints",
+      "from": "Duplicating entire project files manually as v1_final_FINAL2 before trying a new cut",
+      "to": "One-click local Project Snapshots stored safely in a bounded 20-snapshot history with zero uploads"
+    },
+    {
+      "aspect": "Change Visibility Between Cuts",
+      "from": "Scrubbing back and forth trying to remember which clips were moved, trimmed, or deleted",
+      "to": "Exact timeline diff reporting addedClipIds, removedClipIds, movedOrResizedClipIds, track count delta, and duration delta"
+    },
+    {
+      "aspect": "Storage Safety & Privacy",
+      "from": "Syncing confidential project metadata to third-party cloud version history servers",
+      "to": "100% browser-local persistence with strict schema validation and graceful fallback when storage is restricted"
+    }
+  ],
+  "pitfalls": [
+    "Save a snapshot right before applying destructive batch cleanups or client recuts so you get a clean baseline diff.",
+    "Export a portable .clipsafe.json backup alongside snapshots when archiving long-term projects across devices.",
+    "Keep snapshot histories concise—ClipSafe retains the 20 most recent snapshots automatically so browser storage stays lean."
+  ],
+  "howTo": [
+    {
+      "name": "Capture a baseline timeline snapshot",
+      "text": "Open the Toolbar Overflow Menu in ClipSafe's Pro-NLE Editor (/editor) and click Save Project Snapshot to store your current timeline state locally."
+    },
+    {
+      "name": "Make timeline edits, trims, or recuts",
+      "text": "Add B-roll, ripple-trim dialogue, move clips across tracks, or adjust pacing as needed."
+    },
+    {
+      "name": "Save a new snapshot and inspect the diff",
+      "text": "Click Save Project Snapshot again. ClipSafe computes the exact diff against the previous snapshot and announces the summary (e.g., +2 added, -1 removed, 1 moved (+4.5s))."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What changes does ClipSafe's Timeline Diff engine detect?",
+      "answer": "ClipSafe compares clip IDs, start times, durations (with a 1 ms floating-point tolerance), track assignments, track counts, and total timeline duration between any two snapshots."
+    },
+    {
+      "question": "Where are project snapshots stored?",
+      "answer": "Snapshots are stored strictly in your browser's localStorage under a dedicated ClipSafe key and never leave your device."
+    },
+    {
+      "question": "How many snapshots does ClipSafe keep by default?",
+      "answer": "ClipSafe retains up to 20 rolling snapshots by default, automatically trimming the oldest entries to keep local storage fast and lightweight."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/batch-render-queue-multi-format-video-export-browser-privately",
+    "/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor",
+    "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor"
+  ]
+}
