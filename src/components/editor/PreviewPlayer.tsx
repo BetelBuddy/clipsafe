@@ -11,7 +11,7 @@ import {
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import {
-  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
+  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Repeat,
   Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2, Camera, Snowflake,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
@@ -221,7 +221,7 @@ export function PreviewPlayer() {
 
   const {
     setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
-    playbackRate, setPlaybackRate, importMediaBatchToTimeline, selection, clips,
+    playbackRate, setPlaybackRate, loopPlayback, toggleLoopPlayback, importMediaBatchToTimeline, selection, clips,
     tracks, aspectRatio, setAspectRatio, fps, updateClipTransform, updateClip, selectClip,
   } = useEditorStore(
     useShallow((s) => ({
@@ -232,6 +232,8 @@ export function PreviewPlayer() {
       mediaFiles: s.mediaFiles,
       playbackRate: s.playbackRate,
       setPlaybackRate: s.setPlaybackRate,
+      loopPlayback: s.loopPlayback,
+      toggleLoopPlayback: s.toggleLoopPlayback,
       importMediaBatchToTimeline: s.importMediaBatchToTimeline,
       selection: s.selection,
       clips: s.clips,
@@ -558,19 +560,41 @@ export function PreviewPlayer() {
       const state = useEditorStore.getState();
       if (!state.isPlaying) return;
 
+      const hasValidInOut =
+        state.inPoint !== null && state.outPoint !== null && state.outPoint > state.inPoint;
+      const loopStart = hasValidInOut ? state.inPoint! : 0;
+      const loopEnd = hasValidInOut
+        ? Math.min(state.outPoint!, effectiveDuration)
+        : effectiveDuration;
+
       const nextTime = state.playhead + dt * state.playbackRate;
-      if (state.playbackRate < 0 && nextTime <= 0) {
-        state.setPlayhead(0);
-        state.setPlaying(false);
-        state.setPlaybackRate(1);
-        syncAllMedia(0, now, true);
-        return;
-      }
-      if (state.playbackRate >= 0 && nextTime >= effectiveDuration) {
-        state.setPlayhead(effectiveDuration);
-        state.setPlaying(false);
-        syncAllMedia(effectiveDuration, now, true);
-        return;
+      if (state.loopPlayback) {
+        if (state.playbackRate < 0 && nextTime <= loopStart) {
+          state.setPlayhead(loopEnd);
+          syncAllMedia(loopEnd, now, true);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (state.playbackRate >= 0 && nextTime >= loopEnd) {
+          state.setPlayhead(loopStart);
+          syncAllMedia(loopStart, now, true);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+      } else {
+        if (state.playbackRate < 0 && nextTime <= 0) {
+          state.setPlayhead(0);
+          state.setPlaying(false);
+          state.setPlaybackRate(1);
+          syncAllMedia(0, now, true);
+          return;
+        }
+        if (state.playbackRate >= 0 && nextTime >= effectiveDuration) {
+          state.setPlayhead(effectiveDuration);
+          state.setPlaying(false);
+          syncAllMedia(effectiveDuration, now, true);
+          return;
+        }
       }
 
       state.setPlayhead(nextTime);
@@ -1312,6 +1336,17 @@ export function PreviewPlayer() {
             </IconButton>
             <IconButton variant="ghost" className="h-7 w-7" title="Jump to end (End)" aria-label="Jump to end" onClick={() => setPlayhead(effectiveDuration)}>
               <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              variant={loopPlayback ? 'secondary' : 'ghost'}
+              className={cn('h-7 w-7 min-h-[24px] min-w-[24px]', loopPlayback && 'text-primary')}
+              title={loopPlayback ? 'Loop playback on (loops In/Out range if set)' : 'Toggle loop playback'}
+              aria-label={loopPlayback ? 'Disable loop playback' : 'Enable loop playback'}
+              aria-pressed={loopPlayback}
+              data-testid="loop-playback-toggle"
+              onClick={toggleLoopPlayback}
+            >
+              <Repeat className="w-3.5 h-3.5" aria-hidden="true" />
             </IconButton>
 
             <PreviewTimecode effectiveDuration={effectiveDuration} fps={fps} setPlayhead={setPlayhead} />

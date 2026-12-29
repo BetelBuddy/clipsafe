@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   TOOLS,
@@ -30,23 +30,11 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { ToolIcon } from '@/components/ToolIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { SkipToContent } from '@/components/SkipToContent';
-import { Search, Star, Clock, ChevronRight, Film, X } from 'lucide-react';
+import { Search, Star, Clock, ChevronRight, Film, X, Pin } from 'lucide-react';
+import { useFavoriteTools } from '@/lib/favoriteTools';
 import { cn } from '@/lib/utils';
 
-const FAVORITES_KEY = 'clipsafe_fav_tools';
 const RECENTS_KEY = 'clipsafe_recent_tools';
-
-function loadFavorites(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function saveFavorites(ids: string[]) {
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
-}
 
 function loadRecents(): string[] {
   try {
@@ -128,7 +116,7 @@ function ToolCard({
       </Link>
       <button
         type="button"
-        aria-label={isFav ? `Remove ${tool.title} from favorites` : `Add ${tool.title} to favorites`}
+        aria-label={isFav ? `Unpin ${tool.title} from favorites` : `Pin ${tool.title} to favorites`}
         aria-pressed={isFav}
         onClick={(e) => {
           e.preventDefault();
@@ -136,7 +124,7 @@ function ToolCard({
           onToggleFav();
         }}
         className={cn(
-          'absolute top-3 right-3 p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'absolute top-3 right-3 min-h-[24px] min-w-[24px] p-1.5 inline-flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isFav
             ? 'text-primary bg-primary/10'
             : 'text-muted-foreground/40 hover:text-foreground hover:bg-surface-elevated'
@@ -154,8 +142,16 @@ export default function ToolsBrowserPage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [activeCategory, setActiveCategory] = useState<FilterOption>('all');
-  const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const { favoriteIds: favorites, toggleFavorite: toggleFav } = useFavoriteTools();
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const pinnedTools = useMemo(() => {
+    if (favorites.length === 0) return [];
+    const byId = new Map(TOOLS.map((t) => [t.id, t]));
+    return favorites
+      .map((id) => byId.get(id))
+      .filter((t): t is ToolDef => Boolean(t));
+  }, [favorites]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -169,14 +165,6 @@ export default function ToolsBrowserPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  const toggleFav = useCallback((id: string) => {
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id];
-      saveFavorites(next);
-      return next;
-    });
   }, []);
 
   const filtered = useMemo(() => {
@@ -342,6 +330,29 @@ export default function ToolsBrowserPage() {
         {/* Tools Grid */}
         {groupedByCategory && !query.trim() ? (
           <div className="space-y-10 min-w-0">
+            {pinnedTools.length > 0 && (
+              <section aria-labelledby="pinned-tools-heading" data-testid="tools-browser-pinned" className="min-w-0">
+                <div className="flex items-center gap-2 mb-4">
+                  <Pin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                  <h2 id="pinned-tools-heading" className="font-semibold text-base text-foreground">
+                    Pinned Tools
+                  </h2>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {pinnedTools.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 min-w-0">
+                  {pinnedTools.map((tool) => (
+                    <ToolCard
+                      key={`pinned-${tool.id}`}
+                      tool={tool}
+                      isFav
+                      onToggleFav={() => toggleFav(tool.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
             {CATEGORIES.map((cat) => {
               const tools = groupedByCategory[cat.id];
               if (!tools || tools.length === 0) return null;

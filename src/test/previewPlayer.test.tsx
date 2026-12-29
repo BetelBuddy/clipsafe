@@ -221,7 +221,7 @@ describe('PreviewPlayer timeline-driven DOM engine', () => {
       </MemoryRouter>,
     );
 
-    // Press J -> -1x, J -> -2x, J -> -4x, J -> -8x
+    // Press J -> -1x, J -> -2x, J -> -4x, J -> stays -4x (Wave 19 shuttle cap)
     fireEvent.keyDown(window, { key: 'j' });
     expect(useEditorStore.getState().isPlaying).toBe(true);
     expect(useEditorStore.getState().playbackRate).toBe(-1);
@@ -236,8 +236,8 @@ describe('PreviewPlayer timeline-driven DOM engine', () => {
     expect(screen.getByTestId('shuttle-speed-badge')).toHaveTextContent('◀ 4×');
 
     fireEvent.keyDown(window, { key: 'j' });
-    expect(useEditorStore.getState().playbackRate).toBe(-8);
-    expect(screen.getByTestId('shuttle-speed-badge')).toHaveTextContent('◀ 8×');
+    expect(useEditorStore.getState().playbackRate).toBe(-4);
+    expect(screen.getByTestId('shuttle-speed-badge')).toHaveTextContent('◀ 4×');
 
     // Rate selector stays valid (not blank) during reverse shuttle
     const rateSelect = screen.getByLabelText('Playback rate') as HTMLSelectElement;

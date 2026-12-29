@@ -1,0 +1,83 @@
+{
+  "path": "/guides/combine-audio-and-video-in-browser",
+  "routeType": "guides",
+  "slug": "combine-audio-and-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/replace-audio",
+  "ctaLabel": "Combine Audio & Video Locally",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Mix Multi-Track Audio in Editor",
+  "title": "Combine Audio and Video in Your Browser Free (Mux MP3/WAV + MP4, No Upload) | ClipSafe",
+  "description": "Combine or mux an MP3, WAV, or AAC audio file with an MP4, MOV, or WebM video directly in your browser. Sync voiceovers, replace audio tracks, or mix multi-track soundtracks with zero uploads and FFmpeg.wasm.",
+  "h1": "Combine Audio and Video in Your Browser (Zero Uploads)",
+  "subtitle": "Mux voiceovers, podcast audio, or music tracks with any video clip 100% locally using FFmpeg.wasm—no server uploads, no quality loss, no watermarks.",
+  "directAnswer": "ClipSafe combines audio and video 100% locally in your browser with zero uploads: use /app/replace-audio to swap or mux an MP3, WAV, or M4A soundtrack onto an MP4/MOV/WebM video in one step, or open /editor to align multiple audio tracks with live waveforms, volume envelopes, J/K/L shuttle scrubbing, and loop playback before exporting via FFmpeg.wasm.",
+  "sourceFormat": "Video File (MP4 / MOV / WebM) + Audio Track (MP3 / WAV / AAC)",
+  "targetFormat": "Synced MP4 / WebM with Combined Audio",
+  "comparison": [
+    {
+      "aspect": "Fast Browser Muxing vs Cloud Upload",
+      "from": "Uploading both a large video and a lossless WAV audio file to a remote server takes minutes",
+      "to": "FFmpeg.wasm muxes video and audio directly in local RAM—zero upload wait and complete privacy"
+    },
+    {
+      "aspect": "Replace vs Multi-Track Mixing",
+      "from": "Basic online muxers either overwrite original audio completely or offer no volume balance",
+      "to": "Use Replace Audio for instant 1-step swaps, or ClipSafe Editor to keep original dialogue alongside music/voiceover with per-track volume and fades"
+    },
+    {
+      "aspect": "Precision Sync & Waveform Alignment",
+      "from": "Blindly merging files without seeing where speech or beats begin",
+      "to": "Trim-aligned audio waveforms, J/K/L shuttle playback, and In/Out loop preview let you sync audio to the exact frame"
+    },
+    {
+      "aspect": "Privacy for Unreleased Content",
+      "from": "Uploading unreleased music videos, podcasts, or client footage to third-party servers",
+      "to": "100% client-side processing—your video and audio files never leave your device"
+    }
+  ],
+  "pitfalls": [
+    "If your audio file is longer than the video, trim the audio clip on the timeline (or use In/Out range export) so the output stops cleanly when the video ends.",
+    "Use Detach Audio in ClipSafe Editor if you want to keep a copy of the original camera audio on its own track before lowering its volume under a voiceover.",
+    "Preview tricky sync points with the Loop toggle enabled inside an In/Out range to verify lip-sync before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Choose quick muxing or multi-track mixing",
+      "text": "Open /app/replace-audio to swap a video's audio track in one step, or open /editor when you need to mix multiple audio layers or adjust timing."
+    },
+    {
+      "name": "Load your video and audio files locally",
+      "text": "Drop your MP4/MOV/WebM video and MP3/WAV/AAC audio into the browser. Files stay 100% local in memory with zero uploads."
+    },
+    {
+      "name": "Align timing and balance levels",
+      "text": "Use timeline waveforms, volume sliders, fade-in/out controls, and J/K/L shuttle playback to verify sync and mix levels."
+    },
+    {
+      "name": "Export your combined video",
+      "text": "Render the final synced MP4 or WebM locally with FFmpeg.wasm—no watermarks and no account required."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I combine a WAV or MP3 audio track with an MP4 video without uploading?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm locally inside your browser tab, so both your video and audio files stay on your machine."
+    },
+    {
+      "question": "Will combining audio and video re-encode my video quality?",
+      "answer": "When replacing audio with compatible codecs in /app/replace-audio, ClipSafe preserves the original video stream for fast, lossless muxing; in the multi-track Editor, you control exact output quality and bitrate."
+    },
+    {
+      "question": "Can I keep the original video sound and layer a second audio track on top?",
+      "answer": "Yes. Open /editor, place your video on V1 and your extra music or voiceover on A1, adjust each track's volume independently, and export the mixed result."
+    }
+  ],
+  "relatedPaths": [
+    "/app/replace-audio",
+    "/editor",
+    "/guides/add-background-music-to-video-offline",
+    "/guides/detach-audio-from-video-in-browser",
+    "/guides/mute-or-remove-audio-from-video-free"
+  ]
+}

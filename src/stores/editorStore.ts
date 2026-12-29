@@ -178,6 +178,7 @@ interface EditorState {
   isPlaying: boolean;
   snapEnabled: boolean;
   playbackRate: number;
+  loopPlayback: boolean;
   // History stacks (past & future for lossless undo/redo)
   history: HistorySnapshot[];
   past: HistoryEntry[];
@@ -240,6 +241,8 @@ interface EditorState {
   duplicateSelected: () => void;
   deleteSelected: () => void;
   selectAll: () => void;
+  selectAllUnlockedClips: () => void;
+  toggleClipSelection: (clipId: string) => void;
   addFilterToClip: (clipId: string, filter: FilterConfig) => void;
   updateFilterOnClip: (clipId: string, filterId: string, params: Record<string, number | string | boolean>) => void;
   removeFilterFromClip: (clipId: string, filterId: string) => void;
@@ -260,6 +263,10 @@ interface EditorState {
   zoomToFit: (viewportWidth?: number) => void;
   setDuration: (d: number) => void;
   setPlaybackRate: (r: number) => void;
+  shuttleBackward: () => void;
+  shuttlePause: () => void;
+  shuttleForward: () => void;
+  toggleLoopPlayback: () => void;
   selectClip: (id: string, multi?: boolean) => void;
   clearSelection: () => void;
   pushHistory: (desc: string) => void;
@@ -427,6 +434,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   isPlaying: false,
   snapEnabled: true,
   playbackRate: 1,
+  loopPlayback: false,
   history: [],
   past: [],
   future: [],
@@ -1638,6 +1646,22 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   selectAll: () => set((s) => ({ selection: Object.keys(s.clips) })),
 
+  selectAllUnlockedClips: () => set((s) => {
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const unlockedIds = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId))
+      .map((c) => c.id);
+    return { selection: unlockedIds };
+  }),
+
+  toggleClipSelection: (clipId) => set((s) => {
+    if (!s.clips[clipId]) return s;
+    const exists = s.selection.includes(clipId);
+    return {
+      selection: exists ? s.selection.filter((id) => id !== clipId) : [...s.selection, clipId],
+    };
+  }),
+
   addFilterToClip: (clipId, filter) => {
     const s = get();
     const clip = s.clips[clipId];
@@ -1764,6 +1788,24 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   setDuration: (d) => set({ duration: Math.max(10, d) }),
   setPlaybackRate: (r) => set({ playbackRate: r }),
+  shuttleBackward: () => set((s) => {
+    const nextRate = !s.isPlaying || s.playbackRate >= 0
+      ? -1
+      : s.playbackRate === -1
+        ? -2
+        : -4;
+    return { playbackRate: nextRate, isPlaying: true };
+  }),
+  shuttlePause: () => set({ isPlaying: false, playbackRate: 1 }),
+  shuttleForward: () => set((s) => {
+    const nextRate = !s.isPlaying || s.playbackRate <= 0
+      ? 1
+      : s.playbackRate === 1
+        ? 2
+        : 4;
+    return { playbackRate: nextRate, isPlaying: true };
+  }),
+  toggleLoopPlayback: () => set((s) => ({ loopPlayback: !s.loopPlayback })),
 
   selectClip: (id, multi) => set((s) => ({
     selection: multi ? (s.selection.includes(id) ? s.selection.filter((x) => x !== id) : [...s.selection, id]) : [id],

@@ -1,0 +1,83 @@
+{
+  "path": "/guides/change-video-aspect-ratio-without-cropping",
+  "routeType": "guides",
+  "slug": "change-video-aspect-ratio-without-cropping",
+  "toolKind": "cta",
+  "ctaPath": "/app/aspect-ratio",
+  "ctaLabel": "Change Aspect Ratio (No Crop)",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Reframe in Multi-Track Editor",
+  "title": "Change Video Aspect Ratio Without Cropping Free (16:9, 9:16, 1:1, 4:5) | ClipSafe",
+  "description": "Change video aspect ratio between 16:9, 9:16, 1:1, and 4:5 without cutting off the edges. Add clean letterbox/pillarbox padding or blurred background fill 100% locally in your browser with zero uploads.",
+  "h1": "Change Video Aspect Ratio Without Cropping (Zero Uploads)",
+  "subtitle": "Convert landscape 16:9 to vertical 9:16, 1:1 square, or 4:5 portrait while keeping 100% of your original frame intact—locally in your browser.",
+  "directAnswer": "ClipSafe changes any video's aspect ratio without cropping a single pixel of your footage: open /app/aspect-ratio (or switch canvas ratios 16:9, 9:16, 1:1, 4:5 inside /editor), choose fit-with-padding (letterbox/pillarbox) so the entire original frame stays visible, and export via local FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Video Aspect Ratio (16:9 / 9:16 / 4:3 / 1:1)",
+  "targetFormat": "Target Social Ratio (16:9 / 9:16 / 1:1 / 4:5) with Zero Cropping",
+  "comparison": [
+    {
+      "aspect": "No-Crop Fit vs Destructive Center Crop",
+      "from": "Auto-cropping cuts off slides, subtitles, UI elements, or people standing near the edges",
+      "to": "Fit-to-canvas padding preserves 100% of the original frame inside 9:16, 1:1, 4:5, or 16:9 dimensions"
+    },
+    {
+      "aspect": "Custom Background & Overlay Space",
+      "from": "Fixed black bars with no ability to add titles or captions in the margin",
+      "to": "Use ClipSafe Editor to place bold headlines above and burned-in Whisper captions below your uncropped video"
+    },
+    {
+      "aspect": "Exact Platform Presets",
+      "from": "Manual FFmpeg pad/scale filter math that breaks on odd pixel dimensions",
+      "to": "One-click 16:9 (YouTube), 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) presets with even-pixel H.264 alignment"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Cloud resizers upload full-resolution videos and add watermarks on free plans",
+      "to": "100% browser-local FFmpeg.wasm export—zero uploads, zero watermarks, works offline"
+    }
+  ],
+  "pitfalls": [
+    "When converting 16:9 tutorials or screen recordings to 9:16 vertical, keeping the full width without cropping ensures code, UI menus, and charts remain readable.",
+    "Use the extra vertical space above and below a letterboxed 16:9 clip in /editor for a catchy title header and Whisper auto-captions.",
+    "If you actually want a full-bleed vertical frame that tracks the speaker, use ClipSafe's SmartCrop Auto-Reframe tool instead."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Aspect Ratio tool or Editor",
+      "text": "Launch /app/aspect-ratio for fast single-clip conversion, or /editor if you want to add titles and captions in the padded margins."
+    },
+    {
+      "name": "Select your target aspect ratio",
+      "text": "Pick 9:16 (TikTok/Shorts/Reels), 16:9 (YouTube), 1:1 (Square), or 4:5 (Instagram Feed)."
+    },
+    {
+      "name": "Choose fit/pad mode to preserve the full frame",
+      "text": "Keep the entire original video visible without cropping edges, and optionally choose a clean padding color or position the clip on the canvas."
+    },
+    {
+      "name": "Export locally with FFmpeg.wasm",
+      "text": "Download your properly proportioned MP4 with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I turn a 16:9 landscape video into 9:16 without cropping?",
+      "answer": "Load your video in ClipSafe's Aspect Ratio tool (/app/aspect-ratio) or Editor (/editor), set the target ratio to 9:16, and keep fit/padding enabled so the full horizontal frame fits inside the vertical canvas without cutting off the sides."
+    },
+    {
+      "question": "Does changing aspect ratio reduce video quality?",
+      "answer": "ClipSafe scales cleanly with even-pixel H.264 encoding in FFmpeg.wasm so sharp text and screen recordings stay crisp."
+    },
+    {
+      "question": "Is my video uploaded to a server when I change its aspect ratio?",
+      "answer": "No. All scaling, padding, and encoding run 100% locally in your browser via WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/aspect-ratio",
+    "/editor",
+    "/guides/auto-reframe-video-for-tiktok-reels-shorts",
+    "/guides/resize-video-to-1080p-or-720p-offline",
+    "/guides/crop-video-for-instagram-reels-tiktok"
+  ]
+}

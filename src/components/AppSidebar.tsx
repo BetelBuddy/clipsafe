@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Film, Grid2x2, Keyboard, ChevronDown, Github } from 'lucide-react';
+import { Search, Film, Grid2x2, Keyboard, ChevronDown, Github, Pin } from 'lucide-react';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
+import { useFavoriteTools } from '@/lib/favoriteTools';
 import {
   APP_QUICK_NAV_LINKS,
   filterTools,
@@ -45,6 +46,14 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
   const filteredTools = useMemo(() => filterTools(search, true), [search]);
 
   const toolsByCategory = useMemo(() => groupToolsByCategory(filteredTools), [filteredTools]);
+  const { favoriteIds } = useFavoriteTools();
+  const pinnedTools = useMemo(() => {
+    if (favoriteIds.length === 0) return [];
+    const byId = new Map(filteredTools.map((t) => [t.id, t]));
+    return favoriteIds
+      .map((id) => byId.get(id))
+      .filter((t): t is (typeof TOOLS)[number] => Boolean(t));
+  }, [favoriteIds, filteredTools]);
 
   const activeTool = TOOLS.find((t) => t.id === currentToolId);
   const activeCategory = activeTool?.category;
@@ -108,6 +117,41 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
       </SidebarHeader>
 
       <SidebarContent className="overflow-y-auto px-2 py-2">
+        {pinnedTools.length > 0 && (
+          <div className="mb-2 pb-2 border-b border-sidebar-border/70" data-testid="sidebar-pinned-tools">
+            {!collapsed && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Pin className="w-3 h-3 text-primary" aria-hidden="true" />
+                <span>Pinned Tools</span>
+                <span className="ml-auto tabular-nums text-muted-foreground/70">{pinnedTools.length}</span>
+              </div>
+            )}
+            <SidebarMenu className="space-y-0.5">
+              {pinnedTools.map((tool) => {
+                const isActive = tool.id === currentToolId;
+                return (
+                  <SidebarMenuItem key={`pinned-${tool.id}`}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link
+                        to={tool.route || `/app/${tool.id}`}
+                        aria-label={collapsed ? tool.title : undefined}
+                        className={cn(
+                          'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.8125rem] transition-colors',
+                          isActive
+                            ? 'bg-primary/10 text-primary font-medium'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent'
+                        )}
+                      >
+                        <ToolIcon name={tool.icon} className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                        {!collapsed && <span className="truncate">{tool.title}</span>}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </div>
+        )}
         {CATEGORIES.map((cat) => {
           const catTools = toolsByCategory[cat.id];
           if (catTools.length === 0) return null;

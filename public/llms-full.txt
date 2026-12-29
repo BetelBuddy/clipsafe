@@ -12,8 +12,8 @@ ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video edit
 - **Zero-Key On-Device Whisper Auto-Captions & SRT**: Available by default in the Video Editor (`/editor`), Captions Pro (`/app/captions-pro`), and Video Link Studio (`/tools/video-link-transcript`) via self-hosted `/onnx/` WebAssembly + WebGPU (`q8`), 100% private with zero API keys required (plus optional Cloud BYOK with explicit per-provider consent).
 - **Native Clip Transitions & On-Canvas Text Editing**: FFmpeg `xfade` export + live CSS preview + clickable timeline seam badges, alongside interactive on-canvas text editing (pointer drag, corner resize, keyboard arrow nudge, double-click inline editing).
 - **SmartCrop Auto-Reframe**: Automatic subject reframing to 9:16 (TikTok/Reels/Shorts), 1:1 (Square), and 4:5 (Instagram Feed) with post-crop ASS caption burn-in in both the Editor and standalone SmartCrop tool.
-- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, In/Out Export Range (`I`/`O`/`Alt+X`) for non-destructive highlight rendering, one-click Insert Freeze Frame (3s) at playhead, Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
-- **Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
+- **Multi-Project Local IndexedDB Workspace & Full NLE Controls**: Save, switch, rename, duplicate, and delete multiple named local projects in IndexedDB with reference-counted media blob GC, J/K/L variable-speed shuttle playback (`-4x` to `+4x`), Loop Playback toggle (loops In/Out range when set, or full timeline), multi-clip timeline selection (`Shift/Ctrl+Click`, `Ctrl/Cmd+A` skipping locked tracks, `Esc`), In/Out Export Range (`I`/`O`/`Alt+X`) for non-destructive highlight rendering, one-click Insert Freeze Frame (3s) at playhead, Detach Audio, Duplicate Clip (`Ctrl/Cmd+D`), lossless Playhead Frame PNG Snapshot export, click-to-jump timecode input, non-blocking background waveform extraction, track lock/mute/solo/reorder guards, and cross-route handoff protection.
+- **Pinned Favorite Tools, Tool Chaining, Offline Sample Video Onboarding & Large-File Memory Guards**: Pin favorite standalone tools in the Sidebar and Tools Browser for one-click access, chain outputs directly between standalone tools ("Continue in Tool..."), test immediately with a zero-upload offline sample video generator, and get proactive large-file memory & codec decode guidance.
 - **WCAG 2.2 AA Accessibility & Offline PWA**: WCAG 2.2 AA accessible UI (24×24px interactive targets, skip-to-content landmarks, reduced-motion support, single-character shortcut toggle, route-level ErrorBoundary resilience) and ultra-lightweight offline PWA (~430 KiB app-shell precache with Workbox runtime caching for FFmpeg.wasm & ONNX WASM).
 
 ## Frequently Asked Questions (Citable Answers)
@@ -293,6 +293,22 @@ ClipSafe lets you add background music to any video 100% offline in your browser
 ### Blur or Pixelate Video Privately in Your Browser (Zero Uploads)
 URL: https://clipsafe-edit.vercel.app/guides/blur-or-pixelate-video-privately-in-browser
 ClipSafe lets you blur or pixelate sensitive video footage 100% locally in your browser via FFmpeg.wasm: open ClipSafe's Blur tool (/app/blur) or multi-track Editor (/editor), choose your blur strength or pixelation effect, preview locally, and export a clean MP4—without ever uploading your unredacted source video to an external server.
+
+### Add Text Overlay to Video Online Free (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/add-text-overlay-to-video-online-free
+ClipSafe lets you add text overlays to any MP4, MOV, or WebM video completely free in your browser with zero uploads: open /editor, click + Text on the timeline to add a text clip, drag or corner-resize it directly on the video preview canvas, double-click to edit inline, customize font, color, alignment, and timing, and export via local FFmpeg.wasm with zero watermarks.
+
+### Combine Audio and Video in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/combine-audio-and-video-in-browser
+ClipSafe combines audio and video 100% locally in your browser with zero uploads: use /app/replace-audio to swap or mux an MP3, WAV, or M4A soundtrack onto an MP4/MOV/WebM video in one step, or open /editor to align multiple audio tracks with live waveforms, volume envelopes, J/K/L shuttle scrubbing, and loop playback before exporting via FFmpeg.wasm.
+
+### Change Video Aspect Ratio Without Cropping (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/change-video-aspect-ratio-without-cropping
+ClipSafe changes any video's aspect ratio without cropping a single pixel of your footage: open /app/aspect-ratio (or switch canvas ratios 16:9, 9:16, 1:1, 4:5 inside /editor), choose fit-with-padding (letterbox/pillarbox) so the entire original frame stays visible, and export via local FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Transcribe Video to SRT Subtitles Offline (On-Device Whisper)
+URL: https://clipsafe-edit.vercel.app/guides/transcribe-video-to-srt-subtitles-offline
+ClipSafe transcribes video and audio files to timestamped SRT subtitles 100% locally in your browser using self-hosted on-device Whisper ONNX (WebGPU & WebAssembly q8): open /app/captions-pro (or the Captions tab in /editor), drop your MP4, MOV, WebM, MP3, or WAV file, run local Whisper transcription with zero API keys or uploads, edit any cue timing or text, and download a clean .srt file—or burn styled ASS subtitles directly into the video.
 
 ## Complete Tool Catalog (203 Tools)
 

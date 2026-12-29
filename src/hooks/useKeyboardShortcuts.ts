@@ -12,9 +12,9 @@ const toolPaths = [
 
 export const SHORTCUTS = [
   { keys: ['Space'], action: 'Play / Pause' },
-  { keys: ['J'], action: 'Play reverse (tap for speed)' },
-  { keys: ['K'], action: 'Pause / Stop' },
-  { keys: ['L'], action: 'Play forward (tap for speed)' },
+  { keys: ['J'], action: 'Shuttle reverse (-1x / -2x / -4x)' },
+  { keys: ['K'], action: 'Shuttle pause & reset speed (1x)' },
+  { keys: ['L'], action: 'Shuttle forward (1x / 2x / 4x)' },
   { keys: ['S'], action: 'Split clip at playhead' },
   { keys: ['I'], action: 'Set In point at playhead (Editor)' },
   { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
@@ -25,7 +25,7 @@ export const SHORTCUTS = [
   { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
-  { keys: ['Ctrl', 'A'], action: 'Select all clips' },
+  { keys: ['Ctrl/Cmd', 'A'], action: 'Select all unlocked clips' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
@@ -38,17 +38,12 @@ export const SHORTCUTS = [
   { keys: ['Home'], action: 'Go to start' },
   { keys: ['End'], action: 'Go to end' },
   { keys: ['Ctrl', 'Enter'], action: 'Start processing' },
-  { keys: ['Esc'], action: 'Cancel / close modals' },
+  { keys: ['Esc'], action: 'Clear selection / close modals' },
   { keys: ['?'], action: 'Show keyboard shortcuts' },
 ];
 
-// JKL shuttle speeds
-const JKL_SPEEDS = [0, 0.5, 1, 2, 4, 8];
-
 export function useKeyboardShortcuts() {
   const [showHelp, setShowHelp] = useState(false);
-  const [jklDirection, setJklDirection] = useState<'forward' | 'reverse' | 'stopped'>('stopped');
-  const [jklSpeedIndex, setJklSpeedIndex] = useState(0);
   const [singleCharShortcutsEnabled, setSingleCharShortcutsEnabled] = useSingleCharShortcutsPreference();
   const navigate = useNavigate();
   const location = useLocation();
@@ -91,6 +86,9 @@ export function useKeyboardShortcuts() {
     // Escape
     if (e.key === 'Escape') {
       setShowHelp(false);
+      if (isEditor) {
+        useEditorStore.getState().clearSelection();
+      }
       return;
     }
 
@@ -106,50 +104,27 @@ export function useKeyboardShortcuts() {
           store.setPlaybackRate(1);
         }
         store.setPlaying(!store.isPlaying);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
         return;
       }
 
-      // J — reverse playback (NLE shuttle)
-      if (singleCharShortcutsEnabled && key === 'j' && !ctrl) {
+      // J — reverse playback (NLE shuttle: -1x -> -2x -> -4x)
+      if (singleCharShortcutsEnabled && key === 'j' && !ctrl && !e.altKey) {
         e.preventDefault();
-        if (jklDirection === 'reverse' && store.isPlaying && store.playbackRate < 0) {
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(-JKL_SPEEDS[newIndex]);
-        } else {
-          setJklDirection('reverse');
-          setJklSpeedIndex(2);
-          store.setPlaybackRate(-1);
-          store.setPlaying(true);
-        }
+        store.shuttleBackward();
         return;
       }
 
-      // K — stop/pause (NLE shuttle)
-      if (singleCharShortcutsEnabled && key === 'k' && !ctrl) {
+      // K — stop/pause (NLE shuttle: pause & reset rate to 1x)
+      if (singleCharShortcutsEnabled && key === 'k' && !ctrl && !e.altKey) {
         e.preventDefault();
-        store.setPlaying(false);
-        store.setPlaybackRate(1);
-        setJklDirection('stopped');
-        setJklSpeedIndex(0);
+        store.shuttlePause();
         return;
       }
 
-      // L — forward playback (NLE shuttle)
-      if (singleCharShortcutsEnabled && key === 'l' && !ctrl) {
+      // L — forward playback (NLE shuttle: 1x -> 2x -> 4x)
+      if (singleCharShortcutsEnabled && key === 'l' && !ctrl && !e.altKey) {
         e.preventDefault();
-        if (jklDirection === 'forward' && store.isPlaying && store.playbackRate > 0) {
-          const newIndex = Math.min(jklSpeedIndex + 1, JKL_SPEEDS.length - 1);
-          setJklSpeedIndex(newIndex);
-          store.setPlaybackRate(JKL_SPEEDS[newIndex]);
-        } else {
-          setJklDirection('forward');
-          setJklSpeedIndex(2);
-          store.setPlaybackRate(1);
-          store.setPlaying(true);
-        }
+        store.shuttleForward();
         return;
       }
 
@@ -246,10 +221,10 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Ctrl+A — select all
+      // Ctrl+A / Cmd+A — select all unlocked clips
       if (ctrl && key === 'a') {
         e.preventDefault();
-        store.selectAll();
+        store.selectAllUnlockedClips();
         return;
       }
 
@@ -363,7 +338,7 @@ export function useKeyboardShortcuts() {
         return;
       }
     }
-  }, [navigate, fileUrl, isEditor, jklDirection, jklSpeedIndex, singleCharShortcutsEnabled]);
+  }, [navigate, fileUrl, isEditor, singleCharShortcutsEnabled]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKey);

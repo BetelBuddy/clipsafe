@@ -63,12 +63,13 @@ describe("ToolsBrowserPage", () => {
   it("toggles tool favorites with accessible aria-pressed state", () => {
     renderToolsBrowser();
 
-    const favButton = screen.getByRole("button", { name: /add trim.*to favorites/i });
+    const favButton = screen.getByRole("button", { name: /pin trim.*to favorites/i });
     expect(favButton).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(favButton);
-    const unfavButton = screen.getByRole("button", { name: /remove trim.*from favorites/i });
-    expect(unfavButton).toHaveAttribute("aria-pressed", "true");
+    const unfavButtons = screen.getAllByRole("button", { name: /unpin trim.*from favorites/i });
+    expect(unfavButtons.length).toBeGreaterThan(0);
+    expect(unfavButtons[0]).toHaveAttribute("aria-pressed", "true");
   });
 
   it("supports multi-word search, renders capability badges, and focuses search on '/' shortcut", () => {

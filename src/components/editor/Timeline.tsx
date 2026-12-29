@@ -222,7 +222,7 @@ export const TimelineClip = memo(function TimelineClip({
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        onSelect(clipId, e.shiftKey);
+        onSelect(clipId, e.shiftKey || e.ctrlKey || e.metaKey);
         return;
       }
       if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
@@ -282,7 +282,7 @@ export const TimelineClip = memo(function TimelineClip({
           'relative w-full h-full rounded-md overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
         )}
-        onClick={(e) => { e.stopPropagation(); onSelect(clip.id, e.shiftKey); }}
+        onClick={(e) => { e.stopPropagation(); onSelect(clip.id, e.shiftKey || e.ctrlKey || e.metaKey); }}
         onContextMenu={(e) => {
           e.preventDefault();
           onOpenContextMenu(e.clientX, e.clientY, clip.id);
@@ -1060,7 +1060,7 @@ const SnapGuideLine = memo(function SnapGuideLine({
 export function Timeline() {
   const {
     tracks, setPlayhead, zoom, setZoom, duration, addTrack, addClip, addTextClip,
-    selectedClipId, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
+    selectedClipId, selectedCount, clearSelection, splitClipAtPlayhead, duplicateClip, duplicateSelected,
     deleteSelected, importMediaBatchToTimeline, snapEnabled, toggleSnap, rippleMode, toggleRippleMode,
     nudgeClip, trimClipEdge, moveClipToAdjacentTrack, announce,
     hasChapters, hasBeatMarkers, inPoint, outPoint, clearInOutRange,
@@ -1075,6 +1075,7 @@ export function Timeline() {
       addClip: s.addClip,
       addTextClip: s.addTextClip,
       selectedClipId: s.selection.length === 1 && s.clips[s.selection[0]] ? s.selection[0] : null,
+      selectedCount: s.selection.length,
       clearSelection: s.clearSelection,
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       duplicateClip: s.duplicateClip,
@@ -1269,6 +1270,24 @@ export function Timeline() {
         </Button>
 
         <div className="flex-1" />
+
+        {selectedCount > 1 && (
+          <div
+            data-testid="timeline-selection-count"
+            className="inline-flex items-center gap-1 pl-2 pr-0.5 h-6 rounded bg-amber-500/15 border border-amber-500/40 text-3xs font-medium text-amber-400 flex-shrink-0"
+          >
+            <span>{selectedCount} selected</span>
+            <button
+              type="button"
+              onClick={clearSelection}
+              aria-label="Clear clip selection"
+              title="Clear selection (Esc)"
+              className="min-h-[24px] min-w-[24px] h-6 px-1 inline-flex items-center justify-center rounded hover:bg-amber-500/20 text-amber-400 transition-colors"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {/* Inline single-pointer controls for selected clip */}
         {selectedClipId && (

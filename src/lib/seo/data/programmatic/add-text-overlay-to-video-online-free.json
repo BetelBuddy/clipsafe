@@ -1,0 +1,83 @@
+{
+  "path": "/guides/add-text-overlay-to-video-online-free",
+  "routeType": "guides",
+  "slug": "add-text-overlay-to-video-online-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Add Text Overlay",
+  "secondaryCtaPath": "/app/text",
+  "secondaryCtaLabel": "Open Quick Text Overlay Tool",
+  "title": "Add Text Overlay to Video Online Free (No Watermark, No Upload) | ClipSafe",
+  "description": "Add custom titles, lower-thirds, callouts, and timed text overlays to any video directly in your browser. Drag, resize, and edit text on-canvas with zero uploads, zero watermarks, and 100% local FFmpeg.wasm export.",
+  "h1": "Add Text Overlay to Video Online Free (Zero Uploads)",
+  "subtitle": "Place animated titles, lower-thirds, and timed callouts directly on your video canvas—100% locally in your browser with no watermarks or accounts.",
+  "directAnswer": "ClipSafe lets you add text overlays to any MP4, MOV, or WebM video completely free in your browser with zero uploads: open /editor, click + Text on the timeline to add a text clip, drag or corner-resize it directly on the video preview canvas, double-click to edit inline, customize font, color, alignment, and timing, and export via local FFmpeg.wasm with zero watermarks.",
+  "sourceFormat": "Raw Video Clip (MP4 / MOV / WebM)",
+  "targetFormat": "Video with Crisp Timed Text Overlays (No Watermark)",
+  "comparison": [
+    {
+      "aspect": "On-Canvas Placement & Live Preview",
+      "from": "Form-only text tools require guessing X/Y pixel coordinates and re-rendering on every tweak",
+      "to": "Interactive on-canvas drag, corner resize, keyboard arrow nudging, and double-click inline editing with instant preview"
+    },
+    {
+      "aspect": "Watermarks & Accounts",
+      "from": "Most free online text-on-video editors stamp watermarks or lock HD exports behind subscriptions",
+      "to": "100% free, zero watermarks, no sign-up required, and full 1080p/4K local export"
+    },
+    {
+      "aspect": "Multi-Track Timing & Styling",
+      "from": "Single static text layer stuck across the whole video",
+      "to": "Independent text clips on dedicated tracks with exact start/end trimming, fade-in/out, and custom typography"
+    },
+    {
+      "aspect": "Privacy & Offline Support",
+      "from": "Cloud editors upload private footage to remote servers before rendering text",
+      "to": "100% browser-local FFmpeg.wasm processing that works even offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "Keep text within the central 80% safe zone if you plan to export for TikTok, Reels, or Shorts where platform UI covers the edges.",
+    "Use high-contrast text colors with a subtle background box or drop shadow so titles stay legible over bright scenes.",
+    "Use Shift+Click or Ctrl/Cmd+A on the timeline to manage multiple text and video clips together without disturbing locked tracks."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video in ClipSafe Editor",
+      "text": "Open /editor and drop your video onto the timeline. Everything stays locally in your browser memory with zero server uploads."
+    },
+    {
+      "name": "Add a text overlay clip",
+      "text": "Click + Text in the timeline toolbar (or use /app/text for quick single-clip overlays) to insert a timed text clip at the playhead."
+    },
+    {
+      "name": "Position and style on-canvas",
+      "text": "Drag the text directly on the preview stage, use the corner handle to scale, double-click to type inline, and adjust font, color, or fades in the Inspector."
+    },
+    {
+      "name": "Export locally with zero watermarks",
+      "text": "Click Export to render your video with burned-in crisp text overlays using local FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I add multiple timed text overlays at different moments in my video?",
+      "answer": "Yes. Each text overlay in ClipSafe Editor is an independent timeline clip—add as many titles, lower-thirds, or callouts as you need and trim their exact start and end times."
+    },
+    {
+      "question": "Does ClipSafe add a watermark when I put text on a video?",
+      "answer": "Never. ClipSafe is open-source and 100% free with zero watermarks, zero accounts, and zero file uploads."
+    },
+    {
+      "question": "Can I add text to a video offline?",
+      "answer": "Yes. Once ClipSafe is loaded or installed as a PWA, adding text overlays and exporting via FFmpeg.wasm works completely offline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/text",
+    "/guides/add-transitions-and-text-to-video-free",
+    "/guides/burn-srt-subtitles-into-mp4-privately",
+    "/guides/transcribe-video-to-srt-subtitles-offline"
+  ]
+}

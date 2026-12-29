@@ -152,7 +152,7 @@ describe("ToolsBrowserPage accessibility", () => {
 
     expect(screen.getByLabelText("Search tools")).toBeInTheDocument();
 
-    const favButtons = screen.getAllByRole("button", { name: /^(Add .+ to favorites|Favorite )/i });
+    const favButtons = screen.getAllByRole("button", { name: /^(Pin .+ to favorites|Add .+ to favorites|Favorite )/i });
     expect(favButtons.length).toBeGreaterThan(0);
     expect(favButtons[0]).toHaveAttribute("aria-pressed", "false");
 
