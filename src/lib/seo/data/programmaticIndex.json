@@ -746,5 +746,49 @@
     "subtitle": "Turn legacy MPEG-TS (.ts) recordings and DVD (.vob) files into modern, universally playable H.264 MP4s with zero server uploads.",
     "sourceFormat": "MPEG-TS (.ts) / DVD Video Object (.vob)",
     "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
+  },
+  {
+    "path": "/guides/color-grade-video-in-browser-free",
+    "routeType": "guides",
+    "slug": "color-grade-video-in-browser-free",
+    "title": "Color Grade Video in Browser Free (One-Click Look Presets, No Upload) | ClipSafe",
+    "description": "Apply Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight color grading looks directly in your browser with live CSS preview and matching FFmpeg.wasm export. Zero uploads, zero watermarks.",
+    "h1": "Color Grade Video in Your Browser Free (One-Click Look Presets)",
+    "subtitle": "Apply Cinematic Warm, Cool Teal, High Contrast B&W, Vintage Film, or Crisp Daylight looks in one undoable click—with live preview and matching local FFmpeg export.",
+    "sourceFormat": "Any Browser-Supported Video or Image (MP4 / MOV / WebM / PNG / JPG)",
+    "targetFormat": "Color-Graded MP4 / WebM with Matching Live Preview & FFmpeg Export"
+  },
+  {
+    "path": "/guides/fade-audio-in-and-out-of-video-online",
+    "routeType": "guides",
+    "slug": "fade-audio-in-and-out-of-video-online",
+    "title": "Fade Audio In and Out of Video Online Free (Podcast & Music Presets, No Upload) | ClipSafe",
+    "description": "Add smooth audio fade-in and fade-out envelopes or apply one-click Podcast Voice, Background Music, Smooth Fades, and Reset Audio presets directly in your browser. Zero uploads, duration-safe clamping, FFmpeg afade export.",
+    "h1": "Fade Audio In and Out of Video Online Free (Zero Uploads)",
+    "subtitle": "Smooth abrupt audio cuts or duck background music in one click with Podcast Voice, Background Music, Smooth Fades, and Reset Audio presets—100% locally in your browser.",
+    "sourceFormat": "Any Video or Audio Clip (MP4 / MOV / WebM / MP3 / WAV / M4A)",
+    "targetFormat": "MP4 / WebM / MP3 / WAV with Smooth FFmpeg afade Envelopes"
+  },
+  {
+    "path": "/guides/make-discord-gif-from-video-under-10mb",
+    "routeType": "guides",
+    "slug": "make-discord-gif-from-video-under-10mb",
+    "title": "Make Discord GIF from Video Under 10MB Free (No Upload, 2-Pass Palette) | ClipSafe",
+    "description": "Turn MP4, MOV, or WebM clips into crisp Discord Sticker, High Quality, or Tiny Share animated GIFs under 10MB directly in your browser with live estimated file-size readout and 2-pass FFmpeg palettegen. Zero uploads.",
+    "h1": "Make a Discord GIF from Video Under 10 MB in Your Browser",
+    "subtitle": "Use one-click Discord Sticker, High Quality, or Tiny Share presets with a live estimated GIF size readout and 2-pass FFmpeg palette optimization—100% locally with zero uploads.",
+    "sourceFormat": "MP4 / MOV / WebM / MKV Video Clip",
+    "targetFormat": "Discord-Ready 2-Pass Palette Animated GIF (<10 MB)"
+  },
+  {
+    "path": "/guides/convert-ogv-or-mpeg-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-ogv-or-mpeg-to-mp4-privately-offline",
+    "title": "Convert OGV or MPEG to MP4 Privately Offline (Free, No Upload) | ClipSafe",
+    "description": "Convert Ogg Theora (.ogv) and legacy MPEG-1/MPEG-2 (.mpeg / .mpg) videos to Universal H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero server uploads, works offline.",
+    "h1": "Convert OGV or MPEG Video to MP4 Privately Offline",
+    "subtitle": "Modernize Ogg Theora (.ogv) and legacy MPEG (.mpeg / .mpg) archives into universally playable H.264/AAC MP4 files directly in your browser—with zero uploads.",
+    "sourceFormat": "Ogg Video (.ogv / Theora + Vorbis) or MPEG (.mpeg / .mpg)",
+    "targetFormat": "Universal MP4 (H.264 + AAC, yuv420p, +faststart)"
   }
 ]

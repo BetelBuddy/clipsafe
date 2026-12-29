@@ -31,6 +31,17 @@ import { cn } from '@/lib/utils';
 import { parseTimecodeInput } from '@/lib/frameSnapshot';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { TEXT_PRESETS as QUICK_TEXT_PRESETS } from '@/lib/textPresets';
+import {
+  COLOR_PRESETS,
+  detectActiveColorPresetId,
+  isColorLookFilter,
+} from '@/lib/colorPresets';
+
+function clampAudioFade(seconds: number, clipDuration: number): number {
+  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
+  const safeDuration = Number.isFinite(clipDuration) && clipDuration > 0 ? clipDuration : 0;
+  return Number(Math.min(seconds, safeDuration / 2).toFixed(2));
+}
 
 function formatTimingValue(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0.00';
@@ -232,7 +243,7 @@ export function PropertiesPanel() {
   const baseId = useId();
   const {
     selection, clips, tracks, mediaFiles, fps, toggleTrackLock, updateClip, updateClipTransform,
-    addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
+    addFilterToClip, applyColorPresetToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
     copiedClipAttributes, copyClipAttributes, pasteClipAttributes, applyTextPresetToClip,
   } = useEditorStore(
@@ -246,6 +257,7 @@ export function PropertiesPanel() {
       updateClip: s.updateClip,
       updateClipTransform: s.updateClipTransform,
       addFilterToClip: s.addFilterToClip,
+      applyColorPresetToClip: s.applyColorPresetToClip,
       removeFilterFromClip: s.removeFilterFromClip,
       setClipOpacity: s.setClipOpacity,
       setClipVolume: s.setClipVolume,
@@ -928,22 +940,94 @@ export function PropertiesPanel() {
 
         {/* Audio & Fades */}
         {selectedClip.type !== 'text' && selectedClip.type !== 'image' && (
-          <div className="space-y-2.5 pt-2 border-t border-border/60">
-            <span className="text-3xs font-semibold uppercase text-muted-foreground block">Audio & Fades</span>
+          <div className="space-y-2.5 pt-2 border-t border-border/60" data-testid="audio-and-fades-section">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground block">Audio &amp; Fades</span>
+            <div
+              role="group"
+              aria-label="Audio quick presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {([
+                {
+                  id: 'podcast-voice',
+                  label: 'Podcast Voice',
+                  title: 'Boost voice to 125%, unmute, subtle 0.25s fades',
+                  buildPatch: (dur: number) => ({
+                    volume: 1.25,
+                    muted: false,
+                    fadeIn: clampAudioFade(0.25, dur),
+                    fadeOut: clampAudioFade(0.25, dur),
+                  }),
+                },
+                {
+                  id: 'background-music',
+                  label: 'Background Music',
+                  title: 'Duck volume to 25%, unmute, smooth 1.0s fades',
+                  buildPatch: (dur: number) => ({
+                    volume: 0.25,
+                    muted: false,
+                    fadeIn: clampAudioFade(1, dur),
+                    fadeOut: clampAudioFade(1, dur),
+                  }),
+                },
+                {
+                  id: 'smooth-fades',
+                  label: 'Smooth Fades',
+                  title: 'Apply 0.5s fade in & fade out while keeping current volume',
+                  buildPatch: (dur: number) => ({
+                    fadeIn: clampAudioFade(0.5, dur),
+                    fadeOut: clampAudioFade(0.5, dur),
+                  }),
+                },
+                {
+                  id: 'reset-audio',
+                  label: 'Reset Audio',
+                  title: 'Reset volume to 100%, unmute, and clear audio fades',
+                  buildPatch: () => ({
+                    volume: 1,
+                    muted: false,
+                    fadeIn: 0,
+                    fadeOut: 0,
+                  }),
+                },
+              ] as const).map((preset) => (
+                <Button
+                  key={preset.id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isLocked}
+                  data-testid={`audio-preset-${preset.id}`}
+                  aria-label={preset.label}
+                  title={preset.title}
+                  onClick={() => updateClip(clipId, preset.buildPatch(selectedClip.duration), true)}
+                  className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs"
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
             <div>
               <Label id={`${baseId}-volume`} className="text-3xs font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
               <Slider disabled={isLocked} aria-labelledby={`${baseId}-volume`} aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`} value={[(selectedClip.volume ?? 1) * 100]} onValueChange={([v]) => setClipVolume(clipId, v / 100)} min={0} max={200} step={1} />
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(1)}s</Label>
-                <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeIn ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeIn: v }, false)} min={0} max={5} step={0.1} />
-              </div>
-              <div>
-                <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(1)}s</Label>
-                <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(1)} seconds`} value={[selectedClip.fadeOut ?? 0]} onValueChange={([v]) => updateClip(clipId, { fadeOut: v }, false)} min={0} max={5} step={0.1} />
-              </div>
-            </div>
+            {(() => {
+              const maxFadeSlider = selectedClip.duration > 0
+                ? Math.max(0.1, Math.min(5, Number((selectedClip.duration / 2).toFixed(2))))
+                : 5;
+              return (
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(2)}s</Label>
+                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(2)} seconds`} value={[Math.min(selectedClip.fadeIn ?? 0, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeIn: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
+                  </div>
+                  <div>
+                    <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(2)}s</Label>
+                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(2)} seconds`} value={[Math.min(selectedClip.fadeOut ?? 0, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeOut: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1016,6 +1100,72 @@ export function PropertiesPanel() {
             )}
           </div>
         )}
+
+        {/* Quick Color Grading & Look Presets */}
+        {selectedClip.type !== 'audio' && selectedClip.type !== 'text' && (() => {
+          const activeColorPresetId = detectActiveColorPresetId(selectedClip.filters);
+          const hasColorFilters = selectedClip.filters.some(isColorLookFilter);
+          return (
+            <div className="space-y-2 pt-2 border-t border-border/60" data-testid="color-presets-section">
+              <div className="flex items-center justify-between">
+                <span id={`${baseId}-color-looks`} className="text-3xs font-semibold uppercase text-muted-foreground">
+                  Color Looks
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isLocked || !hasColorFilters}
+                  data-testid="reset-color-preset-btn"
+                  aria-label="Reset Color"
+                  title="Clear color grading look filters"
+                  onClick={() => {
+                    if (applyColorPresetToClip(clipId, null)) {
+                      toast.success('Reset color grade');
+                    }
+                  }}
+                  className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  Reset Color
+                </Button>
+              </div>
+              <div
+                role="group"
+                aria-labelledby={`${baseId}-color-looks`}
+                className="flex flex-wrap gap-1"
+              >
+                {COLOR_PRESETS.map((preset) => {
+                  const isActive = activeColorPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={isLocked}
+                      aria-pressed={isActive}
+                      data-testid={`color-preset-${preset.id}`}
+                      aria-label={`Apply ${preset.label} look`}
+                      title={preset.description}
+                      onClick={() => {
+                        if (applyColorPresetToClip(clipId, preset.id)) {
+                          toast.success(`Applied "${preset.label}" look`);
+                        }
+                      }}
+                      className={cn(
+                        'min-h-[24px] min-w-[24px] px-2 py-0.5 rounded border text-3xs font-medium transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        isActive
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-background hover:border-primary/50 hover:text-foreground text-muted-foreground',
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Filter stack */}
         <Collapsible

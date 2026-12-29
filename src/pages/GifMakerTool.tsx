@@ -21,8 +21,43 @@ const resolutions = [
   { label: '720px', value: 720 },
   { label: '480px', value: 480 },
   { label: '360px', value: 360 },
+  { label: '320px', value: 320 },
   { label: '240px', value: 240 },
   { label: '160px', value: 160 },
+];
+
+const GIF_QUICK_PRESETS: ReadonlyArray<{
+  id: 'discord-sticker' | 'high-quality' | 'tiny-share';
+  label: string;
+  description: string;
+  fps: number;
+  maxWidth: number;
+  dither: GifDitherMode;
+}> = [
+  {
+    id: 'discord-sticker',
+    label: 'Discord Sticker',
+    description: '15 fps · 480px · balanced palette',
+    fps: 15,
+    maxWidth: 480,
+    dither: 'sierra2_4a',
+  },
+  {
+    id: 'high-quality',
+    label: 'High Quality',
+    description: '24 fps · 720px · smooth motion',
+    fps: 24,
+    maxWidth: 720,
+    dither: 'floyd_steinberg',
+  },
+  {
+    id: 'tiny-share',
+    label: 'Tiny Share',
+    description: '10 fps · 320px · ultra-compact',
+    fps: 10,
+    maxWidth: 320,
+    dither: 'bayer',
+  },
 ];
 
 export interface GifMakerToolProps {
@@ -91,6 +126,41 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
     >
       {file && !outputUrl && (
         <div className="space-y-6 rounded-lg bg-card border border-border p-6">
+          <div>
+            <span className="text-sm font-medium mb-2 block">Quick Quality Presets</span>
+            <div
+              role="group"
+              aria-label="GIF quality presets"
+              className="flex flex-wrap gap-2"
+            >
+              {GIF_QUICK_PRESETS.map((preset) => {
+                const isActive = fps === preset.fps && maxWidth === preset.maxWidth;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    data-testid={`gif-preset-${preset.id}`}
+                    title={preset.description}
+                    onClick={() => {
+                      setFps(preset.fps);
+                      setMaxWidth(preset.maxWidth);
+                      setDither(preset.dither);
+                    }}
+                    className={cn(
+                      'min-h-[24px] min-w-[24px] px-3 py-1.5 rounded-md text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isActive
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div>
             <label className="text-sm font-medium mb-2 block">Time Range (seconds)</label>
             <div className="flex flex-wrap gap-3 items-center font-mono-tech text-sm">
@@ -224,8 +294,13 @@ export default function GifMakerTool({ embedded = false }: GifMakerToolProps = {
             </div>
           </div>
 
-          <div className="rounded-lg bg-surface-elevated border border-border p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-muted-foreground">Estimated GIF Size (2-pass palette):</span>
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="gif-estimated-size"
+            className="rounded-lg bg-surface-elevated border border-border p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <span className="text-muted-foreground">Estimated GIF size (2-pass palette):</span>
             <span className="font-mono font-semibold text-foreground">
               ~{formatBytes(estimatedBytes)} ({estimatedFrames} frames @ {maxWidth}px)
             </span>

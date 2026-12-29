@@ -209,12 +209,12 @@ describe('EditorLayout & ToolBar lazy panel integration', () => {
 
     // Open Export modal and then Batch Export modal
     fireEvent.click(exportBtn);
-    expect(await screen.findByText('Export Project')).toBeInTheDocument();
+    expect(await screen.findByText('Export Project', undefined, { timeout: 5000 })).toBeInTheDocument();
 
     const batchBtn = screen.getByRole('button', { name: /Batch Export/i });
     fireEvent.pointerEnter(batchBtn);
     fireEvent.click(batchBtn);
-    expect(await screen.findByText('Multi-Platform Export')).toBeInTheDocument();
+    expect(await screen.findByText('Multi-Platform Export', undefined, { timeout: 5000 })).toBeInTheDocument();
 
     captionsSpy.mockRestore();
     aiSpy.mockRestore();

@@ -490,6 +490,13 @@ export function buildClipVisualEffects(
         cssFilters.push('sepia(0.45) contrast(1.15) brightness(0.95) saturate(0.8)');
         break;
       }
+      case 'hue-shift': {
+        const deg = Number(p.value ?? 0);
+        if (Number.isFinite(deg) && deg !== 0) {
+          cssFilters.push(`hue-rotate(${deg}deg)`);
+        }
+        break;
+      }
       case 'grayscale': {
         const amount = Number(p.value ?? 1);
         cssFilters.push(`grayscale(${Math.min(1, Math.max(0, Number.isFinite(amount) ? amount : 1))})`);

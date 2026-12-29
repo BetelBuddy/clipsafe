@@ -19,6 +19,11 @@ import {
   getTextPresetById,
   type TextPresetId,
 } from '@/lib/textPresets';
+import {
+  buildFiltersFromColorPreset,
+  getColorPresetById,
+  isColorLookFilter,
+} from '@/lib/colorPresets';
 
 export type { TimelineChapter };
 
@@ -290,6 +295,7 @@ interface EditorState {
   selectAllUnlockedClips: () => void;
   toggleClipSelection: (clipId: string) => void;
   addFilterToClip: (clipId: string, filter: FilterConfig) => void;
+  applyColorPresetToClip: (clipId: string, presetId: string | null) => boolean;
   updateFilterOnClip: (clipId: string, filterId: string, params: Record<string, number | string | boolean>) => void;
   removeFilterFromClip: (clipId: string, filterId: string) => void;
   reorderFilters: (clipId: string, fromIdx: number, toIdx: number) => void;
@@ -2129,6 +2135,57 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((st) => ({
       clips: { ...st.clips, [clipId]: { ...st.clips[clipId], filters: [...st.clips[clipId].filters, filter] } },
     }));
+  },
+
+  applyColorPresetToClip: (clipId, presetId) => {
+    const state = get();
+    const clip = state.clips[clipId];
+    if (!clip || clip.type === 'audio' || clip.type === 'text') return false;
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const preservedFilters = clip.filters.filter((f) => !isColorLookFilter(f));
+
+    if (presetId === null || presetId === 'reset') {
+      if (preservedFilters.length === clip.filters.length) return false;
+      state.pushHistory('Reset color grade');
+      set((st) => {
+        const current = st.clips[clipId];
+        if (!current) return st;
+        return {
+          clips: {
+            ...st.clips,
+            [clipId]: {
+              ...current,
+              filters: current.filters.filter((f) => !isColorLookFilter(f)),
+            },
+          },
+        };
+      });
+      return true;
+    }
+
+    const preset = getColorPresetById(presetId);
+    if (!preset) return false;
+    const nextColorFilters = buildFiltersFromColorPreset(preset);
+    state.pushHistory(`Apply ${preset.label} look`);
+    set((st) => {
+      const current = st.clips[clipId];
+      if (!current) return st;
+      return {
+        clips: {
+          ...st.clips,
+          [clipId]: {
+            ...current,
+            filters: [
+              ...current.filters.filter((f) => !isColorLookFilter(f)),
+              ...nextColorFilters,
+            ],
+          },
+        },
+      };
+    });
+    return true;
   },
 
   updateFilterOnClip: (clipId, filterId, params) => {
