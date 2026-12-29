@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 420 static SEO/AEO routes (203 tools across 15 categories + 208 local workflow guides)
+Prerendered Coverage: 424 static SEO/AEO routes (203 tools across 15 categories + 212 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -966,6 +966,22 @@ Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), drop your 
 ### Create Mirror & Kaleidoscope Symmetry Videos Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/create-mirror-kaleidoscope-symmetry-video-online-privately
 Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video clip, and click one of 4 curated presets—Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad. ClipSafe crops, flips, and stacks your video locally via FFmpeg.wasm with even-pixel alignment, polite live status readouts, zero uploads, and zero watermarks.
+
+### Select Clips Without Audio Fades & Default-Volume Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-without-audio-fades-and-default-volume-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Clips Without Audio Fades (N) to highlight every unlocked clip with fadeIn <= 0.005s and fadeOut <= 0.005s, or Select Default-Volume Clips (N) to highlight every unlocked clip within ±0.005 of 100% (1.0) volume. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.
+
+### Delete Hidden-Track Clips in Your Browser Video Editor in One Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-hidden-track-clips-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Hidden-Track Clips (N). ClipSafe removes every unlocked clip on tracks where visibility is turned off in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves visible tracks and locked hidden tracks untouched, and runs 100% locally in your browser.
+
+### Upscale Low-Resolution Video Online with Lanczos & Edge Recovery — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/upscale-low-res-video-lanczos-sharpen-online-privately
+Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or WebM file, and click one of 4 curated presets—Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2×—while checking the live scale, detail recovery, denoise, and CRF quality readout. FFmpeg.wasm runs hqdn3d temporal-spatial denoising, Lanczos scaling, and unsharp edge recovery 100% locally in your browser with zero uploads.
+
+### Add a 3D Emboss Relief Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-3d-emboss-relief-effect-to-video-online-privately
+Open ClipSafe's Emboss Relief tool (/app/emboss), drop your MP4, MOV, or WebM clip, and choose one of 4 curated presets—Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W—while checking the live depth, tone mode, and CRF quality readout. FFmpeg.wasm applies a 3×3 sculptural convolution kernel 100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

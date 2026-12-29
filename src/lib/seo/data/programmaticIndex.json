@@ -2286,5 +2286,49 @@
     "subtitle": "Turn dance clips, music visuals, and travel shots into hypnotic Left → Right, Top → Bottom, or 4-Way Kaleidoscope reflections with 4 one-click presets and live CRF quality readouts—100% locally in your browser.",
     "sourceFormat": "Standard MP4, MOV, or WebM Video Clip (Dance, Music Visual, Travel, or Abstract B-Roll)",
     "targetFormat": "Symmetrical Mirror or 4-Way Kaleidoscope Video Exported Locally (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-clips-without-audio-fades-and-default-volume-browser-editor",
+    "routeType": "guides",
+    "slug": "select-clips-without-audio-fades-and-default-volume-browser-editor",
+    "title": "Select Clips Without Audio Fades & Default-Volume Clips | ClipSafe",
+    "description": "Highlight every unlocked clip with zero audio fades or at untouched 100% default volume in one click—deterministically ordered, locked-track safe, zero undo clutter.",
+    "h1": "Select Clips Without Audio Fades & Default-Volume Clips in Your Browser Video Editor",
+    "subtitle": "Polishing dialogue edits or sound-design mixes? Select every unlocked clip lacking audio fades or still sitting at 100% default volume in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline Mixing Faded Clips, Volume-Ducked Audio & Untouched 100% Default Clips",
+    "targetFormat": "Clean Batch Selection Ready for Audio Fades or Gain Adjustments (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-hidden-track-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-hidden-track-clips-browser-video-editor",
+    "title": "Delete Hidden-Track Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove all unlocked clips sitting on hidden tracks in one undoable snapshot while preserving visible tracks and locked hidden tracks—100% locally in your browser.",
+    "h1": "Delete Hidden-Track Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Cleaning up scratch B-roll, alternate takes, or draft graphics parked on hidden tracks? Delete every unlocked hidden-track clip in a single undoable snapshot while keeping visible and locked tracks safe.",
+    "sourceFormat": "Multi-Track Timeline Containing Unused Draft Clips Parked on Hidden Tracks",
+    "targetFormat": "Clean Timeline with Visible & Locked Tracks Preserved and Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/upscale-low-res-video-lanczos-sharpen-online-privately",
+    "routeType": "guides",
+    "slug": "upscale-low-res-video-lanczos-sharpen-online-privately",
+    "title": "Upscale Low-Res Video Online Privately (Lanczos + 4 Presets) | ClipSafe",
+    "description": "Upscale blurry 480p or 720p video to crisp 1.5x or 2x resolution locally in your browser using FFmpeg Lanczos, hqdn3d denoise, unsharp detail recovery, and 4 presets.",
+    "h1": "Upscale Low-Resolution Video Online with Lanczos & Edge Recovery — 100% Privately",
+    "subtitle": "Enhance vintage clips, compressed screen recordings, and low-res mobile footage with 4 one-click presets (Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, Rescue Noisy 2×) and live CRF status—zero uploads.",
+    "sourceFormat": "Low-Resolution or Compressed 480p / 720p MP4, MOV, or WebM Video",
+    "targetFormat": "Crisp 1.5× or 2× Lanczos-Upscaled & Denoised Video Exported Locally (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-3d-emboss-relief-effect-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-3d-emboss-relief-effect-to-video-online-privately",
+    "title": "Add 3D Emboss Relief Effect to Video Online Privately | ClipSafe",
+    "description": "Transform video into sculpted 3D color relief or grayscale stone carvings locally in your browser with FFmpeg convolution, 4 presets, and a live status readout.",
+    "h1": "Add a 3D Emboss Relief Effect to Video Online — 100% Privately",
+    "subtitle": "Turn music visuals, title backgrounds, and artistic edits into tactile 3D relief or monochrome stone carvings using 4 one-click presets (Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, Deep Sculpted B&W)—zero uploads.",
+    "sourceFormat": "Standard MP4, MOV, WebM, or MKV Video Clip",
+    "targetFormat": "3D Sculpted Color Relief or Grayscale Stone Embossed Video (Zero Uploads)"
   }
 ]

@@ -558,6 +558,9 @@ interface EditorState {
   selectClipsWithoutKeyframes: () => number;
   selectClipsAtDefaultSpeed: () => number;
   removeOfflineMediaClips: () => number;
+  selectClipsWithoutAudioFades: () => number;
+  selectClipsAtDefaultVolume: () => number;
+  removeClipsOnHiddenTracks: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -4513,6 +4516,97 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         selection: nextSelection,
         duration: Math.max(10, Number(maxEnd.toFixed(3))),
         liveAnnouncement: `Deleted ${count} offline media ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
+  selectClipsWithoutAudioFades: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter(
+        (c) =>
+          !lockedTrackIds.has(c.trackId) &&
+          (c.fadeIn ?? 0) <= 0.005 &&
+          (c.fadeOut ?? 0) <= 0.005,
+      )
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No clips without audio fades on unlocked tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} without audio fades`,
+    });
+    return ids.length;
+  },
+
+  selectClipsAtDefaultVolume: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && !hasModifiedClipVolume(c))
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No default-volume clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} default-volume ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  removeClipsOnHiddenTracks: () => {
+    const s = get();
+    const hiddenUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => t.visible === false && !t.locked).map((t) => t.id),
+    );
+    const removedIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (hiddenUnlockedTrackIds.has(clip.trackId)) {
+        removedIds.add(id);
+      }
+    }
+    if (removedIds.size === 0) {
+      set({ liveAnnouncement: 'No unlocked hidden-track clips to delete' });
+      return 0;
+    }
+    const count = removedIds.size;
+    s.pushHistory(`Delete ${count} hidden-track ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => {
+      const remaining: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [id, clip] of Object.entries(st.clips)) {
+        if (removedIds.has(id)) continue;
+        remaining[id] = clip;
+        maxEnd = Math.max(maxEnd, clip.startOnTimeline + Math.max(0, clip.duration));
+      }
+      const nextSelection = st.selection.filter((id) => !removedIds.has(id) && Object.hasOwn(remaining, id));
+      return {
+        clips: remaining,
+        selection: nextSelection,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Deleted ${count} hidden-track ${count === 1 ? 'clip' : 'clips'}`,
       };
     });
     return count;

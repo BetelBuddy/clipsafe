@@ -864,6 +864,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Color Relief', values: { strength: 'subtle', grayscale: false, crf: 20 } },
+      { label: 'Classic 3D Emboss', values: { strength: 'medium', grayscale: false, crf: 20 } },
+      { label: 'Stone Carving B&W', values: { strength: 'medium', grayscale: true, crf: 19 } },
+      { label: 'Deep Sculpted B&W', values: { strength: 'strong', grayscale: true, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
+      const depthLabels = new Map<string, string>([
+        ['subtle', 'Subtle Relief'],
+        ['medium', 'Standard 3D'],
+        ['strong', 'Deep Sculpted'],
+      ]);
+      const depthLabel = depthLabels.get(strength) ?? 'Standard 3D';
+      const toneLabel = p.grayscale ? 'Grayscale Stone' : 'Color Relief';
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      return `Emboss Relief · ${depthLabel} · ${toneLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
       const k = strength === 'subtle'

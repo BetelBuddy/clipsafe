@@ -531,6 +531,24 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle 1.5× Clean', values: { scale: '1.5', sharpen: 0.6, denoise: 1.5, crf: 20 } },
+      { label: 'Balanced 2× HD', values: { scale: '2', sharpen: 0.9, denoise: 2.5, crf: 20 } },
+      { label: 'Crisp 2× Detail', values: { scale: '2', sharpen: 1.5, denoise: 2.0, crf: 18 } },
+      { label: 'Rescue Noisy 2×', values: { scale: '2', sharpen: 1.1, denoise: 5.5, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const scale = sanitizeOption(p.scale, ['1.5', '2'] as const, '2');
+      const scaleLabels = new Map<string, string>([
+        ['1.5', '1.5× Lanczos'],
+        ['2', '2× Lanczos'],
+      ]);
+      const scaleLabel = scaleLabels.get(scale) ?? '2× Lanczos';
+      const sharpen = clampNum(p.sharpen, 0.9, 0, 2.2, 1);
+      const denoise = clampNum(p.denoise, 2.5, 0, 8, 1);
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      return `Sharpened Upscale · ${scaleLabel} · Detail ${sharpen.toFixed(1)} · Denoise ${denoise.toFixed(1)} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const s = Number(sanitizeOption(p.scale, ['1.5', '2'] as const, '2'));
       const denoise = clampNum(p.denoise, 2.5, 0, 8, 1);

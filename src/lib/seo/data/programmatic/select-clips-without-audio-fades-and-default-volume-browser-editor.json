@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-clips-without-audio-fades-and-default-volume-browser-editor",
+  "routeType": "guides",
+  "slug": "select-clips-without-audio-fades-and-default-volume-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Unkeyframed & Normal-Speed Guide",
+  "title": "Select Clips Without Audio Fades & Default-Volume Clips | ClipSafe",
+  "description": "Highlight every unlocked clip with zero audio fades or at untouched 100% default volume in one click—deterministically ordered, locked-track safe, zero undo clutter.",
+  "h1": "Select Clips Without Audio Fades & Default-Volume Clips in Your Browser Video Editor",
+  "subtitle": "Polishing dialogue edits or sound-design mixes? Select every unlocked clip lacking audio fades or still sitting at 100% default volume in one click without pushing undo history.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Clips Without Audio Fades (N) to highlight every unlocked clip with fadeIn <= 0.005s and fadeOut <= 0.005s, or Select Default-Volume Clips (N) to highlight every unlocked clip within ±0.005 of 100% (1.0) volume. Both actions skip locked tracks, sort deterministically by track order, start time, and clip ID, push zero undo history, and run 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline Mixing Faded Clips, Volume-Ducked Audio & Untouched 100% Default Clips",
+  "targetFormat": "Clean Batch Selection Ready for Audio Fades or Gain Adjustments (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Hard-Cut Audio Without Fades",
+      "from": "Zooming into every clip boundary to spot missing fade-ins or fade-outs that cause clicks",
+      "to": "One-click Select Clips Without Audio Fades (N) — exact complement of Select Clips with Audio Fades"
+    },
+    {
+      "aspect": "Isolating Untouched 100% Volume Clips",
+      "from": "Checking Inspector gain sliders one clip at a time to see which clips were never leveled",
+      "to": "One-click Select Default-Volume Clips (N) matching |volume - 1| <= 0.005"
+    },
+    {
+      "aspect": "Locked Tracks & Undo Hygiene",
+      "from": "Accidentally selecting locked master tracks or cluttering Undo history with selection steps",
+      "to": "Strictly skips locked tracks, pushes zero undo snapshots, and announces polite counts"
+    }
+  ],
+  "pitfalls": [
+    "Both actions skip clips on locked tracks so protected narration, music beds, or mastered stems remain untouched.",
+    "Select Default-Volume Clips uses the exact ±0.005 tolerance complement of Select Modified Volume Clips, and Select Clips Without Audio Fades uses <= 0.005s on both fadeIn and fadeOut.",
+    "When no unlocked clips match, both menu items hide automatically and the store methods cleanly no-op returning 0 without changing your existing selection."
+  ],
+  "howTo": [
+    {
+      "name": "Open Editor Tools in ClipSafe Editor",
+      "text": "In ClipSafe Editor (/editor), open the Editor Tools overflow menu in the top toolbar to see live unlocked clip counts."
+    },
+    {
+      "name": "Choose Select Clips Without Audio Fades (N) or Select Default-Volume Clips (N)",
+      "text": "Click either selection helper to highlight all matching unlocked clips in deterministic track, start time, and ID order."
+    },
+    {
+      "name": "Batch-polish audio in the Inspector",
+      "text": "Use the Multi-Clip Selection Inspector card to batch-mute, tag with color labels, or paste audio fade and volume attributes cleanly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do Select Clips Without Audio Fades or Select Default-Volume Clips push an Undo snapshot?",
+      "answer": "No. Both are pure selection-only helpers so your Undo stack stays clean and reserved for actual timeline mutations."
+    },
+    {
+      "question": "How is Default Volume defined?",
+      "answer": "Any unlocked clip whose volume is undefined or within 0.005 of 1.0 (100%) is matched, making it the exact complement of Select Modified Volume Clips."
+    },
+    {
+      "question": "Does ClipSafe upload my project or audio tracks?",
+      "answer": "Never. All timeline state, audio fades, volume leveling, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/delete-hidden-track-clips-browser-video-editor",
+    "/guides/select-unkeyframed-and-normal-speed-clips-browser-video-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor"
+  ]
+}

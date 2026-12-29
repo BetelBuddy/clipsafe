@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-hidden-track-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-hidden-track-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/delete-offline-media-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Delete Offline Media Guide",
+  "title": "Delete Hidden-Track Clips in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove all unlocked clips sitting on hidden tracks in one undoable snapshot while preserving visible tracks and locked hidden tracks—100% locally in your browser.",
+  "h1": "Delete Hidden-Track Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Cleaning up scratch B-roll, alternate takes, or draft graphics parked on hidden tracks? Delete every unlocked hidden-track clip in a single undoable snapshot while keeping visible and locked tracks safe.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Hidden-Track Clips (N). ClipSafe removes every unlocked clip on tracks where visibility is turned off in one single undoable history snapshot, cleans deleted IDs out of selection, recalculates timeline duration, leaves visible tracks and locked hidden tracks untouched, and runs 100% locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline Containing Unused Draft Clips Parked on Hidden Tracks",
+  "targetFormat": "Clean Timeline with Visible & Locked Tracks Preserved and Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Hidden Draft Lanes",
+      "from": "Unhiding tracks, manually marquee-selecting dozens of old clips, and pressing Delete repeatedly",
+      "to": "One-click Delete Hidden-Track Clips (N) with live unlocked clip count"
+    },
+    {
+      "aspect": "Undo / Redo Safety",
+      "from": "Partial deletions requiring multiple Undo steps and risking mismatched timeline duration",
+      "to": "Single-snapshot Undo/Redo restores exact clips, selection, and timeline duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Accidentally wiping archived reference tracks that were both hidden and locked",
+      "to": "Strictly skips locked tracks even when hidden, and leaves visible tracks untouched"
+    }
+  ],
+  "pitfalls": [
+    "Clips on tracks that are both hidden and locked are strictly skipped—unlock a track first if you want its hidden clips deleted.",
+    "Want to inspect hidden-track clips before deleting? Click Select Clips on Hidden Tracks (N) right above Delete Hidden-Track Clips (N) first.",
+    "If zero unlocked hidden-track clips exist, the menu item hides automatically and removeClipsOnHiddenTracks() cleanly returns 0 without pushing an undo snapshot."
+  ],
+  "howTo": [
+    {
+      "name": "Lock any hidden reference tracks you want to keep",
+      "text": "In the track header, enable the lock icon on any hidden archive track whose clips should be preserved."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Hidden-Track Clips (N)",
+      "text": "Open the Editor Tools overflow menu in the top toolbar and select Delete Hidden-Track Clips (N)."
+    },
+    {
+      "name": "Undo or Redo anytime in one step",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted hidden-track clip, your prior selection, and timeline duration in a single undo step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Hidden-Track Clips delete the track itself?",
+      "answer": "No. It removes only unlocked clips on hidden tracks while keeping track lanes intact; you can optionally run Remove Empty Tracks afterward if you want to remove empty lanes."
+    },
+    {
+      "question": "Are locked hidden tracks protected?",
+      "answer": "Yes. Any track with locked enabled is skipped even when hidden, so archived or reference lanes stay completely safe."
+    },
+    {
+      "question": "Can I undo Delete Hidden-Track Clips in one step?",
+      "answer": "Yes. ClipSafe pushes one single history snapshot before deletion, so Undo and Redo restore exact clips, selection, and timeline duration."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-without-audio-fades-and-default-volume-browser-editor",
+    "/guides/delete-offline-media-clips-browser-video-editor",
+    "/guides/delete-all-video-clips-browser-video-editor"
+  ]
+}
