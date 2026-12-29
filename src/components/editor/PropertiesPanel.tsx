@@ -1686,15 +1686,70 @@ export function PropertiesPanel() {
               const maxFadeSlider = selectedClip.duration > 0
                 ? Math.max(0.1, Math.min(5, Number((selectedClip.duration / 2).toFixed(2))))
                 : 5;
+              const fadePresets = [0, 0.5, 1, 2] as const;
+              const currentFadeIn = selectedClip.fadeIn ?? 0;
+              const currentFadeOut = selectedClip.fadeOut ?? 0;
               return (
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade In: {(selectedClip.fadeIn ?? 0).toFixed(2)}s</Label>
-                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${(selectedClip.fadeIn ?? 0).toFixed(2)} seconds`} value={[Math.min(selectedClip.fadeIn ?? 0, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeIn: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
+                  <div className="space-y-1.5">
+                    <Label id={`${baseId}-fadein`} className="text-3xs font-normal text-muted-foreground block">Fade In: {currentFadeIn.toFixed(2)}s</Label>
+                    <div
+                      role="group"
+                      aria-label="Quick fade in presets"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {fadePresets.map((preset) => {
+                        const clamped = clampAudioFade(preset, selectedClip.duration);
+                        const isActive = Math.abs(currentFadeIn - preset) < 0.01;
+                        return (
+                          <Button
+                            key={`in-${preset}`}
+                            type="button"
+                            variant={isActive ? 'default' : 'outline'}
+                            size="sm"
+                            disabled={isLocked}
+                            aria-label={`Set fade in to ${preset}s`}
+                            aria-pressed={isActive}
+                            data-testid={`fade-in-preset-${preset}`}
+                            className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                            onClick={() => updateClip(clipId, { fadeIn: clamped }, true)}
+                          >
+                            {`${preset}s`}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadein`} aria-valuetext={`${currentFadeIn.toFixed(2)} seconds`} value={[Math.min(currentFadeIn, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeIn: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
                   </div>
-                  <div>
-                    <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block mb-1">Fade Out: {(selectedClip.fadeOut ?? 0).toFixed(2)}s</Label>
-                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${(selectedClip.fadeOut ?? 0).toFixed(2)} seconds`} value={[Math.min(selectedClip.fadeOut ?? 0, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeOut: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
+                  <div className="space-y-1.5">
+                    <Label id={`${baseId}-fadeout`} className="text-3xs font-normal text-muted-foreground block">Fade Out: {currentFadeOut.toFixed(2)}s</Label>
+                    <div
+                      role="group"
+                      aria-label="Quick fade out presets"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {fadePresets.map((preset) => {
+                        const clamped = clampAudioFade(preset, selectedClip.duration);
+                        const isActive = Math.abs(currentFadeOut - preset) < 0.01;
+                        return (
+                          <Button
+                            key={`out-${preset}`}
+                            type="button"
+                            variant={isActive ? 'default' : 'outline'}
+                            size="sm"
+                            disabled={isLocked}
+                            aria-label={`Set fade out to ${preset}s`}
+                            aria-pressed={isActive}
+                            data-testid={`fade-out-preset-${preset}`}
+                            className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                            onClick={() => updateClip(clipId, { fadeOut: clamped }, true)}
+                          >
+                            {`${preset}s`}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <Slider disabled={isLocked} aria-labelledby={`${baseId}-fadeout`} aria-valuetext={`${currentFadeOut.toFixed(2)} seconds`} value={[Math.min(currentFadeOut, maxFadeSlider)]} onValueChange={([v]) => updateClip(clipId, { fadeOut: clampAudioFade(v, selectedClip.duration) }, false)} min={0} max={maxFadeSlider} step={0.05} />
                   </div>
                 </div>
               );

@@ -195,10 +195,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: [
-      { label: 'Vocal Presence', values: { gain: 5, freq: 3500 } },
-      { label: 'Sparkle & Air', values: { gain: 8, freq: 6000 } },
-      { label: 'Tame Harshness', values: { gain: -5, freq: 5000 } },
+      { label: 'Vocal Presence (+5 dB)', values: { gain: 5, freq: 3500 } },
+      { label: 'Podcast Clarity (+4 dB)', values: { gain: 4, freq: 4500 } },
+      { label: 'Sparkle & Air (+8 dB)', values: { gain: 8, freq: 6000 } },
+      { label: 'Tame Harshness (-5 dB)', values: { gain: -5, freq: 5000 } },
     ],
+    getLiveStatus: (p) => {
+      const gain = sanitizeNumber(p.gain, 6, -12, 18);
+      const freq = sanitizeNumber(p.freq, 4000, 2000, 10000);
+      const bitrate = safeBitrate(p.bitrate);
+      const sign = gain > 0 ? `+${gain}` : `${gain}`;
+      const profile =
+        gain < 0
+          ? 'Tame Harshness'
+          : gain === 0
+            ? 'Flat Treble'
+            : freq >= 5500
+              ? 'Sparkle & Air'
+              : freq <= 3750
+                ? 'Vocal Presence'
+                : 'Podcast Clarity';
+      return `Treble: ${sign} dB at ${(freq / 1000).toFixed(2).replace(/\.00$/, '')} kHz (${profile}) · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const gain = sanitizeNumber(p.gain, 6, -12, 18);
       const freq = sanitizeNumber(p.freq, 4000, 2000, 10000);

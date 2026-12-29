@@ -290,10 +290,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: [
-      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
       { label: 'Clean Classic', values: { contrast: 1.1, brightness: 0, grain: 0 } },
+      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
       { label: 'Silver Halide', values: { contrast: 1.3, brightness: 0.02, grain: 18 } },
+      { label: 'Soft Documentary', values: { contrast: 0.95, brightness: 0.04, grain: 6 } },
     ],
+    getLiveStatus: (p) => {
+      const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
+      const brightness = clampNum(p.brightness, 0, -0.3, 0.3, 2);
+      const grain = Math.round(clampNum(p.grain, 0, 0, 30, 0));
+      const sign = brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2);
+      const profile =
+        contrast >= 1.45
+          ? 'Noir High Contrast'
+          : grain >= 14
+            ? 'Silver Halide'
+            : contrast <= 1.0
+              ? 'Soft Documentary'
+              : 'Clean Classic';
+      const grainLabel = grain > 0 ? `Grain: ${grain}` : 'Grain: Off';
+      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel}`;
+    },
     getPreviewStyle: (p) => ({
       filter: `grayscale(1) contrast(${clampNum(p.contrast, 1.15, 0.5, 2.2, 2)}) brightness(${(1 + clampNum(p.brightness, 0, -0.3, 0.3, 2)).toFixed(2)})`,
     }),

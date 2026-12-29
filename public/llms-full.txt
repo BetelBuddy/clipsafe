@@ -614,6 +614,22 @@ Open ClipSafe's /app/de-esser tool, drop your video or audio file, and click one
 URL: https://clipsafe-edit.vercel.app/guides/denoise-grainy-low-light-video-online-privately
 Open ClipSafe's /app/denoise tool, drop your noisy video, and pick one of 4 presets: Light Clean, Balanced 3D, Heavy Low-Light (fast hqdn3d spatial-temporal denoising), or Studio NL-Means (high-detail Non-Local Means). Confirm your active algorithm and strength in the live status readout, then export locally with zero uploads.
 
+### Clear All Clip Filters & Unmute All Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor). When any unlocked clip has active filters, click Clear All Clip Filters to strip every filter in one undoable snapshot. When any unlocked clip is muted, click Unmute All Clips to restore audio on those clips while leaving locked tracks untouched.
+
+### Apply Quick Fade In & Fade Out Presets (0s, 0.5s, 1s, 2s) in One Click
+URL: https://clipsafe-edit.vercel.app/guides/quick-fade-in-and-fade-out-presets-browser-video-editor
+Select any video or audio clip on the ClipSafe timeline (/editor), scroll to the Inspector Audio & Fades section, and click 0s, 0.5s, 1s, or 2s under Fade In or Fade Out. ClipSafe automatically clamps fade lengths to half of the clip duration (duration / 2), records a single undo snapshot, and applies matching FFmpeg afade filters on export.
+
+### Boost Treble & Vocal Clarity in Video Audio Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/boost-treble-and-vocal-clarity-in-video-audio-online-privately
+Open ClipSafe's /app/treble-boost tool, drop your video or audio file, and select one of 4 presets: Vocal Presence (+5 dB at 3.5 kHz), Podcast Clarity (+4 dB at 4.5 kHz), Sparkle & Air (+8 dB at 6 kHz), or Tame Harshness (-5 dB at 5 kHz). Verify your gain and shelf frequency in the live status readout and export locally without re-encoding video.
+
+### Convert Video to Black & White Monochrome Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-to-black-and-white-monochrome-online-privately
+Open ClipSafe's /app/bw tool, load your video, and pick one of 4 curated monochrome presets: Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary. Fine-tune contrast, brightness, and optional film grain with live preview and status readout, then export locally in your browser via FFmpeg.wasm.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

@@ -301,6 +301,8 @@ interface EditorState {
   resetClipTrim: (clipId: string) => boolean;
   resetAllClipSpeeds: () => number;
   selectDisabledClips: () => number;
+  clearAllClipFilters: () => number;
+  unmuteAllClips: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2528,6 +2530,52 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Selected ${ids.length} bypassed ${ids.length === 1 ? 'clip' : 'clips'}`,
     });
     return ids.length;
+  },
+
+  clearAllClipFilters: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && Array.isArray(clip.filters) && clip.filters.length > 0) {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Clear filters on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          targetIds.has(id) ? [id, { ...clip, filters: [] }] : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Cleared filters on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
+  },
+
+  unmuteAllClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && clip.muted === true) {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Unmute ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => ({
+      clips: Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) =>
+          targetIds.has(id) ? [id, { ...clip, muted: false }] : [id, clip],
+        ),
+      ),
+      liveAnnouncement: `Unmuted ${count} ${count === 1 ? 'clip' : 'clips'}`,
+    }));
+    return count;
   },
 
   copyClipAttributes: (clipId) => {

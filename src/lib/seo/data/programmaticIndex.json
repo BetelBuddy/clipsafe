@@ -1318,5 +1318,49 @@
     "subtitle": "Clean noisy smartphone, webcam, and night-time clips in your browser with FFmpeg hqdn3d 3D temporal denoising or Studio Non-Local Means—4 one-click presets, live readout, and zero uploads.",
     "sourceFormat": "Noisy High-ISO, Webcam, or Low-Light MP4 / MOV / WebM Video",
     "targetFormat": "Clean, Smooth Denoised Video Output (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+    "routeType": "guides",
+    "slug": "clear-all-clip-filters-and-unmute-all-clips-browser-editor",
+    "title": "Clear All Clip Filters & Unmute All Clips in Browser Video Editor | ClipSafe",
+    "description": "Remove visual filters across every unlocked timeline clip or unmute all muted clips in one undoable click inside ClipSafe's Editor Tools overflow menu—100% locally in your browser with zero uploads.",
+    "h1": "Clear All Clip Filters & Unmute All Clips in One Click",
+    "subtitle": "Reset experimental color grades and restore accidentally muted B-roll across multi-track timelines in a single undoable step—respecting locked tracks and running 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Filtered or Muted Video & Audio Clips",
+    "targetFormat": "Clean Unfiltered & Unmuted Multi-Track Sequence (Zero Uploads)"
+  },
+  {
+    "path": "/guides/quick-fade-in-and-fade-out-presets-browser-video-editor",
+    "routeType": "guides",
+    "slug": "quick-fade-in-and-fade-out-presets-browser-video-editor",
+    "title": "Quick Fade In & Fade Out Presets (0s–2s) in Browser Video Editor | ClipSafe",
+    "description": "Apply exact 0s, 0.5s, 1s, or 2s audio Fade In and Fade Out presets to any video or audio clip in one undoable click inside ClipSafe's Inspector—with automatic duration/2 clamping and zero uploads.",
+    "h1": "Apply Quick Fade In & Fade Out Presets (0s, 0.5s, 1s, 2s) in One Click",
+    "subtitle": "Eliminate abrupt audio pops and clicks between cuts with accessible Quick Fade In and Fade Out preset buttons in ClipSafe's Inspector Audio & Fades panel—100% locally in your browser.",
+    "sourceFormat": "Abruptly Cut Video or Audio Clips on a Multi-Track Timeline",
+    "targetFormat": "Smoothly Faded Audio & Video Sequence Ready for Local Export"
+  },
+  {
+    "path": "/guides/boost-treble-and-vocal-clarity-in-video-audio-online-privately",
+    "routeType": "guides",
+    "slug": "boost-treble-and-vocal-clarity-in-video-audio-online-privately",
+    "title": "Boost Treble & Vocal Clarity in Video Audio Online Privately | ClipSafe",
+    "description": "Brighten muffled voices, add podcast air, or tame harsh high frequencies in MP4, MOV, MP3, and WAV files locally in your browser using 4 Treble Boost presets and live status readout—zero uploads.",
+    "h1": "Boost Treble & Vocal Clarity in Video Audio Online — 100% Privately",
+    "subtitle": "Restore crispness to muffled lapel mics and phone recordings with Vocal Presence, Podcast Clarity, Sparkle & Air, and Tame Harshness presets—copying video streams with zero uploads.",
+    "sourceFormat": "Muffled or Harsh MP4, MOV, WebM, MP3, or WAV Audio Track",
+    "targetFormat": "Crisp, Clear Treble-Shaped Video or Audio Output (Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-video-to-black-and-white-monochrome-online-privately",
+    "routeType": "guides",
+    "slug": "convert-video-to-black-and-white-monochrome-online-privately",
+    "title": "Convert Video to Black & White Monochrome Online Privately | ClipSafe",
+    "description": "Turn any MP4, MOV, or WebM video into crisp black-and-white monochrome locally in your browser with 4 presets (Clean Classic, Noir High Contrast, Silver Halide, Soft Documentary), live preview, and zero uploads.",
+    "h1": "Convert Video to Black & White Monochrome Online — 100% Privately",
+    "subtitle": "Style timeless monochrome footage with Clean Classic, Noir High Contrast, Silver Halide, and Soft Documentary presets—featuring real-time preview, live parameter readout, and zero uploads.",
+    "sourceFormat": "Color MP4, MOV, WebM, or MKV Video Footage",
+    "targetFormat": "Stylized Black & White Monochrome Video Output (Zero Uploads)"
   }
 ]
