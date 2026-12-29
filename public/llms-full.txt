@@ -742,6 +742,22 @@ Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV,
 URL: https://clipsafe-edit.vercel.app/guides/make-boomerang-loop-video-online-privately
 Open ClipSafe's Boomerang tool (/app/boomerang), load your short clip, pick one of 4 one-click presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop) or tune Bounce Cycles (1–5) and Bounce Speed (0.5×–3×), check the live projected duration readout, and export locally with zero cloud uploads.
 
+### Select Clips with Modified Opacity or Scale in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-modified-opacity-and-scale-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Clips with Modified Opacity or Select Clips with Modified Scale. ClipSafe selects all matching clips on unlocked tracks sorted chronologically (by timeline start, track order, then ID), skips locked tracks, emits a polite screen-reader announcement, and never pushes an undo snapshot.
+
+### Reset All Clip Scales to 100% in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-scales-to-100-percent-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Reset All Clip Scales. ClipSafe resets transform.scale to 1 (100%) on every unlocked clip whose scale differs from 1 by more than 0.005, preserves X/Y position, rotation, flip, and opacity, skips locked tracks, records a single undo snapshot, and announces the updated count via a polite live region.
+
+### Add Temporal Motion Blur to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-temporal-motion-blur-to-video-online-privately
+Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your video locally, and pick one of 4 accessible presets—Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (lighten tblend), or Dreamy Screen Glow (screen tblend). ClipSafe shows a live status readout and renders your motion-blurred MP4/WebM entirely on your device with zero uploads.
+
+### Create Silky 60fps Slow Motion Video with One-Click Presets
+URL: https://clipsafe-edit.vercel.app/guides/create-silky-60fps-slow-motion-video-presets-online-privately
+Open ClipSafe's Slow Motion tool (/app/slow-motion), drop in your clip locally, and select one of 4 accessible presets: Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25× (60fps frame-blended, muted), or Gentle 0.75×. ClipSafe previews the exact speed, frame-blending mode, audio setting, and projected output duration in a polite live status readout before encoding 100% locally via FFmpeg.wasm.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

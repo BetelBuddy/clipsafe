@@ -512,6 +512,21 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinematic 0.5×', values: { speed: '0.5', smoothBlend: false, outFps: '30', keepAudio: true } },
+      { label: 'Silky 60fps 0.5×', values: { speed: '0.5', smoothBlend: true, outFps: '60', keepAudio: true } },
+      { label: 'Dramatic 0.25×', values: { speed: '0.25', smoothBlend: true, outFps: '60', keepAudio: false } },
+      { label: 'Gentle 0.75×', values: { speed: '0.75', smoothBlend: false, outFps: '30', keepAudio: true } },
+    ],
+    getLiveStatus: (p, ctx) => {
+      const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
+      const outFps = Number(sanitizeOption(p.outFps, ['30', '60'] as const, '30'));
+      const blendLabel = p.smoothBlend ? `${outFps} fps frame blend` : 'native frames';
+      const audioLabel = p.keepAudio ? 'pitch-preserved audio' : 'muted';
+      const estDuration =
+        ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
+      return `Slow Motion: ${speed}× speed · ${blendLabel} · ${audioLabel}${estDuration}`;
+    },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
       const outFps = Number(sanitizeOption(p.outFps, ['30', '60'] as const, '30'));

@@ -1670,5 +1670,49 @@
     "subtitle": "Play any clip forward then seamlessly in reverse with configurable bounce cycles, speed presets, and projected output duration readout—100% locally in your browser.",
     "sourceFormat": "Short Video Clip (MP4, MOV, WebM, MKV)",
     "targetFormat": "Seamless Forward-and-Reverse Boomerang Loop Video (100% Local)"
+  },
+  {
+    "path": "/guides/select-clips-with-modified-opacity-and-scale-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-clips-with-modified-opacity-and-scale-browser-video-editor",
+    "title": "Select Clips with Modified Opacity or Scale in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked clip with non-default opacity or custom zoom/scale chronologically across multi-track timelines inside ClipSafe—skipping locked tracks with zero undo clutter.",
+    "h1": "Select Clips with Modified Opacity or Scale in One Click",
+    "subtitle": "Audit every unlocked clip carrying transparent opacity (< 100%) or scaled/zoomed framing (!= 100%) in chronological order—selection-only so your undo history stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Transparent Overlays and Scaled/Zoomed Clips",
+    "targetFormat": "Chronological Selection of Modified-Opacity or Modified-Scale Clips Ready for Bulk Review (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-scales-to-100-percent-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-scales-to-100-percent-browser-video-editor",
+    "title": "Reset All Clip Scales to 100% in Browser Video Editor | ClipSafe",
+    "description": "Restore 100% (1.0×) scale across every zoomed or shrunken clip on unlocked tracks in one undoable step—preserving position, rotation, flip, opacity, and locked tracks in ClipSafe.",
+    "h1": "Reset All Clip Scales to 100% in One Click",
+    "subtitle": "Clear punch-in zooms and custom scale factors across unlocked tracks in a single undoable step while keeping X/Y position, rotation, horizontal/vertical flip, opacity, and locked tracks untouched.",
+    "sourceFormat": "Multi-Track Timeline with Zoomed, Punch-In, or Scaled Clips",
+    "targetFormat": "100% Fit Unlocked Clips with Preserved Position, Rotation, Flip & Opacity (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-temporal-motion-blur-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-temporal-motion-blur-to-video-online-privately",
+    "title": "Add Temporal Motion Blur to Video Online Privately | ClipSafe",
+    "description": "Blend consecutive video frames for smooth cinematic motion blur, light trails, or dreamy screen glow with 4 one-click presets and live status readouts directly in your browser—zero uploads.",
+    "h1": "Add Temporal Motion Blur to Video Privately in Your Browser",
+    "subtitle": "Soften choppy high-shutter footage or create stylized light trails using FFmpeg tmix frame averaging and tblend modes with 4 curated presets—100% locally via WebAssembly.",
+    "sourceFormat": "High-Shutter Action, Gaming, Timelapse, or Night Video (MP4, MOV, WebM)",
+    "targetFormat": "Temporal Motion-Blurred Video with Frame Averaging or Light Trails (100% Local)"
+  },
+  {
+    "path": "/guides/create-silky-60fps-slow-motion-video-presets-online-privately",
+    "routeType": "guides",
+    "slug": "create-silky-60fps-slow-motion-video-presets-online-privately",
+    "title": "Create Silky 60fps Slow Motion Video with Presets Online Privately | ClipSafe",
+    "description": "Slow video to 0.25×, 0.5×, or 0.75× with optional 60fps optical frame blending, pitch-preserved audio, 4 one-click presets, and live output duration readouts—100% locally in your browser.",
+    "h1": "Create Silky 60fps Slow Motion Video with One-Click Presets",
+    "subtitle": "Pick from 4 curated slow-motion presets with optional 60fps frame blending and instant projected duration readouts—processed privately on your device with zero uploads.",
+    "sourceFormat": "Standard 24fps, 30fps, or 60fps Video Clip (MP4, MOV, WebM)",
+    "targetFormat": "Smooth 0.25×–0.75× Slow-Motion Video with Optional 60fps Frame Blending (100% Local)"
   }
 ]

@@ -1075,6 +1075,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinematic Shutter', values: { frames: 4, mode: 'tmix' } },
+      { label: 'Silky Long Trail', values: { frames: 8, mode: 'tmix' } },
+      { label: 'Neon Light Trails', values: { frames: 6, mode: 'lighten' } },
+      { label: 'Dreamy Screen Glow', values: { frames: 6, mode: 'screen' } },
+    ],
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
+      const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));
+      const modeLabels = new Map<string, string>([
+        ['tmix', 'Frame Average (tmix)'],
+        ['lighten', 'Lighten Trails (tblend)'],
+        ['screen', 'Screen Glow (tblend)'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Frame Average (tmix)';
+      return mode === 'tmix'
+        ? `Motion Blur: ${modeLabel} · ${frames}-frame trail`
+        : `Motion Blur: ${modeLabel} · consecutive frame blend`;
+    },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
       const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));

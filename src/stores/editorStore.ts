@@ -101,6 +101,10 @@ export function hasModifiedClipRotation(clip: Clip): boolean {
   return Math.abs(clip.transform?.rotation ?? 0) > 0.005;
 }
 
+export function hasModifiedClipScale(clip: Clip): boolean {
+  return Math.abs((clip.transform?.scale ?? 1) - 1) > 0.005;
+}
+
 export function hasModifiedClipTransform(clip: Clip): boolean {
   if ((clip.opacity ?? 1) !== 1) return true;
   const t = clip.transform;
@@ -398,6 +402,9 @@ interface EditorState {
   selectClipsWithAudioFades: () => number;
   selectTrimmedClips: () => number;
   resetAllClipRotations: () => number;
+  selectClipsWithModifiedOpacity: () => number;
+  selectClipsWithModifiedScale: () => number;
+  resetAllClipScales: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -3241,6 +3248,90 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return {
         clips: nextClips,
         liveAnnouncement: `Reset rotation on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
+  selectClipsWithModifiedOpacity: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const opacityClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && hasModifiedClipOpacity(c))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (opacityClips.length === 0) {
+      set({ liveAnnouncement: 'No clips with modified opacity on unlocked tracks' });
+      return 0;
+    }
+    const ids = opacityClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with modified opacity`,
+    });
+    return ids.length;
+  },
+
+  selectClipsWithModifiedScale: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const scaleClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && hasModifiedClipScale(c))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (scaleClips.length === 0) {
+      set({ liveAnnouncement: 'No clips with modified scale on unlocked tracks' });
+      return 0;
+    }
+    const ids = scaleClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with modified scale`,
+    });
+    return ids.length;
+  },
+
+  resetAllClipScales: () => {
+    const state = get();
+    const lockedTrackIds = new Set(state.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [cid, clip] of Object.entries(state.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) continue;
+      if (hasModifiedClipScale(clip)) targetIds.add(cid);
+    }
+    if (targetIds.size === 0) return 0;
+
+    const count = targetIds.size;
+    state.pushHistory(`Reset scale on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      for (const [cid, c] of Object.entries(s.clips)) {
+        nextClips[cid] = targetIds.has(cid)
+          ? {
+              ...c,
+              transform: {
+                ...DEFAULT_CLIP_TRANSFORM,
+                ...c.transform,
+                scale: 1,
+              },
+            }
+          : c;
+      }
+      return {
+        clips: nextClips,
+        liveAnnouncement: `Reset scale on ${count} ${count === 1 ? 'clip' : 'clips'}`,
       };
     });
     return count;
