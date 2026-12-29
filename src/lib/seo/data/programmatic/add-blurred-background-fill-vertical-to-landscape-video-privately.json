@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-blurred-background-fill-vertical-to-landscape-video-privately",
+  "routeType": "guides",
+  "slug": "add-blurred-background-fill-vertical-to-landscape-video-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur-background",
+  "ctaLabel": "Open Blurred Background Fill Tool",
+  "secondaryCtaPath": "/guides/center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+  "secondaryCtaLabel": "Read Center Aspect Crop Guide",
+  "title": "Add Blurred Background Fill (Vertical to 16:9) Privately | ClipSafe",
+  "description": "Convert vertical 9:16 phone footage to 16:9 YouTube landscape (or vice versa) with a stylish blurred video backdrop instead of black bars—4 curated presets and zero uploads.",
+  "h1": "Add a Blurred Background Fill to Vertical or Landscape Video — 100% Privately",
+  "subtitle": "Replace harsh black pillarboxes or letterbox bars with a smooth dimmed bokeh backdrop using 4 one-click presets (YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, Square 1:1 Social Pad)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Blurred Background Fill tool (/app/blur-background), drop your video, pick one of 4 curated presets (YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad), verify the live canvas and blur readout, and export locally via FFmpeg.wasm with zero uploads or watermarks.",
+  "sourceFormat": "Vertical 9:16 Phone Video, Widescreen 16:9 Clip, or 4:3 Footage Needing Aspect Padding",
+  "targetFormat": "1920×1080 Landscape, 1080×1920 Vertical, or 1080×1080 Square Video with Blurred Backdrop (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Pillarbox & Letterbox Replacement",
+      "from": "Distracting solid black bars when placing vertical phone clips into a 16:9 YouTube timeline",
+      "to": "Full-frame blurred, softly dimmed video backdrop that matches your clip's colors and motion"
+    },
+    {
+      "aspect": "One-Click Social Canvas Presets",
+      "from": "Guessing boxblur radius, brightness dim, and scale/overlay FFmpeg filter graphs manually",
+      "to": "4 curated presets with live status readout for target resolution, blur tier, dim %, and CRF quality"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading personal phone videos to cloud reformatting websites with watermarks",
+      "to": "100% local in-browser FFmpeg.wasm rendering with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Dimming the backdrop slightly (-10% to -25%) helps the sharp foreground video stand out cleanly against bright scenes.",
+    "Heavy bokeh (36px blur) works best for busy street or crowd backgrounds; soft blur (18px–20px) keeps color ambiance without visual noise.",
+    "If you prefer filling the frame by cropping instead of padding, use ClipSafe's Center Aspect Crop (/app/smart-crop-ai) tool."
+  ],
+  "howTo": [
+    {
+      "name": "Load your vertical or landscape video locally",
+      "text": "Open /app/blur-background and drop any MP4, MOV, WebM, or MKV clip. Processing stays 100% on your device."
+    },
+    {
+      "name": "Choose one of 4 curated canvas & blur presets",
+      "text": "Click YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad, and fine-tune blur strength or dim level if desired."
+    },
+    {
+      "name": "Verify live status readout and export",
+      "text": "Check the live status line for target canvas, blur intensity, dim percentage, and CRF quality, then render and download with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Blurred Background Fill crop out any part of my original video?",
+      "answer": "No. Your foreground clip is scaled with aspect ratio preserved so 100% of the original frame stays visible over the blurred backdrop."
+    },
+    {
+      "question": "Can I convert landscape 16:9 footage to vertical 9:16 with a blurred fill?",
+      "answer": "Yes. Select the TikTok / Reels 9:16 Fill (1080×1920) preset to center your widescreen video vertically over a blurred top-and-bottom backdrop."
+    },
+    {
+      "question": "Is my footage uploaded to a server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm locally in your browser tab with zero file uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur-background",
+    "/guides/center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+    "/guides/resize-video-for-instagram-square-and-portrait",
+    "/editor"
+  ]
+}

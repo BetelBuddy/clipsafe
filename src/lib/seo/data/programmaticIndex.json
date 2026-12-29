@@ -2462,5 +2462,49 @@
     "subtitle": "Tighten wide webcam shots, emphasize interview moments, or re-frame off-center speakers using 4 one-click presets (Subtle Punch-In 1.15×, Talking Head Center 1.35×, Close-Up Interview 1.65×, Off-Center Left Subject 1.5×)—zero uploads.",
     "sourceFormat": "Wide Talking-Head, Interview, Podcast, or Screen-Camera MP4/MOV/WebM Video",
     "targetFormat": "Clean Lanczos-Rescaled Punch-In Video Centered on Your Subject (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-clips-with-audio-and-non-solo-tracks-browser-editor",
+    "routeType": "guides",
+    "slug": "select-clips-with-audio-and-non-solo-tracks-browser-editor",
+    "title": "Select Clips With Audio & Non-Solo Track Clips in Browser Editor | ClipSafe",
+    "description": "Select every unlocked clip with active audio or every unlocked clip on non-solo tracks in one click—exact complements of Silent/Muted and Solo-Track selection.",
+    "h1": "Select Clips With Audio & Non-Solo Track Clips in Your Browser Video Editor",
+    "subtitle": "Need to batch-adjust volume or fades across every audible clip, or isolate every track outside your current solo mix? Select all clips with audio or all non-solo track clips in one click without pushing undo history.",
+    "sourceFormat": "Multi-Track Timeline with Mixed Audible/Silent Clips and Solo/Non-Solo Tracks",
+    "targetFormat": "Deterministic Batch Selection Ready for Audio Mixing, Normalization, Ducking, or Cleanup (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-long-clips-over-10-seconds-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-long-clips-over-10-seconds-browser-video-editor",
+    "title": "Delete Long Clips (≥10s) in Browser Video Editor (Single-Undo) | ClipSafe",
+    "description": "Remove long uncut raw takes (≥10s) across unlocked tracks in one undoable snapshot while protecting locked tracks—100% locally in your browser.",
+    "h1": "Delete Long Clips (≥10s) in Your Browser Video Editor in One Undoable Click",
+    "subtitle": "Trimming a fast-paced highlight reel or shorts edit and want to clear out long unedited takes (≥10s)? Delete every unlocked long clip in a single undoable snapshot while keeping locked tracks safe.",
+    "sourceFormat": "Multi-Track Timeline Mixed with Fast-Cut Highlights and Long Uncut Takes (≥10s)",
+    "targetFormat": "Tightly Edited Timeline with Long Clips Removed and Single-Step Undo/Redo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-blurred-background-fill-vertical-to-landscape-video-privately",
+    "routeType": "guides",
+    "slug": "add-blurred-background-fill-vertical-to-landscape-video-privately",
+    "title": "Add Blurred Background Fill (Vertical to 16:9) Privately | ClipSafe",
+    "description": "Convert vertical 9:16 phone footage to 16:9 YouTube landscape (or vice versa) with a stylish blurred video backdrop instead of black bars—4 curated presets and zero uploads.",
+    "h1": "Add a Blurred Background Fill to Vertical or Landscape Video — 100% Privately",
+    "subtitle": "Replace harsh black pillarboxes or letterbox bars with a smooth dimmed bokeh backdrop using 4 one-click presets (YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, Square 1:1 Social Pad)—zero uploads.",
+    "sourceFormat": "Vertical 9:16 Phone Video, Widescreen 16:9 Clip, or 4:3 Footage Needing Aspect Padding",
+    "targetFormat": "1920×1080 Landscape, 1080×1920 Vertical, or 1080×1080 Square Video with Blurred Backdrop (Zero Uploads)"
+  },
+  {
+    "path": "/guides/center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+    "routeType": "guides",
+    "slug": "center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+    "title": "Center Aspect Crop Video (9:16, 1:1, 4:5) Online Privately | ClipSafe",
+    "description": "Crop widescreen video to 9:16 TikTok/Reels, 1:1 square, 4:5 Instagram portrait, or 16:9 with horizontal subject focus, 4 curated presets, and live status readout—zero uploads.",
+    "h1": "Center Aspect Crop Video to 9:16, 1:1, or 4:5 Online — 100% Privately",
+    "subtitle": "Reframe horizontal clips for vertical feeds, square carousels, or off-center subjects using 4 one-click presets (TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, Vertical 9:16 Left Subject)—zero uploads.",
+    "sourceFormat": "Widescreen 16:9, 4K, or Landscape MP4/MOV/WebM Video Clip",
+    "targetFormat": "Exact Even-Dimension 9:16 Vertical, 1:1 Square, 4:5 Portrait, or 16:9 Cropped Video (Zero Uploads)"
   }
 ]

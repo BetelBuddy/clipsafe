@@ -1,0 +1,73 @@
+{
+  "path": "/guides/center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+  "routeType": "guides",
+  "slug": "center-aspect-crop-video-9-16-1-1-4-5-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/smart-crop-ai",
+  "ctaLabel": "Open Center Aspect Crop Tool",
+  "secondaryCtaPath": "/guides/add-blurred-background-fill-vertical-to-landscape-video-privately",
+  "secondaryCtaLabel": "Read Blurred Background Fill Guide",
+  "title": "Center Aspect Crop Video (9:16, 1:1, 4:5) Online Privately | ClipSafe",
+  "description": "Crop widescreen video to 9:16 TikTok/Reels, 1:1 square, 4:5 Instagram portrait, or 16:9 with horizontal subject focus, 4 curated presets, and live status readout—zero uploads.",
+  "h1": "Center Aspect Crop Video to 9:16, 1:1, or 4:5 Online — 100% Privately",
+  "subtitle": "Reframe horizontal clips for vertical feeds, square carousels, or off-center subjects using 4 one-click presets (TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, Vertical 9:16 Left Subject)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video, choose one of 4 curated aspect-ratio presets (TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject), adjust the horizontal focus slider if your subject is off-center, and export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Widescreen 16:9, 4K, or Landscape MP4/MOV/WebM Video Clip",
+  "targetFormat": "Exact Even-Dimension 9:16 Vertical, 1:1 Square, 4:5 Portrait, or 16:9 Cropped Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Instant Social Aspect Ratios",
+      "from": "Calculating pixel crop widths and X-offsets manually for every platform",
+      "to": "4 curated presets set exact 9:16, 1:1, or 4:5 crop ratios with guaranteed even pixel dimensions"
+    },
+    {
+      "aspect": "Off-Center Subject Framing",
+      "from": "Center-only crops that slice off a speaker standing on the left or right third",
+      "to": "Horizontal Focus slider (0%–100%) and Vertical 9:16 Left Subject preset keep off-center subjects framed cleanly"
+    },
+    {
+      "aspect": "Privacy & Live Verification",
+      "from": "Uploading client interviews or unreleased reels to cloud croppers",
+      "to": "100% browser-local FFmpeg.wasm processing with live ratio, focus anchor, and CRF readout"
+    }
+  ],
+  "pitfalls": [
+    "If your subject sits on the left third of a wide interview shot, start with the Vertical 9:16 Left Subject (30% focus) preset instead of center.",
+    "Center Aspect Crop always enforces even pixel dimensions (`trunc(.../2)*2`) and `setsar=1` so exports play reliably across iOS, Android, TikTok, and Instagram.",
+    "Want to keep the full width without cropping edges? Try Blurred Background Fill (/app/blur-background) instead."
+  ],
+  "howTo": [
+    {
+      "name": "Drop your video into Center Aspect Crop",
+      "text": "Open /app/smart-crop-ai and select a local MP4, MOV, WebM, or MKV file—nothing is uploaded."
+    },
+    {
+      "name": "Pick one of 4 curated aspect & focus presets",
+      "text": "Click TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject, then tweak Subject Horizontal Focus (0%–100%) if needed."
+    },
+    {
+      "name": "Confirm live status readout and export",
+      "text": "Verify the target ratio, focus anchor label, and CRF quality in the live status bar, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Center Aspect Crop keep my video's original pixel sharpness?",
+      "answer": "Yes. It applies a clean FFmpeg crop without stretching or distorting aspect ratios (`setsar=1`) and lets you choose your H.264 CRF quality."
+    },
+    {
+      "question": "How do I keep an off-center speaker in frame when cropping to 9:16?",
+      "answer": "Click the Vertical 9:16 Left Subject preset (30% focus) or drag the Subject Horizontal Focus slider between 0% (left edge) and 100% (right edge)."
+    },
+    {
+      "question": "Are my videos uploaded anywhere?",
+      "answer": "No. Everything runs locally in your browser via WebAssembly (FFmpeg.wasm) with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/smart-crop-ai",
+    "/guides/add-blurred-background-fill-vertical-to-landscape-video-privately",
+    "/guides/dynamic-subject-zoom-punch-in-video-online-privately",
+    "/editor"
+  ]
+}
