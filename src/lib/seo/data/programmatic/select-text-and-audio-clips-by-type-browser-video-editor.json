@@ -1,0 +1,73 @@
+{
+  "path": "/guides/select-text-and-audio-clips-by-type-browser-video-editor",
+  "routeType": "guides",
+  "slug": "select-text-and-audio-clips-by-type-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor",
+  "secondaryCtaLabel": "Reset All Clip Trims Guide",
+  "title": "Select All Text or Audio Clips by Type in Browser Video Editor | ClipSafe",
+  "description": "Select every unlocked text title or audio clip across multi-track timelines in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+  "h1": "Select All Text or Audio Clips by Type in One Click",
+  "subtitle": "Isolate every unlocked title card, lower third, voiceover, or music clip chronologically across tracks—selection-only so your undo stack stays clean, 100% locally in your browser.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Text Clips or Select Audio Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.",
+  "sourceFormat": "Multi-Track Timeline with Mixed Video, Text & Audio Clips",
+  "targetFormat": "Chronological Type-Filtered Selection Ready for Bulk Editing (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bulk Styling Titles or Mixing Audio Clips",
+      "from": "Manually Shift-clicking every title overlay or music clip scattered across multiple tracks",
+      "to": "Click Select Text Clips or Select Audio Clips once to highlight every matching unlocked clip in chronological order"
+    },
+    {
+      "aspect": "Selection-Only Undo Hygiene",
+      "from": "Editors that clutter undo history with temporary selection changes",
+      "to": "Both clip-type selectors are strictly selection-only—zero undo snapshots are created"
+    },
+    {
+      "aspect": "Locked-Track Protection",
+      "from": "Accidentally selecting approved narration or locked watermark titles",
+      "to": "Locked tracks are skipped automatically so protected tracks stay untouched"
+    }
+  ],
+  "pitfalls": [
+    "Select Text Clips only appears in Editor Tools when at least one unlocked text clip exists on the timeline.",
+    "Select Audio Clips only appears when at least one unlocked audio clip exists; video clips with embedded audio stay unselected unless audio is detached.",
+    "Lock any finished title or music track before running type selection to exclude it from bulk actions."
+  ],
+  "howTo": [
+    {
+      "name": "Lock finished tracks if needed",
+      "text": "Click the Lock toggle on any track whose text overlays or audio stems should stay excluded from your selection."
+    },
+    {
+      "name": "Open Editor Tools in the top toolbar",
+      "text": "Open the Editor Tools overflow menu and choose Select Text Clips or Select Audio Clips."
+    },
+    {
+      "name": "Apply bulk edits to the selected clips",
+      "text": "All matching unlocked clips are selected chronologically so you can mute, bypass, color-label, or nudge them together."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Select Text Clips or Select Audio Clips add an undo history step?",
+      "answer": "No. Both actions are selection-only and leave your undo/redo stack completely untouched."
+    },
+    {
+      "question": "What happens if all text or audio clips are on locked tracks?",
+      "answer": "Locked tracks are skipped, your current selection is preserved, and ClipSafe announces that no matching clips exist on unlocked tracks."
+    },
+    {
+      "question": "How are selected clips ordered?",
+      "answer": "Clips are ordered chronologically by timeline start time, then by track order from top to bottom, then by clip ID."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor",
+    "/guides/select-clips-with-transitions-and-speed-changes-browser-editor",
+    "/guides/select-muted-clips-in-browser-video-editor"
+  ]
+}

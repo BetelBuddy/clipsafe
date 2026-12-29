@@ -694,6 +694,22 @@ Open ClipSafe's Audio Visualizer tool (/app/audio-visualizer), load your MP3, WA
 URL: https://clipsafe-edit.vercel.app/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately
 Open ClipSafe's Film Grain tool (/app/film-grain), load your MP4, MOV, or WebM video locally, and pick one of 4 curated presets—Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty. ClipSafe displays a live grain strength and character readout and applies FFmpeg temporal noise locally in your browser without uploading your footage.
 
+### Select All Text or Audio Clips by Type in One Click
+URL: https://clipsafe-edit.vercel.app/guides/select-text-and-audio-clips-by-type-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe's timeline toolbar (/editor) and click Select Text Clips or Select Audio Clips. ClipSafe selects every matching unlocked clip in chronological timeline order, automatically skips locked tracks, pushes zero undo snapshots, and announces the selected count via a polite live region.
+
+### Reset All Clip Trims Back to Full Source Duration in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-trims-to-full-duration-browser-video-editor
+Open the Editor Tools overflow menu in ClipSafe (/editor) and click Reset All Clip Trims. ClipSafe resets trimStart to 0 and restores each unlocked trimmed video or audio clip's duration to its speed-adjusted full source duration in one single-snapshot undoable action, skipping locked tracks, text clips, and still/freeze-frame images.
+
+### Reverse Audio Tracks in Video or Export Reversed MP3 Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/reverse-audio-track-in-video-or-mp3-online-privately
+Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop any audio or video file, and pick one of four one-click presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe runs FFmpeg's areverse filter 100% locally in your browser with zero server uploads.
+
+### Add RGB Glitch & Retro CRT Scanlines to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately
+Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop your video, and click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal. ClipSafe combines FFmpeg rgbashift, temporal static noise, contrast shaping, and optional CRT scanlines locally in your browser with a live parameter readout and zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

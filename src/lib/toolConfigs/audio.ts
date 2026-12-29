@@ -464,6 +464,26 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'exportAudioOnly', label: 'Export Audio Only (MP3)', type: 'toggle', defaultValue: false },
       AUDIO_BITRATE_PARAM,
     ],
+    presets: [
+      { label: 'Video + Reversed (192k)', values: { exportAudioOnly: false, bitrate: '192k' } },
+      { label: 'Video + Studio (320k)', values: { exportAudioOnly: false, bitrate: '320k' } },
+      { label: 'Reversed MP3 (128k)', values: { exportAudioOnly: true, bitrate: '128k' } },
+      { label: 'Reversed MP3 (320k)', values: { exportAudioOnly: true, bitrate: '320k' } },
+    ],
+    getLiveStatus: (p) => {
+      const audioOnly = Boolean(p.exportAudioOnly);
+      const bitrate = safeBitrate(p.bitrate);
+      const modeLabel = audioOnly ? 'Audio Only (MP3)' : 'Video + Reversed Audio';
+      const quality =
+        bitrate === '320k'
+          ? 'Studio'
+          : bitrate === '256k'
+            ? 'High'
+            : bitrate === '192k'
+              ? 'Standard'
+              : 'Compact';
+      return `Output: ${modeLabel} · Filter: areverse · Audio: ${bitrate} (${quality})`;
+    },
     buildArgs: (p, ext) => {
       if (p.exportAudioOnly) {
         return {

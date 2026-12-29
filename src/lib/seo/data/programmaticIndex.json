@@ -1538,5 +1538,49 @@
     "subtitle": "Give clean digital footage authentic analog texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets—processed locally via FFmpeg.wasm with zero cloud uploads.",
     "sourceFormat": "Clean Digital MP4, MOV, WebM, or MKV Video",
     "targetFormat": "Analog-Textured 16mm or 35mm Film Grain Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/select-text-and-audio-clips-by-type-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-text-and-audio-clips-by-type-browser-video-editor",
+    "title": "Select All Text or Audio Clips by Type in Browser Video Editor | ClipSafe",
+    "description": "Select every unlocked text title or audio clip across multi-track timelines in chronological order with one click inside ClipSafe—skipping locked tracks without polluting undo history.",
+    "h1": "Select All Text or Audio Clips by Type in One Click",
+    "subtitle": "Isolate every unlocked title card, lower third, voiceover, or music clip chronologically across tracks—selection-only so your undo stack stays clean, 100% locally in your browser.",
+    "sourceFormat": "Multi-Track Timeline with Mixed Video, Text & Audio Clips",
+    "targetFormat": "Chronological Type-Filtered Selection Ready for Bulk Editing (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-trims-to-full-duration-browser-video-editor",
+    "title": "Reset All Clip Trims to Full Duration in Browser Video Editor | ClipSafe",
+    "description": "Restore every unlocked trimmed video and audio clip back to full speed-adjusted source duration in one undoable click inside ClipSafe—skipping locked tracks and text/freeze-frame clips.",
+    "h1": "Reset All Clip Trims Back to Full Source Duration in One Click",
+    "subtitle": "Undo aggressive in/out trims across every unlocked media clip in a single undoable step while preserving playback speed ratios, locked tracks, text overlays, and freeze frames—100% locally.",
+    "sourceFormat": "Timeline with Multiple Trimmed Video & Audio Clips",
+    "targetFormat": "Full-Duration Uncropped Media Clips (Single-Step Undo, Zero Uploads)"
+  },
+  {
+    "path": "/guides/reverse-audio-track-in-video-or-mp3-online-privately",
+    "routeType": "guides",
+    "slug": "reverse-audio-track-in-video-or-mp3-online-privately",
+    "title": "Reverse Audio in Video or Export Reversed MP3 Online (No Upload) | ClipSafe",
+    "description": "Play audio backwards in any MP4/MOV video or export a standalone reversed MP3 directly in your browser using FFmpeg areverse with 4 one-click presets and zero uploads.",
+    "h1": "Reverse Audio Tracks in Video or Export Reversed MP3 Online — 100% Privately",
+    "subtitle": "Create backwards sound effects, reverse-reverb risers, or reversed video soundtracks with 4 curated presets and a live output readout—processed locally via FFmpeg.wasm with zero cloud uploads.",
+    "sourceFormat": "MP4, MOV, WebM, MP3, WAV, or M4A File",
+    "targetFormat": "Video with Reversed Audio or Standalone Reversed MP3 (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately",
+    "routeType": "guides",
+    "slug": "add-rgb-glitch-and-crt-scanlines-to-video-online-privately",
+    "title": "Add RGB Glitch & CRT Scanline Effects to Video Online (No Upload) | ClipSafe",
+    "description": "Apply RGB channel shift, static noise, and retro CRT scanlines to MP4, MOV, or WebM video locally in your browser with 4 curated presets and a live status readout—zero uploads.",
+    "h1": "Add RGB Glitch & Retro CRT Scanlines to Video Online — 100% Privately",
+    "subtitle": "Style music videos, gaming intros, and cyberpunk edits with VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal presets—rendered locally via FFmpeg.wasm with zero cloud uploads.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video",
+    "targetFormat": "Stylized RGB Glitch & CRT Scanline Video (Zero Uploads)"
   }
 ]

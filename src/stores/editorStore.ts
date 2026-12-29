@@ -137,6 +137,29 @@ export function hasAnyUnlockedTimelineGap(tracks: Track[], clips: Record<string,
   return false;
 }
 
+function resolveClipRawSourceDuration(clip: Clip, mediaFiles: MediaFile[]): number | undefined {
+  const isMediaClip = clip.type === 'video' || clip.type === 'audio';
+  if (!isMediaClip) return undefined;
+  const media = mediaFiles.find((m) => m.id === clip.sourceFileId);
+  if (media?.type === 'image') return undefined;
+  if (media && Number.isFinite(media.duration) && media.duration > 0) {
+    return media.duration;
+  }
+  if (clip.sourceDuration && Number.isFinite(clip.sourceDuration) && clip.sourceDuration > 0) {
+    return clip.sourceDuration;
+  }
+  return undefined;
+}
+
+export function isClipTrimmed(clip: Clip, mediaFiles: MediaFile[]): boolean {
+  const rawSourceDuration = resolveClipRawSourceDuration(clip, mediaFiles);
+  if (rawSourceDuration === undefined) return false;
+  const speed = clampClipSpeed(clip.speed);
+  const fullDuration = Number((rawSourceDuration / speed).toFixed(3));
+  const currentTrimStart = Number.isFinite(clip.trimStart) ? clip.trimStart : 0;
+  return Math.abs(currentTrimStart) > 0.005 || Math.abs(clip.duration - fullDuration) > 0.005;
+}
+
 export interface TextClipConfig {
   text: string;
   fontSize: number;
@@ -358,6 +381,9 @@ interface EditorState {
   selectClipsWithTransitions: () => number;
   selectClipsWithModifiedSpeed: () => number;
   closeAllGapsAllTracks: () => number;
+  selectTextClips: () => number;
+  selectAudioClips: () => number;
+  resetAllClipTrims: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2951,6 +2977,96 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       };
     });
     return shiftedCount;
+  },
+
+  selectTextClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const textClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && c.type === 'text')
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (textClips.length === 0) {
+      set({ liveAnnouncement: 'No text clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = textClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} text ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  selectAudioClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const audioClips = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && c.type === 'audio')
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (audioClips.length === 0) {
+      set({ liveAnnouncement: 'No audio clips on unlocked tracks' });
+      return 0;
+    }
+    const ids = audioClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} audio ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
+  },
+
+  resetAllClipTrims: () => {
+    const state = get();
+    const lockedTrackIds = new Set(state.tracks.filter((t) => t.locked).map((t) => t.id));
+    const resetPlans = new Map<string, { trimEnd: number; duration: number }>();
+
+    for (const [cid, clip] of Object.entries(state.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) continue;
+      if (!isClipTrimmed(clip, state.mediaFiles)) continue;
+      const rawSourceDuration = resolveClipRawSourceDuration(clip, state.mediaFiles);
+      if (rawSourceDuration === undefined) continue;
+      const speed = clampClipSpeed(clip.speed);
+      const fullDuration = Number((rawSourceDuration / speed).toFixed(3));
+      const nextTrimEnd = Number(rawSourceDuration.toFixed(3));
+      resetPlans.set(cid, { trimEnd: nextTrimEnd, duration: fullDuration });
+    }
+
+    if (resetPlans.size === 0) return 0;
+
+    const count = resetPlans.size;
+    state.pushHistory(`Reset trim on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((s) => {
+      const nextClips: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [cid, c] of Object.entries(s.clips)) {
+        const plan = resetPlans.get(cid);
+        const nextClip = plan
+          ? { ...c, trimStart: 0, trimEnd: plan.trimEnd, duration: plan.duration }
+          : c;
+        nextClips[cid] = nextClip;
+        maxEnd = Math.max(maxEnd, nextClip.startOnTimeline + nextClip.duration);
+      }
+      return {
+        clips: nextClips,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Reset trim on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
   },
 
   copyClipAttributes: (clipId) => {

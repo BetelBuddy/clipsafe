@@ -464,8 +464,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
     presets: [
       { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true } },
       { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true } },
+      { label: 'Arcade CRT', values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true } },
       { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false } },
     ],
+    getLiveStatus: (p) => {
+      const offset = Math.round(clampNum(p.offset, 10, 2, 40, 0));
+      const noise = Math.round(clampNum(p.noise, 12, 0, 50, 0));
+      const contrast = clampNum(p.contrast, 1.15, 0.8, 1.8, 2);
+      const scanlines = Boolean(p.scanlines);
+      const profile =
+        offset >= 22 || noise >= 28
+          ? 'Corrupted Signal'
+          : offset >= 12
+            ? 'Cyberpunk'
+            : noise <= 8 && scanlines
+              ? 'Arcade CRT'
+              : 'VHS Subtle';
+      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlines ? 'On' : 'Off'}`;
+    },
     buildArgs: (p, ext) => {
       const o = Math.round(clampNum(p.offset, 10, 2, 40, 0));
       const v = Math.round(o / 2);

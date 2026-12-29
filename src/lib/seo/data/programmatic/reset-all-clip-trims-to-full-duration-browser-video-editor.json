@@ -1,0 +1,73 @@
+{
+  "path": "/guides/reset-all-clip-trims-to-full-duration-browser-video-editor",
+  "routeType": "guides",
+  "slug": "reset-all-clip-trims-to-full-duration-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Timeline Editor",
+  "secondaryCtaPath": "/guides/reset-clip-trim-and-invert-selection-browser-editor",
+  "secondaryCtaLabel": "Single-Clip Reset Trim Guide",
+  "title": "Reset All Clip Trims to Full Duration in Browser Video Editor | ClipSafe",
+  "description": "Restore every unlocked trimmed video and audio clip back to full speed-adjusted source duration in one undoable click inside ClipSafe—skipping locked tracks and text/freeze-frame clips.",
+  "h1": "Reset All Clip Trims Back to Full Source Duration in One Click",
+  "subtitle": "Undo aggressive in/out trims across every unlocked media clip in a single undoable step while preserving playback speed ratios, locked tracks, text overlays, and freeze frames—100% locally.",
+  "directAnswer": "Open the Editor Tools overflow menu in ClipSafe (/editor) and click Reset All Clip Trims. ClipSafe resets trimStart to 0 and restores each unlocked trimmed video or audio clip's duration to its speed-adjusted full source duration in one single-snapshot undoable action, skipping locked tracks, text clips, and still/freeze-frame images.",
+  "sourceFormat": "Timeline with Multiple Trimmed Video & Audio Clips",
+  "targetFormat": "Full-Duration Uncropped Media Clips (Single-Step Undo, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Recovering Trimmed Footage Across a Rough Cut",
+      "from": "Opening each trimmed clip one by one to drag trim handles or reset trim individually",
+      "to": "Click Reset All Clip Trims once to restore every unlocked trimmed media clip in a single pass"
+    },
+    {
+      "aspect": "Speed-Adjusted Duration Math",
+      "from": "Manual trim resets that ignore 0.5x slow-mo or 2x timelapse speed multipliers",
+      "to": "Restores trimStart to 0 and duration to sourceDuration / speed automatically so retimed clips stay accurate"
+    },
+    {
+      "aspect": "Safe Single-Step Undo & Locked Tracks",
+      "from": "Irreversible bulk edits or accidental overwrites on locked master tracks",
+      "to": "Skips locked tracks, text overlays, and image/freeze frames—with full one-click Ctrl/Cmd+Z undo"
+    }
+  ],
+  "pitfalls": [
+    "Reset All Clip Trims only appears in Editor Tools when at least one unlocked video or audio clip differs from full untrimmed duration by more than 0.005 seconds.",
+    "Text overlays, still images, freeze-frame clips, and clips without a positive source duration are skipped automatically.",
+    "Lock any finished track before running Reset All Clip Trims so its carefully trimmed cuts remain untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with finalized trims",
+      "text": "Toggle the Lock icon on any track whose trimmed clips you want to protect."
+    },
+    {
+      "name": "Click Reset All Clip Trims in Editor Tools",
+      "text": "Open the Editor Tools overflow menu in ClipSafe's toolbar and choose Reset All Clip Trims."
+    },
+    {
+      "name": "Review or undo in one step",
+      "text": "Every unlocked trimmed media clip expands back to its full speed-adjusted source duration and project duration recalculates automatically; press Ctrl/Cmd+Z to revert all clips at once."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Reset All Clip Trims respect clips with 2x or 0.5x speed?",
+      "answer": "Yes. Each restored clip sets trimStart to 0 and duration to sourceDuration divided by the clip's current speed, matching single-clip Reset Clip Trim semantics."
+    },
+    {
+      "question": "Are text clips and freeze frames affected by Reset All Clip Trims?",
+      "answer": "No. Only unlocked video and audio clips with a valid positive source duration are reset; text clips, images, and freeze frames are always skipped."
+    },
+    {
+      "question": "Can I undo Reset All Clip Trims with a single Ctrl/Cmd+Z?",
+      "answer": "Yes. All clip trim resets are committed in one atomic undo snapshot, and if no unlocked clip is trimmed the action no-ops without pushing history."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-clip-trim-and-invert-selection-browser-editor",
+    "/guides/select-text-and-audio-clips-by-type-browser-video-editor",
+    "/guides/close-all-timeline-gaps-across-all-tracks-browser-video-editor"
+  ]
+}
