@@ -78,6 +78,17 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Phone Panning (0.08, 12px)', values: { warp: 0.08, deshake: 12 } },
+      { label: 'Action Cam Jello (0.14, 16px)', values: { warp: 0.14, deshake: 16 } },
+      { label: 'Drone Prop Wobble (0.22, 24px)', values: { warp: 0.22, deshake: 24 } },
+      { label: 'Heavy CMOS Skew (0.32, 32px)', values: { warp: 0.32, deshake: 32 } },
+    ],
+    getLiveStatus: (p) => {
+      const w = clampNum(p.warp, 0.12, 0.02, 0.4, 2);
+      const ds = Math.round(clampNum(p.deshake, 16, 4, 40, 0));
+      return `Rolling Shutter Fix: ${w.toFixed(2)} edge warp correction · ${ds}px wobble damping`;
+    },
     buildArgs: (p, ext) => {
       const w = clampNum(p.warp, 0.12, 0.02, 0.4, 3);
       const ds = Math.round(clampNum(p.deshake, 16, 4, 40, 0));

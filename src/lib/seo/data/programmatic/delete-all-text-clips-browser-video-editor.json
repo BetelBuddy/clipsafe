@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-all-text-clips-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-all-text-clips-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+  "secondaryCtaLabel": "Read Short & Unlabeled Clips Guide",
+  "title": "Delete All Text Clips in Browser Video Editor in One Click | ClipSafe",
+  "description": "Remove all unlocked text overlays, lower thirds, and title cards in a single undoable snapshot—preserving locked tracks and recalculating duration locally.",
+  "h1": "Delete All Text Clips in Your Browser Video Editor in One Click",
+  "subtitle": "Need a clean textless master export or want to rebuild your titles from scratch? Clear every unlocked text clip in one undoable snapshot while locked tracks stay protected.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Text Clips (N). ClipSafe deletes every unlocked text clip in a single undoable history snapshot, cleans active selection, and recalculates project duration—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Track Timeline with Titles, Lower Thirds & Text Overlays",
+  "targetFormat": "Clean Textless Master Timeline with Single-Step Undo Safety (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Creating Textless Masters",
+      "from": "Manually clicking and deleting every title card, callout badge, and lower third across tracks",
+      "to": "One-click Delete Text Clips (N) with live unlocked count in the Editor Tools overflow menu"
+    },
+    {
+      "aspect": "Single-Snapshot Undo & Duration",
+      "from": "Multiple fragmented undo steps and trailing empty timeline duration",
+      "to": "One Ctrl/Cmd+Z snapshot restoring exact clips, selection, and project duration"
+    },
+    {
+      "aspect": "Locked Track Protection",
+      "from": "Accidentally wiping permanent legal disclaimers or watermark text overlays",
+      "to": "Locked tracks are skipped so protected text layers remain untouched"
+    }
+  ],
+  "pitfalls": [
+    "If you want to keep a permanent watermark or disclaimer text clip, lock its track before running Delete Text Clips (N).",
+    "Want to preview which text clips will be affected first? Click Select Text Clips right above Delete Text Clips (N) in the same menu.",
+    "Exporting a textless version? Delete Text Clips (N), export your clean master, then press Ctrl/Cmd+Z once to restore every title card instantly."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks with permanent text overlays",
+      "text": "Click the lock icon on any track containing text clips you want to keep on the timeline."
+    },
+    {
+      "name": "Open Editor Tools and click Delete Text Clips (N)",
+      "text": "Open the Editor Tools overflow menu in ClipSafe (/editor) and select Delete Text Clips (N) to remove all unlocked text clips at once."
+    },
+    {
+      "name": "Export your clean master or undo in one step",
+      "text": "Render your textless video locally with FFmpeg.wasm, or press Ctrl/Cmd+Z anytime to restore the exact clips, selection, and duration."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Text Clips remove video, image, or audio clips?",
+      "answer": "No. Delete Text Clips strictly removes unlocked clips whose type is 'text'. Video, image, and audio clips remain untouched."
+    },
+    {
+      "question": "Can I undo Delete Text Clips in one shortcut?",
+      "answer": "Yes. ClipSafe records a single undoable snapshot preserving exact clips, selection, and duration, so one Ctrl/Cmd+Z restores everything."
+    },
+    {
+      "question": "Is any video or caption data uploaded to a cloud server?",
+      "answer": "No. ClipSafe performs all timeline editing and FFmpeg.wasm rendering 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+    "/guides/delete-muted-clips-browser-video-editor",
+    "/guides/delete-bypassed-clips-browser-video-editor"
+  ]
+}

@@ -93,9 +93,18 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
     presets: [
-      { label: 'Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
+      { label: 'Tiny Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
       { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
+      { label: 'Smooth Social (720px, 24fps)', values: { width: 720, fps: 24, quality: 85, loop: true } },
+      { label: 'Single-Play Preview (480px, 10fps)', values: { width: 480, fps: 10, quality: 75, loop: false } },
     ],
+    getLiveStatus: (p) => {
+      const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
+      const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
+      const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
+      const loopLabel = p.loop ? 'Infinite loop' : 'Play once';
+      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality · ${loopLabel}`;
+    },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);

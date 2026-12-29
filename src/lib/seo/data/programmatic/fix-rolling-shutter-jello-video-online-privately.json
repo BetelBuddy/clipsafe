@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-rolling-shutter-jello-video-online-privately",
+  "routeType": "guides",
+  "slug": "fix-rolling-shutter-jello-video-online-privately",
+  "toolKind": "cta",
+  "ctaPath": "/app/rolling-shutter-fix",
+  "ctaLabel": "Open Rolling Shutter & Jello Fix",
+  "secondaryCtaPath": "/guides/reduce-video-micro-shake-drone-tripod-online-privately",
+  "secondaryCtaLabel": "Read Micro-Shake Reducer Guide",
+  "title": "Fix Rolling Shutter & Jello Effect in Video Online Privately | ClipSafe",
+  "description": "Reduce CMOS rolling-shutter wobble, drone prop jello, and wide-angle edge warping in your browser with one-click presets and zero file uploads.",
+  "h1": "Fix Rolling Shutter & Jello Effect in Video Online — 100% Privately",
+  "subtitle": "Tame skewed verticals during fast pans and drone vibration jello using one-click FFmpeg.wasm presets—without uploading raw footage to cloud servers.",
+  "directAnswer": "Open ClipSafe's Rolling Shutter & Jello Fix tool (/app/rolling-shutter-fix), drop your MP4, MOV, or WebM file, pick one of 4 curated presets (Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew), verify the live edge-warp and wobble-damping readout, and export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Handheld Phone, Action Cam, or Drone Footage with CMOS Jello & Edge Warp",
+  "targetFormat": "Stabilized, Edge-Corrected MP4/WebM/MOV Video (100% Local Processing)",
+  "comparison": [
+    {
+      "aspect": "CMOS Wobble & Edge Warping",
+      "from": "Skewed buildings during fast pans and wavy propeller vibration from rolling-shutter sensors",
+      "to": "Combined deshake wobble damping + lenscorrection edge-warp compensation in one pass"
+    },
+    {
+      "aspect": "One-Click Calibration Presets",
+      "from": "Guessing raw k1/k2 lens coefficients and deshake pixel radii manually",
+      "to": "4 accessible presets: Phone Panning (0.08, 12px), Action Cam Jello (0.14, 16px), Drone Prop Wobble (0.22, 24px), Heavy CMOS Skew (0.32, 32px)"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte 4K drone or action-cam clips to third-party servers",
+      "to": "Zero uploads—processed directly on your device with live status readout and local download"
+    }
+  ],
+  "pitfalls": [
+    "Start with Phone Panning or Action Cam Jello before jumping to Heavy CMOS Skew—over-correcting edge warp can introduce noticeable pincushion distortion.",
+    "For subtle tripod wind vibration without lens warping, pair this workflow with ClipSafe's Micro-Shake Reducer (/app/shake-reduce).",
+    "Keep quality CRF around 18–23 for crisp detail preservation when re-encoding high-motion drone clips."
+  ],
+  "howTo": [
+    {
+      "name": "Load your footage locally",
+      "text": "Open ClipSafe Rolling Shutter & Jello Fix (/app/rolling-shutter-fix) and drop your video file—nothing is uploaded."
+    },
+    {
+      "name": "Pick a curated rolling-shutter preset",
+      "text": "Choose Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew, and confirm the live warp & damping status readout."
+    },
+    {
+      "name": "Process and download privately",
+      "text": "Click Process to run FFmpeg.wasm deshake + lenscorrection locally in your browser and download the stabilized video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes the rolling shutter jello effect in phone and drone videos?",
+      "answer": "Most CMOS camera sensors scan frames line-by-line from top to bottom instead of all at once, causing fast pans or high-frequency vibration to skew vertical lines and create wavy jello distortion."
+    },
+    {
+      "question": "Which preset should I pick for drone propeller vibration?",
+      "answer": "Start with Drone Prop Wobble (0.22 edge warp, 24px wobble damping), then fine-tune the sliders if your footage needs lighter or stronger correction."
+    },
+    {
+      "question": "Are my drone or action-cam videos uploaded to any server?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm entirely inside your browser tab, so your raw footage never leaves your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/rolling-shutter-fix",
+    "/guides/reduce-video-micro-shake-drone-tripod-online-privately",
+    "/guides/straighten-tilted-horizon-video-online-privately",
+    "/editor"
+  ]
+}

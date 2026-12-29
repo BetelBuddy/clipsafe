@@ -2066,5 +2066,49 @@
     "subtitle": "Turn any clip into high-contrast wireframe art, neon color-mix outlines, or fine Canny contours with 4 accessible one-click presets and a live status readout—100% locally in your browser.",
     "sourceFormat": "Any Video Clip, Music Video, Dance Footage, or Motion Graphic (MP4, MOV, WebM)",
     "targetFormat": "Stylized Wireframe, Neon Color-Mix, or Canny Edge-Detect Video (100% Local)"
+  },
+  {
+    "path": "/guides/select-short-and-unlabeled-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "select-short-and-unlabeled-clips-browser-video-editor",
+    "title": "Select Short Clips (≤1s) & Unlabeled Clips in Browser Video Editor | ClipSafe",
+    "description": "Audit flash-frame slivers (≤1s) and untagged timeline clips in one click—deterministically ordered, locked-track safe, and 100% local in your browser.",
+    "h1": "Select Short Clips (≤1s) & Unlabeled Clips in Your Browser Video Editor",
+    "subtitle": "Catch accidental sub-second flash frames after ripple cuts or isolate every clip still missing a color label—without pushing undo history or touching locked tracks.",
+    "sourceFormat": "Multi-Track Timeline After Heavy Cutting or Partial Color-Label Organization",
+    "targetFormat": "Clean Multi-Clip Selection Ready for Bulk Tagging, Inspection, or Deletion (Zero Uploads)"
+  },
+  {
+    "path": "/guides/delete-all-text-clips-browser-video-editor",
+    "routeType": "guides",
+    "slug": "delete-all-text-clips-browser-video-editor",
+    "title": "Delete All Text Clips in Browser Video Editor in One Click | ClipSafe",
+    "description": "Remove all unlocked text overlays, lower thirds, and title cards in a single undoable snapshot—preserving locked tracks and recalculating duration locally.",
+    "h1": "Delete All Text Clips in Your Browser Video Editor in One Click",
+    "subtitle": "Need a clean textless master export or want to rebuild your titles from scratch? Clear every unlocked text clip in one undoable snapshot while locked tracks stay protected.",
+    "sourceFormat": "Multi-Track Timeline with Titles, Lower Thirds & Text Overlays",
+    "targetFormat": "Clean Textless Master Timeline with Single-Step Undo Safety (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-rolling-shutter-jello-video-online-privately",
+    "routeType": "guides",
+    "slug": "fix-rolling-shutter-jello-video-online-privately",
+    "title": "Fix Rolling Shutter & Jello Effect in Video Online Privately | ClipSafe",
+    "description": "Reduce CMOS rolling-shutter wobble, drone prop jello, and wide-angle edge warping in your browser with one-click presets and zero file uploads.",
+    "h1": "Fix Rolling Shutter & Jello Effect in Video Online — 100% Privately",
+    "subtitle": "Tame skewed verticals during fast pans and drone vibration jello using one-click FFmpeg.wasm presets—without uploading raw footage to cloud servers.",
+    "sourceFormat": "Handheld Phone, Action Cam, or Drone Footage with CMOS Jello & Edge Warp",
+    "targetFormat": "Stabilized, Edge-Corrected MP4/WebM/MOV Video (100% Local Processing)"
+  },
+  {
+    "path": "/guides/convert-video-to-animated-webp-online-privately",
+    "routeType": "guides",
+    "slug": "convert-video-to-animated-webp-online-privately",
+    "title": "Convert Video to Animated WebP Online Privately | ClipSafe",
+    "description": "Turn MP4, MOV, or WebM clips into lightweight, crisp animated WebP stickers, banners, and social previews in your browser with zero uploads.",
+    "h1": "Convert Video to Animated WebP Online — 100% Privately",
+    "subtitle": "Create smaller, richer-color animations than GIF with 4 one-click WebP presets, live width/FPS/quality/loop readouts, and 100% local FFmpeg.wasm encoding.",
+    "sourceFormat": "MP4, MOV, or WebM Video Clip",
+    "targetFormat": "Lightweight 24-bit Animated WebP (.webp) for Web, Stickers & Docs (Zero Uploads)"
   }
 ]
