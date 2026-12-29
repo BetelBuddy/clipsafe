@@ -1,37 +1,89 @@
 import { GripVertical } from "lucide-react";
-import * as ResizablePrimitive from "react-resizable-panels";
+import {
+  Group,
+  Panel,
+  Separator,
+  type GroupImperativeHandle,
+  type GroupProps,
+  type PanelImperativeHandle,
+  type PanelProps,
+  type SeparatorProps,
+} from "react-resizable-panels";
 
 import { cn } from "@/lib/utils";
 
-const ResizablePanelGroup = ({ className, ...props }: React.ComponentProps<typeof ResizablePrimitive.PanelGroup>) => (
-  <ResizablePrimitive.PanelGroup
-    className={cn("flex h-full w-full data-[panel-group-direction=vertical]:flex-col", className)}
-    {...props}
-  />
-);
+type ResizablePanelGroupProps = GroupProps & {
+  /** Backwards-compatible alias for react-resizable-panels v4 `orientation`. */
+  direction?: "horizontal" | "vertical";
+};
 
-const ResizablePanel = ResizablePrimitive.Panel;
+const ResizablePanelGroup = ({
+  className,
+  direction,
+  orientation,
+  ...props
+}: ResizablePanelGroupProps) => {
+  const resolvedOrientation = orientation ?? direction ?? "horizontal";
+  return (
+    <Group
+      orientation={resolvedOrientation}
+      className={cn(
+        "flex h-full w-full",
+        resolvedOrientation === "vertical" && "flex-col",
+        className,
+      )}
+      {...props}
+    />
+  );
+};
+
+const ResizablePanel = ({ ...props }: PanelProps) => <Panel {...props} />;
+
+type ResizableHandleProps = SeparatorProps & {
+  withHandle?: boolean;
+  /** Orientation of the parent group: "horizontal" renders a vertical divider, "vertical" renders a horizontal divider. */
+  orientation?: "horizontal" | "vertical";
+};
 
 const ResizableHandle = ({
   withHandle,
+  orientation = "horizontal",
   className,
+  "aria-label": ariaLabel = "Resize panel",
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & {
-  withHandle?: boolean;
-}) => (
-  <ResizablePrimitive.PanelResizeHandle
-    className={cn(
-      "relative flex w-px items-center justify-center bg-border after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 data-[panel-group-direction=vertical]:h-px data-[panel-group-direction=vertical]:w-full data-[panel-group-direction=vertical]:after:left-0 data-[panel-group-direction=vertical]:after:h-1 data-[panel-group-direction=vertical]:after:w-full data-[panel-group-direction=vertical]:after:-translate-y-1/2 data-[panel-group-direction=vertical]:after:translate-x-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 [&[data-panel-group-direction=vertical]>div]:rotate-90",
-      className,
-    )}
-    {...props}
-  >
-    {withHandle && (
-      <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border bg-border">
-        <GripVertical className="h-2.5 w-2.5" />
-      </div>
-    )}
-  </ResizablePrimitive.PanelResizeHandle>
-);
+}: ResizableHandleProps) => {
+  const isVerticalGroup = orientation === "vertical";
+  return (
+    <Separator
+      aria-label={ariaLabel}
+      className={cn(
+        "relative flex items-center justify-center bg-border transition-colors hover:bg-primary/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary data-[separator=hover]:bg-primary/60 data-[separator=active]:bg-primary",
+        isVerticalGroup
+          ? "h-1 w-full cursor-row-resize"
+          : "w-1 h-full cursor-col-resize",
+        className,
+      )}
+      {...props}
+    >
+      {withHandle && (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border bg-card/90 text-muted-foreground",
+            isVerticalGroup && "rotate-90",
+          )}
+        >
+          <GripVertical className="h-2.5 w-2.5" />
+        </div>
+      )}
+    </Separator>
+  );
+};
 
-export { ResizablePanelGroup, ResizablePanel, ResizableHandle };
+export {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+  type GroupImperativeHandle,
+  type PanelImperativeHandle,
+};

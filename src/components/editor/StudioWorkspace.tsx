@@ -1,0 +1,539 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+  type GroupImperativeHandle,
+  type PanelImperativeHandle,
+} from '@/components/ui/resizable';
+import { PreviewPlayer } from './PreviewPlayer';
+import { Timeline } from './Timeline';
+import {
+  LazyAiChat,
+  LazyCaptionsPanel,
+  LazyMediaBin,
+  LazyPropertiesPanel,
+  LazyToolsEffectsPanel,
+  prefetchAiChat,
+  prefetchCaptionsPanel,
+  prefetchToolsEffectsPanel,
+} from './lazyPanels';
+import { LazyPanelBoundary } from './LazyPanelBoundary';
+import {
+  STUDIO_WORKSPACE_PRESETS,
+  getStudioWorkspacePreset,
+  loadStudioWorkspaceState,
+  saveStudioWorkspaceState,
+  type StudioWorkspacePresetId,
+} from '@/lib/studioWorkspacePresets';
+import {
+  FolderOpen,
+  Mic,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  SlidersHorizontal,
+  Sparkles,
+  Wand2,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type LeftTab = 'media' | 'tools' | 'captions';
+type RightTab = 'inspector' | 'ai';
+
+const DESKTOP_STUDIO_BREAKPOINT = 1024;
+
+function useIsDesktopStudio(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_STUDIO_BREAKPOINT : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(`(min-width: ${DESKTOP_STUDIO_BREAKPOINT}px)`);
+    const onChange = () => {
+      setIsDesktop(window.innerWidth >= DESKTOP_STUDIO_BREAKPOINT);
+    };
+    mql.addEventListener('change', onChange);
+    onChange();
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  return isDesktop;
+}
+
+interface StudioWorkspaceProps {
+  mediaBinFallback: ReactNode;
+}
+
+export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
+  const isDesktopStudio = useIsDesktopStudio();
+  const [initialState] = useState(() => loadStudioWorkspaceState());
+  const [activePresetId, setActivePresetId] = useState<StudioWorkspacePresetId>(initialState.presetId);
+  const [leftCollapsed, setLeftCollapsed] = useState<boolean>(initialState.leftCollapsed);
+  const [rightCollapsed, setRightCollapsed] = useState<boolean>(initialState.rightCollapsed);
+  const [leftTab, setLeftTab] = useState<LeftTab>('media');
+  const [rightTab, setRightTab] = useState<RightTab>('inspector');
+
+  const verticalGroupRef = useRef<GroupImperativeHandle | null>(null);
+  const horizontalGroupRef = useRef<GroupImperativeHandle | null>(null);
+  const leftPanelRef = useRef<PanelImperativeHandle | null>(null);
+  const rightPanelRef = useRef<PanelImperativeHandle | null>(null);
+
+  const activePreset = getStudioWorkspacePreset(activePresetId);
+
+  const persistState = useCallback(
+    (nextPresetId: StudioWorkspacePresetId, nextLeftCollapsed: boolean, nextRightCollapsed: boolean) => {
+      saveStudioWorkspaceState({
+        presetId: nextPresetId,
+        leftCollapsed: nextLeftCollapsed,
+        rightCollapsed: nextRightCollapsed,
+      });
+    },
+    [],
+  );
+
+  const applyPreset = useCallback(
+    (presetId: StudioWorkspacePresetId) => {
+      const preset = getStudioWorkspacePreset(presetId);
+      setActivePresetId(preset.id);
+      setLeftCollapsed(preset.leftCollapsed);
+      setRightCollapsed(preset.rightCollapsed);
+      persistState(preset.id, preset.leftCollapsed, preset.rightCollapsed);
+
+      try {
+        verticalGroupRef.current?.setLayout({
+          'studio-upper': preset.upperSize,
+          'studio-timeline': preset.timelineSize,
+        });
+      } catch {
+        // Group may not be mounted in narrow/mocked environments
+      }
+
+      try {
+        if (preset.leftCollapsed) {
+          leftPanelRef.current?.collapse();
+        } else {
+          leftPanelRef.current?.expand();
+        }
+        if (preset.rightCollapsed) {
+          rightPanelRef.current?.collapse();
+        } else {
+          rightPanelRef.current?.expand();
+        }
+        horizontalGroupRef.current?.setLayout({
+          'studio-left': preset.leftSize,
+          'studio-center': preset.centerSize,
+          'studio-right': preset.rightSize,
+        });
+      } catch {
+        // Ignore imperative layout errors in mocked environments
+      }
+    },
+    [persistState],
+  );
+
+  const toggleLeftPanel = useCallback(() => {
+    setLeftCollapsed((prev) => {
+      const next = !prev;
+      try {
+        if (next) {
+          leftPanelRef.current?.collapse();
+        } else {
+          leftPanelRef.current?.expand();
+        }
+      } catch {
+        // Ignore imperative errors in mocked environments
+      }
+      persistState(activePresetId, next, rightCollapsed);
+      return next;
+    });
+  }, [activePresetId, persistState, rightCollapsed]);
+
+  const toggleRightPanel = useCallback(() => {
+    setRightCollapsed((prev) => {
+      const next = !prev;
+      try {
+        if (next) {
+          rightPanelRef.current?.collapse();
+        } else {
+          rightPanelRef.current?.expand();
+        }
+      } catch {
+        // Ignore imperative errors in mocked environments
+      }
+      persistState(activePresetId, leftCollapsed, next);
+      return next;
+    });
+  }, [activePresetId, leftCollapsed, persistState]);
+
+  const leftPanelContent = (
+    <div className="h-full flex bg-card border-r border-border">
+      <div
+        role="tablist"
+        aria-label="Workspace panels"
+        aria-orientation="vertical"
+        className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5"
+      >
+        <button
+          id="desktop-left-tab-media"
+          type="button"
+          role="tab"
+          aria-selected={leftTab === 'media'}
+          aria-controls="desktop-left-panel-media"
+          onClick={() => setLeftTab('media')}
+          className={cn(
+            'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+            leftTab === 'media'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+          )}
+          title="Media Bin"
+          aria-label="Media Bin"
+        >
+          <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+        <button
+          id="desktop-left-tab-tools"
+          type="button"
+          role="tab"
+          aria-selected={leftTab === 'tools'}
+          aria-controls="desktop-left-panel-tools"
+          onClick={() => setLeftTab('tools')}
+          onPointerEnter={prefetchToolsEffectsPanel}
+          onFocus={prefetchToolsEffectsPanel}
+          className={cn(
+            'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+            leftTab === 'tools'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+          )}
+          title="ClipSafe Effects & Tools"
+          aria-label="Effects & Tools"
+        >
+          <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+        <button
+          id="desktop-left-tab-captions"
+          type="button"
+          role="tab"
+          aria-selected={leftTab === 'captions'}
+          aria-controls="desktop-left-panel-captions"
+          onClick={() => setLeftTab('captions')}
+          onPointerEnter={prefetchCaptionsPanel}
+          onFocus={prefetchCaptionsPanel}
+          className={cn(
+            'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
+            leftTab === 'captions'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+          )}
+          title="Captions & Subtitles"
+          aria-label="Captions"
+        >
+          <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div
+        id={`desktop-left-panel-${leftTab}`}
+        role="tabpanel"
+        aria-labelledby={`desktop-left-tab-${leftTab}`}
+        className="flex-1 min-w-0 h-full overflow-hidden"
+      >
+        {leftTab === 'media' && (
+          <LazyPanelBoundary panelName="Media Bin" fallback={mediaBinFallback}>
+            <LazyMediaBin />
+          </LazyPanelBoundary>
+        )}
+        {leftTab === 'tools' && (
+          <LazyPanelBoundary panelName="Effects & Tools">
+            <LazyToolsEffectsPanel />
+          </LazyPanelBoundary>
+        )}
+        {leftTab === 'captions' && (
+          <LazyPanelBoundary panelName="Captions">
+            <LazyCaptionsPanel />
+          </LazyPanelBoundary>
+        )}
+      </div>
+    </div>
+  );
+
+  const rightPanelContent = (
+    <div className="h-full flex flex-col bg-card border-l border-border">
+      <div
+        role="tablist"
+        aria-label="Inspector and AI panels"
+        className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0"
+      >
+        <button
+          id="desktop-right-tab-inspector"
+          type="button"
+          role="tab"
+          aria-selected={rightTab === 'inspector'}
+          aria-controls="desktop-right-panel-inspector"
+          onClick={() => setRightTab('inspector')}
+          className={cn(
+            'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
+            rightTab === 'inspector'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" /> Inspector
+        </button>
+        <button
+          id="desktop-right-tab-ai"
+          type="button"
+          role="tab"
+          aria-selected={rightTab === 'ai'}
+          aria-controls="desktop-right-panel-ai"
+          onClick={() => setRightTab('ai')}
+          onPointerEnter={prefetchAiChat}
+          onFocus={prefetchAiChat}
+          className={cn(
+            'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
+            rightTab === 'ai'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> AI Copilot
+        </button>
+      </div>
+      <div
+        id={`desktop-right-panel-${rightTab}`}
+        role="tabpanel"
+        aria-labelledby={`desktop-right-tab-${rightTab}`}
+        className="flex-1 min-h-0 overflow-hidden"
+      >
+        {rightTab === 'inspector' ? (
+          <LazyPanelBoundary panelName="Inspector">
+            <LazyPropertiesPanel />
+          </LazyPanelBoundary>
+        ) : (
+          <LazyPanelBoundary panelName="AI Copilot">
+            <LazyAiChat />
+          </LazyPanelBoundary>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0 min-w-0">
+      {/* Pro-NLE Studio Workspace Preset & Pane Toggle Bar */}
+      <div
+        data-testid="studio-workspace-bar"
+        className="flex items-center justify-between gap-2 px-2.5 py-1 border-b border-border bg-card/90 text-xs flex-shrink-0"
+      >
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="toggle-left-panel"
+            aria-pressed={!leftCollapsed}
+            aria-label={leftCollapsed ? 'Expand Media Bin panel' : 'Collapse Media Bin panel'}
+            title={leftCollapsed ? 'Expand Media Bin panel' : 'Collapse Media Bin panel'}
+            onClick={toggleLeftPanel}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              leftCollapsed
+                ? 'border-border bg-muted/20 text-muted-foreground hover:text-foreground'
+                : 'border-primary/40 bg-primary/10 text-foreground',
+            )}
+          >
+            {leftCollapsed ? (
+              <PanelLeftOpen className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="w-3 h-3" aria-hidden="true" />
+            )}
+            <span>Browser</span>
+          </button>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Studio workspace presets"
+          className="flex items-center gap-1"
+        >
+          {STUDIO_WORKSPACE_PRESETS.map((preset) => {
+            const isActive = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`workspace-preset-${preset.id}`}
+                aria-pressed={isActive}
+                title={preset.description}
+                onClick={() => applyPreset(preset.id)}
+                className={cn(
+                  'h-6 px-2.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  isActive
+                    ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="toggle-right-panel"
+            aria-pressed={!rightCollapsed}
+            aria-label={rightCollapsed ? 'Expand Inspector panel' : 'Collapse Inspector panel'}
+            title={rightCollapsed ? 'Expand Inspector panel' : 'Collapse Inspector panel'}
+            onClick={toggleRightPanel}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              rightCollapsed
+                ? 'border-border bg-muted/20 text-muted-foreground hover:text-foreground'
+                : 'border-primary/40 bg-primary/10 text-foreground',
+            )}
+          >
+            <span>Inspector</span>
+            {rightCollapsed ? (
+              <PanelRightOpen className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <PanelRightClose className="w-3 h-3" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Multi-Pane Pro-NLE Resizable Grid (desktop lg+ with responsive stacked fallback on < lg) */}
+      {isDesktopStudio ? (
+        <div data-testid="studio-desktop-grid" className="flex flex-1 flex-col min-h-0 w-full">
+          <ResizablePanelGroup
+            id="studio-vertical-group"
+            orientation="vertical"
+            groupRef={verticalGroupRef}
+            className="flex-1 min-h-0"
+          >
+            {/* Upper Studio Row */}
+            <ResizablePanel
+              id="studio-upper"
+              defaultSize={`${activePreset.upperSize}%`}
+              minSize="30%"
+            >
+              <ResizablePanelGroup
+                id="studio-horizontal-group"
+                orientation="horizontal"
+                groupRef={horizontalGroupRef}
+                className="h-full"
+              >
+                {/* Left Collapsible Media Bin / Browser */}
+                <ResizablePanel
+                  id="studio-left"
+                  panelRef={leftPanelRef}
+                  collapsible
+                  collapsedSize="0%"
+                  defaultSize={leftCollapsed ? '0%' : `${activePreset.leftSize || 22}%`}
+                  minSize="15%"
+                  maxSize="40%"
+                  onResize={(size) => {
+                    const collapsed = size.asPercentage <= 1;
+                    setLeftCollapsed((prev) => {
+                      if (prev !== collapsed) {
+                        persistState(activePresetId, collapsed, rightCollapsed);
+                      }
+                      return collapsed;
+                    });
+                  }}
+                >
+                  {!leftCollapsed && leftPanelContent}
+                </ResizablePanel>
+
+                <ResizableHandle
+                  withHandle
+                  orientation="horizontal"
+                  aria-label="Resize Media Bin and Monitor"
+                />
+
+                {/* Center Program / Source Monitor Canvas */}
+                <ResizablePanel
+                  id="studio-center"
+                  defaultSize={`${activePreset.centerSize}%`}
+                  minSize="30%"
+                >
+                  <PreviewPlayer />
+                </ResizablePanel>
+
+                <ResizableHandle
+                  withHandle
+                  orientation="horizontal"
+                  aria-label="Resize Monitor and Inspector"
+                />
+
+                {/* Right Collapsible Inspector / Properties & AI Copilot */}
+                <ResizablePanel
+                  id="studio-right"
+                  panelRef={rightPanelRef}
+                  collapsible
+                  collapsedSize="0%"
+                  defaultSize={rightCollapsed ? '0%' : `${activePreset.rightSize || 26}%`}
+                  minSize="18%"
+                  maxSize="45%"
+                  onResize={(size) => {
+                    const collapsed = size.asPercentage <= 1;
+                    setRightCollapsed((prev) => {
+                      if (prev !== collapsed) {
+                        persistState(activePresetId, leftCollapsed, collapsed);
+                      }
+                      return collapsed;
+                    });
+                  }}
+                >
+                  {!rightCollapsed && rightPanelContent}
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            </ResizablePanel>
+
+            <ResizableHandle
+              withHandle
+              orientation="vertical"
+              aria-label="Resize Studio Monitor and Timeline"
+            />
+
+            {/* Bottom Full-Width Timeline Dock */}
+            <ResizablePanel
+              id="studio-timeline"
+              defaultSize={`${activePreset.timelineSize}%`}
+              minSize="18%"
+              maxSize="65%"
+            >
+              <Timeline />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+      ) : (
+        <div
+          data-testid="studio-tablet-stack"
+          className="flex flex-1 flex-col min-h-0 overflow-y-auto"
+        >
+          <div className="min-h-[260px] flex-shrink-0 border-b border-border">
+            <PreviewPlayer />
+          </div>
+          {!leftCollapsed && (
+            <div className="min-h-[220px] flex-shrink-0 border-b border-border">
+              {leftPanelContent}
+            </div>
+          )}
+          {!rightCollapsed && (
+            <div className="min-h-[220px] flex-shrink-0 border-b border-border">
+              {rightPanelContent}
+            </div>
+          )}
+          <div className="min-h-[240px] flex-1">
+            <Timeline />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

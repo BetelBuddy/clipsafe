@@ -1,5 +1,5 @@
-import { useState, useMemo, useId } from 'react';
-import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors } from 'lucide-react';
+import { useState, useMemo, useId, useRef } from 'react';
+import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors, Cpu } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,9 +15,12 @@ import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import {
   buildExportArgs,
   getExportSummary,
-  isWebCodecsSupported,
   type FramingMode,
 } from '@/lib/exportPipeline';
+import {
+  detectWebCodecsCapabilities,
+  transcodeWithWebCodecs,
+} from '@/lib/webcodecsEngine';
 import {
   EXPORT_PRESET_PROFILES,
   estimateExportFileSizeBytes,
@@ -64,6 +67,9 @@ export function ExportModal({ onClose }: Props) {
   const progress = useVideoStore((s) => s.processingProgress);
 
   const [activePresetId, setActivePresetId] = useState<ExportPresetProfileId | null>(null);
+  const [enginePreference, setEnginePreference] = useState<'auto' | 'ffmpeg'>('auto');
+  const [webCodecsProgress, setWebCodecsProgress] = useState<number | null>(null);
+  const webCodecsAbortRef = useRef<AbortController | null>(null);
   const [format, setFormat] = useState('mp4');
   const [quality, setQuality] = useState('high');
   const [crf, setCrf] = useState(20);
@@ -191,6 +197,58 @@ export function ExportModal({ onClose }: Props) {
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
+  const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
+
+  const webCodecsEligibility = useMemo(() => {
+    if (enginePreference === 'ffmpeg') {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm (Universal)',
+        statusText: 'Universal FFmpeg.wasm selected for full filtergraph and format compatibility.',
+      };
+    }
+
+    if (!webCodecsCapabilities.supported) {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: 'WebCodecs hardware APIs unavailable in this browser — falls back seamlessly to FFmpeg.wasm.',
+      };
+    }
+
+    if (format !== 'mp4' && format !== 'webm') {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: `${format.toUpperCase()} export uses FFmpeg.wasm automatically (WebCodecs accelerates MP4 & WebM).`,
+      };
+    }
+
+    const activeClips = clipList.filter((c) => !c.disabled);
+    const hasComplexPipeline =
+      activeClips.length !== 1 ||
+      activeClips[0]?.type !== 'video' ||
+      (burnCaptions && captions.length > 0) ||
+      Boolean(framingMode) ||
+      (activeClips[0]?.speed !== undefined && activeClips[0].speed !== 1) ||
+      (activeClips[0]?.filters && activeClips[0].filters.length > 0) ||
+      Boolean(activeClips[0]?.transitionIn) ||
+      Boolean(activeClips[0]?.transitionOut);
+
+    if (hasComplexPipeline) {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: 'Multi-track or filtergraph edits fall back seamlessly to FFmpeg.wasm.',
+      };
+    }
+
+    return {
+      canAccelerate: true,
+      badgeLabel: 'WebCodecs Hardware Active',
+      statusText: 'Hardware-accelerated WebCodecs export active (with automatic FFmpeg.wasm fallback).',
+    };
+  }, [enginePreference, webCodecsCapabilities.supported, format, clipList, burnCaptions, captions.length, framingMode]);
 
   if (showBatch) {
     return (
@@ -202,8 +260,11 @@ export function ExportModal({ onClose }: Props) {
 
   const handleCancel = () => {
     if (exporting) {
+      webCodecsAbortRef.current?.abort();
+      webCodecsAbortRef.current = null;
       cancelActiveJob();
       setExporting(false);
+      setWebCodecsProgress(null);
       setExportError(null);
       return;
     }
@@ -212,8 +273,11 @@ export function ExportModal({ onClose }: Props) {
 
   const handleClose = () => {
     if (exporting) {
+      webCodecsAbortRef.current?.abort();
+      webCodecsAbortRef.current = null;
       cancelActiveJob();
       setExporting(false);
+      setWebCodecsProgress(null);
     }
     onClose();
   };
@@ -264,6 +328,65 @@ export function ExportModal({ onClose }: Props) {
     setValidationError(null);
     setExporting(true);
     setExportError(null);
+    setWebCodecsProgress(null);
+
+    if (webCodecsEligibility.canAccelerate && (format === 'mp4' || format === 'webm')) {
+      const controller = new AbortController();
+      webCodecsAbortRef.current = controller;
+      const [parsedWidth, parsedHeight] =
+        effectiveResolution !== 'original' && effectiveResolution.includes('x')
+          ? effectiveResolution.split('x').map((n) => Number(n))
+          : [undefined, undefined];
+
+      const activeClip = clipList.find((c) => !c.disabled && c.type === 'video');
+      const trimStart = activeInOutRange
+        ? activeInOutRange.start
+        : activeClip && activeClip.trimStart > 0
+          ? activeClip.trimStart
+          : undefined;
+      const trimEnd = activeInOutRange
+        ? activeInOutRange.end
+        : activeClip && activeClip.trimEnd > 0
+          ? activeClip.trimEnd
+          : undefined;
+
+      const wcResult = await transcodeWithWebCodecs({
+        file: primaryFile,
+        format,
+        width: parsedWidth && Number.isFinite(parsedWidth) ? parsedWidth : undefined,
+        height: parsedHeight && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
+        fps,
+        videoBitrateBps: effectiveVideoBitrateKbps ? effectiveVideoBitrateKbps * 1000 : undefined,
+        audioBitrateBps: effectiveAudioBitrateKbps ? effectiveAudioBitrateKbps * 1000 : undefined,
+        trimStart,
+        trimEnd,
+        onProgress: (p) => setWebCodecsProgress(Math.round(p * 100)),
+        signal: controller.signal,
+      });
+
+      webCodecsAbortRef.current = null;
+
+      if (wcResult.status === 'success') {
+        const url = URL.createObjectURL(wcResult.blob);
+        const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+        triggerDownload(url, `${safeName}.${format}`);
+        toast.success(`Exported ${safeName}.${format} (WebCodecs Hardware)`);
+        setExporting(false);
+        setWebCodecsProgress(null);
+        return;
+      }
+
+      if (wcResult.status === 'cancelled') {
+        setExporting(false);
+        setWebCodecsProgress(null);
+        setExportError(null);
+        return;
+      }
+
+      // Structured fallback -> seamlessly continue with FFmpeg.wasm below
+      setWebCodecsProgress(null);
+    }
+
     const { args, outputFileName, virtualFiles, inputClipIds } = buildExportArgs(exportOptions);
 
     const result = await runFFmpegSession(
@@ -330,8 +453,12 @@ export function ExportModal({ onClose }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold">Export Project</h2>
-            <Badge variant="secondary" className="text-3xs">
-              {isWebCodecsSupported() ? 'FFmpeg.wasm + WebCodecs Ready' : 'FFmpeg.wasm Local'}
+            <Badge
+              variant={webCodecsEligibility.canAccelerate ? 'default' : 'secondary'}
+              data-testid="export-engine-badge"
+              className="text-3xs"
+            >
+              {webCodecsEligibility.badgeLabel}
             </Badge>
           </div>
           <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close export modal">
@@ -463,6 +590,42 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
+        {/* Export Engine Selector */}
+        <div className="space-y-1.5 py-1.5 border-t border-border/60">
+          <div className="flex items-center justify-between gap-2">
+            <Label
+              htmlFor={`${baseId}-engine`}
+              className="text-2xs font-medium text-foreground flex items-center gap-1.5"
+            >
+              <Cpu className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              Export Engine
+            </Label>
+            <Select
+              value={enginePreference}
+              onValueChange={(v) => setEnginePreference(v === 'ffmpeg' ? 'ffmpeg' : 'auto')}
+              disabled={exporting}
+            >
+              <SelectTrigger
+                id={`${baseId}-engine`}
+                data-testid="export-engine-select"
+                className="h-7 w-56 text-xs"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Auto (WebCodecs Hardware)</SelectItem>
+                <SelectItem value="ffmpeg">FFmpeg.wasm (Universal)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <p
+            data-testid="export-engine-status"
+            className="text-3xs text-muted-foreground"
+          >
+            {webCodecsEligibility.statusText}
+          </p>
+        </div>
+
         {/* Export In/Out Range Toggle */}
         {hasValidInOutRange && inPoint !== null && outPoint !== null && (
           <div
@@ -588,8 +751,12 @@ export function ExportModal({ onClose }: Props) {
 
         {exporting && (
           <div className="space-y-1">
-            <Progress value={progress} className="h-2" />
-            <span className="text-3xs text-muted-foreground">Rendering locally in browser... {progress}%</span>
+            <Progress value={webCodecsProgress ?? progress} className="h-2" />
+            <span className="text-3xs text-muted-foreground">
+              {webCodecsProgress !== null
+                ? `Hardware-accelerating via WebCodecs... ${webCodecsProgress}%`
+                : `Rendering locally in browser... ${progress}%`}
+            </span>
           </div>
         )}
 
