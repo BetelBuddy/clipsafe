@@ -598,6 +598,22 @@ Open ClipSafe's Pitch Shift tool at /app/pitch-shift, drop your video or audio f
 URL: https://clipsafe-edit.vercel.app/guides/add-echo-and-reverb-to-video-audio-online-privately
 Open ClipSafe's Echo & Reverb tool at /app/echo, drop your video or audio file, select one of four studio presets (Slapback Studio, Medium Room, Large Hall, or Canyon Repeat) or customize delay, decay, and output mix, and export locally via FFmpeg.wasm without re-encoding video.
 
+### Reset All Clip Speeds & Select Bypassed Clips in One Click
+URL: https://clipsafe-edit.vercel.app/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor
+Open the Editor Tools overflow menu in ClipSafe's /editor toolbar and choose Reset All Clip Speeds to restore every non-1x clip on unlocked tracks back to 1x speed (with proportionally recalculated timeline durations) in a single undoable snapshot, or click Select Bypassed Clips to highlight every disabled clip chronologically for bulk enable, re-labeling, or deletion.
+
+### Set Exact Clip Volume Levels (0% to 200%) in One Click
+URL: https://clipsafe-edit.vercel.app/guides/quick-clip-volume-presets-browser-video-editor
+Select any video or audio clip on ClipSafe's /editor timeline, open the Inspector Audio & Fades section, and click one of the Quick Volume preset buttons (0%, 50%, 100%, 150%, or 200%). Choosing a level above 0% automatically unmutes the clip and records a single undoable snapshot.
+
+### Remove Harsh Vocal Sibilance with Browser De-Esser — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately
+Open ClipSafe's /app/de-esser tool, drop your video or audio file, and click one of 4 one-click presets (Subtle Broadcast 6.4 kHz, Male Voice 5.8 kHz, Female Voice 7.2 kHz, or Heavy Sibilance 6.5 kHz). ClipSafe applies targeted FFmpeg bell EQ attenuation locally in your browser while copying your video stream untouched.
+
+### Denoise Grainy & Low-Light Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/denoise-grainy-low-light-video-online-privately
+Open ClipSafe's /app/denoise tool, drop your noisy video, and pick one of 4 presets: Light Clean, Balanced 3D, Heavy Low-Light (fast hqdn3d spatial-temporal denoising), or Studio NL-Means (high-detail Non-Local Means). Confirm your active algorithm and strength in the live status readout, then export locally with zero uploads.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

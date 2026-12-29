@@ -543,10 +543,26 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: [
+      { label: 'Subtle Broadcast (6.4 kHz)', values: { freq: 6400, reduction: -4, qWidth: 2.4 } },
       { label: 'Male Voice (5.8 kHz)', values: { freq: 5800, reduction: -6, qWidth: 2.0 } },
       { label: 'Female Voice (7.2 kHz)', values: { freq: 7200, reduction: -6, qWidth: 2.2 } },
-      { label: 'Heavy Sibilance', values: { freq: 6500, reduction: -11, qWidth: 1.6 } },
+      { label: 'Heavy Sibilance (6.5 kHz)', values: { freq: 6500, reduction: -11, qWidth: 1.6 } },
     ],
+    getLiveStatus: (p) => {
+      const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));
+      const reduction = sanitizeNumber(p.reduction, -6, -15, -1);
+      const qWidth = sanitizeNumber(p.qWidth, 2.0, 0.8, 5);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        reduction >= -4
+          ? 'Subtle Broadcast'
+          : reduction <= -10
+            ? 'Heavy Sibilance'
+            : freq <= 6200
+              ? 'Male Voice'
+              : 'Female Voice';
+      return `De-Esser: ${reduction} dB at ${(freq / 1000).toFixed(1)} kHz (Q ${qWidth.toFixed(1)} · ${profile}) · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));
       const reduction = sanitizeNumber(p.reduction, -6, -15, -1);

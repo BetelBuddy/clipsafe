@@ -1646,8 +1646,40 @@ export function PropertiesPanel() {
                 </Button>
               ))}
             </div>
-            <div>
-              <Label id={`${baseId}-volume`} className="text-3xs font-normal text-muted-foreground block mb-1">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
+            <div className="space-y-1.5">
+              <Label id={`${baseId}-volume`} className="text-3xs font-normal text-muted-foreground block">Volume: {Math.round((selectedClip.volume ?? 1) * 100)}%</Label>
+              <div
+                role="group"
+                aria-label="Quick volume presets"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {([0, 0.5, 1, 1.5, 2] as const).map((preset) => {
+                  const pct = Math.round(preset * 100);
+                  const effectiveVolume = selectedClip.muted ? 0 : (selectedClip.volume ?? 1);
+                  const isActive = Math.abs(effectiveVolume - preset) < 0.01;
+                  return (
+                    <Button
+                      key={pct}
+                      type="button"
+                      variant={isActive ? 'default' : 'outline'}
+                      size="sm"
+                      disabled={isLocked}
+                      aria-pressed={isActive}
+                      data-testid={`volume-preset-${pct}`}
+                      className="h-6 min-h-[24px] min-w-[24px] px-2 text-3xs font-mono"
+                      onClick={() =>
+                        updateClip(
+                          clipId,
+                          preset > 0 ? { volume: preset, muted: false } : { volume: 0 },
+                          true,
+                        )
+                      }
+                    >
+                      {`${pct}%`}
+                    </Button>
+                  );
+                })}
+              </div>
               <Slider disabled={isLocked} aria-labelledby={`${baseId}-volume`} aria-valuetext={`${Math.round((selectedClip.volume ?? 1) * 100)}%`} value={[(selectedClip.volume ?? 1) * 100]} onValueChange={([v]) => setClipVolume(clipId, v / 100)} min={0} max={200} step={1} />
             </div>
             {(() => {

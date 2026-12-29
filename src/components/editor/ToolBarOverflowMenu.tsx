@@ -57,8 +57,8 @@ export function ToolBarOverflowMenu({
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, hasModifiedClipSpeed, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, resetAllClipSpeeds, selectDisabledClips, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -87,6 +87,12 @@ export function ToolBarOverflowMenu({
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => Boolean(c.disabled) && !lockedIds.has(c.trackId));
       })(),
+      hasModifiedClipSpeed: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        return Object.values(s.clips).some(
+          (c) => !lockedIds.has(c.trackId) && Math.abs((c.speed ?? 1) - 1) > 0.001,
+        );
+      })(),
       hasUnlockedClip: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         return Object.values(s.clips).some((c) => !lockedIds.has(c.trackId));
@@ -98,6 +104,8 @@ export function ToolBarOverflowMenu({
       showAllTracks: s.showAllTracks,
       removeEmptyTracks: s.removeEmptyTracks,
       enableAllDisabledClips: s.enableAllDisabledClips,
+      resetAllClipSpeeds: s.resetAllClipSpeeds,
+      selectDisabledClips: s.selectDisabledClips,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -258,9 +266,21 @@ export function ToolBarOverflowMenu({
         </DropdownMenuItem>
       )}
       {hasDisabledUnlockedClip && (
+        <DropdownMenuItem onSelect={() => selectDisabledClips()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Bypassed Clips
+        </DropdownMenuItem>
+      )}
+      {hasDisabledUnlockedClip && (
         <DropdownMenuItem onSelect={() => enableAllDisabledClips()}>
           <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Enable All Bypassed Clips
+        </DropdownMenuItem>
+      )}
+      {hasModifiedClipSpeed && (
+        <DropdownMenuItem onSelect={() => resetAllClipSpeeds()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Reset All Clip Speeds
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={handleCopyPlayheadTimecode}>

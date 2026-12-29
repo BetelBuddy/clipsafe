@@ -299,6 +299,8 @@ interface EditorState {
   selectClipsOnTrack: (trackId: string) => number;
   invertClipSelection: () => number;
   resetClipTrim: (clipId: string) => boolean;
+  resetAllClipSpeeds: () => number;
+  selectDisabledClips: () => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -2470,6 +2472,62 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       liveAnnouncement: `Enabled ${count} bypassed ${count === 1 ? 'clip' : 'clips'}`,
     }));
     return count;
+  },
+
+  resetAllClipSpeeds: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const targetIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && Math.abs((clip.speed ?? 1) - 1) > 0.001) {
+        targetIds.add(id);
+      }
+    }
+    if (targetIds.size === 0) return 0;
+    const count = targetIds.size;
+    s.pushHistory(`Reset speed on ${count} ${count === 1 ? 'clip' : 'clips'}`);
+    set((st) => {
+      const nextClips: Record<string, Clip> = Object.fromEntries(
+        Object.entries(st.clips).map(([id, clip]) => {
+          if (!targetIds.has(id)) return [id, clip];
+          const currentSpeed = clampClipSpeed(clip.speed);
+          const nextDuration = calculateRescaledClipDuration(clip.duration, currentSpeed, 1);
+          return [id, { ...clip, speed: 1, duration: nextDuration }];
+        }),
+      );
+      const maxEnd = Object.values(nextClips).reduce(
+        (max, c) => Math.max(max, c.startOnTimeline + c.duration),
+        0,
+      );
+      return {
+        clips: nextClips,
+        duration: Math.max(st.duration, Number((maxEnd + 10).toFixed(3))),
+        liveAnnouncement: `Reset speed to 1x on ${count} ${count === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+    return count;
+  },
+
+  selectDisabledClips: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const disabledClips = Object.values(s.clips)
+      .filter((c) => c.disabled === true && !lockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.id.localeCompare(b.id);
+      });
+    if (disabledClips.length === 0) return 0;
+    const ids = disabledClips.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} bypassed ${ids.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return ids.length;
   },
 
   copyClipAttributes: (clipId) => {

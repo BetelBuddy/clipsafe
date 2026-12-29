@@ -128,6 +128,24 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       { label: 'Heavy Low-Light', values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
       { label: 'Studio NL-Means', values: { method: 'nlmeans', lumaSpatial: 5 } },
     ],
+    getLiveStatus: (p) => {
+      const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
+      const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 1);
+      if (method === 'nlmeans') {
+        const strength = clampNum(ls * 1.2, 4.8, 1, 20, 1);
+        const tier = strength <= 4 ? 'Gentle NL-Means' : strength <= 8 ? 'Studio NL-Means' : 'Strong NL-Means';
+        return `Non-Local Means (nlmeans) · Strength: ${strength.toFixed(1)} (${tier})`;
+      }
+      const cs = clampNum(p.chromaSpatial, 3, 0, 16, 1);
+      const lt = clampNum(p.lumaTemporal, 6, 0, 20, 1);
+      const tier =
+        ls <= 2.5
+          ? 'Light Clean'
+          : ls <= 6
+            ? 'Balanced 3D'
+            : 'Heavy Low-Light';
+      return `3D Spatial-Temporal (hqdn3d) · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier})`;
+    },
     buildArgs: (p, ext) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
       const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 2);

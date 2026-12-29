@@ -1274,5 +1274,49 @@
     "subtitle": "Shape spatial depth with Slapback Studio, Medium Room, Large Hall, and Canyon Repeat presets powered by FFmpeg aecho—processed locally in your browser with zero uploads.",
     "sourceFormat": "Dry MP4, MOV, WebM, MP3, or WAV Audio Track",
     "targetFormat": "Spatial Echo / Reverb Video or Audio Output (Zero Uploads)"
+  },
+  {
+    "path": "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+    "routeType": "guides",
+    "slug": "reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+    "title": "Reset All Clip Speeds & Select Bypassed Clips in Browser Video Editor | ClipSafe",
+    "description": "Reset every sped-up or slow-motion clip back to 1x normal speed with automatic duration rescaling, or select all bypassed clips across unlocked tracks in one click—100% locally in your browser.",
+    "h1": "Reset All Clip Speeds & Select Bypassed Clips in One Click",
+    "subtitle": "Clean up multi-track edits fast with ClipSafe's Editor Tools overflow menu—resetting modified clip speeds back to 1x with proportional durations or selecting all bypassed clips for bulk cleanup.",
+    "sourceFormat": "Multi-Track Timeline with Variable-Speed & Bypassed Clips",
+    "targetFormat": "Normalized 1x Sequence & Clean Multi-Track Selection (Zero Uploads)"
+  },
+  {
+    "path": "/guides/quick-clip-volume-presets-browser-video-editor",
+    "routeType": "guides",
+    "slug": "quick-clip-volume-presets-browser-video-editor",
+    "title": "Quick Clip Volume Presets (0%–200%) in Browser Video Editor | ClipSafe",
+    "description": "Set exact clip volume levels (0%, 50%, 100%, 150%, 200%) in one undoable click inside ClipSafe's Inspector Audio section—with automatic unmute, locked-track safety, and zero uploads.",
+    "h1": "Set Exact Clip Volume Levels (0% to 200%) in One Click",
+    "subtitle": "Skip fussy slider dragging when ducking B-roll or boosting quiet dialogue—click 0%, 50%, 100%, 150%, or 200% in ClipSafe's Inspector Audio & Fades panel, 100% locally in your browser.",
+    "sourceFormat": "Quiet Dialogue, Loud B-Roll, or Unbalanced Video/Audio Clips",
+    "targetFormat": "Cleanly Leveled Multi-Track Audio Mix Ready for Local Export"
+  },
+  {
+    "path": "/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately",
+    "routeType": "guides",
+    "slug": "remove-vocal-sibilance-de-esser-video-audio-online-privately",
+    "title": "Remove Harsh S & Sh Vocal Sibilance (De-Esser) Online Privately | ClipSafe",
+    "description": "Tame piercing 'S', 'Sh', and 'T' vocal sibilance in videos, podcasts, and voiceovers using 4 one-click De-Esser presets and live FFmpeg EQ readout—100% local in your browser with zero uploads.",
+    "h1": "Remove Harsh Vocal Sibilance with Browser De-Esser — 100% Privately",
+    "subtitle": "Smooth sharp 'S' and 'Sh' sounds between 4.5 kHz and 9.5 kHz using Subtle Broadcast, Male Voice, Female Voice, and Heavy Sibilance presets—preserving video streams with zero uploads.",
+    "sourceFormat": "MP4, MOV, WebM, MP3, or WAV with Harsh Vocal Sibilance",
+    "targetFormat": "Smooth, Broadcast-Ready Vocal Video or Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/denoise-grainy-low-light-video-online-privately",
+    "routeType": "guides",
+    "slug": "denoise-grainy-low-light-video-online-privately",
+    "title": "Denoise Grainy & Low-Light Video Online Privately (hqdn3d & NL-Means) | ClipSafe",
+    "description": "Remove ISO sensor noise, webcam grain, and compression artifacts from MP4 and MOV footage locally in your browser using 4 Denoise presets (Light Clean, Balanced 3D, Heavy Low-Light, Studio NL-Means) and live status readout.",
+    "h1": "Denoise Grainy & Low-Light Video Online — 100% Privately",
+    "subtitle": "Clean noisy smartphone, webcam, and night-time clips in your browser with FFmpeg hqdn3d 3D temporal denoising or Studio Non-Local Means—4 one-click presets, live readout, and zero uploads.",
+    "sourceFormat": "Noisy High-ISO, Webcam, or Low-Light MP4 / MOV / WebM Video",
+    "targetFormat": "Clean, Smooth Denoised Video Output (Zero Uploads)"
   }
 ]

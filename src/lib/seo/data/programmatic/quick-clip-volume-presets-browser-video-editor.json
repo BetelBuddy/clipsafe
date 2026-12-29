@@ -1,0 +1,73 @@
+{
+  "path": "/guides/quick-clip-volume-presets-browser-video-editor",
+  "routeType": "guides",
+  "slug": "quick-clip-volume-presets-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Editor",
+  "secondaryCtaPath": "/guides/boost-or-duck-clip-volume-presets-online-privately",
+  "secondaryCtaLabel": "Standalone Volume Boost Guide",
+  "title": "Quick Clip Volume Presets (0%–200%) in Browser Video Editor | ClipSafe",
+  "description": "Set exact clip volume levels (0%, 50%, 100%, 150%, 200%) in one undoable click inside ClipSafe's Inspector Audio section—with automatic unmute, locked-track safety, and zero uploads.",
+  "h1": "Set Exact Clip Volume Levels (0% to 200%) in One Click",
+  "subtitle": "Skip fussy slider dragging when ducking B-roll or boosting quiet dialogue—click 0%, 50%, 100%, 150%, or 200% in ClipSafe's Inspector Audio & Fades panel, 100% locally in your browser.",
+  "directAnswer": "Select any video or audio clip on ClipSafe's /editor timeline, open the Inspector Audio & Fades section, and click one of the Quick Volume preset buttons (0%, 50%, 100%, 150%, or 200%). Choosing a level above 0% automatically unmutes the clip and records a single undoable snapshot.",
+  "sourceFormat": "Quiet Dialogue, Loud B-Roll, or Unbalanced Video/Audio Clips",
+  "targetFormat": "Cleanly Leveled Multi-Track Audio Mix Ready for Local Export",
+  "comparison": [
+    {
+      "aspect": "Repeatable Gain Staging",
+      "from": "Trying to drag a tiny volume slider to land on exactly 50% or 150% across multiple clips",
+      "to": "One-click 0%, 50%, 100%, 150%, and 200% buttons with active aria-pressed state for instant visual confirmation"
+    },
+    {
+      "aspect": "Smart Unmute Behavior",
+      "from": "Raising volume on a muted clip and wondering why there is still no audio during preview",
+      "to": "Clicking 50%, 100%, 150%, or 200% automatically clears muted state while 0% silences cleanly in one undo step"
+    },
+    {
+      "aspect": "Zero-Upload Browser Mixing",
+      "from": "Uploading multi-gigabyte video takes to cloud editors just to adjust clip volume",
+      "to": "Real-time browser playback gain plus exact FFmpeg.wasm volume filters on export—media never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Quick Volume presets appear for video and audio clips—text overlays and still images do not carry audio tracks.",
+    "Pushing already-loud audio to 200% can introduce clipping; follow up with ClipSafe's Volume Normalize or Audio Compressor tool if peaks distort.",
+    "Volume preset buttons stay disabled on locked tracks to prevent accidental mix changes."
+  ],
+  "howTo": [
+    {
+      "name": "Select a video or audio clip on the timeline",
+      "text": "Click any video or audio clip in ClipSafe's /editor to display its Audio & Fades controls in the Inspector."
+    },
+    {
+      "name": "Click a Quick Volume preset button",
+      "text": "Choose 0% to silence, 50% to duck background clips, 100% for unity gain, or 150% / 200% to boost quiet recordings."
+    },
+    {
+      "name": "Fine-tune or undo anytime",
+      "text": "Use the Volume slider or Fade In/Out controls for further polish, or press Ctrl/Cmd+Z to revert the preset in a single step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does clicking 100% or 150% automatically unmute a muted clip?",
+      "answer": "Yes. Selecting any Quick Volume preset above 0% sets the target volume and unmutes the clip in the same single undoable action."
+    },
+    {
+      "question": "Are Quick Volume preset changes honored in the exported MP4 or MP3?",
+      "answer": "Yes. Both live timeline playback and FFmpeg.wasm export apply the clip's exact volume multiplier along with track mixer gain."
+    },
+    {
+      "question": "Do I need an account or upload to adjust clip volumes in ClipSafe?",
+      "answer": "No. ClipSafe processes everything locally in your browser with zero uploads and no login required."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/reset-all-clip-speeds-and-select-bypassed-clips-browser-editor",
+    "/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately",
+    "/app/volume-normalize"
+  ]
+}
