@@ -4,6 +4,7 @@ import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegCommand, formatBytes, formatTime, type ExtraInputFile } from '@/lib/ffmpeg';
 import { loadVideoFileIntoStore } from '@/lib/videoStoreLoader';
 import { parseSubtitlesRobust, serializeSrtCues } from '@/lib/standaloneToolBuilders';
+import { clearToolPreset, loadToolPreset, saveToolPreset } from '@/lib/toolPresetMemory';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { BatchQueuePanel } from '@/components/tools/BatchQueuePanel';
 import { MediaGuardBanner } from '@/components/MediaGuardBanner';
@@ -125,9 +126,51 @@ interface Props {
 }
 
 function createInitialValues(params: ToolParam[]): ParamRecord {
-  const init: ParamRecord = {};
-  params.forEach((p) => { init[p.id] = p.defaultValue; });
-  return init;
+  const entries: Array<[string, ParamValue]> = params.map((p) => [p.id, p.defaultValue]);
+  return Object.fromEntries(entries);
+}
+
+function getToolMemoryId(config: FilterToolConfig): string {
+  return config.id || config.title.toLowerCase().replace(/\s+/g, '-');
+}
+
+function restoreToolValues(
+  config: FilterToolConfig,
+): { values: ParamRecord; hasSavedPreset: boolean } {
+  const defaults = createInitialValues(config.params);
+  const saved = loadToolPreset(getToolMemoryId(config));
+  if (!saved) {
+    return { values: defaults, hasSavedPreset: false };
+  }
+
+  const savedMap = new Map(Object.entries(saved));
+  const merged = new Map<string, ParamValue>(Object.entries(defaults));
+  let restoredAny = false;
+
+  for (const param of config.params) {
+    if (param.type === 'file') continue;
+    const raw = savedMap.get(param.id);
+    if (raw === undefined) continue;
+
+    if (typeof param.defaultValue === 'number' && typeof raw === 'number' && Number.isFinite(raw)) {
+      merged.set(param.id, clampNumericValue(raw, param));
+      restoredAny = true;
+    } else if (typeof param.defaultValue === 'boolean' && typeof raw === 'boolean') {
+      merged.set(param.id, raw);
+      restoredAny = true;
+    } else if (typeof param.defaultValue === 'string' && typeof raw === 'string') {
+      if (param.type === 'select' && param.options && !param.options.some((o) => o.value === raw)) {
+        continue;
+      }
+      merged.set(param.id, raw);
+      restoredAny = true;
+    }
+  }
+
+  return {
+    values: Object.fromEntries(merged),
+    hasSavedPreset: restoredAny,
+  };
 }
 
 function isTextSecondaryFile(file: File): boolean {
@@ -244,7 +287,10 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
     }))
   );
 
-  const [values, setValues] = useState<ParamRecord>(() => createInitialValues(config.params));
+  const toolMemoryId = getToolMemoryId(config);
+  const initialRestored = useMemo(() => restoreToolValues(config), [config]);
+  const [values, setValues] = useState<ParamRecord>(() => initialRestored.values);
+  const [hasSavedPreset, setHasSavedPreset] = useState<boolean>(() => initialRestored.hasSavedPreset);
   const [extraVideos, setExtraVideos] = useState<File[]>([]);
   const [extraFile, setExtraFile] = useState<File | null>(null);
   const [extraFileText, setExtraFileText] = useState<string | undefined>(undefined);
@@ -380,8 +426,10 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
 
   const handleReset = useCallback(() => {
     setValues(createInitialValues(config.params));
+    clearToolPreset(toolMemoryId);
+    setHasSavedPreset(false);
     setErrorMsg(null);
-  }, [config.params]);
+  }, [config.params, toolMemoryId]);
 
   const buildCtx = useMemo<BuildArgsContext>(() => {
     const prefix = config.multiInput?.filePrefix || 'input_';
@@ -467,6 +515,19 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
       }
     }
 
+    const persistableEntries: Array<[string, ParamValue]> = [];
+    const valuesMap = new Map(Object.entries(values));
+    for (const param of config.params) {
+      if (param.type === 'file') continue;
+      const v = valuesMap.get(param.id);
+      if (v !== undefined) {
+        persistableEntries.push([param.id, v]);
+      }
+    }
+    if (persistableEntries.length > 0 && saveToolPreset(toolMemoryId, Object.fromEntries(persistableEntries))) {
+      setHasSavedPreset(true);
+    }
+
     const ext = fileName.split('.').pop()?.toLowerCase() || 'mp4';
     const built = config.buildArgs(values, ext, effectiveCtx);
 
@@ -534,13 +595,13 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
               <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
               Quick Presets
             </Label>
-            {hasModifiedParams && (
+            {(hasModifiedParams || hasSavedPreset) && (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={handleReset}
-                className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-6 min-h-[24px] px-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="w-3 h-3 mr-1" aria-hidden="true" />
                 Reset
@@ -841,8 +902,15 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
           </div>
         )}
 
-        {(file || batchMode) && config.params.length > 0 && hasModifiedParams && (
-          <Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground">
+        {(file || batchMode) && config.params.length > 0 && (hasModifiedParams || hasSavedPreset) && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="reset-defaults-btn"
+            onClick={handleReset}
+            className="text-muted-foreground"
+          >
             <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
             Reset Defaults
           </Button>

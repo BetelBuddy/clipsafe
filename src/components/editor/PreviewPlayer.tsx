@@ -11,7 +11,7 @@ import {
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useKeyframeStore } from '@/stores/keyframeStore';
 import {
-  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Repeat,
+  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Repeat, Grid3x3,
   Volume2, VolumeX, Maximize, Minimize, Upload, Film, RotateCcw, Move, Sparkles, Loader2, Camera, Snowflake,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
@@ -38,7 +38,12 @@ import {
 const LazyCaptionOverlay = lazy(() =>
   import('./CaptionOverlay').then((m) => ({ default: m.CaptionOverlay })),
 );
-import { LazyCaptionPropertiesPanel } from './lazyPanels';
+import {
+  LazyCaptionPropertiesPanel,
+  LazyPreviewGuideOverlay,
+  prefetchPreviewGuideOverlay,
+} from './lazyPanels';
+import type { PreviewGuideMode } from './PreviewGuideOverlay';
 import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -46,6 +51,26 @@ import { toast } from 'sonner';
 const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4, 8];
 const ASPECT_RATIOS: AspectRatio[] = ['16:9', '9:16', '1:1', '4:5'];
 const REVERSE_SEEK_THROTTLE_MS = 66;
+const PREVIEW_GUIDE_STORAGE_KEY = 'clipsafe-preview-guide';
+const PREVIEW_GUIDE_ORDER: readonly PreviewGuideMode[] = ['off', 'thirds', 'safe-zones'];
+
+function readInitialPreviewGuideMode(): PreviewGuideMode {
+  try {
+    const saved = window.localStorage.getItem(PREVIEW_GUIDE_STORAGE_KEY);
+    if (saved === 'off' || saved === 'thirds' || saved === 'safe-zones') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors (private browsing / restricted iframes)
+  }
+  return 'off';
+}
+
+function getPreviewGuideLabel(mode: PreviewGuideMode): string {
+  if (mode === 'thirds') return 'Rule of Thirds';
+  if (mode === 'safe-zones') return 'Safe Zones';
+  return 'Guides Off';
+}
 
 function getClipKeyframeProps(clipId: string, playhead: number): Record<string, number> {
   const kfStore = useKeyframeStore.getState();
@@ -294,6 +319,21 @@ export function PreviewPlayer() {
   const [capturingSnapshot, setCapturingSnapshot] = useState(false);
   const [insertingFreezeFrame, setInsertingFreezeFrame] = useState(false);
   const [snapshotStatus, setSnapshotStatus] = useState('');
+  const [guideMode, setGuideMode] = useState<PreviewGuideMode>(readInitialPreviewGuideMode);
+
+  const handleCycleGuideMode = useCallback(() => {
+    setGuideMode((prev) => {
+      const idx = PREVIEW_GUIDE_ORDER.indexOf(prev);
+      const next = PREVIEW_GUIDE_ORDER[(idx + 1) % PREVIEW_GUIDE_ORDER.length];
+      try {
+        window.localStorage.setItem(PREVIEW_GUIDE_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write errors
+      }
+      setSnapshotStatus(`Preview guide: ${getPreviewGuideLabel(next)}`);
+      return next;
+    });
+  }, []);
 
   const handleTrySampleVideo = useCallback(async () => {
     if (loadingSample) return;
@@ -1240,6 +1280,13 @@ export function PreviewPlayer() {
                   />
                 </Suspense>
               )}
+
+              {/* Non-exported Preview Composition & Safe-Zone Guides */}
+              {guideMode !== 'off' && (
+                <Suspense fallback={null}>
+                  <LazyPreviewGuideOverlay mode={guideMode} aspectRatio={aspectRatio} />
+                </Suspense>
+              )}
             </div>
           ) : (
             <div
@@ -1396,6 +1443,20 @@ export function PreviewPlayer() {
                 aria-valuetext={`${Math.round(muted ? 0 : volume * 100)}%`}
               />
             </div>
+
+            <IconButton
+              variant={guideMode !== 'off' ? 'secondary' : 'ghost'}
+              className={cn('h-7 w-7 min-h-[24px] min-w-[24px]', guideMode !== 'off' && 'text-primary')}
+              data-testid="preview-guide-toggle"
+              aria-label={`Preview guide: ${getPreviewGuideLabel(guideMode)}. Click to cycle Off, Rule of Thirds, and Safe Zones.`}
+              aria-pressed={guideMode !== 'off'}
+              title={`Preview guide: ${getPreviewGuideLabel(guideMode)} (not exported)`}
+              onMouseEnter={() => { void prefetchPreviewGuideOverlay(); }}
+              onFocus={() => { void prefetchPreviewGuideOverlay(); }}
+              onClick={handleCycleGuideMode}
+            >
+              <Grid3x3 className="w-3.5 h-3.5" aria-hidden="true" />
+            </IconButton>
 
             <IconButton
               variant="ghost"

@@ -15,8 +15,63 @@ import {
   calculateTargetCompressionPlan,
   type TargetSizePreset,
 } from '@/lib/compressPresets';
+import { clearToolPreset, loadToolPreset, saveToolPreset } from '@/lib/toolPresetMemory';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+
+const COMPRESS_TOOL_MEMORY_ID = 'compress';
+
+interface RestoredCompressSettings {
+  preset: string;
+  activeTargetPresetId: TargetSizePreset['id'] | null;
+  customTargetMB: number;
+  removeAudio: boolean;
+  hasSavedPreset: boolean;
+}
+
+function restoreCompressSettings(defaultPreset: string): RestoredCompressSettings {
+  const saved = loadToolPreset(COMPRESS_TOOL_MEMORY_ID);
+  if (!saved) {
+    return {
+      preset: defaultPreset,
+      activeTargetPresetId: null,
+      customTargetMB: 10,
+      removeAudio: false,
+      hasSavedPreset: false,
+    };
+  }
+
+  const savedMap = new Map(Object.entries(saved));
+  const validPresetIds = new Set([...COMPRESS_PRESETS.map((p) => p.id), 'custom']);
+  const savedPreset = savedMap.get('preset');
+  const preset =
+    typeof savedPreset === 'string' && validPresetIds.has(savedPreset)
+      ? savedPreset
+      : defaultPreset;
+
+  const savedTarget = savedMap.get('activeTargetPresetId');
+  const validTarget =
+    typeof savedTarget === 'string'
+      ? (TARGET_SIZE_PRESETS.find((tp) => tp.id === savedTarget)?.id ?? null)
+      : null;
+
+  const savedCustomMB = savedMap.get('customTargetMB');
+  const customTargetMB =
+    typeof savedCustomMB === 'number' && Number.isFinite(savedCustomMB)
+      ? Math.max(1, Math.min(2048, Math.round(savedCustomMB)))
+      : 10;
+
+  const savedRemoveAudio = savedMap.get('removeAudio');
+  const removeAudio = typeof savedRemoveAudio === 'boolean' ? savedRemoveAudio : false;
+
+  return {
+    preset,
+    activeTargetPresetId: validTarget,
+    customTargetMB,
+    removeAudio,
+    hasSavedPreset: true,
+  };
+}
 
 export interface CompressToolProps {
   defaultPreset?: string;
@@ -35,10 +90,29 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
       isProcessing: s.isProcessing,
     })),
   );
-  const [preset, setPreset] = useState(defaultPreset);
-  const [activeTargetPresetId, setActiveTargetPresetId] = useState<TargetSizePreset['id'] | null>(null);
-  const [customTargetMB, setCustomTargetMB] = useState(10);
-  const [removeAudio, setRemoveAudio] = useState(false);
+  const initialSettings = useMemo(() => restoreCompressSettings(defaultPreset), [defaultPreset]);
+  const [preset, setPreset] = useState(initialSettings.preset);
+  const [activeTargetPresetId, setActiveTargetPresetId] = useState<TargetSizePreset['id'] | null>(
+    initialSettings.activeTargetPresetId,
+  );
+  const [customTargetMB, setCustomTargetMB] = useState(initialSettings.customTargetMB);
+  const [removeAudio, setRemoveAudio] = useState(initialSettings.removeAudio);
+  const [hasSavedPreset, setHasSavedPreset] = useState(initialSettings.hasSavedPreset);
+
+  const isModifiedFromDefaults =
+    preset !== defaultPreset ||
+    activeTargetPresetId !== null ||
+    customTargetMB !== 10 ||
+    removeAudio;
+
+  const handleResetDefaults = () => {
+    setPreset(defaultPreset);
+    setActiveTargetPresetId(null);
+    setCustomTargetMB(10);
+    setRemoveAudio(false);
+    clearToolPreset(COMPRESS_TOOL_MEMORY_ID);
+    setHasSavedPreset(false);
+  };
 
   const activeTargetPreset = useMemo(
     () => TARGET_SIZE_PRESETS.find((p) => p.id === activeTargetPresetId) ?? null,
@@ -104,6 +178,16 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
 
   const handleCompress = async () => {
     if (!file) return;
+    if (
+      saveToolPreset(COMPRESS_TOOL_MEMORY_ID, {
+        preset,
+        activeTargetPresetId: activeTargetPresetId ?? '',
+        customTargetMB,
+        removeAudio,
+      })
+    ) {
+      setHasSavedPreset(true);
+    }
     const { args, outputFileName } = targetPlan
       ? buildTargetSizeCompressArgs(targetPlan, fileDuration, removeAudio)
       : buildCompressArgs({
@@ -157,15 +241,27 @@ export default function CompressTool({ defaultPreset = 'balanced', embedded = fa
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   One-Click Target Size
                 </span>
-                {activeTargetPreset && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTargetPresetId(null)}
-                    className="min-h-[24px] px-2 rounded text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Clear target
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {activeTargetPreset && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTargetPresetId(null)}
+                      className="min-h-[24px] px-2 rounded text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      Clear target
+                    </button>
+                  )}
+                  {(isModifiedFromDefaults || hasSavedPreset) && (
+                    <button
+                      type="button"
+                      data-testid="compress-reset-defaults-btn"
+                      onClick={handleResetDefaults}
+                      className="min-h-[24px] px-2 rounded text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      Reset Defaults
+                    </button>
+                  )}
+                </div>
               </div>
               <div
                 role="group"

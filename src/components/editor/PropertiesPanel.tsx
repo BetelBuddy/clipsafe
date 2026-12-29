@@ -19,8 +19,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Trash2, Plus, RotateCcw, FlipHorizontal2, FlipVertical2,
-  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, VolumeX, Scissors, EyeOff, Eye,
+  AlignLeft, AlignCenter, AlignRight, Sparkles, Lock, Unlock, Copy, ClipboardCopy, ClipboardPaste, VolumeX, Scissors, EyeOff, Eye,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   clampTransitionDuration,
   normalizeTransitionType,
@@ -85,6 +86,7 @@ export function PropertiesPanel() {
     selection, clips, tracks, mediaFiles, toggleTrackLock, updateClip, updateClipTransform,
     addFilterToClip, removeFilterFromClip, setClipOpacity, setClipVolume, setClipSpeed, setClipTransition,
     duplicateClip, detachAudioFromClip, setClipColorLabel, toggleSelectedClipsDisabled,
+    copiedClipAttributes, copyClipAttributes, pasteClipAttributes,
   } = useEditorStore(
     useShallow((s) => ({
       selection: s.selection,
@@ -104,21 +106,62 @@ export function PropertiesPanel() {
       detachAudioFromClip: s.detachAudioFromClip,
       setClipColorLabel: s.setClipColorLabel,
       toggleSelectedClipsDisabled: s.toggleSelectedClipsDisabled,
+      copiedClipAttributes: s.copiedClipAttributes,
+      copyClipAttributes: s.copyClipAttributes,
+      pasteClipAttributes: s.pasteClipAttributes,
     }))
   );
   const [showFilterPicker, setShowFilterPicker] = useState(false);
   const [showSilenceModal, setShowSilenceModal] = useState(false);
+  const [attributeFeedback, setAttributeFeedback] = useState('');
 
   const selectedClip = selection.length === 1 ? clips[selection[0]] : null;
 
   if (!selectedClip) {
+    const hasUnlockedSelection = selection.some((id) => {
+      const c = clips[id];
+      if (!c) return false;
+      return !tracks.find((t) => t.id === c.trackId)?.locked;
+    });
     return (
       <div className="h-full flex flex-col bg-card">
         <div className="px-3 py-2 border-b border-border">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Inspector</span>
         </div>
-        <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs px-4 text-center">
-          {selection.length === 0 ? 'Select a clip on the timeline to inspect transform, audio, filters, and keyframes.' : `${selection.length} clips selected`}
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground text-xs px-4 text-center">
+          <span>
+            {selection.length === 0
+              ? 'Select a clip on the timeline to inspect transform, audio, filters, and keyframes.'
+              : `${selection.length} clips selected`}
+          </span>
+          {selection.length > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!copiedClipAttributes || !hasUnlockedSelection}
+              data-testid="paste-attributes-btn"
+              className="h-7 min-h-[24px] min-w-[24px] px-2.5 text-3xs gap-1"
+              title="Paste copied attributes to selected unlocked clips (Ctrl/Cmd+Shift+V)"
+              aria-label="Paste Attributes"
+              onClick={() => {
+                const count = pasteClipAttributes();
+                if (count > 0) {
+                  const msg = `Pasted attributes to ${count} ${count === 1 ? 'clip' : 'clips'}`;
+                  setAttributeFeedback(msg);
+                  toast.success(msg);
+                }
+              }}
+            >
+              <ClipboardPaste className="w-3 h-3" aria-hidden="true" />
+              Paste Attributes
+            </Button>
+          )}
+          {attributeFeedback && (
+            <span role="status" aria-live="polite" data-testid="clip-attributes-status" className="text-3xs text-foreground">
+              {attributeFeedback}
+            </span>
+          )}
         </div>
       </div>
     );
@@ -239,6 +282,52 @@ export function PropertiesPanel() {
             )}
             {isClipDisabled ? 'Enable Clip' : 'Disable Clip'}
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="copy-attributes-btn"
+            className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+            title="Copy clip attributes (Ctrl/Cmd+Shift+C)"
+            aria-label="Copy Attributes"
+            onClick={() => {
+              if (copyClipAttributes(clipId)) {
+                const msg = `Copied attributes from ${selectedClip.label}`;
+                setAttributeFeedback(msg);
+                toast.success(msg);
+              }
+            }}
+          >
+            <ClipboardCopy className="w-3 h-3" aria-hidden="true" />
+            Copy Attributes
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!copiedClipAttributes || isLocked}
+            data-testid="paste-attributes-btn"
+            className="h-7 min-h-[24px] min-w-[24px] px-2 text-3xs gap-1"
+            title={
+              !copiedClipAttributes
+                ? 'Copy attributes from a clip first (Ctrl/Cmd+Shift+C)'
+                : isLocked
+                  ? 'Unlock track to paste attributes'
+                  : 'Paste copied clip attributes (Ctrl/Cmd+Shift+V)'
+            }
+            aria-label="Paste Attributes"
+            onClick={() => {
+              const count = pasteClipAttributes([clipId]);
+              if (count > 0) {
+                const msg = `Pasted attributes to ${selectedClip.label}`;
+                setAttributeFeedback(msg);
+                toast.success(msg);
+              }
+            }}
+          >
+            <ClipboardPaste className="w-3 h-3" aria-hidden="true" />
+            Paste Attributes
+          </Button>
           {canRemoveSilences && (
             <Button
               type="button"
@@ -258,6 +347,16 @@ export function PropertiesPanel() {
             </Button>
           )}
         </div>
+        {attributeFeedback && (
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="clip-attributes-status"
+            className="text-3xs text-muted-foreground"
+          >
+            {attributeFeedback}
+          </p>
+        )}
 
         {/* Text Clip Editor (all 8 TextClipConfig fields) */}
         {selectedClip.type === 'text' && selectedClip.textContent && (

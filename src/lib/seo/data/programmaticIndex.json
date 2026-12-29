@@ -526,5 +526,49 @@
     "subtitle": "Turn OBS Studio .mkv screen recordings and Matroska videos into universally compatible MP4 files for Premiere, iPhone, Discord, and YouTube—100% locally.",
     "sourceFormat": "MKV / Matroska Video (OBS Recordings, HEVC/H.264)",
     "targetFormat": "Universal MP4 (H.264 / AAC — Premiere, iOS, Web Ready)"
+  },
+  {
+    "path": "/guides/add-safe-zones-for-tiktok-reels-shorts",
+    "routeType": "guides",
+    "slug": "add-safe-zones-for-tiktok-reels-shorts",
+    "title": "TikTok, Reels & Shorts Safe Zones Guide — Free 9:16 Overlay in Browser | ClipSafe",
+    "description": "Preview TikTok, Instagram Reels, and YouTube Shorts 9:16 UI safe zones and Rule of Thirds guides directly on your video canvas before exporting. Non-exported overlay, zero uploads, 100% private in-browser NLE.",
+    "h1": "TikTok, Reels & YouTube Shorts Safe Zones (Free 9:16 Preview Guide)",
+    "subtitle": "Keep captions, titles, and logos clear of TikTok, Reels, and Shorts UI buttons using non-exported safe-zone and Rule of Thirds canvas guides—100% locally in your browser.",
+    "sourceFormat": "Vertical or Landscape Video (MP4 / MOV / WebM)",
+    "targetFormat": "9:16 TikTok / Reels / Shorts Video Framed Inside Safe Zones"
+  },
+  {
+    "path": "/guides/fix-audio-sync-delay-in-video-browser",
+    "routeType": "guides",
+    "slug": "fix-audio-sync-delay-in-video-browser",
+    "title": "Fix Audio Sync Delay in Video in Browser (Free, No Upload) | ClipSafe",
+    "description": "Shift out-of-sync video audio forward or backward in milliseconds directly in your browser using FFmpeg.wasm. Fix Bluetooth mic lag, OBS capture drift, and lip-sync issues privately with zero uploads.",
+    "h1": "Fix Audio Sync Delay in Video in Your Browser (Zero Uploads)",
+    "subtitle": "Shift delayed or early audio tracks forward or backward with millisecond precision to fix lip-sync issues—100% locally in your browser.",
+    "sourceFormat": "Out-of-Sync Video (Bluetooth Mic, Screen Capture, OBS MP4 / MOV / MKV)",
+    "targetFormat": "Lip-Synced Video with Aligned Audio Track (MP4, No Watermark)"
+  },
+  {
+    "path": "/guides/convert-avi-to-mp4-privately-offline",
+    "routeType": "guides",
+    "slug": "convert-avi-to-mp4-privately-offline",
+    "title": "Convert AVI to MP4 Privately Offline (Free, Zero Upload) | ClipSafe",
+    "description": "Convert legacy .avi videos, camcorder captures, and screen recordings to modern H.264/AAC MP4 directly in your browser using FFmpeg.wasm. 100% private, zero uploads, no watermarks, works offline.",
+    "h1": "Convert AVI to MP4 Privately Offline (Zero Uploads)",
+    "subtitle": "Turn bulky legacy .avi recordings into universally compatible H.264/AAC MP4 files for iPhone, macOS, browsers, and social apps—100% locally in your browser.",
+    "sourceFormat": "AVI Video (Legacy Camcorder, DivX/Xvid, Uncompressed Screen Capture)",
+    "targetFormat": "Universal MP4 (H.264 / AAC — iOS, macOS, Windows, Web Ready)"
+  },
+  {
+    "path": "/guides/crop-and-zoom-video-in-browser-free",
+    "routeType": "guides",
+    "slug": "crop-and-zoom-video-in-browser-free",
+    "title": "Crop and Zoom Video in Browser Free (No Watermark, No Upload) | ClipSafe",
+    "description": "Crop black bars, zoom into screen recordings, or reframe horizontal footage to 9:16, 1:1, or 4:5 directly in your browser using FFmpeg.wasm. Remembered settings, zero uploads, zero watermarks.",
+    "h1": "Crop and Zoom Video in Browser Free (Zero Uploads)",
+    "subtitle": "Remove black bars, punch in on talking-head shots, or reframe widescreen footage for social media—100% locally in your browser with zero watermarks.",
+    "sourceFormat": "Any Video with Black Bars or Wide Framing (MP4 / MOV / WebM)",
+    "targetFormat": "Cropped & Zoomed Video (Custom Region, 16:9, 9:16, 1:1, or 4:5 MP4)"
   }
 ]

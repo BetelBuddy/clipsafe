@@ -23,6 +23,8 @@ export const SHORTCUTS = [
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
   { keys: ['Shift', 'E'], action: 'Disable / enable selected clip(s)' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'C'], action: 'Copy clip attributes' },
+  { keys: ['Ctrl/Cmd', 'Shift', 'V'], action: 'Paste clip attributes' },
   { keys: ['Ctrl/Cmd', 'D'], action: 'Duplicate selected clip' },
   { keys: ['Ctrl', 'Z'], action: 'Undo' },
   { keys: ['Ctrl', 'Y'], action: 'Redo' },
@@ -201,6 +203,20 @@ export function useKeyboardShortcuts() {
       if (e.shiftKey && !ctrl && !e.altKey && key === 'z') {
         e.preventDefault();
         store.zoomToFit();
+        return;
+      }
+
+      // Ctrl+Shift+C / Cmd+Shift+C — copy clip attributes
+      if (ctrl && e.shiftKey && !e.altKey && key === 'c') {
+        e.preventDefault();
+        store.copyClipAttributes();
+        return;
+      }
+
+      // Ctrl+Shift+V / Cmd+Shift+V — paste clip attributes
+      if (ctrl && e.shiftKey && !e.altKey && key === 'v') {
+        e.preventDefault();
+        store.pasteClipAttributes();
         return;
       }
 

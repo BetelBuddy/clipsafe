@@ -185,6 +185,12 @@ const silenceRemovalModalPanel = createLazyPanel(() =>
   })),
 );
 
+const previewGuideOverlayPanel = createLazyPanel(() =>
+  import('./PreviewGuideOverlay').then((m) => ({
+    default: m.PreviewGuideOverlay,
+  })),
+);
+
 export const LazyAiChat = aiChatPanel.Component;
 export const prefetchAiChat = aiChatPanel.prefetch;
 
@@ -235,3 +241,5 @@ export const LazyDraftAutosaveController = draftAutosaveControllerPanel.Componen
 export const LazyMediaBinGuardBanner = mediaBinGuardBannerPanel.Component;
 export const LazySilenceRemovalModal = silenceRemovalModalPanel.Component;
 export const prefetchSilenceRemovalModal = silenceRemovalModalPanel.prefetch;
+export const LazyPreviewGuideOverlay = previewGuideOverlayPanel.Component;
+export const prefetchPreviewGuideOverlay = previewGuideOverlayPanel.prefetch;

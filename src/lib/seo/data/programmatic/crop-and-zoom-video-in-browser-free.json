@@ -1,0 +1,83 @@
+{
+  "path": "/guides/crop-and-zoom-video-in-browser-free",
+  "routeType": "guides",
+  "slug": "crop-and-zoom-video-in-browser-free",
+  "toolKind": "cta",
+  "ctaPath": "/app/crop",
+  "ctaLabel": "Open Free Video Crop Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Crop & Zoom in Editor",
+  "title": "Crop and Zoom Video in Browser Free (No Watermark, No Upload) | ClipSafe",
+  "description": "Crop black bars, zoom into screen recordings, or reframe horizontal footage to 9:16, 1:1, or 4:5 directly in your browser using FFmpeg.wasm. Remembered settings, zero uploads, zero watermarks.",
+  "h1": "Crop and Zoom Video in Browser Free (Zero Uploads)",
+  "subtitle": "Remove black bars, punch in on talking-head shots, or reframe widescreen footage for social media—100% locally in your browser with zero watermarks.",
+  "directAnswer": "ClipSafe crops and zooms MP4, MOV, and WebM videos directly in your browser with zero uploads: use /app/crop for fast pixel-exact cropping (with automatic settings memory and Reset Defaults), /app/smart-crop-ai for one-click 9:16, 1:1, and 4:5 aspect reframing, or /editor for interactive on-canvas scale/pan transforms with Rule of Thirds and Social Safe Zone guides—all rendered locally via FFmpeg.wasm with zero watermarks.",
+  "sourceFormat": "Any Video with Black Bars or Wide Framing (MP4 / MOV / WebM)",
+  "targetFormat": "Cropped & Zoomed Video (Custom Region, 16:9, 9:16, 1:1, or 4:5 MP4)",
+  "comparison": [
+    {
+      "aspect": "Exact Crop, Aspect Reframe & Interactive Canvas Zoom",
+      "from": "Single-purpose croppers that either only do rigid aspect ratios or lack live framing guides",
+      "to": "Choose /app/crop for custom regions, /app/smart-crop-ai for 9:16/1:1/4:5 reframing, or /editor for interactive drag-to-pan, corner-drag zoom, and Rule of Thirds / Safe-Zone guides"
+    },
+    {
+      "aspect": "Remembered Tool Settings & Attribute Copy/Paste",
+      "from": "Re-typing the exact same crop dimensions or zoom scale for every clip in a series",
+      "to": "Standalone tools remember your last-used settings automatically (with Reset Defaults), and the Editor lets you Copy/Paste Clip Attributes (Ctrl/Cmd+Shift+C / V) across clips"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading screen recordings containing sensitive dashboards or private faces to cloud croppers",
+      "to": "100% local FFmpeg.wasm processing—zero uploads, instant start, works offline"
+    },
+    {
+      "aspect": "Export Quality & Watermarks",
+      "from": "Free tiers cap exports at 720p or stamp a corner watermark",
+      "to": "Full resolution export, zero watermarks, no sign-up required"
+    }
+  ],
+  "pitfalls": [
+    "Keep cropped width and height as even numbers (divisible by 2) so H.264 / yuv420p encoders produce universally playable MP4 files.",
+    "When punching in (zooming) on 1080p footage for 9:16 vertical social posts, enable the 9:16 Safe Zones guide in /editor so faces and captions stay clear of platform UI.",
+    "Avoid cropping away important edge details on tutorials—use interactive transform scale in /editor to smoothly punch in only on the clips that need focus."
+  ],
+  "howTo": [
+    {
+      "name": "Pick your cropping workflow",
+      "text": "Open /app/crop for fast standalone cropping, /app/smart-crop-ai for automatic 9:16/1:1/4:5 reframing, or /editor for interactive zoom/pan with Rule of Thirds and Safe-Zone guides."
+    },
+    {
+      "name": "Load your video locally",
+      "text": "Drop your MP4, MOV, or WebM file into the browser. ClipSafe processes everything in local memory with zero uploads."
+    },
+    {
+      "name": "Adjust crop region or zoom framing",
+      "text": "Set your crop dimensions/offsets or drag the canvas scale handle in /editor to remove black bars or punch in on your subject."
+    },
+    {
+      "name": "Export cleanly with zero watermarks",
+      "text": "Run local FFmpeg.wasm processing and download your cropped MP4 immediately, or chain into /app/compress to hit an exact target file size."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I crop black bars off a video without uploading it?",
+      "answer": "Yes. ClipSafe's Crop tool (/app/crop) and Video Editor (/editor) run FFmpeg.wasm completely inside your browser so your video never leaves your computer."
+    },
+    {
+      "question": "How do I apply the same zoom and crop framing to multiple clips?",
+      "answer": "In /editor, adjust transform scale and position on one clip, press Ctrl/Cmd+Shift+C to copy attributes, select your other clips, and press Ctrl/Cmd+Shift+V to paste attributes in one undoable step."
+    },
+    {
+      "question": "Will ClipSafe remember my crop settings next time I use the tool?",
+      "answer": "Yes. Standalone tools automatically save your last-used parameter values locally in your browser so repeat edits are faster, and you can click Reset Defaults anytime."
+    }
+  ],
+  "relatedPaths": [
+    "/app/crop",
+    "/app/smart-crop-ai",
+    "/editor",
+    "/guides/add-safe-zones-for-tiktok-reels-shorts",
+    "/guides/convert-avi-to-mp4-privately-offline"
+  ]
+}

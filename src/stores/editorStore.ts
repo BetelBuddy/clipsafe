@@ -58,6 +58,17 @@ export interface ClipTransform {
   flipV: boolean;
 }
 
+export interface CopiedClipAttributes {
+  filters: FilterConfig[];
+  transform?: ClipTransform;
+  opacity: number;
+  volume: number;
+  muted?: boolean;
+  fadeIn?: number;
+  fadeOut?: number;
+  colorLabel?: ClipColorLabel;
+}
+
 export const DEFAULT_CLIP_TRANSFORM: ClipTransform = {
   x: 0,
   y: 0,
@@ -210,6 +221,8 @@ interface EditorState {
   // In/Out export range markers (seconds, null when unset)
   inPoint: number | null;
   outPoint: number | null;
+  // In-memory copied clip attributes clipboard
+  copiedClipAttributes: CopiedClipAttributes | null;
   // Accessibility live region
   liveAnnouncement: string;
   lastSavedAt: number | null;
@@ -256,6 +269,8 @@ interface EditorState {
   ) => number;
   setClipColorLabel: (clipId: string, colorLabel: ClipColorLabel) => void;
   toggleSelectedClipsDisabled: () => void;
+  copyClipAttributes: (clipId?: string) => boolean;
+  pasteClipAttributes: (targetClipIds?: string[]) => number;
   insertFreezeFrame: (file: File, blobUrl: string, durationSec?: number) => string | null;
   detachAudioFromClip: (clipId: string) => string | null;
   duplicateClip: (clipId: string) => string | null;
@@ -469,6 +484,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   chapters: [],
   inPoint: null,
   outPoint: null,
+  copiedClipAttributes: null,
   liveAnnouncement: '',
   lastSavedAt: null,
 
@@ -1474,6 +1490,106 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  copyClipAttributes: (clipId) => {
+    const state = get();
+    const targetId = clipId ?? state.selection[0];
+    if (!targetId || !Object.hasOwn(state.clips, targetId)) return false;
+    const clip = state.clips[targetId];
+    if (!clip) return false;
+
+    const snapshot: CopiedClipAttributes = {
+      filters: clip.filters.map((f) => ({ ...f, params: { ...f.params } })),
+      transform: clip.transform ? { ...clip.transform } : undefined,
+      opacity: clip.opacity,
+      volume: clip.volume,
+      muted: clip.muted,
+      fadeIn: clip.fadeIn,
+      fadeOut: clip.fadeOut,
+      colorLabel: clip.colorLabel,
+    };
+
+    set({
+      copiedClipAttributes: snapshot,
+      liveAnnouncement: `Copied attributes from ${clip.label}`,
+    });
+    return true;
+  },
+
+  pasteClipAttributes: (targetClipIds) => {
+    const state = get();
+    const attrs = state.copiedClipAttributes;
+    if (!attrs) return 0;
+
+    const candidateIds = Array.from(new Set(targetClipIds ?? state.selection));
+    if (candidateIds.length === 0) return 0;
+
+    const trackMap = new Map(state.tracks.map((t) => [t.id, t]));
+    const unlockedIds: string[] = [];
+    let skippedLocked = 0;
+
+    for (const id of candidateIds) {
+      if (!Object.hasOwn(state.clips, id)) continue;
+      const clip = state.clips[id];
+      if (!clip) continue;
+      const track = trackMap.get(clip.trackId);
+      if (track?.locked) {
+        skippedLocked++;
+        continue;
+      }
+      unlockedIds.push(id);
+    }
+
+    if (unlockedIds.length === 0) {
+      if (skippedLocked > 0) {
+        set({ liveAnnouncement: 'Target clip track is locked' });
+      }
+      return 0;
+    }
+
+    let updatedCount = 0;
+    set((s) => {
+      const currentTrackMap = new Map(s.tracks.map((t) => [t.id, t]));
+      const activeUnlockedIds = unlockedIds.filter((id) => {
+        if (!Object.hasOwn(s.clips, id)) return false;
+        const c = s.clips[id];
+        return Boolean(c && !currentTrackMap.get(c.trackId)?.locked);
+      });
+      if (activeUnlockedIds.length === 0) return s;
+
+      const historyPatch = buildHistoryState(s, 'Paste clip attributes');
+      const nextClips = { ...s.clips };
+
+      for (const id of activeUnlockedIds) {
+        const existing = nextClips[id];
+        if (!existing) continue;
+        nextClips[id] = {
+          ...existing,
+          filters: attrs.filters.map((f) => ({
+            ...f,
+            id: genId(),
+            params: { ...f.params },
+          })),
+          transform: attrs.transform ? { ...attrs.transform } : undefined,
+          opacity: attrs.opacity,
+          volume: attrs.volume,
+          muted: attrs.muted,
+          fadeIn: attrs.fadeIn,
+          fadeOut: attrs.fadeOut,
+          colorLabel: attrs.colorLabel,
+        };
+        updatedCount++;
+      }
+
+      return {
+        ...historyPatch,
+        clips: nextClips,
+        liveAnnouncement: `Pasted attributes to ${updatedCount} ${updatedCount === 1 ? 'clip' : 'clips'}`,
+      };
+    });
+
+    return updatedCount;
+  },
+
   insertFreezeFrame: (file, blobUrl, durationSec = 3) => {
     const safeUrl = toSafeBlobUrl(blobUrl);
     if (!safeUrl || !file) return null;
@@ -2412,6 +2528,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       chapters: [],
       inPoint: null,
       outPoint: null,
+      copiedClipAttributes: null,
       saveStatus: 'idle',
       hasUnsavedChanges: false,
       lastSavedAt: null,

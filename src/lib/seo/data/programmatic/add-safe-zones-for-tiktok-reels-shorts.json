@@ -1,0 +1,83 @@
+{
+  "path": "/guides/add-safe-zones-for-tiktok-reels-shorts",
+  "routeType": "guides",
+  "slug": "add-safe-zones-for-tiktok-reels-shorts",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor with Safe-Zone Guides",
+  "secondaryCtaPath": "/app/smart-crop-ai",
+  "secondaryCtaLabel": "Auto-Reframe to 9:16",
+  "title": "TikTok, Reels & Shorts Safe Zones Guide — Free 9:16 Overlay in Browser | ClipSafe",
+  "description": "Preview TikTok, Instagram Reels, and YouTube Shorts 9:16 UI safe zones and Rule of Thirds guides directly on your video canvas before exporting. Non-exported overlay, zero uploads, 100% private in-browser NLE.",
+  "h1": "TikTok, Reels & YouTube Shorts Safe Zones (Free 9:16 Preview Guide)",
+  "subtitle": "Keep captions, titles, and logos clear of TikTok, Reels, and Shorts UI buttons using non-exported safe-zone and Rule of Thirds canvas guides—100% locally in your browser.",
+  "directAnswer": "ClipSafe lets you toggle non-exported 9:16 Social Safe Zones and Rule of Thirds guides directly over your preview canvas in /editor with zero uploads: switch the preview aspect ratio to 9:16, click the Preview Guide button in the transport bar to cycle Off → Rule of Thirds → Safe Zones, align your captions and graphics inside the highlighted safe-content frame (avoiding the top 12% header, bottom 22% caption bar, and right 16% action-button column), and export cleanly via local FFmpeg.wasm without burning the guide lines into your video.",
+  "sourceFormat": "Vertical or Landscape Video (MP4 / MOV / WebM)",
+  "targetFormat": "9:16 TikTok / Reels / Shorts Video Framed Inside Safe Zones",
+  "comparison": [
+    {
+      "aspect": "Built-In Non-Exported 9:16 Safe-Zone Overlay",
+      "from": "Downloading static PNG safe-zone templates and manually remembering to hide or delete the overlay track before export",
+      "to": "One-click non-exported canvas guide overlay that adapts automatically to 9:16 (social UI danger zones) and 16:9 / 1:1 / 4:5 (80% Title Safe & 90% Action Safe)"
+    },
+    {
+      "aspect": "Rule of Thirds Composition Grid",
+      "from": "Eyeballing subject placement and lower-third alignment across vertical and widescreen cuts",
+      "to": "Crisp 3×3 Rule of Thirds grid with subtle center crosshair toggled directly from the transport bar"
+    },
+    {
+      "aspect": "Fast Multi-Clip Styling Consistency",
+      "from": "Manually re-entering transform, opacity, filter, and fade settings on every clip",
+      "to": "Copy & Paste Clip Attributes (Ctrl/Cmd+Shift+C and Ctrl/Cmd+Shift+V) applies filters, transform, volume, fades, and color labels across clips in one undoable step"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Cloud social editors watermark vertical exports or upload unreleased brand campaigns",
+      "to": "100% free, zero uploads, zero watermarks, works offline locally via FFmpeg.wasm"
+    }
+  ],
+  "pitfalls": [
+    "Avoid placing burned-in captions in the bottom 22% of a 9:16 frame—TikTok descriptions, Reels audio pills, and YouTube Shorts titles will cover your text.",
+    "Leave at least 16% clearance along the right edge of 9:16 videos so Like, Comment, Share, and Follow icons do not overlap on-screen graphics.",
+    "When exporting widescreen 16:9 videos for TVs or YouTube embeds, keep key titles inside the inner 80% Title Safe frame."
+  ],
+  "howTo": [
+    {
+      "name": "Open your video in the ClipSafe Editor",
+      "text": "Navigate to /editor, import your clip, and select the 9:16 aspect ratio in the preview top bar (or 16:9 / 1:1 / 4:5 for broadcast Title/Action safe frames)."
+    },
+    {
+      "name": "Enable Safe Zones or Rule of Thirds",
+      "text": "Click the Preview Guide button in the transport bar to cycle from Off to Rule of Thirds and Social Safe Zones. Your choice is remembered locally."
+    },
+    {
+      "name": "Position captions, text, and framing inside the safe frame",
+      "text": "Drag text clips, captions, and video transforms so important subjects stay clear of the top 12%, bottom 22%, and right 16% UI danger zones."
+    },
+    {
+      "name": "Export cleanly without guide lines",
+      "text": "Click Export to render your final MP4 via local FFmpeg.wasm—preview guides are UI-only and are never burned into exported videos."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are the safe-zone or Rule of Thirds lines burned into my exported video?",
+      "answer": "No. ClipSafe's preview guides are strictly UI-only canvas overlays and are never rendered into FFmpeg.wasm exports."
+    },
+    {
+      "question": "What are the safe-zone margins for TikTok, Instagram Reels, and YouTube Shorts?",
+      "answer": "For 9:16 vertical video, keep titles and captions out of the top ~12% header bar, bottom ~22% caption and navigation area, and right-side ~16% action-button column."
+    },
+    {
+      "question": "Does the safe-zone overlay also work for 16:9 YouTube or 4:5 Instagram videos?",
+      "answer": "Yes. For 16:9, 1:1, and 4:5 aspect ratios, Safe Zones automatically switches to standard broadcast 90% Action Safe and 80% Title Safe frames."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/smart-crop-ai",
+    "/guides/crop-and-zoom-video-in-browser-free",
+    "/guides/transcribe-video-to-srt-subtitles-offline",
+    "/guides/remove-silence-and-pauses-from-video-free"
+  ]
+}
