@@ -38,6 +38,8 @@ export const SHORTCUTS = [
   { keys: ['Alt', 'A'], action: 'Select clips forward from playhead' },
   { keys: ['1–8'], action: 'Switch to tool 1–8' },
   { keys: [',', '.'], action: 'Step backward / forward 1 frame' },
+  { keys: ['Shift', ', / .'], action: 'Nudge selected clips -/+ 1 frame' },
+  { keys: ['Alt', ', / .'], action: 'Nudge selected clips -/+ 1 second' },
   { keys: ['←'], action: 'Seek back 5s / 1 frame (Shift)' },
   { keys: ['→'], action: 'Seek forward 5s / 1 frame (Shift)' },
   { keys: ['Alt', '← / →'], action: 'Jump to prev / next chapter (or nudge clip)' },
@@ -213,13 +215,51 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // Alt+, and Alt+. — nudge selected unlocked clip(s) -/+ 1 second
+      if (e.altKey && !ctrl && !e.shiftKey && (e.key === ',' || e.code === 'Comma')) {
+        e.preventDefault();
+        store.nudgeSelectedClips(-1);
+        return;
+      }
+      if (e.altKey && !ctrl && !e.shiftKey && (e.key === '.' || e.code === 'Period')) {
+        e.preventDefault();
+        store.nudgeSelectedClips(1);
+        return;
+      }
+
+      // Shift+, (<) and Shift+. (>) — nudge selected unlocked clip(s) -/+ 1 frame (WCAG 2.1.4 gated)
+      if (
+        singleCharShortcutsEnabled &&
+        e.shiftKey &&
+        !ctrl &&
+        !e.altKey &&
+        (e.key === '<' || e.key === ',' || e.code === 'Comma')
+      ) {
+        e.preventDefault();
+        const frameDuration = 1 / (store.fps > 0 ? store.fps : 30);
+        store.nudgeSelectedClips(-frameDuration);
+        return;
+      }
+      if (
+        singleCharShortcutsEnabled &&
+        e.shiftKey &&
+        !ctrl &&
+        !e.altKey &&
+        (e.key === '>' || e.key === '.' || e.code === 'Period')
+      ) {
+        e.preventDefault();
+        const frameDuration = 1 / (store.fps > 0 ? store.fps : 30);
+        store.nudgeSelectedClips(frameDuration);
+        return;
+      }
+
       // , and . — step backward / forward by exactly 1 frame (WCAG 2.1.4 gated)
-      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && e.key === ',') {
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && !e.shiftKey && e.key === ',') {
         e.preventDefault();
         store.stepFrame(-1);
         return;
       }
-      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && e.key === '.') {
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && !e.shiftKey && e.key === '.') {
         e.preventDefault();
         store.stepFrame(1);
         return;

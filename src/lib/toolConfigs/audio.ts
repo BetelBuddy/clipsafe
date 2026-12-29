@@ -39,10 +39,25 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: [
-      { label: 'YouTube / Spotify (-14 LUFS)', values: { target: -14, truePeak: -1.5 } },
+      { label: 'YouTube (-14 LUFS)', values: { target: -14, truePeak: -1.5 } },
       { label: 'Podcast (-16 LUFS)', values: { target: -16, truePeak: -1.5 } },
-      { label: 'Broadcast TV (-23 LUFS)', values: { target: -23, truePeak: -2 } },
+      { label: 'Broadcast (-23 LUFS)', values: { target: -23, truePeak: -2 } },
+      { label: 'Loud Social (-11 LUFS)', values: { target: -11, truePeak: -1 } },
     ],
+    getLiveStatus: (p) => {
+      const target = sanitizeNumber(p.target, -14, -24, -8);
+      const truePeak = sanitizeNumber(p.truePeak, -1.5, -3, -0.5);
+      const bitrate = safeBitrate(p.bitrate);
+      const profile =
+        target <= -22
+          ? 'Broadcast EBU R128'
+          : target <= -16
+            ? 'Podcast & Spoken Word'
+            : target <= -13
+              ? 'YouTube / Streaming'
+              : 'Loud Social Feed';
+      return `Target: ${target} LUFS (${profile}) · True Peak: ${truePeak} dBTP · Audio: ${bitrate} (video stream copied)`;
+    },
     buildArgs: (p, ext) => {
       const target = sanitizeNumber(p.target, -14, -24, -8);
       const truePeak = sanitizeNumber(p.truePeak, -1.5, -3, -0.5);
@@ -61,10 +76,18 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: [
-      { label: 'Broadcast EBU R128 (-23 LUFS)', values: { target: -23, tp: -2, lra: 11 } },
-      { label: 'Podcast Standard (-16 LUFS)', values: { target: -16, tp: -1.5, lra: 11 } },
-      { label: 'Streaming Loud (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
+      { label: 'YouTube (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
+      { label: 'Podcast (-16 LUFS)', values: { target: -16, tp: -1.5, lra: 11 } },
+      { label: 'Broadcast (-23 LUFS)', values: { target: -23, tp: -2, lra: 11 } },
+      { label: 'Loud Social (-11 LUFS)', values: { target: -11, tp: -1, lra: 8 } },
     ],
+    getLiveStatus: (p) => {
+      const target = sanitizeNumber(p.target, -16, -28, -9);
+      const tp = sanitizeNumber(p.tp, -1.5, -4, -0.5);
+      const lra = sanitizeNumber(p.lra, 11, 4, 20);
+      const bitrate = safeBitrate(p.bitrate);
+      return `EBU R128 Target: ${target} LUFS · True Peak: ${tp} dBTP · LRA: ${lra} LU · Audio: ${bitrate}`;
+    },
     buildArgs: (p, ext) => {
       const target = sanitizeNumber(p.target, -16, -28, -9);
       const tp = sanitizeNumber(p.tp, -1.5, -4, -0.5);

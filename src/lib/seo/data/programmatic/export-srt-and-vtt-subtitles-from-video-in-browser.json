@@ -1,0 +1,73 @@
+{
+  "path": "/guides/export-srt-and-vtt-subtitles-from-video-in-browser",
+  "routeType": "guides",
+  "slug": "export-srt-and-vtt-subtitles-from-video-in-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor & Export SRT / VTT",
+  "secondaryCtaPath": "/app/subtitles",
+  "secondaryCtaLabel": "Open Subtitle Tool",
+  "title": "Export SRT & VTT Sidecar Subtitles from Video in Browser (Free, No Upload) | ClipSafe",
+  "description": "Generate and download clean .SRT and .VTT sidecar subtitle files alongside your rendered video directly in your browser using on-device Whisper transcription and Export Modal sidecar controls.",
+  "h1": "Export SRT & VTT Sidecar Subtitles from Video in Your Browser",
+  "subtitle": "Transcribe speech locally with on-device Whisper and download YouTube-ready .SRT or HTML5 .VTT sidecar subtitle files directly from the Export Modal—zero cloud uploads.",
+  "directAnswer": "ClipSafe lets you export clean .SRT and .VTT sidecar subtitle files directly from the browser without uploading your video: open /editor, generate captions locally with on-device Whisper (or import existing captions), edit wording or remove fillers, and click Download .SRT or Download .VTT inside the Export Modal alongside your rendered MP4 or WebM video.",
+  "sourceFormat": "Video / Audio Timeline with On-Device Whisper or Imported Captions",
+  "targetFormat": "Clean .SRT (SubRip) & .VTT (WebVTT) Sidecar Subtitle Files",
+  "comparison": [
+    {
+      "aspect": "Sidecar vs Burned-In Flexibility",
+      "from": "Re-exporting an entire video just to fix a typo or toggle captions off for YouTube, Vimeo, or HTML5 players",
+      "to": "Download clean .SRT and .VTT sidecar files with one click in the Export Modal while optionally keeping burned-in captions off"
+    },
+    {
+      "aspect": "Privacy & API Keys",
+      "from": "Uploading confidential meetings or unreleased videos to third-party transcription servers",
+      "to": "100% browser-local Whisper WebAssembly/WebGPU transcription and instant client-side .SRT/.VTT serialization"
+    },
+    {
+      "aspect": "Timestamp Precision",
+      "from": "Manual hand-timed cues or broken millisecond rollovers that fail platform validators",
+      "to": "Rollover-safe HH:MM:SS,mmm (.SRT) and HH:MM:SS.mmm (.VTT) timestamps automatically excluding deleted words and silence"
+    }
+  ],
+  "pitfalls": [
+    "Use .SRT for YouTube, LinkedIn, Premiere Pro, and DaVinci Resolve, and .VTT (WebVTT) for HTML5 <track> elements and web course platforms.",
+    "Clean filler words and silent pauses in the Captions panel before clicking Download .SRT or Download .VTT so deleted words are omitted automatically.",
+    "Keep Burn-in Captions toggled off if you want viewers to enable or translate closed captions natively on YouTube."
+  ],
+  "howTo": [
+    {
+      "name": "Generate or import captions in the Editor",
+      "text": "Open /editor, add your video to the timeline, and generate captions locally in the Captions panel using on-device Whisper or import an existing subtitle file."
+    },
+    {
+      "name": "Review and clean up caption text",
+      "text": "Delete filler words or unwanted segments in the Captions panel; ClipSafe automatically groups active words into readable subtitle cues."
+    },
+    {
+      "name": "Download .SRT or .VTT from the Export Modal",
+      "text": "Open Export Project and click Download .SRT or Download .VTT in the Sidecar Subtitles row to save your subtitle file locally alongside your video export."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I download both .SRT and .VTT subtitles without uploading my video?",
+      "answer": "Yes. ClipSafe serializes your active captions to standard SubRip (.SRT) and WebVTT (.VTT) directly inside your browser with zero server uploads."
+    },
+    {
+      "question": "What is the difference between .SRT and .VTT sidecar subtitles?",
+      "answer": ".SRT uses comma-separated milliseconds (00:00:01,500) and numbered cues supported by YouTube and desktop NLEs, while .VTT starts with a WEBVTT header and uses dot-separated milliseconds (00:00:01.500) for HTML5 web players."
+    },
+    {
+      "question": "Are deleted words and silences excluded from the exported sidecar files?",
+      "answer": "Yes. ClipSafe's sidecar exporter only includes active, non-deleted words and formats clean timestamps with rollover-safe rounding."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/transcribe-video-to-srt-subtitles-offline",
+    "/guides/burn-srt-subtitles-into-mp4-privately",
+    "/guides/ai-auto-captions-without-api-key"
+  ]
+}

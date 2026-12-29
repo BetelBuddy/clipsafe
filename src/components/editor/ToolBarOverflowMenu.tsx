@@ -54,7 +54,8 @@ export function ToolBarOverflowMenu({
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
-    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, zoom, setZoom,
+    isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead,
+    hasSoloedTrack, hasMutedTrack, clearAllTrackSolos, unmuteAllTracks, zoom, setZoom,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -68,6 +69,10 @@ export function ToolBarOverflowMenu({
       splitClipAtPlayhead: s.splitClipAtPlayhead,
       splitAllAtPlayhead: s.splitAllAtPlayhead,
       selectClipsFromPlayhead: s.selectClipsFromPlayhead,
+      hasSoloedTrack: s.tracks.some((t) => Boolean(t.solo)),
+      hasMutedTrack: s.tracks.some((t) => Boolean(t.muted)),
+      clearAllTrackSolos: s.clearAllTrackSolos,
+      unmuteAllTracks: s.unmuteAllTracks,
       zoom: s.zoom,
       setZoom: s.setZoom,
     })),
@@ -163,6 +168,18 @@ export function ToolBarOverflowMenu({
         Select clips forward
         <DropdownMenuShortcut>⌥A</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {hasSoloedTrack && (
+        <DropdownMenuItem onSelect={() => clearAllTrackSolos()}>
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clear All Solos
+        </DropdownMenuItem>
+      )}
+      {hasMutedTrack && (
+        <DropdownMenuItem onSelect={() => unmuteAllTracks()}>
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Unmute All Tracks
+        </DropdownMenuItem>
+      )}
       {onShowTimelineSearch && (
         <DropdownMenuItem
           onSelect={onShowTimelineSearch}

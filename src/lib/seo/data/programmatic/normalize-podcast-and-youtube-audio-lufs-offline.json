@@ -1,0 +1,73 @@
+{
+  "path": "/guides/normalize-podcast-and-youtube-audio-lufs-offline",
+  "routeType": "guides",
+  "slug": "normalize-podcast-and-youtube-audio-lufs-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/volume-normalize",
+  "ctaLabel": "Open Audio Loudness Normalizer",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open EBU R128 Loudnorm Tool",
+  "title": "Normalize Podcast & YouTube Audio Loudness to -14 / -16 LUFS Offline | ClipSafe",
+  "description": "Match YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS) loudness targets locally in your browser with FFmpeg.wasm loudnorm and zero uploads.",
+  "h1": "Normalize Podcast & YouTube Audio to -14 / -16 LUFS Offline",
+  "subtitle": "Pick a one-click loudness preset—YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS)—with true-peak protection and instant video stream copy.",
+  "directAnswer": "ClipSafe normalizes podcast and YouTube audio offline using FFmpeg.wasm EBU R128 loudnorm: open /app/volume-normalize (or /app/loudnorm for full LRA control), drop your video or audio file, select YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS), verify the live loudness readout, and process locally while stream-copying video untouched.",
+  "sourceFormat": "Quiet or Uneven MP4, MOV, WebM, MKV, MP3, or WAV Files",
+  "targetFormat": "EBU R128 Normalized Audio (-14 / -16 / -23 / -11 LUFS) with True-Peak Safety",
+  "comparison": [
+    {
+      "aspect": "Platform Loudness Compliance",
+      "from": "Guessing manual volume gain and getting penalized by YouTube loudness normalization or clipping on mobile speakers",
+      "to": "One-click LUFS presets for YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), and Loud Social (-11 LUFS) with True Peak ceiling"
+    },
+    {
+      "aspect": "Video Quality & Speed",
+      "from": "Re-encoding your entire video track just to fix quiet dialogue",
+      "to": "FFmpeg.wasm copies the original video stream losslessly (-c:v copy) and only normalizes the audio track"
+    },
+    {
+      "aspect": "Offline Privacy",
+      "from": "Uploading multi-gigabyte podcast episodes or client interviews to online loudness tools",
+      "to": "100% browser-local processing that works completely offline once ClipSafe is loaded"
+    }
+  ],
+  "pitfalls": [
+    "Keep True Peak at -1.5 dBTP or -1.0 dBTP to avoid inter-sample clipping when platforms transcode your upload to AAC or Opus.",
+    "Use -16 LUFS for stereo podcasts (Apple Podcasts & Spotify spoken word) and -14 LUFS for YouTube videos.",
+    "Check the live status readout before processing to confirm your target LUFS, True Peak ceiling, and output audio bitrate."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video or audio file locally",
+      "text": "Open /app/volume-normalize (or /app/loudnorm for advanced LRA control) and drop your file directly into the browser."
+    },
+    {
+      "name": "Select a one-click LUFS loudness preset",
+      "text": "Click YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS) and confirm the live status readout."
+    },
+    {
+      "name": "Normalize and download with zero uploads",
+      "text": "Click Process to run FFmpeg.wasm EBU R128 loudnorm locally—your video stream is copied untouched for maximum speed and quality."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I normalize YouTube videos to -14 LUFS or -16 LUFS?",
+      "answer": "YouTube targets -14 LUFS integrated loudness with a -1.0 to -1.5 dBTP true peak ceiling, while podcasts typically target -16 LUFS. ClipSafe includes one-click presets for both."
+    },
+    {
+      "question": "Does Volume Normalize reduce my video quality?",
+      "answer": "No. ClipSafe copies your video stream directly without re-encoding (-c:v copy) and only applies FFmpeg EBU R128 loudness normalization to the audio track."
+    },
+    {
+      "question": "Can I normalize audio completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded or installed as a PWA, /app/volume-normalize and /app/loudnorm run 100% locally in your browser with no internet connection needed."
+    }
+  ],
+  "relatedPaths": [
+    "/app/volume-normalize",
+    "/app/loudnorm",
+    "/guides/normalize-video-audio-volume-lufs-online",
+    "/guides/convert-video-to-podcast-mp3-or-wav-offline"
+  ]
+}

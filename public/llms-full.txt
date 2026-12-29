@@ -486,6 +486,22 @@ ClipSafe's Merge Videos tool (/app/merge) joins multiple MP4 clips directly in y
 URL: https://clipsafe-edit.vercel.app/guides/check-browser-storage-and-edit-offline-video-safely
 ClipSafe stores your video projects and imported media locally in browser IndexedDB so you can edit completely offline. Open Project Settings in the Video Editor (/editor) to inspect the Local Storage & Project Diagnostics panel, which queries navigator.storage.estimate() for live browser storage quota usage alongside your project's total media size, online vs offline media count, and video/audio/image/text clip breakdown.
 
+### Export SRT & VTT Sidecar Subtitles from Video in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-srt-and-vtt-subtitles-from-video-in-browser
+ClipSafe lets you export clean .SRT and .VTT sidecar subtitle files directly from the browser without uploading your video: open /editor, generate captions locally with on-device Whisper (or import existing captions), edit wording or remove fillers, and click Download .SRT or Download .VTT inside the Export Modal alongside your rendered MP4 or WebM video.
+
+### Normalize Podcast & YouTube Audio to -14 / -16 LUFS Offline
+URL: https://clipsafe-edit.vercel.app/guides/normalize-podcast-and-youtube-audio-lufs-offline
+ClipSafe normalizes podcast and YouTube audio offline using FFmpeg.wasm EBU R128 loudnorm: open /app/volume-normalize (or /app/loudnorm for full LRA control), drop your video or audio file, select YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS), verify the live loudness readout, and process locally while stream-copying video untouched.
+
+### Nudge & Sync Video and Audio Clips Frame-by-Frame in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/nudge-and-sync-video-audio-clips-frame-by-frame
+ClipSafe's browser-based Multi-Track Editor (/editor) supports frame-accurate multi-clip nudging with keyboard shortcuts: select one or more clips on unlocked tracks and press Shift+, or Shift+. to nudge by ±1 frame (matched to your project's 24/25/30/60 FPS), or Alt+, / Alt+. to nudge by ±1 second, with automatic zero-clamping, locked-track protection, and single-step undo.
+
+### Convert OGG or FLAC Audio & Video Locally in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-ogg-or-flac-audio-and-video-locally-in-browser
+ClipSafe converts OGG and FLAC files locally in your browser via FFmpeg.wasm with zero uploads: open /app/convert (for video containers like OGV/MP4/WebM) or /app/audio (for MP3/M4A/WAV audio presets), drop your local file, pick a target preset, and download the converted output directly from browser memory.
+
 ## Complete Tool Catalog (203 Tools)
 
 ### Cut & Trim (6)

@@ -26,6 +26,8 @@ import {
   type ExportPresetProfileId,
 } from '@/lib/exportPresets';
 import { formatBytes } from '@/lib/formatBytes';
+import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import { Progress } from '@/components/ui/progress';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
 import { LazyBatchExportModal, prefetchBatchExportModal } from './lazyPanels';
@@ -214,6 +216,33 @@ export function ExportModal({ onClose }: Props) {
       setExporting(false);
     }
     onClose();
+  };
+
+  const handleDownloadSidecarSubtitles = (subtitleFormat: 'srt' | 'vtt') => {
+    const content =
+      subtitleFormat === 'srt'
+        ? serializeCaptionsToSRT(captions)
+        : serializeCaptionsToVTT(captions);
+    if (!content) {
+      toast.error('No active captions to export.');
+      return;
+    }
+    const mime = subtitleFormat === 'srt' ? 'text/srt;charset=utf-8' : 'text/vtt;charset=utf-8';
+    const blob = new Blob([content], { type: mime });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      toast.error('Unable to prepare subtitle download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.${subtitleFormat}`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    toast.success(`Downloaded ${safeName}.${subtitleFormat}`);
   };
 
   const handleExport = async () => {
@@ -478,6 +507,46 @@ export function ExportModal({ onClose }: Props) {
               </div>
             </div>
             <Switch checked={burnCaptions} onCheckedChange={setBurnCaptions} disabled={captions.length === 0} />
+          </div>
+        )}
+
+        {/* Sidecar Subtitles (.SRT / .VTT) */}
+        {captions.length > 0 && (
+          <div
+            data-testid="export-sidecar-subtitles-row"
+            className="flex items-center justify-between gap-2 py-1.5 border-t border-border/60"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Captions className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="text-xs font-medium block">Sidecar Subtitles</span>
+                <span className="text-3xs text-muted-foreground">
+                  Download clean .SRT or .VTT alongside your export
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleDownloadSidecarSubtitles('srt')}
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-xs gap-1"
+              >
+                <Download className="w-3 h-3" aria-hidden="true" />
+                Download .SRT
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleDownloadSidecarSubtitles('vtt')}
+                className="h-7 min-h-[24px] min-w-[24px] px-2 text-xs gap-1"
+              >
+                <Download className="w-3 h-3" aria-hidden="true" />
+                Download .VTT
+              </Button>
+            </div>
           </div>
         )}
 

@@ -966,5 +966,49 @@
     "subtitle": "Inspect live browser storage quota, project media size, online/offline asset counts, and clip type breakdowns directly in Project Settings—no cloud account required.",
     "sourceFormat": "Local IndexedDB Video Workspace & On-Device Media Assets",
     "targetFormat": "Verified, Quota-Safe Offline Video Project & Portable .clipsafe.json Backup"
+  },
+  {
+    "path": "/guides/export-srt-and-vtt-subtitles-from-video-in-browser",
+    "routeType": "guides",
+    "slug": "export-srt-and-vtt-subtitles-from-video-in-browser",
+    "title": "Export SRT & VTT Sidecar Subtitles from Video in Browser (Free, No Upload) | ClipSafe",
+    "description": "Generate and download clean .SRT and .VTT sidecar subtitle files alongside your rendered video directly in your browser using on-device Whisper transcription and Export Modal sidecar controls.",
+    "h1": "Export SRT & VTT Sidecar Subtitles from Video in Your Browser",
+    "subtitle": "Transcribe speech locally with on-device Whisper and download YouTube-ready .SRT or HTML5 .VTT sidecar subtitle files directly from the Export Modal—zero cloud uploads.",
+    "sourceFormat": "Video / Audio Timeline with On-Device Whisper or Imported Captions",
+    "targetFormat": "Clean .SRT (SubRip) & .VTT (WebVTT) Sidecar Subtitle Files"
+  },
+  {
+    "path": "/guides/normalize-podcast-and-youtube-audio-lufs-offline",
+    "routeType": "guides",
+    "slug": "normalize-podcast-and-youtube-audio-lufs-offline",
+    "title": "Normalize Podcast & YouTube Audio Loudness to -14 / -16 LUFS Offline | ClipSafe",
+    "description": "Match YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS) loudness targets locally in your browser with FFmpeg.wasm loudnorm and zero uploads.",
+    "h1": "Normalize Podcast & YouTube Audio to -14 / -16 LUFS Offline",
+    "subtitle": "Pick a one-click loudness preset—YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS)—with true-peak protection and instant video stream copy.",
+    "sourceFormat": "Quiet or Uneven MP4, MOV, WebM, MKV, MP3, or WAV Files",
+    "targetFormat": "EBU R128 Normalized Audio (-14 / -16 / -23 / -11 LUFS) with True-Peak Safety"
+  },
+  {
+    "path": "/guides/nudge-and-sync-video-audio-clips-frame-by-frame",
+    "routeType": "guides",
+    "slug": "nudge-and-sync-video-audio-clips-frame-by-frame",
+    "title": "Nudge & Sync Video & Audio Clips Frame-by-Frame in Browser (Shortcuts) | ClipSafe",
+    "description": "Align multi-track video and audio clips with frame-accurate keyboard nudge shortcuts (Shift+, / Shift+. for ±1 frame, Alt+, / Alt+. for ±1s), track locks, and single-step undo—100% private.",
+    "h1": "Nudge & Sync Video and Audio Clips Frame-by-Frame in Your Browser",
+    "subtitle": "Fine-tune lip sync, B-roll timing, and sound effects with Shift+, / Shift+. (±1 frame) and Alt+, / Alt+. (±1 second) multi-clip nudging plus one-click Clear All Solos & Unmute All Tracks.",
+    "sourceFormat": "Multi-Track Video, Voiceover, Sound Effects & Overlay Clips",
+    "targetFormat": "Frame-Accurate Synchronized Timeline & Exported Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-ogg-or-flac-audio-and-video-locally-in-browser",
+    "routeType": "guides",
+    "slug": "convert-ogg-or-flac-audio-and-video-locally-in-browser",
+    "title": "Convert OGG or FLAC Audio & Video Locally in Browser (Free, No Upload) | ClipSafe",
+    "description": "Convert OGG, Opus, and lossless FLAC audio or OGV/WebM video files to universal MP3, WAV, or H.264 MP4 directly in your browser using FFmpeg.wasm with zero cloud uploads.",
+    "h1": "Convert OGG or FLAC Audio & Video Locally in Your Browser",
+    "subtitle": "Transcode OGG Vorbis, FLAC lossless audio, or OGV video into universal MP3, 48 kHz WAV, or H.264 MP4 completely offline with zero file-size upload limits.",
+    "sourceFormat": "OGG (Vorbis / Opus), FLAC Lossless Audio, or OGV Video Files",
+    "targetFormat": "Universal MP3 (128k–320k), Lossless WAV, M4A, or H.264 MP4"
   }
 ]

@@ -261,6 +261,8 @@ interface EditorState {
   setTrackVolume: (trackId: string, volume: number) => void;
   toggleTrackMute: (id: string) => void;
   toggleTrackSolo: (id: string) => void;
+  clearAllTrackSolos: () => number;
+  unmuteAllTracks: () => number;
   toggleTrackLock: (id: string) => void;
   toggleTrackVisibility: (id: string) => void;
   addClip: (clip: Clip) => void;
@@ -280,6 +282,7 @@ interface EditorState {
   trimClipStartToPlayhead: (clipId?: string, ripple?: boolean) => boolean;
   trimClipEndToPlayhead: (clipId?: string, ripple?: boolean) => boolean;
   nudgeClip: (id: string, deltaSeconds: number) => void;
+  nudgeSelectedClips: (deltaSeconds: number) => number;
   trimClipEdge: (id: string, edge: 'left' | 'right', deltaSeconds: number) => void;
   moveClipToAdjacentTrack: (id: string, direction: 'up' | 'down') => void;
   selectAdjacentClip: (direction: 'prev' | 'next') => void;
@@ -860,6 +863,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   toggleTrackSolo: (id) => set((s) => ({
     tracks: s.tracks.map((t) => (t.id === id ? { ...t, solo: !t.solo } : t)),
   })),
+
+  clearAllTrackSolos: () => {
+    const s = get();
+    const soloedCount = s.tracks.filter((t) => t.solo).length;
+    if (soloedCount === 0) return 0;
+    s.pushHistory('Clear all track solos');
+    set((st) => ({
+      tracks: st.tracks.map((t) => (t.solo ? { ...t, solo: false } : t)),
+      liveAnnouncement: `Cleared solo on ${soloedCount} ${soloedCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return soloedCount;
+  },
+
+  unmuteAllTracks: () => {
+    const s = get();
+    const mutedCount = s.tracks.filter((t) => t.muted).length;
+    if (mutedCount === 0) return 0;
+    s.pushHistory('Unmute all tracks');
+    set((st) => ({
+      tracks: st.tracks.map((t) => (t.muted ? { ...t, muted: false } : t)),
+      liveAnnouncement: `Unmuted ${mutedCount} ${mutedCount === 1 ? 'track' : 'tracks'}`,
+    }));
+    return mutedCount;
+  },
 
   toggleTrackLock: (id) => set((s) => ({
     tracks: s.tracks.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)),
@@ -1443,6 +1470,51 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       duration: Math.max(st.duration, newStart + clip.duration + 10),
       liveAnnouncement: `Moved ${clip.label} to ${newStart.toFixed(2)}s`,
     }));
+  },
+
+  nudgeSelectedClips: (deltaSeconds) => {
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds === 0) return 0;
+    const s = get();
+    if (s.selection.length === 0) return 0;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const roundTime = (value: number) => Math.round(value * 1000) / 1000;
+    const updates = new Map<string, number>();
+
+    for (const clipId of new Set(s.selection)) {
+      const clip = s.clips[clipId];
+      if (!clip || lockedTrackIds.has(clip.trackId)) continue;
+      const nextStart = Math.max(0, roundTime(clip.startOnTimeline + deltaSeconds));
+      if (Math.abs(nextStart - clip.startOnTimeline) > 1e-6) {
+        updates.set(clipId, nextStart);
+      }
+    }
+
+    if (updates.size === 0) return 0;
+
+    s.pushHistory('Nudge selected clips');
+    set((st) => {
+      const clipMap = new Map<string, Clip>(Object.entries(st.clips));
+      let maxClipEnd = 0;
+      for (const [clipId, clip] of clipMap.entries()) {
+        const nextStart = updates.get(clipId);
+        if (nextStart !== undefined) {
+          const updated: Clip = { ...clip, startOnTimeline: nextStart };
+          clipMap.set(clipId, updated);
+          maxClipEnd = Math.max(maxClipEnd, updated.startOnTimeline + updated.duration);
+        } else {
+          maxClipEnd = Math.max(maxClipEnd, clip.startOnTimeline + clip.duration);
+        }
+      }
+      const movedCount = updates.size;
+      const direction = deltaSeconds >= 0 ? 'forward' : 'backward';
+      return {
+        clips: Object.fromEntries(clipMap),
+        duration: Math.max(30, maxClipEnd + 10),
+        liveAnnouncement: `Nudged ${movedCount} ${movedCount === 1 ? 'clip' : 'clips'} ${direction} by ${Math.abs(deltaSeconds).toFixed(2)}s`,
+      };
+    });
+
+    return updates.size;
   },
 
   trimClipEdge: (id, edge, deltaSeconds) => {

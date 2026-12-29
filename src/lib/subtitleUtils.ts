@@ -186,3 +186,44 @@ export function groupActiveCaptionWords(
 
   return groups;
 }
+
+/**
+ * Serialize active caption segments into standard SubRip (.srt) format.
+ */
+export function serializeCaptionsToSRT(
+  segments: CaptionSegment[],
+  options?: GroupCaptionWordsOptions,
+): string {
+  const groups = groupActiveCaptionWords(segments, options);
+  if (groups.length === 0) return '';
+
+  return groups
+    .map((group, idx) => {
+      const start = formatSRTTime(group[0].start);
+      const end = formatSRTTime(group[group.length - 1].end);
+      const text = group.map((w) => w.text).join(' ');
+      return `${idx + 1}\n${start} --> ${end}\n${text}\n`;
+    })
+    .join('\n');
+}
+
+/**
+ * Serialize active caption segments into standard WebVTT (.vtt) format.
+ */
+export function serializeCaptionsToVTT(
+  segments: CaptionSegment[],
+  options?: GroupCaptionWordsOptions,
+): string {
+  const groups = groupActiveCaptionWords(segments, options);
+  if (groups.length === 0) return '';
+
+  const cues: string[] = ['WEBVTT\n'];
+  for (const group of groups) {
+    const start = formatVTTTime(group[0].start);
+    const end = formatVTTTime(group[group.length - 1].end);
+    const text = group.map((w) => w.text).join(' ');
+    cues.push(`${start} --> ${end}\n${text}\n`);
+  }
+
+  return cues.join('\n');
+}
