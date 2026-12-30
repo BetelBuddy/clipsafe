@@ -851,6 +851,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Yellow Pop Shorts', values: { color: 'yellow', position: 'bottom-center', size: 54, borderw: 4, crf: 18 } },
+      { label: 'Neon Cyan Callout', values: { color: 'cyan', position: 'center', size: 60, borderw: 3, crf: 20 } },
+      { label: 'Broadcast White', values: { color: 'white', position: 'bottom-center', size: 42, borderw: 2, crf: 18 } },
+      { label: 'Alert Red Banner', values: { color: 'red', position: 'top-center', size: 50, borderw: 4, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 10));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const colorLabels: ReadonlyMap<string, string> = new Map([
+        ['white', 'White'],
+        ['yellow', 'Yellow'],
+        ['cyan', 'Cyan'],
+        ['red', 'Red'],
+        ['0x00FF66', 'Lime Green'],
+        ['0xFF8800', 'Orange'],
+        ['magenta', 'Magenta'],
+        ['black', 'Black'],
+      ]);
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const colorLabel = colorLabels.get(String(p.color)) ?? 'Yellow';
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      return `${colorLabel} · ${posLabel} · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -884,6 +917,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Subtitle', values: { size: 32, position: 'bottom-center', color: '#ffffff', borderw: 2, crf: 20 } },
+      { label: 'Standard Social', values: { size: 56, position: 'bottom-center', color: '#ffffff', borderw: 3, crf: 20 } },
+      { label: 'Big Impact Hook', values: { size: 96, position: 'center', color: '#fde047', borderw: 5, crf: 18 } },
+      { label: 'Giant Poster Title', values: { size: 136, position: 'center', color: '#ffffff', borderw: 6, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 64, 16, 160));
+      const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const tierKey = sz >= 112 ? 'poster' : sz >= 72 ? 'headline' : sz >= 44 ? 'social' : 'subtitle';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['subtitle', 'Subtitle'],
+        ['social', 'Social'],
+        ['headline', 'Headline'],
+        ['poster', 'Poster'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = tierLabels.get(tierKey) ?? 'Social';
+      return `${sz}px (${tierLabel}) · ${posLabel} · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),

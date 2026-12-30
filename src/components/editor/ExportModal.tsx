@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
+import { useEditorStore, isMediaFileOffline, type Clip } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
@@ -54,6 +54,13 @@ import {
   exportMarkerCueSheetMarkdown,
   type TimecodeRateId,
 } from '@/lib/timecodeEngine';
+import {
+  serializeProjectBackup,
+  validateAndMigrateProjectBackup,
+  summarizeProjectBackup,
+  type ProjectBackupEnvelope,
+  type ProjectBackupUiSummary,
+} from '@/lib/projectBackupSchema';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -115,6 +122,12 @@ export function ExportModal({ onClose }: Props) {
   const [chaptersStatus, setChaptersStatus] = useState('');
   const [selectedTimecodeRate, setSelectedTimecodeRate] = useState<TimecodeRateId>('30');
   const [cueSheetActionStatus, setCueSheetActionStatus] = useState('');
+  const [showBackupValidator, setShowBackupValidator] = useState(false);
+  const [backupJsonInput, setBackupJsonInput] = useState('');
+  const [validatedBackup, setValidatedBackup] = useState<ProjectBackupEnvelope | null>(null);
+  const [validatedBackupSummary, setValidatedBackupSummary] = useState<ProjectBackupUiSummary | null>(null);
+  const [backupStatus, setBackupStatus] = useState('');
+  const [backupErrors, setBackupErrors] = useState<readonly string[]>([]);
   const [renderQueue, setRenderQueue] = useState<readonly RenderQueueJob[]>([]);
   const renderQueueSeqRef = useRef(0);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
@@ -475,6 +488,121 @@ export function ExportModal({ onClose }: Props) {
     const msg = `Exported ${formatLabel} cue sheet (${safeName}.${ext}) at ${rateLabel} · ${formattedDurationTimecode} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}.`;
     setCueSheetActionStatus(msg);
     toast.success(`Downloaded ${safeName}.${ext}`);
+  };
+
+  const handleExportBackupJson = () => {
+    const [resW, resH] = effectiveResolution.split('x').map(Number);
+    const json = serializeProjectBackup({
+      name: projectName || 'ClipSafe Project',
+      fps: projectFps || fps || 30,
+      width: Number.isFinite(resW) && resW > 0 ? resW : 1920,
+      height: Number.isFinite(resH) && resH > 0 ? resH : 1080,
+      durationSec: effectiveExportDuration,
+      tracks,
+      clips: clipList,
+      markers: chapters,
+    });
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setBackupStatus('Unable to prepare project backup JSON download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-project').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.backup.json`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const msg = `Exported v2 backup (${safeName}.backup.json) · ${clipList.length} ${clipList.length === 1 ? 'clip' : 'clips'} · ${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}.`;
+    setBackupErrors([]);
+    setBackupStatus(msg);
+    toast.success(`Downloaded ${safeName}.backup.json`);
+  };
+
+  const handleValidateBackupJson = () => {
+    const result = validateAndMigrateProjectBackup(backupJsonInput);
+    if (!result.ok) {
+      setValidatedBackup(null);
+      setValidatedBackupSummary(null);
+      setBackupErrors(result.errors);
+      setBackupStatus(`Validation failed: ${result.errors[0]}`);
+      return;
+    }
+    const uiSummary = summarizeProjectBackup(result.backup, result.migratedFromVersion);
+    setValidatedBackup(result.backup);
+    setValidatedBackupSummary(uiSummary);
+    setBackupErrors([]);
+    const warnSuffix =
+      result.warnings.length > 0
+        ? ` (${result.warnings.length} ${result.warnings.length === 1 ? 'warning' : 'warnings'})`
+        : '';
+    setBackupStatus(`Valid backup — ${uiSummary.headline}${warnSuffix}`);
+  };
+
+  const handleApplyValidatedBackup = () => {
+    if (!validatedBackup) return;
+    const { project } = validatedBackup;
+    const storeState = useEditorStore.getState();
+    storeState.pushHistory?.('Restore project backup');
+
+    const restoredTracks = project.tracks.map((t) => ({
+      id: t.id,
+      type: t.type,
+      label: t.label,
+      muted: t.muted,
+      solo: t.solo,
+      locked: t.locked,
+      visible: t.visible,
+      height: t.height,
+      volume: t.volume,
+    }));
+
+    const restoredClipsEntries: Array<[string, Clip]> = project.clips.map((c) => [
+      c.id,
+      {
+        id: c.id,
+        trackId: c.trackId,
+        type: c.type,
+        sourceFileId: c.sourceFileId,
+        sourceFileName: c.sourceFileName,
+        startOnTimeline: c.start,
+        trimStart: c.trimStart,
+        trimEnd: c.trimEnd,
+        duration: c.duration,
+        filters: [],
+        color: c.color,
+        disabled: c.disabled,
+        label: c.label,
+        opacity: c.opacity,
+        volume: c.volume,
+        muted: c.muted,
+        speed: c.speed,
+      },
+    ]);
+
+    const restoredChapters = project.markers.map((m) => ({
+      id: m.id,
+      time: m.time,
+      label: m.label,
+      color: m.color,
+    }));
+
+    useEditorStore.setState({
+      projectName: project.name,
+      fps: project.fps,
+      tracks: restoredTracks,
+      clips: Object.fromEntries(restoredClipsEntries),
+      chapters: restoredChapters,
+      duration: project.durationSec,
+      liveAnnouncement: `Restored project backup "${project.name}".`,
+    });
+
+    const msg = `Imported backup "${project.name}" (${project.clips.length} clips · ${project.tracks.length} tracks · ${project.markers.length} markers).`;
+    setBackupStatus(msg);
+    toast.success(msg);
   };
 
   const handleAddPresetToQueue = () => {
@@ -1178,6 +1306,113 @@ export function ExportModal({ onClose }: Props) {
           >
             {cueSheetActionStatus ||
               `Duration ${formattedDurationTimecode} (${activeTimecodePreset?.label ?? selectedTimecodeRate}) · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
+          </p>
+        </div>
+
+        {/* Project Backup JSON Export / Validate & Import */}
+        <div
+          data-testid="project-backup-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-3xs font-semibold uppercase text-muted-foreground">
+                Project Backup JSON
+              </span>
+              {validatedBackupSummary && (
+                <Badge
+                  variant="secondary"
+                  data-testid="project-backup-badge"
+                  className="text-3xs"
+                >
+                  {validatedBackupSummary.migrationBadge ?? validatedBackupSummary.versionBadge}
+                </Badge>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-expanded={showBackupValidator}
+              data-testid="toggle-backup-validator"
+              onClick={() => setShowBackupValidator((prev) => !prev)}
+              className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+            >
+              {showBackupValidator ? 'Hide validator' : 'Validate / Import JSON'}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-backup-json"
+              aria-label="Export project backup as JSON"
+              onClick={handleExportBackupJson}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Backup (.json)
+            </Button>
+          </div>
+          {showBackupValidator && (
+            <div className="space-y-1.5 pt-1">
+              <textarea
+                aria-label="Project backup JSON payload"
+                data-testid="backup-json-input"
+                value={backupJsonInput}
+                onChange={(e) => {
+                  setBackupJsonInput(e.target.value);
+                  setValidatedBackup(null);
+                  setValidatedBackupSummary(null);
+                  setBackupErrors([]);
+                }}
+                rows={3}
+                placeholder='Paste ClipSafe v1 or v2 project backup JSON...'
+                className="w-full rounded border border-border bg-background px-2 py-1 text-3xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="validate-backup-json"
+                  onClick={handleValidateBackupJson}
+                  className="h-7 min-h-[24px] px-2 text-xs"
+                >
+                  Validate &amp; Migrate JSON
+                </Button>
+                {validatedBackup && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="import-backup-json"
+                    onClick={handleApplyValidatedBackup}
+                    className="h-7 min-h-[24px] px-2 text-xs"
+                  >
+                    Restore Validated Backup
+                  </Button>
+                )}
+              </div>
+              {backupErrors.length > 0 && (
+                <ul
+                  role="alert"
+                  data-testid="project-backup-errors"
+                  className="space-y-0.5 text-3xs text-destructive bg-destructive/10 rounded px-2 py-1"
+                >
+                  {backupErrors.map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="project-backup-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {backupStatus ||
+              `Schema v2 · ${clipList.length} ${clipList.length === 1 ? 'clip' : 'clips'} · ${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
           </p>
         </div>
 
