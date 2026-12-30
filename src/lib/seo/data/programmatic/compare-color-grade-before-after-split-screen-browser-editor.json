@@ -1,0 +1,73 @@
+{
+  "path": "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+  "routeType": "guides",
+  "slug": "compare-color-grade-before-after-split-screen-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Color Look & Split-Screen Editor",
+  "secondaryCtaPath": "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+  "secondaryCtaLabel": "Read 3D LUT & Video Scopes Guide",
+  "title": "Compare Color Grade Before & After Split-Screen in Browser Editor | ClipSafe",
+  "description": "Preview Cinema Teal & Orange, Documentary Natural, Noir Monochrome, and Rec.709 Neutral color looks with an interactive before/after split-screen wipe directly in your browser—zero uploads.",
+  "h1": "Compare Color Grades With Before / After Split-Screen Privately in Your Browser",
+  "subtitle": "Audition curated film look presets side-by-side against your original ungraded footage using CSS inset split-screen wiping and live Video Scopes inside ClipSafe's Pro-NLE Editor.",
+  "directAnswer": "Open the Video Scopes panel inside ClipSafe's Pro-NLE Editor (/editor) to access Look Presets & Before/After Split. Pick from four curated looks—Rec.709 Neutral, Cinema Teal & Orange, Documentary Natural, or Noir Monochrome—and toggle Before / After Split to compare your ungraded source against the graded image with live Waveform and Vectorscope readouts, 100% locally with zero uploads.",
+  "sourceFormat": "Ungraded Local Video Footage (MP4, MOV, WebM, MKV, Log/Rec.709)",
+  "targetFormat": "Graded Video Preview & Export With Before/After Split-Screen Verification (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "A/B Grade Verification",
+      "from": "Toggling effects on and off repeatedly while trying to remember skin tone and highlight shifts",
+      "to": "Instant Before / After Split wipe showing ungraded and graded frames simultaneously"
+    },
+    {
+      "aspect": "Look Consistency",
+      "from": "Manually tweaking brightness, contrast, saturation, and hue sliders from scratch on every clip",
+      "to": "Curated Rec.709 Neutral, Cinema Teal & Orange, Documentary Natural, and Noir Monochrome presets with smooth intensity interpolation"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte camera originals to cloud grading tools",
+      "to": "100% browser-local GPU/CSS preview and FFmpeg.wasm rendering with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Always verify skin tones on the Vectorscope while toggling Before / After Split so heavy teal-and-orange grades do not push faces off the skin-tone line.",
+    "Disable Before / After Split or check your final full-frame look before exporting so you judge edge vignettes and highlight rolloff accurately.",
+    "Keep intensity balanced (50%–80%) on documentary interviews to avoid crushing shadow detail."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes in ClipSafe Editor",
+      "text": "Launch ClipSafe's Pro-NLE Editor (/editor), load your clip on the timeline, and open the lazy-loaded Video Scopes panel."
+    },
+    {
+      "name": "Select a curated Color Look preset",
+      "text": "Choose Rec.709 Neutral, Cinema Teal & Orange, Documentary Natural, or Noir Monochrome in the Look Presets & Before/After Split section."
+    },
+    {
+      "name": "Toggle Before / After Split and inspect scopes",
+      "text": "Click Before / After Split to wipe between original and graded footage while checking Waveform luma levels and the live status readout."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the Before / After Split wipe get burned into my exported video?",
+      "answer": "No. The split-screen comparison is a non-destructive preview aid inside Video Scopes so you can judge your grade accurately without affecting the exported frame."
+    },
+    {
+      "question": "How does ClipSafe interpolate color look intensity?",
+      "answer": "ClipSafe's pure colorLookPresets engine clamps intensity to [0, 1] and linearly blends brightness, contrast, saturation, sepia, and hue rotation from Rec.709 Neutral."
+    },
+    {
+      "question": "Are my raw camera clips uploaded when using Color Look Presets?",
+      "answer": "Never. All preview compositing, scopes analysis, and video encoding happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+    "/guides/color-grade-video-in-browser-free",
+    "/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload"
+  ]
+}

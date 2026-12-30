@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 436 static SEO/AEO routes (203 tools across 15 categories + 224 local workflow guides)
+Prerendered Coverage: 532 static SEO/AEO routes (203 tools across 15 categories + 320 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1030,6 +1030,390 @@ Open ClipSafe's Halftone Print tool (/app/halftone), drop in your video, pick on
 ### Dynamic Subject Zoom & Talking-Head Punch-In Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/dynamic-subject-zoom-punch-in-video-online-privately
 Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop in your video, pick one of 4 one-click presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—verify the live zoom factor and X/Y anchor readout, and export locally via FFmpeg.wasm Lanczos scaling with zero uploads.
+
+### Select Clips With Audio & Non-Solo Track Clips in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/select-clips-with-audio-and-non-solo-tracks-browser-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Select Clips With Audio (N) or Select Non-Solo Track Clips (N). Both actions run deterministically in track, start-time, and clip-ID order, skip locked tracks, preserve your undo stack, and announce the selected count via a polite live region.
+
+### Delete Long Clips (≥10s) in Your Browser Video Editor in One Undoable Click
+URL: https://clipsafe-edit.vercel.app/guides/delete-long-clips-over-10-seconds-browser-video-editor
+Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Long Clips (≥10s) (N). ClipSafe removes all unlocked clips with duration ≥ 10 seconds, skips locked tracks, cleans removed IDs from selection, recalculates project duration, and pushes one single undoable history snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.
+
+### Add a Blurred Background Fill to Vertical or Landscape Video — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-blurred-background-fill-vertical-to-landscape-video-privately
+Open ClipSafe's Blurred Background Fill tool (/app/blur-background), drop your video, pick one of 4 curated presets (YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad), verify the live canvas and blur readout, and export locally via FFmpeg.wasm with zero uploads or watermarks.
+
+### Center Aspect Crop Video to 9:16, 1:1, or 4:5 Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/center-aspect-crop-video-9-16-1-1-4-5-online-privately
+Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video, choose one of 4 curated aspect-ratio presets (TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject), adjust the horizontal focus slider if your subject is off-center, and export locally via FFmpeg.wasm with zero uploads.
+
+### Export FCPXML, CMX 3600 EDL & OpenTimelineIO (.otio) Directly From Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-fcpxml-edl-otio-browser-video-editor-fcp-davinci-resolve
+Open ClipSafe's Pro-NLE Video Editor (/editor), open the Editor Tools overflow menu, and choose Export FCPXML (.fcpxml) for Final Cut Pro X / DaVinci Resolve, Export EDL (.edl) for universal CMX 3600 conform, or Export OTIO (.otio) for OpenTimelineIO pipelines. Every file is generated locally in milliseconds with exact rational frame timings, SMPTE timecodes, and strictly escaped XML/JSON.
+
+### Hardware-Accelerated WebCodecs Video Export in Your Browser — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/hardware-accelerated-webcodecs-video-export-browser-privately
+Open ClipSafe's Pro-NLE Video Editor (/editor), finish your edit, and click Export. On browsers with WebCodecs support (Chrome, Edge, Safari 16.4+), ClipSafe detects hardware H.264/VP9/AV1 encoders automatically and renders via Mediabunny + WebCodecs at near-native GPU speed—while automatically falling back to FFmpeg.wasm for unsupported codecs or browsers, always 100% locally with zero uploads.
+
+### Use 4K Proxy Media & a Virtualized Timeline for Giant Video Projects in Browser
+URL: https://clipsafe-edit.vercel.app/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects
+Open ClipSafe's Pro-NLE Editor (/editor) and import your 4K footage. ClipSafe automatically virtualizes your timeline so only visible clips and SMPTE ruler ticks render in the DOM, caches filmstrip thumbnails in a bounded 240-entry LRU cache, and lets you toggle Proxy Mode in the Studio Workspace bar for effortless 540p/720p scrubbing while exports always render from your full-resolution Original masters.
+
+### Grade Video With 3D .cube LUTs, Broadcast Scopes & LUFS Meters in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser
+Open ClipSafe's Pro-NLE Editor (/editor) and switch to the Color workspace preset (or click Scopes and Meter in the Studio Workspace bar). ClipSafe renders live Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope scopes with crushed-black and clipped-highlight readouts, evaluates Adobe .cube 3D LUTs via WebGL2 TEXTURE_3D (with automatic 2D Canvas fallback), and displays stereo dBFS/LUFS loudness meters with 0 dBFS clipping alerts—100% locally.
+
+### Sync Multi-Cam Video by Audio Waveform in Your Browser — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/sync-multicam-video-audio-waveform-browser-privately
+Import your camera angles into ClipSafe's Pro-NLE Video Editor (/editor), select two or more unlocked clips on the timeline, open the Editor Tools overflow menu, and click Sync Multi-Cam Angles. ClipSafe computes audio onset envelopes locally, estimates sub-frame time offsets via normalized cross-correlation, and aligns every angle relative to the master angle in a single undoable step.
+
+### Pro 3-Point Editing (In/Out, Lift & Extract) in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/three-point-editing-in-out-lift-extract-browser-video-editor
+In ClipSafe's Pro-NLE Video Editor (/editor), press I to mark an In point and O to mark an Out point (or Alt+X to clear). Press semicolon (;) to Lift the marked range without shifting downstream clips, or press apostrophe (') to Extract the range and ripple-close the gap across all unlocked tracks in a single undoable step.
+
+### Auto-Duck Music Under Dialogue With 3-Band EQ & Compressor in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately
+Open ClipSafe's Pro-NLE Video Editor (/editor), click Mixer in the Studio Workspace header (or switch to the Audio workspace preset), select your voice track to apply Broadcast Voice or Podcast Warm, then select your music track and click Auto-Duck Music. All 3-band EQ, soft-knee compression, noise gating, auto-ducking, and -1.0 dBFS brickwall limiting run locally in your browser.
+
+### Animate Smooth Cubic-Bezier Keyframes in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload
+Select a clip in ClipSafe's Pro-NLE Video Editor (/editor), click Curves in the Studio Workspace header to open the lazy Keyframe Bezier Curve Editor, choose an animated property (Opacity, Scale, Position X/Y, Rotation, or Volume), add keyframes at the playhead, and click Linear, Ease In, Ease Out, Ease In-Out, or Hold to shape the motion curve locally.
+
+### Create Smooth Speed Ramps & Slow-Motion Curves in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately
+Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), open the overflow menu to apply a curated Hero Slow-Mo speed ramp or custom retiming curve, and ClipSafe numerically integrates the smoothstep speed curve locally to calculate exact source timestamps and retimed clip duration in a single undoable step.
+
+### Pin Text & Callouts to Moving Objects With Local Browser Motion Tracking
+URL: https://clipsafe-edit.vercel.app/guides/motion-tracking-pin-text-moving-object-browser-no-upload
+Use ClipSafe's local motion tracking engine in /editor to define a high-contrast tracking box around a moving subject, track its patch across frames with fast browser-side SAD luma block matching, and apply the generated centered normalized positionX/positionY keyframes to any unlocked text or overlay clip in a single undoable snapshot.
+
+### Detect Scene Cuts & Auto-Split Video Clips Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/detect-scene-cuts-auto-split-video-clips-browser-privately
+Use ClipSafe's local scene-cut detection engine in /editor to compare adjacent frame RGB and luma histograms, suppress false micro-cuts with a configurable minimum scene duration, and split the selected unlocked clip across every detected shot boundary in a single undoable action.
+
+### Edit Video to Music Beats With Automatic Beat Markers in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edit-video-to-music-beats-auto-beat-markers-browser
+Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), click Add Beat Markers in the Toolbar overflow menu to detect audio peaks locally and drop timeline beat markers, then click Split Clip at Markers to cut your footage precisely on the beat in a single undoable step.
+
+### Remove Green Screen & Suppress Color Spill Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/chroma-key-green-screen-spill-suppression-browser-privately
+Open ClipSafe's Pro-NLE Video Editor (/editor), select your green-screen clip on an unlocked track, and choose Apply Studio Green Screen Key from the Toolbar overflow menu. ClipSafe computes BT.601 YCbCr chroma distance, smoothstep alpha mattes, and green/blue fringe spill suppression locally in your browser in a single undoable step.
+
+### Create Circle PiP, Split-Screen & Feathered Shape Masks in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor
+Select any clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Apply Circle PiP Mask from the Toolbar overflow menu (or configure ellipse, rectangle, split-left, and split-right SDF masks with adjustable feathering and inversion). All alpha matting runs locally in your browser with single-step Undo/Redo.
+
+### Smart Reframe 16:9 Widescreen Video to 9:16 Vertical Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload
+Select a video or image clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Smart Reframe 9:16 (Vertical) from the Toolbar overflow menu. ClipSafe's client-side Smart Reframe Engine clamps the vertical crop cleanly inside your source frame and writes smoothed positionX, positionY, and scale keyframes in a single undoable step.
+
+### Use Broadcast Safe-Area & TikTok/Reels/Shorts UI Guides in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor
+Click the Guides toggle pill in ClipSafe's Pro-NLE Studio workspace bar (/editor) to cycle through four non-exported SVG monitor overlays: 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok / Reels / Shorts UI Safe Zone, 4:5 Instagram Feed Safe Zone, and Rule of Thirds & Golden Ratio. Guides never pollute undo history and are never burned into exported videos.
+
+### Use Blade, Slip, Slide & Roll Timeline Trim Tools in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/blade-slip-slide-roll-trim-tools-browser-video-editor
+Press B for Blade, Y for Slip, U for Slide, or N for Roll inside ClipSafe's Pro-NLE Studio Timeline (/editor) to perform frame-accurate editorial trims directly with pointer clicks and drags. Every trim commits as a single-snapshot undoable edit, respects locked tracks, and runs 100% locally in your browser with zero uploads.
+
+### Edit Heavy 4K Video Smoothly With Local Proxy Media in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edit-4k-video-with-proxy-media-in-browser-privately
+Click the Proxy toggle in ClipSafe's Pro-NLE Studio workspace (/editor) to trigger deduplicated background proxy generation for your imported 4K clips. The Program Monitor seamlessly swaps to lightweight local proxy streams for responsive scrubbing and playback, while final exports always render from your full-resolution original files with zero cloud uploads.
+
+### Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS Masters in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser
+Open the Export dialog in ClipSafe's Pro-NLE Editor (/editor) and choose from four curated Broadcast & Social Delivery Presets: YouTube 4K 60fps (-14 LUFS, 45 Mbps MP4), TikTok / Reels 9:16 (-14 LUFS, 1080×1920 MP4), Broadcast 1080p24 (-23 LUFS, 25 Mbps MP4), or Podcast & Web 1080p (-16 LUFS, 8 Mbps WebM). Each preset immediately applies platform specs and displays a live estimated output file size.
+
+### Color Match Multi-Cam Footage & Grade SDR to HDR Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload
+Use ClipSafe's Color Match & Normalize (/app/color-match) and SDR to HDR Look (/app/sdr-to-hdr) tools to balance multi-camera footage or expand Rec.709 SDR highlights locally in your browser. Each tool provides four curated presets with polite live status readouts and processes MP4, MOV, and WebM files 100% on-device with zero cloud uploads.
+
+### Burn In Word-Highlight Karaoke Captions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/karaoke-word-highlight-captions-burn-in-browser-privately
+Open ClipSafe's Pro-NLE Editor (/editor) or standalone Karaoke Captions tool (/app/karaoke-captions), generate or import timed captions, and select a curated Burn-In Caption Style preset (Hormozi Bold Pop, Broadcast Lower Third, Minimal Cinema, or Neon Karaoke). ClipSafe highlights each spoken word synchronously on-device and burns captions cleanly into your export with zero uploads.
+
+### Check YouTube, EBU R128 & ATSC A/85 Loudness Compliance Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser
+Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and select your delivery standard: YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.0 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), or ATSC A/85 (-24 LUFS / -2.0 dBTP). ClipSafe evaluates integrated loudness and true-peak headroom locally and provides a 1-Click Normalize button that applies peak-protected gain with a single undoable step.
+
+### Fix Missing Media & Run Export Preflight Checks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-missing-media-relink-and-export-preflight-browser-editor
+Open Export in ClipSafe's Pro-NLE Editor (/editor) to inspect the live Export Preflight health badge and issue readout. ClipSafe flags blocking errors (empty timeline, missing/offline media) and non-blocking warnings (muted audio/video tracks, hidden video tracks, flash-frame gaps under 0.1s, invalid clip bounds) before you render, and matches replacement local files by normalized basename and duration proximity.
+
+### Create Smooth Speed Ramps & Local Motion Tracking Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-retime-speed-ramp-and-motion-tracking-browser-privately
+Open ClipSafe's Pro-NLE Editor (/editor), select a video clip, and apply a Speed Ramp preset (Hero Slow-Mo, Bullet Time, Montage Whip, or Ease-In Ramp) or run the Local Motion Tracker to generate normalized planar pinning keyframes for text overlays and privacy masks. All curve integration and tracking math runs locally in your browser with zero uploads.
+
+### Export YouTube Chapters, Podcast JSON & WebVTT Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately
+Press M on ClipSafe's Pro-NLE timeline (/editor) to drop named chapter markers, then open Export -> Chapters Export. ClipSafe automatically sorts markers ascending, prepends 00:00 Intro if missing, checks YouTube's >=3 chapters and >=10s spacing rules, and exports YouTube description lines, Podcasting 2.0 JSON (version 1.2.0), and WEBVTT chapter files locally with zero uploads.
+
+### Use Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/premiere-resolve-fcp-keyboard-shortcuts-browser-video-editor
+Open the Keyboard Shortcuts modal (?) in ClipSafe's Pro-NLE Editor (/editor) and select your preferred NLE Keymap Profile: ClipSafe Default (V/B/R/N/Y/U), Premiere Pro (V Select, C Razor, B Ripple, N Rolling), DaVinci Resolve (A Select, B Blade, T Trim, Ctrl+B Split), or Final Cut Pro (A Select, B Blade, T Trim, P Position, R Range). Your selection persists locally in localStorage.
+
+### Plan a Multi-Format Batch Render Queue Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/batch-render-queue-multi-format-video-export-browser-privately
+Open Export in ClipSafe's Pro-NLE Editor (/editor), pick a Broadcast or Social Delivery Preset, and click Add Preset to Queue inside the Batch Render Queue planner. ClipSafe generates a sanitized lowercase output filename (e.g., my-project-youtube-4k60.mp4), estimates output file size in MB, compares WebCodecs hardware vs FFmpeg.wasm render time, and tracks total queue size and duration 100% locally.
+
+### Add Text & Timestamp Overlays to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-text-and-timestamp-overlays-to-video-browser-no-upload
+Open ClipSafe's Text Overlay (/app/text-overlay) or Timestamp Overlay (/app/timestamp) tool, drop your local MP4, MOV, or WebM clip, pick one of four curated presets (such as Lower Third, Bold Center, Broadcast SMPTE, or Dashcam Stamp), adjust text or position if needed, and render 100% locally via FFmpeg.wasm with zero uploads and no watermarks.
+
+### Export YouTube, Podcast 2.0 & WebVTT Chapters Directly From Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/export-youtube-podcast-webvtt-chapters-browser-video-editor
+In ClipSafe's Pro-NLE Editor (/editor), press M at key edit points to add chapter markers, then open Export and select the Chapter Markers Exporter. ClipSafe validates YouTube's 00:00 start rule and 10-second minimum spacing, builds copy-ready YouTube description timestamps, and downloads standards-compliant Podcasting 2.0 JSON (.chapters.json) or WebVTT (.chapters.vtt) sidecar files without uploading your video.
+
+### Customize Premiere Pro, DaVinci Resolve & Final Cut Pro Shortcuts in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/customize-premiere-resolve-fcp-keyboard-shortcuts-browser-editor
+Press ? inside ClipSafe's Pro-NLE Editor (/editor) to open the Keyboard Shortcuts modal and switch between ClipSafe Default, Adobe Premiere Pro, DaVinci Resolve, and Final Cut Pro profiles. ClipSafe immediately remaps tool modes (such as C for Premiere Razor or A for Final Cut Select), updates shortcut labels across the modal, and persists your choice in localStorage with zero accounts.
+
+### Save Project Snapshots & Compare Timeline Diffs Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/version-project-snapshots-and-timeline-diff-browser-video-editor
+Open the Toolbar Overflow Menu in ClipSafe's Pro-NLE Editor (/editor) and click Save Project Snapshot. ClipSafe captures an immutable, schema-validated snapshot of your tracks, clips, and duration in localStorage (up to 20 rolling snapshots) and immediately computes a concise diff against your previous snapshot showing added, removed, and moved/resized clips plus track and duration deltas.
+
+### Route Audio Stems & Dialogue / Music / SFX Submix Buses Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser-editor
+Open the Audio Mixer inside ClipSafe's Pro-NLE Editor (/editor) to access the Submix Buses & Stems panel. ClipSafe organizes your audio-capable tracks into Dialogue, Music, and SFX submix buses with Solo (S) and Mute (M) toggles, honors solo precedence and master mute in effective linear gain calculations, and updates a live stem export summary showing active stem roles—100% locally with zero uploads.
+
+### Compare Color Grades With Before / After Split-Screen Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/compare-color-grade-before-after-split-screen-browser-editor
+Open the Video Scopes panel inside ClipSafe's Pro-NLE Editor (/editor) to access Look Presets & Before/After Split. Pick from four curated looks—Rec.709 Neutral, Cinema Teal & Orange, Documentary Natural, or Noir Monochrome—and toggle Before / After Split to compare your ungraded source against the graded image with live Waveform and Vectorscope readouts, 100% locally with zero uploads.
+
+### Validate & Auto-Fix SRT and WebVTT Subtitle Timing Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately
+Open the Caption Style panel inside ClipSafe's Pro-NLE Editor (/editor) to access Subtitle QC & Auto-Timing. ClipSafe validates every cue for invalid ranges, overlapping timestamps, reading speed above 20 CPS, lines longer than 42 characters, and micro-durations under 0.7 seconds—then lets you repair overlaps and minimum durations in one click and export clean SRT or WebVTT files 100% locally with zero uploads.
+
+### Create Broadcast Lower-Thirds & Scrolling End Credits Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-broadcast-lower-thirds-and-scrolling-credits-browser
+Open ClipSafe's Lower Third tool (/app/lower-third) or Scrolling Text tool (/app/scrolling-text) to apply broadcast-ready titles without uploading your footage. Pick from curated presets—such as Broadcast News, Documentary Minimal, Corporate Speaker, or Social Creator for lower-thirds, and Cinema End Credits, News Ticker Crawl, Fast Social Crawl, or Subtle Disclaimer for scrolling text—then render directly in your browser via FFmpeg.wasm.
+
+### Build Validated YouTube Chapter Timestamps & Podcast Chapters Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/build-youtube-chapter-timestamps-and-podcast-chapters-browser
+Open ClipSafe's Pro-NLE Editor (/editor), press M to drop named chapter markers along your timeline, and open Export Project to access the Chapter Exporter. ClipSafe automatically validates YouTube's 00:00 first-chapter and 10-second minimum spacing rules, then generates copy-ready YouTube description timestamps, Podcasting 2.0 JSON (version 1.2.0), and HTML5 WebVTT chapter tracks 100% locally with zero uploads.
+
+### Close Timeline Gaps and Remove Flash Frames Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor
+Open the overflow menu in ClipSafe's Pro-NLE Editor (/editor) and scroll to Timeline Gap & Flash-Frame Cleaner. ClipSafe automatically detects silent gaps (>= 1ms), micro-gaps (< 100ms), and accidental flash-frame slivers (<= 0.1s, roughly 1–3 frames at 30fps), then lets you click Close All Gaps or Remove Flash Frames & Close Gaps in one undoable history snapshot while preserving locked tracks—100% locally with zero uploads.
+
+### Apply Equal-Power Audio Crossfades and Film Dissolves Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser
+Open the toolbar overflow menu in ClipSafe's Pro-NLE Editor (/editor) and use Transition & Crossfade Presets. Choose Film Dissolve (0.75s S-curve), Constant-Power Audio (0.5s equal-power cos/sin curve with zero mid-fade loudness dip), Dip to Black (1.0s), or Fast Cut Blend (0.2s linear), verify the live adjacent-cut count, and click Apply to Adjacent Cuts to update every eligible unlocked cut in one undoable snapshot—100% locally with zero uploads.
+
+### Add Animated Video Progress Bars and Fade-In Captions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-animated-video-progress-bar-and-caption-fade-in-browser
+Use ClipSafe's standalone Progress Bar (/app/progress-bar) and Caption Fade-In (/app/caption-fade-in) tools to stamp animated progress bars and smooth fade-in captions onto any MP4, MOV, or WebM video without uploading a single byte. Each tool includes 4 curated one-click presets, a live status readout showing exact pixel height, edge placement, timing, and CRF quality, and full FFmpeg.wasm local rendering.
+
+### Build a Complete Pro Video Edit With a Zero-Upload WebCodecs Browser NLE
+URL: https://clipsafe-edit.vercel.app/guides/build-pro-video-edit-with-zero-upload-webcodecs-browser-nle
+Launch ClipSafe's Pro-NLE Editor (/editor) to assemble, polish, and export broadcast-ready multi-track videos with zero cloud uploads. Import local media with automatic 4K proxy support, cut with Blade/Ripple/Roll/Slip/Slide tools, clean gaps and flash frames in one click, batch-apply equal-power crossfades, grade with 3D LUTs and live Video Scopes, validate Whisper SRT/VTT captions, and export via hardware-accelerated WebCodecs or FFmpeg.wasm directly to your disk.
+
+### Organize Media Bin Smart Folders and Remove Unused Assets Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/organize-media-bin-smart-folders-and-remove-unused-assets-browser
+Open ClipSafe's Pro-NLE Editor (/editor) and use Media Bin Smart Folders and Color Tags to filter assets across All, Video, Audio, Images, Used, Unused, and High-Res (1080p+) smart bins. Open the toolbar overflow menu's Media Bin Smart Cleanup panel to review live used-vs-unused counts and unused duration, then click Clean Up Unused Assets to remove unreferenced files in a single undoable snapshot—100% locally with zero uploads.
+
+### Detect and Jump Audio Silence With Waveform Peaks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser
+Open the lazy-loaded Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and use the Silence Detector & Jump panel. Pick Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) sensitivity to analyze your track's silence spans and speech ratio, then click Jump to Next Cut / Silence to snap the playhead directly to the next silence start or end boundary for rapid blade cuts—100% locally with zero uploads.
+
+### Style Caption Outlines and Drop Shadows for Readable Subtitles Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser
+Open ClipSafe's Caption Outline Tool (/app/caption-outline) or Caption Shadow Tool (/app/caption-shadow), drop your local video file, and pick a curated one-click preset—such as YouTube Bold, Shorts Impact, Broadcast Clean, Cinema Soft Drop, or Deep Dramatic. Verify the live anchor, font size, outline/shadow offset, and CRF status readout, then export your high-contrast burned-in caption locally with zero uploads.
+
+### Master Podcast and YouTube Audio Stems Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-podcast-and-youtube-audio-stems-in-browser-privately
+Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) to route tracks into Dialogue, Music, and SFX submix buses with independent Solo and Mute controls. Apply Broadcast Voice or Podcast Warm DSP presets, trigger 1-Click Auto-Duck Music under dialogue, verify loudness compliance against YouTube (-14 LUFS), Podcast (-16 LUFS), or EBU R128 (-23 LUFS), and hit 1-Click Normalize—100% locally with zero uploads.
+
+### Convert SMPTE Drop-Frame Timecode and Export Marker Cue Sheets Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser
+Open the Export modal in ClipSafe's Pro-NLE Editor (/editor) and scroll to the SMPTE Timecode & Marker Cue Sheet panel. Choose your target broadcast or cinema frame rate (24 fps, 29.97 DF, 30 fps, or 60 fps) to inspect exact SMPTE 12M duration timecode—complete with semicolon drop-frame boundaries—then click Export Cue Sheet (.csv) or Export Cue Sheet (.md) to download a sorted, spreadsheet-safe marker log with zero cloud uploads.
+
+### Copy and Paste Clip Attributes Across Multiple Video Clips Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/copy-and-paste-clip-attributes-across-multiple-video-clips-browser
+Select your graded or framed hero clip in ClipSafe's Pro-NLE Editor (/editor), open the toolbar overflow menu, and click Copy Attributes from Selected inside Paste Clip Attributes. Toggle the exact category chips you want (Transform, Color, Audio, Speed, Mask/Key, Opacity), select all target clips on your timeline, and click Paste Attributes to Selection to apply them in a single undoable snapshot while automatically skipping locked tracks.
+
+### Style Caption Background Boxes and Safe Subtitle Positions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-background-box-and-safe-subtitle-position-browser
+Open ClipSafe's standalone Caption Box (/app/caption-box) or Caption Position (/app/caption-position) tool to load your video locally. Pick one of 4 curated aria-pressed presets—such as Cinema Translucent, High-Contrast Solid, or TikTok / Reels Safe Center—confirm the live status readout, and render crisp burned-in captions directly in your browser with zero uploads.
+
+### Export Broadcast-Ready Video With Preflight and Loudness Checks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser
+Before rendering in ClipSafe's Pro-NLE Editor (/editor), open Export Project to review the automated Project Health Preflight checklist (offline media, empty tracks, out-of-range clips), verify audio loudness compliance (-14 LUFS YouTube, -16 LUFS Podcasts, or -23 LUFS EBU R128 broadcast), choose a curated delivery preset or multi-format batch render queue, and export your master locally with zero uploads.
+
+### Backup and Migrate Video Project JSON Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/backup-and-migrate-video-project-json-in-browser-privately
+Open Export Project inside ClipSafe's Pro-NLE Editor (/editor) and use the Project Backup JSON section to download a deterministic, sanitized v2 .json backup envelope (tracks, clips, markers, and project summary with zero blob URLs). To restore or upgrade an older backup, paste or load the JSON into Validate & Migrate JSON—ClipSafe enforces a 10 MiB cap, blocks prototype-pollution keys, auto-migrates legacy v1 payloads to schemaVersion 2, and restores your timeline in one undoable step.
+
+### Apply Ken Burns Zoom and Motion Path Presets Privately in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor
+Select any unlocked clip on ClipSafe's Pro-NLE timeline (/editor), open the Keyframe Graph panel, choose one of six curated Motion Path Presets (Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop), and click Apply Motion Preset. ClipSafe generates normalized, duration-clamped scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot while keeping locked tracks protected.
+
+### Style Caption Color and Font Size for Accessible Video Subtitles in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-color-and-font-size-for-accessible-video-subtitles-browser
+Open ClipSafe's Caption Color (/app/caption-color) or Caption Size (/app/caption-size) standalone tools, drop your local video and subtitle text, and choose a curated 1-click preset—such as Classic White, Cinema Yellow, Neon Cyan, or Warm Amber for color, and Compact 1080p, Standard YouTube, Shorts Impact, or Large Accessibility for size. Both tools show a live accessible status readout and render burned-in subtitles 100% locally via FFmpeg.wasm with zero uploads.
+
+### Animate Keyframe Easing Curves and Punch-In Zooms Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor
+In ClipSafe's Pro-NLE Editor (/editor), select a talking-head or title clip, open the Keyframe Graph panel, and apply Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop in one click—or place custom keyframes at the playhead and switch between Linear, Ease In, Ease Out, Ease In-Out, and Hold easing modes. Every edit is evaluated locally with exact cubic-bezier math and supports single-step undo.
+
+### Stabilize Shaky Video and Level Horizons Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately
+Open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose one of four Video Stabilizer presets: Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level. ClipSafe smooths 2D camera trajectory jitter with a Gaussian-weighted moving average, computes counter-motion pan and roll compensation, calculates the minimum border-safe auto-zoom scale (up to 1.35x) to eliminate black edges, and applies positionX, positionY, rotation, and scale keyframes in one undoable step—100% locally with zero uploads.
+
+### Analyze Audio Loudness LUFS Graphs and True-Peak Hotspots Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser
+Open ClipSafe's browser Video Editor (/editor) and open the lazy Audio Mixer panel to view the Loudness Graph & True-Peak History analyzer. Switch between YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.5 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), and ATSC A/85 (-24 LUFS / -2.0 dBTP) targets, inspect the live inline SVG short-term LUFS curve and LRA readout, and click Jump to Worst Peak to seek the playhead directly to the highest true-peak hotspot—all 100% locally with zero uploads.
+
+### Animate Ken Burns Zoom and Motion Path Keyframes in a Private Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor
+Select any video or photo clip on an unlocked track in ClipSafe's Video Editor (/editor), open the lazy Keyframe Graph panel, and pick a curated motion path preset—Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop. Click Apply Motion Preset to populate duration-scaled scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot, then refine any point's easing curve (Linear, Ease In, Ease Out, Ease In-Out, or Hold) locally with zero uploads.
+
+### Backup and Migrate Browser Video Project JSON Files Privately
+URL: https://clipsafe-edit.vercel.app/guides/backup-and-migrate-browser-video-project-json-privately
+In ClipSafe's Video Editor (/editor), open the Export modal and use the Project Backup JSON section to download a deterministic Schema v2 `.clipsafe.json` envelope containing your tracks, clips, chapters, markers, and project settings. To restore on another browser or device, import the JSON file—ClipSafe enforces a 10 MiB pre-parse size guard, recursively blocks prototype-pollution keys and unsafe URI schemes, automatically migrates legacy v1 backups to v2, and restores your timeline in one undoable step with zero server uploads.
+
+### Color Grade Video With 3-Way Lift, Gamma, and Gain Wheels Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser
+Open your footage in ClipSafe's browser Video Editor (/editor), expand the lazy Video Scopes panel, and open the 3-Way Wheels & HSL Qualifier section. Pick a curated starting preset—Neutral Rec.709, Teal & Orange Cinema, Warm Skin-Tone Qualifier, or Crisp Documentary Broadcast—then fine-tune Lift (shadows), Gamma (midtones), Gain (highlights), and Temperature/Tint white balance while watching the live Rec.709 Waveform, RGB Parade, and Vectorscope—100% locally in your browser with zero uploads.
+
+### Isolate Skin Tones With an HSL Secondary Qualifier Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor
+Open your clip in ClipSafe's Video Editor (/editor), launch the lazy Video Scopes panel, and select the Warm Skin preset or enable the HSL Qualifier toggle inside 3-Way Wheels & HSL Qualifier. Click Matte to inspect the isolated grayscale qualifier mask, dial the Hue Center around the natural skin-tone band (~22°), and check the Vectorscope skin-tone I-line so faces stay natural while stylized background grades remain untouched—100% locally with zero uploads.
+
+### Clean Dialogue With 5-Band Parametric EQ, De-Esser, and Voice Isolation in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/clean-dialogue-5-band-parametric-eq-de-esser-browser-editor
+Open your video or podcast timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and select one of four curated 5-Band EQ & De-Esser presets: Broadcast Dialogue, Voice Isolation, De-Ess Podcast, or Flat. ClipSafe plots the combined analytical 5-band RBJ biquad and de-esser notch response from 20 Hz to 20 kHz on a live SVG log-frequency curve so you can eliminate low-end rumble, muddy midrange, and harsh 'S' sibilance 100% locally with zero uploads.
+
+### Fix Handheld Camera Shake With Border-Safe Auto-Zoom Stabilization in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor
+To smooth handheld or walking camera shake without ugly black corner borders, open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose Handheld Smooth or Walking Gimbal in the Video Stabilizer card. ClipSafe applies Gaussian trajectory smoothing, displays the exact border-safe auto-zoom crop percentage (clamped safely up to 1.35x), and writes non-destructive positionX, positionY, rotation, and scale keyframes in a single undoable step—100% locally with zero uploads.
+
+### Denoise Low-Light Video and Add Organic 35mm Film Grain Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately
+Open your low-light clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain module. Pick Low-Light Clean to run edge-preserving 3×3 bilateral spatial noise reduction without smearing facial details, or select 35mm Film Grain to blend deterministic, luminance-weighted silver-halide texture over cleaned footage—100% locally in your browser with zero uploads.
+
+### Add Room Reverb, Stereo Width, and Pitch Shift to Video Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor
+Open your video project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Spatial Audio, Room Reverb & Pitch section. Choose from four studio presets—Studio Booth (12% short room glue), Cinematic Hall (135% stereo width + 35% 1.8s hall reverb), Mono Dialogue (0% centered mono focus), or Dry—or fine-tune Stereo Width, Room Reverb Wet %, and Pitch (±12 semitones) 100% locally in your browser.
+
+### Fix Skin Tones and Video Exposure Privately in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload
+To fix unnatural skin tones or bad exposure without uploading private footage, use ClipSafe's standalone Skin Tone Fix (/app/skin-tone-fix) and Exposure Fix (/app/exposure-fix) tools with curated presets, or open /editor for full 3-Way Lift/Gamma/Gain Color Wheels, HSL Secondary Skin-Tone Qualifier, and live Rec.709 Waveform and Vectorscope monitoring—100% locally in your browser.
+
+### Sharpen Soft Video Footage With Luma-Thresholded Unsharp-Mask Clarity in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser
+Open your soft clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain section. Choose the Documentary Clarity preset—or dial in the Clarity slider alongside light bilateral denoise—to apply luma-thresholded unsharp-mask sharpening that crisps up eyes, text, and fine textures without amplifying background noise or uploading your video.
+
+### Fix Fisheye Lens Distortion and Chromatic Aberration Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately
+Open your wide-angle or action-cam clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Lens Optics, Chromatic Aberration & Vignette section. Select Action Cam Fix (K1 -0.34, CA -0.4%, Auto-Scale 1.18x) or Wide Rectilinear (K1 -0.16) to straighten curved horizons and align red/blue color fringes 100% locally in your browser with zero cloud uploads.
+
+### Master Video Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-video-audio-with-multiband-compressor-and-true-peak-limiter-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Multiband Dynamics & True-Peak Limiter section. Choose Broadcast Master, Podcast Leveler, or Cinema Glue—or dial Low/Mid/High compression ratios and a brickwall true-peak ceiling (-1.0, -1.5, or -2.0 dBTP)—to master balanced, clip-free audio 100% locally in your browser.
+
+### Check Video Exposure With False Color and Zebra Stripes Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/check-exposure-with-false-color-and-zebra-stripes-browser-video-editor
+Open ClipSafe's standalone False Color tool (/app/false-color) or Zebra Stripes tool (/app/zebra-stripes)—or inspect live scopes inside the Video Editor (/editor)—to map luma exposure zones and highlight clipping thresholds in real time. Use one-click presets like Skin Tone IRE, Broadcast Safe, or Highlight Clip 95% to verify exposure accuracy 100% locally in your browser with zero uploads.
+
+### Remove Dark Corner Vignette or Add a Vintage Anamorphic Vignette in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Lens Optics, Chromatic Aberration & Vignette section. Use negative Vignette values (-10% to -30%, as in Action Cam Fix and Wide Rectilinear) to brighten dark lens corners, or select Vintage Vignette (+42% falloff, midpoint 0.55) to add a cinematic anamorphic edge frame 100% locally with zero uploads.
+
+### Add 35mm Film Halation and Black Pro-Mist Bloom Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Halation & Optical Bloom section. Pick 35mm Film Halation, Black Pro-Mist 1/4, or Dreamy Anamorphic Bloom—or tune Halation Strength, Bloom Intensity, and Pro-Mist Diffusion sliders—to apply organic film glow 100% locally in your browser.
+
+### Master Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser
+Open your timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Multiband Dynamics & True-Peak Limiter. Pick Broadcast Master, Podcast Leveler, or Cinema Glue—or dial Low, Mid, and High compression ratios alongside a -1.0, -1.5, or -2.0 dBTP brickwall ceiling—to master broadcast-ready audio 100% locally.
+
+### Add Analog Tape Saturation and a Vocal Harmonic Exciter in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor
+Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or dial Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to enrich audio harmonics 100% locally in your browser.
+
+### Fix Action-Cam Fisheye Lens Distortion and Chromatic Aberration in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser
+Import your action-cam clip into ClipSafe's Video Editor (/editor), open the lazy Video Scopes panel, and expand Lens Optics & Distortion Correction. Pick Action-Cam Defish or Anamorphic Clean—or dial radial k1/k2 distortion, Red/Blue chromatic aberration shift, and auto-scale framing—to straighten footage 100% locally in your browser.
+
+### Remove Room Echo (De-Reverb) and Shape Audio Transients Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser
+Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Transient Shaper & Acoustic De-Reverb section. Pick Vocal Room Dry, Percussive Punch, or Dialogue Crisp—or dial Attack Punch (dB), Sustain (dB), and De-Reverb (%) sliders—to remove room echo and shape dynamics 100% locally in your browser.
+
+### Add 35mm Film Gate Weave, Cinema Flicker, and Anamorphic Mattes Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser
+Open your footage in ClipSafe's Video Editor (/editor), expand the Video Scopes & Color panel, and open the Film Gate Weave & Anamorphic Matte section. Select 35mm CinemaScope 2.39:1, Super 16mm Vintage, or Academy 4:3 Archival—or fine-tune Gate Weave, Cinema Flicker, and Gate Corner Radius sliders—100% locally in your browser.
+
+### Apply Halation, Film Bloom, and Pro-Mist Diffusion in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor
+Open your clip in ClipSafe's Video Editor (/editor), expand the Video Scopes panel, and open the Glow / Halation & Pro-Mist Diffusion section. Select 35mm Red Halation, Black Pro-Mist 1/4, or Anamorphic Highlight Bloom—or tune Halation Intensity, Bloom Radius, and Pro-Mist Diffusion sliders—100% locally in your browser.
+
+### Add a Harmonic Exciter, Sub-Bass Punch, and Tape Warmth to Video Audio in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser
+Open your project in ClipSafe's Video Editor (/editor), expand the Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or tune Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to polish audio 100% locally in your browser.
+
+### Grade Video With Luma, RGB, and Hue-vs-Sat Color Curves Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/grade-video-with-luma-rgb-color-curves-spline-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Color Curves (Luma / RGB) section. Choose Film S-Curve, Faded Matte, Teal / Warm, or Linear—or select Luma, R, G, or B channels and dial Midtone Lift and Hue-vs-Sat Boost—to grade footage 100% locally in your browser.
+
+### Remove 50/60 Hz Mains Hum, Broadband Fan Noise, and Boost Dialogue Clarity in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction & Hum Removal section. Select 60 Hz Dialogue (US), 50 Hz Interview (EU), Fan & Hiss Cut, or Rumble + Crisp—or dial Broadband Cut (dB), Dialogue Clarity (%), and High-Pass Rumble (Hz)—to clean dialogue 100% locally in your browser.
+
+### Create 35mm Film Halation and Specular Highlight Bloom Grading Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-35mm-film-halation-highlight-bloom-grading-browser
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Glow / Halation & Optical Diffusion section. Choose 35mm Film Halation, Black Pro-Mist 1/4, or Anamorphic Bloom—or tune Threshold, Radius, Halation Tint, and Diffusion Mix—to grade cinematic film glow 100% locally in your browser.
+
+### Clean Echoey Dialogue With Transient Shaping and Acoustic De-Reverb in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser
+Open your recording in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Transient Shaper & Acoustic De-Reverb. Pick Vocal Room Dry or Dialogue Crisp—and pair with Noise Reduction & Hum Removal if mains buzz is present—to rescue echoey dialogue 100% locally in your browser.
+
+### Emulate Kodak 2383 Film Print, Split-Toning, and Highlight Roll-Off in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/emulate-kodak-2383-film-print-highlight-rolloff-browser
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Film Print 2383 & Split-Tone section. Choose Kodak 2383 Teal & Amber, Fuji 3513 Emerald & Warm, Bleach Bypass Silver, or Clean Rec.709 Roll-Off—or dial Contrast S, Highlight Roll-Off, and Subtractive Density—to emulate cinema print film 100% locally in your browser.
+
+### Master Stereo Mid/Side Balance and Low-End Mono-Maker Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser
+Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Cinema Wide Master, Club Mono Bass, or Podcast Center Focus—or dial Side Gain (dB) and Mono-Maker (Hz)—to balance Mid/Side stereo width and guarantee mono-compatible bass 100% locally in your browser.
+
+### Widen Audio With Haas Micro-Delay Stereo Widening and Auto-Panning in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser
+Open your video or audio clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Haas Ambient Spread or Cinema Wide Master—or adjust Haas Spread (%) and Auto-Pan Depth (%)—to widen mono or narrow tracks and add smooth L/R motion 100% locally in your browser.
+
+### Import .cube LUTs and Convert Log to Rec.709 Color Space Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/import-cube-luts-and-convert-log-to-rec709-video-browser
+Use ClipSafe's standalone Log to Rec.709 tool (/app/log-to-rec709) to convert flat S-Log3, C-Log, V-Log, or Apple Log footage into standard Rec.709 with one-click camera presets, or open the .cube LUT Import tool (/app/lut-import) to apply custom 3D LUTs and blend strength—100% locally in your browser with zero uploads.
+
+### Add 16mm Film Scratches, Dust, and CRT Scanlines to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video
+Open your clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Film Scratches, Dust & CRT Stylizer section. Choose 16mm Archival Scratches, Super 8 Dust Home Movie, or VHS CRT Scanlines—or dial exact Scratches (%), Dust (%), Scanlines (%), and Phosphor Grille (%) sliders—to render frame-accurate vintage textures 100% locally in your browser.
+
+### Apply BPM-Synced Ping-Pong Delay and Analog Tape Echo to Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser
+Open your video or audio track in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Delay, Tape Echo & Ping-Pong section. Choose Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay—or dial BPM (40–240), Feedback (%), Wet Mix (%), and Tape Damping (Hz)—to process stereo echoes 100% locally in your browser.
+
+### Create Vintage VHS Phosphor Grille and Chromatic Aberration Effects in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser
+Use ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration) or Vintage tool (/app/vintage) for instant one-click VHS RGB fringing presets, or open the Video Editor (/editor) and expand Video Scopes → Film Scratches, Dust & CRT Stylizer to layer VHS CRT Scanlines and Arcade Phosphor Grille masks with zero uploads.
+
+### Fix Audio Hum, Electrical Buzz, and Dialogue Clarity Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately
+Load your interview, podcast, or video clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction, Hum Notch & Dialogue Clarity section. Select 60 Hz US Hum + Voice, 50 Hz EU Hum + Voice, or Studio Hiss Cleaner—or adjust Broadband Denoise (%), Hum Notch Depth (dB), and Dialogue Clarity (%)—to rescue noisy speech 100% locally in your browser.
+
+### Add Stereo Delay, Tape Echo, and Ping-Pong Audio Effects Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser
+Open your media in ClipSafe's Video Editor (/editor), expand the lazy-loaded Audio Mixer panel, and open the Stereo Delay, Tape Echo & Ping-Pong section. Select Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay—or fine-tune BPM, Feedback (%), Wet Mix (%), and Tape Damping (Hz)—to render lush stereo echoes 100% locally in your browser.
+
+### Add Video Glitch, RGB Channel-Split, and VHS Tracking Effects Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser
+Load your clip in ClipSafe's Video Editor (/editor), open the lazy-loaded Video Scopes panel, and expand the Glitch, RGB Split & VHS Tracking FX section. Choose Cyber RGB Glitch, VHS Tracking Warp, Signal Tear, or Subtle Tape Drift—or adjust RGB Split (px), Block Slice (%), VHS Tracking (%), and Tape Noise (%)—to render deterministic RGBA glitch effects 100% locally in your browser.
+
+### Add Audio Chorus, Flanger, and Phaser Stereo Modulation Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-audio-chorus-flanger-and-phaser-modulation-browser
+Open your video or audio track in ClipSafe's Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand the Chorus, Flanger & Phaser Modulation section. Choose Lush Stereo Chorus, Jet Tape Flanger, Analog 4-Stage Phaser, or Vocal Doubler—or dial Rate (Hz), Depth (%), Feedback (%), and Wet Mix (%)—to process stereo modulation 100% locally in your browser.
+
+### Apply Vintage CRT Scanlines, Film Scratches, and Gate Dust to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy-loaded Video Scopes panel, and open the Film Scratches, Dust & Vintage CRT section. Pick 16mm Archival, Super 8 Home Movie, Retro CRT Monitor, or VHS Broadcast—or tune Scratches, Dust, Scanlines, and Phosphor Grille sliders—to stylize footage 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

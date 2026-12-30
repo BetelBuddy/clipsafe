@@ -1,0 +1,73 @@
+{
+  "path": "/guides/organize-media-bin-smart-folders-and-remove-unused-assets-browser",
+  "routeType": "guides",
+  "slug": "organize-media-bin-smart-folders-and-remove-unused-assets-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Media Bin Smart Cleanup",
+  "secondaryCtaPath": "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+  "secondaryCtaLabel": "Read Timeline Gap & Flash-Frame Cleaner Guide",
+  "title": "Organize Media Bin Smart Folders & Remove Unused Assets in Browser | ClipSafe",
+  "description": "Filter local project footage with 7 smart bins (All, Video, Audio, Images, Used, Unused, High-Res 1080p+), apply A-Roll/B-Roll/Audio-Bed/Graphics color tags, and purge unused assets in 1 undoable click—zero uploads.",
+  "h1": "Organize Media Bin Smart Folders and Remove Unused Assets Privately in Your Browser",
+  "subtitle": "Keep large multi-track browser video projects tidy with instant smart-bin filtering, color-coded asset tags, and one-click unused-media cleanup that never touches clips active on your timeline.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Editor (/editor) and use Media Bin Smart Folders and Color Tags to filter assets across All, Video, Audio, Images, Used, Unused, and High-Res (1080p+) smart bins. Open the toolbar overflow menu's Media Bin Smart Cleanup panel to review live used-vs-unused counts and unused duration, then click Clean Up Unused Assets to remove unreferenced files in a single undoable snapshot—100% locally with zero uploads.",
+  "sourceFormat": "Multi-Asset Browser Video Project With A-Roll, B-Roll, Audio Beds, Graphics & Unused Takes",
+  "targetFormat": "Color-Tagged, Smart-Filtered Media Bin With Unused Assets Purged Safely (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Unused Asset Detection",
+      "from": "Manually cross-checking dozens of imported takes against V1, V2, and A1 to guess which files are still unused",
+      "to": "Automatic timeline reference scan across every track identifying exact unused file count and total unused duration"
+    },
+    {
+      "aspect": "Footage Organization",
+      "from": "Scrolling through a flat, uncategorized list of camera filenames like C0014.MP4 and IMG_4821.PNG",
+      "to": "7 instant Smart Bins (All, Video, Audio, Images, Used, Unused, High-Res 1080p+) plus A-Roll, B-Roll, Audio Bed, and Graphics color tags"
+    },
+    {
+      "aspect": "Cleanup Safety",
+      "from": "Accidentally deleting an active clip's source file or losing work permanently without undo",
+      "to": "One-click Clean Up Unused Assets that strictly protects referenced timeline clips and records a single undoable history snapshot"
+    }
+  ],
+  "pitfalls": [
+    "Always finish rough-cut assembly before purging unused assets so alternate takes you still want to audition stay in your Media Bin.",
+    "Use the High-Res (1080p+) smart bin to quickly spot 4K/1080p camera masters that benefit from background proxy playback.",
+    "If you delete unused assets too early, press Ctrl+Z (or Cmd+Z) immediately—cleanup runs inside a single undoable snapshot."
+  ],
+  "howTo": [
+    {
+      "name": "Import and tag your project media in ClipSafe Editor",
+      "text": "Load your local video, audio, and image assets into ClipSafe Editor (/editor) and organize them with A-Roll, B-Roll, Audio Bed, or Graphics color tags."
+    },
+    {
+      "name": "Inspect Used vs Unused counts in Media Bin Smart Cleanup",
+      "text": "Open the toolbar overflow menu to view the live Media Bin Smart Cleanup readout showing total assets, used count, unused count, and unused duration."
+    },
+    {
+      "name": "Click Clean Up Unused Assets",
+      "text": "Click Clean Up Unused Assets to remove unreferenced files from the Media Bin in one undoable step while preserving every clip on your timeline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Will Clean Up Unused Assets ever delete a clip currently used on my timeline?",
+      "answer": "No. ClipSafe scans every track and clip reference (both mediaId and sourceFileId) first and only removes Media Bin items that have zero active references on the timeline."
+    },
+    {
+      "question": "What counts as High-Res in the Media Bin Smart Folders?",
+      "answer": "The High-Res smart bin matches any video or image asset whose width is at least 1920px or whose height is at least 1080px (Full HD 1080p, 1440p, 4K, and vertical 1080x1920 masters)."
+    },
+    {
+      "question": "Can I undo Clean Up Unused Assets if I change my mind?",
+      "answer": "Yes. Cleanup commits a single undoable history snapshot, so pressing Ctrl+Z / Cmd+Z restores all removed unused Media Bin entries at once."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+    "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "/guides/build-pro-video-edit-with-zero-upload-webcodecs-browser-nle"
+  ]
+}

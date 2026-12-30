@@ -1,0 +1,73 @@
+{
+  "path": "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+  "routeType": "guides",
+  "slug": "broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Safe-Area Guides",
+  "secondaryCtaPath": "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+  "secondaryCtaLabel": "Read Smart Reframe 9:16 Guide",
+  "title": "Broadcast Safe-Area (90%/80%) & TikTok/Reels UI Guides in Browser | ClipSafe",
+  "description": "Toggle non-exported 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok/Reels/Shorts UI safe zones, 4:5 Instagram Feed guides, and Rule of Thirds/Golden Ratio overlays in your browser.",
+  "h1": "Use Broadcast Safe-Area & TikTok/Reels/Shorts UI Guides in Your Browser",
+  "subtitle": "Keep titles, lower thirds, and burned-in captions clear of broadcast overscan and social platform UI buttons with lightweight non-exported SVG monitor guides—100% locally with zero uploads.",
+  "directAnswer": "Click the Guides toggle pill in ClipSafe's Pro-NLE Studio workspace bar (/editor) to cycle through four non-exported SVG monitor overlays: 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok / Reels / Shorts UI Safe Zone, 4:5 Instagram Feed Safe Zone, and Rule of Thirds & Golden Ratio. Guides never pollute undo history and are never burned into exported videos.",
+  "sourceFormat": "Any 16:9, 9:16, 4:5, or 1:1 Timeline Sequence in ClipSafe's Pro-NLE Editor",
+  "targetFormat": "Cleanly Framed Broadcast or Social Export With Zero Clipped Titles or UI-Obstructed Captions (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Social Caption Clearance",
+      "from": "Exporting Reels or TikToks only to discover captions are buried under the bottom nav or right-side like rail",
+      "to": "Live non-interactive SVG UI-obstruction overlays highlighting top header, right rail, and bottom nav zones"
+    },
+    {
+      "aspect": "Broadcast Standards",
+      "from": "Guessing TV overscan margins by eye when placing lower thirds",
+      "to": "Exact SMPTE 90% Action Safe and 80% Title Safe frames with center crosshairs"
+    },
+    {
+      "aspect": "Performance & Workflow",
+      "from": "Heavy canvas overlays that slow down scrubbing or pollute undo history",
+      "to": "Zero-playhead-subscription SVG overlay preserved cleanly across project resets and excluded from exports"
+    }
+  ],
+  "pitfalls": [
+    "Keep burned-in subtitles inside the green 9:16 Social Title Safe box so neither TikTok's bottom description nor the right-side engagement buttons overlap your text.",
+    "For 4:5 Instagram Feed posts, keep key headline text inside the inner 1:1 Profile Grid Crop band so your profile grid thumbnail stays centered.",
+    "Remember that safe-area guides are preview-only overlays; they will never appear in your exported MP4 or WebM file."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Pro-NLE Studio Workspace",
+      "text": "Navigate to /editor and load your timeline clips or titles."
+    },
+    {
+      "name": "Toggle and cycle the Guides pill",
+      "text": "Click the Guides button in the top Studio workspace bar to cycle through 16:9 Broadcast Safe, 9:16 Social UI Safe, 4:5 Instagram Feed, Rule of Thirds & Golden Ratio, and Off."
+    },
+    {
+      "name": "Align titles and export cleanly",
+      "text": "Position your text overlays, lower thirds, and subjects inside the safe zone boundaries, then export locally knowing the guide lines are never rendered into the output."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which safe-area and composition guides are built into ClipSafe?",
+      "answer": "ClipSafe provides four curated SVG monitor presets: 16:9 Broadcast Action/Title Safe (90%/80%), 9:16 TikTok / Reels / Shorts UI Safe Zone, 4:5 Instagram Feed Safe Zone, and Rule of Thirds & Golden Ratio."
+    },
+    {
+      "question": "Will the safe-area guide lines show up in my exported video?",
+      "answer": "No. Safe-area guides render exclusively as a non-interactive pointer-events-none SVG overlay in the monitor viewport and are never composited into exported files."
+    },
+    {
+      "question": "Does toggling safe-area guides affect my Undo/Redo history?",
+      "answer": "No. The active guide overlay is a lightweight non-history UI preference that stays out of your edit undo stack."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload",
+    "/guides/add-lower-third-titles-to-video-online-free",
+    "/guides/chroma-key-green-screen-spill-suppression-browser-privately"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "path": "/guides/import-cube-luts-and-convert-log-to-rec709-video-browser",
+  "routeType": "guides",
+  "slug": "import-cube-luts-and-convert-log-to-rec709-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/lut-import",
+  "ctaLabel": "Open .cube LUT Import Tool",
+  "secondaryCtaPath": "/app/log-to-rec709",
+  "secondaryCtaLabel": "Open Log to Rec.709 Converter",
+  "title": "Import .cube LUTs & Convert Log to Rec.709 Video in Browser | ClipSafe",
+  "description": "Apply 3D .cube LUTs or convert flat S-Log3, C-Log, V-Log, and Apple Log footage into broadcast-ready Rec.709 video using curated presets and live status readouts—100% locally in your browser.",
+  "h1": "Import .cube LUTs and Convert Log to Rec.709 Color Space Privately in Your Browser",
+  "subtitle": "Transform flat Sony S-Log3, Canon C-Log, Panasonic V-Log, or Apple Log clips into punchy Rec.709 color and apply custom .cube LUTs with FFmpeg.wasm—zero uploads.",
+  "directAnswer": "Use ClipSafe's standalone Log to Rec.709 tool (/app/log-to-rec709) to convert flat S-Log3, C-Log, V-Log, or Apple Log footage into standard Rec.709 with one-click camera presets, or open the .cube LUT Import tool (/app/lut-import) to apply custom 3D LUTs and blend strength—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Sony S-Log3, Canon C-Log, Panasonic V-Log, Apple Log, or Flat Cinema MP4/MOV Video",
+  "targetFormat": "Broadcast-Ready Rec.709 or Custom 3D .cube LUT-Graded MP4 Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Log-to-Rec.709 Color Space Conversion",
+      "from": "Manual trial-and-error contrast and saturation guesses that leave skin tones orange and shadows crushed",
+      "to": "Dedicated camera-profile Log-to-Rec.709 presets (S-Log3, C-Log, V-Log, Apple Log) with tunable CRF quality"
+    },
+    {
+      "aspect": "3D .cube LUT Intensity & Fallback",
+      "from": "All-or-nothing LUT application that overcooks highlights when a creative LUT is too strong",
+      "to": "Custom .cube LUT import with intensity control plus curated built-in cinematic fallback looks"
+    },
+    {
+      "aspect": "Privacy & File Sizes",
+      "from": "Uploading multi-gigabyte raw camera log clips to cloud transcoders over slow Wi-Fi",
+      "to": "100% browser-local FFmpeg.wasm processing on your own device with zero uploads, accounts, or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Always convert camera Log to Rec.709 before applying a creative Rec.709 .cube LUT—stacking a Rec.709 LUT directly on flat Log footage produces washed-out midtones.",
+    "Check CRF quality settings (18–20 for mastering, 23 for fast web sharing) so subtle sky gradients do not introduce 8-bit color banding.",
+    "Verify skin tones and highlights in /editor Video Scopes (Waveform & Vectorscope) after LUT conversion if you need fine split-tone adjustments."
+  ],
+  "howTo": [
+    {
+      "name": "Convert flat Log footage to Rec.709",
+      "text": "Open /app/log-to-rec709, load your camera clip, choose your Log profile preset (S-Log3, C-Log, V-Log, or Apple Log), and review the live status readout."
+    },
+    {
+      "name": "Apply a custom 3D .cube LUT or creative look",
+      "text": "Open /app/lut-import (or chain directly via Continue in Tool), load your .cube file or pick a built-in cinematic preset, and set LUT strength."
+    },
+    {
+      "name": "Export locally or refine in the Video Editor",
+      "text": "Process and download your Rec.709 MP4 locally, or open /editor to layer Kodak 2383 highlight roll-off and multi-track edits."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What camera Log profiles can I convert to Rec.709 in ClipSafe?",
+      "answer": "ClipSafe's Log to Rec.709 tool includes curated presets for Sony S-Log3, Canon C-Log, Panasonic V-Log, and Apple Log, with adjustable contrast, saturation, and CRF export quality."
+    },
+    {
+      "question": "Can I use my own third-party .cube LUT files without uploading them?",
+      "answer": "Yes. The .cube LUT Import tool reads your .cube file directly into browser memory and applies it locally via FFmpeg.wasm—neither your video nor your custom LUT ever leaves your device."
+    },
+    {
+      "question": "Should I run Log-to-Rec.709 before or after adding Kodak 2383 Film Print emulation?",
+      "answer": "Run Log-to-Rec.709 first to normalize camera gamma and color gamut into standard Rec.709, then refine contrast, highlight roll-off, and split-toning in the Video Editor."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/lut-import",
+    "/app/log-to-rec709",
+    "/guides/emulate-kodak-2383-film-print-highlight-rolloff-browser",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser"
+  ]
+}

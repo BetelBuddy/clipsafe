@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-missing-media-relink-and-export-preflight-browser-editor",
+  "routeType": "guides",
+  "slug": "fix-missing-media-relink-and-export-preflight-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Editor Preflight Check",
+  "secondaryCtaPath": "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+  "secondaryCtaLabel": "Read 4K Proxy Media Guide",
+  "title": "Fix Missing Media Relink & Run Export Preflight in Browser Editor | ClipSafe",
+  "description": "Catch offline media, muted audio tracks, hidden video tracks, flash-frame micro-gaps, and invalid clip bounds before rendering with ClipSafe's local Export Preflight & smart asset relink engine.",
+  "h1": "Fix Missing Media & Run Export Preflight Checks Privately in Your Browser",
+  "subtitle": "Automatically audit your timeline for offline assets, muted/hidden tracks, and sub-0.1s flash-frame gaps before exporting, and score local replacement files by filename and duration match—zero uploads.",
+  "directAnswer": "Open Export in ClipSafe's Pro-NLE Editor (/editor) to inspect the live Export Preflight health badge and issue readout. ClipSafe flags blocking errors (empty timeline, missing/offline media) and non-blocking warnings (muted audio/video tracks, hidden video tracks, flash-frame gaps under 0.1s, invalid clip bounds) before you render, and matches replacement local files by normalized basename and duration proximity.",
+  "sourceFormat": "Restored .clipsafe.json Project or Multi-Track Local Timeline With Offline Assets",
+  "targetFormat": "Verified, Relinked Timeline Ready for Clean Local MP4/WebM Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Pre-Export Quality Control",
+      "from": "Discovering a muted voiceover track, hidden overlay track, or 1-frame black flash only after a long export finishes",
+      "to": "Instant Export Preflight audit inside the Export Modal flagging empty timelines, missing media, muted/hidden tracks, flash gaps, and invalid clip bounds"
+    },
+    {
+      "aspect": "Missing-Asset Relinking",
+      "from": "Manually hunting through folders to guess which local file matches an offline timeline clip",
+      "to": "Deterministic relink candidate scoring that ranks local files by normalized basename match plus <=0.5s duration proximity"
+    },
+    {
+      "aspect": "Local Project Privacy",
+      "from": "Storing project assets on cloud servers just to keep links alive across sessions",
+      "to": "Portable .clipsafe.json project files paired with 100% local browser relinking and zero cloud uploads"
+    }
+  ],
+  "pitfalls": [
+    "Always resolve blocking errors (such as missing or offline media) in the Media Bin before starting a long 4K export.",
+    "Watch for flash-frame warnings (<0.1s gaps between adjacent video clips)—use Close All Gaps on Track to snap clips cleanly together.",
+    "Check muted-track and hidden-track warnings if you soloed or hid a reference track during editing and forgot to re-enable it."
+  ],
+  "howTo": [
+    {
+      "name": "Open Export to review the Preflight health badge",
+      "text": "Click Export in ClipSafe's Pro-NLE Editor (/editor) to view the Export Preflight badge (Ready, Warnings, or Blocked) and polite status readout."
+    },
+    {
+      "name": "Inspect and fix flagged errors or warnings",
+      "text": "Expand the preflight issue list to see any offline media clips, muted/hidden tracks, or flash-frame micro-gaps, and relink missing local files in the Media Bin."
+    },
+    {
+      "name": "Confirm Preflight Ready and render locally",
+      "text": "Once blocking errors are cleared, click Export to render your clean master 100% locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What issues does ClipSafe's Export Preflight check detect?",
+      "answer": "Export Preflight checks six categories: empty timelines and missing/offline media (blocking errors), plus muted tracks with audio/video clips, hidden video tracks with clips, flash-frame micro-gaps (0.001s–0.1s) between consecutive video clips, and invalid clip bounds (warnings)."
+    },
+    {
+      "question": "How does ClipSafe rank candidate files when relinking missing media?",
+      "answer": "ClipSafe's relink matcher scores local candidate files by normalized basename similarity (case-insensitive and path-stripped) plus a duration proximity bonus when durations match within 0.5 seconds."
+    },
+    {
+      "question": "Do preflight warnings prevent me from exporting?",
+      "answer": "No. Only blocking errors (empty timeline or missing/offline media) block export. Warnings like muted tracks or flash-frame gaps let you review and proceed intentionally."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/check-youtube-ebu-r128-atsc-loudness-compliance-browser"
+  ]
+}

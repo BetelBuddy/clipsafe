@@ -1,0 +1,73 @@
+{
+  "path": "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+  "routeType": "guides",
+  "slug": "export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Export & Preflight",
+  "secondaryCtaPath": "/guides/master-podcast-and-youtube-audio-stems-in-browser-privately",
+  "secondaryCtaLabel": "Read Audio Stem & Loudness Guide",
+  "title": "Export Broadcast-Ready Video With Preflight & Loudness Check in Browser | ClipSafe",
+  "description": "Run local project health preflight checks, verify -14/-16/-23 LUFS loudness compliance, pick Broadcast or Social delivery presets, and export SMPTE cue sheets and batch renders in-browser—zero uploads.",
+  "h1": "Export Broadcast-Ready Video With Preflight and Loudness Checks Privately in Your Browser",
+  "subtitle": "Catch offline media, loudness violations, and subtitle timing errors before rendering—then export compliant masters and SMPTE cue sheets 100% locally.",
+  "directAnswer": "Before rendering in ClipSafe's Pro-NLE Editor (/editor), open Export Project to review the automated Project Health Preflight checklist (offline media, empty tracks, out-of-range clips), verify audio loudness compliance (-14 LUFS YouTube, -16 LUFS Podcasts, or -23 LUFS EBU R128 broadcast), choose a curated delivery preset or multi-format batch render queue, and export your master locally with zero uploads.",
+  "sourceFormat": "Finished Multi-Track Edit Ready for Broadcast, YouTube, Podcast, or Client Delivery",
+  "targetFormat": "Preflight-Verified, Loudness-Compliant Master Video & SMPTE Cue Sheet (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Pre-Export Quality Control",
+      "from": "Waiting 20 minutes for a render only to discover an offline clip or unintended timeline gap",
+      "to": "Instant local Project Health Preflight flagging offline media, gaps, and range issues before encoding starts"
+    },
+    {
+      "aspect": "Audio Loudness Compliance",
+      "from": "Guessing export volume and getting crushed by YouTube, Spotify, or broadcast limiters",
+      "to": "Built-in EBU R128 / ITU-R BS.1770 loudness check targeting -14, -16, or -23 LUFS with safe true-peak headroom"
+    },
+    {
+      "aspect": "Multi-Deliverable Turnovers",
+      "from": "Manually reconfiguring codecs, aspect ratios, and cue sheets for each client deliverable",
+      "to": "Batch Render Queue + Broadcast/Social delivery presets + 1-click SMPTE CSV/Markdown cue sheets in one modal"
+    }
+  ],
+  "pitfalls": [
+    "Always resolve offline media warnings in Preflight before queuing a batch render so no black frames appear in the final deliverable.",
+    "Match your loudness target to the destination platform: -14 LUFS for YouTube/TikTok, -16 LUFS for Apple/Spotify podcasts, and -23 LUFS for EBU R128 broadcast.",
+    "Enable Broadcast Safe-Area Guides (80% Title / 90% Action Safe) during final review to guarantee lower-thirds and captions never clip on TVs."
+  ],
+  "howTo": [
+    {
+      "name": "Run Project Health Preflight in Export",
+      "text": "Open Export Project in ClipSafe Editor (/editor) and check the preflight diagnostics to confirm all media is online and timeline gaps are cleaned."
+    },
+    {
+      "name": "Verify loudness and delivery preset",
+      "text": "Select your target broadcast or social delivery preset, check the -14/-16/-23 LUFS loudness compliance status, and optionally queue multiple aspect ratios."
+    },
+    {
+      "name": "Export master and cue sheet locally",
+      "text": "Download your rendered video master alongside an optional SMPTE CSV or Markdown marker cue sheet—100% locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What loudness targets does ClipSafe support for broadcast and social delivery?",
+      "answer": "ClipSafe supports standard streaming (-14 LUFS), podcast (-16 LUFS), and EBU R128 broadcast (-23 LUFS) loudness compliance checks with true-peak ceiling verification."
+    },
+    {
+      "question": "What does the Export Preflight check catch before rendering?",
+      "answer": "Preflight flags offline or missing media assets, unlinked clips, and timeline health issues so you can relink or fix them before starting an FFmpeg.wasm render."
+    },
+    {
+      "question": "Is any part of the preflight, loudness analysis, or render sent to a server?",
+      "answer": "No. Preflight checks, loudness measurement, FFmpeg.wasm encoding, and cue-sheet generation all execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/fix-missing-media-relink-and-export-preflight-browser-editor",
+    "/guides/master-podcast-and-youtube-audio-stems-in-browser-privately",
+    "/guides/convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+  "routeType": "guides",
+  "slug": "isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open HSL Qualifier in Editor",
+  "secondaryCtaPath": "/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+  "secondaryCtaLabel": "Read 3-Way Color Wheels Guide",
+  "title": "Isolate Skin Tones With HSL Secondary Qualifier in Browser | ClipSafe",
+  "description": "Key and isolate natural skin tones using ClipSafe's HSL Secondary Qualifier matte, hue-center targeting, soft edge feathering, and Vectorscope I-line—100% locally in your browser with zero uploads.",
+  "h1": "Isolate Skin Tones With an HSL Secondary Qualifier Privately in Your Browser",
+  "subtitle": "Target specific hue, saturation, and luminance ranges with soft-feathered matte preview and Rec.709 Vectorscope skin-tone alignment—zero cloud uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Video Editor (/editor), launch the lazy Video Scopes panel, and select the Warm Skin preset or enable the HSL Qualifier toggle inside 3-Way Wheels & HSL Qualifier. Click Matte to inspect the isolated grayscale qualifier mask, dial the Hue Center around the natural skin-tone band (~22°), and check the Vectorscope skin-tone I-line so faces stay natural while stylized background grades remain untouched—100% locally with zero uploads.",
+  "sourceFormat": "Talking-Head, Interview, or Stylized Teal & Orange Video Clip",
+  "targetFormat": "Cleanly Isolated & Balanced Skin Tones Using Feathered HSL Secondary Matte (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Selective Color Targeting",
+      "from": "Global hue/saturation shifts that turn faces orange or green when grading backgrounds",
+      "to": "Feathered HSL Secondary Qualifier isolating exact Hue, Saturation, and Luminance ranges"
+    },
+    {
+      "aspect": "Matte Inspection & Vectorscope Alignment",
+      "from": "Blind secondary adjustments with harsh banding edges around cheeks and hair",
+      "to": "One-click Matte preview plus Rec.709 Vectorscope skin-tone I-line verification"
+    },
+    {
+      "aspect": "Browser-Local Privacy",
+      "from": "Uploading client interviews or personal footage to cloud AI retouching services",
+      "to": "Deterministic zero-upload browser math with instant toggle and one-click Reset"
+    }
+  ],
+  "pitfalls": [
+    "Avoid overly narrow hue widths on 8-bit compressed footage—generous feathering prevents blocky chroma-subsampling edges on skin.",
+    "Always switch back out of Matte preview mode before exporting so you inspect the final blended color grade.",
+    "Check the Vectorscope mode to verify that skin-tone chroma clusters align near the skin-tone I-line regardless of complexion."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes and enable HSL Qualifier",
+      "text": "In /editor, open the Video Scopes panel and click the Warm Skin preset or toggle HSL Qualifier on inside the 3-Way Wheels & HSL Qualifier card."
+    },
+    {
+      "name": "Inspect the qualifier mask with Matte Preview",
+      "text": "Toggle Matte on and adjust the Qualifier Hue Center slider around 18°–30° until the subject's skin tone cleanly separates from the background."
+    },
+    {
+      "name": "Fine-tune warmth and verify on the Vectorscope",
+      "text": "Turn Matte off, switch the scope display to Vectorscope, and make subtle Gamma, Temperature, and Tint adjustments so skin tones sit naturally along the skin-tone line."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What hue angle do human skin tones fall near in HSL?",
+      "answer": "Across all complexions, natural human skin tones cluster near 15°–30° on the HSL hue wheel (warm red-orange), varying primarily in luminance and saturation rather than hue."
+    },
+    {
+      "question": "What does Matte preview mode show in the HSL Secondary Qualifier?",
+      "answer": "Matte preview renders the soft qualifier weight as grayscale (white = fully selected, black = unselected, gray = feathered transition) so you can verify clean isolation before grading."
+    },
+    {
+      "question": "Can I invert the HSL qualifier to grade the background instead of the subject?",
+      "answer": "Yes. ClipSafe's HSL qualifier engine supports matte inversion so you can protect skin tones while cooling or desaturating the surrounding background."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+    "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+    "/guides/color-grade-video-in-browser-free"
+  ]
+}

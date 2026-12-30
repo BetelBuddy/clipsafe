@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser",
+  "routeType": "guides",
+  "slug": "apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Delay & Tape Echo in Editor",
+  "secondaryCtaPath": "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+  "secondaryCtaLabel": "Read Haas Stereo Widener Guide",
+  "title": "Apply BPM-Synced Ping-Pong Delay & Tape Echo to Audio in Browser | ClipSafe",
+  "description": "Add musical tempo-synced dotted-eighth ping-pong delay, warm analog tape slapback, and dub vintage echo with feedback damping—100% locally in your browser with zero uploads.",
+  "h1": "Apply BPM-Synced Ping-Pong Delay and Analog Tape Echo to Audio Privately in Your Browser",
+  "subtitle": "Lock echoes to your project BPM (1/4, 1/8, 1/8D, 1/16) with alternating L→R ping-pong bounces, 1-pole tape damping, and subtle wow/flutter modulation inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Open your video or audio track in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Delay, Tape Echo & Ping-Pong section. Choose Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay—or dial BPM (40–240), Feedback (%), Wet Mix (%), and Tape Damping (Hz)—to process stereo echoes 100% locally in your browser.",
+  "sourceFormat": "Dry Vocals, Podcast Stingers, Guitars, Synths, Sound Design SFX, or Video Audio Tracks",
+  "targetFormat": "Tempo-Synced Ping-Pong Stereo Delay or Warm Analog Tape-Echo Mastered Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Rhythmic Precision & Stereo Bounce",
+      "from": "Manual millisecond guesswork that drifts off-beat and muddies center-channel vocals",
+      "to": "Exact BPM-synced divisions (1/4, 1/8, 1/8D dotted eighth, 1/16) with cross-fed L→R ping-pong stereo bounces that keep center dialogue clear"
+    },
+    {
+      "aspect": "Feedback Stability & Analog Tone",
+      "from": "Harsh digital repeats that build up muddy sub-bass or runaway feedback above 100%",
+      "to": "Stability-capped feedback (<= 85%) with 1-pole low-pass tape damping (800–18,000 Hz), 1-pole high-pass mud cut, and subtle tape wow/flutter"
+    },
+    {
+      "aspect": "Privacy & Workflow Speed",
+      "from": "Exporting stems to an external DAW or uploading audio to cloud effect sites",
+      "to": "Zero-dependency browser Float32Array DSP with soft output limiting and instant Bypass A/B comparison"
+    }
+  ],
+  "pitfalls": [
+    "Keep Wet Mix between 15% and 32% on lead vocals so the dry articulation stays upfront while echoes fill the pauses between phrases.",
+    "Lower Tape Damping to 2,400–4,000 Hz on high-feedback dub echoes so repeated tails sit warmly behind the main mix instead of clashing with sibilance.",
+    "Use 1/8D (dotted eighth = 0.75 × quarter note) in Ping-Pong mode for rhythmic syncopated bounce across headphones and stereo speakers."
+  ],
+  "howTo": [
+    {
+      "name": "Open Stereo Delay, Tape Echo & Ping-Pong",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Stereo Delay, Tape Echo & Ping-Pong section."
+    },
+    {
+      "name": "Pick a Curated Studio Delay Preset",
+      "text": "Click Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay to load proven studio routing and feedback damping."
+    },
+    {
+      "name": "Sync BPM & Sculpt Feedback Damping",
+      "text": "Adjust BPM, Feedback (%), Wet Mix (%), and Tape Damping (Hz) sliders, verify with Bypass A/B checks, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is a dotted-eighth (1/8D) delay time calculated from BPM?",
+      "answer": "A quarter note equals 60,000 / BPM milliseconds, and a dotted eighth note is 0.75 × a quarter note. At 120 BPM, 1/4 is 500 ms, 1/8 is 250 ms, 1/8D is 375 ms, and 1/16 is 125 ms."
+    },
+    {
+      "question": "Why does ClipSafe cap delay feedback at 85% and filter the feedback loop?",
+      "answer": "Capping feedback strictly below 1.0 guarantees finite, non-runaway echo decay, while the internal 1-pole low-pass and high-pass filters prevent muddy low-end buildup and harsh digital ringing."
+    },
+    {
+      "question": "Does applying ping-pong delay or tape echo upload my audio files?",
+      "answer": "No. Every circular delay line, fractional tape-wow interpolator, and soft limiter runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser"
+  ]
+}

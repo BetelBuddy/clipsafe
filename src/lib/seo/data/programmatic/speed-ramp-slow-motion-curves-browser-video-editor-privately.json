@@ -1,0 +1,73 @@
+{
+  "path": "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately",
+  "routeType": "guides",
+  "slug": "speed-ramp-slow-motion-curves-browser-video-editor-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Speed Ramp Editor",
+  "secondaryCtaPath": "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+  "secondaryCtaLabel": "Read Cubic-Bezier Keyframes Guide",
+  "title": "Speed Ramp & Slow-Motion Curves in Browser Video Editor Privately | ClipSafe",
+  "description": "Create smooth Hero Slow-Mo, Flash Cut, Montage Ramp, and Bullet Time speed ramp curves locally in your browser with numerical retiming integration—zero uploads.",
+  "h1": "Create Smooth Speed Ramps & Slow-Motion Curves in Your Browser",
+  "subtitle": "Ramp seamlessly between 0.1x dramatic slow motion and 8x speed bursts using curated Hero Slow-Mo, Flash Cut, Montage Ramp, and Bullet Time curves—100% locally with zero uploads.",
+  "directAnswer": "Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), open the overflow menu to apply a curated Hero Slow-Mo speed ramp or custom retiming curve, and ClipSafe numerically integrates the smoothstep speed curve locally to calculate exact source timestamps and retimed clip duration in a single undoable step.",
+  "sourceFormat": "Standard 1x Video Clip Needing Dramatic Slow-Motion Dips or Punchy Speed Bursts",
+  "targetFormat": "Variable-Speed Retimed Clip With Smoothstep Ramp Curves & Accurate Duration (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Speed Transitions",
+      "from": "Jarring hard cuts between fixed 0.5x and 2x clip segments",
+      "to": "Continuous smoothstep and linear speed ramp curves clamped safely to 0.1x–8.0x"
+    },
+    {
+      "aspect": "Retiming Accuracy",
+      "from": "Approximate timeline durations that drift out of sync during export",
+      "to": "Trapezoidal numerical integration mapping timeline offsets to exact source timestamps"
+    },
+    {
+      "aspect": "Privacy & Workflow",
+      "from": "Uploading multi-gigabyte high-FPS footage to cloud speed-ramping apps",
+      "to": "100% browser-side retiming math with single-snapshot Undo/Redo and locked-track safety"
+    }
+  ],
+  "pitfalls": [
+    "Shoot at 60fps or 120fps when planning 0.25x Hero Slow-Mo or 0.15x Bullet Time dips so slow segments stay fluid.",
+    "Check that the target clip's track is unlocked before applying a speed ramp; ClipSafe protects locked tracks from accidental retiming.",
+    "Use Ctrl/Cmd+Z to compare before and after retiming in a single atomic undo snapshot."
+  ],
+  "howTo": [
+    {
+      "name": "Select your clip in the Pro-NLE timeline",
+      "text": "Open /editor, import your video locally, and click the clip you want to retime on an unlocked video track."
+    },
+    {
+      "name": "Apply a curated speed ramp preset",
+      "text": "Open the Toolbar overflow menu and choose Apply Hero Slow-Mo Ramp (or apply Flash Cut, Montage Ramp, or Bullet Time curves)."
+    },
+    {
+      "name": "Review retimed duration and export locally",
+      "text": "Inspect the updated timeline clip duration and effective speed, undo or refine as needed, and export directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which speed ramp presets are built into ClipSafe?",
+      "answer": "ClipSafe includes four curated Pro-NLE retiming presets: Hero Slow-Mo (1x to 0.25x smooth dip to 1x), Flash Cut (1x to 4x burst to 1x), Montage Ramp (2.5x to 0.4x to 2x), and Bullet Time (1x to 0.15x glide to 1x)."
+    },
+    {
+      "question": "How does ClipSafe calculate the new clip duration after applying a speed ramp?",
+      "answer": "ClipSafe numerically integrates the speed curve with the trapezoidal rule and solves the exact timeline duration needed to play through the clip's source span."
+    },
+    {
+      "question": "Does applying a speed ramp upload my video to a server?",
+      "answer": "No. All speed curve evaluation, duration retiming, and final video rendering run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/motion-tracking-pin-text-moving-object-browser-no-upload",
+    "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "/guides/edit-video-to-music-beats-auto-beat-markers-browser"
+  ]
+}

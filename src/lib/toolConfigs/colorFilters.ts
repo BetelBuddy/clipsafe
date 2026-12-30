@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { buildPosterizeFilter, ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
 import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
 import {
@@ -7,6 +7,17 @@ import {
   sanitizeOption,
   withEvenDimensions,
 } from './videoFilterHelpers';
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
@@ -278,12 +289,35 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: '70s Super 8', values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false } },
       { label: '80s VHS Tape', values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true } },
       { label: 'Soft Nostalgia', values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false } },
       { label: 'Faded Polaroid', values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const warmth = clampNum(p.intensity, 0.7, 0.1, 1, 2);
+      const grain = Math.round(clampNum(p.grain, 12, 0, 40, 0));
+      const vignette = clampNum(p.vignette, 0.45, 0, 1.2, 2);
+      const scanlines = Boolean(p.vhsScanlines);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const eraKey = scanlines
+        ? 'vhs'
+        : warmth >= 0.88
+          ? 'polaroid'
+          : warmth >= 0.75
+            ? 'super8'
+            : 'nostalgia';
+      const eraLabels: ReadonlyMap<string, string> = new Map([
+        ['vhs', '80s VHS Tape'],
+        ['polaroid', 'Faded Polaroid'],
+        ['super8', '70s Super 8'],
+        ['nostalgia', 'Soft Nostalgia'],
+      ]);
+      const eraLabel = eraLabels.get(eraKey) ?? '70s Super 8';
+      const scanlineLabel = scanlines ? 'VHS Scanlines On' : 'Film Clean';
+      return `Vintage Film / VHS · ${eraLabel} · Warmth ${Math.round(warmth * 100)}% · Grain ${grain} · Vignette ${vignette.toFixed(2)} · ${scanlineLabel} · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => {
       const k = clampNum(p.intensity, 0.7, 0.1, 1, 2);
       return { filter: `sepia(${(k * 0.65).toFixed(2)}) contrast(1.06) saturate(${(1 - k * 0.25).toFixed(2)})` };
@@ -446,11 +480,26 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
+      { label: 'Bold Silkscreen (2 Levels)', values: { levels: 2, saturation: 1.75 } },
       { label: 'Pop Art (3 Levels)', values: { levels: 3, saturation: 1.5 } },
       { label: 'Comic Book (5 Levels)', values: { levels: 5, saturation: 1.25 } },
       { label: 'Subtle Banding (8)', values: { levels: 8, saturation: 1.1 } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const levels = Math.round(clampNum(p.levels, 5, 2, 16, 0));
+      const sat = clampNum(p.saturation, 1.2, 0.5, 2.2, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const tierKey = levels <= 2 ? 'silkscreen' : levels <= 4 ? 'popart' : levels <= 6 ? 'comic' : 'subtle';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['silkscreen', 'Bold Silkscreen'],
+        ['popart', 'Pop Art'],
+        ['comic', 'Comic Book'],
+        ['subtle', 'Subtle Banding'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'Comic Book';
+      return `Posterize · ${tierLabel} · ${levels} levels/ch · Color Boost ${sat.toFixed(2)}× · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => ({
       filter: `contrast(${(1 + (16 - clampNum(p.levels, 5, 2, 16, 0)) * 0.05).toFixed(2)}) saturate(${clampNum(p.saturation, 1.2, 0.5, 2.2, 2)})`,
     }),
@@ -472,11 +521,31 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Mosaic', values: { size: 8, retroPalette: false } },
+      { label: '16-Bit Arcade', values: { size: 12, retroPalette: true } },
       { label: '8-Bit Game', values: { size: 16, retroPalette: true } },
       { label: 'Heavy Censor', values: { size: 32, retroPalette: false } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const size = Math.round(clampNum(p.size, 12, 2, 48, 0));
+      const retroPalette = Boolean(p.retroPalette);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const tierKey = size >= 26 ? 'censor' : size >= 14 ? '8bit' : size >= 10 ? '16bit' : 'subtle';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['subtle', 'Subtle Mosaic'],
+        ['16bit', '16-Bit Arcade'],
+        ['8bit', '8-Bit Game'],
+        ['censor', 'Heavy Censor'],
+      ]);
+      const paletteLabels: ReadonlyMap<string, string> = new Map([
+        ['retro', '8-Bit Palette On'],
+        ['full', 'Full Color'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? '16-Bit Arcade';
+      const paletteLabel = paletteLabels.get(retroPalette ? 'retro' : 'full') ?? 'Full Color';
+      return `Pixelate / Mosaic · ${tierLabel} · ${size}px blocks · ${paletteLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const s = Math.round(clampNum(p.size, 12, 2, 48, 0));
       const quant = p.retroPalette ? `,${buildPosterizeFilter(6)}` : '';
@@ -790,11 +859,28 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Lens', values: { rh: 3, bh: -3, rv: 0 } },
+      { label: 'CRT Phosphor Fringe', values: { rh: 6, bh: -6, rv: 1 } },
       { label: 'Music Video', values: { rh: 10, bh: -10, rv: 3 } },
       { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6 } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
+      const bh = Math.round(clampNum(p.bh, -8, -30, 30, 0));
+      const rv = Math.round(clampNum(p.rv, 2, -15, 15, 0));
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const spread = Math.max(Math.abs(rh), Math.abs(bh));
+      const tierKey = spread <= 4 ? 'subtle' : spread <= 8 ? 'crt' : spread <= 15 ? 'music' : 'extreme';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['subtle', 'Subtle Lens'],
+        ['crt', 'CRT Phosphor Fringe'],
+        ['music', 'Music Video'],
+        ['extreme', 'Extreme 3D'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'CRT Phosphor Fringe';
+      return `Chromatic Aberration · ${tierLabel} (R ${rh}px, B ${bh}px, V ${rv}px) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
       const bh = Math.round(clampNum(p.bh, -8, -30, 30, 0));

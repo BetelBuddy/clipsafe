@@ -1,4 +1,18 @@
 import { type CaptionStyle, DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
+import {
+  buildCaptionOverlayStyles,
+  CAPTION_STYLE_PRESETS,
+  type CaptionStylePresetId,
+} from '@/lib/captionStyleEngine';
+import {
+  autoFixSubtitleTiming,
+  exportSubtitlesToSrt,
+  exportSubtitlesToVtt,
+  validateSubtitleCues,
+  type SubtitleCue,
+} from '@/lib/subtitleTimingEngine';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
+import { useCaptionsStore } from '@/stores/captionsStore';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,12 +22,14 @@ import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { X, RotateCcw, Type, Palette, Move, Sparkles } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 interface Props {
   style: CaptionStyle;
   onChange: (s: CaptionStyle) => void;
   onClose: () => void;
+  cues?: readonly SubtitleCue[];
+  onCuesChange?: (cues: readonly SubtitleCue[]) => void;
 }
 
 const FONT_OPTIONS = [
@@ -47,10 +63,93 @@ const STYLE_PRESETS = [
 
 type Section = 'typography' | 'colors' | 'position' | 'effects';
 
-export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
+export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesChange }: Props) {
   const baseId = useId();
   const [activeSection, setActiveSection] = useState<Section>('typography');
+  const [activeBurnInPresetId, setActiveBurnInPresetId] =
+    useState<CaptionStylePresetId>('hormozi-bold-pop');
+  const storeSegments = useCaptionsStore((s) => s.segments);
+  const [fixedOverride, setFixedOverride] = useState<{
+    source: readonly SubtitleCue[];
+    fixed: readonly SubtitleCue[];
+  } | null>(null);
+  const [qcActionMessage, setQcActionMessage] = useState<string | null>(null);
   const update = (partial: Partial<CaptionStyle>) => onChange({ ...style, ...partial });
+
+  const sourceCues = useMemo<readonly SubtitleCue[]>(() => {
+    if (cues) return cues;
+    return storeSegments.map((seg, idx) => ({
+      id: seg.id || `seg-${idx + 1}`,
+      startTime: seg.start,
+      endTime: seg.end,
+      text: seg.words
+        .filter((w) => !w.deleted)
+        .map((w) => w.text)
+        .join(' '),
+    }));
+  }, [cues, storeSegments]);
+
+  const activeCues =
+    fixedOverride && fixedOverride.source === sourceCues ? fixedOverride.fixed : sourceCues;
+
+  const qcReport = useMemo(() => validateSubtitleCues(activeCues), [activeCues]);
+
+  const handleAutoFixTiming = () => {
+    const fixed = autoFixSubtitleTiming(activeCues);
+    const nextReport = validateSubtitleCues(fixed);
+    setFixedOverride({ source: sourceCues, fixed });
+    onCuesChange?.(fixed);
+
+    if (!cues && storeSegments.length > 0) {
+      const fixedById = new Map(fixed.map((cue) => [cue.id, cue]));
+      const updatedSegments = storeSegments.map((seg, idx) => {
+        const key = seg.id || `seg-${idx + 1}`;
+        const match = fixedById.get(key);
+        return match ? { ...seg, start: match.startTime, end: match.endTime } : seg;
+      });
+      const currentClipId = useCaptionsStore.getState().sourceClipId ?? '';
+      useCaptionsStore.getState().setSegments(updatedSegments, currentClipId);
+    }
+
+    const cueNoun = fixed.length === 1 ? 'cue' : 'cues';
+    setQcActionMessage(`Auto-fixed ${fixed.length} ${cueNoun} · ${nextReport.summary}`);
+  };
+
+  const handleExportSubtitles = (format: 'srt' | 'vtt') => {
+    const content =
+      format === 'srt' ? exportSubtitlesToSrt(activeCues) : exportSubtitlesToVtt(activeCues);
+    const mimeType = format === 'srt' ? 'text/plain;charset=utf-8' : 'text/vtt;charset=utf-8';
+    const filename = format === 'srt' ? 'subtitles.srt' : 'subtitles.vtt';
+
+    if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const blob = new Blob([content], { type: mimeType });
+      const rawUrl = URL.createObjectURL(blob);
+      const safeUrl = toSafeBlobUrl(rawUrl);
+      if (safeUrl) {
+        const anchor = document.createElement('a');
+        anchor.href = safeUrl;
+        anchor.download = filename;
+        anchor.rel = 'noopener';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(rawUrl), 1000);
+    }
+
+    const label = format === 'srt' ? 'SRT' : 'VTT';
+    const cueNoun = activeCues.length === 1 ? 'cue' : 'cues';
+    setQcActionMessage(`Exported ${label} (${activeCues.length} ${cueNoun}, ${content.length} B)`);
+  };
+
+  const burnInOverlaySpec = useMemo(
+    () =>
+      buildCaptionOverlayStyles(activeBurnInPresetId, {
+        fontSizePx: style.fontSize,
+        activeWordColor: style.activeWordColor,
+      }),
+    [activeBurnInPresetId, style.fontSize, style.activeWordColor],
+  );
 
   const sections: { id: Section; label: string; icon: React.ReactNode }[] = [
     { id: 'typography', label: 'Type', icon: <Type className="w-3 h-3" /> },
@@ -72,6 +171,115 @@ export function CaptionPropertiesPanel({ style, onChange, onClose }: Props) {
         <IconButton variant="ghost" className="h-5 w-5" onClick={onClose} aria-label="Close caption properties">
           <X className="w-3 h-3" aria-hidden="true" />
         </IconButton>
+      </div>
+
+      {/* Burn-In Karaoke Caption Style Engine */}
+      <div className="border-b border-border px-2 py-1.5 space-y-1.5">
+        <div className="text-3xs font-medium text-muted-foreground">Burn-In Caption Style</div>
+        <div
+          role="group"
+          aria-label="Burn-In Caption Style Presets"
+          className="grid grid-cols-2 gap-1"
+        >
+          {CAPTION_STYLE_PRESETS.map((preset) => {
+            const pressed = activeBurnInPresetId === preset.id;
+            return (
+              <Button
+                key={preset.id}
+                type="button"
+                variant={pressed ? 'default' : 'outline'}
+                size="sm"
+                data-testid={`caption-burnin-preset-${preset.id}`}
+                aria-pressed={pressed}
+                title={preset.description}
+                className="h-6 text-3xs px-2 justify-start truncate"
+                onClick={() => {
+                  setActiveBurnInPresetId(preset.id);
+                  update(preset.stylePatch);
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-2 rounded-full mr-1.5 shrink-0 border border-border"
+                  style={{ backgroundColor: preset.activeWordColor }}
+                />
+                <span className="truncate">{preset.name}</span>
+              </Button>
+            );
+          })}
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="caption-burnin-status"
+          className="text-3xs font-mono text-muted-foreground truncate"
+        >
+          {burnInOverlaySpec.summary}
+        </div>
+      </div>
+
+      {/* Subtitle QC & Auto-Timing */}
+      <div
+        data-testid="subtitle-qc-panel"
+        className="border-b border-border px-2 py-1.5 space-y-1.5"
+      >
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-3xs font-medium text-muted-foreground">
+            Subtitle QC &amp; Auto-Timing
+          </span>
+          <span
+            data-testid="subtitle-qc-badge"
+            className={
+              qcReport.ok
+                ? 'inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-mono bg-amber-500/15 text-amber-400 border border-amber-500/30'
+            }
+          >
+            {qcReport.ok
+              ? 'Passed'
+              : `${qcReport.issues.length} ${qcReport.issues.length === 1 ? 'issue' : 'issues'}`}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="subtitle-qc-autofix"
+            className="h-6 text-3xs px-2"
+            onClick={handleAutoFixTiming}
+          >
+            Auto-Fix Timing
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="subtitle-qc-export-srt"
+            className="h-6 text-3xs px-2"
+            onClick={() => handleExportSubtitles('srt')}
+          >
+            Export SRT
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="subtitle-qc-export-vtt"
+            className="h-6 text-3xs px-2"
+            onClick={() => handleExportSubtitles('vtt')}
+          >
+            Export VTT
+          </Button>
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="subtitle-qc-status"
+          className="text-3xs font-mono text-muted-foreground truncate"
+        >
+          {qcActionMessage ?? qcReport.summary}
+        </div>
       </div>
 
       {/* Presets */}

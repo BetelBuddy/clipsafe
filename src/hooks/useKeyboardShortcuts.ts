@@ -17,6 +17,8 @@ export const SHORTCUTS = [
   { keys: ['K'], action: 'Shuttle pause & reset speed (1x)' },
   { keys: ['L'], action: 'Shuttle forward (1x / 2x / 4x)' },
   { keys: ['S'], action: 'Split clip at playhead' },
+  { keys: ['Shift', 'S'], action: 'Toggle hover skimmer' },
+  { keys: ['V / B / R / N / Y / U / G'], action: 'Switch edit tool (Select, Blade, Ripple, Roll, Slip, Slide, Range)' },
   { keys: ['Ctrl/Cmd', 'Shift', 'K'], action: 'Split all unlocked tracks at playhead' },
   { keys: ['Q'], action: 'Ripple trim clip start to playhead' },
   { keys: ['W'], action: 'Ripple trim clip end to playhead' },
@@ -25,6 +27,8 @@ export const SHORTCUTS = [
   { keys: ['I'], action: 'Set In point at playhead (Editor)' },
   { keys: ['O'], action: 'Set Out point at playhead (Editor) / Open file' },
   { keys: ['Alt', 'X'], action: 'Clear In/Out export range' },
+  { keys: [';'], action: 'Lift In/Out range (leave gap)' },
+  { keys: ["'"], action: 'Extract In/Out range (ripple close gap)' },
   { keys: ['M'], action: 'Add chapter marker at playhead' },
   { keys: ['Del'], action: 'Delete selected clips' },
   { keys: ['Shift', 'Del'], action: 'Ripple delete selected clip' },
@@ -148,11 +152,57 @@ export function useKeyboardShortcuts() {
         return;
       }
 
+      // Shift+S — toggle FCP-style hover skimmer (WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.shiftKey && !ctrl && !e.altKey && key === 's') {
+        e.preventDefault();
+        store.toggleSkimmer();
+        return;
+      }
+
       // S — split
-      if (singleCharShortcutsEnabled && key === 's' && !ctrl) {
+      if (singleCharShortcutsEnabled && key === 's' && !ctrl && !e.altKey && !e.shiftKey) {
         e.preventDefault();
         store.splitClipAtPlayhead();
         return;
+      }
+
+      // Pro NLE Edit Tool Modes: V (Select), B (Blade), R (Ripple), N (Roll), Y (Slip), U (Slide), G (Range)
+      if (singleCharShortcutsEnabled && !ctrl && !e.altKey && !e.shiftKey) {
+        if (key === 'v') {
+          e.preventDefault();
+          store.setActiveTool('select');
+          return;
+        }
+        if (key === 'b') {
+          e.preventDefault();
+          store.setActiveTool('blade');
+          return;
+        }
+        if (key === 'r') {
+          e.preventDefault();
+          store.setActiveTool('ripple');
+          return;
+        }
+        if (key === 'n') {
+          e.preventDefault();
+          store.setActiveTool('roll');
+          return;
+        }
+        if (key === 'y') {
+          e.preventDefault();
+          store.setActiveTool('slip');
+          return;
+        }
+        if (key === 'u') {
+          e.preventDefault();
+          store.setActiveTool('slide');
+          return;
+        }
+        if (key === 'g') {
+          e.preventDefault();
+          store.setActiveTool('range');
+          return;
+        }
       }
 
       // Q / W — ripple trim clip start / end to playhead (WCAG 2.1.4 gated)
@@ -203,8 +253,26 @@ export function useKeyboardShortcuts() {
       // Alt+X — clear In/Out export range
       if (e.altKey && !ctrl && key === 'x') {
         e.preventDefault();
-        store.clearInOutRange();
+        store.clearInOutPoints();
         return;
+      }
+
+      // ; — Pro NLE Lift In/Out range (leaves gap; WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === ';' && !ctrl && !e.altKey && !e.shiftKey) {
+        if (store.inPoint !== null && store.outPoint !== null && store.outPoint > store.inPoint) {
+          e.preventDefault();
+          store.liftRange(store.inPoint, store.outPoint);
+          return;
+        }
+      }
+
+      // ' — Pro NLE Extract In/Out range (closes gap via ripple; WCAG 2.1.4 gated)
+      if (singleCharShortcutsEnabled && e.key === "'" && !ctrl && !e.altKey && !e.shiftKey) {
+        if (store.inPoint !== null && store.outPoint !== null && store.outPoint > store.inPoint) {
+          e.preventDefault();
+          store.extractRange(store.inPoint, store.outPoint);
+          return;
+        }
       }
 
       // Shift+Delete/Backspace — ripple delete selected clip(s)

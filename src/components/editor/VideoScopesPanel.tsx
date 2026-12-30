@@ -1,0 +1,2603 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  computeHistogram,
+  computeLumaWaveform,
+  computeRgbParade,
+  computeVectorscope,
+  type VideoScopeMode,
+} from '@/lib/videoScopes';
+import {
+  COLOR_LOOK_PRESETS,
+  buildCssFilterFromLook,
+  computeSplitScreenClipPaths,
+  getColorLookPreset,
+  type ColorLookPreset,
+  type ColorLookPresetId,
+} from '@/lib/colorLookPresets';
+import {
+  COLOR_WHEEL_PRESETS,
+  DEFAULT_COLOR_WHEEL_PRESET_ID,
+  buildColorWheelsCssFilter,
+  createNeutralColorGrade,
+  getColorWheelPreset,
+  sanitizeColorGrade,
+  summarizeColorGrade,
+  type ColorWheelGrade,
+  type ColorWheelPresetId,
+} from '@/lib/colorWheelsEngine';
+import {
+  DENOISE_GRAIN_PRESETS,
+  DEFAULT_DENOISE_GRAIN_PRESET_ID,
+  createBypassDenoiseGrainConfig,
+  estimateNoiseLevel,
+  getDenoiseGrainPreset,
+  sanitizeDenoiseGrainConfig,
+  summarizeDenoiseGrainConfig,
+  type DenoiseGrainConfig,
+  type DenoiseGrainPresetId,
+} from '@/lib/denoiseGrainEngine';
+import {
+  LENS_OPTICS_PRESETS,
+  DEFAULT_LENS_OPTICS_PRESET_ID,
+  createNeutralLensOpticsConfig,
+  getLensOpticsPreset,
+  sanitizeLensOpticsConfig,
+  summarizeLensOpticsConfig,
+  type LensOpticsConfig,
+  type LensOpticsPresetId,
+} from '@/lib/lensOpticsEngine';
+import {
+  HALATION_BLOOM_PRESETS,
+  DEFAULT_HALATION_BLOOM_PRESET_ID,
+  buildHalationBloomFilterCss,
+  createNeutralHalationBloomConfig,
+  getHalationBloomPreset,
+  normalizeHalationBloomConfig,
+  summarizeHalationBloomImpact,
+  type HalationBloomConfig,
+  type HalationBloomPresetId,
+} from '@/lib/halationBloomEngine';
+import {
+  FILM_GATE_WEAVE_PRESETS,
+  DEFAULT_FILM_GATE_WEAVE_PRESET_ID,
+  createCleanBypassFilmGateWeaveConfig,
+  getFilmGateWeavePreset,
+  normalizeFilmGateWeaveConfig,
+  summarizeFilmGateWeaveConfig,
+  type FilmGateWeaveConfig,
+  type FilmGateWeavePresetId,
+  type FilmGateWeaveSummary,
+} from '@/lib/filmGateWeaveEngine';
+import {
+  COLOR_CURVES_PRESETS,
+  DEFAULT_COLOR_CURVES_PRESET_ID,
+  buildColorCurveSvgPath,
+  createLinearBypassColorCurvesConfig,
+  evaluateMonotoneCurve,
+  getColorCurvesPreset,
+  normalizeColorCurvesConfig,
+  normalizeCurvePoints,
+  summarizeColorCurvesConfig,
+  type ColorCurveChannel,
+  type ColorCurvePoint,
+  type ColorCurvesConfig,
+  type ColorCurvesPresetId,
+  type ColorCurvesSummary,
+} from '@/lib/colorCurvesEngine';
+import {
+  FILM_PRINT_PRESETS,
+  createBypassFilmPrintConfig,
+  getFilmPrintPresetById,
+  normalizeFilmPrintConfig,
+  summarizeFilmPrintConfig,
+  type FilmPrintEmulationConfig,
+  type FilmPrintPresetId,
+} from '@/lib/filmPrintEmulationEngine';
+import {
+  VINTAGE_STYLIZER_PRESETS,
+  createBypassVintageStylizerConfig,
+  getVintageStylizerPresetById,
+  normalizeVintageStylizerConfig,
+  summarizeVintageStylizerConfig,
+  type VintageStylizerConfig,
+  type VintageStylizerPresetId,
+} from '@/lib/vintageFilmCrtEngine';
+import {
+  GLITCH_VHS_PRESETS,
+  createBypassGlitchVhsConfig,
+  getGlitchVhsPresetById,
+  normalizeGlitchVhsConfig,
+  summarizeGlitchVhsConfig,
+  type GlitchVhsFxConfig,
+} from '@/lib/glitchVhsFxEngine';
+import { cn } from '@/lib/utils';
+
+export interface VideoScopesPanelProps {
+  /** Optional RGBA pixel buffer from the active monitor frame. */
+  rgba?: Uint8ClampedArray | null;
+  /** Width of the RGBA buffer in pixels. */
+  width?: number;
+  /** Height of the RGBA buffer in pixels. */
+  height?: number;
+  /** Initial scope mode. */
+  initialMode?: VideoScopeMode;
+  /** Optional callback fired when active look preset or split comparison toggles. */
+  onLookChange?: (preset: ColorLookPreset, cssFilter: string, splitEnabled: boolean) => void;
+  /** Optional callback fired when 3-way color wheels or HSL qualifier grade changes. */
+  onGradeChange?: (grade: ColorWheelGrade, cssFilter: string) => void;
+  /** Optional callback fired when Denoise, Clarity & Film Grain settings change. */
+  onDenoiseGrainChange?: (config: DenoiseGrainConfig) => void;
+  /** Optional callback fired when Lens Optics, Chromatic Aberration & Vignette settings change. */
+  onLensOpticsChange?: (config: LensOpticsConfig) => void;
+  /** Optional callback fired when Halation, Film Bloom & Soft-Diffusion settings change. */
+  onHalationBloomChange?: (config: HalationBloomConfig, cssFilter: string) => void;
+  /** Optional callback fired when Film Gate Weave, Cinema Flicker & Anamorphic Matte settings change. */
+  onFilmGateWeaveChange?: (config: FilmGateWeaveConfig, summary: FilmGateWeaveSummary) => void;
+  /** Optional callback fired when Color Curves (Luma / RGB / Hue-vs-Sat) settings change. */
+  onColorCurvesChange?: (config: ColorCurvesConfig, summary: ColorCurvesSummary) => void;
+  /** Optional callback fired when Film Print 2383 & Split-Tone settings change. */
+  onFilmPrintChange?: (config: FilmPrintEmulationConfig, summary: string) => void;
+  /** Optional callback fired when Film Scratches, Dust & CRT Stylizer settings change. */
+  onVintageStylizerChange?: (config: VintageStylizerConfig, summary: string) => void;
+  /** Optional callback fired when Glitch, RGB Split & VHS Tracking FX settings change. */
+  onGlitchVhsFxChange?: (config: GlitchVhsFxConfig, summary: string) => void;
+  /** Optional close handler for docked/overlay views. */
+  onClose?: () => void;
+  className?: string;
+}
+
+const SCOPE_MODES: ReadonlyArray<{ id: VideoScopeMode; label: string; title: string }> = [
+  { id: 'waveform', label: 'Waveform', title: 'Rec.709 Luma Waveform (0–100 IRE)' },
+  { id: 'parade', label: 'RGB Parade', title: 'Separate R, G, B vertical waveform parades' },
+  { id: 'histogram', label: 'Histogram', title: 'RGB & Luma tonal distribution histogram' },
+  { id: 'vectorscope', label: 'Vectorscope', title: 'Rec.709 Cb/Cr chroma scatter & skin-tone line' },
+];
+
+const CURVE_CHANNELS: ReadonlyArray<{ id: ColorCurveChannel; label: string; title: string }> = [
+  { id: 'luma', label: 'Luma', title: 'Master Luminance Spline Curve' },
+  { id: 'red', label: 'R', title: 'Red Channel Spline Curve' },
+  { id: 'green', label: 'G', title: 'Green Channel Spline Curve' },
+  { id: 'blue', label: 'B', title: 'Blue Channel Spline Curve' },
+];
+
+const CURVE_CHANNEL_STROKES: ReadonlyMap<ColorCurveChannel, string> = new Map([
+  ['luma', '#f4f4f5'],
+  ['red', '#f87171'],
+  ['green', '#4ade80'],
+  ['blue', '#60a5fa'],
+]);
+
+function getCurveChannelPoints(
+  cfg: ColorCurvesConfig,
+  channel: ColorCurveChannel,
+): readonly ColorCurvePoint[] {
+  switch (channel) {
+    case 'red':
+      return cfg.red;
+    case 'green':
+      return cfg.green;
+    case 'blue':
+      return cfg.blue;
+    case 'luma':
+    default:
+      return cfg.luma;
+  }
+}
+
+function applyMidtoneLiftToChannel(
+  cfg: ColorCurvesConfig,
+  channel: ColorCurveChannel,
+  lift: number,
+): ColorCurvesConfig {
+  const existing = getCurveChannelPoints(cfg, channel);
+  const targetY = Math.max(0.05, Math.min(0.95, 0.5 + lift));
+  const filtered = existing.filter((pt) => Math.abs(pt.x - 0.5) > 0.02);
+  const nextPoints = normalizeCurvePoints([...filtered, { x: 0.5, y: targetY }]);
+  const base = { ...cfg, enabled: true, activeChannel: channel };
+  switch (channel) {
+    case 'red':
+      return { ...base, red: nextPoints };
+    case 'green':
+      return { ...base, green: nextPoints };
+    case 'blue':
+      return { ...base, blue: nextPoints };
+    case 'luma':
+    default:
+      return { ...base, luma: nextPoints };
+  }
+}
+
+const FALLBACK_WIDTH = 32;
+const FALLBACK_HEIGHT = 18;
+
+/** Generates a lightweight neutral SMPTE-inspired reference gradient when no live frame is supplied. */
+function buildReferenceFrame(): Uint8ClampedArray {
+  const buf = new Uint8ClampedArray(FALLBACK_WIDTH * FALLBACK_HEIGHT * 4);
+  for (let y = 0; y < FALLBACK_HEIGHT; y += 1) {
+    for (let x = 0; x < FALLBACK_WIDTH; x += 1) {
+      const idx = (y * FALLBACK_WIDTH + x) * 4;
+      const t = x / Math.max(1, FALLBACK_WIDTH - 1);
+      const v = Math.round(24 + t * 208);
+      buf[idx] = v;
+      buf[idx + 1] = Math.round(v * 0.96);
+      buf[idx + 2] = Math.round(255 - (255 - v) * 0.9);
+      buf[idx + 3] = 255;
+    }
+  }
+  return buf;
+}
+
+const DEFAULT_REFERENCE_FRAME = buildReferenceFrame();
+
+export function VideoScopesPanel({
+  rgba,
+  width,
+  height,
+  initialMode = 'waveform',
+  onLookChange,
+  onGradeChange,
+  onDenoiseGrainChange,
+  onLensOpticsChange,
+  onHalationBloomChange,
+  onFilmGateWeaveChange,
+  onColorCurvesChange,
+  onFilmPrintChange,
+  onVintageStylizerChange,
+  onGlitchVhsFxChange,
+  onClose,
+  className,
+}: VideoScopesPanelProps) {
+  const [mode, setMode] = useState<VideoScopeMode>(initialMode);
+  const [activeLookId, setActiveLookId] = useState<ColorLookPresetId>('neutral-rec709');
+  const [splitEnabled, setSplitEnabled] = useState(false);
+  const [wheelsExpanded, setWheelsExpanded] = useState(true);
+  const [activeWheelPresetId, setActiveWheelPresetId] = useState<ColorWheelPresetId | null>(
+    DEFAULT_COLOR_WHEEL_PRESET_ID,
+  );
+  const [wheelGrade, setWheelGrade] = useState<ColorWheelGrade>(() => createNeutralColorGrade());
+  const [denoiseExpanded, setDenoiseExpanded] = useState(true);
+  const [activeDenoisePresetId, setActiveDenoisePresetId] =
+    useState<DenoiseGrainPresetId | null>(DEFAULT_DENOISE_GRAIN_PRESET_ID);
+  const [denoiseConfig, setDenoiseConfig] = useState<DenoiseGrainConfig>(() =>
+    createBypassDenoiseGrainConfig(),
+  );
+  const [lensOpticsExpanded, setLensOpticsExpanded] = useState(true);
+  const [activeLensOpticsPresetId, setActiveLensOpticsPresetId] =
+    useState<LensOpticsPresetId | null>(DEFAULT_LENS_OPTICS_PRESET_ID);
+  const [lensOpticsConfig, setLensOpticsConfig] = useState<LensOpticsConfig>(() =>
+    createNeutralLensOpticsConfig(),
+  );
+  const [halationExpanded, setHalationExpanded] = useState(true);
+  const [activeHalationPresetId, setActiveHalationPresetId] =
+    useState<HalationBloomPresetId | null>(DEFAULT_HALATION_BLOOM_PRESET_ID);
+  const [halationConfig, setHalationConfig] = useState<HalationBloomConfig>(() =>
+    createNeutralHalationBloomConfig(),
+  );
+  const [filmGateExpanded, setFilmGateExpanded] = useState(true);
+  const [activeFilmGatePresetId, setActiveFilmGatePresetId] =
+    useState<FilmGateWeavePresetId | null>(DEFAULT_FILM_GATE_WEAVE_PRESET_ID);
+  const [filmGateConfig, setFilmGateConfig] = useState<FilmGateWeaveConfig>(() =>
+    createCleanBypassFilmGateWeaveConfig(),
+  );
+  const [colorCurvesExpanded, setColorCurvesExpanded] = useState(true);
+  const [activeColorCurvesPresetId, setActiveColorCurvesPresetId] =
+    useState<ColorCurvesPresetId | null>(DEFAULT_COLOR_CURVES_PRESET_ID);
+  const [colorCurvesConfig, setColorCurvesConfig] = useState<ColorCurvesConfig>(() =>
+    createLinearBypassColorCurvesConfig(),
+  );
+  const [filmPrintExpanded, setFilmPrintExpanded] = useState(true);
+  const [activeFilmPrintPresetId, setActiveFilmPrintPresetId] =
+    useState<FilmPrintPresetId | null>(null);
+  const [filmPrintConfig, setFilmPrintConfig] = useState<FilmPrintEmulationConfig>(() =>
+    createBypassFilmPrintConfig(),
+  );
+  const [vintageStylizerExpanded, setVintageStylizerExpanded] = useState(true);
+  const [activeVintageStylizerPresetId, setActiveVintageStylizerPresetId] =
+    useState<VintageStylizerPresetId | null>(null);
+  const [vintageStylizerConfig, setVintageStylizerConfig] = useState<VintageStylizerConfig>(() =>
+    createBypassVintageStylizerConfig(),
+  );
+  const [glitchVhsExpanded, setGlitchVhsExpanded] = useState(true);
+  const [activeGlitchVhsPresetId, setActiveGlitchVhsPresetId] = useState<string | null>(null);
+  const [glitchVhsConfig, setGlitchVhsConfig] = useState<GlitchVhsFxConfig>(() =>
+    createBypassGlitchVhsConfig(),
+  );
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
+  const activeCssFilter = useMemo(() => buildCssFilterFromLook(activeLook, 1), [activeLook]);
+  const wheelCssFilter = useMemo(() => buildColorWheelsCssFilter(wheelGrade), [wheelGrade]);
+  const wheelSummary = useMemo(() => summarizeColorGrade(wheelGrade), [wheelGrade]);
+  const denoiseSummary = useMemo(
+    () => summarizeDenoiseGrainConfig(denoiseConfig),
+    [denoiseConfig],
+  );
+  const lensOpticsSummary = useMemo(
+    () => summarizeLensOpticsConfig(lensOpticsConfig),
+    [lensOpticsConfig],
+  );
+  const halationSummary = useMemo(
+    () => summarizeHalationBloomImpact(halationConfig),
+    [halationConfig],
+  );
+  const halationCssFilter = useMemo(
+    () => buildHalationBloomFilterCss(halationConfig),
+    [halationConfig],
+  );
+  const filmGateSummary = useMemo(
+    () => summarizeFilmGateWeaveConfig(filmGateConfig),
+    [filmGateConfig],
+  );
+  const colorCurvesSummary = useMemo(
+    () => summarizeColorCurvesConfig(colorCurvesConfig),
+    [colorCurvesConfig],
+  );
+  const filmPrintSummary = useMemo(
+    () => summarizeFilmPrintConfig(filmPrintConfig),
+    [filmPrintConfig],
+  );
+  const vintageStylizerSummary = useMemo(
+    () => summarizeVintageStylizerConfig(vintageStylizerConfig),
+    [vintageStylizerConfig],
+  );
+  const glitchVhsSummary = useMemo(
+    () => summarizeGlitchVhsConfig(glitchVhsConfig),
+    [glitchVhsConfig],
+  );
+  const activeChannelPoints = useMemo(
+    () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
+    [colorCurvesConfig],
+  );
+  const activeCurveSvgPath = useMemo(
+    () => buildColorCurveSvgPath(activeChannelPoints, 160, 72, 32),
+    [activeChannelPoints],
+  );
+  const activeMidtoneLift = useMemo(() => {
+    const raw = evaluateMonotoneCurve(activeChannelPoints, 0.5) - 0.5;
+    return Math.max(-0.35, Math.min(0.35, Number(raw.toFixed(2))));
+  }, [activeChannelPoints]);
+  const splitPaths = useMemo(
+    () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
+    [splitEnabled],
+  );
+
+  const commitDenoiseConfig = (
+    nextConfig: DenoiseGrainConfig,
+    presetId: DenoiseGrainPresetId | null,
+  ) => {
+    const sanitized = sanitizeDenoiseGrainConfig(nextConfig);
+    setDenoiseConfig(sanitized);
+    setActiveDenoisePresetId(presetId);
+    onDenoiseGrainChange?.(sanitized);
+  };
+
+  const handleSelectDenoisePreset = (presetId: DenoiseGrainPresetId) => {
+    const preset = getDenoiseGrainPreset(presetId);
+    commitDenoiseConfig(preset.config, preset.id);
+  };
+
+  const handleResetDenoiseConfig = () => {
+    commitDenoiseConfig(createBypassDenoiseGrainConfig(), DEFAULT_DENOISE_GRAIN_PRESET_ID);
+  };
+
+  const commitLensOpticsConfig = (
+    nextConfig: LensOpticsConfig,
+    presetId: LensOpticsPresetId | null,
+  ) => {
+    const sanitized = sanitizeLensOpticsConfig(nextConfig);
+    setLensOpticsConfig(sanitized);
+    setActiveLensOpticsPresetId(presetId);
+    onLensOpticsChange?.(sanitized);
+  };
+
+  const handleSelectLensOpticsPreset = (presetId: LensOpticsPresetId) => {
+    const preset = getLensOpticsPreset(presetId);
+    commitLensOpticsConfig(preset.config, preset.id);
+  };
+
+  const handleResetLensOpticsConfig = () => {
+    commitLensOpticsConfig(createNeutralLensOpticsConfig(), DEFAULT_LENS_OPTICS_PRESET_ID);
+  };
+
+  const commitHalationBloomConfig = (
+    nextConfig: HalationBloomConfig,
+    presetId: HalationBloomPresetId | null,
+  ) => {
+    const normalized = normalizeHalationBloomConfig(nextConfig);
+    setHalationConfig(normalized);
+    setActiveHalationPresetId(presetId);
+    onHalationBloomChange?.(normalized, buildHalationBloomFilterCss(normalized));
+  };
+
+  const handleSelectHalationPreset = (presetId: HalationBloomPresetId) => {
+    const preset = getHalationBloomPreset(presetId);
+    commitHalationBloomConfig(preset.config, preset.id);
+  };
+
+  const handleResetHalationBloom = () => {
+    commitHalationBloomConfig(createNeutralHalationBloomConfig(), DEFAULT_HALATION_BLOOM_PRESET_ID);
+  };
+
+  const commitFilmGateWeaveConfig = (
+    nextConfig: FilmGateWeaveConfig,
+    presetId: FilmGateWeavePresetId | null,
+  ) => {
+    const normalized = normalizeFilmGateWeaveConfig(nextConfig);
+    setFilmGateConfig(normalized);
+    setActiveFilmGatePresetId(presetId);
+    onFilmGateWeaveChange?.(normalized, summarizeFilmGateWeaveConfig(normalized));
+  };
+
+  const handleSelectFilmGatePreset = (presetId: FilmGateWeavePresetId) => {
+    const preset = getFilmGateWeavePreset(presetId);
+    commitFilmGateWeaveConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmGateWeave = () => {
+    commitFilmGateWeaveConfig(
+      createCleanBypassFilmGateWeaveConfig(),
+      DEFAULT_FILM_GATE_WEAVE_PRESET_ID,
+    );
+  };
+
+  const commitColorCurvesConfig = (
+    nextConfig: ColorCurvesConfig,
+    presetId: ColorCurvesPresetId | null,
+  ) => {
+    const normalized = normalizeColorCurvesConfig(nextConfig);
+    setColorCurvesConfig(normalized);
+    setActiveColorCurvesPresetId(presetId);
+    onColorCurvesChange?.(normalized, summarizeColorCurvesConfig(normalized));
+  };
+
+  const handleSelectColorCurvesPreset = (presetId: ColorCurvesPresetId) => {
+    const preset = getColorCurvesPreset(presetId);
+    commitColorCurvesConfig(
+      { ...preset.config, activeChannel: colorCurvesConfig.activeChannel },
+      preset.id,
+    );
+  };
+
+  const handleSelectColorCurvesChannel = (channel: ColorCurveChannel) => {
+    commitColorCurvesConfig(
+      { ...colorCurvesConfig, activeChannel: channel },
+      activeColorCurvesPresetId,
+    );
+  };
+
+  const handleResetColorCurves = () => {
+    commitColorCurvesConfig(
+      createLinearBypassColorCurvesConfig(),
+      DEFAULT_COLOR_CURVES_PRESET_ID,
+    );
+  };
+
+  const commitFilmPrintConfig = (
+    nextConfig: FilmPrintEmulationConfig,
+    presetId: FilmPrintPresetId | null,
+  ) => {
+    const normalized = normalizeFilmPrintConfig(nextConfig);
+    setFilmPrintConfig(normalized);
+    setActiveFilmPrintPresetId(presetId);
+    onFilmPrintChange?.(normalized, summarizeFilmPrintConfig(normalized));
+  };
+
+  const handleSelectFilmPrintPreset = (presetId: FilmPrintPresetId) => {
+    const preset = getFilmPrintPresetById(presetId);
+    commitFilmPrintConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmPrint = () => {
+    commitFilmPrintConfig(createBypassFilmPrintConfig(), null);
+  };
+
+  const commitVintageStylizerConfig = (
+    nextConfig: VintageStylizerConfig,
+    presetId: VintageStylizerPresetId | null,
+  ) => {
+    const normalized = normalizeVintageStylizerConfig(nextConfig);
+    setVintageStylizerConfig(normalized);
+    setActiveVintageStylizerPresetId(presetId);
+    onVintageStylizerChange?.(normalized, summarizeVintageStylizerConfig(normalized));
+  };
+
+  const handleSelectVintageStylizerPreset = (presetId: VintageStylizerPresetId) => {
+    const preset = getVintageStylizerPresetById(presetId);
+    if (!preset) return;
+    commitVintageStylizerConfig(preset.config, preset.id);
+  };
+
+  const handleResetVintageStylizer = () => {
+    commitVintageStylizerConfig(createBypassVintageStylizerConfig(), null);
+  };
+
+  const commitGlitchVhsConfig = (nextConfig: Partial<GlitchVhsFxConfig>, presetId: string | null) => {
+    const normalized = normalizeGlitchVhsConfig(nextConfig);
+    setGlitchVhsConfig(normalized);
+    setActiveGlitchVhsPresetId(presetId);
+    onGlitchVhsFxChange?.(normalized, summarizeGlitchVhsConfig(normalized));
+  };
+
+  const handleSelectGlitchVhsPreset = (presetId: string) => {
+    const preset = getGlitchVhsPresetById(presetId);
+    commitGlitchVhsConfig(preset.config, preset.id);
+  };
+
+  const handleResetGlitchVhs = () => {
+    commitGlitchVhsConfig(createBypassGlitchVhsConfig(), null);
+  };
+
+  const commitWheelGrade = (
+    nextGrade: ColorWheelGrade,
+    presetId: ColorWheelPresetId | null,
+  ) => {
+    const sanitized = sanitizeColorGrade(nextGrade);
+    setWheelGrade(sanitized);
+    setActiveWheelPresetId(presetId);
+    onGradeChange?.(sanitized, buildColorWheelsCssFilter(sanitized));
+  };
+
+  const handleSelectWheelPreset = (presetId: ColorWheelPresetId) => {
+    const preset = getColorWheelPreset(presetId);
+    commitWheelGrade(preset.grade, preset.id);
+  };
+
+  const handleResetWheelGrade = () => {
+    commitWheelGrade(createNeutralColorGrade(), DEFAULT_COLOR_WHEEL_PRESET_ID);
+  };
+
+  const handleToggleQualifier = () => {
+    commitWheelGrade(
+      {
+        ...wheelGrade,
+        qualifier: {
+          ...wheelGrade.qualifier,
+          enabled: !wheelGrade.qualifier.enabled,
+          mattePreview: !wheelGrade.qualifier.enabled ? wheelGrade.qualifier.mattePreview : false,
+        },
+      },
+      null,
+    );
+  };
+
+  const handleToggleMattePreview = () => {
+    commitWheelGrade(
+      {
+        ...wheelGrade,
+        qualifier: {
+          ...wheelGrade.qualifier,
+          enabled: true,
+          mattePreview: !wheelGrade.qualifier.mattePreview,
+        },
+      },
+      null,
+    );
+  };
+
+  const handleSelectLook = (presetId: ColorLookPresetId) => {
+    setActiveLookId(presetId);
+    const nextPreset = getColorLookPreset(presetId);
+    onLookChange?.(nextPreset, buildCssFilterFromLook(nextPreset, 1), splitEnabled);
+  };
+
+  const handleToggleSplit = () => {
+    const nextSplit = !splitEnabled;
+    setSplitEnabled(nextSplit);
+    onLookChange?.(activeLook, activeCssFilter, nextSplit);
+  };
+
+  const frameData = useMemo(() => {
+    if (rgba && width && height && width > 0 && height > 0 && rgba.length >= width * height * 4) {
+      return { buffer: rgba, width, height, isLive: true };
+    }
+    return {
+      buffer: DEFAULT_REFERENCE_FRAME,
+      width: FALLBACK_WIDTH,
+      height: FALLBACK_HEIGHT,
+      isLive: false,
+    };
+  }, [rgba, width, height]);
+
+  const histogram = useMemo(
+    () => computeHistogram(frameData.buffer, 128),
+    [frameData.buffer],
+  );
+
+  const estimatedNoise = useMemo(
+    () => estimateNoiseLevel(frameData.buffer, frameData.width, frameData.height),
+    [frameData.buffer, frameData.height, frameData.width],
+  );
+
+  const waveform = useMemo(
+    () =>
+      mode === 'waveform'
+        ? computeLumaWaveform(frameData.buffer, frameData.width, frameData.height, 96, 48)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  const parade = useMemo(
+    () =>
+      mode === 'parade'
+        ? computeRgbParade(frameData.buffer, frameData.width, frameData.height, 48, 48)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  const vectorscope = useMemo(
+    () =>
+      mode === 'vectorscope'
+        ? computeVectorscope(frameData.buffer, frameData.width, frameData.height, 96)
+        : null,
+    [frameData.buffer, frameData.height, frameData.width, mode],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle broadcast graticule lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 3; i += 1) {
+      const gy = Math.round((h * i) / 4) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
+
+    if (mode === 'histogram') {
+      const bins = histogram.bins;
+      const barW = w / bins;
+      const drawChannel = (arr: Float32Array, color: string) => {
+        ctx.fillStyle = color;
+        for (let i = 0; i < bins; i += 1) {
+          const barH = arr[i] * (h - 6);
+          if (barH > 0.25) {
+            ctx.fillRect(i * barW, h - barH, Math.max(1, barW), barH);
+          }
+        }
+      };
+      drawChannel(histogram.r, 'rgba(239,68,68,0.45)');
+      drawChannel(histogram.g, 'rgba(34,197,94,0.45)');
+      drawChannel(histogram.b, 'rgba(59,130,246,0.45)');
+      drawChannel(histogram.luma, 'rgba(250,250,250,0.65)');
+      return;
+    }
+
+    if (mode === 'waveform' && waveform) {
+      const cellW = w / waveform.columns;
+      const cellH = h / waveform.rows;
+      for (let r = 0; r < waveform.rows; r += 1) {
+        const py = h - (r + 1) * cellH;
+        for (let c = 0; c < waveform.columns; c += 1) {
+          const intensity = waveform.matrix[r * waveform.columns + c];
+          if (intensity <= 0.01) continue;
+          ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, 0.2 + intensity * 0.8)})`;
+          ctx.fillRect(c * cellW, py, Math.max(1, cellW), Math.max(1, cellH));
+        }
+      }
+      return;
+    }
+
+    if (mode === 'parade' && parade) {
+      const thirdW = w / 3;
+      const cellW = thirdW / parade.columns;
+      const cellH = h / parade.rows;
+      const drawParadeChannel = (
+        mat: Float32Array,
+        offsetX: number,
+        rgb: string,
+      ) => {
+        for (let r = 0; r < parade.rows; r += 1) {
+          const py = h - (r + 1) * cellH;
+          for (let c = 0; c < parade.columns; c += 1) {
+            const intensity = mat[r * parade.columns + c];
+            if (intensity <= 0.01) continue;
+            ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, 0.25 + intensity * 0.75)})`;
+            ctx.fillRect(offsetX + c * cellW, py, Math.max(1, cellW), Math.max(1, cellH));
+          }
+        }
+      };
+      drawParadeChannel(parade.r, 0, '239, 68, 68');
+      drawParadeChannel(parade.g, thirdW, '34, 197, 94');
+      drawParadeChannel(parade.b, thirdW * 2, '59, 130, 246');
+      return;
+    }
+
+    if (mode === 'vectorscope' && vectorscope) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(w, h) * 0.44;
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Skin-tone I-line indicator
+      const rad = (vectorscope.skinToneAngleDeg * Math.PI) / 180;
+      ctx.strokeStyle = 'rgba(251,191,36,0.6)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(rad) * radius, cy - Math.sin(rad) * radius);
+      ctx.stroke();
+
+      const scale = (radius * 2) / vectorscope.size;
+      const originX = cx - radius;
+      const originY = cy - radius;
+      for (let y = 0; y < vectorscope.size; y += 1) {
+        for (let x = 0; x < vectorscope.size; x += 1) {
+          const density = vectorscope.grid[y * vectorscope.size + x];
+          if (density <= 0.01) continue;
+          ctx.fillStyle = `rgba(52, 211, 153, ${Math.min(1, 0.25 + density * 0.75)})`;
+          ctx.fillRect(originX + x * scale, originY + y * scale, Math.max(1.5, scale), Math.max(1.5, scale));
+        }
+      }
+    }
+  }, [histogram, mode, parade, vectorscope, waveform]);
+
+  const hasClippingWarning =
+    histogram.crushedBlacksPct >= 5 || histogram.clippedHighlightsPct >= 5;
+
+  return (
+    <section
+      data-testid="video-scopes-panel"
+      aria-label="Broadcast Video Scopes"
+      className={cn(
+        'flex flex-col gap-1.5 rounded border border-border bg-card p-2 text-xs',
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Video scope mode"
+          className="flex items-center gap-1"
+        >
+          {SCOPE_MODES.map((item) => {
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`scope-mode-${item.id}`}
+                aria-pressed={active}
+                title={item.title}
+                onClick={() => setMode(item.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close Video Scopes"
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Close
+          </button>
+        )}
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        width={288}
+        height={112}
+        data-testid="video-scopes-canvas"
+        aria-label={`${mode} scope display`}
+        className="w-full h-28 rounded border border-border bg-background"
+      />
+
+      <div
+        data-testid="color-look-presets-panel"
+        aria-label="Look Presets and Before/After Split"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Color look presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            {COLOR_LOOK_PRESETS.map((preset) => {
+              const active = activeLook.id === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`color-look-preset-${preset.id}`}
+                  aria-pressed={active}
+                  title={preset.description}
+                  onClick={() => handleSelectLook(preset.id)}
+                  className={cn(
+                    'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    active
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="color-look-split-toggle"
+            aria-pressed={splitEnabled}
+            title="Toggle 50/50 split-screen Before/After comparison"
+            onClick={handleToggleSplit}
+            className={cn(
+              'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              splitEnabled
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+            )}
+          >
+            Before / After Split
+          </button>
+        </div>
+      </div>
+
+      <div
+        data-testid="color-wheels-panel"
+        aria-label="3-Way Color Wheels and HSL Qualifier"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="color-wheels-collapse-toggle"
+            aria-expanded={wheelsExpanded}
+            onClick={() => setWheelsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {wheelsExpanded ? '▾' : '▸'} 3-Way Wheels &amp; HSL Qualifier
+          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              data-testid="hsl-qualifier-toggle"
+              aria-pressed={wheelGrade.qualifier.enabled}
+              onClick={handleToggleQualifier}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                wheelGrade.qualifier.enabled
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              HSL Qualifier
+            </button>
+            <button
+              type="button"
+              data-testid="hsl-matte-preview-toggle"
+              aria-pressed={wheelGrade.qualifier.enabled && wheelGrade.qualifier.mattePreview}
+              onClick={handleToggleMattePreview}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                wheelGrade.qualifier.enabled && wheelGrade.qualifier.mattePreview
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              Matte
+            </button>
+            <button
+              type="button"
+              data-testid="color-wheels-reset"
+              aria-label="Reset 3-Way Color Wheels"
+              onClick={handleResetWheelGrade}
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {wheelsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="3-Way Color Wheel presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {COLOR_WHEEL_PRESETS.map((preset) => {
+                const active = activeWheelPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`color-wheel-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectWheelPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Lift</span>
+                  <span className="font-mono">{wheelGrade.lift.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Lift luma balance"
+                  data-testid="wheel-lift-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.lift.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        lift: { ...wheelGrade.lift, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gamma</span>
+                  <span className="font-mono">{wheelGrade.gamma.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gamma luma balance"
+                  data-testid="wheel-gamma-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.gamma.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        gamma: { ...wheelGrade.gamma, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gain</span>
+                  <span className="font-mono">{wheelGrade.gain.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gain luma balance"
+                  data-testid="wheel-gain-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.gain.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        gain: { ...wheelGrade.gain, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Temp</span>
+                  <span className="font-mono">{Math.round(wheelGrade.temperature)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="White balance temperature"
+                  data-testid="wheel-temperature"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={wheelGrade.temperature}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      { ...wheelGrade, temperature: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tint</span>
+                  <span className="font-mono">{Math.round(wheelGrade.tint)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="White balance tint"
+                  data-testid="wheel-tint"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={wheelGrade.tint}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      { ...wheelGrade, tint: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            {wheelGrade.qualifier.enabled && (
+              <label className="flex flex-col gap-0.5 text-3xs text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Qualifier Hue Center</span>
+                  <span className="font-mono">{Math.round(wheelGrade.qualifier.hueCenter)}°</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="HSL Qualifier hue center"
+                  data-testid="hsl-qualifier-hue"
+                  min={0}
+                  max={359}
+                  step={1}
+                  value={wheelGrade.qualifier.hueCenter}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        qualifier: {
+                          ...wheelGrade.qualifier,
+                          hueCenter: Number(e.target.value),
+                        },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            )}
+
+            <p
+              aria-live="polite"
+              data-testid="color-wheels-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {wheelSummary} · {wheelCssFilter}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="denoise-grain-panel"
+        aria-label="Denoise, Clarity and Film Grain"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="denoise-grain-collapse-toggle"
+            aria-expanded={denoiseExpanded}
+            onClick={() => setDenoiseExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {denoiseExpanded ? '▾' : '▸'} Denoise, Clarity &amp; Film Grain
+          </button>
+
+          <button
+            type="button"
+            data-testid="denoise-grain-reset"
+            aria-label="Reset Denoise, Clarity and Film Grain"
+            onClick={handleResetDenoiseConfig}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {denoiseExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Denoise, Clarity and Film Grain presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {DENOISE_GRAIN_PRESETS.map((preset) => {
+                const active = activeDenoisePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`denoise-grain-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectDenoisePreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Denoise</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.denoiseStrength * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Bilateral denoise strength"
+                  data-testid="denoise-strength-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.denoiseStrength}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, denoiseStrength: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Clarity</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.clarityAmount * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Unsharp-mask clarity amount"
+                  data-testid="clarity-amount-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.clarityAmount}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, clarityAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Film Grain</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.grainAmount * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Organic film grain amount"
+                  data-testid="grain-amount-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.grainAmount}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, grainAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="denoise-grain-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {denoiseSummary} · Est. Noise {estimatedNoise.toFixed(1)}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="lens-optics-panel"
+        aria-label="Lens Optics, Chromatic Aberration and Vignette"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="lens-optics-collapse-toggle"
+            aria-expanded={lensOpticsExpanded}
+            onClick={() => setLensOpticsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {lensOpticsExpanded ? '▾' : '▸'} Lens Optics, Chromatic Aberration &amp; Vignette
+          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              data-testid="lens-optics-autoscale-toggle"
+              aria-pressed={lensOpticsConfig.autoScale}
+              title="Automatically zoom to remove black undistortion borders"
+              onClick={() =>
+                commitLensOpticsConfig(
+                  { ...lensOpticsConfig, autoScale: !lensOpticsConfig.autoScale },
+                  null,
+                )
+              }
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                lensOpticsConfig.autoScale
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              Auto-Scale
+            </button>
+            <button
+              type="button"
+              data-testid="lens-optics-reset"
+              aria-label="Reset Lens Optics, Chromatic Aberration and Vignette"
+              onClick={handleResetLensOpticsConfig}
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {lensOpticsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Lens Optics presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {LENS_OPTICS_PRESETS.map((preset) => {
+                const active = activeLensOpticsPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`lens-optics-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectLensOpticsPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Distortion (K1)</span>
+                  <span className="font-mono">{lensOpticsConfig.distortionK1.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Radial lens distortion K1"
+                  data-testid="lens-distortion-k1-slider"
+                  min={-0.8}
+                  max={0.8}
+                  step={0.02}
+                  value={lensOpticsConfig.distortionK1}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, distortionK1: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Chromatic</span>
+                  <span className="font-mono">
+                    {(lensOpticsConfig.chromaticAberration * 100).toFixed(1)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Chromatic aberration shift"
+                  data-testid="lens-chromatic-aberration-slider"
+                  min={-0.03}
+                  max={0.03}
+                  step={0.001}
+                  value={lensOpticsConfig.chromaticAberration}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, chromaticAberration: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Vignette</span>
+                  <span className="font-mono">
+                    {Math.round(lensOpticsConfig.vignetteAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Optical vignette amount"
+                  data-testid="lens-vignette-amount-slider"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={lensOpticsConfig.vignetteAmount}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, vignetteAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="lens-optics-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {lensOpticsSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="halation-bloom-panel"
+        aria-label="Halation and Optical Bloom"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="halation-bloom-collapse-toggle"
+            aria-expanded={halationExpanded}
+            onClick={() => setHalationExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {halationExpanded ? '▾' : '▸'} Halation &amp; Optical Bloom
+          </button>
+
+          <button
+            type="button"
+            data-testid="halation-bloom-reset"
+            aria-label="Reset Halation and Optical Bloom"
+            onClick={handleResetHalationBloom}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {halationExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Halation and Optical Bloom presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {HALATION_BLOOM_PRESETS.map((preset) => {
+                const active = activeHalationPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`halation-bloom-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectHalationPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Halation</span>
+                  <span className="font-mono">{Math.round(halationConfig.halationStrength)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Halation strength"
+                  data-testid="halation-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.halationStrength}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      halationConfig.bloomIntensity > 0 ||
+                      halationConfig.diffusionStrength > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        halationStrength: nextVal,
+                        halationSpreadPx:
+                          nextVal > 0 && halationConfig.halationSpreadPx === 0
+                            ? 8
+                            : halationConfig.halationSpreadPx,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Bloom</span>
+                  <span className="font-mono">{Math.round(halationConfig.bloomIntensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Bloom intensity"
+                  data-testid="bloom-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.bloomIntensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      halationConfig.halationStrength > 0 ||
+                      nextVal > 0 ||
+                      halationConfig.diffusionStrength > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        bloomIntensity: nextVal,
+                        bloomRadiusPx:
+                          nextVal > 0 && halationConfig.bloomRadiusPx === 0
+                            ? 14
+                            : halationConfig.bloomRadiusPx,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Pro-Mist</span>
+                  <span className="font-mono">{Math.round(halationConfig.diffusionStrength)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Pro-Mist diffusion strength"
+                  data-testid="diffusion-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.diffusionStrength}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      halationConfig.halationStrength > 0 ||
+                      halationConfig.bloomIntensity > 0 ||
+                      nextVal > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        diffusionStrength: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="halation-bloom-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {halationSummary.activePresetLabel} · Halation {halationSummary.halationLabel} · Bloom{' '}
+              {halationSummary.bloomLabel} · Diffusion {halationSummary.diffusionLabel} ·{' '}
+              {halationSummary.estimatedGpuCostLabel} · {halationCssFilter}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="film-gate-weave-panel"
+        aria-label="Film Gate Weave and Anamorphic Matte"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="film-gate-weave-collapse-toggle"
+            aria-expanded={filmGateExpanded}
+            onClick={() => setFilmGateExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {filmGateExpanded ? '▾' : '▸'} Film Gate Weave &amp; Anamorphic Matte
+          </button>
+
+          <button
+            type="button"
+            data-testid="film-gate-weave-reset"
+            aria-label="Reset Film Gate Weave and Anamorphic Matte"
+            onClick={handleResetFilmGateWeave}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {filmGateExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Gate Weave and Anamorphic Matte presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {FILM_GATE_WEAVE_PRESETS.map((preset) => {
+                const active = activeFilmGatePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`film-gate-weave-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmGatePreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gate Weave</span>
+                  <span className="font-mono">{filmGateConfig.weaveAmplitudePx.toFixed(1)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gate weave amplitude"
+                  data-testid="film-gate-weave-amplitude-slider"
+                  min={0}
+                  max={12}
+                  step={0.2}
+                  value={filmGateConfig.weaveAmplitudePx}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      filmGateConfig.flickerIntensity > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      filmGateConfig.gateCornerRadiusPx > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        weaveAmplitudePx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Cinema Flicker</span>
+                  <span className="font-mono">{Math.round(filmGateConfig.flickerIntensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Cinema flicker intensity"
+                  data-testid="film-gate-flicker-intensity-slider"
+                  min={0}
+                  max={25}
+                  step={1}
+                  value={filmGateConfig.flickerIntensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmGateConfig.weaveAmplitudePx > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      nextVal > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      filmGateConfig.gateCornerRadiusPx > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        flickerIntensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gate Corners</span>
+                  <span className="font-mono">{Math.round(filmGateConfig.gateCornerRadiusPx)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gate corner radius"
+                  data-testid="film-gate-corner-radius-slider"
+                  min={0}
+                  max={48}
+                  step={1}
+                  value={filmGateConfig.gateCornerRadiusPx}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmGateConfig.weaveAmplitudePx > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      filmGateConfig.flickerIntensity > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      nextVal > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        gateCornerRadiusPx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="film-gate-weave-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {filmGateSummary.summaryLine}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="color-curves-panel"
+        aria-label="Color Curves (Luma / RGB)"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="color-curves-collapse-toggle"
+            aria-expanded={colorCurvesExpanded}
+            onClick={() => setColorCurvesExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {colorCurvesExpanded ? '▾' : '▸'} Color Curves (Luma / RGB)
+          </button>
+
+          <button
+            type="button"
+            data-testid="color-curves-reset"
+            aria-label="Reset Color Curves"
+            onClick={handleResetColorCurves}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {colorCurvesExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <div
+                role="group"
+                aria-label="Color Curves presets"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {COLOR_CURVES_PRESETS.map((preset) => {
+                  const active = activeColorCurvesPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      data-testid={`color-curves-preset-${preset.id}`}
+                      aria-pressed={active}
+                      title={preset.description}
+                      onClick={() => handleSelectColorCurvesPreset(preset.id)}
+                      className={cn(
+                        'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {preset.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Color Curve channel"
+                className="flex items-center gap-1"
+              >
+                {CURVE_CHANNELS.map((item) => {
+                  const active = colorCurvesConfig.activeChannel === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-testid={`color-curves-channel-${item.id}`}
+                      aria-pressed={active}
+                      title={item.title}
+                      onClick={() => handleSelectColorCurvesChannel(item.id)}
+                      className={cn(
+                        'h-6 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <svg
+              viewBox="0 0 160 72"
+              data-testid="color-curves-svg"
+              aria-label={`${colorCurvesConfig.activeChannel} monotone tone curve preview`}
+              className="w-full h-18 rounded border border-border bg-zinc-950"
+            >
+              <line x1="40" y1="0" x2="40" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="80" y1="0" x2="80" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="120" y1="0" x2="120" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="18" x2="160" y2="18" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="36" x2="160" y2="36" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="54" x2="160" y2="54" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line
+                x1="0"
+                y1="72"
+                x2="160"
+                y2="0"
+                stroke="rgba(255,255,255,0.16)"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+              />
+              <path
+                data-testid="color-curves-svg-path"
+                d={activeCurveSvgPath}
+                fill="none"
+                stroke={CURVE_CHANNEL_STROKES.get(colorCurvesConfig.activeChannel) ?? '#f4f4f5'}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Midtone Lift</span>
+                  <span className="font-mono">
+                    {activeMidtoneLift >= 0
+                      ? `+${activeMidtoneLift.toFixed(2)}`
+                      : activeMidtoneLift.toFixed(2)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Midtone Lift"
+                  data-testid="color-curves-midtone-slider"
+                  min={-0.35}
+                  max={0.35}
+                  step={0.01}
+                  value={activeMidtoneLift}
+                  onChange={(e) => {
+                    const nextLift = Number(e.target.value);
+                    commitColorCurvesConfig(
+                      applyMidtoneLiftToChannel(
+                        colorCurvesConfig,
+                        colorCurvesConfig.activeChannel,
+                        nextLift,
+                      ),
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Hue-vs-Sat Boost</span>
+                  <span className="font-mono">
+                    {colorCurvesConfig.hueSatBoost >= 0
+                      ? `+${Math.round(colorCurvesConfig.hueSatBoost * 100)}%`
+                      : `${Math.round(colorCurvesConfig.hueSatBoost * 100)}%`}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Hue-vs-Sat Boost"
+                  data-testid="color-curves-huesat-slider"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={colorCurvesConfig.hueSatBoost}
+                  onChange={(e) => {
+                    const nextBoost = Number(e.target.value);
+                    commitColorCurvesConfig(
+                      {
+                        ...colorCurvesConfig,
+                        enabled: true,
+                        hueSatBoost: nextBoost,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="color-curves-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {colorCurvesSummary.summaryLabel}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="film-print-emulation-panel"
+        aria-label="Film Print 2383 and Split-Tone"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="film-print-emulation-collapse-toggle"
+            aria-expanded={filmPrintExpanded}
+            onClick={() => setFilmPrintExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {filmPrintExpanded ? '▾' : '▸'} Film Print 2383 &amp; Split-Tone
+          </button>
+
+          <button
+            type="button"
+            data-testid="film-print-emulation-reset"
+            aria-label="Reset Film Print Emulation"
+            onClick={handleResetFilmPrint}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {filmPrintExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Print 2383 presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {FILM_PRINT_PRESETS.map((preset) => {
+                const active = activeFilmPrintPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`film-print-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmPrintPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Contrast S</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.contrastS)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Film Print Contrast S-Curve"
+                  data-testid="film-print-contrast-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.contrastS}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      filmPrintConfig.highlightRollOff > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      filmPrintConfig.subtractiveDensity > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        contrastS: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Highlight Roll-Off</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.highlightRollOff)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Highlight Roll-Off"
+                  data-testid="film-print-rolloff-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.highlightRollOff}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmPrintConfig.contrastS > 0 ||
+                      nextVal > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      filmPrintConfig.subtractiveDensity > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        highlightRollOff: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Density</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.subtractiveDensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Subtractive Density"
+                  data-testid="film-print-density-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.subtractiveDensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmPrintConfig.contrastS > 0 ||
+                      filmPrintConfig.highlightRollOff > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      nextVal > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        subtractiveDensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="film-print-emulation-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {filmPrintSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="vintage-film-crt-panel"
+        aria-label="Film Scratches, Dust and CRT Stylizer"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="vintage-film-crt-collapse-toggle"
+            aria-expanded={vintageStylizerExpanded}
+            onClick={() => setVintageStylizerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {vintageStylizerExpanded ? '▾' : '▸'} Film Scratches, Dust &amp; CRT Stylizer
+          </button>
+
+          <button
+            type="button"
+            data-testid="vintage-film-crt-reset"
+            aria-label="Bypass Film Scratches, Dust and CRT Stylizer"
+            onClick={handleResetVintageStylizer}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {vintageStylizerExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Scratches, Dust and CRT Stylizer presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {VINTAGE_STYLIZER_PRESETS.map((preset) => {
+                const active = activeVintageStylizerPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`vintage-film-crt-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVintageStylizerPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Scratches</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.scratchDensity * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Scratches (%)"
+                  data-testid="vintage-scratches-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.scratchDensity * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      nextVal > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        scratchDensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Dust</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.dustAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Dust (%)"
+                  data-testid="vintage-dust-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.dustAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        dustAmount: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>CRT Scanlines</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.scanlineIntensity * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="CRT Scanlines (%)"
+                  data-testid="vintage-scanlines-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.scanlineIntensity * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        scanlineIntensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Phosphor Grille</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.phosphorMaskStrength * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Phosphor Grille (%)"
+                  data-testid="vintage-phosphor-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.phosphorMaskStrength * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        phosphorMaskStrength: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="vintage-film-crt-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {vintageStylizerSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="glitch-vhs-fx-panel"
+        aria-label="Glitch, RGB Split and VHS Tracking FX"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="glitch-vhs-fx-collapse-toggle"
+            aria-expanded={glitchVhsExpanded}
+            onClick={() => setGlitchVhsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {glitchVhsExpanded ? '▾' : '▸'} Glitch, RGB Split &amp; VHS Tracking FX
+          </button>
+
+          <button
+            type="button"
+            data-testid="glitch-vhs-fx-reset"
+            aria-label="Bypass Glitch, RGB Split and VHS Tracking FX"
+            onClick={handleResetGlitchVhs}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {glitchVhsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Glitch, RGB Split and VHS Tracking FX presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {GLITCH_VHS_PRESETS.map((preset) => {
+                const active = activeGlitchVhsPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`glitch-vhs-fx-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectGlitchVhsPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>RGB Split (px)</span>
+                  <span className="font-mono">{Math.round(glitchVhsConfig.rgbSplitPx)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="RGB Split (px)"
+                  data-testid="glitch-rgb-split-slider"
+                  min={0}
+                  max={32}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.rgbSplitPx)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        rgbSplitPx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Block Slice (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.blockSliceAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Block Slice (%)"
+                  data-testid="glitch-block-slice-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.blockSliceAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const nextDisp =
+                      nextVal > 0 && glitchVhsConfig.sliceDisplacementPx === 0
+                        ? 16
+                        : glitchVhsConfig.sliceDisplacementPx;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (nextVal > 0 && nextDisp > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        blockSliceAmount: nextVal,
+                        sliceDisplacementPx: nextDisp,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>VHS Tracking (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.vhsTrackingError * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="VHS Tracking (%)"
+                  data-testid="glitch-vhs-tracking-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.vhsTrackingError * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      nextVal > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        vhsTrackingError: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Noise (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.vhsNoiseAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Tape Noise (%)"
+                  data-testid="glitch-vhs-noise-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.vhsNoiseAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      nextVal > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        vhsNoiseAmount: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="glitch-vhs-fx-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {glitchVhsSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="video-scopes-status"
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2 text-3xs font-mono',
+          hasClippingWarning ? 'text-amber-400' : 'text-muted-foreground',
+        )}
+      >
+        <span>
+          Blacks: {histogram.crushedBlacksPct.toFixed(1)}% · Highlights:{' '}
+          {histogram.clippedHighlightsPct.toFixed(1)}%
+        </span>
+        <span>
+          {vectorscope
+            ? `Chroma ${vectorscope.maxSaturationPct.toFixed(0)}% · Skin ${vectorscope.skinToneAngleDeg}°`
+            : frameData.isLive
+              ? 'Rec.709 Live'
+              : 'Rec.709 Reference'}
+        </span>
+        <span data-testid="color-look-status" className="w-full text-muted-foreground">
+          Look: {activeLook.label} · {activeCssFilter} · Split:{' '}
+          {splitEnabled ? `${splitPaths.dividerPercent}%` : 'Off'}
+        </span>
+      </div>
+    </section>
+  );
+}

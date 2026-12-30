@@ -1,0 +1,73 @@
+{
+  "path": "/guides/style-caption-background-box-and-safe-subtitle-position-browser",
+  "routeType": "guides",
+  "slug": "style-caption-background-box-and-safe-subtitle-position-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-box",
+  "ctaLabel": "Open Caption Box & Position Tools",
+  "secondaryCtaPath": "/app/caption-position",
+  "secondaryCtaLabel": "Open Caption Position Tool",
+  "title": "Style Caption Background Box & Safe Subtitle Position in Browser | ClipSafe",
+  "description": "Add high-contrast semi-transparent subtitle background boxes and place captions in safe vertical or broadcast zones using 1-click presets in Caption Box and Caption Position—100% locally with zero uploads.",
+  "h1": "Style Caption Background Boxes and Safe Subtitle Positions Privately in Your Browser",
+  "subtitle": "Keep burned-in subtitles legible over bright footage and clear of TikTok, Reels, Shorts, and YouTube player controls using 1-click local FFmpeg.wasm presets.",
+  "directAnswer": "Open ClipSafe's standalone Caption Box (/app/caption-box) or Caption Position (/app/caption-position) tool to load your video locally. Pick one of 4 curated aria-pressed presets—such as Cinema Translucent, High-Contrast Solid, or TikTok / Reels Safe Center—confirm the live status readout, and render crisp burned-in captions directly in your browser with zero uploads.",
+  "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing Accessible Burned-In Subtitles",
+  "targetFormat": "MP4 Video With High-Contrast Caption Box & Safe-Zone Subtitle Placement (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Readability Over Bright Footage",
+      "from": "White text disappearing over snow, sky, or white UI screenshots",
+      "to": "1-click semi-transparent or solid background boxes guaranteeing WCAG-friendly contrast on every frame"
+    },
+    {
+      "aspect": "Social Platform UI Clearance",
+      "from": "Bottom subtitles covered by TikTok descriptions, Reels buttons, or YouTube scrubber bars",
+      "to": "Curated safe-zone caption position presets placing subtitles cleanly above platform danger zones"
+    },
+    {
+      "aspect": "Rendering Privacy",
+      "from": "Uploading unreleased ads or internal training videos to online subtitle burners",
+      "to": "100% client-side FFmpeg.wasm rendering with zero server uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid placing vertical 9:16 subtitles in the bottom 20% of the frame where TikTok and Reels overlay captions and channel names.",
+    "Use a 70%–85% opacity dark box rather than 100% opaque black when you want viewers to still see subtle motion behind captions.",
+    "Keep caption lines under 42 characters so background boxes stay compact and never crowd the speaker's face."
+  ],
+  "howTo": [
+    {
+      "name": "Load your video into Caption Box or Caption Position",
+      "text": "Open /app/caption-box or /app/caption-position in ClipSafe and drop your local MP4, MOV, or WebM file—nothing leaves your device."
+    },
+    {
+      "name": "Choose a curated 1-click preset",
+      "text": "Click an aria-pressed preset to set box opacity, padding, and safe vertical/horizontal subtitle placement, then verify the live status readout."
+    },
+    {
+      "name": "Render and download locally",
+      "text": "Run the local FFmpeg.wasm render and download your clean, watermark-free MP4 ready for YouTube, TikTok, Reels, or accessibility delivery."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should I use a caption background box instead of plain white text?",
+      "answer": "A semi-transparent or solid dark background box maintains high contrast even when the underlying video cuts from dark scenes to bright skies or white slides."
+    },
+    {
+      "question": "Where is the safest subtitle position for 9:16 TikTok and YouTube Shorts?",
+      "answer": "Mid-lower or center-safe placement (above the bottom 25% UI danger zone and below the top 15% header) keeps captions fully readable across mobile apps."
+    },
+    {
+      "question": "Are my videos uploaded when burning in caption boxes?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm entirely inside your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-box",
+    "/app/caption-position",
+    "/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser",
+    "/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video",
+  "routeType": "guides",
+  "slug": "add-16mm-film-scratches-dust-and-crt-scanlines-browser-video",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Scratches & CRT Stylizer in Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Open Standalone Vintage Film Tool",
+  "title": "Add 16mm Film Scratches, Dust & CRT Scanlines to Video in Browser | ClipSafe",
+  "description": "Overlay deterministic 16mm archival emulsion scratches, Super 8 gate dust, and horizontal CRT scanlines onto digital video footage—100% locally in your browser with zero uploads.",
+  "h1": "Add 16mm Film Scratches, Dust, and CRT Scanlines to Video Privately in Your Browser",
+  "subtitle": "Transform clean digital MP4 or MOV clips into authentic archival 16mm celluloid, Super 8 home movies, or retro CRT television monitors inside ClipSafe's browser Video Editor—zero uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Film Scratches, Dust & CRT Stylizer section. Choose 16mm Archival Scratches, Super 8 Dust Home Movie, or VHS CRT Scanlines—or dial exact Scratches (%), Dust (%), Scanlines (%), and Phosphor Grille (%) sliders—to render frame-accurate vintage textures 100% locally in your browser.",
+  "sourceFormat": "Clean Digital Rec.709 MP4, MOV, WebM, Mirrorless, or Smartphone Video Clips",
+  "targetFormat": "16mm Archival Scratched, Super 8 Dusted, or CRT Scanline Stylized Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Texture Realism & Determinism",
+      "from": "Static looping stock-overlay MP4s that repeat visibly and require manual blend-mode compositing",
+      "to": "Deterministic frame-indexed Mulberry32 PRNG vertical emulsion scratches, organic 1px–2px gate dust, and pitch-accurate CRT scanlines"
+    },
+    {
+      "aspect": "Alpha & Color Fidelity",
+      "from": "Destructive online filters that crush shadows, re-encode at low bitrates, or stamp watermarks",
+      "to": "Non-mutating RGBA pixel processing that preserves alpha verbatim and chains cleanly with Kodak 2383 film print and gate weave"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte video shoots to cloud retro-effect apps",
+      "to": "Instant zero-dependency browser processing with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep scratch density between 30% and 55% for believable 16mm documentary footage; 100% scratches can obscure dialogue subtitles and fine facial detail.",
+    "Use 2px–3px scanline pitch for crisp 1080p CRT monitors; wider 6px–8px pitches work best on 4K timelines or stylized title cards.",
+    "Combine subtle 16mm scratches with gentle film grain and Kodak 2383 highlight roll-off so the scratches integrate naturally into the emulsion."
+  ],
+  "howTo": [
+    {
+      "name": "Open Film Scratches, Dust & CRT Stylizer",
+      "text": "Load your video in /editor, open the Video Scopes panel, and expand the collapsible Film Scratches, Dust & CRT Stylizer section."
+    },
+    {
+      "name": "Select an Archival or CRT Preset",
+      "text": "Click 16mm Archival Scratches, Super 8 Dust Home Movie, VHS CRT Scanlines, or Arcade Phosphor Grille for instant one-click styling."
+    },
+    {
+      "name": "Fine-Tune Texture Density & Export Locally",
+      "text": "Adjust Scratches (%), Dust (%), CRT Scanlines (%), and Phosphor Grille (%) sliders, compare with Bypass, and export your stylized MP4 locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are the 16mm film scratches and dust specks deterministic across renders?",
+      "answer": "Yes. ClipSafe seeds each frame with a deterministic Mulberry32 PRNG keyed by seed and frame index, so re-rendering the same timeline frame always reproduces identical scratch and dust placement."
+    },
+    {
+      "question": "Can I apply vintage 16mm scratches or CRT scanlines without opening the full timeline editor?",
+      "answer": "Yes. For quick single-clip retro looks, you can also use the standalone Vintage Film Tool (/app/vintage) with 4 curated presets and live status readouts."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply film scratches or CRT scanlines?",
+      "answer": "No. All RGBA stylizer math and FFmpeg.wasm exports execute 100% locally inside your browser tab with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+    "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser"
+  ]
+}

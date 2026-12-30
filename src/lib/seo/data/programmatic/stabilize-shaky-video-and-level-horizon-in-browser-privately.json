@@ -1,0 +1,73 @@
+{
+  "path": "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately",
+  "routeType": "guides",
+  "slug": "stabilize-shaky-video-and-level-horizon-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Video Stabilizer in Editor",
+  "secondaryCtaPath": "/guides/straighten-tilted-horizon-video-online-privately",
+  "secondaryCtaLabel": "Read Horizon Leveling Guide",
+  "title": "Stabilize Shaky Video & Level Horizon in Browser Privately | ClipSafe",
+  "description": "Smooth handheld jitter, walking shake, and tilted horizons directly in your browser using ClipSafe's Gaussian trajectory stabilizer and border-safe auto-zoom keyframes—100% locally with zero uploads.",
+  "h1": "Stabilize Shaky Video and Level Horizons Privately in Your Browser",
+  "subtitle": "Pick Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level presets in ClipSafe's lazy Keyframe Graph panel to generate border-safe stabilization keyframes in one click.",
+  "directAnswer": "Open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose one of four Video Stabilizer presets: Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level. ClipSafe smooths 2D camera trajectory jitter with a Gaussian-weighted moving average, computes counter-motion pan and roll compensation, calculates the minimum border-safe auto-zoom scale (up to 1.35x) to eliminate black edges, and applies positionX, positionY, rotation, and scale keyframes in one undoable step—100% locally with zero uploads.",
+  "sourceFormat": "Shaky Handheld, Walking, or Tilted-Horizon Video Clip on Timeline",
+  "targetFormat": "Stabilized & Horizon-Leveled Clip With Border-Safe Auto-Zoom Keyframes (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Trajectory Smoothing & Presets",
+      "from": "Manual frame-by-frame position and rotation keyframing or uploading raw footage to cloud stabilizers",
+      "to": "4 curated 1-click presets (Handheld Smooth, Walking Gimbal, Tripod Lock, Horizon Level) using Gaussian-weighted trajectory smoothing"
+    },
+    {
+      "aspect": "Border-Safe Auto-Zoom",
+      "from": "Black triangular edges flashing at the corners whenever rotation or pan compensation shifts the frame",
+      "to": "Automatic minimum border-safe scale calculation (1.00x–1.35x) with live crop % readout before applying"
+    },
+    {
+      "aspect": "Non-Destructive Keyframes & Undo",
+      "from": "Destructive re-encodes that bake in crop errors with no way to fine-tune individual frames",
+      "to": "Single-snapshot undoable positionX, positionY, rotation, and scale keyframes synced directly to the Keyframe Graph"
+    }
+  ],
+  "pitfalls": [
+    "Avoid using Tripod Lock on clips with intentional sweeping camera pans—use Handheld Smooth or Walking Gimbal so deliberate camera movement is preserved.",
+    "Check the live auto-zoom crop % readout before applying; heavy roll tilts require more border-safe zoom (up to 35% crop) to keep corners free of black edges.",
+    "Unlock the clip's track before applying stabilization keyframes so locked-track protection never blocks your edit."
+  ],
+  "howTo": [
+    {
+      "name": "Select your shaky clip in the ClipSafe Editor",
+      "text": "Open /editor, drop your local MP4, MOV, or WebM clip onto an unlocked video track, and select it on the timeline."
+    },
+    {
+      "name": "Choose a stabilization preset in Keyframe Graph",
+      "text": "Open the Keyframe Graph panel and pick Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level while checking the live crop % and shake/roll status readout."
+    },
+    {
+      "name": "Apply stabilization keyframes in one click",
+      "text": "Click Apply Stabilization Keyframes to write finite, border-safe positionX, positionY, rotation, and scale keyframes in a single undoable snapshot."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe avoid black borders when stabilizing tilted footage?",
+      "answer": "ClipSafe's stabilization engine calculates the exact uniform scale factor required to cover both translational shift and rotation angle across the entire trajectory, clamping auto-zoom safely between 1.00x and 1.35x."
+    },
+    {
+      "question": "Can I level a crooked horizon without smoothing camera pan?",
+      "answer": "Yes. Select the Horizon Level preset to auto-level roll angles toward 0 degrees while leaving horizontal and vertical pan untouched."
+    },
+    {
+      "question": "Does video stabilization upload my footage to a server?",
+      "answer": "No. All trajectory smoothing, keyframe generation, and final video rendering execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/straighten-tilted-horizon-video-online-privately",
+    "/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor",
+    "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor"
+  ]
+}

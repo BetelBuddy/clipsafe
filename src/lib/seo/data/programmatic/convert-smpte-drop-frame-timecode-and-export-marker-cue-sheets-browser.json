@@ -1,0 +1,73 @@
+{
+  "path": "/guides/convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser",
+  "routeType": "guides",
+  "slug": "convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open SMPTE Timecode & Cue Sheet Exporter",
+  "secondaryCtaPath": "/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately",
+  "secondaryCtaLabel": "Read Chapter & Timestamp Export Guide",
+  "title": "Convert SMPTE Drop-Frame Timecode & Export Marker Cue Sheets in Browser | ClipSafe",
+  "description": "Convert timeline seconds across 23.976, 24, 25, 29.97 DF/NDF, 30, 59.94 DF, and 60 fps with exact SMPTE 12M drop-frame math and export RFC-4180 CSV or Markdown marker cue sheets locally—zero uploads.",
+  "h1": "Convert SMPTE Drop-Frame Timecode and Export Marker Cue Sheets Privately in Your Browser",
+  "subtitle": "Deliver broadcast-accurate 29.97 DF and 59.94 DF timecodes plus formula-safe CSV and Markdown marker cue sheets directly from ClipSafe's browser Export modal.",
+  "directAnswer": "Open the Export modal in ClipSafe's Pro-NLE Editor (/editor) and scroll to the SMPTE Timecode & Marker Cue Sheet panel. Choose your target broadcast or cinema frame rate (24 fps, 29.97 DF, 30 fps, or 60 fps) to inspect exact SMPTE 12M duration timecode—complete with semicolon drop-frame boundaries—then click Export Cue Sheet (.csv) or Export Cue Sheet (.md) to download a sorted, spreadsheet-safe marker log with zero cloud uploads.",
+  "sourceFormat": "Multi-Track Timeline With Beat, Chapter, or Review Markers (23.976–60 fps)",
+  "targetFormat": "SMPTE 12M Drop-Frame/Non-Drop-Frame Timecode & RFC-4180 CSV / Markdown Marker Cue Sheet (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "29.97 & 59.94 Drop-Frame Accuracy",
+      "from": "Approximating 29.97 fps with 30 fps non-drop-frame timecode, causing 3.6 seconds of drift every hour",
+      "to": "Exact SMPTE 12M drop-frame math (skipping frames 00–01 at 29.97 DF and 00–03 at 59.94 DF on non-10th minutes)"
+    },
+    {
+      "aspect": "Client & Post-House Cue Sheets",
+      "from": "Manually typing marker timestamps into spreadsheets and risking CSV formula injection or formatting drift",
+      "to": "1-click RFC-4180 CSV (formula-neutralized) and Markdown cue-sheet exports sorted ascending by timecode"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading dailies or scripts to third-party timecode calculators and review portals",
+      "to": "100% browser-side timecode conversion and local Blob download with zero network traffic"
+    }
+  ],
+  "pitfalls": [
+    "Remember that drop-frame timecode (;) does not drop video frames—it skips frame numbers at minute boundaries (except every 10th minute) so wall-clock duration stays exact.",
+    "Always match your cue-sheet frame rate to your final broadcast or VFX turnover spec (e.g., 29.97 DF for US broadcast, 24 fps for cinema, 25 fps for PAL).",
+    "Review marker notes before exporting so colorist, sound designer, and client review rows stay concise and actionable."
+  ],
+  "howTo": [
+    {
+      "name": "Place markers along your ClipSafe timeline",
+      "text": "Add chapter or beat markers across your edit in ClipSafe Editor (/editor) at key scene transitions, VFX notes, or music cues."
+    },
+    {
+      "name": "Select your SMPTE frame rate in Export",
+      "text": "Open Export Project and choose 24 fps, 29.97 DF, 30 fps, or 60 fps inside SMPTE Timecode & Marker Cue Sheet to preview exact duration timecode."
+    },
+    {
+      "name": "Download CSV or Markdown cue sheet",
+      "text": "Click Export Cue Sheet (.csv) for spreadsheets/DAWs or Export Cue Sheet (.md) for pull requests and client review docs—processed 100% locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does 29.97 drop-frame timecode use a semicolon before the frames?",
+      "answer": "Per SMPTE 12M, a semicolon (HH:MM:SS;FF) signals drop-frame counting where frame numbers 00 and 01 are skipped at every minute mark except multiples of 10 (00, 10, 20, 30, 40, 50)."
+    },
+    {
+      "question": "Are exported CSV cue sheets safe to open in Excel and Google Sheets?",
+      "answer": "Yes. ClipSafe emits RFC-4180 CSV, strips C0 control characters, and neutralizes leading formula characters (=, +, -, @) so untrusted marker notes cannot execute spreadsheet formulas."
+    },
+    {
+      "question": "Does ClipSafe upload my timeline or markers to generate cue sheets?",
+      "answer": "No. All timecode calculations and CSV/Markdown cue-sheet files are generated locally in memory inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-youtube-chapters-podcast-json-webvtt-browser-privately",
+    "/guides/batch-render-queue-multi-format-video-export-browser-privately",
+    "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor",
+  "routeType": "guides",
+  "slug": "fix-handheld-shake-auto-zoom-stabilization-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Video Stabilizer in Editor",
+  "secondaryCtaPath": "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately",
+  "secondaryCtaLabel": "Read Horizon Leveling Guide",
+  "title": "Fix Handheld Shake & Border-Safe Auto-Zoom Stabilization in Browser | ClipSafe",
+  "description": "Eliminate walking jitter and handheld camera micro-shake with ClipSafe's Gaussian trajectory stabilizer, border-safe auto-zoom crop cap, and undoable motion keyframes—100% locally with zero uploads.",
+  "h1": "Fix Handheld Camera Shake With Border-Safe Auto-Zoom Stabilization in Your Browser",
+  "subtitle": "Compare Handheld Smooth, Walking Gimbal, Tripod Lock, and Horizon Level presets with real-time crop % readouts and non-destructive keyframes—zero uploads.",
+  "directAnswer": "To smooth handheld or walking camera shake without ugly black corner borders, open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose Handheld Smooth or Walking Gimbal in the Video Stabilizer card. ClipSafe applies Gaussian trajectory smoothing, displays the exact border-safe auto-zoom crop percentage (clamped safely up to 1.35x), and writes non-destructive positionX, positionY, rotation, and scale keyframes in a single undoable step—100% locally with zero uploads.",
+  "sourceFormat": "Handheld Vlog, Walking B-Roll, or Action Camera MP4/MOV Clip",
+  "targetFormat": "Gimbal-Smooth Stabilized Video With Zero Black Borders & Undoable Keyframes (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Preset-Driven Damping",
+      "from": "One-size-fits-all warp stabilizers that introduce Jell-O rolling-shutter distortion",
+      "to": "4 deterministic presets (Handheld Smooth, Walking Gimbal, Tripod Lock, Horizon Level) tuned for real camera motion"
+    },
+    {
+      "aspect": "Predictable Crop Margin",
+      "from": "Surprise heavy zoom-ins that ruin framing and degrade 1080p sharpness",
+      "to": "Live border-safe auto-zoom crop % readout capped strictly at 1.35x before you click Apply"
+    },
+    {
+      "aspect": "Editable Keyframe Control",
+      "from": "Opaque black-box stabilization passes you cannot tweak or undo cleanly",
+      "to": "Standard positionX, positionY, rotation, and scale keyframes editable in the Keyframe Graph with 1-step Undo"
+    }
+  ],
+  "pitfalls": [
+    "Keep Walking Gimbal or Handheld Smooth selected for moving shots—Tripod Lock is meant for locked-off static camera angles.",
+    "Check the previewed crop % readout before applying; if a clip has extreme whip-pans, trim out the whip-pan segment first so auto-zoom stays minimal.",
+    "Ensure the target video track is unlocked before clicking Apply Stabilization Keyframes."
+  ],
+  "howTo": [
+    {
+      "name": "Place your handheld clip on an unlocked track",
+      "text": "Open /editor, drag your shaky MP4, MOV, or WebM footage onto an unlocked video track, and click the clip to select it."
+    },
+    {
+      "name": "Compare stabilization presets and crop %",
+      "text": "Expand the Keyframe Graph panel and toggle between Handheld Smooth, Walking Gimbal, Tripod Lock, and Horizon Level while watching the live shake reduction and crop % summary."
+    },
+    {
+      "name": "Apply and refine in the Keyframe Graph",
+      "text": "Click Apply Stabilization Keyframes to generate border-safe motion keyframes in one undoable snapshot, then fine-tune individual points or press Ctrl/Cmd+Z to revert."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does video stabilization need auto-zoom?",
+      "answer": "When counter-motion shifts and rotates frames to cancel camera shake, empty black margins appear at the frame edges. Border-safe auto-zoom scales the frame just enough (up to 1.35x) to keep every corner filled."
+    },
+    {
+      "question": "Which preset should I pick for walking vlog footage?",
+      "answer": "Choose Walking Gimbal to damp rhythmic footstep bounce while preserving smooth forward camera pans, or Handheld Smooth for gentle micro-jitter."
+    },
+    {
+      "question": "Can I undo stabilization if I change my mind?",
+      "answer": "Yes. Applying stabilization keyframes records a single undoable history snapshot, so pressing Ctrl/Cmd+Z restores your original clip transform immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately",
+    "/guides/straighten-tilted-horizon-video-online-privately",
+    "/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor"
+  ]
+}

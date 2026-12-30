@@ -1,0 +1,73 @@
+{
+  "path": "/guides/master-podcast-and-youtube-audio-stems-in-browser-privately",
+  "routeType": "guides",
+  "slug": "master-podcast-and-youtube-audio-stems-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Audio Mixer",
+  "secondaryCtaPath": "/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser",
+  "secondaryCtaLabel": "Read Silence Detector & Waveform Peaks Guide",
+  "title": "Master Podcast & YouTube Audio Stems Privately in Browser | ClipSafe",
+  "description": "Route Dialogue, Music, and SFX into dedicated submix buses, apply 3-band EQ, compression, noise gate, and 1-click Auto-Ducking, hit -14/-16/-23 LUFS compliance, and plan stem exports locally—zero uploads.",
+  "h1": "Master Podcast and YouTube Audio Stems Privately in Your Browser",
+  "subtitle": "Combine Dialogue, Music, and SFX submix buses with broadcast loudness compliance, 1-click music auto-ducking, and silence-jump cleanup inside ClipSafe's zero-upload browser Audio Mixer.",
+  "directAnswer": "Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) to route tracks into Dialogue, Music, and SFX submix buses with independent Solo and Mute controls. Apply Broadcast Voice or Podcast Warm DSP presets, trigger 1-Click Auto-Duck Music under dialogue, verify loudness compliance against YouTube (-14 LUFS), Podcast (-16 LUFS), or EBU R128 (-23 LUFS), and hit 1-Click Normalize—100% locally with zero uploads.",
+  "sourceFormat": "Multi-Track Podcast Episode or YouTube Edit (Dialogue, Music Bed, and SFX Tracks)",
+  "targetFormat": "Loudness-Compliant Broadcast Master & Clean Dialogue/Music/SFX Stems (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Stem Isolation & QC",
+      "from": "Muting individual tracks one by one to check whether dialogue is intelligible without background music",
+      "to": "Dedicated Dialogue, Music, and SFX submix bus Solo/Mute toggles with live active-stem export summary"
+    },
+    {
+      "aspect": "Platform Loudness Targets",
+      "from": "Guessing fader levels and getting penalized by YouTube or Spotify loudness normalization",
+      "to": "Real-time LUFS/True-Peak compliance badge for YouTube (-14 LUFS), Podcast (-16 LUFS), and EBU R128 (-23 LUFS) with 1-Click Normalize"
+    },
+    {
+      "aspect": "Voice-Over-Music Clarity",
+      "from": "Drawing dozens of volume keyframes by hand every time a host starts speaking",
+      "to": "1-Click Auto-Duck Music plus Broadcast Voice / Podcast Warm 3-band EQ, compressor, and noise gate presets"
+    }
+  ],
+  "pitfalls": [
+    "Always target -14 LUFS for YouTube/streaming and -16 LUFS for Apple Podcasts/Spotify so platforms do not squash your dynamics.",
+    "Solo the Dialogue bus first to verify noise-gate and silence-jump cuts before blending the Music bus back in.",
+    "Mute the Music bus when exporting a clean Dialogue-only stem for international dubbing or archival transcripts."
+  ],
+  "howTo": [
+    {
+      "name": "Organize Dialogue, Music, and SFX tracks in ClipSafe Editor",
+      "text": "Place voice recordings, music beds, and sound effects on separate tracks in ClipSafe Editor (/editor) and open the Audio Mixer panel."
+    },
+    {
+      "name": "Shape tone and duck music under dialogue",
+      "text": "Apply Podcast Warm or Broadcast Voice DSP on dialogue, fine-tune 3-band EQ and dynamics, and click Auto-Duck Music on your music track."
+    },
+    {
+      "name": "Verify LUFS compliance and solo-check stems",
+      "text": "Pick YouTube, Podcast, or EBU R128 loudness compliance, click 1-Click Normalize if needed, and use Dialogue/Music/SFX bus Solo/Mute controls to audit your stems."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What loudness target should I choose for YouTube versus podcasts?",
+      "answer": "Choose YouTube / Streaming (-14 LUFS) for YouTube, TikTok, and web video; choose Podcast (-16 LUFS) for Apple Podcasts and Spotify; and choose EBU R128 (-23 LUFS) for European broadcast delivery."
+    },
+    {
+      "question": "Can I mute Music and SFX to audit or export a Dialogue-only stem?",
+      "answer": "Yes. Use the Submix Buses Solo (S) and Mute (M) buttons for Dialogue, Music, and SFX—the live stem export summary updates immediately to show which stems are active."
+    },
+    {
+      "question": "Does ClipSafe process multi-track audio DSP and loudness checks locally?",
+      "answer": "Yes. Every EQ, compressor, noise gate, auto-ducking, silence detection, and loudness calculation runs locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser",
+    "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+    "/guides/route-audio-stems-dialogue-music-sfx-submix-buses-browser"
+  ]
+}

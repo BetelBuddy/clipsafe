@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+  "routeType": "guides",
+  "slug": "add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Delay & Tape Echo in Editor",
+  "secondaryCtaPath": "/guides/add-audio-chorus-flanger-and-phaser-modulation-browser",
+  "secondaryCtaLabel": "Read Chorus, Flanger & Phaser Guide",
+  "title": "Add Stereo Delay, Tape Echo & Ping-Pong Audio Effects in Browser | ClipSafe",
+  "description": "Add studio stereo delay, vintage tape echo with warm high-frequency damping, and BPM-synced ping-pong bounces to video or audio tracks—100% locally in your browser with zero uploads.",
+  "h1": "Add Stereo Delay, Tape Echo, and Ping-Pong Audio Effects Privately in Your Browser",
+  "subtitle": "Create rhythmic ping-pong stereo bounces, warm analog tape slapback, and tempo-locked dub echoes directly inside ClipSafe's browser Audio Mixer—zero uploads or plugins required.",
+  "directAnswer": "Open your media in ClipSafe's Video Editor (/editor), expand the lazy-loaded Audio Mixer panel, and open the Stereo Delay, Tape Echo & Ping-Pong section. Select Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay—or fine-tune BPM, Feedback (%), Wet Mix (%), and Tape Damping (Hz)—to render lush stereo echoes 100% locally in your browser.",
+  "sourceFormat": "Dry Dialogue, Vocals, Guitar Stems, Podcast Intros, Sound Effects, or Video Audio Tracks",
+  "targetFormat": "Stereo Delay, Analog Tape Echo, or Ping-Pong Bounced Mastered Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Stereo Imaging & Rhythmic Sync",
+      "from": "Static mono echoes that clutter center-channel dialogue and drift out of tempo",
+      "to": "Cross-channel L→R ping-pong bounces and exact BPM-locked divisions (1/4, 1/8, 1/8D, 1/16) that frame vocals cleanly"
+    },
+    {
+      "aspect": "Analog Warmth & Stability",
+      "from": "Brittle digital repeats or runaway feedback loops that clip output",
+      "to": "1-pole low-pass tape damping (800–18,000 Hz), high-pass mud filtering, subtle wow/flutter modulation, and feedback capped at 85%"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading private voiceovers or unreleased tracks to cloud audio processors",
+      "to": "Zero-dependency client-side Float32Array DSP with instant Bypass A/B comparison and local FFmpeg.wasm export"
+    }
+  ],
+  "pitfalls": [
+    "Dial Wet Mix between 18% and 35% on spoken intros or lead vocals so echoes add space without masking intelligibility.",
+    "Use Analog Tape Slapback (around 115 ms, low feedback) for tight thickening on voices and guitars without long trailing tails.",
+    "Lower Tape Damping below 4,000 Hz when pushing feedback above 50% so successive repeats darken naturally like magnetic tape."
+  ],
+  "howTo": [
+    {
+      "name": "Open Audio Mixer in ClipSafe Editor",
+      "text": "Import your video or audio file into /editor and open the Audio Mixer panel to access the Stereo Delay, Tape Echo & Ping-Pong module."
+    },
+    {
+      "name": "Select a Studio Delay or Tape Echo Preset",
+      "text": "Pick Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay for instant studio routing."
+    },
+    {
+      "name": "Tune BPM, Feedback & Tape Damping",
+      "text": "Adjust BPM, Feedback (%), Wet Mix (%), and Tape Damping (Hz), toggle Bypass to compare dry vs. wet, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between stereo delay, ping-pong delay, and tape echo?",
+      "answer": "Stereo delay processes left and right channels independently, ping-pong delay cross-feeds echoes alternately from left to right for wide stereo bounce, and tape echo adds warm high-frequency damping, subtle pitch wow/flutter, and gentle saturation."
+    },
+    {
+      "question": "Can delay feedback ever clip or run away infinitely in ClipSafe?",
+      "answer": "No. Feedback is strictly clamped at or below 85% and output passes through a smooth soft-limiter guaranteeing finite samples within [-1, 1]."
+    },
+    {
+      "question": "Are my audio or video files uploaded when adding delay or tape echo?",
+      "answer": "Never. All DSP processing runs 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-audio-chorus-flanger-and-phaser-modulation-browser",
+    "/guides/apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser",
+    "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser"
+  ]
+}

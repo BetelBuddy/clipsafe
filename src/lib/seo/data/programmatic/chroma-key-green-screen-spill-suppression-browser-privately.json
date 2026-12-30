@@ -1,0 +1,73 @@
+{
+  "path": "/guides/chroma-key-green-screen-spill-suppression-browser-privately",
+  "routeType": "guides",
+  "slug": "chroma-key-green-screen-spill-suppression-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Chroma Key Editor",
+  "secondaryCtaPath": "/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor",
+  "secondaryCtaLabel": "Read Shape Mask & Circle PiP Guide",
+  "title": "Chroma Key Green Screen & Spill Suppression in Browser Privately | ClipSafe",
+  "description": "Remove green or blue screen backgrounds locally in your browser with BT.601 YCbCr chroma keying, smoothstep edge feathering, and green-fringe spill suppression—zero uploads.",
+  "h1": "Remove Green Screen & Suppress Color Spill Privately in Your Browser",
+  "subtitle": "Key out studio green, blue screen, or uneven home backdrops using BT.601 YCbCr chroma matching and spill suppression directly inside ClipSafe's Pro-NLE editor—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Video Editor (/editor), select your green-screen clip on an unlocked track, and choose Apply Studio Green Screen Key from the Toolbar overflow menu. ClipSafe computes BT.601 YCbCr chroma distance, smoothstep alpha mattes, and green/blue fringe spill suppression locally in your browser in a single undoable step.",
+  "sourceFormat": "Green Screen or Blue Screen Video Clip (MP4 / MOV / WebM) + Replacement Background Layer",
+  "targetFormat": "Cleanly Keyed Transparent Composite With Spill-Suppressed Edges (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Keying Accuracy",
+      "from": "Harsh RGB threshold cutouts that leave jagged halos around hair and shoulders",
+      "to": "BT.601 YCbCr chroma-space matching with smoothstep edge feathering"
+    },
+    {
+      "aspect": "Green/Blue Fringe Spill",
+      "from": "Neon green bounce light contaminating skin tones and clothing edges",
+      "to": "Dedicated spill suppression clamping green/blue channel excess toward neutral tones"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte studio takes to cloud chroma-key websites",
+      "to": "100% zero-upload local processing with Studio Green, Studio Blue, Uneven Home Green & Subtle Spill Clean presets"
+    }
+  ],
+  "pitfalls": [
+    "Light your green screen evenly and step at least 4–6 feet forward from the backdrop to minimize green bounce light.",
+    "Use the Uneven Home Green preset when shooting with window or desk lighting that introduces shadows on the backdrop.",
+    "Ensure the clip's track is unlocked before applying a chroma key; ClipSafe protects locked tracks and supports single-step Ctrl/Cmd+Z undo."
+  ],
+  "howTo": [
+    {
+      "name": "Layer your green-screen clip above a background track",
+      "text": "Open /editor, place your background clip on V1, and place your green-screen subject clip on V2 above it."
+    },
+    {
+      "name": "Apply a curated Chroma Key preset",
+      "text": "Select the foreground clip, open the Toolbar overflow menu, and click Apply Studio Green Screen Key (or tune similarity, smoothness, and spill suppression)."
+    },
+    {
+      "name": "Verify edges and export locally",
+      "text": "Scrub across motion frames to confirm clean hair edges and zero green fringe, then export your composite directly in the browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which chroma key presets are built into ClipSafe?",
+      "answer": "ClipSafe ships with four studio presets: Studio Green (#00b140), Studio Blue (#0047bb), Uneven Home Green (#1fa84f with wider similarity and spill cleanup), and Subtle Spill Clean."
+    },
+    {
+      "question": "How does ClipSafe's spill suppression work without mutating skin tones?",
+      "answer": "ClipSafe evaluates chroma proximity in BT.601 YCbCr space and selectively reduces green or blue channel excess only on pixels near the key chroma, leaving warm skin tones untouched."
+    },
+    {
+      "question": "Are my green-screen recordings uploaded to a cloud server?",
+      "answer": "Never. Every chroma-key matte calculation, spill-suppression pass, and final video export executes 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload"
+  ]
+}

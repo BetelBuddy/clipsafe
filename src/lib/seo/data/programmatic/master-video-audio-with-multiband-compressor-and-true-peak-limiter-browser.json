@@ -1,0 +1,73 @@
+{
+  "path": "/guides/master-video-audio-with-multiband-compressor-and-true-peak-limiter-browser",
+  "routeType": "guides",
+  "slug": "master-video-audio-with-multiband-compressor-and-true-peak-limiter-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multiband Compressor & Limiter in Editor",
+  "secondaryCtaPath": "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+  "secondaryCtaLabel": "Read Spatial Audio & Room Reverb Guide",
+  "title": "Master Video Audio With Multiband Compressor & True-Peak Limiter | ClipSafe",
+  "description": "Control low-end rumble, level vocal mids, smooth harsh highs, and enforce a brickwall -1.0 dBTP true-peak ceiling inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+  "h1": "Master Video Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser",
+  "subtitle": "Apply Broadcast Master, Podcast Leveler, or Cinema Glue 3-band dynamics with complementary crossovers and a brickwall -1.0 / -1.5 / -2.0 dBTP limiter—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Multiband Dynamics & True-Peak Limiter section. Choose Broadcast Master, Podcast Leveler, or Cinema Glue—or dial Low/Mid/High compression ratios and a brickwall true-peak ceiling (-1.0, -1.5, or -2.0 dBTP)—to master balanced, clip-free audio 100% locally in your browser.",
+  "sourceFormat": "Unmastered Video Dialogue, Podcast Interview, Music Bed, or Full Stereo Mix",
+  "targetFormat": "Broadcast-Balanced 3-Band Mastered Audio With Brickwall True-Peak Ceiling (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Frequency-Selective 3-Band Control",
+      "from": "Single-band compression where heavy bass hits pump and duck spoken dialogue",
+      "to": "Complementary Low / Mid / High 3-band crossover splitting (200 Hz / 2.5 kHz) so each band compresses independently"
+    },
+    {
+      "aspect": "Vocal Presence & Sibilance Taming",
+      "from": "Muddy low-end proximity effect paired with uneven quiet/loud speech and sharp 'S' transients",
+      "to": "Dedicated Podcast Leveler preset (-24 dB / 4:1 low, -16 dB / 3.5:1 / +2.5 dB mid, -20 dB / 4:1 high) for radio-ready speech"
+    },
+    {
+      "aspect": "Brickwall True-Peak Protection",
+      "from": "Inter-sample overs and harsh digital clipping after YouTube, Spotify, or broadcast transcoding",
+      "to": "Strict brickwall ceiling limiter (-1.0, -1.5, or -2.0 dBTP) guaranteeing output peaks never exceed your delivery target"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting all three band ratios above 6:1 on music-heavy mixes, which can flatten transients and reduce perceived punch.",
+    "Use -1.0 dBTP ceiling for YouTube and podcasts, or -1.5 to -2.0 dBTP for cinema and lossy streaming codecs that need extra inter-sample headroom.",
+    "Pair Multiband Dynamics with the Multi-Track LUFS Loudness Graph to verify both integrated loudness and true-peak compliance before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Load your project in /editor, open the lazy Audio Mixer panel, and locate the collapsible Multiband Dynamics & True-Peak Limiter section."
+    },
+    {
+      "name": "Pick a mastering preset",
+      "text": "Click Broadcast Master for tight all-around balance, Podcast Leveler for consistent spoken voice, Cinema Glue for gentle 1.8:1–2.2:1 bus glue, or Bypass to A/B compare."
+    },
+    {
+      "name": "Fine-tune band ratios and ceiling",
+      "text": "Adjust the Low, Mid, and High compression ratio sliders and select a -1.0, -1.5, or -2.0 dBTP brickwall ceiling, then export your mastered video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why use a 3-band multiband compressor instead of a single-band compressor?",
+      "answer": "A 3-band compressor splits audio into Low, Mid, and High bands so bass rumble or high-frequency sibilance only triggers gain reduction in its own band instead of pumping the entire mix."
+    },
+    {
+      "question": "What True-Peak Limiter ceiling should I choose (-1.0 vs -1.5 vs -2.0 dBTP)?",
+      "answer": "Use -1.0 dBTP for standard YouTube, podcast, and EBU R128 broadcast delivery, -1.5 dBTP for cinematic mixes, and -2.0 dBTP when you want extra safety margin against AAC/MP3 encoder overs."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks for multiband mastering?",
+      "answer": "No. All 3-band crossover splitting, RMS-envelope compression, makeup gain, and brickwall true-peak limiting execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer",
+    "/guides/normalize-video-audio-loudness-lufs-online-privately"
+  ]
+}

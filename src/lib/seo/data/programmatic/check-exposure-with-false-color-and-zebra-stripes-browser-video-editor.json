@@ -1,0 +1,73 @@
+{
+  "path": "/guides/check-exposure-with-false-color-and-zebra-stripes-browser-video-editor",
+  "routeType": "guides",
+  "slug": "check-exposure-with-false-color-and-zebra-stripes-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/app/false-color",
+  "ctaLabel": "Open False Color Exposure Tool",
+  "secondaryCtaPath": "/app/zebra-stripes",
+  "secondaryCtaLabel": "Open Zebra Stripes Clipping Tool",
+  "title": "Check Exposure With False Color & Zebra Stripes in Browser | ClipSafe",
+  "description": "Inspect IRE exposure zones with False Color and spot clipped highlights with Zebra Stripes directly in your browser using ClipSafe's one-click presets and Rec.709 Video Scopes—zero uploads.",
+  "h1": "Check Video Exposure With False Color and Zebra Stripes Privately in Your Browser",
+  "subtitle": "Verify skin-tone IRE placement, catch blown-out highlights above 95% IRE, and balance shadows without trusting an uncalibrated laptop display—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone False Color tool (/app/false-color) or Zebra Stripes tool (/app/zebra-stripes)—or inspect live scopes inside the Video Editor (/editor)—to map luma exposure zones and highlight clipping thresholds in real time. Use one-click presets like Skin Tone IRE, Broadcast Safe, or Highlight Clip 95% to verify exposure accuracy 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Log, Rec.709, Interview, or High-Contrast Outdoor MP4/MOV Video",
+  "targetFormat": "Exposure-Verified Video With Clean Highlight Headroom & Balanced Skin IRE (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Objective Exposure vs Screen Brightness",
+      "from": "Guessing exposure by eye on a bright or dim laptop screen and delivering underexposed or clipped footage",
+      "to": "Deterministic IRE False Color heatmaps and Zebra Stripe clipping overlays that reveal exact luma values"
+    },
+    {
+      "aspect": "Skin-Tone Exposure Placement",
+      "from": "Inconsistent face brightness across multi-camera interviews and B-roll cuts",
+      "to": "Instant IRE false-color verification placing light-to-medium skin tones reliably in the 55–70% IRE sweet spot"
+    },
+    {
+      "aspect": "Highlight Clipping Warnings",
+      "from": "Invisible blown-out skies, windows, and specular reflections that lose detail during export",
+      "to": "Configurable Zebra Stripes overlays flagging pixels above 70%, 85%, 95%, or 100% IRE before final render"
+    }
+  ],
+  "pitfalls": [
+    "Remember to disable or bypass diagnostic False Color and Zebra overlays before exporting your final delivery file unless you intend to share a QC review pass.",
+    "Do not chase 0% zebras on specular chrome or direct sun glints—small specular highlights are expected to peak near 100% IRE.",
+    "Combine False Color with Exposure Fix or 3-Way Color Wheels to bring clipped highlights down smoothly without crushing shadow detail."
+  ],
+  "howTo": [
+    {
+      "name": "Open False Color or Zebra Stripes in ClipSafe",
+      "text": "Launch /app/false-color to inspect full-frame IRE exposure bands or /app/zebra-stripes to highlight overexposed regions locally in your browser."
+    },
+    {
+      "name": "Select a one-click QC preset",
+      "text": "Pick a curated preset (such as standard IRE mapping or 95% highlight warning) and read the live status summary to confirm your active threshold."
+    },
+    {
+      "name": "Correct exposure and re-verify",
+      "text": "Adjust exposure, lift/gamma/gain, or skin tones in /editor or /app/exposure-fix until highlights stay clean and skin tones sit evenly in target IRE."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use False Color vs Zebra Stripes?",
+      "answer": "Use False Color when you want to see the entire exposure distribution across shadows, midtones, skin tones, and highlights at once. Use Zebra Stripes when you only want a quick visual warning on highlights crossing a specific IRE clipping threshold."
+    },
+    {
+      "question": "What IRE level should skin tones sit at for natural video?",
+      "answer": "Depending on complexion and lighting mood, well-exposed skin tones typically sit between 45% and 70% IRE, with mid-gray around 42–50% IRE."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to run False Color or Zebra Stripes?",
+      "answer": "No. Both standalone QC tools and the Video Editor's Rec.709 Video Scopes run 100% client-side in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/false-color",
+    "/app/zebra-stripes",
+    "/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload"
+  ]
+}

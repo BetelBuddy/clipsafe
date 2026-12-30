@@ -1,0 +1,73 @@
+{
+  "path": "/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor",
+  "routeType": "guides",
+  "slug": "animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Motion Path Keyframes in Editor",
+  "secondaryCtaPath": "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+  "secondaryCtaLabel": "Read Motion Path Presets Overview",
+  "title": "Animate Ken Burns Zoom & Motion Path Keyframes in Browser Editor | ClipSafe",
+  "description": "Build smooth Ken Burns slow zooms, overscanned pans, punch-in hooks, slide-up reveals, and cubic-bezier motion path keyframes directly in your browser—100% locally with single-step undo and zero uploads.",
+  "h1": "Animate Ken Burns Zoom and Motion Path Keyframes in a Private Browser Editor",
+  "subtitle": "Generate duration-aware scale, position, and opacity keyframes from curated motion presets and refine easing curves directly inside ClipSafe's Keyframe Graph.",
+  "directAnswer": "Select any video or photo clip on an unlocked track in ClipSafe's Video Editor (/editor), open the lazy Keyframe Graph panel, and pick a curated motion path preset—Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop. Click Apply Motion Preset to populate duration-scaled scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot, then refine any point's easing curve (Linear, Ease In, Ease Out, Ease In-Out, or Hold) locally with zero uploads.",
+  "sourceFormat": "Static Photo, B-Roll Shot, Title Card, or Talking-Head Video Clip",
+  "targetFormat": "Smoothly Animated Keyframed Clip With Eased Scale, Pan & Opacity Motion",
+  "comparison": [
+    {
+      "aspect": "Keyframe Authoring Speed",
+      "from": "Manually calculating start/end timestamps and scale values across four separate animation tracks",
+      "to": "1-click curated motion presets that automatically scale timestamps to the selected clip's exact duration"
+    },
+    {
+      "aspect": "Curve Fine-Tuning",
+      "from": "Rigid linear motion templates that cannot be edited after application",
+      "to": "Full sync to ClipSafe's interactive SVG Keyframe Graph with Linear, Ease In, Ease Out, Ease In-Out, and Hold curves"
+    },
+    {
+      "aspect": "Privacy & Performance",
+      "from": "Cloud motion-graphics editors requiring account sign-in and media uploads",
+      "to": "Zero-upload, lazy-loaded browser keyframe engine with instant undo/redo and locked-track protection"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking high-intensity pans on clips shorter than 0.5 seconds—fast horizontal travel can feel jittery at 24 or 30 FPS.",
+    "Always pair Smooth Pan Left with slight overscan scale (handled automatically by ClipSafe's preset) so frame edges never reveal empty background.",
+    "Remember that applying a new motion preset replaces existing keyframes on that clip in one undoable snapshot, so press Ctrl/Cmd+Z anytime to revert."
+  ],
+  "howTo": [
+    {
+      "name": "Select your clip on an unlocked timeline track",
+      "text": "Open /editor, place your still image or video clip on the timeline, and click it to make it the active selection."
+    },
+    {
+      "name": "Pick a curated motion path preset",
+      "text": "Open the Keyframe Graph panel and choose Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop."
+    },
+    {
+      "name": "Apply and refine easing curves locally",
+      "text": "Click Apply Motion Preset to write all four keyframe tracks in one undoable step, then inspect or adjust easing curves directly in the SVG graph."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I animate still images with Ken Burns zoom in ClipSafe?",
+      "answer": "Yes. Drop any PNG, JPG, or WebP image onto a video track, select it, and apply Ken Burns Zoom In or Zoom Out to animate smooth documentary motion."
+    },
+    {
+      "question": "Will applying a motion preset overwrite keyframes on locked tracks?",
+      "answer": "No. ClipSafe enforces locked-track protection and displays a polite status notice without mutating clips or history if the clip's track is locked."
+    },
+    {
+      "question": "Can I undo a motion preset in a single step?",
+      "answer": "Yes. All generated scale, positionX, positionY, and opacity updates are recorded in a single undoable history snapshot."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+    "/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+    "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately"
+  ]
+}

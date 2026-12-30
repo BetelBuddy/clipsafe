@@ -1,0 +1,73 @@
+{
+  "path": "/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser",
+  "routeType": "guides",
+  "slug": "sharpen-soft-video-footage-with-unsharp-mask-clarity-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Unsharp-Mask Clarity in Editor",
+  "secondaryCtaPath": "/guides/sharpen-blurry-video-online-privately-in-browser",
+  "secondaryCtaLabel": "Read Standalone Video Sharpen Guide",
+  "title": "Sharpen Soft Video With Unsharp-Mask Clarity in Browser | ClipSafe",
+  "description": "Restore crisp micro-contrast to slightly soft webcam, screen-recording, or lens-soft video footage using ClipSafe's luma-thresholded Unsharp-Mask Clarity engine—100% locally with zero uploads.",
+  "h1": "Sharpen Soft Video Footage With Luma-Thresholded Unsharp-Mask Clarity in Your Browser",
+  "subtitle": "Enhance edges and midtone micro-contrast without amplifying flat-area sensor noise or creating ugly white halos—100% locally in ClipSafe's browser video editor.",
+  "directAnswer": "Open your soft clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain section. Choose the Documentary Clarity preset—or dial in the Clarity slider alongside light bilateral denoise—to apply luma-thresholded unsharp-mask sharpening that crisps up eyes, text, and fine textures without amplifying background noise or uploading your video.",
+  "sourceFormat": "Slightly Soft Webcam, Screen Recording, Smartphone, or Vintage Lens MP4/MOV Clip",
+  "targetFormat": "Crisp, Halo-Free Sharpened Video With Clean Micro-Contrast (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Thresholded Unsharp Mask vs Raw Sharpen",
+      "from": "Crude sharpening filters that boost sensor grain, create white edge halos, and make skin pores look harsh",
+      "to": "Luma-thresholded unsharp-mask clarity that sharpens genuine edges while ignoring subtle flat-area noise"
+    },
+    {
+      "aspect": "Combined Denoise + Clarity Pipeline",
+      "from": "Running sharpening on noisy footage and turning subtle compression artifacts into sparkling speckles",
+      "to": "Integrated edge-preserving 3×3 bilateral denoise before unsharp-mask clarity in a single deterministic pass"
+    },
+    {
+      "aspect": "Zero-Upload Browser Execution",
+      "from": "Waiting in cloud queues or paying per-minute credits to sharpen client screen recordings or product demos",
+      "to": "Instant 100% browser-local processing with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Clarity moderate (25–45%) on talking-head interviews; pushing clarity above 70% can emphasize skin blemishes and create dark/light ringing around hair.",
+    "For slightly noisy webcam clips, pair 20–30% bilateral Denoise with 30–40% Clarity (the Documentary Clarity preset) so edges sharpen cleanly without sparkling background noise.",
+    "Unsharp-mask clarity restores micro-contrast on slightly soft lenses and scaled screen captures, but cannot reconstruct completely out-of-focus blur."
+  ],
+  "howTo": [
+    {
+      "name": "Load your soft video in ClipSafe Editor",
+      "text": "Open /editor, drop your MP4, MOV, or WebM clip onto the timeline, and expand the lazy Video Scopes panel."
+    },
+    {
+      "name": "Select Documentary Clarity or tune Clarity slider",
+      "text": "Open the Denoise, Clarity & Film Grain module and click Doc Clarity for balanced light denoise plus crisp unsharp-mask detail, or adjust the Clarity slider directly."
+    },
+    {
+      "name": "A/B compare with Off and export locally",
+      "text": "Toggle between your clarity setting and the Off preset to verify there are no edge halos, then export your sharpened video 100% locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does luma-thresholded unsharp-mask clarity avoid sharpening noise?",
+      "answer": "Before boosting an edge, ClipSafe checks whether the local luminance difference exceeds the clarity threshold. Low-contrast sensor speckle in flat walls or skies falls below the threshold and stays smooth, while true edges get crisp contrast."
+    },
+    {
+      "question": "Should I use Documentary Clarity in the Editor or the standalone Sharpen tool?",
+      "answer": "Use /editor's Documentary Clarity module when you want combined bilateral denoise, unsharp-mask clarity, and live Rec.709 scopes on a multi-track timeline, or use /app/sharpen-video for quick single-file batch sharpening."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to sharpen it?",
+      "answer": "No. All unsharp-mask clarity processing and FFmpeg.wasm video exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/sharpen-blurry-video-online-privately-in-browser",
+    "/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+    "/guides/upscale-low-res-video-lanczos-sharpen-online-privately"
+  ]
+}

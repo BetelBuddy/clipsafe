@@ -1,0 +1,73 @@
+{
+  "path": "/guides/delete-long-clips-over-10-seconds-browser-video-editor",
+  "routeType": "guides",
+  "slug": "delete-long-clips-over-10-seconds-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Timeline Video Editor",
+  "secondaryCtaPath": "/guides/select-clips-with-audio-and-non-solo-tracks-browser-editor",
+  "secondaryCtaLabel": "Read Clips With Audio & Non-Solo Tracks Guide",
+  "title": "Delete Long Clips (≥10s) in Browser Video Editor (Single-Undo) | ClipSafe",
+  "description": "Remove long uncut raw takes (≥10s) across unlocked tracks in one undoable snapshot while protecting locked tracks—100% locally in your browser.",
+  "h1": "Delete Long Clips (≥10s) in Your Browser Video Editor in One Undoable Click",
+  "subtitle": "Trimming a fast-paced highlight reel or shorts edit and want to clear out long unedited takes (≥10s)? Delete every unlocked long clip in a single undoable snapshot while keeping locked tracks safe.",
+  "directAnswer": "Open ClipSafe's Timeline Editor (/editor), open the Editor Tools overflow menu, and click Delete Long Clips (≥10s) (N). ClipSafe removes all unlocked clips with duration ≥ 10 seconds, skips locked tracks, cleans removed IDs from selection, recalculates project duration, and pushes one single undoable history snapshot so Ctrl/Cmd+Z restores exact clips, selection, and duration.",
+  "sourceFormat": "Multi-Track Timeline Mixed with Fast-Cut Highlights and Long Uncut Takes (≥10s)",
+  "targetFormat": "Tightly Edited Timeline with Long Clips Removed and Single-Step Undo/Redo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Clearing Uncut Raw Takes",
+      "from": "Manually scanning every track to find and delete long unedited 10s+ segments one by one",
+      "to": "One-click Delete Long Clips (≥10s) (N) clears every unlocked long clip instantly"
+    },
+    {
+      "aspect": "Locked-Track Safety",
+      "from": "Accidentally deleting a full-length background music bed or voiceover track",
+      "to": "Strictly skips locked tracks so locked music beds and master dialogue tracks remain untouched"
+    },
+    {
+      "aspect": "Single-Snapshot Undo / Redo",
+      "from": "Stepping backward through dozens of separate delete actions",
+      "to": "One single undoable snapshot restores exact clips, selection, and timeline duration"
+    }
+  ],
+  "pitfalls": [
+    "Always lock background music or continuous voiceover tracks before running Delete Long Clips (≥10s) if you want those long audio beds preserved.",
+    "Use Select Long Clips (≥10s) (N) right above it in the Editor Tools menu to preview which clips qualify before deleting.",
+    "Delete Long Clips (≥10s) (N) appears conditionally only when at least one unlocked clip with duration ≥ 10 seconds exists."
+  ],
+  "howTo": [
+    {
+      "name": "Lock tracks containing long music or narration beds",
+      "text": "Click the Lock icon on any track whose long clips you want to keep intact."
+    },
+    {
+      "name": "Inspect or delete long clips from Editor Tools",
+      "text": "Open the Editor Tools overflow menu, optionally click Select Long Clips (≥10s) (N) to review matches, then click Delete Long Clips (≥10s) (N)."
+    },
+    {
+      "name": "Undo or Redo cleanly in one step",
+      "text": "Press Ctrl/Cmd+Z to restore every deleted long clip, your previous selection, and exact project duration in a single step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Delete Long Clips (≥10s) touch clips on locked tracks?",
+      "answer": "Never. Locked tracks are strictly skipped so your locked music stems, reference footage, and master audio remain completely safe."
+    },
+    {
+      "question": "Can I undo Delete Long Clips (≥10s) in a single step?",
+      "answer": "Yes. ClipSafe pushes exactly one undo snapshot before removing matching clips, so Undo/Redo restores the exact clips, selection, and timeline duration."
+    },
+    {
+      "question": "What happens if no unlocked clips are 10 seconds or longer?",
+      "answer": "The action cleanly returns 0 without pushing an undo snapshot or changing your timeline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/select-clips-with-audio-and-non-solo-tracks-browser-editor",
+    "/guides/delete-short-clips-under-1-second-browser-video-editor",
+    "/guides/select-long-and-untrimmed-clips-browser-video-editor"
+  ]
+}

@@ -58,6 +58,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Lower-Third Tag', values: { size: 44, position: 'bottom-left', borderW: 2, box: true, boxOpacity: 0.65, crf: 20 } },
+      { label: 'Center Title Banner', values: { size: 76, position: 'center', borderW: 4, box: false, boxOpacity: 0.6, crf: 18 } },
+      { label: 'Corner Watermark', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.45, crf: 20 } },
+      { label: 'Minimal Credit', values: { size: 32, position: 'bottom-center', borderW: 1, box: false, boxOpacity: 0.5, crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 14, 140));
+      const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const boxState = p.box ? `Pill Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.6, 0.2, 1) * 100)}%` : 'No Box';
+      return `${posLabel} · ${sz}px · ${borderW}px outline · ${boxState} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter overlay text.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text || ''),
@@ -95,6 +118,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Broadcast Top-Left', values: { size: 32, position: 'top-left', borderW: 1, box: true, boxOpacity: 0.65, crf: 18 } },
+      { label: 'Security Cam Top-Right', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.75, crf: 22 } },
+      { label: 'Client Review Center', values: { size: 40, position: 'bottom-center', borderW: 2, box: true, boxOpacity: 0.6, crf: 20 } },
+      { label: 'Clean Minimal TC', values: { size: 24, position: 'bottom-right', borderW: 2, box: false, boxOpacity: 0.4, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 32, 14, 96));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Left';
+      const boxState = p.box ? `Backing Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.55, 0.2, 1) * 100)}%` : 'Transparent';
+      return `HH:MM:SS · ${posLabel} · ${sz}px · ${boxState} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const { x, y } = positionToXY(String(p.position), 24);
       const dt = buildDrawtextFilter({
@@ -138,18 +183,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Top-Right Brand Bug', values: { position: 'top-right', width: 160, opacity: 0.85, margin: 24, crf: 20 } },
+      { label: 'Bottom-Right Subtle', values: { position: 'bottom-right', width: 120, opacity: 0.55, margin: 20, crf: 20 } },
+      { label: 'Center Proof Mark', values: { position: 'center', width: 420, opacity: 0.35, margin: 0, crf: 22 } },
+      { label: 'Top-Left Channel Badge', values: { position: 'top-left', width: 200, opacity: 0.95, margin: 28, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
+      const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.9, 0.1, 1) * 100);
+      const margin = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-right', 'Top-Right'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-right', 'Bottom-Right'],
+        ['center', 'Center'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Right';
+      return `${posLabel} · ${w}px wide · ${opacityPct}% opacity · ${margin}px margin · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const m = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
       const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
       const opacity = sanitizeNumber(p.opacity, 0.9, 0.1, 1);
-      const posMap: Record<string, string> = {
-        'top-left': `${m}:${m}`,
-        'top-right': `W-w-${m}:${m}`,
-        'bottom-left': `${m}:H-h-${m}`,
-        'bottom-right': `W-w-${m}:H-h-${m}`,
-        'center': '(W-w)/2:(H-h)/2',
-      };
-      const xy = posMap[String(p.position)] || posMap['top-right'];
+      const posMap: ReadonlyMap<string, string> = new Map([
+        ['top-left', `${m}:${m}`],
+        ['top-right', `W-w-${m}:${m}`],
+        ['bottom-left', `${m}:H-h-${m}`],
+        ['bottom-right', `W-w-${m}:H-h-${m}`],
+        ['center', '(W-w)/2:(H-h)/2'],
+      ]);
+      const xy = posMap.get(String(p.position)) ?? `W-w-${m}:${m}`;
       const imgName = ctx?.extraFileName || 'overlay_img';
       const fc = `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,setpts=PTS-STARTPTS[base];[1:v]scale=${w}:-1,setsar=1,format=rgba,colorchannelmixer=aa=${opacity}[logo];[base][logo]overlay=${xy}:format=auto`;
       return buildVideoFilterArgs(fc, p, ext, {
@@ -174,6 +240,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: '10s Stream Intro', values: { start: 10, fontSize: 84, position: 'center', borderW: 4, boxOpacity: 0.55, crf: 18 } },
+      { label: '30s Workout Interval', values: { start: 30, fontSize: 72, position: 'top-right', borderW: 3, boxOpacity: 0.65, crf: 20 } },
+      { label: '60s Quiz Timer', values: { start: 60, fontSize: 64, position: 'top-center', borderW: 3, boxOpacity: 0.7, crf: 20 } },
+      { label: '5s Rapid Cue', values: { start: 5, fontSize: 96, position: 'center', borderW: 5, boxOpacity: 0.5, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
+      const sz = Math.round(sanitizeNumber(p.fontSize, 72, 20, 160));
+      const boxPct = Math.round(sanitizeNumber(p.boxOpacity, 0.45, 0.1, 1) * 100);
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Center';
+      return `${start}s countdown · ${posLabel} · ${sz}px · Box ${boxPct}% · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
       const { x, y } = positionToXY(String(p.position), 32);
@@ -210,6 +299,25 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinema End Credits', values: { direction: 'up', speed: 60, fontSize: 44, borderW: 2, box: false, crf: 18 } },
+      { label: 'Breaking News Ticker', values: { direction: 'left', speed: 140, fontSize: 36, borderW: 1, box: true, crf: 20 } },
+      { label: 'Fast Social Marquee', values: { direction: 'left', speed: 200, fontSize: 48, borderW: 3, box: true, crf: 20 } },
+      { label: 'Slow Documentary Roll', values: { direction: 'up', speed: 40, fontSize: 38, borderW: 2, box: false, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const dirLabels: ReadonlyMap<string, string> = new Map([
+        ['up', 'Vertical Credits'],
+        ['left', 'Horizontal Ticker'],
+      ]);
+      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Vertical Credits';
+      const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
+      const sz = Math.round(sanitizeNumber(p.fontSize, 40, 16, 100));
+      const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
+      const boxState = p.box ? 'Pill Box' : 'No Box';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${dirLabel} · ${speed} px/s · ${sz}px · ${borderW}px outline · ${boxState} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter scrolling text.' : null),
     buildArgs: (p, ext) => {
       const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
@@ -268,6 +376,34 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'YouTube 16:9 Soft Blur', values: { preset: '1920x1080', blur: 20, darken: -0.1, crf: 20 } },
+      { label: 'YouTube 16:9 Heavy Bokeh', values: { preset: '1920x1080', blur: 36, darken: -0.25, crf: 19 } },
+      { label: 'TikTok / Reels 9:16 Fill', values: { preset: '1080x1920', blur: 24, darken: -0.15, crf: 20 } },
+      { label: 'Square 1:1 Social Pad', values: { preset: '1080x1080', blur: 18, darken: -0.1, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const presetKey = String(p.preset ?? '1920x1080');
+      const presetLabels = new Map<string, string>([
+        ['1920x1080', '1920×1080 (Landscape 16:9)'],
+        ['1280x720', '1280×720 (HD 16:9)'],
+        ['1080x1920', '1080×1920 (Vertical 9:16)'],
+        ['1080x1080', '1080×1080 (Square 1:1)'],
+      ]);
+      const presetLabel = presetLabels.get(presetKey) ?? '1920×1080 (Landscape 16:9)';
+      const blur = Math.round(sanitizeNumber(p.blur, 20, 5, 45));
+      const blurKey = blur <= 15 ? 'light' : blur >= 30 ? 'heavy' : 'balanced';
+      const blurLabels = new Map<string, string>([
+        ['light', 'Light Blur'],
+        ['balanced', 'Soft Blur'],
+        ['heavy', 'Heavy Bokeh'],
+      ]);
+      const blurLabel = blurLabels.get(blurKey) ?? 'Soft Blur';
+      const darken = sanitizeNumber(p.darken, -0.1, -0.4, 0);
+      const dimPct = Math.round(darken * 100);
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `Blurred Background Fill · ${presetLabel} · ${blur}px (${blurLabel}) · Dim ${dimPct}% · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const [w, h] = BLUR_BG_PRESETS[String(p.preset)] || [1920, 1080];
       const b = Math.round(sanitizeNumber(p.blur, 20, 5, 45));
@@ -292,6 +428,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Broadcast News Blue', values: { accentColor: '#2563eb', boxOpacity: 0.9, fontSize: 30, startTime: 0, duration: 6, crf: 18 } },
+      { label: 'Documentary Slate', values: { accentColor: '#334155', boxOpacity: 0.84, fontSize: 28, startTime: 1, duration: 8, crf: 20 } },
+      { label: 'Creator Coral Pop', values: { accentColor: '#e11d48', boxOpacity: 0.92, fontSize: 34, startTime: 0.5, duration: 5, crf: 20 } },
+      { label: 'Persistent Interview Tag', values: { accentColor: '#0f766e', boxOpacity: 0.8, fontSize: 26, startTime: 0, duration: 0, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const themeLabels: ReadonlyMap<string, string> = new Map([
+        ['#2563eb', 'Broadcast Blue'],
+        ['#334155', 'Documentary Slate'],
+        ['#e11d48', 'Creator Coral'],
+        ['#0f766e', 'Interview Teal'],
+      ]);
+      const themeLabel = themeLabels.get(String(p.accentColor ?? '').toLowerCase()) ?? 'Custom Banner';
+      const sz = Math.round(sanitizeNumber(p.fontSize, 30, 20, 48));
+      const opacityPct = Math.round(sanitizeNumber(p.boxOpacity, 0.88, 0.3, 1) * 100);
+      const startTime = sanitizeNumber(p.startTime, 0, 0, 3600);
+      const duration = sanitizeNumber(p.duration, 6, 0, 3600);
+      const timing = duration > 0 ? `${startTime}s for ${duration}s` : 'Always on';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${themeLabel} · ${sz}px · ${opacityPct}% opacity · ${timing} · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.name || '').trim() ? 'Please enter a main title/name.' : null),
     getPreviewOverlay: (p) => ({
       text: `${p.name}${p.subtitle ? ` — ${p.subtitle}` : ''}`,
@@ -344,6 +502,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'YouTube Red Bottom', values: { color: '#ef4444', height: 10, position: 'bottom', crf: 20 } },
+      { label: 'Shorts Neon Top', values: { color: '#22d3ee', height: 8, position: 'top', crf: 20 } },
+      { label: 'Minimal White Thin', values: { color: '#ffffff', height: 6, position: 'bottom', crf: 18 } },
+      { label: 'Podcast Gold Thick', values: { color: '#f59e0b', height: 16, position: 'top', crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const colorLabels: ReadonlyMap<string, string> = new Map([
+        ['#ef4444', 'YouTube Red'],
+        ['#22d3ee', 'Neon Cyan'],
+        ['#ffffff', 'Minimal White'],
+        ['#f59e0b', 'Podcast Gold'],
+      ]);
+      const positionLabels: ReadonlyMap<string, string> = new Map([
+        ['bottom', 'Bottom Edge'],
+        ['top', 'Top Edge'],
+      ]);
+      const colorLabel = colorLabels.get(String(p.color ?? '').toLowerCase()) ?? 'Custom Color';
+      const posLabel = positionLabels.get(String(p.position ?? 'bottom')) ?? 'Bottom Edge';
+      const height = Math.round(sanitizeNumber(p.height, 10, 4, 32));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${colorLabel} · ${height}px · ${posLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       // Real animated progress bar using color source + animated overlay x='-W+(t/dur)*W'
       const w = ensureEven(ctx?.width || 1280, 64);
@@ -371,6 +552,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Bottom Fade', values: { size: 48, position: 'bottom-center', startTime: 0.5, fadeDur: 1.0, color: '#ffffff', crf: 20 } },
+      { label: 'Fast Hook Reveal', values: { size: 64, position: 'center', startTime: 0.2, fadeDur: 0.4, color: '#facc15', crf: 18 } },
+      { label: 'Cinematic Slow Title', values: { size: 56, position: 'center', startTime: 1.0, fadeDur: 2.2, color: '#f8fafc', crf: 18 } },
+      { label: 'Top-Center Info Cue', values: { size: 40, position: 'top-center', startTime: 0.5, fadeDur: 0.8, color: '#38bdf8', crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const positionLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = positionLabels.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
+      const size = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const startTime = sanitizeNumber(p.startTime, 0.5, 0, 3600);
+      const fadeDur = sanitizeNumber(p.fadeDur, 1.0, 0.2, 5);
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `${posLabel} · ${size}px · Starts ${startTime}s · Fade ${fadeDur}s · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -410,6 +614,28 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'YouTube Bold', values: { size: 56, position: 'bottom-center', borderw: 5, color: '#ffffff', bordercolor: '#000000', crf: 20 } },
+      { label: 'Shorts Impact', values: { size: 68, position: 'center', borderw: 7, color: '#ffff00', bordercolor: '#000000', crf: 18 } },
+      { label: 'Broadcast Clean', values: { size: 42, position: 'bottom-center', borderw: 3, color: '#ffffff', bordercolor: '#111111', crf: 18 } },
+      { label: 'Subtle Thin Edge', values: { size: 36, position: 'top-center', borderw: 2, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 52, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderw, 4, 1, 16));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      return `${posLabel} · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -446,6 +672,31 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Cinema Soft Drop', values: { size: 48, position: 'bottom-center', shadowx: 4, shadowy: 4, color: '#ffffff', shadowcolor: '#000000', crf: 18 } },
+      { label: 'Deep Dramatic', values: { size: 60, position: 'center', shadowx: 8, shadowy: 8, color: '#ffffff', shadowcolor: '#000000', crf: 18 } },
+      { label: 'Subtle Broadcast', values: { size: 40, position: 'bottom-center', shadowx: 2, shadowy: 3, color: '#f8fafc', shadowcolor: '#111111', crf: 20 } },
+      { label: 'Retro Offset Left', values: { size: 52, position: 'top-center', shadowx: -6, shadowy: 6, color: '#fde047', shadowcolor: '#000000', crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const sx = Math.round(sanitizeNumber(p.shadowx, 4, -16, 16));
+      const sy = Math.round(sanitizeNumber(p.shadowy, 4, -16, 16));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const sxLabel = `${sx >= 0 ? '+' : ''}${sx}px`;
+      const syLabel = `${sy >= 0 ? '+' : ''}${sy}px`;
+      return `${posLabel} · ${sz}px · shadow (${sxLabel}, ${syLabel}) · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -483,6 +734,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Dark Cinema Pill', values: { size: 44, position: 'bottom-center', color: '#ffffff', boxcolor: '#000000', boxOpacity: 0.75, boxborderw: 14, crf: 20 } },
+      { label: 'Shorts Neon Highlight', values: { size: 56, position: 'center', color: '#000000', boxcolor: '#facc15', boxOpacity: 0.95, boxborderw: 18, crf: 18 } },
+      { label: 'Broadcast Lower Band', values: { size: 38, position: 'bottom-center', color: '#f8fafc', boxcolor: '#0f172a', boxOpacity: 0.85, boxborderw: 12, crf: 18 } },
+      { label: 'Top Info Banner', values: { size: 36, position: 'top-center', color: '#ffffff', boxcolor: '#1d4ed8', boxOpacity: 0.8, boxborderw: 10, crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 44, 18, 120));
+      const opacityPct = Math.round(sanitizeNumber(p.boxOpacity, 0.75, 0.2, 1) * 100);
+      const pad = Math.round(sanitizeNumber(p.boxborderw, 14, 4, 40));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      return `${posLabel} · ${sz}px · ${opacityPct}% box (${pad}px pad) · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -520,6 +794,29 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Bottom Safe Title', values: { position: 'bottom-center', margin: 48, size: 46, borderW: 2, color: '#ffffff', crf: 20 } },
+      { label: 'Top-Left Watermark', values: { position: 'top-left', margin: 30, size: 32, borderW: 2, color: '#f8fafc', crf: 20 } },
+      { label: 'Center Hook Title', values: { position: 'center', margin: 40, size: 64, borderW: 4, color: '#fde047', crf: 18 } },
+      { label: 'Lower-Right Credit', values: { position: 'bottom-right', margin: 60, size: 36, borderW: 2, color: '#e2e8f0', crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const margin = Math.round(sanitizeNumber(p.margin, 40, 10, 200));
+      const sz = Math.round(sanitizeNumber(p.size, 46, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      return `${posLabel} · ${margin}px margin · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -554,6 +851,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Yellow Pop Shorts', values: { color: 'yellow', position: 'bottom-center', size: 54, borderw: 4, crf: 18 } },
+      { label: 'Neon Cyan Callout', values: { color: 'cyan', position: 'center', size: 60, borderw: 3, crf: 20 } },
+      { label: 'Broadcast White', values: { color: 'white', position: 'bottom-center', size: 42, borderw: 2, crf: 18 } },
+      { label: 'Alert Red Banner', values: { color: 'red', position: 'top-center', size: 50, borderw: 4, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 10));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const colorLabels: ReadonlyMap<string, string> = new Map([
+        ['white', 'White'],
+        ['yellow', 'Yellow'],
+        ['cyan', 'Cyan'],
+        ['red', 'Red'],
+        ['0x00FF66', 'Lime Green'],
+        ['0xFF8800', 'Orange'],
+        ['magenta', 'Magenta'],
+        ['black', 'Black'],
+      ]);
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const colorLabel = colorLabels.get(String(p.color)) ?? 'Yellow';
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      return `${colorLabel} · ${posLabel} · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -587,6 +917,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Subtle Subtitle', values: { size: 32, position: 'bottom-center', color: '#ffffff', borderw: 2, crf: 20 } },
+      { label: 'Standard Social', values: { size: 56, position: 'bottom-center', color: '#ffffff', borderw: 3, crf: 20 } },
+      { label: 'Big Impact Hook', values: { size: 96, position: 'center', color: '#fde047', borderw: 5, crf: 18 } },
+      { label: 'Giant Poster Title', values: { size: 136, position: 'center', color: '#ffffff', borderw: 6, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 64, 16, 160));
+      const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const tierKey = sz >= 112 ? 'poster' : sz >= 72 ? 'headline' : sz >= 44 ? 'social' : 'subtitle';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['subtitle', 'Subtitle'],
+        ['social', 'Social'],
+        ['headline', 'Headline'],
+        ['poster', 'Poster'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = tierLabels.get(tierKey) ?? 'Social';
+      return `${sz}px (${tierLabel}) · ${posLabel} · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -620,6 +980,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Hormozi Yellow Hook', values: { size: 64, position: 'center', color: '#facc15', borderw: 5, crf: 18 } },
+      { label: 'Clean White Shorts', values: { size: 54, position: 'bottom-center', color: '#ffffff', borderw: 4, crf: 20 } },
+      { label: 'Neon Cyan Alert', values: { size: 60, position: 'top-center', color: '#22d3ee', borderw: 4, crf: 20 } },
+      { label: 'Compact Subtitle Caps', values: { size: 36, position: 'bottom-center', color: '#f8fafc', borderw: 2, crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 54, 20, 130));
+      const bw = Math.round(sanitizeNumber(p.borderw, 4, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const color = sanitizeColor(String(p.color), '#facc15').replace(/^0x/i, '#');
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const tierKey = sz >= 72 ? 'headline' : sz >= 48 ? 'impact' : 'compact';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['compact', 'Compact'],
+        ['impact', 'Impact'],
+        ['headline', 'Headline'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = tierLabels.get(tierKey) ?? 'Impact';
+      return `ALL-CAPS (${tierLabel}) · ${sz}px · ${posLabel} · ${color} · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -654,6 +1044,32 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Hormozi Yellow Pop', values: { wordDur: 0.4, size: 64, position: 'center', activeColor: '#facc15', crf: 20 } },
+      { label: 'Neon Cyan Shorts', values: { wordDur: 0.5, size: 58, position: 'bottom-center', activeColor: '#22d3ee', crf: 20 } },
+      { label: 'Broadcast Sky Bar', values: { wordDur: 0.7, size: 44, position: 'bottom-center', activeColor: '#38bdf8', crf: 18 } },
+      { label: 'Slow Lyric Ballad', values: { wordDur: 1.2, size: 52, position: 'bottom-center', activeColor: '#fde68a', crf: 21 } },
+    ],
+    getLiveStatus: (p) => {
+      const words = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
+      const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
+      const sz = Math.round(sanitizeNumber(p.size, 56, 24, 120));
+      const color = sanitizeColor(String(p.activeColor), '#facc15').replace(/^0x/i, '#');
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top Left'],
+        ['top-center', 'Top Center'],
+        ['top-right', 'Top Right'],
+        ['center-left', 'Center Left'],
+        ['center', 'Center'],
+        ['center-right', 'Center Right'],
+        ['bottom-left', 'Bottom Left'],
+        ['bottom-center', 'Bottom Center'],
+        ['bottom-right', 'Bottom Right'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom Center';
+      const totalDur = (words.length * wd).toFixed(1);
+      return `${words.length} ${words.length === 1 ? 'word' : 'words'} · ${wd.toFixed(1)}s/word (${totalDur}s) · ${sz}px · ${posLabel} · Highlight ${color}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Please enter at least one word.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -718,6 +1134,33 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Standard 2-Line Stack', values: { size: 40, spacing: 14, color: '#ffffff', crf: 20 } },
+      { label: 'Compact 3-Line Subtitle', values: { size: 30, spacing: 10, color: '#f8fafc', crf: 22 } },
+      { label: 'Bold Yellow Hook Stack', values: { size: 56, spacing: 18, color: '#facc15', crf: 18 } },
+      { label: 'Airy Editorial Stack', values: { size: 44, spacing: 26, color: '#e2e8f0', crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const activeLines = [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).length;
+      const sz = Math.round(sanitizeNumber(p.size, 40, 16, 96));
+      const sp = Math.round(sanitizeNumber(p.spacing, 14, 4, 40));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const lineLabels: ReadonlyMap<number, string> = new Map([
+        [0, '0 lines'],
+        [1, '1 line'],
+        [2, '2 lines'],
+        [3, '3 lines'],
+      ]);
+      const densityKey = sp >= 22 ? 'airy' : sp >= 12 ? 'balanced' : 'tight';
+      const densityLabels: ReadonlyMap<string, string> = new Map([
+        ['tight', 'Tight'],
+        ['balanced', 'Balanced'],
+        ['airy', 'Airy'],
+      ]);
+      const lineLabel = lineLabels.get(activeLines) ?? `${activeLines} lines`;
+      const densityLabel = densityLabels.get(densityKey) ?? 'Balanced';
+      return `${lineLabel} · ${sz}px · ${sp}px spacing (${densityLabel}) · CRF ${crf}`;
+    },
     validate: (p) => (![p.line1, p.line2, p.line3].some((l) => String(l || '').trim()) ? 'Enter at least one caption line.' : null),
     getPreviewOverlay: (p) => ({
       text: [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).join(' / '),
@@ -757,6 +1200,48 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      {
+        label: 'YouTube Thumbnail Bold',
+        values: { size: 68, position: 'bottom-center', borderw: 9, color: '#ffffff', bordercolor: '#000000', crf: 18 },
+      },
+      {
+        label: 'Shorts Yellow Punch',
+        values: { size: 62, position: 'center', borderw: 10, color: '#facc15', bordercolor: '#111827', crf: 19 },
+      },
+      {
+        label: 'Clean Subtitle Stroke',
+        values: { size: 42, position: 'bottom-center', borderw: 4, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 },
+      },
+      {
+        label: 'Comic Poster Heavy',
+        values: { size: 84, position: 'top-center', borderw: 14, color: '#38bdf8', bordercolor: '#09090b', crf: 18 },
+      },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 56, 20, 130));
+      const bw = Math.round(sanitizeNumber(p.borderw, 7, 2, 20));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const strokeHex = hexToCss(String(p.bordercolor || '#111827'));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const weightKey = bw >= 12 ? 'heavy' : bw >= 6 ? 'bold' : 'clean';
+      const weightLabels: ReadonlyMap<string, string> = new Map([
+        ['clean', 'Clean'],
+        ['bold', 'Bold'],
+        ['heavy', 'Heavy'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const weightLabel = weightLabels.get(weightKey) ?? 'Bold';
+      return `${posLabel} · ${sz}px · ${bw}px ${weightLabel} stroke (${strokeHex}) · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -796,6 +1281,44 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      {
+        label: 'Smooth Left Reveal',
+        values: { direction: 'left', speed: 600, size: 48, borderW: 2, color: '#ffffff', crf: 20 },
+      },
+      {
+        label: 'Snappy Right Whip',
+        values: { direction: 'right', speed: 1200, size: 56, borderW: 4, color: '#facc15', crf: 18 },
+      },
+      {
+        label: 'Lower-Third Rise',
+        values: { direction: 'up', speed: 450, size: 42, borderW: 2, color: '#f8fafc', crf: 20 },
+      },
+      {
+        label: 'Dramatic Slow Glide',
+        values: { direction: 'left', speed: 250, size: 52, borderW: 3, color: '#e2e8f0', crf: 18 },
+      },
+    ],
+    getLiveStatus: (p) => {
+      const spd = Math.round(sanitizeNumber(p.speed, 600, 150, 1800));
+      const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const dirLabels: ReadonlyMap<string, string> = new Map([
+        ['left', 'Slide In From Left'],
+        ['right', 'Slide In From Right'],
+        ['up', 'Slide Up From Bottom'],
+      ]);
+      const paceKey = spd >= 1000 ? 'snappy' : spd >= 450 ? 'smooth' : 'slow';
+      const paceLabels: ReadonlyMap<string, string> = new Map([
+        ['slow', 'Slow Glide'],
+        ['smooth', 'Smooth'],
+        ['snappy', 'Snappy'],
+      ]);
+      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Slide In From Left';
+      const paceLabel = paceLabels.get(paceKey) ?? 'Smooth';
+      return `${dirLabel} · ${spd} px/s (${paceLabel}) · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
     buildArgs: (p, ext) => {
@@ -939,6 +1462,24 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'TikTok Viral Bold', values: { style: 'tiktok', size: 58, crf: 20 } },
+      { label: 'YouTube Clean White', values: { style: 'youtube', size: 46, crf: 18 } },
+      { label: 'Broadcast News Bar', values: { style: 'news', size: 40, crf: 18 } },
+      { label: 'Minimal Cinema', values: { style: 'minimal', size: 36, crf: 20 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 48, 20, 110));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      const styleLabels: ReadonlyMap<string, string> = new Map([
+        ['tiktok', 'TikTok Bold Yellow (#facc15, UPPERCASE)'],
+        ['youtube', 'YouTube Clean White (#ffffff)'],
+        ['news', 'Broadcast News Bar (Navy Box)'],
+        ['minimal', 'Minimal Cinema (Soft Ivory)'],
+      ]);
+      const styleLabel = styleLabels.get(String(p.style)) ?? 'TikTok Bold Yellow (#facc15, UPPERCASE)';
+      return `${styleLabel} · ${sz}px · CRF ${crf}`;
+    },
     validate: (p, ctx) => {
       if (ctx.hasExtraFile) {
         const cues = parseSRT(ctx.extraFileText || '');

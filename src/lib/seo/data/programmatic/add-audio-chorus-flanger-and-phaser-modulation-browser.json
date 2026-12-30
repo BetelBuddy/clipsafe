@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-audio-chorus-flanger-and-phaser-modulation-browser",
+  "routeType": "guides",
+  "slug": "add-audio-chorus-flanger-and-phaser-modulation-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Chorus, Flanger & Phaser in Editor",
+  "secondaryCtaPath": "/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+  "secondaryCtaLabel": "Read Stereo Delay & Tape Echo Guide",
+  "title": "Add Audio Chorus, Flanger & Phaser Modulation in Browser | ClipSafe",
+  "description": "Thicken vocals, synth pads, and guitars with quadrature stereo chorus, through-zero-style jet tape flanger, and 4-stage analog all-pass phaser modulation—100% locally in your browser with zero uploads.",
+  "h1": "Add Audio Chorus, Flanger, and Phaser Stereo Modulation Privately in Your Browser",
+  "subtitle": "Shape lush quadrature stereo chorus, resonant jet tape flanger sweeps, and 4-stage all-pass phaser notches directly inside ClipSafe's browser Audio Mixer—zero uploads or plugins.",
+  "directAnswer": "Open your video or audio track in ClipSafe's Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand the Chorus, Flanger & Phaser Modulation section. Choose Lush Stereo Chorus, Jet Tape Flanger, Analog 4-Stage Phaser, or Vocal Doubler—or dial Rate (Hz), Depth (%), Feedback (%), and Wet Mix (%)—to process stereo modulation 100% locally in your browser.",
+  "sourceFormat": "Mono or Stereo Vocals, Synth Pads, Guitars, Podcast Stingers, or Video Audio Tracks",
+  "targetFormat": "Wide Stereo Chorus, Resonant Tape Flanger, or Analog 4-Stage Phaser Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Stereo Width & Quadrature LFO",
+      "from": "Flat mono modulation that collapses stereo imaging or causes harsh metallic phase cancellation",
+      "to": "Configurable quadrature (90°) L/R LFO phase offset creating wide, enveloping stereo movement even from mono-identical inputs"
+    },
+    {
+      "aspect": "Three True Studio Topologies",
+      "from": "Single-mode basic chorus sliders without resonant flanging or all-pass phase shifting",
+      "to": "Dedicated fractional-delay Chorus (6–35 ms), tight comb-filter Flanger (0.5–8 ms), and 2–6 stage cascaded first-order all-pass Phaser (300–3,200 Hz)"
+    },
+    {
+      "aspect": "Safety, Stability & Privacy",
+      "from": "Uploading unreleased stems to cloud effects tools or risking unstable feedback spikes",
+      "to": "Feedback strictly bounded to [-85%, +85%], smooth tanh soft-clipping ceiling within [-1, 1], and 100% local browser execution"
+    }
+  ],
+  "pitfalls": [
+    "Keep Vocal Doubler Wet Mix around 20%–32% so lead vocals gain stereo width without losing center focus or consonant clarity.",
+    "Use slower LFO rates (0.2–0.7 Hz) on Jet Tape Flanger and Analog 4-Stage Phaser for dramatic, musical sweeps rather than seasick pitch wobble.",
+    "Audition negative vs. positive feedback on flanger and phaser presets to switch between hollow jet-engine comb notches and warm resonant peaks."
+  ],
+  "howTo": [
+    {
+      "name": "Open Chorus, Flanger & Phaser Modulation",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Chorus, Flanger & Phaser Modulation section."
+    },
+    {
+      "name": "Pick a Curated Stereo Modulation Preset",
+      "text": "Click Lush Stereo Chorus, Jet Tape Flanger, Analog 4-Stage Phaser, or Vocal Doubler to load calibrated LFO rate, delay, and feedback settings."
+    },
+    {
+      "name": "Sculpt Rate, Depth, Feedback & Wet Mix",
+      "text": "Adjust Rate (Hz), Depth (%), Feedback (%), and Wet Mix (%), toggle Bypass to A/B compare, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do chorus, flanger, and phaser differ in audio DSP?",
+      "answer": "Chorus modulates a wider 6–35 ms delay line for thick ensemble detuning, flanger modulates a tight 0.5–8 ms delay with resonant feedback for metallic jet-swoosh comb filtering, and phaser cascades 2–6 first-order all-pass filters to sweep warm harmonic notches across 300–3,200 Hz."
+    },
+    {
+      "question": "Why does ClipSafe use a quadrature (90°) stereo LFO?",
+      "answer": "Offsetting the right-channel LFO phase by 90 degrees relative to the left channel creates smooth, spacious stereo width even when processing mono-identical vocal or synth tracks."
+    },
+    {
+      "question": "Are my audio tracks uploaded to any server during modulation?",
+      "answer": "No. The entire zero-dependency Float32Array modulation engine runs locally inside your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+    "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+  "routeType": "guides",
+  "slug": "add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Spatial Audio, Reverb & Pitch in Editor",
+  "secondaryCtaPath": "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+  "secondaryCtaLabel": "Read Standalone Echo & Reverb Guide",
+  "title": "Add Room Reverb, Stereo Width & Pitch Shift in Browser Editor | ClipSafe",
+  "description": "Shape mid-side stereo width, add damped room-ambience reverb with pre-delay, and shift audio pitch in semitones inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+  "h1": "Add Room Reverb, Stereo Width, and Pitch Shift to Video Audio Privately in Your Browser",
+  "subtitle": "Glue dry voiceovers with Studio Booth ambience, widen cinematic soundscapes with Mid-Side spread, check mono dialogue focus, or shift pitch ±12 semitones—zero uploads.",
+  "directAnswer": "Open your video project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Spatial Audio, Room Reverb & Pitch section. Choose from four studio presets—Studio Booth (12% short room glue), Cinematic Hall (135% stereo width + 35% 1.8s hall reverb), Mono Dialogue (0% centered mono focus), or Dry—or fine-tune Stereo Width, Room Reverb Wet %, and Pitch (±12 semitones) 100% locally in your browser.",
+  "sourceFormat": "Dry Voiceover, Stereo Music Bed, Dialogue, or Sound-Design Audio Track",
+  "targetFormat": "Spatially Balanced Stereo or Mono Audio With Room Ambience & Optional Pitch Shift (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mid-Side Stereo Image Control",
+      "from": "Off-center lapel recordings or narrow music beds that clash with centered dialogue",
+      "to": "Precision Mid-Side stereo width from 0% pure mono dialogue focus up to 200% wide cinematic stereo spread"
+    },
+    {
+      "aspect": "Natural Room-Ambience Glue",
+      "from": "Sterile, dead voiceover cuts that sound pasted on top of ambient B-roll",
+      "to": "Deterministic stereo damped comb-filter room reverb with configurable pre-delay and RT60 decay from 0.1s to 4.0s"
+    },
+    {
+      "aspect": "Private Client-Side Pitch Shifting",
+      "from": "Uploading unreleased music stems or voiceovers to web pitch-shifters with file size caps",
+      "to": "Instant ±12 semitone linear-interpolated pitch resampling with soft-clipped [-1, 1] output and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep reverb wet mix low (8–15%) on spoken dialogue so consonants remain crisp and intelligible on phone speakers.",
+    "Always test dialogue mixes with the Mono Dialogue preset (0% width) to verify there are no phase-cancellation dropouts when played on mono smart speakers.",
+    "Check the Multi-Track LUFS Loudness Graph after adding hall reverb so sustained tails do not push integrated loudness past -14 LUFS."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Load your clip in /editor and click Mixer to open the lazy Audio Mixer panel, then locate the collapsible Spatial Audio, Room Reverb & Pitch section."
+    },
+    {
+      "name": "Select a Spatial Audio preset",
+      "text": "Click Studio Booth for natural voiceover room glue, Cinematic Hall for wide lush ambience, Mono Dialogue for centered speech focus, or Dry to A/B bypass."
+    },
+    {
+      "name": "Adjust Width, Reverb, and Pitch sliders",
+      "text": "Fine-tune Stereo Width (0–200%), Room Reverb wet mix (0–100%), and Pitch (-12 to +12 semitones), verify the live status summary, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Stereo Width 0% vs 100% vs 200% do?",
+      "answer": "0% sums left and right channels into pure centered mono (ideal for dialogue compatibility), 100% preserves natural stereo, and values above 100% up to 200% boost the Mid-Side difference signal for a wider soundstage."
+    },
+    {
+      "question": "When should I use Studio Booth vs Cinematic Hall reverb?",
+      "answer": "Use Studio Booth (12% wet, 0.35s decay) to subtly glue dry voiceovers or ADR into a scene, and Cinematic Hall (35% wet, 1.8s decay, 25 ms pre-delay) for trailers, music swells, and atmospheric sound design."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to apply reverb or pitch shifting?",
+      "answer": "No. All Mid-Side stereo processing, damped room reverb, pitch shifting, and soft-clipping run 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-echo-and-reverb-to-video-audio-online-privately",
+    "/guides/widen-stereo-audio-soundstage-in-video-online-privately",
+    "/guides/shift-video-audio-pitch-semitones-online-privately"
+  ]
+}

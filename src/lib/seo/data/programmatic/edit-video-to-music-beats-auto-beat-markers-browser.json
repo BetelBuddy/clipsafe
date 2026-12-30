@@ -1,0 +1,73 @@
+{
+  "path": "/guides/edit-video-to-music-beats-auto-beat-markers-browser",
+  "routeType": "guides",
+  "slug": "edit-video-to-music-beats-auto-beat-markers-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Beat-Marker Auto-Edit Studio",
+  "secondaryCtaPath": "/guides/detect-scene-cuts-auto-split-video-clips-browser-privately",
+  "secondaryCtaLabel": "Read Scene-Cut Auto-Split Guide",
+  "title": "Edit Video to Music Beats With Auto Beat Markers in Browser | ClipSafe",
+  "description": "Detect music BPM and rhythmic beat markers locally from audio waveforms and split video clips directly on the beat in one click—100% browser-side with zero uploads.",
+  "h1": "Edit Video to Music Beats With Automatic Beat Markers in Your Browser",
+  "subtitle": "Analyze audio onset flux locally to drop deduplicated beat markers on your timeline and split clips on every hit for rhythmic montages, reels, and trailers—zero uploads.",
+  "directAnswer": "Select a clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor), click Add Beat Markers in the Toolbar overflow menu to detect audio peaks locally and drop timeline beat markers, then click Split Clip at Markers to cut your footage precisely on the beat in a single undoable step.",
+  "sourceFormat": "Music Track or Audio-Bearing Video Clip Plus B-Roll Footage",
+  "targetFormat": "Beat-Synced Timeline With Deduplicated Beat Markers & On-Beat Clip Cuts (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Beat Detection",
+      "from": "Tapping M repeatedly by ear and nudging mistimed markers",
+      "to": "Local onset-flux and adaptive local-mean peak picking with automatic BPM estimation"
+    },
+    {
+      "aspect": "On-Beat Cutting",
+      "from": "Manually razor-splitting every single beat marker along the timeline",
+      "to": "One-click Split Clip at Markers action that splits across all enclosed markers atomically"
+    },
+    {
+      "aspect": "Audio Privacy",
+      "from": "Uploading unreleased music tracks or client audio to online beat analyzers",
+      "to": "100% local waveform analysis with 0.05s marker deduplication and single-step Undo/Redo"
+    }
+  ],
+  "pitfalls": [
+    "Wait for the local waveform to finish extracting so beat detection analyzes real audio transients rather than falling back to a default 120 BPM grid.",
+    "Use ClipSafe's 0.05s marker deduplication to avoid double-triggering cuts on layered percussion hits.",
+    "Pair on-beat splits with Hero Slow-Mo or Flash Cut speed ramps for dynamic music-video pacing."
+  ],
+  "howTo": [
+    {
+      "name": "Select your music or video clip in /editor",
+      "text": "Place your soundtrack or video clip on an unlocked track and click to select it."
+    },
+    {
+      "name": "Run Add Beat Markers from the overflow menu",
+      "text": "Open the Toolbar overflow menu and click Add Beat Markers to analyze waveform peaks and populate timeline beat markers locally."
+    },
+    {
+      "name": "Split clips directly on the beat",
+      "text": "Select your visual clip and click Split Clip at Markers to slice every beat boundary in one undoable action."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe detect music beats in the browser?",
+      "answer": "ClipSafe computes local audio onset flux with an adaptive local-mean threshold to pick transient beat peaks and estimate track BPM entirely on your device."
+    },
+    {
+      "question": "What happens if I run Add Beat Markers on a silent clip?",
+      "answer": "If no waveform transients are available, ClipSafe safely falls back to a clean 120 BPM rhythmic marker grid inside the selected clip range."
+    },
+    {
+      "question": "Can I clear or undo beat markers after splitting?",
+      "answer": "Yes. Both Add Beat Markers and Split Clip at Markers record single undo snapshots, and you can also remove all markers anytime via Clear Beat Markers."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/detect-scene-cuts-auto-split-video-clips-browser-privately",
+    "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately",
+    "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately"
+  ]
+}

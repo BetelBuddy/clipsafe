@@ -1,0 +1,73 @@
+{
+  "path": "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+  "routeType": "guides",
+  "slug": "auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Audio Mixer",
+  "secondaryCtaPath": "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+  "secondaryCtaLabel": "Read 3D LUT, Scopes & LUFS Guide",
+  "title": "Auto-Duck Music Under Dialogue & 3-Band EQ in Browser Privately | ClipSafe",
+  "description": "Mix broadcast-ready video audio locally in your browser with 3-band parametric EQ, soft-knee compressor, noise gate, -1.0 dBFS brickwall limiter, and 1-click Auto-Duck Music under dialogue—zero uploads.",
+  "h1": "Auto-Duck Music Under Dialogue With 3-Band EQ & Compressor in Your Browser",
+  "subtitle": "Shape crisp dialogue and balanced music beds using curated Broadcast Voice, Podcast Warm, and Music Bed DSP presets, smooth auto-ducking envelopes, and brickwall limiting—100% client-side.",
+  "directAnswer": "Open ClipSafe's Pro-NLE Video Editor (/editor), click Mixer in the Studio Workspace header (or switch to the Audio workspace preset), select your voice track to apply Broadcast Voice or Podcast Warm, then select your music track and click Auto-Duck Music. All 3-band EQ, soft-knee compression, noise gating, auto-ducking, and -1.0 dBFS brickwall limiting run locally in your browser.",
+  "sourceFormat": "Multi-Track Timeline With Spoken Dialogue & Background Music Tracks",
+  "targetFormat": "Broadcast-Balanced Mix With Auto-Ducked Music, Clean Dialogue EQ & -1.0 dBFS Ceiling (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Dialogue Clarity Over Music",
+      "from": "Drawing dozens of manual volume keyframes every time a speaker starts or stops talking",
+      "to": "1-click Auto-Duck Music with smooth attack/release envelope following and -3 dB Music Bed mid scoop"
+    },
+    {
+      "aspect": "Broadcast Dynamics & Ceiling",
+      "from": "Inconsistent voice levels, room noise between sentences, and digital clipping above 0 dBFS",
+      "to": "Soft-knee compressor, smooth noise gate, and deterministic -1.0 dBFS brickwall limiter"
+    },
+    {
+      "aspect": "Privacy & Undo Safety",
+      "from": "Uploading confidential interviews or unreleased podcasts to cloud AI audio enhancers",
+      "to": "100% browser-side zero-dependency DSP with single-snapshot Undo/Redo per track"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking heavy low-end boosts on both dialogue and music tracks—use the 80 Hz high-pass in Broadcast Voice to remove rumble and keep mixes clean.",
+    "Leave at least -1.0 dBFS true-peak headroom so AAC/Opus web encoding does not introduce inter-sample clipping.",
+    "Check locked tracks before applying presets or auto-ducking; ClipSafe skips locked tracks to prevent accidental mix changes."
+  ],
+  "howTo": [
+    {
+      "name": "Open the lazy Audio Mixer in Studio Workspace",
+      "text": "In /editor, click the Mixer toggle in the Studio Workspace bar or select the Audio workspace preset to dock the Audio Mixer alongside the LUFS meter."
+    },
+    {
+      "name": "Apply curated DSP presets and fine-tune EQ/dynamics",
+      "text": "Select your dialogue track and click Broadcast Voice or Podcast Warm, then fine-tune Low/Mid/High EQ, Compressor threshold, and Noise Gate threshold."
+    },
+    {
+      "name": "Auto-duck your background music track in one click",
+      "text": "Select your music track, optionally choose the Music Bed preset (-3 dB scoop at 2.5 kHz), and click Auto-Duck Music to lower the bed smoothly under dialogue."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which broadcast audio DSP presets are built into ClipSafe's Audio Mixer?",
+      "answer": "ClipSafe includes four curated presets: Broadcast Voice (80 Hz HPF, +2.5 dB at 3 kHz, 3:1 compressor at -18 dBFS, -42 dBFS gate), Podcast Warm (+1.5 dB low shelf, +2 dB presence, 2.5:1 compressor at -20 dBFS, -16 LUFS target), Music Bed (-3 dB mid scoop at 2.5 kHz, 1.5:1 leveling, auto-ducking enabled), and Flat / Bypass."
+    },
+    {
+      "question": "Can the broadcast DSP engine ever clip above 0 dBFS?",
+      "answer": "No. The offline/preview DSP pass ends with a deterministic brickwall limiter (default -1.0 dBFS ceiling) that guarantees bounded, finite output within [-1, 1]."
+    },
+    {
+      "question": "Are Audio Mixer preset changes and auto-ducking undoable?",
+      "answer": "Yes. Every track DSP update, preset selection, and Auto-Duck Music pass records a single history snapshot for instant Undo/Redo."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser",
+    "/guides/sync-multicam-video-audio-waveform-browser-privately",
+    "/guides/three-point-editing-in-out-lift-extract-browser-video-editor"
+  ]
+}

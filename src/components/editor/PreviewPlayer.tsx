@@ -17,6 +17,11 @@ import {
 import { Button, IconButton } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { formatTimecode } from '@/lib/ffmpeg';
+import { resolveMediaPlaybackUrl } from '@/lib/proxyMediaEngine';
+import {
+  buildChromaKeyPreviewSummary,
+  buildShapeMaskPreviewStyle,
+} from '@/lib/previewCompositing';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   buildClipVisualEffects,
@@ -245,7 +250,7 @@ export function PreviewPlayer() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
-    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles,
+    setPlayhead, stepFrame, isPlaying, setPlaying, mediaFiles, proxyMode,
     playbackRate, setPlaybackRate, loopPlayback, toggleLoopPlayback, importMediaBatchToTimeline, selection, clips,
     tracks, aspectRatio, setAspectRatio, fps, updateClipTransform, updateClip, selectClip,
   } = useEditorStore(
@@ -255,6 +260,7 @@ export function PreviewPlayer() {
       isPlaying: s.isPlaying,
       setPlaying: s.setPlaying,
       mediaFiles: s.mediaFiles,
+      proxyMode: s.proxyMode,
       playbackRate: s.playbackRate,
       setPlaybackRate: s.setPlaybackRate,
       loopPlayback: s.loopPlayback,
@@ -547,10 +553,13 @@ export function PreviewPlayer() {
             : videoElsRef.current.get(active.clip.id);
 
         if (visualEl) {
+          const maskStyle = buildShapeMaskPreviewStyle(active.clip.shapeMask);
           visualEl.style.opacity = String(effects.opacity);
           visualEl.style.filter = effects.filter ?? '';
           visualEl.style.transform = combinedTransform;
-          visualEl.style.clipPath = effects.clipPath ?? '';
+          visualEl.style.clipPath = maskStyle.clipPath ?? effects.clipPath ?? '';
+          visualEl.style.maskImage = maskStyle.maskImage ?? '';
+          visualEl.style.setProperty('-webkit-mask-image', maskStyle.WebkitMaskImage ?? '');
         }
 
         const vignetteEl = vignetteElsRef.current.get(active.clip.id);
@@ -665,7 +674,7 @@ export function PreviewPlayer() {
       unsubEditor();
       unsubKeyframes();
     };
-  }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, syncAllMedia]);
+  }, [isPlaying, playbackRate, volume, muted, tracks, clips, activeClipSignature, proxyMode, syncAllMedia]);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -1054,6 +1063,8 @@ export function PreviewPlayer() {
                 const kfProps = getClipKeyframeProps(active.clip.id, playheadAtChange);
                 const effects = buildClipVisualEffects(active.clip, playheadAtChange, kfProps);
                 const combinedTransform = computeClipCombinedTransform(active.clip, effects.transform) || undefined;
+                const maskStyle = buildShapeMaskPreviewStyle(active.clip.shapeMask);
+                const chromaKeySummary = buildChromaKeyPreviewSummary(active.clip.chromaKey);
                 const isPrimary = primaryVisualClip?.id === active.clip.id;
 
                 return (
@@ -1079,7 +1090,9 @@ export function PreviewPlayer() {
                           filter: effects.filter,
                           transform: combinedTransform,
                           opacity: effects.opacity,
-                          clipPath: effects.clipPath,
+                          clipPath: maskStyle.clipPath ?? effects.clipPath,
+                          maskImage: maskStyle.maskImage,
+                          WebkitMaskImage: maskStyle.WebkitMaskImage,
                         }}
                       />
                     ) : (
@@ -1088,7 +1101,7 @@ export function PreviewPlayer() {
                           if (el) videoElsRef.current.set(active.clip.id, el);
                           else videoElsRef.current.delete(active.clip.id);
                         }}
-                        src={media.url}
+                        src={resolveMediaPlaybackUrl(media, proxyMode)}
                         className="w-full h-full object-contain pointer-events-none select-none"
                         muted={muted || isTrackAudioMuted(active.track.id) || playbackRate < 0}
                         playsInline
@@ -1096,9 +1109,26 @@ export function PreviewPlayer() {
                           filter: effects.filter,
                           transform: combinedTransform,
                           opacity: effects.opacity,
-                          clipPath: effects.clipPath,
+                          clipPath: maskStyle.clipPath ?? effects.clipPath,
+                          maskImage: maskStyle.maskImage,
+                          WebkitMaskImage: maskStyle.WebkitMaskImage,
                         }}
                       />
+                    )}
+
+                    {/* Subtle non-interactive studio chroma key status pill */}
+                    {chromaKeySummary && (
+                      <div
+                        data-testid={`preview-chroma-key-badge-${active.clip.id}`}
+                        className="absolute top-2 left-2 z-20 pointer-events-none select-none inline-flex items-center gap-1.5 rounded-full bg-zinc-950/80 border border-emerald-500/40 px-2 py-0.5 text-3xs font-mono text-zinc-100 shadow-sm"
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full border border-white/40 flex-shrink-0"
+                          style={{ backgroundColor: chromaKeySummary.keyColor }}
+                          aria-hidden="true"
+                        />
+                        <span>{chromaKeySummary.label}</span>
+                      </div>
                     )}
 
                     {/* Live Vignette overlay (always mounted for imperative DOM updates) */}
@@ -1155,7 +1185,7 @@ export function PreviewPlayer() {
                   ) : (
                     <video
                       ref={fallbackVideoRef}
-                      src={fallbackMedia.url}
+                      src={resolveMediaPlaybackUrl(fallbackMedia, proxyMode)}
                       className="w-full h-full object-contain pointer-events-none select-none"
                       muted={muted || playbackRate < 0}
                       playsInline

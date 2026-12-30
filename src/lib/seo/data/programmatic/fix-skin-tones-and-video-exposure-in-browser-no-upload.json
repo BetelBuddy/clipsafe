@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload",
+  "routeType": "guides",
+  "slug": "fix-skin-tones-and-video-exposure-in-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Skin Tone & Exposure Grading in Editor",
+  "secondaryCtaPath": "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+  "secondaryCtaLabel": "Read HSL Skin-Tone Qualifier Guide",
+  "title": "Fix Skin Tones & Video Exposure in Browser (No Upload) | ClipSafe",
+  "description": "Correct green fluorescent casts, orange tungsten skin tones, and underexposed or blown-out video footage directly in your browser using ClipSafe's Skin Tone Fix, Exposure Fix, and Rec.709 Video Scopes—zero uploads.",
+  "h1": "Fix Skin Tones and Video Exposure Privately in Your Browser (No Upload)",
+  "subtitle": "Rescue underexposed interviews, tame harsh window highlights, and align natural skin tones onto the Rec.709 Vectorscope I-line with one-click presets and zero cloud uploads.",
+  "directAnswer": "To fix unnatural skin tones or bad exposure without uploading private footage, use ClipSafe's standalone Skin Tone Fix (/app/skin-tone-fix) and Exposure Fix (/app/exposure-fix) tools with curated presets, or open /editor for full 3-Way Lift/Gamma/Gain Color Wheels, HSL Secondary Skin-Tone Qualifier, and live Rec.709 Waveform and Vectorscope monitoring—100% locally in your browser.",
+  "sourceFormat": "Underexposed, Overexposed, or Color-Cast Interview & Talking-Head Video",
+  "targetFormat": "Naturally Exposed Video With Balanced Rec.709 Skin Tones (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Objective Scope-Guided Exposure",
+      "from": "Guessing brightness on a dim or uncalibrated laptop display and accidentally clipping highlights",
+      "to": "Balancing shadows and highlights with Exposure Fix presets and a live Rec.709 Luma Waveform scope"
+    },
+    {
+      "aspect": "Natural Skin-Tone Accuracy",
+      "from": "Sickly green LED casts or overly red/magenta faces that distract viewers in talking-head videos",
+      "to": "Targeted Skin Tone Fix presets and HSL Secondary Qualifier aligned cleanly along the Vectorscope skin-tone I-line"
+    },
+    {
+      "aspect": "Zero-Upload Client-Side Security",
+      "from": "Uploading unreleased interviews, medical demos, or family videos to cloud color-correction services",
+      "to": "100% local browser execution via WebAssembly and canvas scopes with zero external transfers"
+    }
+  ],
+  "pitfalls": [
+    "Fix overall exposure and white balance before adjusting skin-tone saturation; boosting saturation on an underexposed face exaggerates shadow noise.",
+    "Avoid over-warming faces to hide pale lighting—keep skin tones centered on the Vectorscope I-line between red and yellow.",
+    "When recovering dark shadows, watch the bottom of the Waveform scope so black levels stay anchored near 0–5 IRE instead of turning milky gray."
+  ],
+  "howTo": [
+    {
+      "name": "Correct overall exposure first",
+      "text": "Open /app/exposure-fix for a quick one-click preset (Brighten Underexposed, Recover Highlights, Balanced Lift, or Punchy Contrast) or adjust Lift, Gamma, and Gain in /editor."
+    },
+    {
+      "name": "Neutralize skin-tone color casts",
+      "text": "Open /app/skin-tone-fix or enable the Warm Skin-Tone Qualifier in ClipSafe Editor's Video Scopes panel to isolate and gently warm or neutralize facial tones."
+    },
+    {
+      "name": "Verify on Waveform & Vectorscope and export",
+      "text": "Confirm highlights stay below 100 IRE on the Waveform and skin hues sit cleanly on the Vectorscope I-line, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I fix exposure or skin tones first?",
+      "answer": "Always correct exposure and white balance first. Once shadows, midtones, and highlights sit cleanly in the Rec.709 range, skin-tone tweaks become predictable and subtle."
+    },
+    {
+      "question": "How do I know if my skin tones look natural on any monitor?",
+      "answer": "Check the Vectorscope in ClipSafe Editor: across all human complexions, natural skin tones fall closely along the skin-tone I-line in the upper-left quadrant between red and yellow."
+    },
+    {
+      "question": "Are my interview videos uploaded to fix skin tones or exposure?",
+      "answer": "No. Both ClipSafe's standalone Skin Tone Fix / Exposure Fix tools and the multi-track Editor process every frame 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+    "/guides/auto-levels-balance-video-exposure-online-privately",
+    "/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser"
+  ]
+}

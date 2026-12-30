@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+  "routeType": "guides",
+  "slug": "fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Lens Optics & Fisheye Fix in Editor",
+  "secondaryCtaPath": "/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+  "secondaryCtaLabel": "Read Vignette Correction & Anamorphic Guide",
+  "title": "Fix Fisheye Lens Distortion & Chromatic Aberration in Browser | ClipSafe",
+  "description": "Straighten action-camera fisheye barrel distortion, remove purple/green RGB chromatic aberration fringes, and auto-scale black corners inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+  "h1": "Fix Fisheye Lens Distortion and Chromatic Aberration Privately in Your Browser",
+  "subtitle": "Defish GoPro, DJI, and wide-angle footage with Brown-Conrady radial undistortion, per-channel R/B chromatic aberration alignment, and border-safe auto-scale—zero uploads.",
+  "directAnswer": "Open your wide-angle or action-cam clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Lens Optics, Chromatic Aberration & Vignette section. Select Action Cam Fix (K1 -0.34, CA -0.4%, Auto-Scale 1.18x) or Wide Rectilinear (K1 -0.16) to straighten curved horizons and align red/blue color fringes 100% locally in your browser with zero cloud uploads.",
+  "sourceFormat": "GoPro, DJI Action, Drone, or Ultra-Wide Smartphone MP4/MOV Footage",
+  "targetFormat": "Rectilinear Undistorted Video With Clean Edges & Zero Black Corners (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Brown-Conrady Radial Undistortion",
+      "from": "Bowed horizons, curved doorways, and stretched edges from ultra-wide action lenses",
+      "to": "Deterministic K1/K2 radial undistortion with bilinear RGB sampling that restores straight architectural lines"
+    },
+    {
+      "aspect": "Per-Channel Chromatic Aberration Fix",
+      "from": "Distracting magenta/cyan or red/blue color fringing along backlit tree branches and building edges",
+      "to": "Sub-pixel radial Red/Blue channel offset alignment (-3% to +3%) that cleans up high-contrast edges locally"
+    },
+    {
+      "aspect": "Corner-Safe Auto-Scale Framing",
+      "from": "Pincushion black borders exposed in the corners after defishing wide-angle clips",
+      "to": "Automatic minimum corner-safe zoom (1.0x–2.0x) that keeps every frame edge cleanly filled without manual cropping"
+    }
+  ],
+  "pitfalls": [
+    "Avoid over-correcting K1 beyond -0.40 on moderately wide lenses, which turns barrel distortion into unnatural pincushion warping.",
+    "Keep Auto-Scale enabled when applying negative K1 undistortion so black corner wedges never flash during export.",
+    "Inspect high-contrast edges near the frame corners at 100% zoom when dialing Chromatic Aberration so you remove fringes rather than inverting them."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes in ClipSafe Editor",
+      "text": "Load your wide-angle clip in /editor, open the lazy Video Scopes panel, and expand the Lens Optics, Chromatic Aberration & Vignette section."
+    },
+    {
+      "name": "Apply Action Cam Fix or Wide Rectilinear",
+      "text": "Click Action Cam Fix for heavy fisheye lenses or Wide Rectilinear for subtle 16–24mm wide-angle distortion, with Auto-Scale enabled to crop black corners automatically."
+    },
+    {
+      "name": "Fine-tune Distortion and Chromatic Aberration",
+      "text": "Adjust the Distortion (K1) and Chromatic Aberration sliders while checking the live optics status readout, then export your corrected video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe remove fisheye distortion without black corners?",
+      "answer": "ClipSafe applies Brown-Conrady radial undistortion (K1/K2) and computes the exact corner-safe Auto-Scale zoom factor (up to 2.0x) so undistorted frames fill the canvas cleanly."
+    },
+    {
+      "question": "What causes chromatic aberration and how does the slider fix it?",
+      "answer": "Chromatic aberration occurs when a lens focuses red and blue wavelengths at slightly different radial magnifications. ClipSafe's Chromatic Aberration control radially shifts the R and B channels symmetrically around the frame center to realign edges."
+    },
+    {
+      "question": "Are my action-cam or drone videos uploaded to a server?",
+      "answer": "No. All radial undistortion, chromatic aberration correction, vignette adjustment, and video export run 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+    "/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor",
+    "/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser"
+  ]
+}

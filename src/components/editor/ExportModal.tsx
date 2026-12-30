@@ -1,5 +1,5 @@
-import { useState, useMemo, useId } from 'react';
-import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors } from 'lucide-react';
+import { useState, useMemo, useId, useRef } from 'react';
+import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors, Cpu } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { useShallow } from 'zustand/react/shallow';
-import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
+import { useEditorStore, isMediaFileOffline, type Clip } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
 import { useVideoStore } from '@/stores/videoStore';
 import { runFFmpegSession, cancelActiveJob, fetchFile, triggerDownload, ensureCaptionFont } from '@/lib/ffmpeg';
@@ -15,9 +15,12 @@ import type { ClassifiedFFmpegError } from '@/lib/ffmpegErrors';
 import {
   buildExportArgs,
   getExportSummary,
-  isWebCodecsSupported,
   type FramingMode,
 } from '@/lib/exportPipeline';
+import {
+  detectWebCodecsCapabilities,
+  transcodeWithWebCodecs,
+} from '@/lib/webcodecsEngine';
 import {
   EXPORT_PRESET_PROFILES,
   estimateExportFileSizeBytes,
@@ -25,6 +28,39 @@ import {
   resolveExportPresetSettings,
   type ExportPresetProfileId,
 } from '@/lib/exportPresets';
+import {
+  DELIVERY_PRESETS,
+  DELIVERY_PRESET_MAP,
+  formatDeliveryPresetSummary,
+  type DeliveryPresetId,
+} from '@/lib/deliveryPresets';
+import { runProjectPreflightCheck } from '@/lib/projectPreflight';
+import {
+  exportYouTubeChapters,
+  exportPodcastChaptersJson,
+  exportWebVttChapters,
+} from '@/lib/chapterExporter';
+import {
+  createRenderQueueJob,
+  addRenderQueueJob,
+  removeRenderQueueJob,
+  summarizeRenderQueue,
+  type RenderQueueJob,
+} from '@/lib/renderQueueEngine';
+import {
+  TIMECODE_RATE_PRESET_MAP,
+  formatSecondsToTimecode,
+  exportMarkerCueSheetCsv,
+  exportMarkerCueSheetMarkdown,
+  type TimecodeRateId,
+} from '@/lib/timecodeEngine';
+import {
+  serializeProjectBackup,
+  validateAndMigrateProjectBackup,
+  summarizeProjectBackup,
+  type ProjectBackupEnvelope,
+  type ProjectBackupUiSummary,
+} from '@/lib/projectBackupSchema';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -35,6 +71,8 @@ import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { CopyChaptersButton } from './ChapterMarkerBar';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+
+const TIMECODE_SELECTOR_RATES: readonly TimecodeRateId[] = ['24', '29.97-df', '30', '60'];
 
 interface Props {
   onClose: () => void;
@@ -64,6 +102,10 @@ export function ExportModal({ onClose }: Props) {
   const progress = useVideoStore((s) => s.processingProgress);
 
   const [activePresetId, setActivePresetId] = useState<ExportPresetProfileId | null>(null);
+  const [activeDeliveryPresetId, setActiveDeliveryPresetId] = useState<DeliveryPresetId | null>(null);
+  const [enginePreference, setEnginePreference] = useState<'auto' | 'ffmpeg'>('auto');
+  const [webCodecsProgress, setWebCodecsProgress] = useState<number | null>(null);
+  const webCodecsAbortRef = useRef<AbortController | null>(null);
   const [format, setFormat] = useState('mp4');
   const [quality, setQuality] = useState('high');
   const [crf, setCrf] = useState(20);
@@ -75,6 +117,19 @@ export function ExportModal({ onClose }: Props) {
   const hasValidInOutRange = inPoint !== null && outPoint !== null && outPoint > inPoint;
   const [exportRangeOnly, setExportRangeOnly] = useState(hasValidInOutRange);
   const [exporting, setExporting] = useState(false);
+  const [showPreflightIssues, setShowPreflightIssues] = useState(true);
+  const [showChaptersSection, setShowChaptersSection] = useState(false);
+  const [chaptersStatus, setChaptersStatus] = useState('');
+  const [selectedTimecodeRate, setSelectedTimecodeRate] = useState<TimecodeRateId>('30');
+  const [cueSheetActionStatus, setCueSheetActionStatus] = useState('');
+  const [showBackupValidator, setShowBackupValidator] = useState(false);
+  const [backupJsonInput, setBackupJsonInput] = useState('');
+  const [validatedBackup, setValidatedBackup] = useState<ProjectBackupEnvelope | null>(null);
+  const [validatedBackupSummary, setValidatedBackupSummary] = useState<ProjectBackupUiSummary | null>(null);
+  const [backupStatus, setBackupStatus] = useState('');
+  const [backupErrors, setBackupErrors] = useState<readonly string[]>([]);
+  const [renderQueue, setRenderQueue] = useState<readonly RenderQueueJob[]>([]);
+  const renderQueueSeqRef = useRef(0);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const validationErrorId = `${baseId}-validation-error`;
@@ -121,14 +176,21 @@ export function ExportModal({ onClose }: Props) {
     [activePresetId, effectiveExportDuration],
   );
 
+  const activeDeliveryPreset = activeDeliveryPresetId
+    ? DELIVERY_PRESET_MAP.get(activeDeliveryPresetId) ?? null
+    : null;
+
   const effectiveResolution = discordPlan ? discordPlan.resolution : resolution;
-  const effectiveVideoBitrateKbps = discordPlan?.videoBitrateKbps;
+  const effectiveVideoBitrateKbps =
+    discordPlan?.videoBitrateKbps ??
+    (activeDeliveryPreset ? activeDeliveryPreset.videoBitrateMbps * 1000 : undefined);
   const effectiveAudioBitrateKbps = discordPlan?.audioBitrateKbps ?? customAudioBitrateKbps;
   const isAudioOnly = isAudioOnlyExportFormat(format);
 
   const applyPresetProfile = (presetId: ExportPresetProfileId) => {
     const resolved = resolveExportPresetSettings(presetId, effectiveExportDuration);
     setActivePresetId(presetId);
+    setActiveDeliveryPresetId(null);
     setFormat(resolved.format);
     setResolution(resolved.resolution);
     setFps(resolved.fps);
@@ -136,6 +198,20 @@ export function ExportModal({ onClose }: Props) {
     setQuality(resolved.quality);
     setFramingMode(resolved.framingMode);
     setCustomAudioBitrateKbps(resolved.audioBitrateKbps);
+  };
+
+  const applyDeliveryPreset = (presetId: DeliveryPresetId) => {
+    const preset = DELIVERY_PRESET_MAP.get(presetId);
+    if (!preset) return;
+    setActiveDeliveryPresetId(preset.id);
+    setActivePresetId(null);
+    setFormat(preset.container);
+    setResolution(`${preset.width}x${preset.height}`);
+    setFps(preset.fps);
+    setCrf(preset.videoBitrateMbps >= 25 ? 18 : 20);
+    setQuality('high');
+    setFramingMode(preset.aspectRatio === '9:16' ? 'center-crop' : 'letterbox');
+    setCustomAudioBitrateKbps(preset.audioBitrateKbps);
   };
 
   const estimatedBytes = useMemo(
@@ -191,6 +267,81 @@ export function ExportModal({ onClose }: Props) {
   );
 
   const summary = useMemo(() => getExportSummary(exportOptions), [exportOptions]);
+  const preflightReport = useMemo(
+    () =>
+      runProjectPreflightCheck({
+        tracks,
+        clips: clipList,
+        mediaLibrary: mediaFiles,
+        totalDuration: effectiveExportDuration,
+      }),
+    [tracks, clipList, mediaFiles, effectiveExportDuration],
+  );
+  const youtubeChaptersExport = useMemo(
+    () => exportYouTubeChapters(chapters, effectiveExportDuration),
+    [chapters, effectiveExportDuration],
+  );
+  const renderQueueSummary = useMemo(
+    () => summarizeRenderQueue(renderQueue),
+    [renderQueue],
+  );
+  const activeTimecodePreset = TIMECODE_RATE_PRESET_MAP.get(selectedTimecodeRate);
+  const formattedDurationTimecode = useMemo(
+    () => formatSecondsToTimecode(effectiveExportDuration, selectedTimecodeRate),
+    [effectiveExportDuration, selectedTimecodeRate],
+  );
+  const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
+
+  const webCodecsEligibility = useMemo(() => {
+    if (enginePreference === 'ffmpeg') {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm (Universal)',
+        statusText: 'Universal FFmpeg.wasm selected for full filtergraph and format compatibility.',
+      };
+    }
+
+    if (!webCodecsCapabilities.supported) {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: 'WebCodecs hardware APIs unavailable in this browser — falls back seamlessly to FFmpeg.wasm.',
+      };
+    }
+
+    if (format !== 'mp4' && format !== 'webm') {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: `${format.toUpperCase()} export uses FFmpeg.wasm automatically (WebCodecs accelerates MP4 & WebM).`,
+      };
+    }
+
+    const activeClips = clipList.filter((c) => !c.disabled);
+    const hasComplexPipeline =
+      activeClips.length !== 1 ||
+      activeClips[0]?.type !== 'video' ||
+      (burnCaptions && captions.length > 0) ||
+      Boolean(framingMode) ||
+      (activeClips[0]?.speed !== undefined && activeClips[0].speed !== 1) ||
+      (activeClips[0]?.filters && activeClips[0].filters.length > 0) ||
+      Boolean(activeClips[0]?.transitionIn) ||
+      Boolean(activeClips[0]?.transitionOut);
+
+    if (hasComplexPipeline) {
+      return {
+        canAccelerate: false,
+        badgeLabel: 'FFmpeg.wasm Fallback',
+        statusText: 'Multi-track or filtergraph edits fall back seamlessly to FFmpeg.wasm.',
+      };
+    }
+
+    return {
+      canAccelerate: true,
+      badgeLabel: 'WebCodecs Hardware Active',
+      statusText: 'Hardware-accelerated WebCodecs export active (with automatic FFmpeg.wasm fallback).',
+    };
+  }, [enginePreference, webCodecsCapabilities.supported, format, clipList, burnCaptions, captions.length, framingMode]);
 
   if (showBatch) {
     return (
@@ -202,8 +353,11 @@ export function ExportModal({ onClose }: Props) {
 
   const handleCancel = () => {
     if (exporting) {
+      webCodecsAbortRef.current?.abort();
+      webCodecsAbortRef.current = null;
       cancelActiveJob();
       setExporting(false);
+      setWebCodecsProgress(null);
       setExportError(null);
       return;
     }
@@ -212,8 +366,11 @@ export function ExportModal({ onClose }: Props) {
 
   const handleClose = () => {
     if (exporting) {
+      webCodecsAbortRef.current?.abort();
+      webCodecsAbortRef.current = null;
       cancelActiveJob();
       setExporting(false);
+      setWebCodecsProgress(null);
     }
     onClose();
   };
@@ -245,6 +402,226 @@ export function ExportModal({ onClose }: Props) {
     toast.success(`Downloaded ${safeName}.${subtitleFormat}`);
   };
 
+  const handleCopyYouTubeChapters = async () => {
+    if (!youtubeChaptersExport.text) {
+      const msg = 'Add chapter markers on the timeline (press M) to copy YouTube chapters.';
+      setChaptersStatus(msg);
+      return;
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(youtubeChaptersExport.text);
+      }
+      const msg = `Copied ${youtubeChaptersExport.chapterCount} YouTube ${youtubeChaptersExport.chapterCount === 1 ? 'chapter' : 'chapters'} to clipboard.`;
+      setChaptersStatus(msg);
+      toast.success(msg);
+    } catch {
+      const msg = 'Could not copy YouTube chapters to clipboard.';
+      setChaptersStatus(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleDownloadChaptersFile = (kind: 'podcast-json' | 'webvtt') => {
+    if (chapters.length === 0) {
+      setChaptersStatus('Add chapter markers on the timeline before downloading chapters.');
+      return;
+    }
+    const content =
+      kind === 'podcast-json'
+        ? exportPodcastChaptersJson(chapters)
+        : exportWebVttChapters(chapters, effectiveExportDuration);
+    const mime =
+      kind === 'podcast-json'
+        ? 'application/json+chapters;charset=utf-8'
+        : 'text/vtt;charset=utf-8';
+    const ext = kind === 'podcast-json' ? 'chapters.json' : 'chapters.vtt';
+    const blob = new Blob([content], { type: mime });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setChaptersStatus('Unable to prepare chapter file download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const label = kind === 'podcast-json' ? 'Podcast JSON' : 'WebVTT';
+    const msg = `Downloaded ${label} chapters (${safeName}.${ext}).`;
+    setChaptersStatus(msg);
+    toast.success(msg);
+  };
+
+  const handleDownloadCueSheet = (kind: 'csv' | 'md') => {
+    const markerInputs = chapters.map((ch) => ({
+      id: ch.id,
+      time: ch.time,
+      label: ch.label,
+      color: ch.color,
+    }));
+    const content =
+      kind === 'csv'
+        ? exportMarkerCueSheetCsv(markerInputs, selectedTimecodeRate, projectName || 'ClipSafe Project')
+        : exportMarkerCueSheetMarkdown(markerInputs, selectedTimecodeRate, projectName || 'ClipSafe Project');
+    const mime = kind === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8';
+    const ext = kind === 'csv' ? 'cuesheet.csv' : 'cuesheet.md';
+    const blob = new Blob([content], { type: mime });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setCueSheetActionStatus('Unable to prepare cue sheet download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const rateLabel = activeTimecodePreset?.label ?? selectedTimecodeRate;
+    const formatLabel = kind === 'csv' ? 'CSV' : 'Markdown';
+    const msg = `Exported ${formatLabel} cue sheet (${safeName}.${ext}) at ${rateLabel} · ${formattedDurationTimecode} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}.`;
+    setCueSheetActionStatus(msg);
+    toast.success(`Downloaded ${safeName}.${ext}`);
+  };
+
+  const handleExportBackupJson = () => {
+    const [resW, resH] = effectiveResolution.split('x').map(Number);
+    const json = serializeProjectBackup({
+      name: projectName || 'ClipSafe Project',
+      fps: projectFps || fps || 30,
+      width: Number.isFinite(resW) && resW > 0 ? resW : 1920,
+      height: Number.isFinite(resH) && resH > 0 ? resH : 1080,
+      durationSec: effectiveExportDuration,
+      tracks,
+      clips: clipList,
+      markers: chapters,
+    });
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setBackupStatus('Unable to prepare project backup JSON download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-project').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.backup.json`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const msg = `Exported v2 backup (${safeName}.backup.json) · ${clipList.length} ${clipList.length === 1 ? 'clip' : 'clips'} · ${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}.`;
+    setBackupErrors([]);
+    setBackupStatus(msg);
+    toast.success(`Downloaded ${safeName}.backup.json`);
+  };
+
+  const handleValidateBackupJson = () => {
+    const result = validateAndMigrateProjectBackup(backupJsonInput);
+    if (!result.ok) {
+      setValidatedBackup(null);
+      setValidatedBackupSummary(null);
+      setBackupErrors(result.errors);
+      setBackupStatus(`Validation failed: ${result.errors[0]}`);
+      return;
+    }
+    const uiSummary = summarizeProjectBackup(result.backup, result.migratedFromVersion);
+    setValidatedBackup(result.backup);
+    setValidatedBackupSummary(uiSummary);
+    setBackupErrors([]);
+    const warnSuffix =
+      result.warnings.length > 0
+        ? ` (${result.warnings.length} ${result.warnings.length === 1 ? 'warning' : 'warnings'})`
+        : '';
+    setBackupStatus(`Valid backup — ${uiSummary.headline}${warnSuffix}`);
+  };
+
+  const handleApplyValidatedBackup = () => {
+    if (!validatedBackup) return;
+    const { project } = validatedBackup;
+    const storeState = useEditorStore.getState();
+    storeState.pushHistory?.('Restore project backup');
+
+    const restoredTracks = project.tracks.map((t) => ({
+      id: t.id,
+      type: t.type,
+      label: t.label,
+      muted: t.muted,
+      solo: t.solo,
+      locked: t.locked,
+      visible: t.visible,
+      height: t.height,
+      volume: t.volume,
+    }));
+
+    const restoredClipsEntries: Array<[string, Clip]> = project.clips.map((c) => [
+      c.id,
+      {
+        id: c.id,
+        trackId: c.trackId,
+        type: c.type,
+        sourceFileId: c.sourceFileId,
+        sourceFileName: c.sourceFileName,
+        startOnTimeline: c.start,
+        trimStart: c.trimStart,
+        trimEnd: c.trimEnd,
+        duration: c.duration,
+        filters: [],
+        color: c.color,
+        disabled: c.disabled,
+        label: c.label,
+        opacity: c.opacity,
+        volume: c.volume,
+        muted: c.muted,
+        speed: c.speed,
+      },
+    ]);
+
+    const restoredChapters = project.markers.map((m) => ({
+      id: m.id,
+      time: m.time,
+      label: m.label,
+      color: m.color,
+    }));
+
+    useEditorStore.setState({
+      projectName: project.name,
+      fps: project.fps,
+      tracks: restoredTracks,
+      clips: Object.fromEntries(restoredClipsEntries),
+      chapters: restoredChapters,
+      duration: project.durationSec,
+      liveAnnouncement: `Restored project backup "${project.name}".`,
+    });
+
+    const msg = `Imported backup "${project.name}" (${project.clips.length} clips · ${project.tracks.length} tracks · ${project.markers.length} markers).`;
+    setBackupStatus(msg);
+    toast.success(msg);
+  };
+
+  const handleAddPresetToQueue = () => {
+    const targetPresetId = activeDeliveryPresetId ?? DELIVERY_PRESETS[0].id;
+    renderQueueSeqRef.current += 1;
+    const job = createRenderQueueJob({
+      id: `rq-${targetPresetId}-${renderQueueSeqRef.current}`,
+      presetId: targetPresetId,
+      projectName: projectName || 'clipsafe-export',
+      durationSeconds: effectiveExportDuration,
+      hardwareAccelerated: webCodecsEligibility.canAccelerate,
+    });
+    setRenderQueue((prev) => addRenderQueueJob(prev, job));
+  };
+
+  const handleRemoveQueueJob = (jobId: string) => {
+    setRenderQueue((prev) => removeRenderQueueJob(prev, jobId));
+  };
+
   const handleExport = async () => {
     if (offlineMediaNames.length > 0) {
       const msg = `Cannot export while ${offlineMediaNames.length} media ${offlineMediaNames.length === 1 ? 'file is' : 'files are'} offline (${offlineMediaNames.join(', ')}). Relink missing media in the Media Bin first.`;
@@ -264,6 +641,65 @@ export function ExportModal({ onClose }: Props) {
     setValidationError(null);
     setExporting(true);
     setExportError(null);
+    setWebCodecsProgress(null);
+
+    if (webCodecsEligibility.canAccelerate && (format === 'mp4' || format === 'webm')) {
+      const controller = new AbortController();
+      webCodecsAbortRef.current = controller;
+      const [parsedWidth, parsedHeight] =
+        effectiveResolution !== 'original' && effectiveResolution.includes('x')
+          ? effectiveResolution.split('x').map((n) => Number(n))
+          : [undefined, undefined];
+
+      const activeClip = clipList.find((c) => !c.disabled && c.type === 'video');
+      const trimStart = activeInOutRange
+        ? activeInOutRange.start
+        : activeClip && activeClip.trimStart > 0
+          ? activeClip.trimStart
+          : undefined;
+      const trimEnd = activeInOutRange
+        ? activeInOutRange.end
+        : activeClip && activeClip.trimEnd > 0
+          ? activeClip.trimEnd
+          : undefined;
+
+      const wcResult = await transcodeWithWebCodecs({
+        file: primaryFile,
+        format,
+        width: parsedWidth && Number.isFinite(parsedWidth) ? parsedWidth : undefined,
+        height: parsedHeight && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
+        fps,
+        videoBitrateBps: effectiveVideoBitrateKbps ? effectiveVideoBitrateKbps * 1000 : undefined,
+        audioBitrateBps: effectiveAudioBitrateKbps ? effectiveAudioBitrateKbps * 1000 : undefined,
+        trimStart,
+        trimEnd,
+        onProgress: (p) => setWebCodecsProgress(Math.round(p * 100)),
+        signal: controller.signal,
+      });
+
+      webCodecsAbortRef.current = null;
+
+      if (wcResult.status === 'success') {
+        const url = URL.createObjectURL(wcResult.blob);
+        const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+        triggerDownload(url, `${safeName}.${format}`);
+        toast.success(`Exported ${safeName}.${format} (WebCodecs Hardware)`);
+        setExporting(false);
+        setWebCodecsProgress(null);
+        return;
+      }
+
+      if (wcResult.status === 'cancelled') {
+        setExporting(false);
+        setWebCodecsProgress(null);
+        setExportError(null);
+        return;
+      }
+
+      // Structured fallback -> seamlessly continue with FFmpeg.wasm below
+      setWebCodecsProgress(null);
+    }
+
     const { args, outputFileName, virtualFiles, inputClipIds } = buildExportArgs(exportOptions);
 
     const result = await runFFmpegSession(
@@ -330,8 +766,12 @@ export function ExportModal({ onClose }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold">Export Project</h2>
-            <Badge variant="secondary" className="text-3xs">
-              {isWebCodecsSupported() ? 'FFmpeg.wasm + WebCodecs Ready' : 'FFmpeg.wasm Local'}
+            <Badge
+              variant={webCodecsEligibility.canAccelerate ? 'default' : 'secondary'}
+              data-testid="export-engine-badge"
+              className="text-3xs"
+            >
+              {webCodecsEligibility.badgeLabel}
             </Badge>
           </div>
           <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close export modal">
@@ -370,6 +810,110 @@ export function ExportModal({ onClose }: Props) {
           </div>
         </div>
 
+        {/* Broadcast & Social Delivery Presets */}
+        <div className="space-y-1.5">
+          <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+            Delivery Presets (Broadcast &amp; Social)
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Delivery presets">
+            {DELIVERY_PRESETS.map((preset) => {
+              const isSelected = activeDeliveryPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`delivery-preset-${preset.id}`}
+                  title={preset.description}
+                  onClick={() => applyDeliveryPreset(preset.id)}
+                  className={cn(
+                    'min-h-[36px] min-w-[24px] px-2 py-1.5 rounded-md border text-3xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isSelected
+                      ? 'border-primary bg-primary/15 text-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <div className="truncate font-semibold">{preset.name}</div>
+                  <div className="text-3xs opacity-75 truncate">
+                    {preset.aspectRatio} · {preset.targetLufs} LUFS
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="delivery-preset-status"
+            className="text-3xs font-mono text-muted-foreground bg-muted/30 rounded px-2 py-1"
+          >
+            {activeDeliveryPreset
+              ? formatDeliveryPresetSummary(activeDeliveryPreset, effectiveExportDuration)
+              : 'Select a broadcast or social delivery preset to apply target LUFS loudness and bitrate sizing.'}
+          </p>
+        </div>
+
+        {/* Batch Render Queue & Delivery Planner */}
+        <div
+          data-testid="render-queue-section"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground">
+              Batch Render Queue
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="render-queue-add-btn"
+              onClick={handleAddPresetToQueue}
+              disabled={exporting || renderQueue.length >= 12}
+              className="h-7 min-h-[24px] px-2 text-3xs gap-1"
+            >
+              Add Preset to Queue
+            </Button>
+          </div>
+          {renderQueue.length > 0 && (
+            <ul
+              data-testid="render-queue-list"
+              className="space-y-1 max-h-28 overflow-y-auto"
+            >
+              {renderQueue.map((job) => (
+                <li
+                  key={job.id}
+                  data-testid={`render-queue-item-${job.id}`}
+                  className="flex items-center justify-between gap-2 rounded bg-background/80 border border-border/60 px-2 py-1 text-3xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium text-foreground truncate">{job.outputFilename}</div>
+                    <div className="text-muted-foreground font-mono truncate">
+                      {job.label} · ~{job.estimatedSizeMb.toFixed(1)} MB · ~{Math.round(job.estimatedRenderSeconds)}s
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`render-queue-remove-${job.id}`}
+                    aria-label={`Remove ${job.outputFilename} from render queue`}
+                    onClick={() => handleRemoveQueueJob(job.id)}
+                    className="min-h-[24px] min-w-[24px] inline-flex items-center justify-center rounded text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="render-queue-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {renderQueueSummary.summary}
+          </p>
+        </div>
+
         {/* Format, Resolution, FPS */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
@@ -379,6 +923,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setFormat(v);
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
                 setFramingMode(undefined);
                 setCustomAudioBitrateKbps(undefined);
               }}
@@ -401,6 +946,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setResolution(v);
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
                 setFramingMode(undefined);
               }}
               disabled={isAudioOnly}
@@ -424,6 +970,7 @@ export function ExportModal({ onClose }: Props) {
               onValueChange={(v) => {
                 setFps(Number(v));
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
               }}
               disabled={isAudioOnly}
             >
@@ -443,9 +990,11 @@ export function ExportModal({ onClose }: Props) {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-2xs">
               <span className="text-muted-foreground">
-                {effectiveVideoBitrateKbps
-                  ? `Target Bitrate: ${effectiveVideoBitrateKbps} kbps (auto-sized under 10 MB)`
-                  : `Quality (CRF: ${crf} — lower is higher quality)`}
+                {discordPlan?.videoBitrateKbps
+                  ? `Target Bitrate: ${discordPlan.videoBitrateKbps} kbps (auto-sized under 10 MB)`
+                  : activeDeliveryPreset
+                    ? `Delivery Bitrate: ${activeDeliveryPreset.videoBitrateMbps} Mbps · ${activeDeliveryPreset.targetLufs} LUFS`
+                    : `Quality (CRF: ${crf} — lower is higher quality)`}
               </span>
               <span className="font-mono text-foreground">{crf <= 18 ? 'High' : crf <= 24 ? 'Balanced' : 'Compact'}</span>
             </div>
@@ -455,6 +1004,7 @@ export function ExportModal({ onClose }: Props) {
                 setCrf(v);
                 setQuality(v <= 18 ? 'high' : v <= 26 ? 'medium' : 'low');
                 setActivePresetId(null);
+                setActiveDeliveryPresetId(null);
               }}
               min={12}
               max={35}
@@ -462,6 +1012,42 @@ export function ExportModal({ onClose }: Props) {
             />
           </div>
         )}
+
+        {/* Export Engine Selector */}
+        <div className="space-y-1.5 py-1.5 border-t border-border/60">
+          <div className="flex items-center justify-between gap-2">
+            <Label
+              htmlFor={`${baseId}-engine`}
+              className="text-2xs font-medium text-foreground flex items-center gap-1.5"
+            >
+              <Cpu className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              Export Engine
+            </Label>
+            <Select
+              value={enginePreference}
+              onValueChange={(v) => setEnginePreference(v === 'ffmpeg' ? 'ffmpeg' : 'auto')}
+              disabled={exporting}
+            >
+              <SelectTrigger
+                id={`${baseId}-engine`}
+                data-testid="export-engine-select"
+                className="h-7 w-56 text-xs"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Auto (WebCodecs Hardware)</SelectItem>
+                <SelectItem value="ffmpeg">FFmpeg.wasm (Universal)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <p
+            data-testid="export-engine-status"
+            className="text-3xs text-muted-foreground"
+          >
+            {webCodecsEligibility.statusText}
+          </p>
+        </div>
 
         {/* Export In/Out Range Toggle */}
         {hasValidInOutRange && inPoint !== null && outPoint !== null && (
@@ -550,21 +1136,356 @@ export function ExportModal({ onClose }: Props) {
           </div>
         )}
 
-        {/* YouTube Chapters Export */}
-        {chapters.length > 0 && (
-          <div className="flex items-center justify-between gap-2 py-1.5 border-t border-border/60">
+        {/* Chapters Export (YouTube / Podcast JSON / WebVTT) */}
+        <div
+          data-testid="export-chapters-section"
+          className="space-y-1.5 py-1.5 border-t border-border/60"
+        >
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Bookmark className="w-4 h-4 text-amber-500 flex-shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <span className="text-xs font-medium block">YouTube Chapters</span>
+                <span className="text-xs font-medium block">Chapters Export</span>
                 <span className="text-3xs text-muted-foreground">
-                  {chapters.length} timeline {chapters.length === 1 ? 'marker' : 'markers'} ready to paste
+                  {chapters.length > 0
+                    ? `${youtubeChaptersExport.chapterCount} YouTube ${youtubeChaptersExport.chapterCount === 1 ? 'chapter' : 'chapters'} · Podcast JSON · WebVTT`
+                    : 'No timeline markers yet — press M on timeline to add chapters'}
                 </span>
               </div>
             </div>
-            <CopyChaptersButton />
+            {chapters.length === 0 ? (
+              <button
+                type="button"
+                aria-expanded={showChaptersSection}
+                data-testid="export-chapters-toggle"
+                onClick={() => setShowChaptersSection((prev) => !prev)}
+                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+              >
+                {showChaptersSection ? 'Hide' : 'Show'}
+              </button>
+            ) : (
+              <CopyChaptersButton />
+            )}
           </div>
-        )}
+
+          {(chapters.length > 0 || showChaptersSection) && (
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="export-copy-youtube-chapters"
+                  onClick={() => {
+                    void handleCopyYouTubeChapters();
+                  }}
+                  className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                >
+                  Copy YouTube Chapters
+                </Button>
+                {chapters.length > 0 && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="export-download-podcast-chapters"
+                      onClick={() => handleDownloadChaptersFile('podcast-json')}
+                      className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      Podcast JSON
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="export-download-webvtt-chapters"
+                      onClick={() => handleDownloadChaptersFile('webvtt')}
+                      className="h-7 min-h-[24px] px-2 text-xs gap-1"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      WebVTT
+                    </Button>
+                  </>
+                )}
+              </div>
+              {chapters.length > 0 && youtubeChaptersExport.warnings.length > 0 && (
+                <p
+                  data-testid="export-chapters-warning"
+                  className="text-3xs text-amber-800 dark:text-amber-200 bg-amber-500/10 rounded px-2 py-1"
+                >
+                  {youtubeChaptersExport.warnings.join(' ')}
+                </p>
+              )}
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="export-chapters-status"
+                className="text-3xs font-mono text-muted-foreground"
+              >
+                {chaptersStatus ||
+                  (chapters.length > 0
+                    ? `Ready: ${youtubeChaptersExport.chapterCount} chapter line(s) formatted for YouTube, Podcast 2.0 JSON, and WebVTT.`
+                    : 'Add timeline markers (M) to copy YouTube timestamps or export Podcast JSON / WebVTT.')}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* SMPTE Timecode & Marker Cue Sheet */}
+        <div
+          data-testid="timecode-cuesheet-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground">
+              SMPTE Timecode &amp; Marker Cue Sheet
+            </span>
+            <div
+              className="flex items-center gap-1"
+              role="group"
+              aria-label="SMPTE timecode frame rate"
+            >
+              {TIMECODE_SELECTOR_RATES.map((rateId) => {
+                const preset = TIMECODE_RATE_PRESET_MAP.get(rateId);
+                if (!preset) return null;
+                const isSelected = selectedTimecodeRate === rateId;
+                return (
+                  <button
+                    key={rateId}
+                    type="button"
+                    aria-pressed={isSelected}
+                    data-testid={`timecode-rate-${rateId}`}
+                    onClick={() => {
+                      setSelectedTimecodeRate(rateId);
+                      setCueSheetActionStatus('');
+                    }}
+                    className={cn(
+                      'min-h-[24px] min-w-[24px] px-1.5 py-0.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isSelected
+                        ? 'border-primary bg-primary/15 text-foreground'
+                        : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-cuesheet-csv"
+              onClick={() => handleDownloadCueSheet('csv')}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Cue Sheet (.csv)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-cuesheet-md"
+              onClick={() => handleDownloadCueSheet('md')}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Cue Sheet (.md)
+            </Button>
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="timecode-cuesheet-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {cueSheetActionStatus ||
+              `Duration ${formattedDurationTimecode} (${activeTimecodePreset?.label ?? selectedTimecodeRate}) · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
+          </p>
+        </div>
+
+        {/* Project Backup JSON Export / Validate & Import */}
+        <div
+          data-testid="project-backup-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-3xs font-semibold uppercase text-muted-foreground">
+                Project Backup JSON
+              </span>
+              {validatedBackupSummary && (
+                <Badge
+                  variant="secondary"
+                  data-testid="project-backup-badge"
+                  className="text-3xs"
+                >
+                  {validatedBackupSummary.migrationBadge ?? validatedBackupSummary.versionBadge}
+                </Badge>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-expanded={showBackupValidator}
+              data-testid="toggle-backup-validator"
+              onClick={() => setShowBackupValidator((prev) => !prev)}
+              className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+            >
+              {showBackupValidator ? 'Hide validator' : 'Validate / Import JSON'}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-backup-json"
+              aria-label="Export project backup as JSON"
+              onClick={handleExportBackupJson}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Backup (.json)
+            </Button>
+          </div>
+          {showBackupValidator && (
+            <div className="space-y-1.5 pt-1">
+              <textarea
+                aria-label="Project backup JSON payload"
+                data-testid="backup-json-input"
+                value={backupJsonInput}
+                onChange={(e) => {
+                  setBackupJsonInput(e.target.value);
+                  setValidatedBackup(null);
+                  setValidatedBackupSummary(null);
+                  setBackupErrors([]);
+                }}
+                rows={3}
+                placeholder='Paste ClipSafe v1 or v2 project backup JSON...'
+                className="w-full rounded border border-border bg-background px-2 py-1 text-3xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="validate-backup-json"
+                  onClick={handleValidateBackupJson}
+                  className="h-7 min-h-[24px] px-2 text-xs"
+                >
+                  Validate &amp; Migrate JSON
+                </Button>
+                {validatedBackup && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="import-backup-json"
+                    onClick={handleApplyValidatedBackup}
+                    className="h-7 min-h-[24px] px-2 text-xs"
+                  >
+                    Restore Validated Backup
+                  </Button>
+                )}
+              </div>
+              {backupErrors.length > 0 && (
+                <ul
+                  role="alert"
+                  data-testid="project-backup-errors"
+                  className="space-y-0.5 text-3xs text-destructive bg-destructive/10 rounded px-2 py-1"
+                >
+                  {backupErrors.map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="project-backup-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {backupStatus ||
+              `Schema v2 · ${clipList.length} ${clipList.length === 1 ? 'clip' : 'clips'} · ${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
+          </p>
+        </div>
+
+        {/* Export Preflight Health Check */}
+        <div
+          data-testid="export-preflight-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-3xs font-semibold uppercase text-muted-foreground">
+                Export Preflight
+              </span>
+              <Badge
+                variant={
+                  !preflightReport.ready
+                    ? 'destructive'
+                    : preflightReport.warningCount > 0
+                      ? 'secondary'
+                      : 'default'
+                }
+                data-testid="export-preflight-badge"
+                className="text-3xs"
+              >
+                {!preflightReport.ready
+                  ? `Blocked (${preflightReport.errorCount})`
+                  : preflightReport.warningCount > 0
+                    ? `${preflightReport.warningCount} ${preflightReport.warningCount === 1 ? 'Warning' : 'Warnings'}`
+                    : 'Ready'}
+              </Badge>
+            </div>
+            {preflightReport.issues.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={showPreflightIssues}
+                onClick={() => setShowPreflightIssues((prev) => !prev)}
+                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+              >
+                {showPreflightIssues ? 'Hide details' : 'Show details'}
+              </button>
+            )}
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="export-preflight-status"
+            className="text-3xs text-muted-foreground"
+          >
+            {preflightReport.summary}
+          </p>
+          {showPreflightIssues && preflightReport.issues.length > 0 && (
+            <ul
+              data-testid="export-preflight-issues"
+              className="space-y-1 pt-0.5 text-3xs"
+            >
+              {preflightReport.issues.map((issue) => (
+                <li
+                  key={issue.id}
+                  data-testid={`preflight-issue-${issue.code}`}
+                  className={cn(
+                    'flex items-start gap-1.5 rounded px-1.5 py-0.5',
+                    issue.severity === 'error'
+                      ? 'bg-destructive/10 text-destructive'
+                      : 'bg-amber-500/10 text-amber-800 dark:text-amber-200',
+                  )}
+                >
+                  <span className="font-mono uppercase shrink-0">[{issue.severity}]</span>
+                  <span>{issue.message}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {/* Summary */}
         <div className="text-3xs text-muted-foreground space-y-1.5 bg-muted/20 p-2 rounded-md">
@@ -588,8 +1509,12 @@ export function ExportModal({ onClose }: Props) {
 
         {exporting && (
           <div className="space-y-1">
-            <Progress value={progress} className="h-2" />
-            <span className="text-3xs text-muted-foreground">Rendering locally in browser... {progress}%</span>
+            <Progress value={webCodecsProgress ?? progress} className="h-2" />
+            <span className="text-3xs text-muted-foreground">
+              {webCodecsProgress !== null
+                ? `Hardware-accelerating via WebCodecs... ${webCodecsProgress}%`
+                : `Rendering locally in browser... ${progress}%`}
+            </span>
           </div>
         )}
 

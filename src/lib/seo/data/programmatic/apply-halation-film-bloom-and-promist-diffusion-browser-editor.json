@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+  "routeType": "guides",
+  "slug": "apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Halation & Pro-Mist Bloom in Editor",
+  "secondaryCtaPath": "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+  "secondaryCtaLabel": "Read 35mm Film Gate Weave Guide",
+  "title": "Apply Halation, Film Bloom & Pro-Mist Diffusion in Browser Editor | ClipSafe",
+  "description": "Soften harsh digital highlights with 35mm red-orange film halation, Black Pro-Mist 1/4 optical diffusion, and anamorphic highlight bloom inside ClipSafe's browser Video Editor—100% locally.",
+  "h1": "Apply Halation, Film Bloom, and Pro-Mist Diffusion in Your Browser Video Editor",
+  "subtitle": "Add authentic celluloid highlight glow and soft optical mist diffusion to specular lights, neon signs, and skin tones without washing out shadows—zero uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Video Editor (/editor), expand the Video Scopes panel, and open the Glow / Halation & Pro-Mist Diffusion section. Select 35mm Red Halation, Black Pro-Mist 1/4, or Anamorphic Highlight Bloom—or tune Halation Intensity, Bloom Radius, and Pro-Mist Diffusion sliders—100% locally in your browser.",
+  "sourceFormat": "Over-Sharpened Digital 4K, Smartphone HDR, or Rec.709 Studio Video Clip",
+  "targetFormat": "Cinematic Halated & Pro-Mist Diffused Video With Intact Shadow Contrast (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Highlight Edge Roll-Off",
+      "from": "Harsh digital clipping around practical lamps, car headlights, and backlit windows",
+      "to": "Threshold-gated 35mm red-orange film halation glowing softly around bright high-contrast edges"
+    },
+    {
+      "aspect": "Skin Texture & Atmosphere",
+      "from": "Global Gaussian blur that destroys sharpness across the entire image",
+      "to": "Black Pro-Mist optical diffusion lifting bright highlights into gentle mist while keeping midtones crisp"
+    },
+    {
+      "aspect": "Workflow Privacy",
+      "from": "Expensive desktop OFX plugins or uploading client dailies to cloud grading tools",
+      "to": "Zero-dependency client-side optical engine running privately in your browser with instant A/B bypass"
+    }
+  ],
+  "pitfalls": [
+    "Set the highlight threshold above midtone skin luminance so halation kisses bright lamps and edges without turning faces red.",
+    "Use subtle Pro-Mist diffusion (15–35%) for interviews to soften digital edge sharpening while keeping eyes tack-sharp.",
+    "Check the Waveform Monitor alongside Halation Bloom to ensure shadows remain anchored and clean."
+  ],
+  "howTo": [
+    {
+      "name": "Open Glow / Halation & Pro-Mist Diffusion",
+      "text": "Load your footage in /editor, open the Video Scopes panel, and expand the Glow / Halation & Pro-Mist Diffusion section."
+    },
+    {
+      "name": "Pick an optical film preset",
+      "text": "Click 35mm Red Halation for classic Kodak-style edge glow, Black Pro-Mist 1/4 for dreamy highlight diffusion, Anamorphic Bloom for wide cinema glow, or Clean / Bypass."
+    },
+    {
+      "name": "Dial intensity, threshold, and diffusion",
+      "text": "Fine-tune the optical sliders while watching the live diagnostic readout, then export your graded video locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between film halation and Pro-Mist bloom?",
+      "answer": "Halation simulates light bouncing off the red-sensitive emulsion backing of 35mm film, creating a warm red-orange halo around very bright edges. Pro-Mist diffusion creates a neutral, misty optical glow around highlights while gently reducing digital micro-contrast."
+    },
+    {
+      "question": "Can I combine Halation Bloom with 3-Way Color Wheels and Film Gate Weave?",
+      "answer": "Yes. All three cinema finishing sections live inside ClipSafe's lazy Video Scopes panel so you can grade color, add optical halation/diffusion, and apply 35mm gate weave together."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply halation or Pro-Mist diffusion?",
+      "answer": "Never. Everything runs 100% client-side in your browser with zero uploads and zero sign-up."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+    "/guides/grade-video-with-3-way-color-wheels-and-hsl-secondary-qualifier-browser",
+    "/guides/remove-video-noise-add-film-grain-and-unsharp-clarity-in-browser"
+  ]
+}

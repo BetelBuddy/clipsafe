@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+  "routeType": "guides",
+  "slug": "add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Glitch & VHS Tracking FX in Editor",
+  "secondaryCtaPath": "/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+  "secondaryCtaLabel": "Read Vintage CRT & Film Scratches Guide",
+  "title": "Add Video Glitch, RGB Split & VHS Tracking Effects in Browser | ClipSafe",
+  "description": "Apply deterministic RGB chromatic channel splitting, horizontal block-slice signal tearing, and analog VHS head-switching tracking warp to video—100% locally in your browser with zero uploads.",
+  "h1": "Add Video Glitch, RGB Channel-Split, and VHS Tracking Effects Privately in Your Browser",
+  "subtitle": "Create cyberpunk RGB split glitches, digital datamosh slice tearing, and authentic bottom-edge VHS head-switching tracking distortion directly in ClipSafe's Video Editor—zero uploads.",
+  "directAnswer": "Load your clip in ClipSafe's Video Editor (/editor), open the lazy-loaded Video Scopes panel, and expand the Glitch, RGB Split & VHS Tracking FX section. Choose Cyber RGB Glitch, VHS Tracking Warp, Signal Tear, or Subtle Tape Drift—or adjust RGB Split (px), Block Slice (%), VHS Tracking (%), and Tape Noise (%)—to render deterministic RGBA glitch effects 100% locally in your browser.",
+  "sourceFormat": "Clean Digital MP4, MOV, WebM, Gameplay Captures, Music Videos, or Social Clips",
+  "targetFormat": "Cyberpunk RGB-Split Glitched, Datamosh-Torn, or VHS Tracking-Warped Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Authentic Signal & Tape Distortion",
+      "from": "Generic repeating overlay stickers that look identical across every frame",
+      "to": "Seeded deterministic per-frame block-slice shear, bottom-12% VHS head-switching wave, mid-frame tracking bars, and horizontal RGB channel offset"
+    },
+    {
+      "aspect": "Alpha & Color Precision",
+      "from": "Destructive filters that corrupt transparency or clip color channels unevenly",
+      "to": "Pure non-mutating RGBA pixel processing with [0, width-1] edge clamping and verbatim alpha channel preservation"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading unreleased music videos or client edits to watermarked online glitch generators",
+      "to": "Zero-upload browser-native processing with instant Bypass A/B toggling and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep RGB Split between 2 px and 8 px for readable titles and music-video accents; reserve 12+ px shifts for brief transition stingers.",
+    "Pair VHS Tracking Warp with subtle Tape Noise (15%–30%) rather than 100% snow so subjects remain clearly recognizable.",
+    "Use Signal Tear on 0.3–1.0 second beat-synced cuts for high-energy cyberpunk transitions without fatiguing viewers."
+  ],
+  "howTo": [
+    {
+      "name": "Open Glitch, RGB Split & VHS Tracking FX",
+      "text": "Load your video in /editor, open the Video Scopes panel, and expand the collapsible Glitch, RGB Split & VHS Tracking FX section."
+    },
+    {
+      "name": "Choose a Curated Glitch or VHS Preset",
+      "text": "Click Cyber RGB Glitch, VHS Tracking Warp, Signal Tear, or Subtle Tape Drift to apply a balanced studio distortion profile."
+    },
+    {
+      "name": "Fine-Tune Split, Slice & Tape Noise",
+      "text": "Dial RGB Split (px), Block Slice (%), VHS Tracking (%), and Tape Noise (%), check Bypass A/B, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's RGB channel split glitch work?",
+      "answer": "It shifts the Red channel left by -rgbSplitPx, keeps the Green channel centered, and shifts the Blue channel right by +rgbSplitPx with clean horizontal edge clamping and verbatim alpha preservation."
+    },
+    {
+      "question": "Is the VHS tracking glitch deterministic across exports?",
+      "answer": "Yes. ClipSafe uses a seeded Mulberry32 PRNG keyed by frame index and seed, so identical frames reproduce identically while sequential frames animate naturally."
+    },
+    {
+      "question": "Does adding glitch or VHS effects upload my video?",
+      "answer": "No. Every pixel operation and export executes 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+    "/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+    "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video"
+  ]
+}

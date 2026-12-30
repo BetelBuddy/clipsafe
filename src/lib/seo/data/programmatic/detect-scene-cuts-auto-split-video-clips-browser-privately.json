@@ -1,0 +1,73 @@
+{
+  "path": "/guides/detect-scene-cuts-auto-split-video-clips-browser-privately",
+  "routeType": "guides",
+  "slug": "detect-scene-cuts-auto-split-video-clips-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Scene-Cut Auto-Split Editor",
+  "secondaryCtaPath": "/guides/edit-video-to-music-beats-auto-beat-markers-browser",
+  "secondaryCtaLabel": "Read Beat-Marker Auto-Edit Guide",
+  "title": "Detect Scene Cuts & Auto-Split Video Clips in Browser Privately | ClipSafe",
+  "description": "Automatically detect hard scene cuts using local RGB + luma histogram diffing and split long recordings into individual timeline clips in one undoable step—zero uploads.",
+  "h1": "Detect Scene Cuts & Auto-Split Video Clips Privately in Your Browser",
+  "subtitle": "Turn compiled reels, screen recordings, and multi-shot exports into clean, editable timeline segments using local histogram shot-boundary detection—100% browser-side with zero uploads.",
+  "directAnswer": "Use ClipSafe's local scene-cut detection engine in /editor to compare adjacent frame RGB and luma histograms, suppress false micro-cuts with a configurable minimum scene duration, and split the selected unlocked clip across every detected shot boundary in a single undoable action.",
+  "sourceFormat": "Compiled Multi-Shot Video, Highlight Reel, or Long Continuous Recording",
+  "targetFormat": "Individually Split Timeline Segments Aligned to Detected Shot Boundaries (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Shot Detection",
+      "from": "Scrubbing manually through hours of footage to razor-cut every scene change",
+      "to": "Automated local RGB + luma histogram L1 diffing with refractory minimum-scene-duration filtering"
+    },
+    {
+      "aspect": "Timeline Splitting",
+      "from": "Dozens of separate razor clicks that clutter undo history",
+      "to": "Single-snapshot splitClipAtTimestamps action that splits 1..N cuts atomically"
+    },
+    {
+      "aspect": "Footage Privacy",
+      "from": "Uploading unreleased edits or confidential footage to cloud scene detectors",
+      "to": "Zero-upload client-side analysis running entirely in browser memory"
+    }
+  ],
+  "pitfalls": [
+    "Raise the scene-cut threshold slightly on footage with bright camera flashes or strobe lights to avoid false split points.",
+    "Use a refractory minSceneDurationSeconds guard (such as 0.5s–1.0s) so whip pans do not create tiny 2-frame micro-clips.",
+    "Unlock the target track before running multi-cut splits; locked tracks are skipped safely."
+  ],
+  "howTo": [
+    {
+      "name": "Load your compiled video into /editor",
+      "text": "Drop your multi-shot MP4, WebM, or MOV onto the timeline in ClipSafe's Pro-NLE Video Editor."
+    },
+    {
+      "name": "Detect shot boundaries locally",
+      "text": "Run local RGB + luma histogram diffing across sampled frames to identify hard scene-cut timestamps."
+    },
+    {
+      "name": "Auto-split the clip in one step",
+      "text": "Apply multi-timestamp splitting to divide the clip into individual segments with full single-step Undo/Redo support."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe detect scene cuts without uploading video?",
+      "answer": "ClipSafe computes normalized RGB and luma color histograms on local frame buffers and measures the L1 histogram distance between consecutive frames to pinpoint hard shot boundaries."
+    },
+    {
+      "question": "Does auto-splitting preserve clip filters, speed, and color labels?",
+      "answer": "Yes. Each resulting segment preserves the parent clip's speed, trim offsets, filters, transforms, and color label while recording a single undo snapshot."
+    },
+    {
+      "question": "Can I combine scene-cut detection with text-based transcript editing?",
+      "answer": "Yes. ClipSafe's Pro-NLE engine also supports merging deleted transcript words into clean ripple extract ranges alongside scene-cut splitting."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/edit-video-to-music-beats-auto-beat-markers-browser",
+    "/guides/three-point-editing-in-out-lift-extract-browser-video-editor",
+    "/guides/speed-ramp-slow-motion-curves-browser-video-editor-privately"
+  ]
+}

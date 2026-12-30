@@ -3,6 +3,32 @@ import { useKeyframeStore } from '@/stores/keyframeStore';
 import { clampClipSpeed } from '@/lib/clipSpeed';
 import { calculateRescaledClipDuration } from '@/lib/speedUtils';
 import {
+  computeRetimedDuration,
+  normalizeSpeedRampPoints,
+  type SpeedRampPoint,
+} from '@/lib/speedRampEngine';
+import {
+  convertMotionTrackToKeyframes,
+  type MotionTrackKeyframes,
+  type MotionTrackPoint,
+} from '@/lib/motionTracker';
+import type { ChromaKeyConfig } from '@/lib/chromaKeyEngine';
+import type { ShapeMaskConfig } from '@/lib/shapeMaskEngine';
+import type { MotionPathKeyframeSet } from '@/lib/motionPathPresets';
+import type { StabilizationKeyframeSet } from '@/lib/videoStabilizerEngine';
+import {
+  SAFE_AREA_GUIDE_PRESETS,
+  SAFE_AREA_GUIDE_PRESET_MAP,
+  type SafeAreaGuideId,
+} from '@/lib/safeAreaGuides';
+import {
+  generateReframePanKeyframes,
+  SMART_REFRAME_PRESET_MAP,
+  type ReframeAspectRatio,
+  type ReframeSubjectSample,
+  type SmartReframeKeyframes,
+} from '@/lib/smartReframeEngine';
+import {
   clampTransitionDuration,
   computeTrackTransitionUpdates,
   DEFAULT_TRANSITION_DURATION,
@@ -30,8 +56,16 @@ import {
   isColorLookFilter,
 } from '@/lib/colorPresets';
 import { formatTimecode } from '@/lib/formatBytes';
+import {
+  AUDIO_DSP_PRESET_MAP,
+  DEFAULT_TRACK_AUDIO_DSP,
+  getAudioDspPresetConfig,
+  normalizeTrackAudioDspConfig,
+  type AudioDspPresetId,
+  type TrackAudioDspConfig,
+} from '@/lib/audioDspEngine';
 
-export type { TimelineChapter };
+export type { TimelineChapter, TrackAudioDspConfig, AudioDspPresetId };
 
 export const MAX_HISTORY_ENTRIES = 50;
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error';
@@ -39,6 +73,21 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'quota-exceeded' | 'error
 export type TrackType = 'video' | 'audio' | 'text' | 'overlay';
 export type AspectRatio = '16:9' | '9:16' | '1:1' | '4:5';
 export type ClipColorLabel = 'default' | 'blue' | 'emerald' | 'amber' | 'rose' | 'violet';
+export type EditorToolMode = 'select' | 'blade' | 'ripple' | 'roll' | 'slip' | 'slide' | 'range';
+export type ProxyStatus = 'idle' | 'generating' | 'ready' | 'unavailable' | 'error';
+export type ProxyResolution = '540p' | '720p';
+
+export const EDITOR_TOOL_MODES: readonly EditorToolMode[] = [
+  'select',
+  'blade',
+  'ripple',
+  'roll',
+  'slip',
+  'slide',
+  'range',
+] as const;
+
+const VALID_EDITOR_TOOL_MODE_SET = new Set<string>(EDITOR_TOOL_MODES);
 
 export const CLIP_COLOR_LABELS: readonly ClipColorLabel[] = [
   'default',
@@ -303,6 +352,16 @@ export interface Clip {
   volume: number;
   muted?: boolean;
   speed: number;
+  speedRamp?: {
+    presetId?: string;
+    points: SpeedRampPoint[];
+  };
+  motionTrackKeyframes?: MotionTrackKeyframes;
+  motionPathKeyframes?: MotionPathKeyframeSet;
+  stabilizationKeyframes?: StabilizationKeyframeSet;
+  chromaKey?: ChromaKeyConfig;
+  shapeMask?: ShapeMaskConfig;
+  smartReframeKeyframes?: SmartReframeKeyframes;
   fadeIn?: number;
   fadeOut?: number;
   transform?: ClipTransform;
@@ -310,6 +369,16 @@ export interface Clip {
   transitionIn?: string;
   transitionOut?: string;
   transitionDuration?: number;
+  isCompound?: boolean;
+  compoundClipId?: string;
+}
+
+export interface CompoundClipDefinition {
+  id: string;
+  name: string;
+  duration: number;
+  childClips: Clip[];
+  createdAt: number;
 }
 
 export interface Track {
@@ -338,6 +407,10 @@ export interface MediaFile {
   thumbnailUrl?: string;
   waveform?: number[];
   isOffline?: boolean;
+  proxyUrl?: string;
+  proxyStatus?: ProxyStatus;
+  proxyResolution?: ProxyResolution;
+  proxyProgress?: number;
 }
 
 export function isMediaFileOffline(
@@ -363,11 +436,15 @@ export function getUnusedMediaIds(
 export interface BeatMarker {
   time: number;
   strength: number;
+  label?: string;
+  color?: string;
 }
 
 export interface HistorySnapshot {
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips?: Record<string, CompoundClipDefinition>;
+  trackAudioDsp?: Record<string, TrackAudioDspConfig>;
   mediaFiles?: MediaFile[];
   chapters?: TimelineChapter[];
   beatMarkers?: BeatMarker[];
@@ -388,6 +465,8 @@ export interface SerializableProjectState {
   fps: number;
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips?: Record<string, CompoundClipDefinition>;
+  trackAudioDsp?: Record<string, TrackAudioDspConfig>;
   chapters?: TimelineChapter[];
   inPoint?: number | null;
   outPoint?: number | null;
@@ -409,6 +488,8 @@ interface EditorState {
   mediaFiles: MediaFile[];
   tracks: Track[];
   clips: Record<string, Clip>;
+  compoundClips: Record<string, CompoundClipDefinition>;
+  trackAudioDsp: Record<string, TrackAudioDspConfig>;
   playhead: number;
   zoom: number;
   duration: number;
@@ -429,6 +510,15 @@ interface EditorState {
   beatMarkers: BeatMarker[];
   bpm: number;
   rippleMode: boolean;
+  // Pro NLE tool mode, hover skimmer & 4K proxy playback toggle
+  activeTool: EditorToolMode;
+  skimmerTime: number | null;
+  skimmerEnabled: boolean;
+  proxyMode: boolean;
+  activeMulticamAngle: number;
+  gangSyncEnabled: boolean;
+  // Non-history broadcast/social safe-area monitor overlay guide preference
+  activeSafeAreaGuide: SafeAreaGuideId | null;
   // Named timeline chapter markers
   chapters: TimelineChapter[];
   // In/Out export range markers (seconds, null when unset)
@@ -446,6 +536,10 @@ interface EditorState {
   setFps: (fps: number) => void;
   addMediaFile: (file: MediaFile) => void;
   setMediaWaveform: (mediaId: string, waveform: number[]) => void;
+  setMediaProxyState: (
+    mediaId: string,
+    patch: Partial<Pick<MediaFile, 'proxyUrl' | 'proxyStatus' | 'proxyResolution' | 'proxyProgress'>>,
+  ) => void;
   removeMediaFile: (id: string) => void;
   removeUnusedMedia: () => number;
   relinkMediaFile: (mediaId: string, file: File) => Promise<boolean>;
@@ -570,6 +664,9 @@ interface EditorState {
   selectClipsOnUnmutedTracks: () => number;
   selectClipsWithOnlineMedia: () => number;
   removeShortClips: (maxSeconds?: number) => number;
+  selectClipsWithAudio: () => number;
+  selectClipsOnNonSoloTracks: () => number;
+  removeLongClips: (minSeconds?: number) => number;
   applySilenceCuts: (
     clipId: string,
     keepSegments: Array<{ start: number; end: number }>,
@@ -636,9 +733,70 @@ interface EditorState {
   triggerImport: () => void;
   // Beat sync
   setBeatMarkers: (markers: BeatMarker[], bpm: number) => void;
+  addBeatMarkers: (
+    beats: Array<{ timeSeconds: number; label?: string; strength?: number }>,
+    color?: string,
+  ) => number;
   clearBeatMarkers: () => number;
   snapToNearestBeat: () => void;
+  // Scene-cut / beat multi-split & text-based transcript editing
+  splitClipAtTimestamps: (clipId: string, cutTimestamps: number[]) => number;
+  applyTranscriptDeletions: (
+    deleteRanges: Array<{ startSeconds: number; endSeconds: number }>,
+  ) => number;
+  // Speed ramp retiming & motion tracking keyframe pinning
+  applyClipSpeedRamp: (
+    clipId: string,
+    points: SpeedRampPoint[],
+    presetId?: string,
+  ) => boolean;
+  applyMotionTrackKeyframes: (
+    clipId: string,
+    trackPoints: MotionTrackPoint[],
+    frameWidth: number,
+    frameHeight: number,
+  ) => number;
+  // Chroma key green-screen & geometric shape mask mattes
+  setClipChromaKey: (clipId: string, config: ChromaKeyConfig | undefined) => boolean;
+  setClipShapeMask: (clipId: string, config: ShapeMaskConfig | undefined) => boolean;
+  // Broadcast safe-area monitor overlay guides (non-history UI preference)
+  setActiveSafeAreaGuide: (guide: SafeAreaGuideId | null) => void;
+  cycleSafeAreaGuide: () => SafeAreaGuideId | null;
+  // Aspect-ratio Smart Reframe keyframe generator
+  applySmartReframeToClip: (
+    clipId: string,
+    targetAspect: ReframeAspectRatio,
+    samples?: ReframeSubjectSample[],
+  ) => number;
   toggleRippleMode: () => void;
+  // Pro NLE tools, skimmer & proxy mode
+  setActiveTool: (tool: EditorToolMode) => void;
+  setSkimmerTime: (time: number | null) => void;
+  toggleSkimmer: () => void;
+  toggleProxyMode: () => void;
+  setProxyMode: (enabled: boolean) => void;
+  slipClip: (clipId: string, deltaSec: number) => boolean;
+  slideClip: (clipId: string, deltaSec: number) => boolean;
+  rollEdit: (leftClipId: string, rightClipId: string, deltaSec: number) => boolean;
+  createCompoundClip: (clipIds?: string[], name?: string) => string | null;
+  breakApartCompoundClip: (compoundClipId: string) => number;
+  // Multi-cam sync & angle switching
+  syncMulticamClips: (clipIds: string[], offsetsByClipId: Record<string, number>) => number;
+  setActiveMulticamAngle: (angleIndex: number) => void;
+  // Pro 3-point editing & Source/Program gang sync
+  clearInOutPoints: () => void;
+  liftRange: (start: number, end: number) => number;
+  extractRange: (start: number, end: number) => number;
+  insertGapOrRippleShift: (atTime: number, duration: number) => number;
+  toggleGangSync: () => void;
+  // Track-level Broadcast Audio DSP & Auto-Ducking
+  setTrackAudioDsp: (trackId: string, patch: Partial<TrackAudioDspConfig>) => boolean;
+  applyTrackAudioPreset: (trackId: string, presetId: AudioDspPresetId) => boolean;
+  autoDuckMusicUnderDialogue: (
+    dialogueTrackId: string,
+    musicTrackId: string,
+    duckDepthDb?: number,
+  ) => boolean;
   // Chapters
   addChapter: (time: number, label?: string, color?: string) => string;
   updateChapter: (id: string, patch: Partial<Pick<TimelineChapter, 'time' | 'label' | 'color'>>) => void;
@@ -686,17 +844,85 @@ function cloneMediaFiles(mediaFiles: MediaFile[]): MediaFile[] {
   }));
 }
 
+function cloneSingleClip(c: Clip): Clip {
+  return {
+    ...c,
+    filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
+    transform: c.transform ? { ...c.transform } : undefined,
+    textContent: c.textContent ? { ...c.textContent } : undefined,
+    speedRamp: c.speedRamp
+      ? {
+          presetId: c.speedRamp.presetId,
+          points: c.speedRamp.points.map((pt) => ({ ...pt })),
+        }
+      : undefined,
+    motionTrackKeyframes: c.motionTrackKeyframes
+      ? {
+          positionX: c.motionTrackKeyframes.positionX.map((kf) => ({ ...kf })),
+          positionY: c.motionTrackKeyframes.positionY.map((kf) => ({ ...kf })),
+        }
+      : undefined,
+    chromaKey: c.chromaKey ? { ...c.chromaKey } : undefined,
+    shapeMask: c.shapeMask ? { ...c.shapeMask } : undefined,
+    smartReframeKeyframes: c.smartReframeKeyframes
+      ? {
+          targetAspect: c.smartReframeKeyframes.targetAspect,
+          positionX: c.smartReframeKeyframes.positionX.map((kf) => ({ ...kf })),
+          positionY: c.smartReframeKeyframes.positionY.map((kf) => ({ ...kf })),
+          scale: c.smartReframeKeyframes.scale.map((kf) => ({ ...kf })),
+        }
+      : undefined,
+  };
+}
+
 function cloneClips(clips: Record<string, Clip>): Record<string, Clip> {
   const out: Record<string, Clip> = {};
   for (const [k, c] of Object.entries(clips)) {
+    out[k] = cloneSingleClip(c);
+  }
+  return out;
+}
+
+function cloneCompoundClips(
+  compoundClips: Record<string, CompoundClipDefinition>,
+): Record<string, CompoundClipDefinition> {
+  const out: Record<string, CompoundClipDefinition> = {};
+  for (const [k, def] of Object.entries(compoundClips)) {
     out[k] = {
-      ...c,
-      filters: c.filters.map((f) => ({ ...f, params: { ...f.params } })),
-      transform: c.transform ? { ...c.transform } : undefined,
-      textContent: c.textContent ? { ...c.textContent } : undefined,
+      ...def,
+      childClips: def.childClips.map((child) => cloneSingleClip(child)),
     };
   }
   return out;
+}
+
+function cloneTrackAudioDsp(
+  dspMap: Record<string, TrackAudioDspConfig>,
+): Record<string, TrackAudioDspConfig> {
+  const map = new Map<string, TrackAudioDspConfig>();
+  for (const [trackId, cfg] of Object.entries(dspMap)) {
+    map.set(trackId, { ...cfg });
+  }
+  return Object.fromEntries(map);
+}
+
+function getTrackAudioDspConfig(
+  dspMap: Record<string, TrackAudioDspConfig>,
+  trackId: string,
+): TrackAudioDspConfig {
+  const map = new Map<string, TrackAudioDspConfig>(Object.entries(dspMap));
+  const existing = map.get(trackId);
+  return existing ? { ...existing } : { ...DEFAULT_TRACK_AUDIO_DSP };
+}
+
+function withTrackAudioDspEntry(
+  dspMap: Record<string, TrackAudioDspConfig>,
+  trackId: string,
+  config: TrackAudioDspConfig,
+): Record<string, TrackAudioDspConfig> {
+  const map = new Map<string, TrackAudioDspConfig>(Object.entries(dspMap));
+  map.set(trackId, config);
+  return Object.fromEntries(map);
 }
 
 function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = true): boolean {
@@ -705,13 +931,15 @@ function shouldRecordHistory(option: HistoryOption | undefined, defaultValue = t
 }
 
 function buildHistoryState(
-  s: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
+  s: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'trackAudioDsp' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection' | 'past' | 'activeHistoryTransaction'>,
   desc: string,
 ): Pick<EditorState, 'history' | 'past' | 'future' | 'historyIndex'> | null {
   if (s.activeHistoryTransaction) return null;
   const snapshot: HistorySnapshot = {
     tracks: cloneTracks(s.tracks),
     clips: cloneClips(s.clips),
+    compoundClips: cloneCompoundClips(s.compoundClips),
+    trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
     mediaFiles: cloneMediaFiles(s.mediaFiles),
     chapters: cloneChapters(s.chapters),
     beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -799,6 +1027,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   mediaFiles: [],
   tracks: defaultTracks(),
   clips: {},
+  compoundClips: {},
+  trackAudioDsp: {},
   playhead: 0,
   zoom: 80,
   duration: 60,
@@ -817,6 +1047,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   beatMarkers: [],
   bpm: 0,
   rippleMode: false,
+  activeTool: 'select',
+  skimmerTime: null,
+  skimmerEnabled: true,
+  proxyMode: false,
+  activeMulticamAngle: 0,
+  gangSyncEnabled: false,
+  activeSafeAreaGuide: null,
   chapters: [],
   inPoint: null,
   outPoint: null,
@@ -839,10 +1076,31 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       next[idx] = { ...next[idx], waveform };
       return { mediaFiles: next };
     }),
+  setMediaProxyState: (mediaId, patch) =>
+    set((s) => {
+      const idx = s.mediaFiles.findIndex((f) => f.id === mediaId);
+      if (idx === -1) return s;
+      const existing = s.mediaFiles[idx];
+      if (
+        patch.proxyUrl &&
+        existing.proxyUrl &&
+        existing.proxyUrl !== patch.proxyUrl &&
+        existing.proxyUrl.startsWith('blob:') &&
+        typeof URL.revokeObjectURL === 'function'
+      ) {
+        URL.revokeObjectURL(existing.proxyUrl);
+      }
+      const next = [...s.mediaFiles];
+      next[idx] = { ...existing, ...patch };
+      return { mediaFiles: next };
+    }),
   removeMediaFile: (id) => {
     const existing = get().mediaFiles.find((f) => f.id === id);
     if (existing?.url.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(existing.url);
+    }
+    if (existing?.proxyUrl?.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(existing.proxyUrl);
     }
     void deleteProjectMediaBlob(id);
     set((s) => ({ mediaFiles: s.mediaFiles.filter((f) => f.id !== id) }));
@@ -4908,6 +5166,93 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return count;
   },
 
+  selectClipsWithAudio: () => {
+    const s = get();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => !lockedTrackIds.has(c.trackId) && !isClipWithoutAudio(c))
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips with audio' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} with audio`,
+    });
+    return ids.length;
+  },
+
+  selectClipsOnNonSoloTracks: () => {
+    const s = get();
+    const nonSoloUnlockedTrackIds = new Set(
+      s.tracks.filter((t) => !t.locked && !t.solo).map((t) => t.id),
+    );
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+    const matching = Object.values(s.clips)
+      .filter((c) => nonSoloUnlockedTrackIds.has(c.trackId))
+      .sort((a, b) => {
+        const ta = trackOrder.get(a.trackId) ?? 0;
+        const tb = trackOrder.get(b.trackId) ?? 0;
+        if (ta !== tb) return ta - tb;
+        if (a.startOnTimeline !== b.startOnTimeline) return a.startOnTimeline - b.startOnTimeline;
+        return a.id.localeCompare(b.id);
+      });
+    if (matching.length === 0) {
+      set({ liveAnnouncement: 'No unlocked clips on non-solo tracks' });
+      return 0;
+    }
+    const ids = matching.map((c) => c.id);
+    set({
+      selection: ids,
+      liveAnnouncement: `Selected ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} on non-solo tracks`,
+    });
+    return ids.length;
+  },
+
+  removeLongClips: (minSeconds = 10) => {
+    const s = get();
+    const threshold = Number.isFinite(minSeconds) && minSeconds >= 0 ? minSeconds : 10;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const removedIds = new Set<string>();
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && isLongClip(clip, threshold)) {
+        removedIds.add(id);
+      }
+    }
+    if (removedIds.size === 0) {
+      set({ liveAnnouncement: `No unlocked long clips (≥${threshold}s) to delete` });
+      return 0;
+    }
+    const count = removedIds.size;
+    s.pushHistory(`Delete ${count} long ${count === 1 ? 'clip' : 'clips'} (≥${threshold}s)`);
+    set((st) => {
+      const remaining: Record<string, Clip> = {};
+      let maxEnd = 0;
+      for (const [id, clip] of Object.entries(st.clips)) {
+        if (removedIds.has(id)) continue;
+        remaining[id] = clip;
+        maxEnd = Math.max(maxEnd, clip.startOnTimeline + Math.max(0, clip.duration));
+      }
+      const nextSelection = st.selection.filter((id) => !removedIds.has(id) && Object.hasOwn(remaining, id));
+      return {
+        clips: remaining,
+        selection: nextSelection,
+        duration: Math.max(10, Number(maxEnd.toFixed(3))),
+        liveAnnouncement: `Deleted ${count} long ${count === 1 ? 'clip' : 'clips'} (≥${threshold}s)`,
+      };
+    });
+    return count;
+  },
+
   copyClipAttributes: (clipId) => {
     const state = get();
     const targetId = clipId ?? state.selection[0];
@@ -5664,6 +6009,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activeHistoryTransaction: {
         tracks: cloneTracks(s.tracks),
         clips: cloneClips(s.clips),
+        compoundClips: cloneCompoundClips(s.compoundClips),
+        trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
         mediaFiles: cloneMediaFiles(s.mediaFiles),
         chapters: cloneChapters(s.chapters),
         beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5683,6 +6030,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (
       JSON.stringify(tx.tracks) === JSON.stringify(s.tracks) &&
       JSON.stringify(tx.clips) === JSON.stringify(s.clips) &&
+      JSON.stringify(tx.trackAudioDsp ?? {}) === JSON.stringify(s.trackAudioDsp) &&
       JSON.stringify(tx.chapters ?? []) === JSON.stringify(s.chapters) &&
       (tx.inPoint ?? null) === s.inPoint &&
       (tx.outPoint ?? null) === s.outPoint
@@ -5709,6 +6057,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      compoundClips: cloneCompoundClips(s.compoundClips),
+      trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5726,6 +6076,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(previous.tracks);
     const restoredClips = cloneClips(previous.clips);
+    const restoredCompoundClips = previous.compoundClips
+      ? cloneCompoundClips(previous.compoundClips)
+      : s.compoundClips;
+    const restoredTrackAudioDsp = previous.trackAudioDsp
+      ? cloneTrackAudioDsp(previous.trackAudioDsp)
+      : s.trackAudioDsp;
     const restoredMediaFiles = previous.mediaFiles ? cloneMediaFiles(previous.mediaFiles) : s.mediaFiles;
     const restoredChapters = previous.chapters ? cloneChapters(previous.chapters) : s.chapters;
     const restoredBeatMarkers = previous.beatMarkers ? cloneBeatMarkers(previous.beatMarkers) : s.beatMarkers;
@@ -5739,6 +6095,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
+      trackAudioDsp: restoredTrackAudioDsp,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -5762,6 +6120,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const currentSnapshot: HistorySnapshot = {
       tracks: cloneTracks(s.tracks),
       clips: cloneClips(s.clips),
+      compoundClips: cloneCompoundClips(s.compoundClips),
+      trackAudioDsp: cloneTrackAudioDsp(s.trackAudioDsp),
       mediaFiles: cloneMediaFiles(s.mediaFiles),
       chapters: cloneChapters(s.chapters),
       beatMarkers: cloneBeatMarkers(s.beatMarkers),
@@ -5779,6 +6139,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
     const restoredTracks = cloneTracks(next.tracks);
     const restoredClips = cloneClips(next.clips);
+    const restoredCompoundClips = next.compoundClips
+      ? cloneCompoundClips(next.compoundClips)
+      : s.compoundClips;
+    const restoredTrackAudioDsp = next.trackAudioDsp
+      ? cloneTrackAudioDsp(next.trackAudioDsp)
+      : s.trackAudioDsp;
     const restoredMediaFiles = next.mediaFiles ? cloneMediaFiles(next.mediaFiles) : s.mediaFiles;
     const restoredChapters = next.chapters ? cloneChapters(next.chapters) : s.chapters;
     const restoredBeatMarkers = next.beatMarkers ? cloneBeatMarkers(next.beatMarkers) : s.beatMarkers;
@@ -5792,6 +6158,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
+      trackAudioDsp: restoredTrackAudioDsp,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -5812,11 +6180,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!Number.isInteger(index) || index < 0) return s;
 
     const makeSnapshot = (
-      source: Pick<EditorState, 'tracks' | 'clips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection'>,
+      source: Pick<EditorState, 'tracks' | 'clips' | 'compoundClips' | 'mediaFiles' | 'chapters' | 'beatMarkers' | 'bpm' | 'inPoint' | 'outPoint' | 'duration' | 'selection'>,
       description: string,
     ): HistorySnapshot => ({
       tracks: cloneTracks(source.tracks),
       clips: cloneClips(source.clips),
+      compoundClips: cloneCompoundClips(source.compoundClips),
       mediaFiles: cloneMediaFiles(source.mediaFiles),
       chapters: cloneChapters(source.chapters),
       beatMarkers: cloneBeatMarkers(source.beatMarkers),
@@ -5842,6 +6211,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         nextFuture.push({
           tracks: cloneTracks(afterState.tracks),
           clips: cloneClips(afterState.clips),
+          compoundClips: afterState.compoundClips ? cloneCompoundClips(afterState.compoundClips) : cloneCompoundClips(s.compoundClips),
           mediaFiles: afterState.mediaFiles ? cloneMediaFiles(afterState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
           chapters: afterState.chapters ? cloneChapters(afterState.chapters) : cloneChapters(s.chapters),
           beatMarkers: afterState.beatMarkers ? cloneBeatMarkers(afterState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
@@ -5859,6 +6229,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
       const restoredTracks = cloneTracks(target.tracks);
       const restoredClips = cloneClips(target.clips);
+      const restoredCompoundClips = target.compoundClips ? cloneCompoundClips(target.compoundClips) : s.compoundClips;
       const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
       const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
       const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
@@ -5873,6 +6244,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return {
         tracks: restoredTracks,
         clips: restoredClips,
+        compoundClips: restoredCompoundClips,
         mediaFiles: restoredMediaFiles,
         chapters: restoredChapters,
         beatMarkers: restoredBeatMarkers,
@@ -5906,6 +6278,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           : {
               tracks: cloneTracks(beforeState.tracks),
               clips: cloneClips(beforeState.clips),
+              compoundClips: beforeState.compoundClips ? cloneCompoundClips(beforeState.compoundClips) : cloneCompoundClips(s.compoundClips),
               mediaFiles: beforeState.mediaFiles ? cloneMediaFiles(beforeState.mediaFiles) : cloneMediaFiles(s.mediaFiles),
               chapters: beforeState.chapters ? cloneChapters(beforeState.chapters) : cloneChapters(s.chapters),
               beatMarkers: beforeState.beatMarkers ? cloneBeatMarkers(beforeState.beatMarkers) : cloneBeatMarkers(s.beatMarkers),
@@ -5925,6 +6298,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const nextFuture = s.future.slice(0, index);
     const restoredTracks = cloneTracks(target.tracks);
     const restoredClips = cloneClips(target.clips);
+    const restoredCompoundClips = target.compoundClips ? cloneCompoundClips(target.compoundClips) : s.compoundClips;
     const restoredMediaFiles = target.mediaFiles ? cloneMediaFiles(target.mediaFiles) : s.mediaFiles;
     const restoredChapters = target.chapters ? cloneChapters(target.chapters) : s.chapters;
     const restoredBeatMarkers = target.beatMarkers ? cloneBeatMarkers(target.beatMarkers) : s.beatMarkers;
@@ -5939,6 +6313,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return {
       tracks: restoredTracks,
       clips: restoredClips,
+      compoundClips: restoredCompoundClips,
       mediaFiles: restoredMediaFiles,
       chapters: restoredChapters,
       beatMarkers: restoredBeatMarkers,
@@ -6000,6 +6375,60 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setBeatMarkers: (markers, bpm) => set({ beatMarkers: markers, bpm }),
+  addBeatMarkers: (beats, color) => {
+    const s = get();
+    if (!Array.isArray(beats) || beats.length === 0) return 0;
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const dedupThreshold = 0.05;
+    const existing = cloneBeatMarkers(s.beatMarkers);
+    const additions: BeatMarker[] = [];
+
+    const hasNearby = (timeSec: number) => {
+      for (const m of existing) {
+        if (Math.abs(m.time - timeSec) <= dedupThreshold) return true;
+      }
+      for (const m of additions) {
+        if (Math.abs(m.time - timeSec) <= dedupThreshold) return true;
+      }
+      return false;
+    };
+
+    const resolvedColor =
+      typeof color === 'string' && color.trim().length > 0 ? color.trim() : undefined;
+
+    for (const beat of beats) {
+      if (!beat || !Number.isFinite(beat.timeSeconds) || beat.timeSeconds < 0) continue;
+      const t = round3(beat.timeSeconds);
+      if (hasNearby(t)) continue;
+      const strength =
+        typeof beat.strength === 'number' && Number.isFinite(beat.strength)
+          ? Math.max(0.1, Math.min(1, beat.strength))
+          : 1;
+      const trimmedLabel =
+        typeof beat.label === 'string' && beat.label.trim().length > 0
+          ? beat.label.trim()
+          : undefined;
+      additions.push({
+        time: t,
+        strength,
+        ...(trimmedLabel ? { label: trimmedLabel } : {}),
+        ...(resolvedColor ? { color: resolvedColor } : {}),
+      });
+    }
+
+    if (additions.length === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Add beat markers');
+    const merged = [...existing, ...additions].sort((a, b) => a.time - b.time);
+
+    set({
+      ...(historyPatch ?? {}),
+      beatMarkers: merged,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Added ${additions.length} beat ${additions.length === 1 ? 'marker' : 'markers'}`,
+    });
+    return additions.length;
+  },
   clearBeatMarkers: () => {
     const s = get();
     const count = s.beatMarkers.length;
@@ -6177,12 +6606,1417 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  clearInOutPoints: () => {
+    get().clearInOutRange();
+  },
+
+  toggleGangSync: () => {
+    const next = !get().gangSyncEnabled;
+    set({
+      gangSyncEnabled: next,
+      liveAnnouncement: next
+        ? 'Source/Program Gang Sync enabled'
+        : 'Source/Program Gang Sync disabled',
+    });
+  },
+
+  setActiveMulticamAngle: (angleIndex) => {
+    if (!Number.isFinite(angleIndex)) return;
+    const clamped = Math.max(0, Math.min(15, Math.trunc(angleIndex)));
+    if (get().activeMulticamAngle === clamped) return;
+    set({
+      activeMulticamAngle: clamped,
+      liveAnnouncement: `Switched to Multi-Cam Angle ${clamped + 1}`,
+    });
+  },
+
+  syncMulticamClips: (clipIds, offsetsByClipId) => {
+    const s = get();
+    if (!Array.isArray(clipIds) || clipIds.length === 0 || !offsetsByClipId) {
+      return 0;
+    }
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const offsetMap = new Map<string, number>();
+    for (const [id, rawOffset] of Object.entries(offsetsByClipId)) {
+      if (Object.hasOwn(offsetsByClipId, id) && Number.isFinite(rawOffset)) {
+        offsetMap.set(id, rawOffset);
+      }
+    }
+
+    const seen = new Set<string>();
+    const targetClips: Clip[] = [];
+    for (const id of clipIds) {
+      if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+      seen.add(id);
+      const clip = s.clips[id];
+      if (!clip || lockedTrackIds.has(clip.trackId)) continue;
+      targetClips.push(clip);
+    }
+
+    if (targetClips.length === 0) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const rawTargets = targetClips.map((clip) => {
+      const offset = offsetMap.get(clip.id) ?? 0;
+      return {
+        clip,
+        rawStart: clip.startOnTimeline + offset,
+      };
+    });
+
+    let minStart = Infinity;
+    for (const item of rawTargets) {
+      if (item.rawStart < minStart) {
+        minStart = item.rawStart;
+      }
+    }
+    const groupShift = Number.isFinite(minStart) && minStart < 0 ? -minStart : 0;
+
+    const nextClipMap = new Map<string, Clip>(Object.entries(s.clips));
+    let movedCount = 0;
+
+    for (const item of rawTargets) {
+      const alignedStart = Math.max(0, round3(item.rawStart + groupShift));
+      if (Math.abs(alignedStart - item.clip.startOnTimeline) > 1e-6) {
+        movedCount += 1;
+        nextClipMap.set(item.clip.id, {
+          ...cloneSingleClip(item.clip),
+          startOnTimeline: alignedStart,
+        });
+      }
+    }
+
+    if (movedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Sync multi-cam clips');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Synced ${targetClips.length} multi-cam ${targetClips.length === 1 ? 'clip' : 'clips'}`,
+    });
+    return movedCount;
+  },
+
+  liftRange: (start, end) => {
+    const s = get();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    const rangeStart = Math.max(0, Math.min(start, end));
+    const rangeEnd = Math.max(0, Math.max(start, end));
+    if (rangeEnd - rangeStart <= 1e-6) return 0;
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const nextClipMap = new Map<string, Clip>();
+    const removedIds = new Set<string>();
+    let affectedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      const clipStart = clip.startOnTimeline;
+      const clipEnd = clipStart + Math.max(0, clip.duration);
+      const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+      if (clipEnd <= rangeStart + 1e-6 || clipStart >= rangeEnd - 1e-6) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      affectedCount += 1;
+
+      if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        removedIds.add(id);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        const rightDur = round3(clipEnd - rangeEnd);
+        const leftClip: Clip = {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        };
+        const rightId = genId();
+        const rightClip: Clip = {
+          ...cloneSingleClip(clip),
+          id: rightId,
+          startOnTimeline: round3(rangeEnd),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        };
+        nextClipMap.set(id, leftClip);
+        nextClipMap.set(rightId, rightClip);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        });
+        continue;
+      }
+
+      const rightDur = round3(clipEnd - rangeEnd);
+      nextClipMap.set(id, {
+        ...cloneSingleClip(clip),
+        startOnTimeline: round3(rangeEnd),
+        trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+        duration: rightDur,
+      });
+    }
+
+    if (affectedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Lift range');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && nextClipMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Lifted ${round3(rangeEnd - rangeStart)}s range across ${affectedCount} ${affectedCount === 1 ? 'clip' : 'clips'}`,
+    });
+    return affectedCount;
+  },
+
+  extractRange: (start, end) => {
+    const s = get();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    const rangeStart = Math.max(0, Math.min(start, end));
+    const rangeEnd = Math.max(0, Math.max(start, end));
+    const gap = rangeEnd - rangeStart;
+    if (gap <= 1e-6) return 0;
+
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const nextClipMap = new Map<string, Clip>();
+    const removedIds = new Set<string>();
+    let affectedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (lockedTrackIds.has(clip.trackId)) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      const clipStart = clip.startOnTimeline;
+      const clipEnd = clipStart + Math.max(0, clip.duration);
+      const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+      if (clipEnd <= rangeStart + 1e-6) {
+        nextClipMap.set(id, clip);
+        continue;
+      }
+
+      if (clipStart >= rangeEnd - 1e-6) {
+        affectedCount += 1;
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: Math.max(0, round3(clipStart - gap)),
+        });
+        continue;
+      }
+
+      affectedCount += 1;
+
+      if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        removedIds.add(id);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        const rightDur = round3(clipEnd - rangeEnd);
+        const leftClip: Clip = {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        };
+        const rightId = genId();
+        const rightClip: Clip = {
+          ...cloneSingleClip(clip),
+          id: rightId,
+          startOnTimeline: round3(rangeStart),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        };
+        nextClipMap.set(id, leftClip);
+        nextClipMap.set(rightId, rightClip);
+        continue;
+      }
+
+      if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+        const leftDur = round3(rangeStart - clipStart);
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          duration: leftDur,
+          trimEnd: round3(clip.trimStart + leftDur * speed),
+        });
+        continue;
+      }
+
+      const rightDur = round3(clipEnd - rangeEnd);
+      nextClipMap.set(id, {
+        ...cloneSingleClip(clip),
+        startOnTimeline: round3(rangeStart),
+        trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+        duration: rightDur,
+      });
+    }
+
+    if (affectedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Extract range');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && nextClipMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Extracted ${round3(gap)}s range and closed gap across ${affectedCount} ${affectedCount === 1 ? 'clip' : 'clips'}`,
+    });
+    return affectedCount;
+  },
+
+  splitClipAtTimestamps: (clipId, cutTimestamps) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId)) return 0;
+    if (!Array.isArray(cutTimestamps) || cutTimestamps.length === 0) return 0;
+
+    const targetClip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === targetClip.trackId);
+    if (track?.locked) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const clipStart = targetClip.startOnTimeline;
+    const clipEnd = clipStart + Math.max(0, targetClip.duration);
+    const minSegDur = 0.05;
+
+    const sortedCandidates = cutTimestamps
+      .filter((t) => Number.isFinite(t) && t > clipStart + minSegDur && t < clipEnd - minSegDur)
+      .map((t) => round3(t))
+      .sort((a, b) => a - b);
+
+    const validCuts: number[] = [];
+    let prevBoundary = clipStart;
+    for (const cutTime of sortedCandidates) {
+      if (cutTime - prevBoundary >= minSegDur && clipEnd - cutTime >= minSegDur) {
+        validCuts.push(cutTime);
+        prevBoundary = cutTime;
+      }
+    }
+
+    if (validCuts.length === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Split clip at timestamps');
+    const speed =
+      Number.isFinite(targetClip.speed) && (targetClip.speed ?? 1) > 0
+        ? (targetClip.speed ?? 1)
+        : 1;
+
+    const boundaries = [clipStart, ...validCuts, clipEnd];
+    const nextClipMap = new Map<string, Clip>(Object.entries(s.clips));
+    const createdIds: string[] = [];
+
+    for (let i = 0; i < boundaries.length - 1; i += 1) {
+      const segStart = boundaries[i];
+      const segEnd = boundaries[i + 1];
+      const segDur = round3(segEnd - segStart);
+      const offsetFromClipStart = segStart - clipStart;
+      const segId = i === 0 ? targetClip.id : genId();
+      const segClip: Clip = {
+        ...cloneSingleClip(targetClip),
+        id: segId,
+        startOnTimeline: round3(segStart),
+        duration: segDur,
+        trimStart: round3(targetClip.trimStart + offsetFromClipStart * speed),
+        trimEnd: round3(targetClip.trimStart + (offsetFromClipStart + segDur) * speed),
+        filters: targetClip.filters.map((f) => ({
+          ...f,
+          id: i === 0 ? f.id : genId(),
+          params: { ...f.params },
+        })),
+      };
+      nextClipMap.set(segId, segClip);
+      createdIds.push(segId);
+    }
+
+    const nextClips = Object.fromEntries(nextClipMap);
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: createdIds,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Split clip into ${createdIds.length} segments across ${validCuts.length} ${validCuts.length === 1 ? 'cut' : 'cuts'}`,
+    });
+    return validCuts.length;
+  },
+
+  applyTranscriptDeletions: (deleteRanges) => {
+    const s = get();
+    if (!Array.isArray(deleteRanges) || deleteRanges.length === 0) return 0;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const normalized = deleteRanges
+      .filter(
+        (r) =>
+          r &&
+          Number.isFinite(r.startSeconds) &&
+          Number.isFinite(r.endSeconds) &&
+          r.endSeconds > r.startSeconds + 1e-6,
+      )
+      .map((r) => ({
+        startSeconds: Math.max(0, round3(r.startSeconds)),
+        endSeconds: Math.max(0, round3(r.endSeconds)),
+      }))
+      .filter((r) => r.endSeconds > r.startSeconds + 1e-6)
+      .sort((a, b) => a.startSeconds - b.startSeconds);
+
+    if (normalized.length === 0) return 0;
+
+    // Merge any overlapping or touching ranges first
+    const mergedRanges: Array<{ startSeconds: number; endSeconds: number }> = [normalized[0]];
+    for (let i = 1; i < normalized.length; i += 1) {
+      const next = normalized[i];
+      const curr = mergedRanges[mergedRanges.length - 1];
+      if (next.startSeconds <= curr.endSeconds + 1e-6) {
+        curr.endSeconds = Math.max(curr.endSeconds, next.endSeconds);
+      } else {
+        mergedRanges.push(next);
+      }
+    }
+
+    // Apply in reverse chronological order so earlier timestamps remain accurate
+    const descendingRanges = [...mergedRanges].reverse();
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    let workingMap = new Map<string, Clip>(Object.entries(s.clips));
+    const removedIds = new Set<string>();
+    let totalAffected = 0;
+
+    for (const range of descendingRanges) {
+      const rangeStart = range.startSeconds;
+      const rangeEnd = range.endSeconds;
+      const gap = rangeEnd - rangeStart;
+      if (gap <= 1e-6) continue;
+
+      const nextMap = new Map<string, Clip>();
+      for (const [id, clip] of workingMap.entries()) {
+        if (lockedTrackIds.has(clip.trackId)) {
+          nextMap.set(id, clip);
+          continue;
+        }
+
+        const clipStart = clip.startOnTimeline;
+        const clipEnd = clipStart + Math.max(0, clip.duration);
+        const speed = Number.isFinite(clip.speed) && (clip.speed ?? 1) > 0 ? (clip.speed ?? 1) : 1;
+
+        if (clipEnd <= rangeStart + 1e-6) {
+          nextMap.set(id, clip);
+          continue;
+        }
+
+        if (clipStart >= rangeEnd - 1e-6) {
+          totalAffected += 1;
+          nextMap.set(id, {
+            ...cloneSingleClip(clip),
+            startOnTimeline: Math.max(0, round3(clipStart - gap)),
+          });
+          continue;
+        }
+
+        totalAffected += 1;
+
+        if (clipStart >= rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+          removedIds.add(id);
+          continue;
+        }
+
+        if (clipStart < rangeStart - 1e-6 && clipEnd > rangeEnd + 1e-6) {
+          const leftDur = round3(rangeStart - clipStart);
+          const rightDur = round3(clipEnd - rangeEnd);
+          const leftClip: Clip = {
+            ...cloneSingleClip(clip),
+            duration: leftDur,
+            trimEnd: round3(clip.trimStart + leftDur * speed),
+          };
+          const rightId = genId();
+          const rightClip: Clip = {
+            ...cloneSingleClip(clip),
+            id: rightId,
+            startOnTimeline: round3(rangeStart),
+            trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+            duration: rightDur,
+          };
+          nextMap.set(id, leftClip);
+          nextMap.set(rightId, rightClip);
+          continue;
+        }
+
+        if (clipStart < rangeStart - 1e-6 && clipEnd <= rangeEnd + 1e-6) {
+          const leftDur = round3(rangeStart - clipStart);
+          nextMap.set(id, {
+            ...cloneSingleClip(clip),
+            duration: leftDur,
+            trimEnd: round3(clip.trimStart + leftDur * speed),
+          });
+          continue;
+        }
+
+        const rightDur = round3(clipEnd - rangeEnd);
+        nextMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: round3(rangeStart),
+          trimStart: round3(clip.trimStart + (rangeEnd - clipStart) * speed),
+          duration: rightDur,
+        });
+      }
+      workingMap = nextMap;
+    }
+
+    if (totalAffected === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Apply transcript deletions');
+    const nextClips = Object.fromEntries(workingMap);
+    const nextSelection = s.selection.filter((id) => !removedIds.has(id) && workingMap.has(id));
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      selection: nextSelection,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${mergedRanges.length} transcript ${mergedRanges.length === 1 ? 'deletion' : 'deletions'} across ${totalAffected} ${totalAffected === 1 ? 'clip' : 'clips'}`,
+    });
+    return totalAffected;
+  },
+
+  applyClipSpeedRamp: (clipId, points, presetId) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const normalized = normalizeSpeedRampPoints(points);
+    if (normalized.length === 0) return false;
+
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const currentSpeed = clampClipSpeed(clip.speed);
+    const trimmedSpan = clip.trimEnd - clip.trimStart;
+    const sourceDur =
+      Number.isFinite(trimmedSpan) && trimmedSpan > 0
+        ? trimmedSpan
+        : Math.max(0.1, clip.duration * currentSpeed);
+
+    const retimed = computeRetimedDuration(sourceDur, normalized);
+    const nextDuration = Math.max(0.1, round3(retimed > 0 ? retimed : clip.duration));
+    const effectiveSpeed = Number(clampClipSpeed(sourceDur / nextDuration).toFixed(3));
+
+    const label = presetId ? `Apply speed ramp (${presetId})` : 'Apply speed ramp';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      speed: effectiveSpeed,
+      duration: nextDuration,
+      speedRamp: {
+        ...(presetId ? { presetId } : {}),
+        points: normalized.map((pt) => ({ ...pt })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+    const nextDurationTotal = Math.max(
+      10,
+      round3(
+        Object.values(nextClips).reduce(
+          (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+          0,
+        ),
+      ),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: nextDurationTotal,
+      hasUnsavedChanges: true,
+      liveAnnouncement: presetId
+        ? `Applied ${presetId} speed ramp to ${clip.label || 'clip'}`
+        : `Applied speed ramp (${normalized.length} ${normalized.length === 1 ? 'point' : 'points'}) to ${clip.label || 'clip'}`,
+    });
+    return true;
+  },
+
+  applyMotionTrackKeyframes: (clipId, trackPoints, frameWidth, frameHeight) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return 0;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return 0;
+
+    const generated = convertMotionTrackToKeyframes(trackPoints, frameWidth, frameHeight);
+    const count = generated.positionX.length;
+    if (count === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Apply motion track keyframes');
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      motionTrackKeyframes: {
+        positionX: generated.positionX.map((kf) => ({ ...kf })),
+        positionY: generated.positionY.map((kf) => ({ ...kf })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${count} motion track ${count === 1 ? 'keyframe' : 'keyframes'} to ${clip.label || 'clip'}`,
+    });
+    return count;
+  },
+
+  setClipChromaKey: (clipId, config) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const clamp01 = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
+
+    const nextChromaKey: ChromaKeyConfig | undefined = config
+      ? {
+          enabled: Boolean(config.enabled),
+          keyColorHex:
+            typeof config.keyColorHex === 'string' && config.keyColorHex.trim()
+              ? config.keyColorHex.trim()
+              : '#00b140',
+          similarity: clamp01(config.similarity, 0.38),
+          smoothness: clamp01(config.smoothness, 0.12),
+          spillSuppression: clamp01(config.spillSuppression, 0.65),
+          edgeFeather: clamp01(config.edgeFeather, 0.08),
+        }
+      : undefined;
+
+    const label = nextChromaKey ? 'Apply chroma key' : 'Clear chroma key';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      chromaKey: nextChromaKey,
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: nextChromaKey
+        ? `Applied chroma key (${nextChromaKey.keyColorHex}) to ${clip.label || 'clip'}`
+        : `Cleared chroma key on ${clip.label || 'clip'}`,
+    });
+    return true;
+  },
+
+  setClipShapeMask: (clipId, config) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return false;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return false;
+
+    const clamp01 = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
+    const clampRadius = (v: number, fallback: number) =>
+      Number.isFinite(v) ? Math.max(0.001, Math.min(2, v)) : fallback;
+
+    const nextShapeMask: ShapeMaskConfig | undefined = config
+      ? {
+          shape: config.shape,
+          centerX: clamp01(config.centerX, 0.5),
+          centerY: clamp01(config.centerY, 0.5),
+          radiusX: clampRadius(config.radiusX, 0.35),
+          radiusY: clampRadius(config.radiusY, 0.35),
+          feather: clamp01(config.feather, 0.05),
+          invert: Boolean(config.invert),
+        }
+      : undefined;
+
+    const label = nextShapeMask ? `Apply shape mask (${nextShapeMask.shape})` : 'Clear shape mask';
+    const historyPatch = buildHistoryState(s, label);
+
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      shapeMask: nextShapeMask,
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: nextShapeMask
+        ? `Applied ${nextShapeMask.shape} shape mask to ${clip.label || 'clip'}`
+        : `Cleared shape mask on ${clip.label || 'clip'}`,
+    });
+    return true;
+  },
+
+  setActiveSafeAreaGuide: (guide) => {
+    const nextGuide: SafeAreaGuideId | null =
+      guide && SAFE_AREA_GUIDE_PRESET_MAP.has(guide) ? guide : null;
+    const preset = nextGuide ? SAFE_AREA_GUIDE_PRESET_MAP.get(nextGuide) : undefined;
+    set({
+      activeSafeAreaGuide: nextGuide,
+      liveAnnouncement: preset
+        ? `Safe area guide set to ${preset.label}`
+        : 'Safe area guides hidden',
+    });
+  },
+
+  cycleSafeAreaGuide: () => {
+    const current = get().activeSafeAreaGuide;
+    let nextGuide: SafeAreaGuideId | null;
+    if (current === null) {
+      nextGuide = SAFE_AREA_GUIDE_PRESETS[0]?.id ?? null;
+    } else {
+      const idx = SAFE_AREA_GUIDE_PRESETS.findIndex((p) => p.id === current);
+      if (idx === -1 || idx + 1 >= SAFE_AREA_GUIDE_PRESETS.length) {
+        nextGuide = null;
+      } else {
+        nextGuide = SAFE_AREA_GUIDE_PRESETS[idx + 1].id;
+      }
+    }
+    const preset = nextGuide ? SAFE_AREA_GUIDE_PRESET_MAP.get(nextGuide) : undefined;
+    set({
+      activeSafeAreaGuide: nextGuide,
+      liveAnnouncement: preset
+        ? `Safe area guide set to ${preset.label}`
+        : 'Safe area guides hidden',
+    });
+    return nextGuide;
+  },
+
+  applySmartReframeToClip: (clipId, targetAspect, samples) => {
+    const s = get();
+    const clipsMap = new Map<string, Clip>(Object.entries(s.clips));
+    const clip = clipsMap.get(clipId);
+    if (!clip) return 0;
+
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) return 0;
+
+    const preset = SMART_REFRAME_PRESET_MAP.get(targetAspect);
+    if (!preset) return 0;
+
+    const media = clip.sourceFileId
+      ? s.mediaFiles.find((m) => m.id === clip.sourceFileId)
+      : undefined;
+    const sourceWidth =
+      typeof media?.width === 'number' && Number.isFinite(media.width) && media.width > 0
+        ? media.width
+        : 1920;
+    const sourceHeight =
+      typeof media?.height === 'number' && Number.isFinite(media.height) && media.height > 0
+        ? media.height
+        : 1080;
+
+    const clipSpan = clip.duration > 0 ? clip.duration : 4;
+    const effectiveSamples: ReframeSubjectSample[] =
+      Array.isArray(samples) && samples.length > 0
+        ? samples
+        : [
+            { timeSeconds: 0, focusX: 0.5, focusY: 0.5, confidence: 1 },
+            { timeSeconds: Number((clipSpan * 0.5).toFixed(3)), focusX: 0.5, focusY: 0.5, confidence: 1 },
+            { timeSeconds: Number(clipSpan.toFixed(3)), focusX: 0.5, focusY: 0.5, confidence: 1 },
+          ];
+
+    const generated = generateReframePanKeyframes(
+      effectiveSamples,
+      sourceWidth,
+      sourceHeight,
+      targetAspect,
+      preset.defaultSmoothing,
+    );
+    const count = generated.positionX.length;
+    if (count === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, `Smart reframe ${targetAspect}`);
+    const updatedClip: Clip = {
+      ...cloneSingleClip(clip),
+      smartReframeKeyframes: {
+        targetAspect: generated.targetAspect,
+        positionX: generated.positionX.map((kf) => ({ ...kf })),
+        positionY: generated.positionY.map((kf) => ({ ...kf })),
+        scale: generated.scale.map((kf) => ({ ...kf })),
+      },
+    };
+    clipsMap.set(clipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${targetAspect} smart reframe (${count} ${count === 1 ? 'keyframe' : 'keyframes'}) to ${clip.label || 'clip'}`,
+    });
+    return count;
+  },
+
+  insertGapOrRippleShift: (atTime, duration) => {
+    const s = get();
+    if (!Number.isFinite(atTime) || !Number.isFinite(duration) || duration <= 1e-6) {
+      return 0;
+    }
+    const pivot = Math.max(0, atTime);
+    const shift = Math.round(duration * 1000) / 1000;
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const nextClipMap = new Map<string, Clip>();
+    let shiftedCount = 0;
+
+    for (const [id, clip] of Object.entries(s.clips)) {
+      if (!lockedTrackIds.has(clip.trackId) && clip.startOnTimeline >= pivot - 1e-6) {
+        shiftedCount += 1;
+        nextClipMap.set(id, {
+          ...cloneSingleClip(clip),
+          startOnTimeline: round3(clip.startOnTimeline + shift),
+        });
+      } else {
+        nextClipMap.set(id, clip);
+      }
+    }
+
+    if (shiftedCount === 0) return 0;
+
+    const historyPatch = buildHistoryState(s, 'Insert gap');
+    const nextClips = Object.fromEntries(nextClipMap);
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      duration: round3(nextDuration),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Inserted ${shift}s gap at ${formatChapterTimestamp(pivot)} (shifted ${shiftedCount} ${shiftedCount === 1 ? 'clip' : 'clips'})`,
+    });
+    return shiftedCount;
+  },
+
+  setActiveTool: (tool) => {
+    if (!VALID_EDITOR_TOOL_MODE_SET.has(tool)) return;
+    const prev = get().activeTool;
+    if (prev === tool) return;
+    set({
+      activeTool: tool,
+      liveAnnouncement: `Active tool: ${tool}`,
+    });
+  },
+
+  setSkimmerTime: (time) => {
+    if (time === null) {
+      if (get().skimmerTime !== null) {
+        set({ skimmerTime: null });
+      }
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const clamped = Math.max(0, Number(time.toFixed(4)));
+    if (get().skimmerTime !== clamped) {
+      set({ skimmerTime: clamped });
+    }
+  },
+
+  toggleSkimmer: () => {
+    const next = !get().skimmerEnabled;
+    set({
+      skimmerEnabled: next,
+      skimmerTime: next ? get().skimmerTime : null,
+      liveAnnouncement: next ? 'Hover skimmer enabled' : 'Hover skimmer disabled',
+    });
+  },
+
+  toggleProxyMode: () => {
+    const next = !get().proxyMode;
+    set({
+      proxyMode: next,
+      liveAnnouncement: next
+        ? 'Proxy playback mode enabled (exports always use original masters)'
+        : 'Original media playback mode enabled',
+    });
+  },
+
+  setProxyMode: (enabled) => {
+    const next = Boolean(enabled);
+    if (get().proxyMode === next) return;
+    set({
+      proxyMode: next,
+      liveAnnouncement: next
+        ? 'Proxy playback mode enabled (exports always use original masters)'
+        : 'Original media playback mode enabled',
+    });
+  },
+
+  slipClip: (clipId, deltaSec) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId) || !Number.isFinite(deltaSec) || deltaSec === 0) {
+      return false;
+    }
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      return false;
+    }
+    const rawSourceDuration =
+      resolveClipRawSourceDuration(clip, s.mediaFiles) ??
+      (clip.sourceDuration && Number.isFinite(clip.sourceDuration) && clip.sourceDuration > 0
+        ? clip.sourceDuration
+        : undefined);
+    if (rawSourceDuration === undefined) {
+      return false;
+    }
+    const speed = clampClipSpeed(clip.speed);
+    const currentTrimStart = Number.isFinite(clip.trimStart) ? Math.max(0, clip.trimStart) : 0;
+    const sourceSpan =
+      Number.isFinite(clip.trimEnd) && clip.trimEnd > currentTrimStart
+        ? clip.trimEnd - currentTrimStart
+        : clip.duration * speed;
+    const maxTrimStart = Math.max(0, rawSourceDuration - sourceSpan);
+    const nextTrimStart = Number(Math.max(0, Math.min(maxTrimStart, currentTrimStart + deltaSec)).toFixed(3));
+    const nextTrimEnd = Number(Math.min(rawSourceDuration, nextTrimStart + sourceSpan).toFixed(3));
+    if (Math.abs(nextTrimStart - currentTrimStart) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Slip clip');
+    const nextClips: Record<string, Clip> = {
+      ...s.clips,
+      [clipId]: {
+        ...clip,
+        trimStart: nextTrimStart,
+        trimEnd: nextTrimEnd,
+      },
+    };
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Slipped ${clip.label} source window to ${nextTrimStart.toFixed(2)}s–${nextTrimEnd.toFixed(2)}s`,
+    });
+    return true;
+  },
+
+  slideClip: (clipId, deltaSec) => {
+    const s = get();
+    if (!clipId || !Object.hasOwn(s.clips, clipId) || !Number.isFinite(deltaSec) || deltaSec === 0) {
+      return false;
+    }
+    const clip = s.clips[clipId];
+    const track = s.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      return false;
+    }
+
+    const trackClips = Object.values(s.clips)
+      .filter((c) => c.trackId === clip.trackId)
+      .sort((a, b) => a.startOnTimeline - b.startOnTimeline || a.id.localeCompare(b.id));
+    const idx = trackClips.findIndex((c) => c.id === clipId);
+    if (idx === -1) return false;
+
+    const TOUCH_EPS = 0.05;
+    const prevCandidate = idx > 0 ? trackClips[idx - 1] : undefined;
+    const nextCandidate = idx < trackClips.length - 1 ? trackClips[idx + 1] : undefined;
+    const prevTouching =
+      prevCandidate && Math.abs(prevCandidate.startOnTimeline + prevCandidate.duration - clip.startOnTimeline) <= TOUCH_EPS
+        ? prevCandidate
+        : undefined;
+    const nextTouching =
+      nextCandidate && Math.abs(nextCandidate.startOnTimeline - (clip.startOnTimeline + clip.duration)) <= TOUCH_EPS
+        ? nextCandidate
+        : undefined;
+
+    let minDelta = -clip.startOnTimeline;
+    let maxDelta = Infinity;
+
+    if (prevTouching) {
+      const prevSpeed = clampClipSpeed(prevTouching.speed);
+      minDelta = Math.max(minDelta, -(prevTouching.duration - 0.1));
+      const prevSourceDur = resolveClipRawSourceDuration(prevTouching, s.mediaFiles) ?? prevTouching.sourceDuration;
+      if (prevSourceDur && Number.isFinite(prevSourceDur) && prevSourceDur > 0) {
+        const prevTrimStart = Number.isFinite(prevTouching.trimStart) ? Math.max(0, prevTouching.trimStart) : 0;
+        const prevMaxTimelineDur = Math.max(0.1, (prevSourceDur - prevTrimStart) / prevSpeed);
+        maxDelta = Math.min(maxDelta, Math.max(0, prevMaxTimelineDur - prevTouching.duration));
+      }
+    } else if (prevCandidate) {
+      minDelta = Math.max(minDelta, prevCandidate.startOnTimeline + prevCandidate.duration - clip.startOnTimeline);
+    }
+
+    if (nextTouching) {
+      const nextSpeed = clampClipSpeed(nextTouching.speed);
+      maxDelta = Math.min(maxDelta, nextTouching.duration - 0.1);
+      const nextSourceDur = resolveClipRawSourceDuration(nextTouching, s.mediaFiles) ?? nextTouching.sourceDuration;
+      if (nextSourceDur && Number.isFinite(nextSourceDur) && nextSourceDur > 0) {
+        const nextTrimStart = Number.isFinite(nextTouching.trimStart) ? Math.max(0, nextTouching.trimStart) : 0;
+        minDelta = Math.max(minDelta, -(nextTrimStart / nextSpeed));
+      }
+    } else if (nextCandidate) {
+      maxDelta = Math.min(maxDelta, nextCandidate.startOnTimeline - (clip.startOnTimeline + clip.duration));
+    }
+
+    const effectiveDelta = Number(Math.max(minDelta, Math.min(maxDelta, deltaSec)).toFixed(3));
+    if (!Number.isFinite(effectiveDelta) || Math.abs(effectiveDelta) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Slide clip');
+    const nextClips: Record<string, Clip> = { ...s.clips };
+    nextClips[clipId] = {
+      ...clip,
+      startOnTimeline: Number(Math.max(0, clip.startOnTimeline + effectiveDelta).toFixed(3)),
+    };
+
+    if (prevTouching) {
+      const prevSpeed = clampClipSpeed(prevTouching.speed);
+      const nextPrevDur = Number(Math.max(0.1, prevTouching.duration + effectiveDelta).toFixed(3));
+      const nextPrevTrimEnd = Number(Math.max(prevTouching.trimStart + 0.01, prevTouching.trimEnd + effectiveDelta * prevSpeed).toFixed(3));
+      nextClips[prevTouching.id] = {
+        ...prevTouching,
+        duration: nextPrevDur,
+        trimEnd: nextPrevTrimEnd,
+      };
+    }
+
+    if (nextTouching) {
+      const nextSpeed = clampClipSpeed(nextTouching.speed);
+      const nextRightStart = Number(Math.max(0, nextTouching.startOnTimeline + effectiveDelta).toFixed(3));
+      const nextRightDur = Number(Math.max(0.1, nextTouching.duration - effectiveDelta).toFixed(3));
+      const nextRightTrimStart = Number(Math.max(0, nextTouching.trimStart + effectiveDelta * nextSpeed).toFixed(3));
+      nextClips[nextTouching.id] = {
+        ...nextTouching,
+        startOnTimeline: nextRightStart,
+        duration: nextRightDur,
+        trimStart: nextRightTrimStart,
+      };
+    }
+
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Slid ${clip.label} by ${effectiveDelta >= 0 ? '+' : ''}${effectiveDelta.toFixed(2)}s`,
+    });
+    return true;
+  },
+
+  rollEdit: (leftClipId, rightClipId, deltaSec) => {
+    const s = get();
+    if (
+      !leftClipId ||
+      !rightClipId ||
+      leftClipId === rightClipId ||
+      !Object.hasOwn(s.clips, leftClipId) ||
+      !Object.hasOwn(s.clips, rightClipId) ||
+      !Number.isFinite(deltaSec) ||
+      deltaSec === 0
+    ) {
+      return false;
+    }
+
+    const left = s.clips[leftClipId];
+    const right = s.clips[rightClipId];
+    if (left.trackId !== right.trackId) {
+      return false;
+    }
+    const track = s.tracks.find((t) => t.id === left.trackId);
+    if (track?.locked) {
+      return false;
+    }
+
+    const TOUCH_EPS = 0.05;
+    if (Math.abs(left.startOnTimeline + left.duration - right.startOnTimeline) > TOUCH_EPS) {
+      return false;
+    }
+
+    const leftSpeed = clampClipSpeed(left.speed);
+    const rightSpeed = clampClipSpeed(right.speed);
+
+    let minDelta = -(left.duration - 0.1);
+    let maxDelta = right.duration - 0.1;
+
+    const leftSourceDur = resolveClipRawSourceDuration(left, s.mediaFiles) ?? left.sourceDuration;
+    if (leftSourceDur && Number.isFinite(leftSourceDur) && leftSourceDur > 0) {
+      const leftTrimStart = Number.isFinite(left.trimStart) ? Math.max(0, left.trimStart) : 0;
+      const leftMaxTimelineDur = Math.max(0.1, (leftSourceDur - leftTrimStart) / leftSpeed);
+      maxDelta = Math.min(maxDelta, Math.max(0, leftMaxTimelineDur - left.duration));
+    }
+
+    const rightSourceDur = resolveClipRawSourceDuration(right, s.mediaFiles) ?? right.sourceDuration;
+    if (rightSourceDur && Number.isFinite(rightSourceDur) && rightSourceDur > 0) {
+      const rightTrimStart = Number.isFinite(right.trimStart) ? Math.max(0, right.trimStart) : 0;
+      minDelta = Math.max(minDelta, -(rightTrimStart / rightSpeed));
+    }
+
+    const effectiveDelta = Number(Math.max(minDelta, Math.min(maxDelta, deltaSec)).toFixed(3));
+    if (!Number.isFinite(effectiveDelta) || Math.abs(effectiveDelta) < 0.001) {
+      return false;
+    }
+
+    s.pushHistory('Roll edit');
+    const nextLeftDur = Number(Math.max(0.1, left.duration + effectiveDelta).toFixed(3));
+    const nextLeftTrimEnd = Number(Math.max(left.trimStart + 0.01, left.trimEnd + effectiveDelta * leftSpeed).toFixed(3));
+    const nextRightStart = Number(Math.max(0, right.startOnTimeline + effectiveDelta).toFixed(3));
+    const nextRightDur = Number(Math.max(0.1, right.duration - effectiveDelta).toFixed(3));
+    const nextRightTrimStart = Number(Math.max(0, right.trimStart + effectiveDelta * rightSpeed).toFixed(3));
+
+    const nextClips: Record<string, Clip> = {
+      ...s.clips,
+      [leftClipId]: {
+        ...left,
+        duration: nextLeftDur,
+        trimEnd: nextLeftTrimEnd,
+      },
+      [rightClipId]: {
+        ...right,
+        startOnTimeline: nextRightStart,
+        duration: nextRightDur,
+        trimStart: nextRightTrimStart,
+      },
+    };
+
+    set({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Rolled edit point between ${left.label} and ${right.label} by ${effectiveDelta >= 0 ? '+' : ''}${effectiveDelta.toFixed(2)}s`,
+    });
+    return true;
+  },
+
+  createCompoundClip: (clipIds, name) => {
+    const s = get();
+    const rawIds = clipIds && clipIds.length > 0 ? clipIds : s.selection;
+    const lockedTrackIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+    const trackOrder = new Map(s.tracks.map((t, idx) => [t.id, idx]));
+
+    const seen = new Set<string>();
+    const targetClips: Clip[] = [];
+    for (const id of rawIds) {
+      if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+      seen.add(id);
+      const clip = s.clips[id];
+      if (lockedTrackIds.has(clip.trackId)) continue;
+      targetClips.push(clip);
+    }
+
+    if (targetClips.length < 2) {
+      return null;
+    }
+
+    targetClips.sort(
+      (a, b) =>
+        a.startOnTimeline - b.startOnTimeline ||
+        (trackOrder.get(a.trackId) ?? 0) - (trackOrder.get(b.trackId) ?? 0) ||
+        a.id.localeCompare(b.id),
+    );
+
+    const earliest = targetClips[0];
+    const minStart = Number(
+      Math.min(...targetClips.map((c) => Math.max(0, c.startOnTimeline))).toFixed(3),
+    );
+    const maxEnd = Number(
+      Math.max(...targetClips.map((c) => Math.max(0, c.startOnTimeline) + Math.max(0.1, c.duration))).toFixed(3),
+    );
+    const compoundDuration = Number(Math.max(0.1, maxEnd - minStart).toFixed(3));
+    const compoundId = genId();
+    const existingCount = Object.keys(s.compoundClips).length;
+    const compoundName = name?.trim() || `Compound Clip ${existingCount + 1}`;
+
+    const normalizedChildren: Clip[] = targetClips.map((c) => ({
+      ...cloneSingleClip(c),
+      startOnTimeline: Number(Math.max(0, c.startOnTimeline - minStart).toFixed(3)),
+    }));
+
+    const compoundDef: CompoundClipDefinition = {
+      id: compoundId,
+      name: compoundName,
+      duration: compoundDuration,
+      childClips: normalizedChildren,
+      createdAt: Date.now(),
+    };
+
+    const compoundClip: Clip = {
+      id: compoundId,
+      trackId: earliest.trackId,
+      type: earliest.type ?? 'video',
+      sourceFileId: earliest.sourceFileId,
+      sourceFileName: compoundName,
+      startOnTimeline: minStart,
+      trimStart: 0,
+      trimEnd: compoundDuration,
+      duration: compoundDuration,
+      sourceDuration: compoundDuration,
+      filters: [],
+      color: getNextClipColor(),
+      colorLabel: 'violet',
+      label: compoundName,
+      opacity: 1,
+      volume: 1,
+      speed: 1,
+      fadeIn: 0,
+      fadeOut: 0,
+      isCompound: true,
+      compoundClipId: compoundId,
+    };
+
+    const historyPatch = buildHistoryState(s, 'Create compound clip');
+    const removeSet = new Set(targetClips.map((c) => c.id));
+    const nextClips: Record<string, Clip> = {};
+    for (const [id, c] of Object.entries(s.clips)) {
+      if (!removeSet.has(id)) {
+        nextClips[id] = c;
+      }
+    }
+    nextClips[compoundId] = compoundClip;
+
+    const nextCompoundClips: Record<string, CompoundClipDefinition> = {
+      ...s.compoundClips,
+      [compoundId]: compoundDef,
+    };
+
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      compoundClips: nextCompoundClips,
+      selection: [compoundId],
+      duration: Number(nextDuration.toFixed(3)),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Created compound clip "${compoundName}" from ${targetClips.length} clips`,
+    });
+    return compoundId;
+  },
+
+  breakApartCompoundClip: (compoundClipId) => {
+    const s = get();
+    if (!Object.hasOwn(s.clips, compoundClipId)) {
+      return 0;
+    }
+    const compoundClip = s.clips[compoundClipId];
+    if (!compoundClip.isCompound) {
+      return 0;
+    }
+    const defId = compoundClip.compoundClipId ?? compoundClip.id;
+    if (!Object.hasOwn(s.compoundClips, defId)) {
+      return 0;
+    }
+    const def = s.compoundClips[defId];
+    if (!def.childClips.length) {
+      return 0;
+    }
+
+    const trackMap = new Map(s.tracks.map((t) => [t.id, t]));
+    const hostTrack = trackMap.get(compoundClip.trackId);
+    if (hostTrack?.locked) {
+      return 0;
+    }
+    for (const child of def.childClips) {
+      const childTrack = trackMap.get(child.trackId);
+      if (childTrack?.locked) {
+        return 0;
+      }
+    }
+
+    const historyPatch = buildHistoryState(s, 'Break apart compound clip');
+    const nextClips: Record<string, Clip> = {};
+    for (const [id, c] of Object.entries(s.clips)) {
+      if (id !== compoundClipId) {
+        nextClips[id] = c;
+      }
+    }
+
+    const restoredIds: string[] = [];
+    for (const child of def.childClips) {
+      const restoredId = Object.hasOwn(nextClips, child.id) ? genId() : child.id;
+      const targetTrackId = trackMap.has(child.trackId) ? child.trackId : compoundClip.trackId;
+      const shiftedStart = Number(
+        Math.max(0, compoundClip.startOnTimeline + child.startOnTimeline).toFixed(3),
+      );
+      nextClips[restoredId] = {
+        ...cloneSingleClip(child),
+        id: restoredId,
+        trackId: targetTrackId,
+        startOnTimeline: shiftedStart,
+      };
+      restoredIds.push(restoredId);
+    }
+
+    const stillReferenced = Object.values(nextClips).some(
+      (c) => c.isCompound && (c.compoundClipId ?? c.id) === defId,
+    );
+    const nextCompoundClips: Record<string, CompoundClipDefinition> = {};
+    for (const [id, entry] of Object.entries(s.compoundClips)) {
+      if (id !== defId || stillReferenced) {
+        nextCompoundClips[id] = entry;
+      }
+    }
+
+    const nextDuration = Math.max(
+      60,
+      Object.values(nextClips).reduce((max, c) => Math.max(max, c.startOnTimeline + c.duration), 0),
+    );
+
+    set({
+      ...(historyPatch ?? {}),
+      clips: nextClips,
+      compoundClips: nextCompoundClips,
+      selection: restoredIds,
+      duration: Number(nextDuration.toFixed(3)),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Broke apart compound clip "${def.name}" into ${restoredIds.length} clips`,
+    });
+    return restoredIds.length;
+  },
+
+  setTrackAudioDsp: (trackId, patch) => {
+    const s = get();
+    const track = s.tracks.find((t) => t.id === trackId);
+    if (!track || track.locked) {
+      return false;
+    }
+    const current = getTrackAudioDspConfig(s.trackAudioDsp, trackId);
+    const nextConfig = normalizeTrackAudioDspConfig({
+      ...current,
+      ...patch,
+      presetId: patch.presetId ?? 'custom',
+    });
+    const historyPatch = buildHistoryState(s, `Update audio DSP on ${track.label}`);
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, trackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Updated audio DSP on ${track.label}`,
+    });
+    return true;
+  },
+
+  applyTrackAudioPreset: (trackId, presetId) => {
+    const s = get();
+    const track = s.tracks.find((t) => t.id === trackId);
+    if (!track || track.locked) {
+      return false;
+    }
+    const preset = AUDIO_DSP_PRESET_MAP.get(presetId);
+    if (!preset) {
+      return false;
+    }
+    const nextConfig = getAudioDspPresetConfig(preset.id);
+    const historyPatch = buildHistoryState(s, `Apply ${preset.label} preset to ${track.label}`);
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, trackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Applied ${preset.label} DSP preset to ${track.label}`,
+    });
+    return true;
+  },
+
+  autoDuckMusicUnderDialogue: (dialogueTrackId, musicTrackId, duckDepthDb = -12) => {
+    const s = get();
+    if (!dialogueTrackId || !musicTrackId || dialogueTrackId === musicTrackId) {
+      return false;
+    }
+    const dialogueTrack = s.tracks.find((t) => t.id === dialogueTrackId);
+    const musicTrack = s.tracks.find((t) => t.id === musicTrackId);
+    if (!dialogueTrack || !musicTrack || musicTrack.locked) {
+      return false;
+    }
+    const safeDepthDb = Number.isFinite(duckDepthDb)
+      ? Math.max(-36, Math.min(0, -Math.abs(duckDepthDb)))
+      : -12;
+    const current = getTrackAudioDspConfig(s.trackAudioDsp, musicTrackId);
+    const nextConfig = normalizeTrackAudioDspConfig({
+      ...current,
+      bypass: false,
+      autoDuckEnabled: true,
+      autoDuckDepthDb: safeDepthDb,
+      duckSourceTrackId: dialogueTrackId,
+      lastAutoDuckedAt: Date.now(),
+    });
+    const historyPatch = buildHistoryState(
+      s,
+      `Auto-duck ${musicTrack.label} under ${dialogueTrack.label}`,
+    );
+    set({
+      ...(historyPatch ?? {}),
+      trackAudioDsp: withTrackAudioDspEntry(s.trackAudioDsp, musicTrackId, nextConfig),
+      hasUnsavedChanges: true,
+      liveAnnouncement: `Auto-ducked ${musicTrack.label} (${safeDepthDb} dB) under ${dialogueTrack.label}`,
+    });
+    return true;
+  },
+
   setLastSavedAt: (ts) => set({ lastSavedAt: ts }),
   hydrateProject: (data, mediaFiles, projectId) => {
     if (typeof URL.revokeObjectURL === 'function') {
       for (const file of get().mediaFiles) {
         if (file.url.startsWith('blob:')) {
           URL.revokeObjectURL(file.url);
+        }
+        if (file.proxyUrl?.startsWith('blob:')) {
+          URL.revokeObjectURL(file.proxyUrl);
         }
       }
     }
@@ -6205,6 +8039,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       fps: data.fps || 30,
       tracks: data.tracks.length > 0 ? data.tracks : defaultTracks(),
       clips: data.clips || {},
+      compoundClips: data.compoundClips ? cloneCompoundClips(data.compoundClips) : {},
+      trackAudioDsp: data.trackAudioDsp ? cloneTrackAudioDsp(data.trackAudioDsp) : {},
       duration: hydratedDuration,
       playhead: typeof data.playhead === 'number' ? data.playhead : 0,
       zoom: typeof data.zoom === 'number' ? data.zoom : 80,
@@ -6233,6 +8069,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         if (file.url.startsWith('blob:')) {
           URL.revokeObjectURL(file.url);
         }
+        if (file.proxyUrl?.startsWith('blob:')) {
+          URL.revokeObjectURL(file.proxyUrl);
+        }
       }
     }
     const targetId = nextProjectId ?? get().activeProjectId ?? get().projectId;
@@ -6245,6 +8084,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       mediaFiles: [],
       tracks: defaultTracks(),
       clips: {},
+      compoundClips: {},
+      trackAudioDsp: {},
       playhead: 0,
       zoom: 80,
       duration: 60,
@@ -6258,6 +8099,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       beatMarkers: [],
       bpm: 0,
       rippleMode: false,
+      activeTool: 'select',
+      skimmerTime: null,
+      skimmerEnabled: true,
+      proxyMode: false,
+      activeMulticamAngle: 0,
+      gangSyncEnabled: false,
+      activeSafeAreaGuide: get().activeSafeAreaGuide,
       chapters: [],
       inPoint: null,
       outPoint: null,

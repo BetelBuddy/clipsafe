@@ -1,0 +1,73 @@
+{
+  "path": "/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+  "routeType": "guides",
+  "slug": "color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 3-Way Color Wheels in Editor",
+  "secondaryCtaPath": "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+  "secondaryCtaLabel": "Read HSL Skin-Tone Qualifier Guide",
+  "title": "3-Way Color Wheels (Lift, Gamma, Gain) Video Grading in Browser | ClipSafe",
+  "description": "Balance shadows (Lift), midtones (Gamma), highlights (Gain), and white balance Temperature/Tint privately in your browser using ClipSafe's 3-Way Color Wheels and live Rec.709 Video Scopes—zero uploads.",
+  "h1": "Color Grade Video With 3-Way Lift, Gamma, and Gain Wheels Privately in Your Browser",
+  "subtitle": "Shape shadow depth, midtone warmth, and highlight roll-off alongside live Waveform, RGB Parade, Histogram, and Vectorscope scopes in ClipSafe's browser NLE.",
+  "directAnswer": "Open your footage in ClipSafe's browser Video Editor (/editor), expand the lazy Video Scopes panel, and open the 3-Way Wheels & HSL Qualifier section. Pick a curated starting preset—Neutral Rec.709, Teal & Orange Cinema, Warm Skin-Tone Qualifier, or Crisp Documentary Broadcast—then fine-tune Lift (shadows), Gamma (midtones), Gain (highlights), and Temperature/Tint white balance while watching the live Rec.709 Waveform, RGB Parade, and Vectorscope—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Flat, Unbalanced, or Mixed-Lighting Video Footage on Timeline",
+  "targetFormat": "Rec.709 Balanced & Cinematically Graded Video With 3-Way Lift/Gamma/Gain Control (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Tonal Range Separation",
+      "from": "Global brightness and contrast sliders that crush blacks or blow out highlights simultaneously",
+      "to": "Independent Lift (shadows), Gamma (midtones), and Gain (highlights) luma & RGB balance wheels"
+    },
+    {
+      "aspect": "Live Broadcast Scope Verification",
+      "from": "Guessing exposure and color cast by eye on an uncalibrated laptop display",
+      "to": "Real-time Rec.709 Luma Waveform, RGB Parade, Histogram, and Vectorscope paired with Before/After split"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte camera masters to cloud editors or installing paid desktop suites",
+      "to": "Instant, zero-upload local grading in your browser with deterministic Rec.709 math and one-click Reset"
+    }
+  ],
+  "pitfalls": [
+    "Always balance white balance (Temperature and Tint) before pushing Lift and Gain saturation so mixed tungsten/daylight casts do not pollute shadows.",
+    "Watch the Blacks % and Highlights % clipping readout in Video Scopes—keep crushed blacks and clipped highlights below 5% for clean broadcast delivery.",
+    "Use subtle Lift adjustments (-0.06 to +0.06) to anchor shadows without introducing noisy lifted blacks on 8-bit H.264 footage."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes in the ClipSafe Editor",
+      "text": "Load your MP4, MOV, or WebM clip in /editor and click Scopes in the Studio monitor toolbar to open the lazy-loaded Video Scopes and 3-Way Color Wheels panel."
+    },
+    {
+      "name": "Choose a curated 3-Way Color Wheel preset",
+      "text": "Select Neutral Rec.709, Teal & Orange, Warm Skin, or Crisp Doc as your grading baseline and toggle Before / After Split to compare against the original frame."
+    },
+    {
+      "name": "Fine-tune Lift, Gamma, Gain, and White Balance",
+      "text": "Adjust the Lift, Gamma, Gain, Temp, and Tint controls while monitoring the RGB Parade and Waveform until shadows sit cleanly above 0 IRE and highlights stay below 100 IRE."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Lift, Gamma, and Gain in 3-way color grading?",
+      "answer": "Lift controls shadow levels and dark-end color balance, Gamma shapes midtone brightness and skin-tone warmth, and Gain scales highlights and white point without muddying shadows."
+    },
+    {
+      "question": "Does ClipSafe's 3-way color grading upload my raw video files?",
+      "answer": "No. All 3-way Lift/Gamma/Gain calculations, live CSS preview filters, video scopes, and final exports run 100% locally in your browser."
+    },
+    {
+      "question": "Can I reset my 3-way color wheel changes back to Rec.709 neutral?",
+      "answer": "Yes. Click Reset in the 3-Way Wheels & HSL Qualifier header at any time to return all wheels, white balance, and qualifier controls to Neutral Rec.709."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+    "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+    "/guides/grade-video-with-3d-cube-lut-waveform-vectorscope-lufs-browser"
+  ]
+}

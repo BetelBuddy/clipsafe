@@ -1,0 +1,73 @@
+{
+  "path": "/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser",
+  "routeType": "guides",
+  "slug": "style-caption-outline-and-drop-shadow-for-readable-subtitles-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-outline",
+  "ctaLabel": "Open Caption Outline Tool",
+  "secondaryCtaPath": "/app/caption-shadow",
+  "secondaryCtaLabel": "Open Caption Shadow Tool",
+  "title": "Style Caption Outline & Drop Shadow for Readable Subtitles in Browser | ClipSafe",
+  "description": "Make burned-in subtitles razor-sharp over bright or busy video backgrounds with curated 1-click Caption Outline (YouTube Bold, Shorts Impact, Broadcast Clean) and Caption Shadow (Cinema Soft Drop, Deep Dramatic) presets—zero uploads.",
+  "h1": "Style Caption Outlines and Drop Shadows for Readable Subtitles Privately in Your Browser",
+  "subtitle": "Guarantee high-contrast legibility on YouTube, TikTok, Reels, and broadcast exports using curated 1-click outline and drop-shadow subtitle presets rendered locally via FFmpeg.wasm.",
+  "directAnswer": "Open ClipSafe's Caption Outline Tool (/app/caption-outline) or Caption Shadow Tool (/app/caption-shadow), drop your local video file, and pick a curated one-click preset—such as YouTube Bold, Shorts Impact, Broadcast Clean, Cinema Soft Drop, or Deep Dramatic. Verify the live anchor, font size, outline/shadow offset, and CRF status readout, then export your high-contrast burned-in caption locally with zero uploads.",
+  "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing High-Contrast Burned-In Captions",
+  "targetFormat": "MP4 Video With Crisp Outlined or Drop-Shadowed Subtitles (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bright Background Legibility",
+      "from": "Plain white subtitle text disappearing over bright skies, white slides, or high-key studio footage",
+      "to": "Thick high-contrast black outline (YouTube Bold / Shorts Impact) or soft offset drop shadow (Cinema Soft Drop) keeping every glyph readable"
+    },
+    {
+      "aspect": "Styling Speed",
+      "from": "Hand-tuning FFmpeg drawtext borderw, shadowx, shadowy, and fontcolor expressions via trial and error",
+      "to": "Four curated 1-click aria-pressed presets per tool with instant live anchor, font, stroke/shadow, and CRF status readouts"
+    },
+    {
+      "aspect": "Privacy & Quality",
+      "from": "Uploading unreleased client or creator videos to cloud caption editors with watermarked free tiers",
+      "to": "100% browser-local FFmpeg.wasm rendering with lossless-grade CRF control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid overly thin 1px outlines on vertical 1080x1920 Shorts—use Shorts Impact (thick dark border + high-contrast yellow or white text) for mobile legibility.",
+    "Use Cinema Soft Drop or Subtle Broadcast shadow when you want film-style subtitles without a heavy cartoon stroke.",
+    "Keep bottom captions above the lower 15% safe area so TikTok, Reels, and YouTube Shorts UI buttons do not cover your text."
+  ],
+  "howTo": [
+    {
+      "name": "Open Caption Outline or Caption Shadow in ClipSafe",
+      "text": "Navigate to /app/caption-outline for bordered subtitles or /app/caption-shadow for offset drop-shadow subtitles and load your local video."
+    },
+    {
+      "name": "Pick a curated 1-click readability preset",
+      "text": "Select YouTube Bold, Shorts Impact, Broadcast Clean, or Subtle Thin Edge (or Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, Retro Offset Left) and enter your caption text."
+    },
+    {
+      "name": "Render locally with FFmpeg.wasm",
+      "text": "Check the live status summary for anchor position, font size, border/shadow parameters, and CRF quality, then export your finished MP4 locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use a caption outline versus a drop shadow?",
+      "answer": "Use a bold caption outline for fast-paced social clips (Shorts, TikTok, Reels) with constantly changing bright and dark backgrounds. Use a drop shadow for documentaries, cinema trailers, and clean corporate presentations."
+    },
+    {
+      "question": "Can I customize the font size, color, and position after clicking a preset?",
+      "answer": "Yes. Each preset sets sensible defaults for font size, colors, stroke width or shadow offset, anchor placement, and CRF, and you can fine-tune any control before exporting."
+    },
+    {
+      "question": "Does ClipSafe upload my video when burning in caption outlines or shadows?",
+      "answer": "Never. All video decoding, drawtext rendering, and H.264/MP4 encoding happen locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-outline",
+    "/app/caption-shadow",
+    "/guides/add-animated-video-progress-bar-and-caption-fade-in-browser",
+    "/guides/validate-and-auto-fix-srt-vtt-subtitle-timing-browser-privately"
+  ]
+}

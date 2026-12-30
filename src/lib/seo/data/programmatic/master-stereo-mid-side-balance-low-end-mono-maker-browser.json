@@ -1,0 +1,73 @@
+{
+  "path": "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser",
+  "routeType": "guides",
+  "slug": "master-stereo-mid-side-balance-low-end-mono-maker-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Imager & Mono-Maker in Editor",
+  "secondaryCtaPath": "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+  "secondaryCtaLabel": "Read Haas Widening & Auto-Pan Guide",
+  "title": "Master Stereo Mid/Side Balance & Low-End Mono-Maker in Browser | ClipSafe",
+  "description": "Control center-channel dialogue focus, expand upper stereo width with independent Mid/Side gain, and collapse sub-bass below 110–180 Hz to phase-safe mono—100% locally in your browser.",
+  "h1": "Master Stereo Mid/Side Balance and Low-End Mono-Maker Privately in Your Browser",
+  "subtitle": "Anchor club and cinema bass cleanly to mono with a 24 dB/oct Side high-pass crossover while sculpting Mid/Side width and monitoring Pearson phase correlation inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Cinema Wide Master, Club Mono Bass, or Podcast Center Focus—or dial Side Gain (dB) and Mono-Maker (Hz)—to balance Mid/Side stereo width and guarantee mono-compatible bass 100% locally in your browser.",
+  "sourceFormat": "Wide Stereo Music Beds, Podcast Interviews, Cinema Soundtracks, or Phase-Heavy Video Mixes",
+  "targetFormat": "Phase-Safe, Mono-Compatible Mastered Audio With Tight Low-End & Controlled Stereo Width (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Sub-Bass Mono Compatibility",
+      "from": "Wide stereo bass that cancels out on phone speakers, club PA subwoofers, and broadcast mono sum checks",
+      "to": "Cascaded 24 dB/oct Butterworth Mono-Maker crossover (0–300 Hz) collapsing only low-frequency Side energy to mono"
+    },
+    {
+      "aspect": "Center Dialogue vs Ambient Width",
+      "from": "Static stereo tracks where wide room noise competes with center-panned narration or vocals",
+      "to": "Independent Mid (-12 to +12 dB) and Side (-24 to +12 dB) gain balancing with soft safety limiting"
+    },
+    {
+      "aspect": "Privacy & Workflow",
+      "from": "Exporting stems to paid desktop DAWs or uploading unreleased masters to online mastering services",
+      "to": "Zero-dependency browser mastering DSP running locally with zero uploads, accounts, or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mono-Maker between 90 Hz and 180 Hz for music and trailers; pushing up to 300 Hz can narrow warm stereo pads and guitars.",
+    "Avoid boosting Side Gain beyond +6 dB on already-wide mixes, as excessive out-of-phase Side energy drops Pearson phase correlation toward 0 or negative values.",
+    "Use Podcast Center Focus (-9 dB Side, +1.5 dB Mid, 140 Hz Mono-Maker) when dual-mic interviews drift off-center or carry stereo room ambiance."
+  ],
+  "howTo": [
+    {
+      "name": "Open Stereo Imager, Haas & Auto-Pan in Audio Mixer",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Stereo Imager, Haas & Auto-Pan section."
+    },
+    {
+      "name": "Choose a Mid/Side mastering preset",
+      "text": "Click Cinema Wide Master for wide streaming mixes, Club Mono Bass for tight 180 Hz mono sub-bass, or Podcast Center Focus to lock vocals dead center."
+    },
+    {
+      "name": "Dial Side Gain and Mono-Maker crossover",
+      "text": "Fine-tune Side Gain (dB) and Mono-Maker (Hz) while checking the live polite status readout, then export your mastered mix locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does a Low-End Mono-Maker crossover actually do to my stereo audio?",
+      "answer": "A Mono-Maker decomposes Left and Right into Mid (L+R) and Side (L-R) channels and applies a steep high-pass filter exclusively to the Side channel below your chosen cutoff (e.g., 120–180 Hz). Low frequencies sum cleanly to mono while highs stay wide."
+    },
+    {
+      "question": "How is Pearson phase correlation used during stereo mastering?",
+      "answer": "Phase correlation spans from -1 (completely inverted phase that cancels in mono) to +1 (identical mono). Healthy wide stereo masters typically sit between +0.3 and +0.9, ensuring punchy mono playback on phones and club systems."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks for Mid/Side mastering?",
+      "answer": "No. ClipSafe's Mid/Side matrix, Mono-Maker crossover, and soft safety limiter execute 100% locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+    "/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+    "/guides/widen-stereo-audio-soundstage-in-video-online-privately"
+  ]
+}

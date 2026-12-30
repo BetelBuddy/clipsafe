@@ -1,0 +1,2675 @@
+import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import {
+  AUDIO_DSP_PRESETS,
+  AUDIO_DSP_PRESET_MAP,
+  DEFAULT_TRACK_AUDIO_DSP,
+  type AudioDspPresetId,
+  type TrackAudioDspConfig,
+} from '@/lib/audioDspEngine';
+import {
+  dbToLinearGain,
+  evaluateLoudnessCompliance,
+  LOUDNESS_STANDARDS,
+  type LoudnessStandardId,
+} from '@/lib/loudnessCompliance';
+import {
+  AUDIO_STEM_BUSES,
+  buildStemExportPlan,
+  createDefaultBusMixState,
+  inferDefaultBusRole,
+  setBusMute,
+  setBusSolo,
+  type AudioBusMixState,
+  type AudioBusRole,
+} from '@/lib/audioSubmixEngine';
+import {
+  SILENCE_SENSITIVITY_PRESETS,
+  SILENCE_SENSITIVITY_PRESET_MAP,
+  detectSilenceSpans,
+  findNextSilenceBoundary,
+  type SilenceSensitivityPresetId,
+} from '@/lib/audioWaveformCache';
+import {
+  LOUDNESS_HISTORY_TARGETS,
+  analyzeMultiTrackLoudnessHistory,
+  buildLoudnessSparklineSvg,
+} from '@/lib/loudnessHistoryEngine';
+import {
+  DEFAULT_PARAMETRIC_EQ_PRESET_ID,
+  PARAMETRIC_EQ_PRESETS,
+  buildParametricEqSvgCurve,
+  getParametricEqPreset,
+  summarizeEqPreset,
+  type VoiceEqPresetId,
+} from '@/lib/parametricEqEngine';
+import {
+  DEFAULT_SPATIAL_AUDIO_PRESET_ID,
+  SPATIAL_AUDIO_PRESETS,
+  createBypassSpatialAudioConfig,
+  getSpatialAudioPreset,
+  sanitizeSpatialAudioConfig,
+  summarizeSpatialAudioConfig,
+  type SpatialAudioConfig,
+  type SpatialAudioPresetId,
+} from '@/lib/spatialAudioDsp';
+import {
+  DEFAULT_MULTIBAND_PRESET_ID,
+  MULTIBAND_PRESETS,
+  createBypassMultibandConfig,
+  getMultibandPreset,
+  sanitizeMultibandConfig,
+  summarizeMultibandConfig,
+  type MultibandDynamicsConfig,
+  type MultibandPresetId,
+} from '@/lib/multibandDynamicsEngine';
+import {
+  DEFAULT_HARMONIC_WARMTH_PRESET_ID,
+  HARMONIC_WARMTH_PRESETS,
+  createBypassHarmonicWarmthConfig,
+  getHarmonicWarmthPreset,
+  normalizeHarmonicWarmthConfig,
+  summarizeHarmonicWarmthConfig,
+  type HarmonicWarmthConfig,
+  type HarmonicWarmthPresetId,
+} from '@/lib/harmonicWarmthDsp';
+import {
+  DEFAULT_TRANSIENT_DEREVERB_PRESET_ID,
+  TRANSIENT_DEREVERB_PRESETS,
+  createBypassTransientDereverbConfig,
+  getTransientDereverbPreset,
+  normalizeTransientDereverbConfig,
+  summarizeTransientDereverbConfig,
+  type TransientDereverbConfig,
+  type TransientDereverbPresetId,
+} from '@/lib/transientDereverbDsp';
+import {
+  AUDIO_NOISE_REDUCTION_PRESETS,
+  createBypassAudioNoiseReductionConfig,
+  getAudioNoiseReductionPresetById,
+  normalizeAudioNoiseReductionConfig,
+  summarizeNoiseReductionConfig,
+  type AudioNoiseReductionConfig,
+  type AudioNoiseReductionPresetId,
+} from '@/lib/audioNoiseReductionDsp';
+import {
+  STEREO_IMAGER_PRESETS,
+  createBypassStereoImagerConfig,
+  getStereoImagerPresetById,
+  normalizeStereoImagerConfig,
+  summarizeStereoImagerConfig,
+  type StereoImagerConfig,
+  type StereoImagerPresetId,
+} from '@/lib/stereoImagerDsp';
+import {
+  STEREO_DELAY_PRESETS,
+  createBypassStereoDelayConfig,
+  getStereoDelayPresetById,
+  normalizeStereoDelayConfig,
+  summarizeStereoDelayConfig,
+  type StereoDelayConfig,
+  type StereoDelayPresetId,
+} from '@/lib/stereoDelayEchoDsp';
+import {
+  STEREO_MODULATION_PRESETS,
+  createBypassStereoModulationConfig,
+  getStereoModulationPresetById,
+  normalizeStereoModulationConfig,
+  summarizeStereoModulationConfig,
+  type StereoModulationConfig,
+} from '@/lib/stereoModulationDsp';
+import { useEditorStore } from '@/stores/editorStore';
+import { cn } from '@/lib/utils';
+
+export interface AudioMixerPanelProps {
+  /** Optional explicit initial track ID to focus. */
+  initialTrackId?: string;
+  /** Optional close handler for docked workspace views. */
+  onClose?: () => void;
+  className?: string;
+}
+
+function formatDb(value: number): string {
+  const rounded = Number(value.toFixed(1));
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)} dB`;
+}
+
+export function AudioMixerPanel({
+  initialTrackId,
+  onClose,
+  className,
+}: AudioMixerPanelProps) {
+  const {
+    tracks,
+    clips,
+    trackAudioDsp,
+    setTrackAudioDsp,
+    applyTrackAudioPreset,
+    autoDuckMusicUnderDialogue,
+    setTrackVolume,
+    toggleTrackMute,
+    toggleTrackSolo,
+  } = useEditorStore(
+    useShallow((s) => ({
+      tracks: s.tracks,
+      clips: s.clips,
+      trackAudioDsp: s.trackAudioDsp,
+      setTrackAudioDsp: s.setTrackAudioDsp,
+      applyTrackAudioPreset: s.applyTrackAudioPreset,
+      autoDuckMusicUnderDialogue: s.autoDuckMusicUnderDialogue,
+      setTrackVolume: s.setTrackVolume,
+      toggleTrackMute: s.toggleTrackMute,
+      toggleTrackSolo: s.toggleTrackSolo,
+    })),
+  );
+
+  // Audio-capable channel strips (audio + video tracks; fallback to all tracks if needed)
+  const mixerTracks = useMemo(() => {
+    const audioCapable = tracks.filter((t) => t.type === 'audio' || t.type === 'video');
+    return audioCapable.length > 0 ? audioCapable : tracks;
+  }, [tracks]);
+
+  const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
+    if (initialTrackId) return initialTrackId;
+    const firstAudio = mixerTracks.find((t) => t.type === 'audio');
+    return firstAudio?.id ?? mixerTracks[0]?.id ?? '';
+  });
+
+  const activeTrack = useMemo(() => {
+    const found = mixerTracks.find((t) => t.id === selectedTrackId);
+    if (found) return found;
+    return mixerTracks.find((t) => t.type === 'audio') ?? mixerTracks[0] ?? null;
+  }, [mixerTracks, selectedTrackId]);
+
+  const dspMap = useMemo(
+    () => new Map<string, TrackAudioDspConfig>(Object.entries(trackAudioDsp)),
+    [trackAudioDsp],
+  );
+
+  const activeConfig: TrackAudioDspConfig = useMemo(() => {
+    if (!activeTrack) return { ...DEFAULT_TRACK_AUDIO_DSP };
+    return dspMap.get(activeTrack.id) ?? { ...DEFAULT_TRACK_AUDIO_DSP };
+  }, [activeTrack, dspMap]);
+
+  // Pick a sensible dialogue source track different from the active music track
+  const duckDialogueTrack = useMemo(() => {
+    if (!activeTrack) return null;
+    const candidates = mixerTracks.filter((t) => t.id !== activeTrack.id);
+    if (candidates.length === 0) return null;
+    return candidates.find((t) => t.type === 'video') ?? candidates[0];
+  }, [activeTrack, mixerTracks]);
+
+  const activePresetLabel = useMemo(() => {
+    const preset = AUDIO_DSP_PRESET_MAP.get(activeConfig.presetId);
+    return preset ? preset.label : 'Custom DSP';
+  }, [activeConfig.presetId]);
+
+  const [selectedStandardId, setSelectedStandardId] = useState<LoudnessStandardId>('youtube');
+  const [busMixState, setBusMixState] = useState<AudioBusMixState>(() => createDefaultBusMixState());
+  const [silencePresetId, setSilencePresetId] = useState<SilenceSensitivityPresetId>('standard');
+  const [silenceJumpNote, setSilenceJumpNote] = useState<string>('');
+  const [hotspotJumpNote, setHotspotJumpNote] = useState<string>('');
+  const [eqPresetId, setEqPresetId] = useState<VoiceEqPresetId>(DEFAULT_PARAMETRIC_EQ_PRESET_ID);
+  const [spatialExpanded, setSpatialExpanded] = useState<boolean>(true);
+  const [spatialPresetId, setSpatialPresetId] = useState<SpatialAudioPresetId | null>(
+    DEFAULT_SPATIAL_AUDIO_PRESET_ID,
+  );
+  const [spatialConfig, setSpatialConfig] = useState<SpatialAudioConfig>(() =>
+    createBypassSpatialAudioConfig(),
+  );
+
+  const spatialSummary = useMemo(
+    () => summarizeSpatialAudioConfig(spatialConfig),
+    [spatialConfig],
+  );
+
+  const handleSelectSpatialPreset = (presetId: SpatialAudioPresetId) => {
+    const preset = getSpatialAudioPreset(presetId);
+    setSpatialPresetId(preset.id);
+    setSpatialConfig(preset.config);
+  };
+
+  const handleUpdateSpatialConfig = (patch: Partial<SpatialAudioConfig>) => {
+    setSpatialPresetId(null);
+    setSpatialConfig((prev) => sanitizeSpatialAudioConfig({ ...prev, ...patch }));
+  };
+
+  const handleResetSpatialConfig = () => {
+    const preset = getSpatialAudioPreset(DEFAULT_SPATIAL_AUDIO_PRESET_ID);
+    setSpatialPresetId(preset.id);
+    setSpatialConfig(preset.config);
+  };
+
+  const [multibandExpanded, setMultibandExpanded] = useState<boolean>(true);
+  const [multibandPresetId, setMultibandPresetId] = useState<MultibandPresetId | null>(
+    DEFAULT_MULTIBAND_PRESET_ID,
+  );
+  const [multibandConfig, setMultibandConfig] = useState<MultibandDynamicsConfig>(() =>
+    createBypassMultibandConfig(),
+  );
+
+  const multibandSummary = useMemo(
+    () => summarizeMultibandConfig(multibandConfig),
+    [multibandConfig],
+  );
+
+  const handleSelectMultibandPreset = (presetId: MultibandPresetId) => {
+    const preset = getMultibandPreset(presetId);
+    setMultibandPresetId(preset.id);
+    setMultibandConfig(preset.config);
+  };
+
+  const handleUpdateMultibandConfig = (patch: Partial<MultibandDynamicsConfig>) => {
+    setMultibandPresetId(null);
+    setMultibandConfig((prev) =>
+      sanitizeMultibandConfig({ ...prev, ...patch, bypass: false }),
+    );
+  };
+
+  const handleResetMultibandConfig = () => {
+    const preset = getMultibandPreset(DEFAULT_MULTIBAND_PRESET_ID);
+    setMultibandPresetId(preset.id);
+    setMultibandConfig(preset.config);
+  };
+
+  const [harmonicExpanded, setHarmonicExpanded] = useState<boolean>(true);
+  const [harmonicPresetId, setHarmonicPresetId] = useState<HarmonicWarmthPresetId | null>(
+    DEFAULT_HARMONIC_WARMTH_PRESET_ID,
+  );
+  const [harmonicConfig, setHarmonicConfig] = useState<HarmonicWarmthConfig>(() =>
+    createBypassHarmonicWarmthConfig(),
+  );
+
+  const harmonicSummary = useMemo(
+    () => summarizeHarmonicWarmthConfig(harmonicConfig),
+    [harmonicConfig],
+  );
+
+  const handleSelectHarmonicPreset = (presetId: HarmonicWarmthPresetId) => {
+    const preset = getHarmonicWarmthPreset(presetId);
+    setHarmonicPresetId(preset.id);
+    setHarmonicConfig(preset.config);
+  };
+
+  const handleUpdateHarmonicConfig = (patch: Partial<HarmonicWarmthConfig>) => {
+    setHarmonicPresetId(null);
+    setHarmonicConfig((prev) =>
+      normalizeHarmonicWarmthConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetHarmonicConfig = () => {
+    const preset = getHarmonicWarmthPreset(DEFAULT_HARMONIC_WARMTH_PRESET_ID);
+    setHarmonicPresetId(preset.id);
+    setHarmonicConfig(preset.config);
+  };
+
+  const [transientExpanded, setTransientExpanded] = useState<boolean>(true);
+  const [transientPresetId, setTransientPresetId] = useState<TransientDereverbPresetId | null>(
+    DEFAULT_TRANSIENT_DEREVERB_PRESET_ID,
+  );
+  const [transientConfig, setTransientConfig] = useState<TransientDereverbConfig>(() =>
+    createBypassTransientDereverbConfig(),
+  );
+
+  const transientSummary = useMemo(
+    () => summarizeTransientDereverbConfig(transientConfig),
+    [transientConfig],
+  );
+
+  const handleSelectTransientPreset = (presetId: TransientDereverbPresetId) => {
+    const preset = getTransientDereverbPreset(presetId);
+    setTransientPresetId(preset.id);
+    setTransientConfig(preset.config);
+  };
+
+  const handleUpdateTransientConfig = (patch: Partial<TransientDereverbConfig>) => {
+    setTransientPresetId(null);
+    setTransientConfig((prev) =>
+      normalizeTransientDereverbConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetTransientConfig = () => {
+    const preset = getTransientDereverbPreset(DEFAULT_TRANSIENT_DEREVERB_PRESET_ID);
+    setTransientPresetId(preset.id);
+    setTransientConfig(preset.config);
+  };
+
+  const [noiseReductionExpanded, setNoiseReductionExpanded] = useState<boolean>(true);
+  const [noiseReductionPresetId, setNoiseReductionPresetId] =
+    useState<AudioNoiseReductionPresetId | null>(null);
+  const [noiseReductionConfig, setNoiseReductionConfig] = useState<AudioNoiseReductionConfig>(() =>
+    createBypassAudioNoiseReductionConfig(),
+  );
+
+  const noiseReductionSummary = useMemo(
+    () => summarizeNoiseReductionConfig(noiseReductionConfig),
+    [noiseReductionConfig],
+  );
+
+  const handleSelectNoiseReductionPreset = (presetId: AudioNoiseReductionPresetId) => {
+    const preset = getAudioNoiseReductionPresetById(presetId);
+    if (!preset) return;
+    setNoiseReductionPresetId(preset.id);
+    setNoiseReductionConfig(preset.config);
+  };
+
+  const handleUpdateNoiseReductionConfig = (patch: Partial<AudioNoiseReductionConfig>) => {
+    setNoiseReductionPresetId(null);
+    setNoiseReductionConfig((prev) =>
+      normalizeAudioNoiseReductionConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetNoiseReductionConfig = () => {
+    setNoiseReductionPresetId(null);
+    setNoiseReductionConfig(createBypassAudioNoiseReductionConfig());
+  };
+
+  const [stereoImagerExpanded, setStereoImagerExpanded] = useState<boolean>(true);
+  const [stereoImagerPresetId, setStereoImagerPresetId] =
+    useState<StereoImagerPresetId | null>(null);
+  const [stereoImagerConfig, setStereoImagerConfig] = useState<StereoImagerConfig>(() =>
+    createBypassStereoImagerConfig(),
+  );
+
+  const stereoImagerSummary = useMemo(
+    () => summarizeStereoImagerConfig(stereoImagerConfig),
+    [stereoImagerConfig],
+  );
+
+  const handleSelectStereoImagerPreset = (presetId: StereoImagerPresetId) => {
+    const preset = getStereoImagerPresetById(presetId);
+    if (!preset) return;
+    setStereoImagerPresetId(preset.id);
+    setStereoImagerConfig(preset.config);
+  };
+
+  const handleUpdateStereoImagerConfig = (patch: Partial<StereoImagerConfig>) => {
+    setStereoImagerPresetId(null);
+    setStereoImagerConfig((prev) =>
+      normalizeStereoImagerConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetStereoImagerConfig = () => {
+    setStereoImagerPresetId(null);
+    setStereoImagerConfig(createBypassStereoImagerConfig());
+  };
+
+  const [stereoDelayExpanded, setStereoDelayExpanded] = useState<boolean>(true);
+  const [stereoDelayPresetId, setStereoDelayPresetId] =
+    useState<StereoDelayPresetId | null>(null);
+  const [stereoDelayConfig, setStereoDelayConfig] = useState<StereoDelayConfig>(() =>
+    createBypassStereoDelayConfig(),
+  );
+
+  const stereoDelaySummary = useMemo(
+    () => summarizeStereoDelayConfig(stereoDelayConfig),
+    [stereoDelayConfig],
+  );
+
+  const handleSelectStereoDelayPreset = (presetId: StereoDelayPresetId) => {
+    const preset = getStereoDelayPresetById(presetId);
+    if (!preset) return;
+    setStereoDelayPresetId(preset.id);
+    setStereoDelayConfig(preset.config);
+  };
+
+  const handleUpdateStereoDelayConfig = (patch: Partial<StereoDelayConfig>) => {
+    setStereoDelayPresetId(null);
+    setStereoDelayConfig((prev) =>
+      normalizeStereoDelayConfig({
+        ...prev,
+        ...patch,
+        enabled: true,
+        wetMix:
+          patch.wetMix !== undefined
+            ? patch.wetMix
+            : prev.wetMix <= 0
+              ? 0.3
+              : prev.wetMix,
+      }),
+    );
+  };
+
+  const handleResetStereoDelayConfig = () => {
+    setStereoDelayPresetId(null);
+    setStereoDelayConfig(createBypassStereoDelayConfig());
+  };
+
+  const [stereoModulationExpanded, setStereoModulationExpanded] = useState<boolean>(true);
+  const [stereoModulationPresetId, setStereoModulationPresetId] = useState<string | null>(null);
+  const [stereoModulationConfig, setStereoModulationConfig] = useState<StereoModulationConfig>(() =>
+    createBypassStereoModulationConfig(),
+  );
+
+  const stereoModulationSummary = useMemo(
+    () => summarizeStereoModulationConfig(stereoModulationConfig),
+    [stereoModulationConfig],
+  );
+
+  const handleSelectStereoModulationPreset = (presetId: string) => {
+    const preset = getStereoModulationPresetById(presetId);
+    setStereoModulationPresetId(preset.id);
+    setStereoModulationConfig(preset.config);
+  };
+
+  const handleUpdateStereoModulationConfig = (patch: Partial<StereoModulationConfig>) => {
+    setStereoModulationPresetId(null);
+    setStereoModulationConfig((prev) =>
+      normalizeStereoModulationConfig({
+        ...prev,
+        ...patch,
+        presetId: 'custom',
+        enabled: true,
+        wetMix:
+          patch.wetMix !== undefined
+            ? patch.wetMix
+            : prev.wetMix <= 0
+              ? 0.42
+              : prev.wetMix,
+      }),
+    );
+  };
+
+  const handleResetStereoModulationConfig = () => {
+    setStereoModulationPresetId(null);
+    setStereoModulationConfig(createBypassStereoModulationConfig());
+  };
+
+  const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
+  const parametricEqCurve = useMemo(
+    () =>
+      buildParametricEqSvgCurve(activeEqPreset, {
+        width: 320,
+        height: 72,
+        padding: 6,
+        sampleCount: 64,
+      }),
+    [activeEqPreset],
+  );
+  const parametricEqSummary = useMemo(() => summarizeEqPreset(activeEqPreset), [activeEqPreset]);
+
+  const activeSilencePreset = useMemo(
+    () => SILENCE_SENSITIVITY_PRESET_MAP.get(silencePresetId) ?? SILENCE_SENSITIVITY_PRESETS[1],
+    [silencePresetId],
+  );
+
+  const silenceAnalysis = useMemo(() => {
+    const sampleRate = 100;
+    const trackMap = new Map(mixerTracks.map((t) => [t.id, t]));
+    const allClips = Object.values(clips);
+    const activeTrackClips = activeTrack
+      ? allClips.filter((c) => c.trackId === activeTrack.id)
+      : [];
+    const targetClips =
+      activeTrackClips.length > 0
+        ? activeTrackClips
+        : allClips.filter((c) => trackMap.has(c.trackId));
+
+    let maxEndSec = 0;
+    for (const clip of targetClips) {
+      const start = Number.isFinite(clip.startOnTimeline) ? Math.max(0, clip.startOnTimeline) : 0;
+      const dur = Number.isFinite(clip.duration) ? Math.max(0, clip.duration) : 0;
+      if (start + dur > maxEndSec) {
+        maxEndSec = start + dur;
+      }
+    }
+
+    if (maxEndSec <= 0) {
+      return detectSilenceSpans([], sampleRate, {
+        thresholdDb: activeSilencePreset.thresholdDb,
+        minSilenceSec: activeSilencePreset.minSilenceSec,
+      });
+    }
+
+    const cappedDuration = Math.min(60, maxEndSec);
+    const totalSamples = Math.max(1, Math.ceil(cappedDuration * sampleRate));
+    const envelope = new Float32Array(totalSamples);
+
+    for (const clip of targetClips) {
+      if (clip.disabled) continue;
+      const track = trackMap.get(clip.trackId);
+      const trackMuted = Boolean(track?.muted);
+      if (clip.muted || trackMuted) continue;
+
+      const clipVol =
+        typeof clip.volume === 'number' && Number.isFinite(clip.volume)
+          ? Math.max(0, clip.volume)
+          : 1;
+      const trackVol =
+        track && typeof track.volume === 'number' && Number.isFinite(track.volume)
+          ? Math.max(0, track.volume)
+          : 1;
+      const amp = Math.min(1, clipVol * trackVol);
+      if (amp <= 0) continue;
+
+      const startSec = Number.isFinite(clip.startOnTimeline)
+        ? Math.max(0, clip.startOnTimeline)
+        : 0;
+      const endSec = Math.min(
+        cappedDuration,
+        startSec + (Number.isFinite(clip.duration) ? Math.max(0, clip.duration) : 0),
+      );
+      const startIdx = Math.max(0, Math.floor(startSec * sampleRate));
+      const endIdx = Math.min(totalSamples, Math.ceil(endSec * sampleRate));
+      for (let i = startIdx; i < endIdx; i += 1) {
+        const current = envelope.at(i) ?? 0;
+        if (amp > current) {
+          envelope[i] = amp;
+        }
+      }
+    }
+
+    return detectSilenceSpans(envelope, sampleRate, {
+      thresholdDb: activeSilencePreset.thresholdDb,
+      minSilenceSec: activeSilencePreset.minSilenceSec,
+    });
+  }, [activeTrack, clips, mixerTracks, activeSilencePreset]);
+
+  const silenceStatusText = silenceJumpNote
+    ? `${silenceAnalysis.summary} · ${silenceJumpNote}`
+    : silenceAnalysis.summary;
+
+  const handleSelectSilencePreset = (presetId: SilenceSensitivityPresetId) => {
+    setSilencePresetId(presetId);
+    setSilenceJumpNote('');
+  };
+
+  const handleJumpNextSilence = () => {
+    // Read playhead imperatively to keep 0 playhead subscriptions in AudioMixerPanel
+    const state = useEditorStore.getState();
+    const currentPlayhead = Number.isFinite(state.playhead) ? state.playhead : 0;
+    const nextBoundary = findNextSilenceBoundary(
+      silenceAnalysis.spans,
+      currentPlayhead,
+      'next',
+    );
+    if (nextBoundary !== null) {
+      state.setPlayhead(nextBoundary);
+      setSilenceJumpNote(`Jumped to ${nextBoundary.toFixed(2)}s`);
+    } else {
+      setSilenceJumpNote(`No next silence after ${currentPlayhead.toFixed(2)}s`);
+    }
+  };
+
+  const trackBusAssignments = useMemo(() => {
+    const map = new Map<string, AudioBusRole>();
+    for (const track of mixerTracks) {
+      map.set(track.id, inferDefaultBusRole(track));
+    }
+    return map;
+  }, [mixerTracks]);
+
+  const stemExportPlan = useMemo(
+    () => buildStemExportPlan(mixerTracks, trackBusAssignments, busMixState),
+    [mixerTracks, trackBusAssignments, busMixState],
+  );
+
+  const stemExportSummary = useMemo(() => {
+    if (stemExportPlan.length === 0) {
+      return 'Stems: 0 active';
+    }
+    const roles = stemExportPlan.map((stem) => stem.label).join(', ');
+    const noun = stemExportPlan.length === 1 ? 'stem' : 'stems';
+    return `Stems: ${stemExportPlan.length} active ${noun} (${roles})`;
+  }, [stemExportPlan]);
+
+  const handleToggleBusMute = (role: AudioBusRole) => {
+    setBusMixState((prev) => {
+      const current = prev.get(role);
+      return setBusMute(prev, role, !current?.muted);
+    });
+  };
+
+  const handleToggleBusSolo = (role: AudioBusRole) => {
+    setBusMixState((prev) => {
+      const current = prev.get(role);
+      return setBusSolo(prev, role, !current?.soloed);
+    });
+  };
+
+  const isLocked = Boolean(activeTrack?.locked);
+
+  const trackLoudnessEstimate = useMemo(() => {
+    const linearVol =
+      activeTrack && typeof activeTrack.volume === 'number' && Number.isFinite(activeTrack.volume)
+        ? Math.max(0.05, Math.min(2, activeTrack.volume))
+        : 1;
+    const volumeDb = 20 * Math.log10(linearVol);
+    const eqBoostDb = activeConfig.bypass
+      ? 0
+      : (activeConfig.lowGainDb + activeConfig.midGainDb + activeConfig.highGainDb) / 3;
+    const measuredLufs = -18 + volumeDb + eqBoostDb;
+    const truePeakDbfs = measuredLufs + 12.5;
+    return { measuredLufs, truePeakDbfs, linearVol };
+  }, [activeTrack, activeConfig]);
+
+  const loudnessCompliance = useMemo(
+    () =>
+      evaluateLoudnessCompliance(
+        trackLoudnessEstimate.measuredLufs,
+        trackLoudnessEstimate.truePeakDbfs,
+        selectedStandardId,
+      ),
+    [trackLoudnessEstimate, selectedStandardId],
+  );
+
+  const loudnessHistory = useMemo(() => {
+    const trackInputs = mixerTracks.map((track) => {
+      const cfg = dspMap.get(track.id);
+      const dspGainDb =
+        cfg && !cfg.bypass ? (cfg.lowGainDb + cfg.midGainDb + cfg.highGainDb) / 3 : 0;
+      return {
+        id: track.id,
+        type: track.type,
+        muted: track.muted,
+        solo: track.solo,
+        volume: track.volume,
+        dspGainDb,
+      };
+    });
+    return analyzeMultiTrackLoudnessHistory(trackInputs, Object.values(clips), {
+      targetId: selectedStandardId,
+    });
+  }, [mixerTracks, clips, dspMap, selectedStandardId]);
+
+  const loudnessSparkline = useMemo(
+    () =>
+      buildLoudnessSparklineSvg(loudnessHistory.samples, {
+        width: 320,
+        height: 68,
+        padding: 4,
+        targetLufs: loudnessHistory.target.targetLufs,
+      }),
+    [loudnessHistory],
+  );
+
+  const worstHotspot = loudnessHistory.hotspots[0] ?? null;
+
+  const handleSelectLoudnessTarget = (targetId: LoudnessStandardId) => {
+    setSelectedStandardId(targetId);
+    setHotspotJumpNote('');
+  };
+
+  const handleJumpWorstHotspot = () => {
+    if (!worstHotspot) return;
+    // Imperative seek keeps 0 playhead store subscriptions in AudioMixerPanel
+    useEditorStore.getState().setPlayhead(worstHotspot.peakTimeSec);
+    setHotspotJumpNote(
+      `Jumped to ${worstHotspot.startTimecode} (${worstHotspot.maxTruePeakDbtp.toFixed(1)} dBTP)`,
+    );
+  };
+
+  const handleNormalizeLoudness = () => {
+    if (!activeTrack || isLocked || loudnessCompliance.compliant) return;
+    const multiplier = dbToLinearGain(loudnessCompliance.gainAdjustmentDb);
+    const nextVolume = Math.max(
+      0.05,
+      Math.min(2, Math.round(trackLoudnessEstimate.linearVol * multiplier * 100) / 100),
+    );
+    setTrackVolume(activeTrack.id, nextVolume);
+  };
+
+  const handlePresetClick = (presetId: Exclude<AudioDspPresetId, 'custom'>) => {
+    if (!activeTrack || isLocked) return;
+    applyTrackAudioPreset(activeTrack.id, presetId);
+  };
+
+  const handleDspSliderChange = (patch: Partial<TrackAudioDspConfig>) => {
+    if (!activeTrack || isLocked) return;
+    setTrackAudioDsp(activeTrack.id, {
+      ...patch,
+      bypass: false,
+      presetId: 'custom',
+    });
+  };
+
+  const handleAutoDuck = () => {
+    if (!activeTrack || !duckDialogueTrack || isLocked) return;
+    autoDuckMusicUnderDialogue(duckDialogueTrack.id, activeTrack.id, activeConfig.autoDuckDepthDb);
+  };
+
+  return (
+    <section
+      data-testid="audio-mixer-panel"
+      aria-label="Broadcast Audio DSP Mixer"
+      className={cn(
+        'flex flex-col gap-2 rounded border border-border bg-card p-2.5 text-xs',
+        className,
+      )}
+    >
+      {/* Header: Track Channel Strip Selector + Close */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div
+          role="group"
+          aria-label="Audio channel strips"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {mixerTracks.map((track) => {
+            const selected = activeTrack?.id === track.id;
+            const cfg = dspMap.get(track.id);
+            const dspActive = Boolean(cfg && !cfg.bypass);
+            return (
+              <button
+                key={track.id}
+                type="button"
+                data-testid={`mixer-track-${track.id}`}
+                aria-pressed={selected}
+                onClick={() => setSelectedTrackId(track.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                <span>{track.label}</span>
+                {dspActive && (
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    title="DSP active"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1">
+          {activeTrack && (
+            <>
+              <button
+                type="button"
+                data-testid="mixer-track-mute"
+                aria-pressed={activeTrack.muted}
+                onClick={() => toggleTrackMute(activeTrack.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors',
+                  activeTrack.muted
+                    ? 'border-destructive/60 bg-destructive/15 text-destructive'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                )}
+              >
+                M
+              </button>
+              <button
+                type="button"
+                data-testid="mixer-track-solo"
+                aria-pressed={Boolean(activeTrack.solo)}
+                onClick={() => toggleTrackSolo(activeTrack.id)}
+                className={cn(
+                  'h-6 px-2 rounded border text-3xs font-medium transition-colors',
+                  activeTrack.solo
+                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
+                )}
+              >
+                S
+              </button>
+            </>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Audio Mixer"
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Close
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 4 Curated Broadcast DSP Presets */}
+      <div
+        role="group"
+        aria-label="Broadcast audio DSP presets"
+        className="flex flex-wrap items-center gap-1"
+      >
+        {AUDIO_DSP_PRESETS.map((preset) => {
+          const pressed = activeConfig.presetId === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              data-testid={`audio-dsp-preset-${preset.id}`}
+              aria-pressed={pressed}
+              disabled={!activeTrack || isLocked}
+              title={preset.description}
+              onClick={() => handlePresetClick(preset.id)}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+                pressed
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3-Band Parametric EQ + Dynamics Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded border border-border bg-background/60 p-2">
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ Low</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.lowGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="Low EQ Gain (dB)"
+            data-testid="mixer-eq-low"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.lowGainDb}
+            onChange={(e) => handleDspSliderChange({ lowGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ Mid</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.midGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="Mid EQ Gain (dB)"
+            data-testid="mixer-eq-mid"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.midGainDb}
+            onChange={(e) => handleDspSliderChange({ midGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>EQ High</span>
+            <span className="font-mono text-foreground">{formatDb(activeConfig.highGainDb)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label="High EQ Gain (dB)"
+            data-testid="mixer-eq-high"
+            min={-12}
+            max={12}
+            step={0.5}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.highGainDb}
+            onChange={(e) => handleDspSliderChange({ highGainDb: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>Comp Thr</span>
+            <span className="font-mono text-foreground">
+              {activeConfig.compressorThresholdDb.toFixed(0)} dBFS
+            </span>
+          </span>
+          <input
+            type="range"
+            aria-label="Compressor Threshold (dBFS)"
+            data-testid="mixer-comp-threshold"
+            min={-48}
+            max={0}
+            step={1}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.compressorThresholdDb}
+            onChange={(e) =>
+              handleDspSliderChange({
+                compressorThresholdDb: Number(e.target.value),
+                compressorRatio: activeConfig.compressorRatio <= 1 ? 2.5 : activeConfig.compressorRatio,
+              })
+            }
+            className="w-full accent-primary"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="flex items-center justify-between text-3xs text-muted-foreground">
+            <span>Gate Thr</span>
+            <span className="font-mono text-foreground">
+              {activeConfig.noiseGateThresholdDb.toFixed(0)} dBFS
+            </span>
+          </span>
+          <input
+            type="range"
+            aria-label="Noise Gate Threshold (dBFS)"
+            data-testid="mixer-gate-threshold"
+            min={-80}
+            max={-10}
+            step={1}
+            disabled={!activeTrack || isLocked}
+            value={activeConfig.noiseGateThresholdDb}
+            onChange={(e) =>
+              handleDspSliderChange({ noiseGateThresholdDb: Number(e.target.value) })
+            }
+            className="w-full accent-primary"
+          />
+        </label>
+      </div>
+
+      {/* Broadcast Loudness Compliance & 1-Click Auto-Normalization */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5">
+        <div
+          role="group"
+          aria-label="Broadcast loudness compliance targets"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {LOUDNESS_STANDARDS.map((std) => {
+            const selected = selectedStandardId === std.id;
+            return (
+              <button
+                key={std.id}
+                type="button"
+                data-testid={`loudness-standard-${std.id}`}
+                aria-pressed={selected}
+                title={std.description}
+                onClick={() => setSelectedStandardId(std.id)}
+                className={cn(
+                  'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {std.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          data-testid="mixer-normalize-button"
+          disabled={!activeTrack || isLocked || loudnessCompliance.compliant}
+          onClick={handleNormalizeLoudness}
+          className={cn(
+            'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+            loudnessCompliance.compliant
+              ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+              : 'border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25',
+          )}
+        >
+          1-Click Normalize
+        </button>
+      </div>
+
+      {/* Submix Buses & Stems (Dialogue / Music / SFX) */}
+      <div
+        data-testid="audio-submix-panel"
+        aria-label="Submix Buses and Stems"
+        className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div
+          role="group"
+          aria-label="Audio submix bus solo and mute controls"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-3xs font-medium text-muted-foreground">Submix Buses</span>
+          {AUDIO_STEM_BUSES.map((bus) => {
+            const channel = busMixState.get(bus.role);
+            const muted = Boolean(channel?.muted);
+            const soloed = Boolean(channel?.soloed);
+            return (
+              <div
+                key={bus.role}
+                className="inline-flex items-center gap-1 rounded border border-border bg-muted/20 px-1.5 py-0.5"
+              >
+                <span className="text-3xs font-medium text-foreground">{bus.label}</span>
+                <button
+                  type="button"
+                  data-testid={`submix-bus-solo-${bus.role}`}
+                  aria-label={`Solo ${bus.label} bus`}
+                  aria-pressed={soloed}
+                  onClick={() => handleToggleBusSolo(bus.role)}
+                  className={cn(
+                    'h-5 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    soloed
+                      ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                      : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  S
+                </button>
+                <button
+                  type="button"
+                  data-testid={`submix-bus-mute-${bus.role}`}
+                  aria-label={`Mute ${bus.label} bus`}
+                  aria-pressed={muted}
+                  onClick={() => handleToggleBusMute(bus.role)}
+                  className={cn(
+                    'h-5 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    muted
+                      ? 'border-destructive/60 bg-destructive/15 text-destructive'
+                      : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  M
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <span
+          data-testid="audio-submix-summary"
+          aria-live="polite"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {stemExportSummary}
+        </span>
+      </div>
+
+      {/* Silence Detector & Jump (Zero playhead subscriptions) */}
+      <div
+        data-testid="audio-silence-panel"
+        aria-label="Silence Detector and Jump"
+        className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div
+          role="group"
+          aria-label="Silence sensitivity presets"
+          className="flex flex-wrap items-center gap-1"
+        >
+          <span className="text-3xs font-medium text-muted-foreground">Silence Detector</span>
+          {SILENCE_SENSITIVITY_PRESETS.map((preset) => {
+            const pressed = silencePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`audio-silence-preset-${preset.id}`}
+                aria-pressed={pressed}
+                title={preset.description}
+                onClick={() => handleSelectSilencePreset(preset.id)}
+                className={cn(
+                  'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  pressed
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="audio-silence-jump"
+            onClick={handleJumpNextSilence}
+            className="h-5 px-2 rounded border border-primary/50 bg-primary/15 text-3xs font-medium text-foreground hover:bg-primary/25 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Jump to Next Cut / Silence
+          </button>
+          <span
+            data-testid="audio-silence-status"
+            aria-live="polite"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {silenceStatusText}
+          </span>
+        </div>
+      </div>
+
+      {/* Multi-Track Loudness History Graph & True-Peak Hotspot Analyzer (Zero playhead subscriptions) */}
+      <div
+        data-testid="loudness-history-panel"
+        aria-label="Multi-Track Audio Loudness History and True-Peak Graph"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Loudness history target selector"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <span className="text-3xs font-medium text-muted-foreground">Loudness Graph</span>
+            {LOUDNESS_HISTORY_TARGETS.map((target) => {
+              const pressed = selectedStandardId === target.id;
+              return (
+                <button
+                  key={target.id}
+                  type="button"
+                  data-testid={`loudness-history-target-${target.id}`}
+                  aria-pressed={pressed}
+                  title={target.description}
+                  onClick={() => handleSelectLoudnessTarget(target.id)}
+                  className={cn(
+                    'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {target.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="loudness-jump-hotspot-button"
+            disabled={!worstHotspot}
+            onClick={handleJumpWorstHotspot}
+            className={cn(
+              'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+              worstHotspot
+                ? 'border-destructive/60 bg-destructive/15 text-destructive hover:bg-destructive/25'
+                : 'border-border bg-muted/20 text-muted-foreground',
+            )}
+          >
+            {worstHotspot
+              ? `Jump to Worst Peak (${worstHotspot.startTimecode})`
+              : 'No Peak Hotspots'}
+          </button>
+        </div>
+
+        <svg
+          data-testid="loudness-history-svg"
+          role="img"
+          aria-label={`Short-term LUFS history graph for ${loudnessHistory.target.label}`}
+          viewBox={`0 0 ${loudnessSparkline.width} ${loudnessSparkline.height}`}
+          className="h-14 w-full rounded border border-border/60 bg-background/80"
+          preserveAspectRatio="none"
+        >
+          <line
+            data-testid="loudness-target-line"
+            x1={0}
+            y1={loudnessSparkline.targetLineY}
+            x2={loudnessSparkline.width}
+            y2={loudnessSparkline.targetLineY}
+            stroke="currentColor"
+            strokeOpacity={0.4}
+            strokeDasharray="4 3"
+            strokeWidth={1}
+          />
+          {loudnessSparkline.areaPath && (
+            <path
+              d={loudnessSparkline.areaPath}
+              fill="currentColor"
+              fillOpacity={0.12}
+              className="text-primary"
+            />
+          )}
+          {loudnessSparkline.shortTermPath && (
+            <path
+              data-testid="loudness-short-term-path"
+              d={loudnessSparkline.shortTermPath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-primary"
+            />
+          )}
+          {loudnessSparkline.hotspotMarkers.map((pt, idx) => (
+            <circle
+              key={`hotspot-${pt.timeSec}-${idx}`}
+              data-testid={`loudness-hotspot-marker-${idx}`}
+              cx={pt.x}
+              cy={pt.y}
+              r={2.5}
+              fill="#ef4444"
+            />
+          ))}
+        </svg>
+
+        <div
+          data-testid="loudness-history-summary"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-2 text-3xs font-mono text-muted-foreground"
+        >
+          <span>
+            Integrated {loudnessHistory.integratedLufs.toFixed(1)} LUFS · LRA{' '}
+            {loudnessHistory.lraLu.toFixed(1)} LU · Max TP{' '}
+            {loudnessHistory.maxTruePeakDbtp.toFixed(1)} dBTP · {loudnessHistory.hotspots.length}{' '}
+            {loudnessHistory.hotspots.length === 1 ? 'hotspot' : 'hotspots'}
+            {hotspotJumpNote ? ` · ${hotspotJumpNote}` : ''}
+          </span>
+          <span
+            data-testid="loudness-history-compliance"
+            className={cn(
+              'font-semibold',
+              loudnessHistory.complianceStatus === 'PASS'
+                ? 'text-emerald-400'
+                : loudnessHistory.complianceStatus === 'TRUE_PEAK_CLIP'
+                  ? 'text-destructive'
+                  : 'text-amber-400',
+            )}
+          >
+            {loudnessHistory.complianceStatus}
+          </span>
+        </div>
+      </div>
+
+      {/* 5-Band Parametric EQ, De-Esser & Voice Isolation Curve (Zero playhead subscriptions) */}
+      <div
+        data-testid="parametric-eq-panel"
+        aria-label="5-Band Parametric EQ, De-Esser and Voice Isolation Curve"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Voice EQ and De-Esser presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <span className="text-3xs font-medium text-muted-foreground">5-Band EQ &amp; De-Esser</span>
+            {PARAMETRIC_EQ_PRESETS.map((preset) => {
+              const pressed = eqPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`parametric-eq-preset-${preset.id}`}
+                  aria-pressed={pressed}
+                  title={preset.description}
+                  onClick={() => setEqPresetId(preset.id)}
+                  className={cn(
+                    'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-3xs font-mono text-muted-foreground">20 Hz – 20 kHz</span>
+        </div>
+
+        <svg
+          data-testid="parametric-eq-svg"
+          role="img"
+          aria-label={`5-band parametric EQ response curve for ${activeEqPreset.label}`}
+          viewBox={`0 0 ${parametricEqCurve.width} ${parametricEqCurve.height}`}
+          className="h-16 w-full rounded border border-border/60 bg-background/80"
+          preserveAspectRatio="none"
+        >
+          <line
+            data-testid="parametric-eq-zero-line"
+            x1={0}
+            y1={parametricEqCurve.zeroDbY}
+            x2={parametricEqCurve.width}
+            y2={parametricEqCurve.zeroDbY}
+            stroke="currentColor"
+            strokeOpacity={0.35}
+            strokeDasharray="4 3"
+            strokeWidth={1}
+          />
+          {parametricEqCurve.areaPath && (
+            <path
+              d={parametricEqCurve.areaPath}
+              fill="currentColor"
+              fillOpacity={0.14}
+              className="text-primary"
+            />
+          )}
+          {parametricEqCurve.curvePath && (
+            <path
+              data-testid="parametric-eq-curve-path"
+              d={parametricEqCurve.curvePath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              className="text-primary"
+            />
+          )}
+          {parametricEqCurve.bandNodes.map((node, idx) => (
+            <circle
+              key={node.id}
+              data-testid={`parametric-eq-node-${idx}`}
+              cx={node.x}
+              cy={node.y}
+              r={node.enabled ? 2.8 : 2}
+              fill={node.enabled ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth={1.2}
+              className={node.enabled ? 'text-emerald-400' : 'text-muted-foreground'}
+            />
+          ))}
+          {parametricEqCurve.deEsserNode?.enabled && (
+            <circle
+              data-testid="parametric-eq-deesser-node"
+              cx={parametricEqCurve.deEsserNode.x}
+              cy={parametricEqCurve.deEsserNode.y}
+              r={3}
+              fill="#f59e0b"
+            />
+          )}
+        </svg>
+
+        <div
+          data-testid="parametric-eq-status"
+          aria-live="polite"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {parametricEqSummary}
+        </div>
+      </div>
+
+      {/* Spatial Audio, Room Reverb & Pitch (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="spatial-audio-panel"
+        aria-label="Spatial Audio, Room Reverb and Pitch"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="spatial-audio-collapse-toggle"
+            aria-expanded={spatialExpanded}
+            onClick={() => setSpatialExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {spatialExpanded ? '▾' : '▸'} Spatial Audio, Room Reverb &amp; Pitch
+          </button>
+
+          <button
+            type="button"
+            data-testid="spatial-audio-reset"
+            aria-label="Reset Spatial Audio, Room Reverb and Pitch"
+            onClick={handleResetSpatialConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {spatialExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Spatial audio and room reverb presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {SPATIAL_AUDIO_PRESETS.map((preset) => {
+                const pressed = spatialPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`spatial-audio-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectSpatialPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Stereo Width</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(spatialConfig.stereoWidth * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Stereo Width"
+                  data-testid="spatial-audio-width"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  value={spatialConfig.stereoWidth}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ stereoWidth: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Room Reverb</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(spatialConfig.reverbWet * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Room Reverb Wet Mix"
+                  data-testid="spatial-audio-reverb-wet"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={spatialConfig.reverbWet}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ reverbWet: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Pitch (st)</span>
+                  <span className="font-mono text-foreground">
+                    {spatialConfig.pitchSemitones > 0 ? '+' : ''}
+                    {spatialConfig.pitchSemitones.toFixed(1)} st
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Pitch Shift Semitones"
+                  data-testid="spatial-audio-pitch"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={spatialConfig.pitchSemitones}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ pitchSemitones: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="spatial-audio-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {spatialSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Multiband Dynamics & True-Peak Limiter (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="multiband-dynamics-panel"
+        aria-label="Multiband Dynamics and True-Peak Limiter"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="multiband-dynamics-collapse-toggle"
+            aria-expanded={multibandExpanded}
+            onClick={() => setMultibandExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {multibandExpanded ? '▾' : '▸'} Multiband Dynamics &amp; True-Peak Limiter
+          </button>
+
+          <button
+            type="button"
+            data-testid="multiband-dynamics-reset"
+            aria-label="Reset Multiband Dynamics and True-Peak Limiter"
+            onClick={handleResetMultibandConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {multibandExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div
+                role="group"
+                aria-label="Multiband dynamics presets"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {MULTIBAND_PRESETS.map((preset) => {
+                  const pressed = multibandPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      data-testid={`multiband-preset-${preset.id}`}
+                      aria-pressed={pressed}
+                      title={preset.description}
+                      onClick={() => handleSelectMultibandPreset(preset.id)}
+                      className={cn(
+                        'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        pressed
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {preset.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="True-peak limiter ceiling"
+                className="flex flex-wrap items-center gap-1"
+              >
+                <span className="text-3xs text-muted-foreground">Ceiling</span>
+                {([-1.0, -1.5, -2.0] as const).map((ceilingDb) => {
+                  const pressed =
+                    !multibandConfig.bypass &&
+                    Math.abs(multibandConfig.limiterCeilingDb - ceilingDb) < 0.01;
+                  return (
+                    <button
+                      key={ceilingDb}
+                      type="button"
+                      data-testid={`multiband-ceiling-${Math.abs(ceilingDb).toFixed(1)}`}
+                      aria-pressed={pressed}
+                      onClick={() =>
+                        handleUpdateMultibandConfig({ limiterCeilingDb: ceilingDb })
+                      }
+                      className={cn(
+                        'h-5 px-1.5 rounded border text-3xs font-mono font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        pressed
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {ceilingDb.toFixed(1)} dBTP
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Low Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.lowBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Low Band Compression Ratio"
+                  data-testid="multiband-low-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.lowBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      lowBand: {
+                        ...multibandConfig.lowBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Mid Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.midBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Mid Band Compression Ratio"
+                  data-testid="multiband-mid-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.midBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      midBand: {
+                        ...multibandConfig.midBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>High Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.highBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="High Band Compression Ratio"
+                  data-testid="multiband-high-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.highBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      highBand: {
+                        ...multibandConfig.highBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="multiband-dynamics-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {multibandSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Harmonic Exciter & Tape Warmth (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="harmonic-warmth-panel"
+        aria-label="Harmonic Exciter and Tape Warmth"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="harmonic-warmth-collapse-toggle"
+            aria-expanded={harmonicExpanded}
+            onClick={() => setHarmonicExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {harmonicExpanded ? '▾' : '▸'} Harmonic Exciter &amp; Tape Warmth
+          </button>
+
+          <button
+            type="button"
+            data-testid="harmonic-warmth-reset"
+            aria-label="Reset Harmonic Exciter and Tape Warmth"
+            onClick={handleResetHarmonicConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {harmonicExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Harmonic exciter and tape warmth presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {HARMONIC_WARMTH_PRESETS.map((preset) => {
+                const pressed = harmonicPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`harmonic-warmth-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectHarmonicPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Exciter Air</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.exciterDrive)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Exciter Air Drive"
+                  data-testid="harmonic-warmth-exciter"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.exciterDrive}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ exciterDrive: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Sub-Bass Punch</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.subBassBoost)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Sub-Bass Punch Boost"
+                  data-testid="harmonic-warmth-sub-bass"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.subBassBoost}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ subBassBoost: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Saturation</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.tapeSaturation)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Analog Tape Saturation"
+                  data-testid="harmonic-warmth-tape"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.tapeSaturation}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ tapeSaturation: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="harmonic-warmth-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {harmonicSummary.summaryLine}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Transient Shaper & Acoustic De-Reverb (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="transient-dereverb-panel"
+        aria-label="Transient Shaper and Acoustic De-Reverb"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="transient-dereverb-collapse-toggle"
+            aria-expanded={transientExpanded}
+            onClick={() => setTransientExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {transientExpanded ? '▾' : '▸'} Transient Shaper &amp; Acoustic De-Reverb
+          </button>
+
+          <button
+            type="button"
+            data-testid="transient-dereverb-reset"
+            aria-label="Reset Transient Shaper and Acoustic De-Reverb"
+            onClick={handleResetTransientConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {transientExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Transient shaper and acoustic de-reverb presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {TRANSIENT_DEREVERB_PRESETS.map((preset) => {
+                const pressed = transientPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`transient-dereverb-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectTransientPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Attack Punch (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(transientConfig.attackGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Attack Punch (dB)"
+                  data-testid="transient-dereverb-attack"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientConfig.attackGainDb}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({ attackGainDb: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Sustain (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(transientConfig.sustainGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Sustain (dB)"
+                  data-testid="transient-dereverb-sustain"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientConfig.sustainGainDb}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({ sustainGainDb: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>De-Reverb (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(transientConfig.deReverbStrength * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="De-Reverb (%)"
+                  data-testid="transient-dereverb-strength"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(transientConfig.deReverbStrength * 100)}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({
+                      deReverbStrength: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="transient-dereverb-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {transientSummary.summaryLabel}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Spectral Noise Reduction, Hum/Buzz Notch & Dialogue Clarity (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="audio-noise-reduction-panel"
+        aria-label="Noise Reduction and Hum Removal"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="audio-noise-reduction-collapse-toggle"
+            aria-expanded={noiseReductionExpanded}
+            onClick={() => setNoiseReductionExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {noiseReductionExpanded ? '▾' : '▸'} Noise Reduction &amp; Hum Removal
+          </button>
+
+          <button
+            type="button"
+            data-testid="audio-noise-reduction-reset"
+            aria-label="Reset Noise Reduction and Hum Removal"
+            onClick={handleResetNoiseReductionConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {noiseReductionExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Noise reduction and hum removal presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {AUDIO_NOISE_REDUCTION_PRESETS.map((preset) => {
+                const pressed = noiseReductionPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`audio-noise-reduction-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectNoiseReductionPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Broadband Cut (dB)</span>
+                  <span className="font-mono text-foreground">
+                    -{noiseReductionConfig.broadbandReductionDb.toFixed(0)} dB
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Broadband Noise Reduction (dB)"
+                  data-testid="audio-noise-reduction-broadband"
+                  min={0}
+                  max={24}
+                  step={1}
+                  value={noiseReductionConfig.broadbandReductionDb}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      broadbandReductionDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Dialogue Clarity (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(noiseReductionConfig.dialogueClarity)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Dialogue Clarity Presence (%)"
+                  data-testid="audio-noise-reduction-clarity"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={noiseReductionConfig.dialogueClarity}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      dialogueClarity: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>High-Pass Rumble (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(noiseReductionConfig.highPassHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="High-Pass Rumble Cutoff (Hz)"
+                  data-testid="audio-noise-reduction-highpass"
+                  min={0}
+                  max={160}
+                  step={5}
+                  value={noiseReductionConfig.highPassHz}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      highPassHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="audio-noise-reduction-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {noiseReductionSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Stereo Imager, Haas Widener & Auto-Pan Mastering (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="stereo-imager-panel"
+        aria-label="Stereo Imager, Haas and Auto-Pan"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-imager-collapse-toggle"
+            aria-expanded={stereoImagerExpanded}
+            onClick={() => setStereoImagerExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoImagerExpanded ? '▾' : '▸'} Stereo Imager, Haas &amp; Auto-Pan
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-imager-reset"
+            aria-label="Reset Stereo Imager, Haas and Auto-Pan"
+            onClick={handleResetStereoImagerConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoImagerExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Stereo imager, Haas and auto-pan presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_IMAGER_PRESETS.map((preset) => {
+                const pressed = stereoImagerPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-imager-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoImagerPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Side Gain (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(stereoImagerConfig.sideGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Stereo Side Gain (dB)"
+                  data-testid="stereo-imager-side-gain"
+                  min={-24}
+                  max={12}
+                  step={0.5}
+                  value={stereoImagerConfig.sideGainDb}
+                  onChange={(e) =>
+                    handleUpdateStereoImagerConfig({
+                      sideGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Mono-Maker (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.monoMakerHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Low-End Mono-Maker Crossover (Hz)"
+                  data-testid="stereo-imager-mono-maker"
+                  min={0}
+                  max={300}
+                  step={10}
+                  value={stereoImagerConfig.monoMakerHz}
+                  onChange={(e) =>
+                    handleUpdateStereoImagerConfig({
+                      monoMakerHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Haas Spread (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.haasMix)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Haas Stereo Spread (%)"
+                  data-testid="stereo-imager-haas-spread"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={stereoImagerConfig.haasMix}
+                  onChange={(e) => {
+                    const nextMix = Number(e.target.value);
+                    handleUpdateStereoImagerConfig({
+                      haasMix: nextMix,
+                      haasDelayMs:
+                        nextMix > 0 && stereoImagerConfig.haasDelayMs === 0
+                          ? 12
+                          : stereoImagerConfig.haasDelayMs,
+                    });
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Auto-Pan Depth (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.autoPanDepth)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Auto-Pan Modulation Depth (%)"
+                  data-testid="stereo-imager-autopan-depth"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={stereoImagerConfig.autoPanDepth}
+                  onChange={(e) => {
+                    const nextDepth = Number(e.target.value);
+                    handleUpdateStereoImagerConfig({
+                      autoPanDepth: nextDepth,
+                      autoPanRateHz:
+                        nextDepth > 0 && stereoImagerConfig.autoPanRateHz === 0
+                          ? 0.5
+                          : stereoImagerConfig.autoPanRateHz,
+                    });
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-imager-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoImagerSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Wave 111: Stereo Delay, Tape Echo & Ping-Pong Rhythmic Sync */}
+      <div
+        data-testid="stereo-delay-echo-panel"
+        aria-label="Stereo Delay, Tape Echo and Ping-Pong"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-delay-echo-collapse-toggle"
+            aria-expanded={stereoDelayExpanded}
+            onClick={() => setStereoDelayExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoDelayExpanded ? '▾' : '▸'} Stereo Delay, Tape Echo &amp; Ping-Pong
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-delay-echo-reset"
+            aria-label="Reset Stereo Delay, Tape Echo and Ping-Pong"
+            onClick={handleResetStereoDelayConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoDelayExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Stereo delay, tape echo and ping-pong presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_DELAY_PRESETS.map((preset) => {
+                const pressed = stereoDelayPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-delay-echo-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoDelayPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>BPM</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.bpm)} BPM
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Sync Tempo (BPM)"
+                  data-testid="stereo-delay-echo-bpm"
+                  min={40}
+                  max={240}
+                  step={1}
+                  value={stereoDelayConfig.bpm}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      bpm: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Feedback (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.feedback * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Feedback (%)"
+                  data-testid="stereo-delay-echo-feedback"
+                  min={0}
+                  max={85}
+                  step={1}
+                  value={Math.round(stereoDelayConfig.feedback * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      feedback: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Wet Mix (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.wetMix * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Wet Mix (%)"
+                  data-testid="stereo-delay-echo-wet-mix"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoDelayConfig.wetMix * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      wetMix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Damping (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.dampingHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Tape Damping Low-Pass Cutoff (Hz)"
+                  data-testid="stereo-delay-echo-damping"
+                  min={800}
+                  max={18000}
+                  step={100}
+                  value={stereoDelayConfig.dampingHz}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      dampingHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-delay-echo-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoDelaySummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Wave 113: Chorus, Flanger & Phaser Modulation */}
+      <div
+        data-testid="stereo-modulation-panel"
+        aria-label="Chorus, Flanger and Phaser Modulation"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-modulation-collapse-toggle"
+            aria-expanded={stereoModulationExpanded}
+            onClick={() => setStereoModulationExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoModulationExpanded ? '▾' : '▸'} Chorus, Flanger &amp; Phaser Modulation
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-modulation-reset"
+            aria-label="Reset Chorus, Flanger and Phaser Modulation"
+            onClick={handleResetStereoModulationConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoModulationExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Chorus, flanger and phaser modulation presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_MODULATION_PRESETS.map((preset) => {
+                const pressed = stereoModulationPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-modulation-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoModulationPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Rate (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Number(stereoModulationConfig.rateHz.toFixed(2))} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Rate (Hz)"
+                  data-testid="stereo-modulation-rate"
+                  min={0.05}
+                  max={10}
+                  step={0.05}
+                  value={stereoModulationConfig.rateHz}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      rateHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Depth (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.depth * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Depth (%)"
+                  data-testid="stereo-modulation-depth"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.depth * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      depth: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Feedback (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.feedback * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Feedback (%)"
+                  data-testid="stereo-modulation-feedback"
+                  min={-85}
+                  max={85}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.feedback * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      feedback: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Wet Mix (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.wetMix * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Wet Mix (%)"
+                  data-testid="stereo-modulation-wet-mix"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.wetMix * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      wetMix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-modulation-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoModulationSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          data-testid="mixer-auto-duck-button"
+          disabled={!activeTrack || !duckDialogueTrack || isLocked}
+          onClick={handleAutoDuck}
+          className={cn(
+            'h-6 px-2.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+            activeConfig.autoDuckEnabled
+              ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+              : 'border-primary/50 bg-primary/15 text-foreground hover:bg-primary/25',
+          )}
+        >
+          Auto-Duck Music
+        </button>
+
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="audio-mixer-status"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {activeTrack ? `${activeTrack.label}` : 'No Track'} · {activePresetLabel}
+          {activeConfig.bypass ? ' (Bypass)' : ''} · EQ {formatDb(activeConfig.lowGainDb)} /{' '}
+          {formatDb(activeConfig.midGainDb)} / {formatDb(activeConfig.highGainDb)} · Comp{' '}
+          {activeConfig.compressorThresholdDb.toFixed(0)} dBFS ({activeConfig.compressorRatio}:1) ·
+          Gate {activeConfig.noiseGateThresholdDb.toFixed(0)} dBFS
+          {activeConfig.autoDuckEnabled
+            ? ` · Duck ${activeConfig.autoDuckDepthDb.toFixed(0)} dB`
+            : ''}
+          {' · '}
+          <span
+            data-testid="loudness-compliance-badge"
+            className={cn(
+              'font-semibold',
+              loudnessCompliance.compliant ? 'text-emerald-400' : 'text-amber-400',
+            )}
+          >
+            {loudnessCompliance.summary}
+          </span>
+          {' · '}
+          <span data-testid="audio-submix-status">{stemExportSummary}</span>
+          {' · '}
+          <span>Silence: {silenceStatusText}</span>
+        </div>
+      </div>
+    </section>
+  );
+}

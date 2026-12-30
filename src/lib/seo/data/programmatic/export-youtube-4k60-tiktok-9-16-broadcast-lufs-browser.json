@@ -1,0 +1,73 @@
+{
+  "path": "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+  "routeType": "guides",
+  "slug": "export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Delivery Export Presets",
+  "secondaryCtaPath": "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+  "secondaryCtaLabel": "Read Safe-Area Guides",
+  "title": "Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS in Browser | ClipSafe",
+  "description": "Export with one-click Broadcast & Social Delivery Presets (YouTube 4K60 -14 LUFS, TikTok/Reels 9:16 -14 LUFS, Broadcast 1080p24 -23 LUFS, Podcast Web 1080p -16 LUFS) and live file-size estimates—zero uploads.",
+  "h1": "Export YouTube 4K60, TikTok 9:16 & Broadcast LUFS Masters in Your Browser",
+  "subtitle": "Match platform resolution, frame rate, container, bitrate, and EBU R128 / streaming LUFS loudness targets in one click with live estimated file-size readouts—100% client-side with zero uploads.",
+  "directAnswer": "Open the Export dialog in ClipSafe's Pro-NLE Editor (/editor) and choose from four curated Broadcast & Social Delivery Presets: YouTube 4K 60fps (-14 LUFS, 45 Mbps MP4), TikTok / Reels 9:16 (-14 LUFS, 1080×1920 MP4), Broadcast 1080p24 (-23 LUFS, 25 Mbps MP4), or Podcast & Web 1080p (-16 LUFS, 8 Mbps WebM). Each preset immediately applies platform specs and displays a live estimated output file size.",
+  "sourceFormat": "Edited Multi-Track Timeline Sequence (Video, Audio, Captions & Transitions)",
+  "targetFormat": "Platform-Spec MP4 or WebM Delivery Master With Target LUFS & Estimated Size (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Platform Delivery Specs",
+      "from": "Manually looking up YouTube 4K60 bitrates, TikTok 9:16 dimensions, and EBU R128 -23 LUFS targets before every export",
+      "to": "Four one-click Delivery Presets that configure resolution, fps, container, bitrate, and loudness target instantly"
+    },
+    {
+      "aspect": "File-Size Predictability",
+      "from": "Waiting for a long render only to discover the output file is too large for delivery",
+      "to": "Live polite status readout calculating estimated output MB directly from timeline duration and preset bitrates"
+    },
+    {
+      "aspect": "Hardware Speed & Privacy",
+      "from": "Uploading multi-gigabyte 4K masters to cloud render farms",
+      "to": "100% browser-local WebCodecs hardware acceleration with automatic FFmpeg.wasm fallback and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Pair TikTok / Reels 9:16 delivery exports with ClipSafe's 9:16 Social UI Safe Zone guide so captions stay clear of platform buttons.",
+    "Broadcast 1080p24 targets -23 LUFS (EBU R128), which is quieter than YouTube's -14 LUFS—choose the preset matching your distribution channel.",
+    "For very long 4K60 exports, check the live estimated MB readout to confirm you have sufficient local disk space before downloading."
+  ],
+  "howTo": [
+    {
+      "name": "Finish your timeline edit and open Export",
+      "text": "Click Export in ClipSafe's Pro-NLE Editor (/editor) once your clips, captions, and audio mix are ready."
+    },
+    {
+      "name": "Choose a Broadcast or Social Delivery Preset",
+      "text": "Click YouTube 4K 60fps, TikTok / Reels 9:16, Broadcast 1080p24, or Podcast & Web 1080p to automatically apply resolution, fps, container, bitrate, and LUFS target."
+    },
+    {
+      "name": "Verify the live summary and render locally",
+      "text": "Review the estimated output file size and loudness readout, then click Export to render and download 100% privately in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Broadcast & Social Delivery Presets are included in ClipSafe?",
+      "answer": "ClipSafe includes YouTube 4K 60fps (3840×2160, 60fps, MP4, -14 LUFS), TikTok / Reels 9:16 (1080×1920, 30fps, MP4, -14 LUFS), Broadcast 1080p24 (1920×1080, 24fps, MP4, -23 LUFS), and Podcast & Web 1080p (1920×1080, 30fps, WebM, -16 LUFS)."
+    },
+    {
+      "question": "How is the estimated export file size calculated?",
+      "answer": "ClipSafe computes a finite deterministic estimate from your effective timeline or In/Out range duration and the selected preset's video and audio bitrates."
+    },
+    {
+      "question": "Can I still customize resolution, frame rate, or container after selecting a preset?",
+      "answer": "Yes. Selecting a delivery preset populates the export controls immediately, and you can override any setting manually at any time."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "/guides/smart-reframe-16-9-to-9-16-vertical-video-browser-no-upload"
+  ]
+}

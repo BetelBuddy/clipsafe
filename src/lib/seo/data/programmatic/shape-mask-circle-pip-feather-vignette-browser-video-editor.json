@@ -1,0 +1,73 @@
+{
+  "path": "/guides/shape-mask-circle-pip-feather-vignette-browser-video-editor",
+  "routeType": "guides",
+  "slug": "shape-mask-circle-pip-feather-vignette-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Shape Mask Editor",
+  "secondaryCtaPath": "/guides/chroma-key-green-screen-spill-suppression-browser-privately",
+  "secondaryCtaLabel": "Read Chroma Key Green Screen Guide",
+  "title": "Shape Mask, Circle PiP & Feathered Vignette in Browser Video Editor | ClipSafe",
+  "description": "Apply Circle Picture-in-Picture, Widescreen Matte, Split-Screen Left, and Soft Spotlight feathered shape masks locally in your browser using signed-distance-field math—zero uploads.",
+  "h1": "Create Circle PiP, Split-Screen & Feathered Shape Masks in Your Browser",
+  "subtitle": "Frame webcam overlays in crisp circular Picture-in-Picture mattes, build before/after split screens, or add soft spotlight vignettes with smoothstep SDF feathering—100% client-side with zero uploads.",
+  "directAnswer": "Select any clip on an unlocked track in ClipSafe's Pro-NLE Video Editor (/editor) and choose Apply Circle PiP Mask from the Toolbar overflow menu (or configure ellipse, rectangle, split-left, and split-right SDF masks with adjustable feathering and inversion). All alpha matting runs locally in your browser with single-step Undo/Redo.",
+  "sourceFormat": "Webcam Overlay, Screen Recording, or B-Roll Clip (MP4 / MOV / WebM / PNG)",
+  "targetFormat": "Feathered Circle PiP, Widescreen Matte, Split-Screen, or Spotlight Vignette Composite (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Edge Quality",
+      "from": "Aliased stair-stepped circular crops with harsh jagged pixels",
+      "to": "Signed-distance-field (SDF) geometry with zero-division-safe smoothstep feathering"
+    },
+    {
+      "aspect": "Mask Versatility",
+      "from": "Fixed rectangular cropping only",
+      "to": "Ellipse, rectangle, split-left, and split-right masks with invert support and 4 studio presets"
+    },
+    {
+      "aspect": "Privacy & Control",
+      "from": "Uploading screen recordings and webcam feeds to cloud SaaS editors",
+      "to": "100% browser-local compositing with locked-track protection and atomic Undo/Redo"
+    }
+  ],
+  "pitfalls": [
+    "Keep your webcam centered in frame before applying Circle Picture-in-Picture so your head and shoulders stay balanced inside the circle.",
+    "Increase feathering gently (0.20–0.30) for dreamy Soft Spotlight vignettes while keeping feather near 0.005 for crisp Split-Screen comparisons.",
+    "Use mask inversion to punch a cutout window through an upper track and reveal footage underneath."
+  ],
+  "howTo": [
+    {
+      "name": "Stack your overlay clip above your main track",
+      "text": "Open /editor, place your screen recording or main footage on V1, and place your webcam or overlay clip on V2."
+    },
+    {
+      "name": "Apply a Circle PiP or Shape Mask preset",
+      "text": "Select the overlay clip, open the Toolbar overflow menu, and choose Apply Circle PiP Mask (or apply Widescreen Matte, Split-Screen Left, or Soft Spotlight)."
+    },
+    {
+      "name": "Position and export locally",
+      "text": "Reposition or scale the masked overlay to a corner of the frame and export your final video directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which shape mask presets are included in ClipSafe?",
+      "answer": "ClipSafe includes four curated SDF mask presets: Circle Picture-in-Picture (centered ellipse with soft feather), Widescreen Matte (cinematic letterbox), Split-Screen Left (crisp divider), and Soft Spotlight (wide feathered vignette)."
+    },
+    {
+      "question": "Can I invert a shape mask to cut a hole through a video layer?",
+      "answer": "Yes. Every shape mask supports an invert flag that flips the normalized [0, 1] smoothstep alpha matte so the interior becomes transparent instead of the exterior."
+    },
+    {
+      "question": "Does applying a shape mask require uploading my video?",
+      "answer": "No. ClipSafe evaluates SDF mask alpha and composites every frame 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/chroma-key-green-screen-spill-suppression-browser-privately",
+    "/guides/create-split-screen-or-pip-video-in-browser",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor"
+  ]
+}

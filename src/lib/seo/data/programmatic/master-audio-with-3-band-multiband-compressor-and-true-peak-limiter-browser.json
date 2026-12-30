@@ -1,0 +1,73 @@
+{
+  "path": "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+  "routeType": "guides",
+  "slug": "master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 3-Band Multiband Mastering in Editor",
+  "secondaryCtaPath": "/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+  "secondaryCtaLabel": "Read Tape Saturation & Exciter Guide",
+  "title": "Master Audio With 3-Band Multiband Compressor & True-Peak Limiter | ClipSafe",
+  "description": "Split video audio into complementary Low, Mid, and High bands, apply per-band RMS dynamics compression, and lock peaks to -1.0, -1.5, or -2.0 dBTP inside ClipSafe—100% locally with zero uploads.",
+  "h1": "Master Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser",
+  "subtitle": "Balance booming low end, level spoken vocals, tame harsh high-frequency transients, and enforce a brickwall true-peak ceiling without leaving your browser—zero uploads.",
+  "directAnswer": "Open your timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Multiband Dynamics & True-Peak Limiter. Pick Broadcast Master, Podcast Leveler, or Cinema Glue—or dial Low, Mid, and High compression ratios alongside a -1.0, -1.5, or -2.0 dBTP brickwall ceiling—to master broadcast-ready audio 100% locally.",
+  "sourceFormat": "Raw Dialogue, Multi-Track Video Mix, Podcast Recording, or Music Soundtrack",
+  "targetFormat": "3-Band Mastered, Clip-Free Broadcast Audio Locked to True-Peak Ceiling (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Independent Band Dynamics",
+      "from": "Full-range compression where low-frequency plosives pump vocals and cymbals",
+      "to": "Complementary 3-band crossover splitting (Low / Mid / High) so bass, dialogue, and highs compress cleanly on their own"
+    },
+    {
+      "aspect": "True-Peak Compliance",
+      "from": "Digital overs and distortion after YouTube, Spotify, or TikTok AAC loudness normalization",
+      "to": "Selectable brickwall true-peak limiter ceiling (-1.0, -1.5, or -2.0 dBTP) protecting every sample from clipping"
+    },
+    {
+      "aspect": "Workflow Privacy",
+      "from": "Exporting stems to third-party cloud mastering sites with upload wait times and account gates",
+      "to": "Zero-upload browser mastering directly inside your NLE timeline with instant Bypass A/B toggling"
+    }
+  ],
+  "pitfalls": [
+    "Keep Cinema Glue ratios gentle (1.8:1 to 2.5:1) when mastering orchestral or trailer soundtracks so quiet-to-loud emotional impact stays intact.",
+    "Always leave at least 1.0 dBTP of true-peak headroom (-1.0 dBTP or lower) so downstream AAC/Opus streaming encoders do not clip inter-sample peaks.",
+    "Use the Bypass button to level-match and A/B test your 3-band dynamics before final export."
+  ],
+  "howTo": [
+    {
+      "name": "Open Multiband Dynamics in the Audio Mixer",
+      "text": "Launch /editor, open the Audio Mixer panel, and locate the collapsible Multiband Dynamics & True-Peak Limiter module."
+    },
+    {
+      "name": "Choose a studio mastering preset",
+      "text": "Select Broadcast Master for tight YouTube/TV loudness, Podcast Leveler for even spoken dialogue, or Cinema Glue for wide-dynamic film mixes."
+    },
+    {
+      "name": "Set band ratios and brickwall ceiling",
+      "text": "Adjust Low, Mid, and High compression ratio sliders and pick -1.0, -1.5, or -2.0 dBTP for your delivery platform, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the 3-band crossover preserve phase and signal balance when bypassed?",
+      "answer": "Yes. Bypass returns an exact sanitized identity copy of your audio buffer, and the complementary 1-pole 3-band splitter reconstructs the input signal cleanly (Low + Mid + High = input)."
+    },
+    {
+      "question": "Which preset is best for YouTube talking-head and podcast videos?",
+      "answer": "Podcast Leveler tames sub-180 Hz rumble, boosts and levels vocal mids at 3.5:1, and controls harsh sibilance above 2.8 kHz while locking peaks to -1.0 dBTP."
+    },
+    {
+      "question": "Is my audio uploaded to any server during multiband mastering?",
+      "answer": "Never. ClipSafe runs all crossover filtering, per-band RMS envelope compression, and brickwall true-peak limiting locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer",
+    "/guides/normalize-video-audio-loudness-lufs-online-privately"
+  ]
+}

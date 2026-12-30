@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-35mm-film-halation-highlight-bloom-grading-browser",
+  "routeType": "guides",
+  "slug": "create-35mm-film-halation-highlight-bloom-grading-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Halation & Bloom Grading in Editor",
+  "secondaryCtaPath": "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+  "secondaryCtaLabel": "Read Pro-Mist Diffusion Workflow Guide",
+  "title": "Create 35mm Film Halation & Highlight Bloom Grading in Browser | ClipSafe",
+  "description": "Emulate authentic Kodak 35mm red-orange film halation, thresholded specular highlight bloom, and optical soft-diffusion directly inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+  "h1": "Create 35mm Film Halation and Specular Highlight Bloom Grading Privately in Your Browser",
+  "subtitle": "Tame clinical digital sharpness by adding threshold-isolated red-orange halation fringes and organic highlight bloom around practical lights, headlights, and backlit edges—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Glow / Halation & Optical Diffusion section. Choose 35mm Film Halation, Black Pro-Mist 1/4, or Anamorphic Bloom—or tune Threshold, Radius, Halation Tint, and Diffusion Mix—to grade cinematic film glow 100% locally in your browser.",
+  "sourceFormat": "Sharp Digital Mirrorless, Action Camera, Cinema Raw Proxy, or Rec.709 MP4/MOV Clip",
+  "targetFormat": "35mm Film-Emulated Video With Organic Red-Orange Halation & Intact Shadow Contrast (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Highlight Isolation",
+      "from": "Global Gaussian blur overlays that muddy dark shadows and lower overall image acuity",
+      "to": "Threshold-gated highlight extraction that blooms only bright specular edges while keeping shadows crisp"
+    },
+    {
+      "aspect": "35mm Emulsion Authenticity",
+      "from": "Generic white glow filters that look digital and wash out neon signs or practical lamps",
+      "to": "Warm red-orange halation channel scattering mimicking light reflecting off the 35mm film base layer"
+    },
+    {
+      "aspect": "Local Workflow Privacy",
+      "from": "Uploading client music videos or short films to subscription cloud film-emulation services",
+      "to": "Zero-upload, zero-watermark client-side optical grading directly in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep the highlight threshold high enough (75–85%) so halation triggers on bright practical lamps and high-contrast window edges rather than midtone skin.",
+    "Pair subtle 35mm Film Halation with Film S-Curve Color Curves to maintain deep theatrical shadow contrast underneath the warm highlight glow.",
+    "Always inspect high-contrast white text or logos with Bypass toggling so title cards stay razor-sharp."
+  ],
+  "howTo": [
+    {
+      "name": "Open Glow / Halation & Diffusion",
+      "text": "Import your footage in /editor, open the Video Scopes panel, and expand the Glow / Halation & Optical Diffusion section."
+    },
+    {
+      "name": "Select a 35mm halation or bloom preset",
+      "text": "Choose 35mm Film Halation for classic red-orange edge bleed, Black Pro-Mist 1/4 for gentle skin and highlight softness, or Anamorphic Bloom for bold nocturnal flare."
+    },
+    {
+      "name": "Dial threshold, radius, and blend",
+      "text": "Adjust Threshold, Spread Radius, and Mix Intensity while verifying contrast on the Video Scopes, then export your graded video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes red-orange halation on real 35mm motion picture film?",
+      "answer": "When intense light passes through film emulsion and reflects off the backing layer, it re-exposes the red-sensitive layer first, producing a subtle red-orange halo around bright light sources and high-contrast edges."
+    },
+    {
+      "question": "Can I combine 35mm Halation with Color Curves and Film Gate Weave in ClipSafe?",
+      "answer": "Yes. ClipSafe's lazy Video Scopes panel lets you combine Color Curves, Halation & Bloom, Film Gate Weave, and Film Grain in a single private browser workflow."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render halation or bloom?",
+      "answer": "Never. All optical diffusion and halation processing runs locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+    "/guides/grade-video-with-luma-rgb-color-curves-spline-browser",
+    "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser"
+  ]
+}

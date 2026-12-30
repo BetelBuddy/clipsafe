@@ -1,0 +1,73 @@
+{
+  "path": "/guides/three-point-editing-in-out-lift-extract-browser-video-editor",
+  "routeType": "guides",
+  "slug": "three-point-editing-in-out-lift-extract-browser-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-NLE Video Editor",
+  "secondaryCtaPath": "/guides/sync-multicam-video-audio-waveform-browser-privately",
+  "secondaryCtaLabel": "Read Multi-Cam Audio Sync Guide",
+  "title": "Pro 3-Point Editing (In/Out, Lift & Extract) in Browser Video Editor | ClipSafe",
+  "description": "Master keyboard-driven 3-point video editing in your browser using I/O In/Out points, Alt+X clear, semicolon (;) Lift, apostrophe (') Extract, and Source/Program Gang Sync—100% privately.",
+  "h1": "Pro 3-Point Editing (In/Out, Lift & Extract) in Your Browser Video Editor",
+  "subtitle": "Cut interviews and documentaries at desktop NLE speed using I/O range markers, single-key Lift (;) and Extract (') edits, Insert gap ripple shifts, and Source/Program Gang Sync—zero uploads.",
+  "directAnswer": "In ClipSafe's Pro-NLE Video Editor (/editor), press I to mark an In point and O to mark an Out point (or Alt+X to clear). Press semicolon (;) to Lift the marked range without shifting downstream clips, or press apostrophe (') to Extract the range and ripple-close the gap across all unlocked tracks in a single undoable step.",
+  "sourceFormat": "Multi-Track Timeline With Rough-Cut Footage, Pauses, or Unwanted Sections",
+  "targetFormat": "Frame-Accurate Edited Sequence Using Non-Destructive Lift & Ripple Extract (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Removing Sections (Lift vs Extract)",
+      "from": "Manually splitting both edges of a clip, deleting the middle, and dragging every trailing clip back",
+      "to": "Mark I/O once and press ; (Lift, leaving sync intact) or ' (Extract, rippling downstream clips left)"
+    },
+    {
+      "aspect": "Dual-Monitor Gang Sync",
+      "from": "Losing relative playback alignment between source footage and program timeline",
+      "to": "1-click Gang Sync toggle in the Studio Workspace header plus live In/Out range badge"
+    },
+    {
+      "aspect": "Track Lock Protection",
+      "from": "Accidentally rippling background music or captions out of sync during tight cuts",
+      "to": "Locked tracks are strictly preserved during Lift, Extract, and Insert Gap operations"
+    }
+  ],
+  "pitfalls": [
+    "Lock your background music or narration track before pressing ' (Extract) if you only want video B-roll tracks to ripple left.",
+    "Make sure Out is later than In; ClipSafe displays a compact In/Out badge in the studio header with a 1-click × clear button whenever a range is active.",
+    "Single-character shortcuts (I, O, ;, ') automatically pause while typing inside text inputs or when WCAG single-character shortcuts are disabled in settings."
+  ],
+  "howTo": [
+    {
+      "name": "Mark your In and Out points on the timeline",
+      "text": "Scrub to the start of the section and press I, then scrub to the end and press O. Verify the range in the Studio Workspace header badge."
+    },
+    {
+      "name": "Run Lift (;) or Extract (')",
+      "text": "Press ; (or choose Lift In/Out Range in the Editor Tools menu) to clear the range while keeping downstream timing, or press ' (Extract In/Out Range) to ripple-close the gap."
+    },
+    {
+      "name": "Clear the range or undo cleanly",
+      "text": "Press Alt+X (or click × on the In/Out badge) to clear markers, or press Ctrl/Cmd+Z to undo the entire multi-track edit in one step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Lift (;) and Extract (') in 3-point editing?",
+      "answer": "Lift removes or trims clip segments inside your In/Out range and leaves an empty gap so downstream clips keep their exact timestamps. Extract removes the same range and shifts all downstream unlocked clips left to close the gap."
+    },
+    {
+      "question": "Does 3-point editing respect locked tracks?",
+      "answer": "Yes. Both Lift and Extract skip locked tracks completely so protected music beds, voiceovers, or graphic overlays stay untouched."
+    },
+    {
+      "question": "Can I use keyboard shortcuts safely while editing captions or clip names?",
+      "answer": "Yes. ClipSafe ignores single-key NLE shortcuts whenever focus is inside an input, textarea, or contenteditable field, and also supports disabling single-character shortcuts for WCAG 2.1.4 accessibility."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/sync-multicam-video-audio-waveform-browser-privately",
+    "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "/guides/use-4k-proxy-media-and-virtualized-timeline-giant-video-projects"
+  ]
+}

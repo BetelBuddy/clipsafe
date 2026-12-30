@@ -379,6 +379,32 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'TikTok / Reels 9:16 Center', values: { ratio: '9:16', focusX: 50, crf: 20 } },
+      { label: 'Square Feed 1:1 Center', values: { ratio: '1:1', focusX: 50, crf: 20 } },
+      { label: 'Instagram 4:5 Portrait', values: { ratio: '4:5', focusX: 50, crf: 19 } },
+      { label: 'Vertical 9:16 Left Subject', values: { ratio: '9:16', focusX: 30, crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const ratio = sanitizeOption(p.ratio, ['9:16', '1:1', '4:5', '16:9'] as const, '9:16');
+      const focusX = Math.round(clampNum(p.focusX, 50, 0, 100, 0));
+      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const ratioLabels = new Map<string, string>([
+        ['9:16', '9:16 Vertical (TikTok / Reels)'],
+        ['1:1', '1:1 Square Feed'],
+        ['4:5', '4:5 Instagram Portrait'],
+        ['16:9', '16:9 Widescreen'],
+      ]);
+      const ratioLabel = ratioLabels.get(ratio) ?? '9:16 Vertical (TikTok / Reels)';
+      const anchorKey = focusX <= 35 ? 'left' : focusX >= 65 ? 'right' : 'center';
+      const anchorLabels = new Map<string, string>([
+        ['left', 'Left Third'],
+        ['center', 'Center Anchor'],
+        ['right', 'Right Third'],
+      ]);
+      const anchorLabel = anchorLabels.get(anchorKey) ?? 'Center Anchor';
+      return `Center Aspect Crop · ${ratioLabel} · Focus ${focusX}% (${anchorLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const ratio = sanitizeOption(p.ratio, ['9:16', '1:1', '4:5', '16:9'] as const, '9:16');
       const [rw, rh] = ratio.split(':').map(Number);

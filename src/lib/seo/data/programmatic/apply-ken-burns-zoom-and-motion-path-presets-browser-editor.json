@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+  "routeType": "guides",
+  "slug": "apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Motion Path Presets in Editor",
+  "secondaryCtaPath": "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+  "secondaryCtaLabel": "Read Keyframe Bezier Curves Guide",
+  "title": "Apply Ken Burns Zoom & Motion Path Presets in Browser Editor | ClipSafe",
+  "description": "Animate stills, B-roll, and talking-head clips in one click using curated Ken Burns Zoom In/Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, and Cinema Fade Pop motion path presets—100% locally with zero uploads.",
+  "h1": "Apply Ken Burns Zoom and Motion Path Presets Privately in Your Browser Editor",
+  "subtitle": "Generate smooth, duration-aware scale, position, and opacity keyframes with 1-click Pro-NLE motion path presets inside ClipSafe's lazy Keyframe Graph panel.",
+  "directAnswer": "Select any unlocked clip on ClipSafe's Pro-NLE timeline (/editor), open the Keyframe Graph panel, choose one of six curated Motion Path Presets (Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop), and click Apply Motion Preset. ClipSafe generates normalized, duration-clamped scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot while keeping locked tracks protected.",
+  "sourceFormat": "Static Photo, B-Roll Video Clip, or Talking-Head Shot on Timeline",
+  "targetFormat": "Keyframed Clip With Smooth Eased Scale, Position & Opacity Motion Path (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Keyframe Authoring Speed",
+      "from": "Manually placing 8–12 scale, X/Y position, and opacity keyframes on every B-roll clip",
+      "to": "1-click curated Motion Path Presets that auto-fit every keyframe timestamp to the selected clip's exact duration"
+    },
+    {
+      "aspect": "Motion Smoothness & Framing Safety",
+      "from": "Linear robotic zooms or accidental black edges when panning unscaled footage",
+      "to": "Built-in ease-in-out / ease-out curves with automatic overscan scaling on pans and finite value clamping"
+    },
+    {
+      "aspect": "Timeline Safety & Undoability",
+      "from": "Multi-step keyframe edits that take 10 undos to revert or overwrite locked tracks",
+      "to": "Single-snapshot undoable application with strict locked-track protection and instant SVG curve preview"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking high-intensity zoom presets on low-resolution 720p stills if your canvas is 1080p—subtle 1.16x Ken Burns push-ins keep sharpness intact.",
+    "Check that the target clip's track is unlocked before clicking Apply Motion Preset; ClipSafe protects locked tracks automatically.",
+    "After applying a preset, switch between Scale, Pos X, Pos Y, and Opacity tabs in the Keyframe Graph to fine-tune individual easing curves."
+  ],
+  "howTo": [
+    {
+      "name": "Select your target clip and open Keyframe Graph",
+      "text": "Click any unlocked video, image, or text clip in ClipSafe Editor (/editor) and open the Keyframe Graph panel."
+    },
+    {
+      "name": "Preview a curated Motion Path Preset",
+      "text": "Click Ken Burns In, Ken Burns Out, Pan Left, Punch-In, Slide Up, or Fade Pop to inspect the track count, duration span, and easing summary."
+    },
+    {
+      "name": "Apply in one undoable click",
+      "text": "Click Apply Motion Preset to generate scale, positionX, positionY, and opacity keyframes in one undoable snapshot, then press Ctrl/Cmd+Z anytime to revert."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which properties do ClipSafe's Motion Path Presets animate?",
+      "answer": "Every preset generates normalized, finite-clamped keyframe tracks for scale, positionX, positionY, and opacity fitted to the selected clip's exact duration."
+    },
+    {
+      "question": "Can I undo a Motion Path Preset in one step?",
+      "answer": "Yes. Applying a motion path preset records a single undoable history snapshot so Ctrl/Cmd+Z restores the clip cleanly."
+    },
+    {
+      "question": "Do Motion Path Presets slow down initial editor startup or upload my clips?",
+      "answer": "No. Both the preset engine and KeyframeGraphPanel are lazy-loaded on demand and run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+    "/guides/add-ken-burns-zoom-and-pan-motion-to-video-online-privately"
+  ]
+}

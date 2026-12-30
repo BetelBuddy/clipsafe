@@ -1,0 +1,73 @@
+{
+  "path": "/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser",
+  "routeType": "guides",
+  "slug": "detect-and-jump-audio-silence-with-waveform-peaks-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Silence Detector & Jump",
+  "secondaryCtaPath": "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+  "secondaryCtaLabel": "Read Broadcast Audio DSP & Auto-Ducking Guide",
+  "title": "Detect & Jump Audio Silence With Waveform Peaks in Browser | ClipSafe",
+  "description": "Scan local audio PCM with bounded LRU waveform peak caching, choose Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) silence sensitivity, and jump the playhead directly to the next silence boundary—zero uploads.",
+  "h1": "Detect and Jump Audio Silence With Waveform Peaks Privately in Your Browser",
+  "subtitle": "Accelerate talking-head, interview, and podcast editing with memory-bounded waveform peak caching and one-click silence-boundary playhead navigation running 100% locally.",
+  "directAnswer": "Open the lazy-loaded Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and use the Silence Detector & Jump panel. Pick Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) sensitivity to analyze your track's silence spans and speech ratio, then click Jump to Next Cut / Silence to snap the playhead directly to the next silence start or end boundary for rapid blade cuts—100% locally with zero uploads.",
+  "sourceFormat": "Long-Form Talking-Head Video, Podcast Recording, or Interview Audio Track",
+  "targetFormat": "Tightly Paced Edit With Rapid Silence-Boundary Navigation & Bounded Waveform Cache (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Finding Dead Air",
+      "from": "Scrubbing through a 45-minute timeline in real time listening for awkward pauses and breath gaps",
+      "to": "Automatic 50ms-window RMS silence span detection with speech-ratio summary and 1-click Jump to Next Cut / Silence"
+    },
+    {
+      "aspect": "Room Tone Sensitivity",
+      "from": "One rigid silence threshold that either misses noisy HVAC pauses or chops off quiet dialogue endings",
+      "to": "Three curated sensitivity presets: Tight (-32 dB), Standard (-40 dB), and Gentle (-48 dB)"
+    },
+    {
+      "aspect": "Large-Timeline Memory",
+      "from": "Unbounded waveform peak arrays bloating browser RAM on 100-clip timelines",
+      "to": "Bounded LRU Map-backed waveform peak cache (default 128 entries) keeping memory strictly capped"
+    }
+  ],
+  "pitfalls": [
+    "Start with Standard (-40 dB) for clean studio mics; switch to Tight (-32 dB) if background fan noise sits around -36 dB.",
+    "Use Gentle (-48 dB) on soft-spoken interviews or ASMR recordings so quiet consonants are never flagged as dead air.",
+    "After jumping to a silence boundary, press B (Blade) or S (Split at Playhead) to slice cleanly without leaving flash frames."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Load your interview or podcast clip onto the timeline in ClipSafe Editor (/editor) and open the Audio Mixer panel."
+    },
+    {
+      "name": "Choose a silence sensitivity preset",
+      "text": "Select Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) in Silence Detector & Jump and review the live silence count and speech-ratio readout."
+    },
+    {
+      "name": "Click Jump to Next Cut / Silence",
+      "text": "Click Jump to Next Cut / Silence to move the playhead directly to the next silence boundary, then split or trim dead air cleanly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does silence detection upload my audio to a cloud server?",
+      "answer": "No. ClipSafe analyzes PCM waveform peaks and short-window RMS silence spans completely in-browser with zero network uploads."
+    },
+    {
+      "question": "How does the waveform peak cache prevent memory bloat on long timelines?",
+      "answer": "ClipSafe stores normalized peak and RMS bins in a bounded LRU Map cache (default 128 entries) that automatically evicts the least-recently-used clip waveform when capacity is reached."
+    },
+    {
+      "question": "What is the difference between Tight (-32 dB), Standard (-40 dB), and Gentle (-48 dB)?",
+      "answer": "Tight (-32 dB) catches pauses even with higher room noise, Standard (-40 dB) fits typical YouTube and podcast microphones, and Gentle (-48 dB) preserves quiet breaths and subtle ambient tails."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/auto-duck-music-under-dialogue-parametric-eq-browser-privately",
+    "/guides/master-podcast-and-youtube-audio-stems-in-browser-privately",
+    "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor"
+  ]
+}

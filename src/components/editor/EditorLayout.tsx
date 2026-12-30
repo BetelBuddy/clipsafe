@@ -1,9 +1,9 @@
-import { Suspense, useState, type ReactNode } from 'react';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { Suspense, type ReactNode } from 'react';
 import { SkipToContent } from '@/components/SkipToContent';
 import { PreviewPlayer } from './PreviewPlayer';
 import { Timeline } from './Timeline';
 import { ToolBar } from './ToolBar';
+import { StudioWorkspace } from './StudioWorkspace';
 import {
   LazyAiChat,
   LazyCaptionsPanel,
@@ -27,7 +27,6 @@ import { useLayoutStore, type MobileEditorTab } from '@/stores/layoutStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Film, Layers, Sparkles, FolderOpen, Mic, Wand2, SlidersHorizontal } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { editor as editorPageSEO } from '@/lib/seo/data/corePages.json';
 import type { PageSEO } from '@/lib/seo/seoUtils';
@@ -44,9 +43,6 @@ const editorSEO: PageSEO = {
     { name: 'AI Video Editor', path: '/editor' },
   ],
 };
-
-type LeftTab = 'media' | 'tools' | 'captions';
-type RightTab = 'inspector' | 'ai';
 
 const mediaBinFallback = (
   <div className="h-full flex flex-col bg-card">
@@ -67,9 +63,6 @@ function DesktopStudioLayout({
   onShowTimelineSearch: () => void;
   banner: ReactNode;
 }) {
-  const [leftTab, setLeftTab] = useState<LeftTab>('media');
-  const [rightTab, setRightTab] = useState<RightTab>('inspector');
-
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden min-w-0">
       <SkipToContent />
@@ -77,174 +70,7 @@ function DesktopStudioLayout({
       {banner}
 
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
-      <ResizablePanelGroup direction="vertical" className="flex-1 min-h-0">
-        {/* Upper Studio Workspace */}
-        <ResizablePanel defaultSize={64} minSize={35}>
-          <ResizablePanelGroup direction="horizontal" className="h-full">
-            {/* Left Docked Rail + Panel (Media / ClipSafe Effects & Tools / Captions) */}
-            <ResizablePanel defaultSize={22} minSize={15} maxSize={36}>
-              <div className="h-full flex bg-card border-r border-border">
-                <div
-                  role="tablist"
-                  aria-label="Workspace panels"
-                  aria-orientation="vertical"
-                  className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5"
-                >
-                  <button
-                    id="desktop-left-tab-media"
-                    type="button"
-                    role="tab"
-                    aria-selected={leftTab === 'media'}
-                    aria-controls="desktop-left-panel-media"
-                    onClick={() => setLeftTab('media')}
-                    className={cn(
-                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
-                      leftTab === 'media' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                    )}
-                    title="Media Bin"
-                    aria-label="Media Bin"
-                  >
-                    <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    id="desktop-left-tab-tools"
-                    type="button"
-                    role="tab"
-                    aria-selected={leftTab === 'tools'}
-                    aria-controls="desktop-left-panel-tools"
-                    onClick={() => setLeftTab('tools')}
-                    onPointerEnter={prefetchToolsEffectsPanel}
-                    onFocus={prefetchToolsEffectsPanel}
-                    className={cn(
-                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
-                      leftTab === 'tools' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                    )}
-                    title="ClipSafe Effects & Tools"
-                    aria-label="Effects & Tools"
-                  >
-                    <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    id="desktop-left-tab-captions"
-                    type="button"
-                    role="tab"
-                    aria-selected={leftTab === 'captions'}
-                    aria-controls="desktop-left-panel-captions"
-                    onClick={() => setLeftTab('captions')}
-                    onPointerEnter={prefetchCaptionsPanel}
-                    onFocus={prefetchCaptionsPanel}
-                    className={cn(
-                      'w-8 h-8 rounded-md flex flex-col items-center justify-center gap-0.5 transition-colors',
-                      leftTab === 'captions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                    )}
-                    title="Captions & Subtitles"
-                    aria-label="Captions"
-                  >
-                    <Mic className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div
-                  id={`desktop-left-panel-${leftTab}`}
-                  role="tabpanel"
-                  aria-labelledby={`desktop-left-tab-${leftTab}`}
-                  className="flex-1 min-w-0 h-full overflow-hidden"
-                >
-                  {leftTab === 'media' && (
-                    <LazyPanelBoundary panelName="Media Bin" fallback={mediaBinFallback}>
-                      <LazyMediaBin />
-                    </LazyPanelBoundary>
-                  )}
-                  {leftTab === 'tools' && (
-                    <LazyPanelBoundary panelName="Effects & Tools">
-                      <LazyToolsEffectsPanel />
-                    </LazyPanelBoundary>
-                  )}
-                  {leftTab === 'captions' && (
-                    <LazyPanelBoundary panelName="Captions">
-                      <LazyCaptionsPanel />
-                    </LazyPanelBoundary>
-                  )}
-                </div>
-              </div>
-            </ResizablePanel>
-
-            <ResizableHandle withHandle />
-
-            {/* Center Real-Time Canvas/Video Preview */}
-            <ResizablePanel defaultSize={52} minSize={30}>
-              <PreviewPlayer />
-            </ResizablePanel>
-
-            <ResizableHandle withHandle />
-
-            {/* Right Docked Inspector & Multi-AI Copilot */}
-            <ResizablePanel defaultSize={26} minSize={18} maxSize={42}>
-              <div className="h-full flex flex-col bg-card border-l border-border">
-                <div
-                  role="tablist"
-                  aria-label="Inspector and AI panels"
-                  className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0"
-                >
-                  <button
-                    id="desktop-right-tab-inspector"
-                    type="button"
-                    role="tab"
-                    aria-selected={rightTab === 'inspector'}
-                    aria-controls="desktop-right-panel-inspector"
-                    onClick={() => setRightTab('inspector')}
-                    className={cn(
-                      'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
-                      rightTab === 'inspector' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" /> Inspector
-                  </button>
-                  <button
-                    id="desktop-right-tab-ai"
-                    type="button"
-                    role="tab"
-                    aria-selected={rightTab === 'ai'}
-                    aria-controls="desktop-right-panel-ai"
-                    onClick={() => setRightTab('ai')}
-                    onPointerEnter={prefetchAiChat}
-                    onFocus={prefetchAiChat}
-                    className={cn(
-                      'flex-1 h-7 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors',
-                      rightTab === 'ai' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> AI Copilot
-                  </button>
-                </div>
-                <div
-                  id={`desktop-right-panel-${rightTab}`}
-                  role="tabpanel"
-                  aria-labelledby={`desktop-right-tab-${rightTab}`}
-                  className="flex-1 min-h-0 overflow-hidden"
-                >
-                  {rightTab === 'inspector' ? (
-                    <LazyPanelBoundary panelName="Inspector">
-                      <LazyPropertiesPanel />
-                    </LazyPanelBoundary>
-                  ) : (
-                    <LazyPanelBoundary panelName="AI Copilot">
-                      <LazyAiChat />
-                    </LazyPanelBoundary>
-                  )}
-                </div>
-              </div>
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </ResizablePanel>
-
-        <ResizableHandle withHandle />
-
-        {/* Bottom Multi-Track Timeline */}
-        <ResizablePanel defaultSize={36} minSize={18} maxSize={60}>
-          <Timeline />
-        </ResizablePanel>
-      </ResizablePanelGroup>
+        <StudioWorkspace mediaBinFallback={mediaBinFallback} />
       </main>
     </div>
   );

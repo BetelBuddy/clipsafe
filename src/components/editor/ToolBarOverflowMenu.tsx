@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import {
@@ -7,6 +8,45 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatTimecode } from '@/lib/formatBytes';
+import { computeMulticamAlignment } from '@/lib/multicamSync';
+import { detectAudioBeatMarkers } from '@/lib/sceneAndBeatEngine';
+import { getSpeedRampPreset } from '@/lib/speedRampEngine';
+import { getChromaKeyPreset } from '@/lib/chromaKeyEngine';
+import { getShapeMaskPreset } from '@/lib/shapeMaskEngine';
+import { exportToCmx3600Edl, exportToFcpxml, exportToOtio } from '@/lib/nleInterchange';
+import {
+  createProjectSnapshot,
+  diffProjectSnapshots,
+  loadProjectSnapshots,
+  saveProjectSnapshots,
+} from '@/lib/projectSnapshots';
+import {
+  computeRippleCloseAllGapsPlan,
+  detectFlashFrames,
+  detectTimelineGaps,
+  summarizeGapReport,
+  type GapCleanerTrack,
+} from '@/lib/timelineGapCleaner';
+import {
+  TRANSITION_PRESETS as TRANSITION_CURVE_PRESETS,
+  computeAdjacentTransitionPlan,
+  getTransitionPreset,
+  type TransitionPresetId,
+} from '@/lib/transitionCurves';
+import {
+  computeMediaBinStats,
+  type OrganizerTrack,
+} from '@/lib/mediaBinOrganizer';
+import {
+  ALL_CLIP_ATTRIBUTE_CATEGORIES,
+  applyClipAttributesToClips,
+  extractClipAttributes,
+  formatAttributeSnapshotSummary,
+  type ClipAttributeCategory,
+  type ClipAttributeSnapshot,
+  type ClipAttributeTrack,
+} from '@/lib/clipAttributesEngine';
+import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -62,6 +102,115 @@ export interface ToolBarOverflowMenuProps {
   onShowTimelineSearch?: () => void;
 }
 
+function toGapCleanerTracks(
+  tracks: readonly { id: string; label?: string; locked?: boolean }[],
+  clips: Record<string, { id: string; trackId: string; label?: string; startOnTimeline: number; duration: number }>,
+): GapCleanerTrack[] {
+  const clipsByTrack = new Map<string, Array<{ id: string; name?: string; startTime: number; duration: number }>>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push({
+      id: clip.id,
+      name: clip.label,
+      startTime: clip.startOnTimeline,
+      duration: clip.duration,
+    });
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    locked: Boolean(track.locked),
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
+function toOrganizerTracks(
+  tracks: readonly { id: string; label?: string }[],
+  clips: Record<string, { id: string; trackId: string; sourceFileId?: string }>,
+): OrganizerTrack[] {
+  const clipsByTrack = new Map<string, Array<{ id: string; mediaId?: string }>>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push({
+      id: clip.id,
+      mediaId: clip.sourceFileId,
+    });
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
+interface PasteAttributeChipDef {
+  readonly id: 'transform' | 'color' | 'audio' | 'speed' | 'mask-key' | 'opacity';
+  readonly label: string;
+  readonly categories: readonly ClipAttributeCategory[];
+}
+
+const PASTE_ATTRIBUTE_CHIPS: readonly PasteAttributeChipDef[] = Object.freeze([
+  Object.freeze({
+    id: 'transform',
+    label: 'Transform',
+    categories: Object.freeze(['transform'] as const),
+  }),
+  Object.freeze({
+    id: 'color',
+    label: 'Color',
+    categories: Object.freeze(['color'] as const),
+  }),
+  Object.freeze({
+    id: 'audio',
+    label: 'Audio',
+    categories: Object.freeze(['audio'] as const),
+  }),
+  Object.freeze({
+    id: 'speed',
+    label: 'Speed',
+    categories: Object.freeze(['speed'] as const),
+  }),
+  Object.freeze({
+    id: 'mask-key',
+    label: 'Mask/Key',
+    categories: Object.freeze(['chromaKey', 'shapeMask'] as const),
+  }),
+  Object.freeze({
+    id: 'opacity',
+    label: 'Opacity',
+    categories: Object.freeze(['opacity'] as const),
+  }),
+]);
+
+function toAttributeTracks(
+  tracks: readonly { id: string; label?: string; locked?: boolean }[],
+  clips: Record<string, import('@/stores/editorStore').Clip>,
+): ClipAttributeTrack[] {
+  const clipsByTrack = new Map<string, import('@/stores/editorStore').Clip[]>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push(clip);
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    locked: Boolean(track.locked),
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
 export function ToolBarOverflowMenu({
   isCloudAiActive,
   onTogglePlay,
@@ -75,12 +224,30 @@ export function ToolBarOverflowMenu({
 }: ToolBarOverflowMenuProps) {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
+  const [gapCleanerFeedback, setGapCleanerFeedback] = useState<string>('');
+  const [selectedTransitionPresetId, setSelectedTransitionPresetId] =
+    useState<TransitionPresetId>('film-dissolve');
+  const [transitionFeedback, setTransitionFeedback] = useState<string>('');
+  const [mediaBinCleanupFeedback, setMediaBinCleanupFeedback] = useState<string>('');
+  const [copiedAttrSnapshot, setCopiedAttrSnapshot] = useState<ClipAttributeSnapshot | null>(null);
+  const [selectedAttrCategories, setSelectedAttrCategories] = useState<readonly ClipAttributeCategory[]>(
+    () => [...ALL_CLIP_ATTRIBUTE_CATEGORIES],
+  );
+  const [pasteAttrFeedback, setPasteAttrFeedback] = useState<string>('');
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
     isPlaying, setPlayhead, splitClipAtPlayhead, splitAllAtPlayhead, selectClipsFromPlayhead, invertClipSelection,
-    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, unmutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, visibleTrackClipsCount, mutedTrackClipsCount, unmutedTrackClipsCount, soloTrackClipsCount, offlineMediaClipsCount, onlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
-    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    hasSoloedTrack, hasMutedTrack, hasModifiedTrackVolume, hasLockedTrack, hasHiddenTrack, hasRemovableEmptyTrack, hasDisabledUnlockedClip, disabledUnlockedClipsCount, enabledUnlockedClipsCount, hasModifiedClipSpeed, defaultSpeedUnlockedClipsCount, hasFilteredUnlockedClip, unfilteredUnlockedClipsCount, hasMutedUnlockedClip, mutedUnlockedClipsCount, unmutedUnlockedClipsCount, hasMutedOrZeroVolumeUnlockedClip, silentUnlockedClipsCount, withAudioUnlockedClipsCount, sameMediaUnlockedClipsCount, shortUnlockedClipsCount, unlabeledUnlockedClipsCount, textUnlockedClipsCount, longUnlockedClipsCount, untrimmedUnlockedClipsCount, imageUnlockedClipsCount, overlappingUnlockedClipsCount, defaultTransformUnlockedClipsCount, audioUnlockedClipsCount, videoUnlockedClipsCount, hasAudioFadeUnlockedClip, noAudioFadeUnlockedCount, modifiedVolumeUnlockedCount, defaultVolumeUnlockedCount, colorLabeledUnlockedCount, inRangeUnlockedCount, outsideRangeUnlockedCount, clipsAtPlayheadCount, clipsBeforePlayheadCount, beatMarkersCount, hiddenTrackClipsCount, visibleTrackClipsCount, mutedTrackClipsCount, unmutedTrackClipsCount, soloTrackClipsCount, nonSoloTrackClipsCount, offlineMediaClipsCount, onlineMediaClipsCount, unusedMediaCount, hasTransitionUnlockedClip, transitionFreeUnlockedClipsCount, hasModifiedTransformUnlockedClip, hasUnlockedTimelineGap, hasTextUnlockedClip, hasAudioUnlockedClip, hasVideoUnlockedClip, hasImageUnlockedClip, hasTrimmedUnlockedClip, hasModifiedOpacityUnlockedClip, hasModifiedRotationUnlockedClip, hasModifiedScaleUnlockedClip, hasModifiedPositionUnlockedClip, hasFlippedUnlockedClip, hasChapters, hasInOutRange, hasUnlockedClip,
+    clearAllTrackSolos, unmuteAllTracks, resetAllTrackVolumes, unlockAllTracks, showAllTracks, removeEmptyTracks, enableAllDisabledClips, removeDisabledClips, removeMutedClips, removeTextClips, removeImageClips, removeAudioClips, removeVideoClips, removeOfflineMediaClips, removeClipsOnHiddenTracks, removeClipsOnMutedTracks, removeClipsOutsideRange, removeShortClips, removeLongClips, resetAllClipSpeeds, selectDisabledClips, selectEnabledClips, clearAllClipFilters, selectClipsWithFilters, selectClipsWithoutFilters, unmuteAllClips, selectMutedClips, selectUnmutedClips, selectClipsUsingSameMedia, selectClipsWithoutAudio, selectClipsWithAudio, selectShortClips, selectLongClips, selectUntrimmedClips, selectOverlappingClips, selectClipsWithDefaultTransform, selectClipsWithoutColorLabel, selectClipsWithTransitions, selectClipsWithoutTransitions, selectClipsWithModifiedSpeed, selectClipsAtDefaultSpeed, closeAllGapsAllTracks, selectTextClips, selectAudioClips, selectVideoClips, selectImageClips, selectClipsWithAudioFades, selectClipsWithoutAudioFades, selectTrimmedClips, selectClipsWithModifiedOpacity, selectClipsWithModifiedScale, selectClipsWithModifiedPosition, selectClipsWithModifiedRotation, selectFlippedClips, selectClipsWithColorLabels, selectClipsWithModifiedVolume, selectClipsAtDefaultVolume, selectClipsInRange, selectClipsOutsideRange, selectClipsWithKeyframes, selectClipsWithoutKeyframes, selectClipsAtPlayhead, selectClipsBeforePlayhead, clearBeatMarkers, selectClipsOnHiddenTracks, selectClipsOnVisibleTracks, selectClipsOnMutedTracks, selectClipsOnUnmutedTracks, selectClipsOnSoloTracks, selectClipsOnNonSoloTracks, selectClipsWithOfflineMedia, selectClipsWithOnlineMedia, removeUnusedMedia, resetAllClipTrims, resetAllClipOpacities, resetAllClipRotations, resetAllClipScales, resetAllClipPositions, resetAllClipFlips, clearChapters, clearInOutRange, clearAllAudioFades, resetAllClipVolumes, clearAllClipColorLabels, clearAllTransitions, resetAllClipTransforms, zoom, setZoom,
+    selectedUnlockedClipsCount, selectedCompoundClipId, createCompoundClip, breakApartCompoundClip,
+    syncMulticamClips, inPoint, outPoint, liftRange, extractRange,
+    selectedUnlockedClipId, selectedVisualUnlockedClipId, markersInsideSelectedClipCount, addBeatMarkers, splitClipAtTimestamps, applyClipSpeedRamp,
+    setClipChromaKey, setClipShapeMask, applySmartReframeToClip,
+    gapCleanerTotalGaps, gapCleanerUnlockedGaps, gapCleanerGapDurationSec, gapCleanerFlashFrames, gapCleanerUnlockedFlashFrames, gapCleanerHeadline,
+    transitionReadyCutCount, transitionSkippedShortCount, transitionLockedTrackCount,
+    mediaBinTotalCount, mediaBinUsedCount, mediaBinUnusedCount, mediaBinUnusedDurationSec, mediaBinSummary,
+    selectedCount,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -178,6 +345,14 @@ export function ToolBarOverflowMenu({
         let count = 0;
         for (const c of Object.values(s.clips)) {
           if (!lockedIds.has(c.trackId) && isClipWithoutAudio(c)) count += 1;
+        }
+        return count;
+      })(),
+      withAudioUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (!lockedIds.has(c.trackId) && !isClipWithoutAudio(c)) count += 1;
         }
         return count;
       })(),
@@ -445,6 +620,17 @@ export function ToolBarOverflowMenu({
         }
         return count;
       })(),
+      nonSoloTrackClipsCount: (() => {
+        const nonSoloUnlockedIds = new Set(
+          s.tracks.filter((t) => !t.locked && !t.solo).map((t) => t.id),
+        );
+        if (nonSoloUnlockedIds.size === 0) return 0;
+        let count = 0;
+        for (const c of Object.values(s.clips)) {
+          if (nonSoloUnlockedIds.has(c.trackId)) count += 1;
+        }
+        return count;
+      })(),
       offlineMediaClipsCount: (() => {
         const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
         const mediaById = new Map(s.mediaFiles.map((m) => [m.id, m]));
@@ -564,9 +750,11 @@ export function ToolBarOverflowMenu({
       selectUnmutedClips: s.selectUnmutedClips,
       selectClipsUsingSameMedia: s.selectClipsUsingSameMedia,
       selectClipsWithoutAudio: s.selectClipsWithoutAudio,
+      selectClipsWithAudio: s.selectClipsWithAudio,
       selectShortClips: s.selectShortClips,
       removeShortClips: s.removeShortClips,
       selectLongClips: s.selectLongClips,
+      removeLongClips: s.removeLongClips,
       selectUntrimmedClips: s.selectUntrimmedClips,
       selectOverlappingClips: s.selectOverlappingClips,
       selectClipsWithDefaultTransform: s.selectClipsWithDefaultTransform,
@@ -606,6 +794,7 @@ export function ToolBarOverflowMenu({
       selectClipsOnUnmutedTracks: s.selectClipsOnUnmutedTracks,
       removeClipsOnMutedTracks: s.removeClipsOnMutedTracks,
       selectClipsOnSoloTracks: s.selectClipsOnSoloTracks,
+      selectClipsOnNonSoloTracks: s.selectClipsOnNonSoloTracks,
       selectClipsWithOfflineMedia: s.selectClipsWithOfflineMedia,
       selectClipsWithOnlineMedia: s.selectClipsWithOnlineMedia,
       removeUnusedMedia: s.removeUnusedMedia,
@@ -624,6 +813,114 @@ export function ToolBarOverflowMenu({
       resetAllClipTransforms: s.resetAllClipTransforms,
       zoom: s.zoom,
       setZoom: s.setZoom,
+      selectedUnlockedClipsCount: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let count = 0;
+        const seen = new Set<string>();
+        for (const id of s.selection) {
+          if (seen.has(id) || !Object.hasOwn(s.clips, id)) continue;
+          seen.add(id);
+          if (!lockedIds.has(s.clips[id].trackId)) count += 1;
+        }
+        return count;
+      })(),
+      selectedCompoundClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (clip.isCompound && !lockedIds.has(clip.trackId)) {
+            return clip.id;
+          }
+        }
+        return null;
+      })(),
+      createCompoundClip: s.createCompoundClip,
+      breakApartCompoundClip: s.breakApartCompoundClip,
+      syncMulticamClips: s.syncMulticamClips,
+      inPoint: s.inPoint,
+      outPoint: s.outPoint,
+      liftRange: s.liftRange,
+      extractRange: s.extractRange,
+      selectedUnlockedClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId)) return clip.id;
+        }
+        return null;
+      })(),
+      selectedVisualUnlockedClipId: (() => {
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId) && (clip.type === 'video' || clip.type === 'image')) {
+            return clip.id;
+          }
+        }
+        return null;
+      })(),
+      markersInsideSelectedClipCount: (() => {
+        if (s.beatMarkers.length === 0) return 0;
+        const lockedIds = new Set(s.tracks.filter((t) => t.locked).map((t) => t.id));
+        let selectedClip: (typeof s.clips)[string] | undefined;
+        for (const id of s.selection) {
+          if (!Object.hasOwn(s.clips, id)) continue;
+          const clip = s.clips[id];
+          if (!lockedIds.has(clip.trackId)) {
+            selectedClip = clip;
+            break;
+          }
+        }
+        if (!selectedClip) return 0;
+        const start = selectedClip.startOnTimeline;
+        const end = start + Math.max(0, selectedClip.duration);
+        let count = 0;
+        for (const marker of s.beatMarkers) {
+          if (marker.time > start + 0.05 && marker.time < end - 0.05) {
+            count += 1;
+          }
+        }
+        return count;
+      })(),
+      addBeatMarkers: s.addBeatMarkers,
+      splitClipAtTimestamps: s.splitClipAtTimestamps,
+      applyClipSpeedRamp: s.applyClipSpeedRamp,
+      setClipChromaKey: s.setClipChromaKey,
+      setClipShapeMask: s.setClipShapeMask,
+      applySmartReframeToClip: s.applySmartReframeToClip,
+      ...(() => {
+        const cleanerTracks = toGapCleanerTracks(s.tracks, s.clips);
+        const allGaps = detectTimelineGaps(cleanerTracks, { includeLeadingGap: true });
+        const allFlash = detectFlashFrames(cleanerTracks);
+        const report = summarizeGapReport(allGaps, allFlash);
+        const unlockedGaps = allGaps.filter((g) => !g.locked).length;
+        const unlockedFlash = allFlash.filter((f) => !f.locked).length;
+        const transitionPlan = computeAdjacentTransitionPlan(cleanerTracks, 'film-dissolve');
+        const mediaStats = computeMediaBinStats(
+          s.mediaFiles,
+          toOrganizerTracks(s.tracks, s.clips),
+        );
+        return {
+          gapCleanerTotalGaps: report.totalGaps,
+          gapCleanerUnlockedGaps: unlockedGaps,
+          gapCleanerGapDurationSec: report.totalGapDurationSec,
+          gapCleanerFlashFrames: report.flashFrameCount,
+          gapCleanerUnlockedFlashFrames: unlockedFlash,
+          gapCleanerHeadline: report.headline,
+          transitionReadyCutCount: transitionPlan.appliedCount,
+          transitionSkippedShortCount: transitionPlan.skippedShortCount,
+          transitionLockedTrackCount: transitionPlan.skippedLockedTrackIds.length,
+          mediaBinTotalCount: mediaStats.totalCount,
+          mediaBinUsedCount: mediaStats.usedCount,
+          mediaBinUnusedCount: mediaStats.unusedCount,
+          mediaBinUnusedDurationSec: mediaStats.unusedDurationSec,
+          mediaBinSummary: mediaStats.summary,
+          selectedCount: s.selection.length,
+        };
+      })(),
     })),
   );
 
@@ -648,6 +945,490 @@ export function ToolBarOverflowMenu({
     }
     return count;
   });
+
+  const handleSyncMulticamAngles = () => {
+    const state = useEditorStore.getState();
+    const lockedIds = new Set(state.tracks.filter((t) => t.locked).map((t) => t.id));
+    const mediaById = new Map(state.mediaFiles.map((m) => [m.id, m]));
+    const selectedClips = state.selection
+      .filter((id) => Object.hasOwn(state.clips, id))
+      .map((id) => state.clips[id])
+      .filter((c) => !lockedIds.has(c.trackId));
+    if (selectedClips.length < 2) return;
+
+    const tracks = selectedClips.map((c) => {
+      const media = c.sourceFileId ? mediaById.get(c.sourceFileId) : undefined;
+      const wf = Array.isArray(media?.waveform) && media.waveform.length > 0
+        ? Float32Array.from(media.waveform)
+        : new Float32Array(0);
+      return {
+        clipId: c.id,
+        startTime: c.startOnTimeline,
+        envelope: wf,
+      };
+    });
+
+    const alignment = computeMulticamAlignment(tracks, 0.05, 15);
+    const offsetEntries: Array<[string, number]> = alignment.map((r) => [r.clipId, r.deltaSeconds]);
+    const offsetsByClipId = Object.fromEntries(offsetEntries);
+    const moved = syncMulticamClips(
+      selectedClips.map((c) => c.id),
+      offsetsByClipId,
+    );
+    const message =
+      moved > 0
+        ? `Synced ${selectedClips.length} multi-cam angles`
+        : `Multi-cam angles (${selectedClips.length}) are already aligned`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
+
+  const hasValidThreePointRange =
+    inPoint !== null && outPoint !== null && outPoint > inPoint;
+
+  const handleAddBeatMarkers = () => {
+    if (!selectedUnlockedClipId) return;
+    const state = useEditorStore.getState();
+    if (!Object.hasOwn(state.clips, selectedUnlockedClipId)) return;
+    const clip = state.clips[selectedUnlockedClipId];
+    const media = clip.sourceFileId
+      ? state.mediaFiles.find((m) => m.id === clip.sourceFileId)
+      : undefined;
+
+    let detectedBeats: Array<{ timeSeconds: number; label?: string; strength?: number }> = [];
+    if (Array.isArray(media?.waveform) && media.waveform.length > 0 && clip.duration > 0) {
+      const sampleRate = Math.max(10, Math.round(media.waveform.length / clip.duration));
+      const result = detectAudioBeatMarkers(Float32Array.from(media.waveform), sampleRate);
+      detectedBeats = result.beats.map((b, idx) => ({
+        timeSeconds: clip.startOnTimeline + b.timeSeconds,
+        strength: b.strength,
+        label: `Beat ${idx + 1}`,
+      }));
+    }
+
+    if (detectedBeats.length === 0) {
+      // Fallback 120 BPM rhythmic beat grid inside the selected clip
+      const step = 0.5;
+      let idx = 1;
+      for (
+        let t = clip.startOnTimeline + step;
+        t < clip.startOnTimeline + clip.duration - 0.05;
+        t += step
+      ) {
+        detectedBeats.push({ timeSeconds: t, strength: 1, label: `Beat ${idx}` });
+        idx += 1;
+      }
+    }
+
+    const added = addBeatMarkers(detectedBeats, '#f59e0b');
+    if (added > 0) {
+      toast.success(`Added ${added} beat ${added === 1 ? 'marker' : 'markers'}`);
+    } else {
+      const message = 'Beat markers already exist in this clip range';
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.info(message);
+    }
+  };
+
+  const handleSplitClipAtMarkers = () => {
+    if (!selectedUnlockedClipId) return;
+    const state = useEditorStore.getState();
+    const markerTimes = state.beatMarkers.map((m) => m.time);
+    const cuts = splitClipAtTimestamps(selectedUnlockedClipId, markerTimes);
+    if (cuts > 0) {
+      toast.success(`Split clip across ${cuts} ${cuts === 1 ? 'marker' : 'markers'}`);
+    }
+  };
+
+  const handleApplyHeroSlowMoRamp = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getSpeedRampPreset('hero-slow-mo');
+    if (!preset) return;
+    const state = useEditorStore.getState();
+    if (!Object.hasOwn(state.clips, selectedUnlockedClipId)) return;
+    const clip = state.clips[selectedUnlockedClipId];
+    const span = preset.points[preset.points.length - 1]?.timeSeconds || 4;
+    const scale = clip.duration > 0 ? clip.duration / span : 1;
+    const scaledPoints = preset.points.map((pt) => ({
+      timeSeconds: Number((pt.timeSeconds * scale).toFixed(3)),
+      speed: pt.speed,
+      easing: pt.easing,
+    }));
+    const applied = applyClipSpeedRamp(selectedUnlockedClipId, scaledPoints, preset.id);
+    if (applied) {
+      toast.success(`Applied ${preset.label} speed ramp`);
+    }
+  };
+
+  const handleApplyStudioGreenKey = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getChromaKeyPreset('studio-green');
+    if (!preset) return;
+    const applied = setClipChromaKey(selectedUnlockedClipId, { ...preset.config });
+    if (applied) {
+      const message = `Applied ${preset.label} chroma key`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
+    }
+  };
+
+  const handleApplyCirclePipMask = () => {
+    if (!selectedUnlockedClipId) return;
+    const preset = getShapeMaskPreset('circle-pip');
+    if (!preset) return;
+    const applied = setClipShapeMask(selectedUnlockedClipId, { ...preset.config });
+    if (applied) {
+      const message = `Applied ${preset.label} mask`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
+    }
+  };
+
+  const handleApplySmartReframeVertical = () => {
+    if (!selectedVisualUnlockedClipId) return;
+    const count = applySmartReframeToClip(selectedVisualUnlockedClipId, '9:16');
+    if (count > 0) {
+      const message = `Applied Smart Reframe 9:16 (Vertical) (${count} ${count === 1 ? 'keyframe' : 'keyframes'})`;
+      useEditorStore.setState({ liveAnnouncement: message });
+      toast.success(message);
+    }
+  };
+
+  const handleSaveProjectSnapshot = () => {
+    const state = useEditorStore.getState();
+    const effectiveDuration = Object.values(state.clips).reduce(
+      (max, c) => Math.max(max, c.startOnTimeline + Math.max(0, c.duration)),
+      state.duration,
+    );
+    const existing = loadProjectSnapshots();
+    const snapshotNumber = existing.length + 1;
+    const baseLabel = (state.projectName || 'Project').trim() || 'Project';
+    const snapshot = createProjectSnapshot({
+      id: `snapshot-${Date.now()}-${snapshotNumber}`,
+      label: `${baseLabel} #${snapshotNumber}`,
+      tracks: state.tracks,
+      clips: state.clips,
+      totalDuration: effectiveDuration,
+    });
+    saveProjectSnapshots([...existing, snapshot]);
+
+    const message =
+      existing.length > 0
+        ? `Saved snapshot "${snapshot.label}": ${diffProjectSnapshots(existing[existing.length - 1], snapshot).summary}`
+        : `Saved snapshot "${snapshot.label}" (${snapshot.clipCount} ${snapshot.clipCount === 1 ? 'clip' : 'clips'})`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
+
+  const handleRunGapCleaner = (removeFlashFrames: boolean) => {
+    const state = useEditorStore.getState();
+    const cleanerTracks = toGapCleanerTracks(state.tracks, state.clips);
+    const plan = computeRippleCloseAllGapsPlan(cleanerTracks, {
+      respectLockedTracks: true,
+      removeFlashFrames,
+      includeLeadingGap: true,
+    });
+
+    if (plan.closedGapCount === 0 && plan.removedFlashFrameCount === 0) {
+      const noOpMessage =
+        plan.skippedLockedTrackIds.length > 0
+          ? 'No unlocked timeline gaps or flash frames to clean (locked tracks preserved)'
+          : 'Timeline is already clean — no gaps to close';
+      setGapCleanerFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+
+    const removedIdSet = new Set(plan.removedClipIds);
+    const nextStartByClipId = new Map<string, number>();
+    for (const track of plan.updatedTracks) {
+      for (const clip of track.clips) {
+        nextStartByClipId.set(clip.id, clip.startTime);
+      }
+    }
+
+    const historyLabel = removeFlashFrames
+      ? `Clean ${plan.removedFlashFrameCount} flash ${plan.removedFlashFrameCount === 1 ? 'frame' : 'frames'} & close ${plan.closedGapCount} ${plan.closedGapCount === 1 ? 'gap' : 'gaps'}`
+      : `Close ${plan.closedGapCount} timeline ${plan.closedGapCount === 1 ? 'gap' : 'gaps'}`;
+
+    state.pushHistory(historyLabel);
+
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = [];
+    let maxEnd = 0;
+    for (const [clipId, clip] of Object.entries(state.clips)) {
+      if (removedIdSet.has(clipId)) continue;
+      const nextStart = nextStartByClipId.get(clipId);
+      const updatedClip =
+        nextStart !== undefined && Math.abs(clip.startOnTimeline - nextStart) > 0.0005
+          ? { ...clip, startOnTimeline: nextStart }
+          : clip;
+      nextClipEntries.push([clipId, updatedClip]);
+      maxEnd = Math.max(maxEnd, updatedClip.startOnTimeline + Math.max(0, updatedClip.duration));
+    }
+
+    const nextClips = Object.fromEntries(nextClipEntries);
+    const nextSelection = state.selection.filter((id) => !removedIdSet.has(id));
+    const lockedNote =
+      plan.skippedLockedTrackIds.length > 0
+        ? ` (${plan.skippedLockedTrackIds.length} locked ${plan.skippedLockedTrackIds.length === 1 ? 'track' : 'tracks'} preserved)`
+        : '';
+    const summaryParts: string[] = [];
+    if (plan.removedFlashFrameCount > 0) {
+      summaryParts.push(
+        `Removed ${plan.removedFlashFrameCount} flash ${plan.removedFlashFrameCount === 1 ? 'frame' : 'frames'}`,
+      );
+    }
+    if (plan.closedGapCount > 0) {
+      summaryParts.push(
+        `closed ${plan.closedGapCount} ${plan.closedGapCount === 1 ? 'gap' : 'gaps'} (${plan.totalTimeRemovedSec}s)`,
+      );
+    }
+    const message = `${summaryParts.join(' and ')}${lockedNote}`;
+
+    useEditorStore.setState({
+      clips: nextClips,
+      selection: nextSelection,
+      duration: Math.max(10, Number(maxEnd.toFixed(3))),
+      liveAnnouncement: message,
+    });
+    setGapCleanerFeedback(message);
+    toast.success(message);
+  };
+
+  const activeTransitionPreset =
+    getTransitionPreset(selectedTransitionPresetId) ?? TRANSITION_CURVE_PRESETS[0];
+
+  const handleApplyTransitionPreset = () => {
+    const state = useEditorStore.getState();
+    const planTracks = toGapCleanerTracks(state.tracks, state.clips);
+    const plan = computeAdjacentTransitionPlan(planTracks, selectedTransitionPresetId);
+
+    if (plan.appliedCount === 0) {
+      const noOpMessage =
+        plan.skippedLockedTrackIds.length > 0
+          ? 'No unlocked adjacent cuts ready for transitions (locked tracks preserved)'
+          : 'No eligible adjacent cuts found on unlocked tracks';
+      setTransitionFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+
+    const preset = getTransitionPreset(plan.presetId) ?? TRANSITION_CURVE_PRESETS[0];
+    const cutWord = plan.appliedCount === 1 ? 'cut' : 'cuts';
+    state.pushHistory(`Apply ${preset.label} to ${plan.appliedCount} adjacent ${cutWord}`);
+
+    interface ClipTransitionPatch {
+      transitionIn?: string;
+      transitionOut?: string;
+      transitionDuration?: number;
+      fadeIn?: number;
+      fadeOut?: number;
+    }
+
+    const patchByClipId = new Map<string, ClipTransitionPatch>();
+    for (const tr of plan.transitions) {
+      const outPatch = patchByClipId.get(tr.outgoingClipId) ?? {};
+      outPatch.transitionOut = tr.transitionType;
+      outPatch.transitionDuration =
+        outPatch.transitionDuration !== undefined
+          ? Math.min(outPatch.transitionDuration, tr.durationSec)
+          : tr.durationSec;
+      outPatch.fadeOut = tr.durationSec;
+      patchByClipId.set(tr.outgoingClipId, outPatch);
+
+      const inPatch = patchByClipId.get(tr.incomingClipId) ?? {};
+      inPatch.transitionIn = tr.transitionType;
+      inPatch.transitionDuration =
+        inPatch.transitionDuration !== undefined
+          ? Math.min(inPatch.transitionDuration, tr.durationSec)
+          : tr.durationSec;
+      inPatch.fadeIn = tr.durationSec;
+      patchByClipId.set(tr.incomingClipId, inPatch);
+    }
+
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = [];
+    for (const [clipId, clip] of Object.entries(state.clips)) {
+      const patch = patchByClipId.get(clipId);
+      if (!patch) {
+        nextClipEntries.push([clipId, clip]);
+        continue;
+      }
+      nextClipEntries.push([
+        clipId,
+        {
+          ...clip,
+          ...(patch.transitionIn !== undefined ? { transitionIn: patch.transitionIn } : {}),
+          ...(patch.transitionOut !== undefined ? { transitionOut: patch.transitionOut } : {}),
+          ...(patch.transitionDuration !== undefined
+            ? { transitionDuration: patch.transitionDuration }
+            : {}),
+          ...(patch.fadeIn !== undefined ? { fadeIn: patch.fadeIn } : {}),
+          ...(patch.fadeOut !== undefined ? { fadeOut: patch.fadeOut } : {}),
+        },
+      ]);
+    }
+
+    const nextClips = Object.fromEntries(nextClipEntries);
+    const lockedNote =
+      plan.skippedLockedTrackIds.length > 0
+        ? ` (${plan.skippedLockedTrackIds.length} locked ${plan.skippedLockedTrackIds.length === 1 ? 'track' : 'tracks'} preserved)`
+        : '';
+    const message = `Applied ${preset.label} (${preset.curve}, ${preset.durationSec}s) to ${plan.appliedCount} adjacent ${cutWord}${lockedNote}`;
+
+    useEditorStore.setState({
+      clips: nextClips,
+      liveAnnouncement: message,
+    });
+    setTransitionFeedback(message);
+    toast.success(message);
+  };
+
+  const handleCleanUnusedMediaBin = () => {
+    const removed = removeUnusedMedia();
+    if (removed === 0) {
+      const noOpMessage = 'No unused media assets to remove';
+      setMediaBinCleanupFeedback(noOpMessage);
+      useEditorStore.setState({ liveAnnouncement: noOpMessage });
+      toast.info(noOpMessage);
+      return;
+    }
+    const assetWord = removed === 1 ? 'asset' : 'assets';
+    const message = `Removed ${removed} unused media ${assetWord}`;
+    setMediaBinCleanupFeedback(message);
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
+
+  const handleCopyClipAttributes = () => {
+    const state = useEditorStore.getState();
+    let sourceClip: (typeof state.clips)[string] | undefined;
+    for (const id of state.selection) {
+      if (Object.hasOwn(state.clips, id)) {
+        sourceClip = state.clips[id];
+        break;
+      }
+    }
+    if (!sourceClip) {
+      const noSelectionMessage = 'Select a clip to copy attributes';
+      setPasteAttrFeedback(noSelectionMessage);
+      useEditorStore.setState({ liveAnnouncement: noSelectionMessage });
+      toast.info(noSelectionMessage);
+      return;
+    }
+    const snapshot = extractClipAttributes(sourceClip);
+    setCopiedAttrSnapshot(snapshot);
+    const summary = formatAttributeSnapshotSummary(snapshot, selectedAttrCategories);
+    setPasteAttrFeedback(summary);
+    useEditorStore.setState({ liveAnnouncement: summary });
+    toast.success(summary);
+  };
+
+  const handleToggleAttrChip = (chip: PasteAttributeChipDef) => {
+    setSelectedAttrCategories((prev) => {
+      const nextSet = new Set<ClipAttributeCategory>(prev);
+      const allActive = chip.categories.every((cat) => nextSet.has(cat));
+      for (const cat of chip.categories) {
+        if (allActive) {
+          nextSet.delete(cat);
+        } else {
+          nextSet.add(cat);
+        }
+      }
+      return ALL_CLIP_ATTRIBUTE_CATEGORIES.filter((cat) => nextSet.has(cat));
+    });
+    setPasteAttrFeedback('');
+  };
+
+  const handlePasteClipAttributes = () => {
+    if (!copiedAttrSnapshot) return;
+    const state = useEditorStore.getState();
+    const attrTracks = toAttributeTracks(state.tracks, state.clips);
+    const result = applyClipAttributesToClips(
+      attrTracks,
+      state.selection,
+      copiedAttrSnapshot,
+      selectedAttrCategories,
+    );
+
+    if (result.updatedCount === 0) {
+      setPasteAttrFeedback(result.summary);
+      useEditorStore.setState({ liveAnnouncement: result.summary });
+      toast.info(result.summary);
+      return;
+    }
+
+    state.pushHistory(result.summary);
+    const updatedClipById = new Map<string, (typeof state.clips)[string]>();
+    for (const track of result.tracks) {
+      for (const clip of track.clips) {
+        updatedClipById.set(clip.id, clip);
+      }
+    }
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = Object.entries(
+      state.clips,
+    ).map(([clipId, existingClip]) => [clipId, updatedClipById.get(clipId) ?? existingClip]);
+    const nextClips = Object.fromEntries(nextClipEntries);
+
+    useEditorStore.setState({
+      clips: nextClips,
+      liveAnnouncement: result.summary,
+    });
+    setPasteAttrFeedback(result.summary);
+    toast.success(result.summary);
+  };
+
+  const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
+    const state = useEditorStore.getState();
+    const safeBase =
+      (state.projectName || 'clipsafe-project')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'clipsafe-project';
+
+    let content: string;
+    let ext: string;
+    let mimeType: string;
+    let label: string;
+
+    if (format === 'fcpxml') {
+      content = exportToFcpxml(state, { fps: state.fps });
+      ext = 'fcpxml';
+      mimeType = 'application/xml;charset=utf-8';
+      label = 'FCPXML (.fcpxml)';
+    } else if (format === 'edl') {
+      content = exportToCmx3600Edl(state, { fps: state.fps, title: state.projectName });
+      ext = 'edl';
+      mimeType = 'text/plain;charset=utf-8';
+      label = 'EDL (.edl)';
+    } else {
+      content = exportToOtio(state, { fps: state.fps });
+      ext = 'otio';
+      mimeType = 'application/json;charset=utf-8';
+      label = 'OTIO (.otio)';
+    }
+
+    if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const blob = new Blob([content], { type: mimeType });
+      const rawUrl = URL.createObjectURL(blob);
+      const safeUrl = toSafeBlobUrl(rawUrl);
+      if (safeUrl) {
+        const anchor = document.createElement('a');
+        anchor.href = safeUrl;
+        anchor.download = `${safeBase}.${ext}`;
+        anchor.rel = 'noopener';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(rawUrl), 1000);
+    }
+
+    const message = `Exported ${label} timeline`;
+    useEditorStore.setState({ liveAnnouncement: message });
+    toast.success(message);
+  };
 
   const handleCopyPlayheadTimecode = () => {
     const state = useEditorStore.getState();
@@ -756,6 +1537,68 @@ export function ToolBarOverflowMenu({
         Split all tracks at playhead
         <DropdownMenuShortcut>⇧⌘K</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {selectedUnlockedClipsCount >= 2 && (
+        <DropdownMenuItem onSelect={handleSyncMulticamAngles}>
+          <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Sync Multi-Cam Angles ({selectedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {hasValidThreePointRange && (
+        <>
+          <DropdownMenuItem
+            onSelect={() => {
+              if (inPoint === null || outPoint === null) return;
+              const affected = liftRange(inPoint, outPoint);
+              if (affected > 0) {
+                toast.success(`Lifted In/Out range across ${affected} ${affected === 1 ? 'clip' : 'clips'}`);
+              }
+            }}
+          >
+            <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+            Lift In/Out Range
+            <DropdownMenuShortcut>;</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              if (inPoint === null || outPoint === null) return;
+              const affected = extractRange(inPoint, outPoint);
+              if (affected > 0) {
+                toast.success(`Extracted In/Out range and closed gap`);
+              }
+            }}
+          >
+            <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+            Extract In/Out Range
+            <DropdownMenuShortcut>&apos;</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </>
+      )}
+      {selectedUnlockedClipsCount >= 2 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const id = createCompoundClip();
+            if (id) {
+              toast.success(`Created compound clip from ${selectedUnlockedClipsCount} clips`);
+            }
+          }}
+        >
+          <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Create Compound Clip ({selectedUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {selectedCompoundClipId !== null && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const restored = breakApartCompoundClip(selectedCompoundClipId);
+            if (restored > 0) {
+              toast.success(`Broke apart compound clip into ${restored} clips`);
+            }
+          }}
+        >
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Break Apart Compound Clip
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem onSelect={() => selectClipsFromPlayhead()}>
         <SkipForward className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
         Select clips forward
@@ -785,6 +1628,42 @@ export function ToolBarOverflowMenu({
         >
           <SkipBack className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Clips Before Playhead ({clipsBeforePlayheadCount})
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleAddBeatMarkers}>
+          <Mic className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Add Beat Markers
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyHeroSlowMoRamp}>
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Hero Slow-Mo Ramp
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyStudioGreenKey}>
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Studio Green Screen Key
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplyCirclePipMask}>
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply Circle PiP Mask
+        </DropdownMenuItem>
+      )}
+      {selectedVisualUnlockedClipId !== null && (
+        <DropdownMenuItem onSelect={handleApplySmartReframeVertical}>
+          <Grid2x2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Smart Reframe 9:16 (Vertical)
+        </DropdownMenuItem>
+      )}
+      {selectedUnlockedClipId !== null && markersInsideSelectedClipCount > 0 && (
+        <DropdownMenuItem onSelect={handleSplitClipAtMarkers}>
+          <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Split Clip at Markers ({markersInsideSelectedClipCount})
         </DropdownMenuItem>
       )}
       {beatMarkersCount > 0 && (
@@ -889,6 +1768,19 @@ export function ToolBarOverflowMenu({
         >
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Clips on Solo Tracks ({soloTrackClipsCount})
+        </DropdownMenuItem>
+      )}
+      {nonSoloTrackClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsOnNonSoloTracks();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} on non-solo tracks`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Non-Solo Track Clips ({nonSoloTrackClipsCount})
         </DropdownMenuItem>
       )}
       {offlineMediaClipsCount > 0 && (
@@ -1099,6 +1991,19 @@ export function ToolBarOverflowMenu({
           Select Silent / Muted Clips ({silentUnlockedClipsCount})
         </DropdownMenuItem>
       )}
+      {withAudioUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const count = selectClipsWithAudio();
+            if (count > 0) {
+              toast.success(`Selected ${count} ${count === 1 ? 'clip' : 'clips'} with audio`);
+            }
+          }}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Select Clips With Audio ({withAudioUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
       {hasMutedOrZeroVolumeUnlockedClip && (
         <DropdownMenuItem onSelect={() => selectMutedClips()}>
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
@@ -1263,6 +2168,19 @@ export function ToolBarOverflowMenu({
         >
           <SlidersHorizontal className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Select Long Clips (≥10s) ({longUnlockedClipsCount})
+        </DropdownMenuItem>
+      )}
+      {longUnlockedClipsCount > 0 && (
+        <DropdownMenuItem
+          onSelect={() => {
+            const removed = removeLongClips();
+            if (removed > 0) {
+              toast.success(`Deleted ${removed} long ${removed === 1 ? 'clip' : 'clips'} (≥10s)`);
+            }
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Delete Long Clips (≥10s) ({longUnlockedClipsCount})
         </DropdownMenuItem>
       )}
       {hasTransitionUnlockedClip && (
@@ -1669,6 +2587,233 @@ export function ToolBarOverflowMenu({
 
       <DropdownMenuSeparator />
 
+      <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+        Timeline Gap &amp; Flash-Frame Cleaner
+      </DropdownMenuLabel>
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="gap-cleaner-status"
+        className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+      >
+        {gapCleanerFeedback || gapCleanerHeadline}
+        {!gapCleanerFeedback && (gapCleanerTotalGaps > 0 || gapCleanerFlashFrames > 0) && (
+          <span className="block text-[10px] opacity-80">
+            {gapCleanerTotalGaps} {gapCleanerTotalGaps === 1 ? 'gap' : 'gaps'} ({gapCleanerGapDurationSec}s) · {gapCleanerFlashFrames} flash {gapCleanerFlashFrames === 1 ? 'frame' : 'frames'}
+          </span>
+        )}
+      </div>
+      <DropdownMenuItem
+        disabled={gapCleanerUnlockedGaps === 0}
+        onSelect={() => handleRunGapCleaner(false)}
+        data-testid="gap-cleaner-close-all"
+      >
+        <RotateCcw className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Close All Gaps{gapCleanerUnlockedGaps > 0 ? ` (${gapCleanerUnlockedGaps})` : ''}
+      </DropdownMenuItem>
+      {gapCleanerUnlockedFlashFrames > 0 && (
+        <DropdownMenuItem
+          onSelect={() => handleRunGapCleaner(true)}
+          data-testid="gap-cleaner-remove-flash-and-close"
+        >
+          <Scissors className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Remove Flash Frames &amp; Close Gaps ({gapCleanerUnlockedFlashFrames})
+        </DropdownMenuItem>
+      )}
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="transition-presets-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Transition &amp; Crossfade Presets
+        </DropdownMenuLabel>
+        <div
+          className="grid grid-cols-2 gap-1 px-2 py-1"
+          role="group"
+          aria-label="Transition curve presets"
+        >
+          {TRANSITION_CURVE_PRESETS.map((preset) => {
+            const isSelected = selectedTransitionPresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isSelected}
+                data-testid={`transition-preset-${preset.id}`}
+                onClick={() => {
+                  setSelectedTransitionPresetId(preset.id);
+                  setTransitionFeedback('');
+                }}
+                className={`rounded border px-2 py-1 text-left text-3xs font-medium transition-colors ${
+                  isSelected
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'border-border bg-background/60 text-foreground hover:bg-accent'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="transition-presets-status"
+          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+        >
+          {transitionFeedback ||
+            `${transitionReadyCutCount} adjacent ${transitionReadyCutCount === 1 ? 'cut' : 'cuts'} ready · ${activeTransitionPreset.label} (${activeTransitionPreset.curve}, ${activeTransitionPreset.durationSec}s)`}
+          {!transitionFeedback &&
+            (transitionSkippedShortCount > 0 || transitionLockedTrackCount > 0) && (
+              <span className="block text-[10px] opacity-80">
+                {transitionSkippedShortCount > 0
+                  ? `${transitionSkippedShortCount} short skipped`
+                  : ''}
+                {transitionSkippedShortCount > 0 && transitionLockedTrackCount > 0 ? ' · ' : ''}
+                {transitionLockedTrackCount > 0
+                  ? `${transitionLockedTrackCount} locked ${transitionLockedTrackCount === 1 ? 'track' : 'tracks'} preserved`
+                  : ''}
+              </span>
+            )}
+        </div>
+        <DropdownMenuItem
+          disabled={transitionReadyCutCount === 0}
+          onSelect={handleApplyTransitionPreset}
+          data-testid="transition-presets-apply"
+        >
+          <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Apply to Adjacent Cuts{transitionReadyCutCount > 0 ? ` (${transitionReadyCutCount})` : ''}
+        </DropdownMenuItem>
+      </div>
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="media-bin-cleanup-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Media Bin Smart Cleanup
+        </DropdownMenuLabel>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="media-bin-cleanup-status"
+          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+        >
+          {mediaBinCleanupFeedback || mediaBinSummary}
+          {!mediaBinCleanupFeedback && mediaBinTotalCount > 0 && (
+            <span className="block text-[10px] opacity-80">
+              {mediaBinUsedCount} in timeline · {mediaBinUnusedCount} unused
+              {mediaBinUnusedDurationSec > 0 ? ` (${mediaBinUnusedDurationSec}s)` : ''}
+            </span>
+          )}
+        </div>
+        <DropdownMenuItem
+          disabled={mediaBinUnusedCount === 0}
+          onSelect={handleCleanUnusedMediaBin}
+          data-testid="media-bin-remove-unused"
+          aria-label="Remove Unused Media"
+        >
+          <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+          Clean Up Unused Assets{mediaBinUnusedCount > 0 ? ` (${mediaBinUnusedCount})` : ''}
+        </DropdownMenuItem>
+      </div>
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="paste-attributes-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Paste Clip Attributes
+        </DropdownMenuLabel>
+        <div className="px-2 py-1 space-y-1.5">
+          <button
+            type="button"
+            disabled={selectedCount === 0}
+            onClick={handleCopyClipAttributes}
+            data-testid="copy-clip-attributes"
+            className="w-full flex items-center justify-center gap-1.5 rounded border border-border bg-background/60 px-2 py-1 text-3xs font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
+          >
+            <Copy className="w-3 h-3" aria-hidden="true" />
+            Copy Attributes from Selected
+          </button>
+          <div
+            className="grid grid-cols-3 gap-1"
+            role="group"
+            aria-label="Clip attribute categories"
+          >
+            {PASTE_ATTRIBUTE_CHIPS.map((chip) => {
+              const isSelected = chip.categories.every((cat) =>
+                selectedAttrCategories.includes(cat),
+              );
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`paste-attr-chip-${chip.id}`}
+                  onClick={() => handleToggleAttrChip(chip)}
+                  className={`rounded border px-1.5 py-1 text-center text-3xs font-medium transition-colors ${
+                    isSelected
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border bg-background/60 text-muted-foreground hover:bg-accent'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="paste-attributes-status"
+            className="text-3xs text-muted-foreground leading-snug"
+          >
+            {pasteAttrFeedback ||
+              (copiedAttrSnapshot
+                ? formatAttributeSnapshotSummary(copiedAttrSnapshot, selectedAttrCategories)
+                : selectedCount > 0
+                  ? `${selectedCount} ${selectedCount === 1 ? 'clip' : 'clips'} selected · copy attributes to start`
+                  : 'Select a clip to copy and batch-paste attributes')}
+          </div>
+          <button
+            type="button"
+            disabled={!copiedAttrSnapshot || selectedCount === 0 || selectedAttrCategories.length === 0}
+            onClick={handlePasteClipAttributes}
+            data-testid="paste-clip-attributes"
+            className="w-full flex items-center justify-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-1 text-3xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:opacity-50 disabled:pointer-events-none"
+          >
+            <Wand2 className="w-3 h-3" aria-hidden="true" />
+            Paste Attributes to Selection{selectedCount > 0 ? ` (${selectedCount})` : ''}
+          </button>
+        </div>
+      </div>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+        Pro NLE Interchange
+      </DropdownMenuLabel>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('fcpxml')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export FCPXML (.fcpxml)
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('edl')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export EDL (.edl)
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => handleDownloadInterchange('otio')}>
+        <Upload className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Export OTIO (.otio)
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={handleSaveProjectSnapshot}
+        data-testid="menu-save-project-snapshot"
+      >
+        <History className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
+        Save Project Snapshot
+      </DropdownMenuItem>
       <DropdownMenuItem
         onSelect={onShowProjectsModal}
         onPointerEnter={prefetchProjectsModal}

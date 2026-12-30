@@ -1,0 +1,73 @@
+{
+  "path": "/guides/edit-4k-video-with-proxy-media-in-browser-privately",
+  "routeType": "guides",
+  "slug": "edit-4k-video-with-proxy-media-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 4K Proxy Editor",
+  "secondaryCtaPath": "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+  "secondaryCtaLabel": "Read 4K Delivery Export Guide",
+  "title": "Edit 4K Video With Proxy Media in Browser Privately | ClipSafe",
+  "description": "Toggle background 540p/720p proxy media generation in ClipSafe's browser video editor for silky-smooth 4K scrubbing while keeping full-resolution original masters for final export—zero uploads.",
+  "h1": "Edit Heavy 4K Video Smoothly With Local Proxy Media in Your Browser",
+  "subtitle": "Automatically transcode lightweight local 540p/720p preview proxies in the background, toggle between Proxy and Original playback without losing playhead position, and export from your untouched 4K master—100% privately.",
+  "directAnswer": "Click the Proxy toggle in ClipSafe's Pro-NLE Studio workspace (/editor) to trigger deduplicated background proxy generation for your imported 4K clips. The Program Monitor seamlessly swaps to lightweight local proxy streams for responsive scrubbing and playback, while final exports always render from your full-resolution original files with zero cloud uploads.",
+  "sourceFormat": "High-Bitrate 4K UHD / 60fps MP4, MOV, or WebM Camera Originals",
+  "targetFormat": "Smooth 540p/720p Proxy Preview Playback + Full-Resolution 4K Master Export (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4K Timeline Scrubbing",
+      "from": "Stuttering frames and sluggish seeks when decoding heavy 4K H.264/HEVC camera files in-browser",
+      "to": "Responsive local proxy playback with instant Proxy/Original switching that preserves exact playhead timecode"
+    },
+    {
+      "aspect": "Export Fidelity",
+      "from": "Accidentally exporting low-resolution proxy files instead of camera originals",
+      "to": "Proxy media is strictly preview-only; final exports always read your full-resolution source files"
+    },
+    {
+      "aspect": "Resource & Cancellation Control",
+      "from": "Runaway background jobs consuming memory when switching projects",
+      "to": "Deduplicated queue with clean AbortController cancellation on toggle-off or workspace unmount"
+    }
+  ],
+  "pitfalls": [
+    "Keep the browser tab open while background proxies finish generating; toggling Proxy mode off cleanly aborts pending proxy jobs without affecting your original media.",
+    "If a browser lacks WebCodecs or a specific codec cannot be transcoded locally, ClipSafe marks the proxy as unavailable and seamlessly falls back to original media playback.",
+    "Verify final sharpness and fine color grading details by toggling back to Original before starting your final 4K export."
+  ],
+  "howTo": [
+    {
+      "name": "Import 4K camera footage into the Studio workspace",
+      "text": "Open /editor and drop your 4K MP4, MOV, or WebM files into the Media Bin or timeline."
+    },
+    {
+      "name": "Enable Proxy mode in the workspace bar",
+      "text": "Click the Proxy toggle pill to automatically queue background proxy generation for idle video assets and swap the Program Monitor to proxy playback once ready."
+    },
+    {
+      "name": "Edit smoothly and export from full-res originals",
+      "text": "Perform cuts, color grades, and audio mixes at full responsiveness, then open Export to render directly from your untouched 4K source files."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does enabling Proxy mode reduce my exported video quality?",
+      "answer": "No. Proxies are used strictly for fast Program Monitor preview playback. When you export, ClipSafe always renders from your full-resolution original source files."
+    },
+    {
+      "question": "Will toggling between Proxy and Original reset my playhead position?",
+      "answer": "No. ClipSafe swaps the active video playback URL cleanly in place while maintaining your exact timeline playhead position."
+    },
+    {
+      "question": "Are my 4K source files uploaded to generate proxies?",
+      "answer": "Never. Proxy generation and preview playback happen 100% locally in your browser memory with zero network uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/blade-slip-slide-roll-trim-tools-browser-video-editor",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/color-match-and-sdr-to-hdr-grading-browser-no-upload"
+  ]
+}
