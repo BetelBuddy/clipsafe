@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Badge as AstryxBadge, type BadgeVariant as AstryxBadgeVariant } from "@astryxdesign/core/Badge";
 
 import { cn } from "@/lib/utils";
 
@@ -20,10 +21,28 @@ const badgeVariants = cva(
   },
 );
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+const ASTRYX_BADGE_VARIANT_MAP: Record<
+  NonNullable<VariantProps<typeof badgeVariants>["variant"]>,
+  AstryxBadgeVariant
+> = {
+  default: "info",
+  secondary: "neutral",
+  destructive: "error",
+  outline: "neutral",
+};
 
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
+
+function Badge({ className, variant, children, ...props }: BadgeProps) {
+  const astryxVariant = ASTRYX_BADGE_VARIANT_MAP[variant ?? "default"];
+  return (
+    <AstryxBadge
+      variant={astryxVariant}
+      label={children}
+      className={cn(badgeVariants({ variant }), className)}
+      {...(props as Record<string, unknown>)}
+    />
+  );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

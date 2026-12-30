@@ -1,4 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Text } from '@astryxdesign/core/Text';
 import {
   Scissors,
   Minimize2,
@@ -65,17 +68,30 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <VStack minHeight="100vh" className="bg-background text-foreground">
       <SkipToContent />
       <SEOHead seo={homeSEO} />
       {/* Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <HStack
+          align="center"
+          justify="between"
+          wrap="wrap"
+          gap={4}
+          className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2 flex-wrap"
+        >
           <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight shrink-0">
             <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
-            <span>ClipSafe</span>
+            <Text weight="semibold" size="base" color="inherit">ClipSafe</Text>
           </Link>
-          <nav aria-label="Primary" className="hidden md:flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
+          <HStack
+            as="nav"
+            aria-label="Primary"
+            align="center"
+            wrap="wrap"
+            gap={6}
+            className="hidden md:flex text-sm text-muted-foreground"
+          >
             <Link to="/tools" className="hover:text-foreground transition-colors">
               Tools
             </Link>
@@ -94,9 +110,9 @@ export default function LandingPage() {
             <Link to="/privacy" className="hover:text-foreground transition-colors">
               Privacy
             </Link>
-          </nav>
+          </HStack>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <HStack align="center" wrap="wrap" gap={2}>
             <ThemeToggle />
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex min-h-9 h-auto py-1.5 px-3.5">
               <Link to="/tools">Browse Tools</Link>
@@ -104,8 +120,8 @@ export default function LandingPage() {
             <Button asChild size="sm" className="min-h-9 h-auto py-1.5 px-4">
               <Link to="/editor">Open Editor</Link>
             </Button>
-          </div>
-        </div>
+          </HStack>
+        </HStack>
       </header>
 
       <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 outline-none">
@@ -230,13 +246,21 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-border bg-background">
         <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
+          <HStack align="center" gap={2}>
             <BrandLogo className="w-6 h-6 object-contain" alt="ClipSafe" loading="lazy" />
-            <span className="font-medium text-foreground">ClipSafe</span>
-            <span className="text-border">·</span>
-            <span className="text-xs">100% browser-based via FFmpeg.wasm</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+            <Text weight="medium" color="inherit" className="text-foreground">ClipSafe</Text>
+            <Text color="secondary" aria-hidden="true">·</Text>
+            <Text type="supporting" color="secondary" className="text-xs">100% browser-based via FFmpeg.wasm</Text>
+          </HStack>
+          <HStack
+            as="nav"
+            aria-label="Footer"
+            align="center"
+            justify="center"
+            wrap="wrap"
+            gap={4}
+            className="text-xs sm:text-sm"
+          >
             <Link to="/tools" className="hover:text-foreground transition-colors">Tools</Link>
             <Link to="/editor" className="hover:text-foreground transition-colors">Editor</Link>
             <Link to="/formats" className="hover:text-foreground transition-colors">Formats</Link>
@@ -251,12 +275,12 @@ export default function LandingPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
             >
-              <Github className="w-4 h-4" />
+              <Github className="w-4 h-4" aria-hidden="true" />
               <span>GitHub</span>
             </a>
-          </div>
+          </HStack>
         </div>
       </footer>
-    </div>
+    </VStack>
   );
 }

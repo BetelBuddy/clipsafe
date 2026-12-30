@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import {
   TOOLS,
   CATEGORIES,
@@ -205,26 +207,32 @@ export default function ToolsBrowserPage() {
       <SEOHead seo={toolsPageSEO} />
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <HStack
+          align="center"
+          justify="between"
+          wrap="wrap"
+          gap={4}
+          className="max-w-6xl mx-auto px-5 sm:px-6 min-h-16 py-2"
+        >
+          <HStack align="center" gap={2} className="min-w-0">
             <Link to="/" className="flex items-center gap-2.5 font-semibold text-base tracking-tight shrink-0">
               <BrandLogo className="w-8 h-8 object-contain" alt="ClipSafe" />
-              <span>ClipSafe</span>
+              <Text weight="semibold" size="base" color="inherit">ClipSafe</Text>
             </Link>
-            <span className="text-muted-foreground/40">/</span>
-            <span className="text-sm font-medium text-muted-foreground truncate">Tools</span>
-          </div>
+            <Text color="secondary" className="opacity-40" aria-hidden="true">/</Text>
+            <Text weight="medium" size="sm" color="secondary" maxLines={1}>Tools</Text>
+          </HStack>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <HStack align="center" wrap="wrap" gap={2}>
             <ThemeToggle />
             <Button asChild size="sm" className="h-9 px-4 gap-1.5">
               <Link to="/editor">
-                <Film className="w-3.5 h-3.5" />
+                <Film className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open Video Editor</span>
               </Link>
             </Button>
-          </div>
-        </div>
+          </HStack>
+        </HStack>
       </header>
 
       <main id="main-content" tabIndex={-1} className="max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-12 outline-none">
