@@ -3210,5 +3210,49 @@
     "subtitle": "Enhance edges and midtone micro-contrast without amplifying flat-area sensor noise or creating ugly white halos—100% locally in ClipSafe's browser video editor.",
     "sourceFormat": "Slightly Soft Webcam, Screen Recording, Smartphone, or Vintage Lens MP4/MOV Clip",
     "targetFormat": "Crisp, Halo-Free Sharpened Video With Clean Micro-Contrast (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+    "routeType": "guides",
+    "slug": "fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+    "title": "Fix Fisheye Lens Distortion & Chromatic Aberration in Browser | ClipSafe",
+    "description": "Straighten action-camera fisheye barrel distortion, remove purple/green RGB chromatic aberration fringes, and auto-scale black corners inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+    "h1": "Fix Fisheye Lens Distortion and Chromatic Aberration Privately in Your Browser",
+    "subtitle": "Defish GoPro, DJI, and wide-angle footage with Brown-Conrady radial undistortion, per-channel R/B chromatic aberration alignment, and border-safe auto-scale—zero uploads.",
+    "sourceFormat": "GoPro, DJI Action, Drone, or Ultra-Wide Smartphone MP4/MOV Footage",
+    "targetFormat": "Rectilinear Undistorted Video With Clean Edges & Zero Black Corners (Zero Uploads)"
+  },
+  {
+    "path": "/guides/master-video-audio-with-multiband-compressor-and-true-peak-limiter-browser",
+    "routeType": "guides",
+    "slug": "master-video-audio-with-multiband-compressor-and-true-peak-limiter-browser",
+    "title": "Master Video Audio With Multiband Compressor & True-Peak Limiter | ClipSafe",
+    "description": "Control low-end rumble, level vocal mids, smooth harsh highs, and enforce a brickwall -1.0 dBTP true-peak ceiling inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+    "h1": "Master Video Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser",
+    "subtitle": "Apply Broadcast Master, Podcast Leveler, or Cinema Glue 3-band dynamics with complementary crossovers and a brickwall -1.0 / -1.5 / -2.0 dBTP limiter—zero uploads.",
+    "sourceFormat": "Unmastered Video Dialogue, Podcast Interview, Music Bed, or Full Stereo Mix",
+    "targetFormat": "Broadcast-Balanced 3-Band Mastered Audio With Brickwall True-Peak Ceiling (Zero Uploads)"
+  },
+  {
+    "path": "/guides/check-exposure-with-false-color-and-zebra-stripes-browser-video-editor",
+    "routeType": "guides",
+    "slug": "check-exposure-with-false-color-and-zebra-stripes-browser-video-editor",
+    "title": "Check Exposure With False Color & Zebra Stripes in Browser | ClipSafe",
+    "description": "Inspect IRE exposure zones with False Color and spot clipped highlights with Zebra Stripes directly in your browser using ClipSafe's one-click presets and Rec.709 Video Scopes—zero uploads.",
+    "h1": "Check Video Exposure With False Color and Zebra Stripes Privately in Your Browser",
+    "subtitle": "Verify skin-tone IRE placement, catch blown-out highlights above 95% IRE, and balance shadows without trusting an uncalibrated laptop display—100% locally with zero uploads.",
+    "sourceFormat": "Log, Rec.709, Interview, or High-Contrast Outdoor MP4/MOV Video",
+    "targetFormat": "Exposure-Verified Video With Clean Highlight Headroom & Balanced Skin IRE (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+    "routeType": "guides",
+    "slug": "remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+    "title": "Remove Corner Vignette or Add Anamorphic Vignette in Browser | ClipSafe",
+    "description": "Lift dark wide-angle lens corner shading or add a subtle vintage anamorphic vignette with adjustable midpoint inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+    "h1": "Remove Dark Corner Vignette or Add a Vintage Anamorphic Vignette in Your Browser (No Upload)",
+    "subtitle": "Lift mechanical lens falloff with negative vignette correction or focus viewer attention with smooth radial anamorphic falloff—100% locally in ClipSafe's browser NLE.",
+    "sourceFormat": "Wide-Angle Lens Video With Dark Corners or Flat-Lit Cinema/Vlog Footage",
+    "targetFormat": "Evenly Illuminated Frame or Smoothly Vignetted Cinematic Video (Zero Uploads)"
   }
 ]

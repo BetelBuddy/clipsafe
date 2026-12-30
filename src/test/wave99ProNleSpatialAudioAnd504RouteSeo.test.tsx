@@ -329,7 +329,7 @@ describe('Wave 99 — Pro-NLE Spatial Audio DSP Engine + 504-Route Milestone SEO
 
       const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
       const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
-      expect(locMatches.length).toBe(504);
+      expect(locMatches.length).toBeGreaterThanOrEqual(504);
 
       for (const slug of WAVE_99_GUIDE_SLUGS) {
         expect(sitemap).toContain(`/guides/${slug}</loc>`);
@@ -339,8 +339,8 @@ describe('Wave 99 — Pro-NLE Spatial Audio DSP Engine + 504-Route Milestone SEO
       const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
       const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
       const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(504);
-      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(504);
+      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(504);
+      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(504);
 
       for (const slug of WAVE_99_GUIDE_SLUGS) {
         expect(llmsTxt).toContain(`/guides/${slug}`);

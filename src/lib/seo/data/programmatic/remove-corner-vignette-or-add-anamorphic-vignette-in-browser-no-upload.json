@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+  "routeType": "guides",
+  "slug": "remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Vignette & Lens Optics in Editor",
+  "secondaryCtaPath": "/guides/fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+  "secondaryCtaLabel": "Read Fisheye & Chromatic Aberration Guide",
+  "title": "Remove Corner Vignette or Add Anamorphic Vignette in Browser | ClipSafe",
+  "description": "Lift dark wide-angle lens corner shading or add a subtle vintage anamorphic vignette with adjustable midpoint inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+  "h1": "Remove Dark Corner Vignette or Add a Vintage Anamorphic Vignette in Your Browser (No Upload)",
+  "subtitle": "Lift mechanical lens falloff with negative vignette correction or focus viewer attention with smooth radial anamorphic falloff—100% locally in ClipSafe's browser NLE.",
+  "directAnswer": "Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Lens Optics, Chromatic Aberration & Vignette section. Use negative Vignette values (-10% to -30%, as in Action Cam Fix and Wide Rectilinear) to brighten dark lens corners, or select Vintage Vignette (+42% falloff, midpoint 0.55) to add a cinematic anamorphic edge frame 100% locally with zero uploads.",
+  "sourceFormat": "Wide-Angle Lens Video With Dark Corners or Flat-Lit Cinema/Vlog Footage",
+  "targetFormat": "Evenly Illuminated Frame or Smoothly Vignetted Cinematic Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Lens Falloff Removal (Negative Vignette)",
+      "from": "Dark, muddy corners caused by wide-open apertures, filter stacks, or action-camera housings",
+      "to": "Smooth radial corner lift that restores uniform edge-to-edge brightness without washing out the center subject"
+    },
+    {
+      "aspect": "Cinematic Anamorphic Framing (Positive Vignette)",
+      "from": "Busy, bright frame edges that pull viewer attention away from the center subject",
+      "to": "Organic Vintage Vignette preset (+42% amount, 0.55 midpoint) that softly darkens outer corners like classic cinema glass"
+    },
+    {
+      "aspect": "Combined Optical Pipeline",
+      "from": "Juggling separate plugins for distortion, chromatic aberration, and vignette falloff",
+      "to": "Single zero-upload Lens Optics engine combining radial undistortion, R/B CA alignment, and vignette in one pass"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing positive vignette above +60% on already dark night scenes, as heavy corner darkening can crush shadows into muddy banding.",
+    "When lifting dark lens corners with negative vignette, watch the outer corners for amplified high-ISO shadow noise and pair with gentle Denoise if needed.",
+    "Match vignette midpoint across consecutive cuts from the same scene so edge brightness does not jump between shots."
+  ],
+  "howTo": [
+    {
+      "name": "Open Lens Optics in ClipSafe Editor",
+      "text": "Load your clip in /editor, open the lazy Video Scopes panel, and expand the Lens Optics, Chromatic Aberration & Vignette section."
+    },
+    {
+      "name": "Choose Vignette removal or Vintage Vignette",
+      "text": "Select Wide Rectilinear or Action Cam Fix to lift dark lens corners, or click Vintage Vignette for a classic anamorphic edge darken."
+    },
+    {
+      "name": "Dial exact Vignette strength and export",
+      "text": "Fine-tune the Vignette slider from -100% (corner lift) to +100% (corner darken), check the live optics status readout, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can ClipSafe both remove dark corners and add a cinematic vignette?",
+      "answer": "Yes. Negative Vignette values (-100% to -1%) radially brighten dark lens corners to counter optical falloff, while positive values (+1% to +100%) smoothly darken the outer edges for cinematic focus."
+    },
+    {
+      "question": "What does the Vintage Vignette preset apply?",
+      "answer": "Vintage Vignette applies subtle barrel character (K1 +0.06), gentle vintage chromatic aberration (+0.6%), and a smooth +42% radial vignette with a 0.55 midpoint."
+    },
+    {
+      "question": "Is my video uploaded anywhere when editing vignette or lens optics?",
+      "answer": "No. Every pixel calculation runs 100% locally in your browser with zero uploads or watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/fix-fisheye-lens-distortion-and-chromatic-aberration-browser-privately",
+    "/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+    "/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload"
+  ]
+}

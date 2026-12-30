@@ -53,6 +53,16 @@ import {
   type SpatialAudioConfig,
   type SpatialAudioPresetId,
 } from '@/lib/spatialAudioDsp';
+import {
+  DEFAULT_MULTIBAND_PRESET_ID,
+  MULTIBAND_PRESETS,
+  createBypassMultibandConfig,
+  getMultibandPreset,
+  sanitizeMultibandConfig,
+  summarizeMultibandConfig,
+  type MultibandDynamicsConfig,
+  type MultibandPresetId,
+} from '@/lib/multibandDynamicsEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -173,6 +183,38 @@ export function AudioMixerPanel({
     const preset = getSpatialAudioPreset(DEFAULT_SPATIAL_AUDIO_PRESET_ID);
     setSpatialPresetId(preset.id);
     setSpatialConfig(preset.config);
+  };
+
+  const [multibandExpanded, setMultibandExpanded] = useState<boolean>(true);
+  const [multibandPresetId, setMultibandPresetId] = useState<MultibandPresetId | null>(
+    DEFAULT_MULTIBAND_PRESET_ID,
+  );
+  const [multibandConfig, setMultibandConfig] = useState<MultibandDynamicsConfig>(() =>
+    createBypassMultibandConfig(),
+  );
+
+  const multibandSummary = useMemo(
+    () => summarizeMultibandConfig(multibandConfig),
+    [multibandConfig],
+  );
+
+  const handleSelectMultibandPreset = (presetId: MultibandPresetId) => {
+    const preset = getMultibandPreset(presetId);
+    setMultibandPresetId(preset.id);
+    setMultibandConfig(preset.config);
+  };
+
+  const handleUpdateMultibandConfig = (patch: Partial<MultibandDynamicsConfig>) => {
+    setMultibandPresetId(null);
+    setMultibandConfig((prev) =>
+      sanitizeMultibandConfig({ ...prev, ...patch, bypass: false }),
+    );
+  };
+
+  const handleResetMultibandConfig = () => {
+    const preset = getMultibandPreset(DEFAULT_MULTIBAND_PRESET_ID);
+    setMultibandPresetId(preset.id);
+    setMultibandConfig(preset.config);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -1198,6 +1240,192 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {spatialSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Multiband Dynamics & True-Peak Limiter (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="multiband-dynamics-panel"
+        aria-label="Multiband Dynamics and True-Peak Limiter"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="multiband-dynamics-collapse-toggle"
+            aria-expanded={multibandExpanded}
+            onClick={() => setMultibandExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {multibandExpanded ? '▾' : '▸'} Multiband Dynamics &amp; True-Peak Limiter
+          </button>
+
+          <button
+            type="button"
+            data-testid="multiband-dynamics-reset"
+            aria-label="Reset Multiband Dynamics and True-Peak Limiter"
+            onClick={handleResetMultibandConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {multibandExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div
+                role="group"
+                aria-label="Multiband dynamics presets"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {MULTIBAND_PRESETS.map((preset) => {
+                  const pressed = multibandPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      data-testid={`multiband-preset-${preset.id}`}
+                      aria-pressed={pressed}
+                      title={preset.description}
+                      onClick={() => handleSelectMultibandPreset(preset.id)}
+                      className={cn(
+                        'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        pressed
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {preset.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="True-peak limiter ceiling"
+                className="flex flex-wrap items-center gap-1"
+              >
+                <span className="text-3xs text-muted-foreground">Ceiling</span>
+                {([-1.0, -1.5, -2.0] as const).map((ceilingDb) => {
+                  const pressed =
+                    !multibandConfig.bypass &&
+                    Math.abs(multibandConfig.limiterCeilingDb - ceilingDb) < 0.01;
+                  return (
+                    <button
+                      key={ceilingDb}
+                      type="button"
+                      data-testid={`multiband-ceiling-${Math.abs(ceilingDb).toFixed(1)}`}
+                      aria-pressed={pressed}
+                      onClick={() =>
+                        handleUpdateMultibandConfig({ limiterCeilingDb: ceilingDb })
+                      }
+                      className={cn(
+                        'h-5 px-1.5 rounded border text-3xs font-mono font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        pressed
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {ceilingDb.toFixed(1)} dBTP
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Low Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.lowBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Low Band Compression Ratio"
+                  data-testid="multiband-low-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.lowBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      lowBand: {
+                        ...multibandConfig.lowBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Mid Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.midBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Mid Band Compression Ratio"
+                  data-testid="multiband-mid-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.midBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      midBand: {
+                        ...multibandConfig.midBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>High Ratio</span>
+                  <span className="font-mono text-foreground">
+                    {multibandConfig.highBand.ratio.toFixed(1)}:1
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="High Band Compression Ratio"
+                  data-testid="multiband-high-ratio"
+                  min={1}
+                  max={20}
+                  step={0.5}
+                  value={multibandConfig.highBand.ratio}
+                  onChange={(e) =>
+                    handleUpdateMultibandConfig({
+                      highBand: {
+                        ...multibandConfig.highBand,
+                        ratio: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="multiband-dynamics-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {multibandSummary}
             </div>
           </div>
         )}
