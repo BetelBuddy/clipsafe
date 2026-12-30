@@ -1,0 +1,73 @@
+{
+  "path": "/guides/copy-and-paste-clip-attributes-across-multiple-video-clips-browser",
+  "routeType": "guides",
+  "slug": "copy-and-paste-clip-attributes-across-multiple-video-clips-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Batch Paste Clip Attributes",
+  "secondaryCtaPath": "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+  "secondaryCtaLabel": "Read Color Grade LUT Presets Guide",
+  "title": "Copy & Paste Clip Attributes Across Multiple Video Clips in Browser | ClipSafe",
+  "description": "Copy Transform, Color, Audio, Speed, Chroma Key/Shape Mask, and Opacity from one hero clip and selectively paste chosen attribute groups onto multiple unlocked timeline clips in one undoable step—zero uploads.",
+  "h1": "Copy and Paste Clip Attributes Across Multiple Video Clips Privately in Your Browser",
+  "subtitle": "Match color grades, picture-in-picture transforms, audio levels, chroma keys, and masks across dozens of clips in one click while keeping locked tracks completely untouched.",
+  "directAnswer": "Select your graded or framed hero clip in ClipSafe's Pro-NLE Editor (/editor), open the toolbar overflow menu, and click Copy Attributes from Selected inside Paste Clip Attributes. Toggle the exact category chips you want (Transform, Color, Audio, Speed, Mask/Key, Opacity), select all target clips on your timeline, and click Paste Attributes to Selection to apply them in a single undoable snapshot while automatically skipping locked tracks.",
+  "sourceFormat": "Multi-Clip Timeline With Graded Hero Clip & Unmatched B-Roll / Camera Angles",
+  "targetFormat": "Consistently Styled Multi-Clip Edit With Selective Attribute Pasting & Single-Step Undo (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Selective Category Control",
+      "from": "Blindly pasting every clip property and accidentally overwriting B-roll speed or audio fades",
+      "to": "Granular aria-pressed category chips (Transform, Color, Audio, Speed, Mask/Key, Opacity) so only chosen groups apply"
+    },
+    {
+      "aspect": "Locked Track Safety",
+      "from": "Accidentally altering locked music beds or approved graphics layers during batch edits",
+      "to": "Automatic locked-track skipping with a live count of updated clips and skipped locked clips"
+    },
+    {
+      "aspect": "Undo Granularity",
+      "from": "Pressing Ctrl+Z twenty times to revert a batch paste across twenty clips",
+      "to": "Single-snapshot atomic Undo restoring every pasted clip in one keystroke"
+    }
+  ],
+  "pitfalls": [
+    "Uncheck Speed when pasting Color and Audio from a slow-motion hero clip onto normal-speed interview cuts.",
+    "Lock your background music or watermark tracks before selecting all clips so batch paste only updates active A-roll/B-roll tracks.",
+    "Use Mask/Key to replicate circular Picture-in-Picture or green-screen settings identically across every talking-head segment."
+  ],
+  "howTo": [
+    {
+      "name": "Copy attributes from your hero clip",
+      "text": "Select the clip with your desired grade, transform, audio levels, or mask in ClipSafe Editor (/editor) and click Copy Attributes from Selected in the Paste Clip Attributes panel."
+    },
+    {
+      "name": "Toggle the attribute categories to paste",
+      "text": "Enable or disable Transform, Color, Audio, Speed, Mask/Key, and Opacity chips so only the properties you want are transferred."
+    },
+    {
+      "name": "Select destination clips and paste in one click",
+      "text": "Multi-select your target clips and click Paste Attributes to Selection—all unlocked clips update atomically in a single undoable step."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does pasting Color attributes overwrite clip speed or audio volume?",
+      "answer": "No. ClipSafe only applies the attribute category chips you explicitly toggle on, leaving unselected categories completely untouched."
+    },
+    {
+      "question": "What happens if one of my selected clips is on a locked track?",
+      "answer": "Locked tracks are strictly protected. ClipSafe skips clips on locked tracks and reports the exact skipped count in the status readout."
+    },
+    {
+      "question": "Can I undo a batch paste across 15 clips at once?",
+      "answer": "Yes. Paste Attributes to Selection records a single undoable history snapshot, so one Ctrl/Cmd+Z restores every clip immediately."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/compare-color-grade-before-after-split-screen-browser-editor",
+    "/guides/close-timeline-gaps-and-remove-flash-frames-browser-editor",
+    "/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser"
+  ]
+}

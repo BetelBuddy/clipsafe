@@ -2990,5 +2990,49 @@
     "subtitle": "Combine Dialogue, Music, and SFX submix buses with broadcast loudness compliance, 1-click music auto-ducking, and silence-jump cleanup inside ClipSafe's zero-upload browser Audio Mixer.",
     "sourceFormat": "Multi-Track Podcast Episode or YouTube Edit (Dialogue, Music Bed, and SFX Tracks)",
     "targetFormat": "Loudness-Compliant Broadcast Master & Clean Dialogue/Music/SFX Stems (Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser",
+    "routeType": "guides",
+    "slug": "convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser",
+    "title": "Convert SMPTE Drop-Frame Timecode & Export Marker Cue Sheets in Browser | ClipSafe",
+    "description": "Convert timeline seconds across 23.976, 24, 25, 29.97 DF/NDF, 30, 59.94 DF, and 60 fps with exact SMPTE 12M drop-frame math and export RFC-4180 CSV or Markdown marker cue sheets locally—zero uploads.",
+    "h1": "Convert SMPTE Drop-Frame Timecode and Export Marker Cue Sheets Privately in Your Browser",
+    "subtitle": "Deliver broadcast-accurate 29.97 DF and 59.94 DF timecodes plus formula-safe CSV and Markdown marker cue sheets directly from ClipSafe's browser Export modal.",
+    "sourceFormat": "Multi-Track Timeline With Beat, Chapter, or Review Markers (23.976–60 fps)",
+    "targetFormat": "SMPTE 12M Drop-Frame/Non-Drop-Frame Timecode & RFC-4180 CSV / Markdown Marker Cue Sheet (Zero Uploads)"
+  },
+  {
+    "path": "/guides/copy-and-paste-clip-attributes-across-multiple-video-clips-browser",
+    "routeType": "guides",
+    "slug": "copy-and-paste-clip-attributes-across-multiple-video-clips-browser",
+    "title": "Copy & Paste Clip Attributes Across Multiple Video Clips in Browser | ClipSafe",
+    "description": "Copy Transform, Color, Audio, Speed, Chroma Key/Shape Mask, and Opacity from one hero clip and selectively paste chosen attribute groups onto multiple unlocked timeline clips in one undoable step—zero uploads.",
+    "h1": "Copy and Paste Clip Attributes Across Multiple Video Clips Privately in Your Browser",
+    "subtitle": "Match color grades, picture-in-picture transforms, audio levels, chroma keys, and masks across dozens of clips in one click while keeping locked tracks completely untouched.",
+    "sourceFormat": "Multi-Clip Timeline With Graded Hero Clip & Unmatched B-Roll / Camera Angles",
+    "targetFormat": "Consistently Styled Multi-Clip Edit With Selective Attribute Pasting & Single-Step Undo (Zero Uploads)"
+  },
+  {
+    "path": "/guides/style-caption-background-box-and-safe-subtitle-position-browser",
+    "routeType": "guides",
+    "slug": "style-caption-background-box-and-safe-subtitle-position-browser",
+    "title": "Style Caption Background Box & Safe Subtitle Position in Browser | ClipSafe",
+    "description": "Add high-contrast semi-transparent subtitle background boxes and place captions in safe vertical or broadcast zones using 1-click presets in Caption Box and Caption Position—100% locally with zero uploads.",
+    "h1": "Style Caption Background Boxes and Safe Subtitle Positions Privately in Your Browser",
+    "subtitle": "Keep burned-in subtitles legible over bright footage and clear of TikTok, Reels, Shorts, and YouTube player controls using 1-click local FFmpeg.wasm presets.",
+    "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing Accessible Burned-In Subtitles",
+    "targetFormat": "MP4 Video With High-Contrast Caption Box & Safe-Zone Subtitle Placement (Zero Uploads)"
+  },
+  {
+    "path": "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+    "routeType": "guides",
+    "slug": "export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+    "title": "Export Broadcast-Ready Video With Preflight & Loudness Check in Browser | ClipSafe",
+    "description": "Run local project health preflight checks, verify -14/-16/-23 LUFS loudness compliance, pick Broadcast or Social delivery presets, and export SMPTE cue sheets and batch renders in-browser—zero uploads.",
+    "h1": "Export Broadcast-Ready Video With Preflight and Loudness Checks Privately in Your Browser",
+    "subtitle": "Catch offline media, loudness violations, and subtitle timing errors before rendering—then export compliant masters and SMPTE cue sheets 100% locally.",
+    "sourceFormat": "Finished Multi-Track Edit Ready for Broadcast, YouTube, Podcast, or Client Delivery",
+    "targetFormat": "Preflight-Verified, Loudness-Compliant Master Video & SMPTE Cue Sheet (Zero Uploads)"
   }
 ]

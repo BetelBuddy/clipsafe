@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 484 static SEO/AEO routes (203 tools across 15 categories + 272 local workflow guides)
+Prerendered Coverage: 488 static SEO/AEO routes (203 tools across 15 categories + 276 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1222,6 +1222,22 @@ Open ClipSafe's Caption Outline Tool (/app/caption-outline) or Caption Shadow To
 ### Master Podcast and YouTube Audio Stems Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/master-podcast-and-youtube-audio-stems-in-browser-privately
 Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) to route tracks into Dialogue, Music, and SFX submix buses with independent Solo and Mute controls. Apply Broadcast Voice or Podcast Warm DSP presets, trigger 1-Click Auto-Duck Music under dialogue, verify loudness compliance against YouTube (-14 LUFS), Podcast (-16 LUFS), or EBU R128 (-23 LUFS), and hit 1-Click Normalize—100% locally with zero uploads.
+
+### Convert SMPTE Drop-Frame Timecode and Export Marker Cue Sheets Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-smpte-drop-frame-timecode-and-export-marker-cue-sheets-browser
+Open the Export modal in ClipSafe's Pro-NLE Editor (/editor) and scroll to the SMPTE Timecode & Marker Cue Sheet panel. Choose your target broadcast or cinema frame rate (24 fps, 29.97 DF, 30 fps, or 60 fps) to inspect exact SMPTE 12M duration timecode—complete with semicolon drop-frame boundaries—then click Export Cue Sheet (.csv) or Export Cue Sheet (.md) to download a sorted, spreadsheet-safe marker log with zero cloud uploads.
+
+### Copy and Paste Clip Attributes Across Multiple Video Clips Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/copy-and-paste-clip-attributes-across-multiple-video-clips-browser
+Select your graded or framed hero clip in ClipSafe's Pro-NLE Editor (/editor), open the toolbar overflow menu, and click Copy Attributes from Selected inside Paste Clip Attributes. Toggle the exact category chips you want (Transform, Color, Audio, Speed, Mask/Key, Opacity), select all target clips on your timeline, and click Paste Attributes to Selection to apply them in a single undoable snapshot while automatically skipping locked tracks.
+
+### Style Caption Background Boxes and Safe Subtitle Positions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-background-box-and-safe-subtitle-position-browser
+Open ClipSafe's standalone Caption Box (/app/caption-box) or Caption Position (/app/caption-position) tool to load your video locally. Pick one of 4 curated aria-pressed presets—such as Cinema Translucent, High-Contrast Solid, or TikTok / Reels Safe Center—confirm the live status readout, and render crisp burned-in captions directly in your browser with zero uploads.
+
+### Export Broadcast-Ready Video With Preflight and Loudness Checks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser
+Before rendering in ClipSafe's Pro-NLE Editor (/editor), open Export Project to review the automated Project Health Preflight checklist (offline media, empty tracks, out-of-range clips), verify audio loudness compliance (-14 LUFS YouTube, -16 LUFS Podcasts, or -23 LUFS EBU R128 broadcast), choose a curated delivery preset or multi-format batch render queue, and export your master locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

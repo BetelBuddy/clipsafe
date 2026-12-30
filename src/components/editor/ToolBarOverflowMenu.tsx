@@ -37,6 +37,15 @@ import {
   computeMediaBinStats,
   type OrganizerTrack,
 } from '@/lib/mediaBinOrganizer';
+import {
+  ALL_CLIP_ATTRIBUTE_CATEGORIES,
+  applyClipAttributesToClips,
+  extractClipAttributes,
+  formatAttributeSnapshotSummary,
+  type ClipAttributeCategory,
+  type ClipAttributeSnapshot,
+  type ClipAttributeTrack,
+} from '@/lib/clipAttributesEngine';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
 import {
   DropdownMenuCheckboxItem,
@@ -142,6 +151,66 @@ function toOrganizerTracks(
   }));
 }
 
+interface PasteAttributeChipDef {
+  readonly id: 'transform' | 'color' | 'audio' | 'speed' | 'mask-key' | 'opacity';
+  readonly label: string;
+  readonly categories: readonly ClipAttributeCategory[];
+}
+
+const PASTE_ATTRIBUTE_CHIPS: readonly PasteAttributeChipDef[] = Object.freeze([
+  Object.freeze({
+    id: 'transform',
+    label: 'Transform',
+    categories: Object.freeze(['transform'] as const),
+  }),
+  Object.freeze({
+    id: 'color',
+    label: 'Color',
+    categories: Object.freeze(['color'] as const),
+  }),
+  Object.freeze({
+    id: 'audio',
+    label: 'Audio',
+    categories: Object.freeze(['audio'] as const),
+  }),
+  Object.freeze({
+    id: 'speed',
+    label: 'Speed',
+    categories: Object.freeze(['speed'] as const),
+  }),
+  Object.freeze({
+    id: 'mask-key',
+    label: 'Mask/Key',
+    categories: Object.freeze(['chromaKey', 'shapeMask'] as const),
+  }),
+  Object.freeze({
+    id: 'opacity',
+    label: 'Opacity',
+    categories: Object.freeze(['opacity'] as const),
+  }),
+]);
+
+function toAttributeTracks(
+  tracks: readonly { id: string; label?: string; locked?: boolean }[],
+  clips: Record<string, import('@/stores/editorStore').Clip>,
+): ClipAttributeTrack[] {
+  const clipsByTrack = new Map<string, import('@/stores/editorStore').Clip[]>();
+  for (const clip of Object.values(clips)) {
+    let bucket = clipsByTrack.get(clip.trackId);
+    if (!bucket) {
+      bucket = [];
+      clipsByTrack.set(clip.trackId, bucket);
+    }
+    bucket.push(clip);
+  }
+  return tracks.map((track) => ({
+    id: track.id,
+    label: track.label,
+    locked: Boolean(track.locked),
+    clips: clipsByTrack.get(track.id) ?? [],
+  }));
+}
+
 export function ToolBarOverflowMenu({
   isCloudAiActive,
   onTogglePlay,
@@ -160,6 +229,11 @@ export function ToolBarOverflowMenu({
     useState<TransitionPresetId>('film-dissolve');
   const [transitionFeedback, setTransitionFeedback] = useState<string>('');
   const [mediaBinCleanupFeedback, setMediaBinCleanupFeedback] = useState<string>('');
+  const [copiedAttrSnapshot, setCopiedAttrSnapshot] = useState<ClipAttributeSnapshot | null>(null);
+  const [selectedAttrCategories, setSelectedAttrCategories] = useState<readonly ClipAttributeCategory[]>(
+    () => [...ALL_CLIP_ATTRIBUTE_CATEGORIES],
+  );
+  const [pasteAttrFeedback, setPasteAttrFeedback] = useState<string>('');
 
   const {
     undo, redo, pastLength, futureLength, snapEnabled, toggleSnap,
@@ -173,6 +247,7 @@ export function ToolBarOverflowMenu({
     gapCleanerTotalGaps, gapCleanerUnlockedGaps, gapCleanerGapDurationSec, gapCleanerFlashFrames, gapCleanerUnlockedFlashFrames, gapCleanerHeadline,
     transitionReadyCutCount, transitionSkippedShortCount, transitionLockedTrackCount,
     mediaBinTotalCount, mediaBinUsedCount, mediaBinUnusedCount, mediaBinUnusedDurationSec, mediaBinSummary,
+    selectedCount,
   } = useEditorStore(
     useShallow((s) => ({
       undo: s.undo,
@@ -843,6 +918,7 @@ export function ToolBarOverflowMenu({
           mediaBinUnusedCount: mediaStats.unusedCount,
           mediaBinUnusedDurationSec: mediaStats.unusedDurationSec,
           mediaBinSummary: mediaStats.summary,
+          selectedCount: s.selection.length,
         };
       })(),
     })),
@@ -1223,6 +1299,84 @@ export function ToolBarOverflowMenu({
     setMediaBinCleanupFeedback(message);
     useEditorStore.setState({ liveAnnouncement: message });
     toast.success(message);
+  };
+
+  const handleCopyClipAttributes = () => {
+    const state = useEditorStore.getState();
+    let sourceClip: (typeof state.clips)[string] | undefined;
+    for (const id of state.selection) {
+      if (Object.hasOwn(state.clips, id)) {
+        sourceClip = state.clips[id];
+        break;
+      }
+    }
+    if (!sourceClip) {
+      const noSelectionMessage = 'Select a clip to copy attributes';
+      setPasteAttrFeedback(noSelectionMessage);
+      useEditorStore.setState({ liveAnnouncement: noSelectionMessage });
+      toast.info(noSelectionMessage);
+      return;
+    }
+    const snapshot = extractClipAttributes(sourceClip);
+    setCopiedAttrSnapshot(snapshot);
+    const summary = formatAttributeSnapshotSummary(snapshot, selectedAttrCategories);
+    setPasteAttrFeedback(summary);
+    useEditorStore.setState({ liveAnnouncement: summary });
+    toast.success(summary);
+  };
+
+  const handleToggleAttrChip = (chip: PasteAttributeChipDef) => {
+    setSelectedAttrCategories((prev) => {
+      const nextSet = new Set<ClipAttributeCategory>(prev);
+      const allActive = chip.categories.every((cat) => nextSet.has(cat));
+      for (const cat of chip.categories) {
+        if (allActive) {
+          nextSet.delete(cat);
+        } else {
+          nextSet.add(cat);
+        }
+      }
+      return ALL_CLIP_ATTRIBUTE_CATEGORIES.filter((cat) => nextSet.has(cat));
+    });
+    setPasteAttrFeedback('');
+  };
+
+  const handlePasteClipAttributes = () => {
+    if (!copiedAttrSnapshot) return;
+    const state = useEditorStore.getState();
+    const attrTracks = toAttributeTracks(state.tracks, state.clips);
+    const result = applyClipAttributesToClips(
+      attrTracks,
+      state.selection,
+      copiedAttrSnapshot,
+      selectedAttrCategories,
+    );
+
+    if (result.updatedCount === 0) {
+      setPasteAttrFeedback(result.summary);
+      useEditorStore.setState({ liveAnnouncement: result.summary });
+      toast.info(result.summary);
+      return;
+    }
+
+    state.pushHistory(result.summary);
+    const updatedClipById = new Map<string, (typeof state.clips)[string]>();
+    for (const track of result.tracks) {
+      for (const clip of track.clips) {
+        updatedClipById.set(clip.id, clip);
+      }
+    }
+    const nextClipEntries: Array<[string, (typeof state.clips)[string]]> = Object.entries(
+      state.clips,
+    ).map(([clipId, existingClip]) => [clipId, updatedClipById.get(clipId) ?? existingClip]);
+    const nextClips = Object.fromEntries(nextClipEntries);
+
+    useEditorStore.setState({
+      clips: nextClips,
+      liveAnnouncement: result.summary,
+    });
+    setPasteAttrFeedback(result.summary);
+    toast.success(result.summary);
   };
 
   const handleDownloadInterchange = (format: 'fcpxml' | 'edl' | 'otio') => {
@@ -2561,6 +2715,76 @@ export function ToolBarOverflowMenu({
           <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Clean Up Unused Assets{mediaBinUnusedCount > 0 ? ` (${mediaBinUnusedCount})` : ''}
         </DropdownMenuItem>
+      </div>
+
+      <DropdownMenuSeparator />
+
+      <div data-testid="paste-attributes-panel">
+        <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
+          Paste Clip Attributes
+        </DropdownMenuLabel>
+        <div className="px-2 py-1 space-y-1.5">
+          <button
+            type="button"
+            disabled={selectedCount === 0}
+            onClick={handleCopyClipAttributes}
+            data-testid="copy-clip-attributes"
+            className="w-full flex items-center justify-center gap-1.5 rounded border border-border bg-background/60 px-2 py-1 text-3xs font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
+          >
+            <Copy className="w-3 h-3" aria-hidden="true" />
+            Copy Attributes from Selected
+          </button>
+          <div
+            className="grid grid-cols-3 gap-1"
+            role="group"
+            aria-label="Clip attribute categories"
+          >
+            {PASTE_ATTRIBUTE_CHIPS.map((chip) => {
+              const isSelected = chip.categories.every((cat) =>
+                selectedAttrCategories.includes(cat),
+              );
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`paste-attr-chip-${chip.id}`}
+                  onClick={() => handleToggleAttrChip(chip)}
+                  className={`rounded border px-1.5 py-1 text-center text-3xs font-medium transition-colors ${
+                    isSelected
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border bg-background/60 text-muted-foreground hover:bg-accent'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="paste-attributes-status"
+            className="text-3xs text-muted-foreground leading-snug"
+          >
+            {pasteAttrFeedback ||
+              (copiedAttrSnapshot
+                ? formatAttributeSnapshotSummary(copiedAttrSnapshot, selectedAttrCategories)
+                : selectedCount > 0
+                  ? `${selectedCount} ${selectedCount === 1 ? 'clip' : 'clips'} selected · copy attributes to start`
+                  : 'Select a clip to copy and batch-paste attributes')}
+          </div>
+          <button
+            type="button"
+            disabled={!copiedAttrSnapshot || selectedCount === 0 || selectedAttrCategories.length === 0}
+            onClick={handlePasteClipAttributes}
+            data-testid="paste-clip-attributes"
+            className="w-full flex items-center justify-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-1 text-3xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:opacity-50 disabled:pointer-events-none"
+          >
+            <Wand2 className="w-3 h-3" aria-hidden="true" />
+            Paste Attributes to Selection{selectedCount > 0 ? ` (${selectedCount})` : ''}
+          </button>
+        </div>
       </div>
 
       <DropdownMenuSeparator />
