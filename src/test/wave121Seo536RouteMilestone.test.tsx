@@ -75,7 +75,7 @@ describe('Wave 121 — 536-Route SEO/AEO/GEO Milestone (4 New Programmatic Guide
 
     const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
-    expect(locMatches.length).toBe(536);
+    expect(locMatches.length).toBeGreaterThanOrEqual(536);
 
     for (const slug of WAVE_121_GUIDE_SLUGS) {
       expect(sitemap).toContain(`/guides/${slug}</loc>`);
@@ -85,8 +85,8 @@ describe('Wave 121 — 536-Route SEO/AEO/GEO Milestone (4 New Programmatic Guide
     const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
     const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
     const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(536);
-    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(536);
+    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(536);
+    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(536);
 
     for (const slug of WAVE_121_GUIDE_SLUGS) {
       expect(llmsTxt).toContain(`/guides/${slug}`);
@@ -130,9 +130,14 @@ describe('Wave 121 — 536-Route SEO/AEO/GEO Milestone (4 New Programmatic Guide
       expect(container.querySelectorAll('a button, button a')).toHaveLength(0);
 
       // Valid JSON-LD structured data injected into document head
-      const jsonLdNode = document.querySelector('script[type="application/ld+json"]');
-      expect(jsonLdNode).not.toBeNull();
-      const graphDoc = JSON.parse(jsonLdNode?.textContent ?? '{}') as {
+      let jsonLdNode: Element | null = null;
+      await waitFor(() => {
+        jsonLdNode = document.querySelector('script[type="application/ld+json"]');
+        expect(jsonLdNode).not.toBeNull();
+      });
+      const graphDoc = JSON.parse(
+        (jsonLdNode as Element | null)?.textContent ?? '{}',
+      ) as {
         '@context'?: string;
         '@graph'?: Array<{ '@type'?: string }>;
       };

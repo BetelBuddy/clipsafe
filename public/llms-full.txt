@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 536 static SEO/AEO routes (203 tools across 15 categories + 324 local workflow guides)
+Prerendered Coverage: 540 static SEO/AEO routes (203 tools across 15 categories + 328 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1430,6 +1430,22 @@ Launch ClipSafe's Before / After Split Screen tool (/app/split-screen), drop you
 ### Overlay & Blend Videos Offline in Your Browser — Screen, Multiply & Overlay Modes
 URL: https://clipsafe-edit.vercel.app/guides/overlay-blend-videos-offline-browser
 Open ClipSafe's Overlay Blend Modes tool (/app/overlay-blend), drop your base video and an optional second overlay video (such as light leaks, smoke, or bokeh), and select a curated preset—Light Leaks (Screen), Texture Darken (Multiply), Punchy Contrast (Overlay), or Psychedelic Glitch (Difference)—with adjustable Blend Opacity (10%–100%). FFmpeg.wasm composites both layers 100% locally and offline in your browser with zero uploads or watermarks.
+
+### Check & Legalize Broadcast-Safe Rec.709 Video Colors Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/check-video-broadcast-safe-colors-rec709-browser
+Open your clip in ClipSafe's Studio Video Editor (/editor), expand the Broadcast Legalizer & Safe Area Guides section inside the lazy-loaded Video Scopes panel, and select Rec.709 Broadcast 16–235, EBU R103 Strict, Web sRGB Soft Knee, or BT.2020 SDR Guard. Every gamut audit and soft-knee legalizer pass runs deterministically inside your browser with zero cloud uploads, no sign-up, and zero watermarks.
+
+### Analyze Video Bitrate & Encoding Profiles Locally — Zero Uploads
+URL: https://clipsafe-edit.vercel.app/guides/analyze-video-bitrate-graph-locally-no-upload
+Drop your MP4, MOV, MKV, or WebM file into ClipSafe's standalone Bitrate & Encoding Analyzer (/app/bitrate-graph), pick a one-click platform benchmark preset (YouTube 1080p in kbps or Mbps, TikTok / Reels 5 Mbps, or Web Streaming 2,500 kbps), and click Analyze Bitrate. FFmpeg.wasm probes the stream locally in your browser—reporting measured bitrate, MB/min footprint, and platform target comparison with zero cloud uploads.
+
+### Inspect Video Color Histogram & RGB Parade Waveform Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/inspect-video-color-histogram-waveform-online
+Open ClipSafe's Color Histogram Overlay tool (/app/color-histogram) to burn a Stacked RGB, RGB Parade, or Overlaid RGB histogram into a corner overlay or full-screen diagnostic video, or open /editor for real-time interactive Video Scopes (Histogram, Waveform, and Vectorscope). All FFmpeg.wasm scope rendering runs 100% locally in your browser with zero uploads and zero watermarks.
+
+### Add Action-Safe & Title-Safe Area Guides in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/add-action-title-safe-area-guides-video-editor
+Open your project in ClipSafe's Studio Video Editor (/editor), toggle Safe Zones on the preview canvas or expand Broadcast Legalizer & Safe Area Guides inside the Video Scopes panel, and adjust Action Safe (%) (75%–100%) and Title Safe (%) (60%–98%) or apply Rec.709 (90%/80%) and EBU R103 (93%/86%) presets. Guides stay strictly non-exported and run 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/analyze-video-bitrate-graph-locally-no-upload",
+  "routeType": "guides",
+  "slug": "analyze-video-bitrate-graph-locally-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/bitrate-graph",
+  "ctaLabel": "Open Bitrate & Encoding Analyzer",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Analyze Video Bitrate Graph Locally With No Upload (Free & Private) | ClipSafe",
+  "description": "Inspect video bitrate, codec profile, estimated MB/min storage footprint, and platform compliance against YouTube 1080p, TikTok/Reels, and Web Streaming targets locally in your browser with zero uploads.",
+  "h1": "Analyze Video Bitrate & Encoding Profiles Locally — Zero Uploads",
+  "subtitle": "Measure real video bitrate in kbps or Mbps, estimate size-per-minute, and benchmark streams against YouTube 1080p (8,000 kbps), TikTok/Reels (5,000 kbps), and Web Streaming (2,500 kbps) using ClipSafe's Bitrate Analyzer (/app/bitrate-graph).",
+  "directAnswer": "Drop your MP4, MOV, MKV, or WebM file into ClipSafe's standalone Bitrate & Encoding Analyzer (/app/bitrate-graph), pick a one-click platform benchmark preset (YouTube 1080p in kbps or Mbps, TikTok / Reels 5 Mbps, or Web Streaming 2,500 kbps), and click Analyze Bitrate. FFmpeg.wasm probes the stream locally in your browser—reporting measured bitrate, MB/min footprint, and platform target comparison with zero cloud uploads.",
+  "sourceFormat": "Any Local MP4, MOV, MKV, WebM, Screen Recording, or Camera Master Video",
+  "targetFormat": "Local Bitrate Audit Report (kbps / Mbps, MB/min Footprint & Platform Compliance Check)",
+  "comparison": [
+    {
+      "aspect": "Platform Benchmark Presets",
+      "from": "Manually dividing file size by duration and guessing if a stream will trigger aggressive platform re-encoding",
+      "to": "4 one-click presets (YouTube 1080p kbps, YouTube 1080p Mbps, TikTok / Reels 5 Mbps, Web Streaming 2,500 kbps) with live status readouts"
+    },
+    {
+      "aspect": "Zero-Re-Encode Analysis Speed",
+      "from": "Waiting for multi-gigabyte video uploads to finish on third-party online media-info sites",
+      "to": "Instant client-side FFmpeg.wasm probe running in analyze-only mode without rewriting or uploading a single byte"
+    },
+    {
+      "aspect": "Privacy & NDA Compliance",
+      "from": "Exposing unreleased client cuts, internal training videos, or security footage to remote inspection servers",
+      "to": "100% browser-local execution with zero uploads, zero tracking, zero accounts, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Always inspect bitrate before uploading to YouTube or TikTok—delivering far below 8,000 kbps (1080p30) causes macro-blocking after platform transcoding.",
+    "Switch the Display Unit between kbps and Mbps when comparing high-bitrate 4K camera masters (20–100 Mbps) against lightweight web streaming targets (2,500 kbps).",
+    "Watch the MB/min readout when targeting strict file-size caps like Discord (10 MB) or email attachments (25 MB) so you know how aggressively to compress.",
+    "Remember that overall container bitrate includes both video and audio streams—an uncompressed PCM audio track can add ~1.5 Mbps on top of your video stream."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Bitrate Analyzer",
+      "text": "Navigate to /app/bitrate-graph in your browser. No installation, sign-up, or cloud upload is required."
+    },
+    {
+      "name": "Drop Your Video File Locally",
+      "text": "Drag and drop your MP4, MOV, MKV, or WebM clip into the file drop zone. The file stays in local browser memory."
+    },
+    {
+      "name": "Choose a Platform Benchmark Preset",
+      "text": "Select YouTube 1080p (kbps), YouTube 1080p (Mbps), TikTok / Reels (5 Mbps), or Web Streaming (2,500 kbps) to set your comparison target and display unit."
+    },
+    {
+      "name": "Run Analyze Bitrate & Review Metrics",
+      "text": "Click Analyze Bitrate to inspect measured bitrate, estimated MB/min storage rate, and codec characteristics locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video when analyzing its bitrate?",
+      "answer": "No. ClipSafe's Bitrate & Encoding Analyzer probes your video 100% locally in your browser using FFmpeg.wasm in analyze-only mode. Zero bytes are ever sent to a server."
+    },
+    {
+      "question": "What platform bitrate presets are included in the Bitrate Analyzer?",
+      "answer": "The tool includes four one-click presets: YouTube 1080p (kbps), YouTube 1080p (Mbps), TikTok / Reels (5 Mbps), and Web Streaming (2,500 kbps), plus manual platform target and kbps/Mbps unit selectors."
+    },
+    {
+      "question": "Can I analyze large 4K MP4 or MOV files offline?",
+      "answer": "Yes. Because analysis runs locally in your browser with no file upload or re-encoding pass, you can inspect high-bitrate 4K footage quickly even when completely offline."
+    },
+    {
+      "question": "What should I do if my video's bitrate is too high for sharing?",
+      "answer": "After checking your bitrate and MB/min profile in /app/bitrate-graph, open ClipSafe's Studio Editor (/editor) or compression tools to re-encode cleanly to your target platform bitrate or file size cap."
+    }
+  ],
+  "relatedPaths": [
+    "/app/bitrate-graph",
+    "/editor",
+    "/guides/export-youtube-4k60-tiktok-9-16-broadcast-lufs-browser",
+    "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser"
+  ]
+}

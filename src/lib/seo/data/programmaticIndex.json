@@ -3562,5 +3562,49 @@
     "subtitle": "Composite atmospheric light leaks, paper grain textures, double exposures, and experimental glitch blends with ClipSafe's Overlay Blend Modes tool (/app/overlay-blend)—zero uploads, works offline.",
     "sourceFormat": "Base MP4/MOV/WebM Video + Optional Top Blend Layer (Light Leaks, Bokeh, Smoke, Film Grain, or Second Clip)",
     "targetFormat": "Blended Double-Exposure or Light-Leak Composited Video (Screen, Multiply, Overlay, Addition, Difference)"
+  },
+  {
+    "path": "/guides/check-video-broadcast-safe-colors-rec709-browser",
+    "routeType": "guides",
+    "slug": "check-video-broadcast-safe-colors-rec709-browser",
+    "title": "Check & Legalize Broadcast-Safe Rec.709 Video Colors in Browser | ClipSafe",
+    "description": "Audit out-of-gamut luma and chroma pixels and legalize video to Rec.709 (16–235), EBU R103, Web sRGB Soft Knee, or BT.2020 SDR standards directly in your browser—100% private with zero uploads.",
+    "h1": "Check & Legalize Broadcast-Safe Rec.709 Video Colors Privately in Your Browser",
+    "subtitle": "Clamp illegal super-whites, crushed blacks, and over-saturated chroma with soft-knee roll-off and live out-of-gamut pixel auditing inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Full-Range 0–255 MP4, MOV, WebM, Log/HDR Camera Footage, or High-Saturation Motion Graphics",
+    "targetFormat": "Broadcast-Legal Rec.709 (16–235), EBU R103, Web sRGB, or BT.2020 SDR Compliant Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/analyze-video-bitrate-graph-locally-no-upload",
+    "routeType": "guides",
+    "slug": "analyze-video-bitrate-graph-locally-no-upload",
+    "title": "Analyze Video Bitrate Graph Locally With No Upload (Free & Private) | ClipSafe",
+    "description": "Inspect video bitrate, codec profile, estimated MB/min storage footprint, and platform compliance against YouTube 1080p, TikTok/Reels, and Web Streaming targets locally in your browser with zero uploads.",
+    "h1": "Analyze Video Bitrate & Encoding Profiles Locally — Zero Uploads",
+    "subtitle": "Measure real video bitrate in kbps or Mbps, estimate size-per-minute, and benchmark streams against YouTube 1080p (8,000 kbps), TikTok/Reels (5,000 kbps), and Web Streaming (2,500 kbps) using ClipSafe's Bitrate Analyzer (/app/bitrate-graph).",
+    "sourceFormat": "Any Local MP4, MOV, MKV, WebM, Screen Recording, or Camera Master Video",
+    "targetFormat": "Local Bitrate Audit Report (kbps / Mbps, MB/min Footprint & Platform Compliance Check)"
+  },
+  {
+    "path": "/guides/inspect-video-color-histogram-waveform-online",
+    "routeType": "guides",
+    "slug": "inspect-video-color-histogram-waveform-online",
+    "title": "Inspect Video Color Histogram & RGB Parade Waveform Online (Private) | ClipSafe",
+    "description": "Overlay a live RGB/Luma color histogram or render a full-screen RGB Parade scope onto your video online—100% locally in your browser with zero uploads and zero watermarks.",
+    "h1": "Inspect Video Color Histogram & RGB Parade Waveform Online — 100% Privately",
+    "subtitle": "Diagnose crushed shadows, clipped highlights, and RGB channel color casts using Stacked Corner Scope, RGB Parade Corner Scope, Full-Screen RGB Parade, and Overlaid RGB Full-Screen presets in ClipSafe (/app/color-histogram) or live scopes in /editor.",
+    "sourceFormat": "Any MP4, MOV, WebM, Log/RAW Proxy, or Color-Graded Master Video Clip",
+    "targetFormat": "Video With Corner RGB/Luma Histogram Overlay or Full-Screen RGB Parade Diagnostic Render (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-action-title-safe-area-guides-video-editor",
+    "routeType": "guides",
+    "slug": "add-action-title-safe-area-guides-video-editor",
+    "title": "Add Action-Safe & Title-Safe Area Guides in a Browser Video Editor | ClipSafe",
+    "description": "Configure non-destructive 90%/80% Rec.709 and 93%/86% EBU R103 Action-Safe and Title-Safe area guides inside ClipSafe's browser video editor—100% locally with zero uploads.",
+    "h1": "Add Action-Safe & Title-Safe Area Guides in Your Browser Video Editor",
+    "subtitle": "Keep lower thirds, captions, logos, and essential action safely framed for TV overscan and social crops using configurable Action Safe (%) and Title Safe (%) guides inside ClipSafe (/editor)—zero uploads.",
+    "sourceFormat": "16:9 Broadcast HD/4K, 9:16 Vertical Social, 1:1 Square, or 4:5 Portrait Video Timelines",
+    "targetFormat": "Cleanly Framed Video With Lower Thirds, Subtitles & Action Safely Inside Broadcast/Social Margins (Zero Uploads)"
   }
 ]
