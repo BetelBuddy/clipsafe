@@ -89,6 +89,20 @@ const GRID_2X2_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, stri
   ['360x640', 'Vertical Reels Quad'],
 ]);
 
+const GRID_3X3_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['426x240', '720p 16:9 Wall'],
+  ['640x360', '1080p Full HD Wall'],
+  ['360x360', 'Square Social 3×3'],
+  ['240x426', 'Vertical Reels Wall'],
+]);
+
+const CROSS_DISSOLVE_PACE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['fast', 'Quick Cut Dissolve'],
+  ['cinema', 'Cinema Standard'],
+  ['dreamy', 'Dreamy Slow Blend'],
+  ['epic', 'Long Title Dissolve'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -377,6 +391,37 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: '720p 16:9 Wall (1278×720)',
+        description: 'Balanced 3×3 widescreen mosaic with 426×240 tiles for fast browser rendering',
+        values: { cellWidth: 426, cellHeight: 240, crf: 22 },
+      },
+      {
+        label: '1080p Full HD Wall (1920×1080)',
+        description: 'Crisp Full HD 9-tile showcase with 640×360 tiles at high visual fidelity',
+        values: { cellWidth: 640, cellHeight: 360, crf: 18 },
+      },
+      {
+        label: 'Square Social 3×3 (1080×1080)',
+        description: '1:1 Instagram and feed mosaic with 360×360 square video tiles',
+        values: { cellWidth: 360, cellHeight: 360, crf: 20 },
+      },
+      {
+        label: 'Vertical Reels Wall (720×1278)',
+        description: '9:16 portrait 3×3 grid built for TikTok, Shorts, and Reels collages',
+        values: { cellWidth: 240, cellHeight: 426, crf: 20 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 426, 120, 960), 120);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 240, 90, 540), 90);
+      const layoutLabel = GRID_3X3_LAYOUT_LABELS.get(`${cw}x${ch}`) ?? 'Custom 3×3 Wall';
+      const totalClips = 1 + (ctx?.extraVideoCount || 0);
+      const clipLabel = totalClips > 1 ? `${totalClips}-Clip Mosaic` : '1-Clip Tiled Wall';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `3×3 Grid · ${layoutLabel} · ${cw * 3}×${ch * 3} · ${clipLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const cw = ensureEven(sanitizeNumber(p.cellWidth, 426, 120, 960), 120);
       const ch = ensureEven(sanitizeNumber(p.cellHeight, 240, 90, 540), 90);
@@ -543,6 +588,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Cut Dissolve (0.6s)',
+        description: 'Snappy 0.6-second cross-dissolve for fast-paced edits and montages',
+        values: { duration: 0.6, offset: 2.5, crf: 20 },
+      },
+      {
+        label: 'Cinema Standard (1.5s)',
+        description: 'Classic 1.5-second narrative dissolve between scenes',
+        values: { duration: 1.5, offset: 3, crf: 20 },
+      },
+      {
+        label: 'Dreamy Slow Blend (2.8s)',
+        description: 'Extended 2.8-second atmospheric blend for travel reels and B-roll',
+        values: { duration: 2.8, offset: 4, crf: 18 },
+      },
+      {
+        label: 'Long Title Dissolve (4.0s)',
+        description: 'Smooth 4.0-second cinematic dissolve ideal for openings and credits',
+        values: { duration: 4, offset: 5, crf: 18 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const d = sanitizeNumber(p.duration, 1.5, 0.3, 5);
+      const offset = sanitizeNumber(p.offset, 3, 0.2, 3600);
+      const paceKey = d <= 0.8 ? 'fast' : d <= 2.0 ? 'cinema' : d <= 3.4 ? 'dreamy' : 'epic';
+      const paceLabel = CROSS_DISSOLVE_PACE_LABELS.get(paceKey) ?? 'Cinema Standard';
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0;
+      const modeLabel = hasSecond ? `2-Clip xfade @ ${offset.toFixed(1)}s` : '1-Clip Fade-In Intro';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `Cross Dissolve · ${paceLabel} · ${d.toFixed(1)}s · ${modeLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const d = sanitizeNumber(p.duration, 1.5, 0.3, 5);
       const w = ensureEven(ctx?.width || 1280, 320);

@@ -152,6 +152,15 @@ import {
   type FilmHalationBloomConfig,
   type FilmHalationBloomPresetId,
 } from '@/lib/filmHalationBloomEngine';
+import {
+  FILM_GRAIN_TEXTURE_PRESETS,
+  createBypassFilmGrainTextureConfig,
+  getFilmGrainTexturePresetById,
+  normalizeFilmGrainTextureConfig,
+  summarizeFilmGrainTextureConfig,
+  type FilmGrainTextureConfig,
+  type FilmGrainTexturePresetId,
+} from '@/lib/filmGrainTextureEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -191,6 +200,8 @@ export interface VideoScopesPanelProps {
   onBroadcastLegalizerChange?: (config: BroadcastLegalizerConfig, summary: string) => void;
   /** Optional callback fired when Film Halation, Bloom & Optical Glow settings change. */
   onFilmHalationBloomChange?: (config: FilmHalationBloomConfig, summary: string) => void;
+  /** Optional callback fired when Film Grain, 35mm Dust/Gate Weave & Organic Texture settings change. */
+  onFilmGrainTextureChange?: (config: FilmGrainTextureConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -298,6 +309,7 @@ export function VideoScopesPanel({
   onRetroGlitchVhsChange,
   onBroadcastLegalizerChange,
   onFilmHalationBloomChange,
+  onFilmGrainTextureChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -379,6 +391,12 @@ export function VideoScopesPanel({
   const [filmHalationBloomConfig, setFilmHalationBloomConfig] = useState<FilmHalationBloomConfig>(
     () => createBypassFilmHalationBloomConfig(),
   );
+  const [filmGrainTextureExpanded, setFilmGrainTextureExpanded] = useState(true);
+  const [activeFilmGrainTexturePresetId, setActiveFilmGrainTexturePresetId] =
+    useState<FilmGrainTexturePresetId | null>(null);
+  const [filmGrainTextureConfig, setFilmGrainTextureConfig] = useState<FilmGrainTextureConfig>(
+    () => createBypassFilmGrainTextureConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -436,6 +454,10 @@ export function VideoScopesPanel({
   const filmHalationBloomSummary = useMemo(
     () => summarizeFilmHalationBloomConfig(filmHalationBloomConfig),
     [filmHalationBloomConfig],
+  );
+  const filmGrainTextureSummary = useMemo(
+    () => summarizeFilmGrainTextureConfig(filmGrainTextureConfig),
+    [filmGrainTextureConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -694,6 +716,25 @@ export function VideoScopesPanel({
 
   const handleResetFilmHalationBloom = () => {
     commitFilmHalationBloomConfig(createBypassFilmHalationBloomConfig(), null);
+  };
+
+  const commitFilmGrainTextureConfig = (
+    nextConfig: Partial<FilmGrainTextureConfig>,
+    presetId: FilmGrainTexturePresetId | null,
+  ) => {
+    const normalized = normalizeFilmGrainTextureConfig(nextConfig);
+    setFilmGrainTextureConfig(normalized);
+    setActiveFilmGrainTexturePresetId(presetId);
+    onFilmGrainTextureChange?.(normalized, summarizeFilmGrainTextureConfig(normalized));
+  };
+
+  const handleSelectFilmGrainTexturePreset = (presetId: FilmGrainTexturePresetId) => {
+    const preset = getFilmGrainTexturePresetById(presetId);
+    commitFilmGrainTextureConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmGrainTexture = () => {
+    commitFilmGrainTextureConfig(createBypassFilmGrainTextureConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -3570,6 +3611,226 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {filmHalationBloomSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="film-grain-texture-panel"
+        aria-label="Film Grain and 35mm Texture"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="film-grain-texture-collapse-toggle"
+            aria-expanded={filmGrainTextureExpanded}
+            onClick={() => setFilmGrainTextureExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {filmGrainTextureExpanded ? '▾' : '▸'} Film Grain &amp; 35mm Texture
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="film-grain-texture-reset"
+            aria-label="Bypass Film Grain and 35mm Texture"
+            onClick={handleResetFilmGrainTexture}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {filmGrainTextureExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Film Grain and 35mm Texture presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {FILM_GRAIN_TEXTURE_PRESETS.map((preset) => {
+                const active = activeFilmGrainTexturePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`film-grain-texture-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmGrainTexturePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(filmGrainTextureConfig.intensityPct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Intensity (%)"
+                  data-testid="film-grain-texture-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(filmGrainTextureConfig.intensityPct)}
+                  onChange={(e) => {
+                    const nextIntensity = Number(e.target.value);
+                    const hasAny =
+                      nextIntensity > 0 ||
+                      filmGrainTextureConfig.dustAmountPct > 0 ||
+                      filmGrainTextureConfig.gateWeavePx > 0;
+                    commitFilmGrainTextureConfig(
+                      {
+                        ...filmGrainTextureConfig,
+                        enabled: hasAny,
+                        intensityPct: nextIntensity,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Grain Size (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {filmGrainTextureConfig.grainSizePx.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Grain Size (px)"
+                  data-testid="film-grain-texture-size-slider"
+                  min={0.5}
+                  max={4}
+                  step={0.1}
+                  value={filmGrainTextureConfig.grainSizePx}
+                  onChange={(e) => {
+                    const nextSize = Number(e.target.value);
+                    commitFilmGrainTextureConfig(
+                      {
+                        ...filmGrainTextureConfig,
+                        enabled: true,
+                        intensityPct:
+                          filmGrainTextureConfig.intensityPct > 0
+                            ? filmGrainTextureConfig.intensityPct
+                            : 40,
+                        grainSizePx: nextSize,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Dust (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(filmGrainTextureConfig.dustAmountPct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dust (%)"
+                  data-testid="film-grain-texture-dust-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(filmGrainTextureConfig.dustAmountPct)}
+                  onChange={(e) => {
+                    const nextDust = Number(e.target.value);
+                    const hasAny =
+                      filmGrainTextureConfig.intensityPct > 0 ||
+                      nextDust > 0 ||
+                      filmGrainTextureConfig.gateWeavePx > 0;
+                    commitFilmGrainTextureConfig(
+                      {
+                        ...filmGrainTextureConfig,
+                        enabled: hasAny,
+                        dustAmountPct: nextDust,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Gate Weave (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {filmGrainTextureConfig.gateWeavePx.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Gate Weave (px)"
+                  data-testid="film-grain-texture-weave-slider"
+                  min={0}
+                  max={4}
+                  step={0.1}
+                  value={filmGrainTextureConfig.gateWeavePx}
+                  onChange={(e) => {
+                    const nextWeave = Number(e.target.value);
+                    const hasAny =
+                      filmGrainTextureConfig.intensityPct > 0 ||
+                      filmGrainTextureConfig.dustAmountPct > 0 ||
+                      nextWeave > 0;
+                    commitFilmGrainTextureConfig(
+                      {
+                        ...filmGrainTextureConfig,
+                        enabled: hasAny,
+                        gateWeavePx: nextWeave,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="film-grain-texture-status"
+              className="text-3xs font-mono"
+            >
+              {filmGrainTextureSummary}
             </Text>
           </VStack>
         )}
