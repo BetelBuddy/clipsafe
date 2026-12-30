@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
 import {
   clampNum,
@@ -6,6 +6,17 @@ import {
   sanitizeOption,
   withEvenDimensions,
 } from './videoFilterHelpers';
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 const LOG_PROFILE_CURVES: Record<'slog3' | 'clog' | 'vlog' | 'dlog', string> = {
   slog3: '0/0 0.14/0.05 0.42/0.46 0.78/0.88 1/1',
@@ -626,6 +637,31 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'PiP Compact (360×200)', values: { layout: 'overlay', opacity: '360x200', crf: 22 } },
+      { label: 'PiP Large (540×300)', values: { layout: 'overlay', opacity: '540x300', crf: 19 } },
+      { label: 'Full-Screen Parade (CRF 18)', values: { layout: 'fullscreen', opacity: '540x300', crf: 18 } },
+      { label: 'Quick Review Overlay (CRF 25)', values: { layout: 'overlay', opacity: '360x200', crf: 25 } },
+    ]),
+    getLiveStatus: (p) => {
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      const scopeSize = sanitizeOption(p.opacity, ['360x200', '540x300'] as const, '360x200');
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const layoutLabels: ReadonlyMap<string, string> = new Map([
+        ['overlay', 'PiP Overlay'],
+        ['fullscreen', 'Full-Screen RGB Parade'],
+      ]);
+      const sizeLabels: ReadonlyMap<string, string> = new Map([
+        ['360x200', 'Compact (360×200)'],
+        ['540x300', 'Large (540×300)'],
+      ]);
+      const layoutLabel = layoutLabels.get(layout) ?? 'PiP Overlay';
+      const sizeLabel =
+        layout === 'fullscreen'
+          ? 'Full Frame'
+          : (sizeLabels.get(scopeSize) ?? 'Compact (360×200)');
+      return `RGB Parade Scope · ${layoutLabel} · ${sizeLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const scopeSize = sanitizeOption(p.opacity, ['360x200', '540x300'] as const, '360x200');
@@ -656,6 +692,29 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Vivid Corner Overlay', values: { mode: 'color3', layout: 'overlay', crf: 22 } },
+      { label: 'Balanced Corner Overlay', values: { mode: 'color2', layout: 'overlay', crf: 19 } },
+      { label: 'Full-Screen Vivid Scope', values: { mode: 'color3', layout: 'fullscreen', crf: 18 } },
+      { label: 'Grayscale Trace Full-Screen', values: { mode: 'gray', layout: 'fullscreen', crf: 19 } },
+    ]),
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['color3', 'color2', 'gray'] as const, 'color3');
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const modeLabels: ReadonlyMap<string, string> = new Map([
+        ['color3', 'Color 3 (Vivid)'],
+        ['color2', 'Color 2 (Balanced)'],
+        ['gray', 'Grayscale Trace'],
+      ]);
+      const layoutLabels: ReadonlyMap<string, string> = new Map([
+        ['overlay', 'Corner Overlay (260×260)'],
+        ['fullscreen', 'Full-Screen (512×512)'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Color 3 (Vivid)';
+      const layoutLabel = layoutLabels.get(layout) ?? 'Corner Overlay (260×260)';
+      return `Vectorscope · ${modeLabel} · ${layoutLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['color3', 'color2', 'gray'] as const, 'color3');
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');

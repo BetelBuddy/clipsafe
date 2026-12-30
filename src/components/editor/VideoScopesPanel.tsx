@@ -46,6 +46,17 @@ import {
   type LensOpticsConfig,
   type LensOpticsPresetId,
 } from '@/lib/lensOpticsEngine';
+import {
+  HALATION_BLOOM_PRESETS,
+  DEFAULT_HALATION_BLOOM_PRESET_ID,
+  buildHalationBloomFilterCss,
+  createNeutralHalationBloomConfig,
+  getHalationBloomPreset,
+  normalizeHalationBloomConfig,
+  summarizeHalationBloomImpact,
+  type HalationBloomConfig,
+  type HalationBloomPresetId,
+} from '@/lib/halationBloomEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -65,6 +76,8 @@ export interface VideoScopesPanelProps {
   onDenoiseGrainChange?: (config: DenoiseGrainConfig) => void;
   /** Optional callback fired when Lens Optics, Chromatic Aberration & Vignette settings change. */
   onLensOpticsChange?: (config: LensOpticsConfig) => void;
+  /** Optional callback fired when Halation, Film Bloom & Soft-Diffusion settings change. */
+  onHalationBloomChange?: (config: HalationBloomConfig, cssFilter: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -108,6 +121,7 @@ export function VideoScopesPanel({
   onGradeChange,
   onDenoiseGrainChange,
   onLensOpticsChange,
+  onHalationBloomChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -131,6 +145,12 @@ export function VideoScopesPanel({
   const [lensOpticsConfig, setLensOpticsConfig] = useState<LensOpticsConfig>(() =>
     createNeutralLensOpticsConfig(),
   );
+  const [halationExpanded, setHalationExpanded] = useState(true);
+  const [activeHalationPresetId, setActiveHalationPresetId] =
+    useState<HalationBloomPresetId | null>(DEFAULT_HALATION_BLOOM_PRESET_ID);
+  const [halationConfig, setHalationConfig] = useState<HalationBloomConfig>(() =>
+    createNeutralHalationBloomConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -144,6 +164,14 @@ export function VideoScopesPanel({
   const lensOpticsSummary = useMemo(
     () => summarizeLensOpticsConfig(lensOpticsConfig),
     [lensOpticsConfig],
+  );
+  const halationSummary = useMemo(
+    () => summarizeHalationBloomImpact(halationConfig),
+    [halationConfig],
+  );
+  const halationCssFilter = useMemo(
+    () => buildHalationBloomFilterCss(halationConfig),
+    [halationConfig],
   );
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
@@ -186,6 +214,25 @@ export function VideoScopesPanel({
 
   const handleResetLensOpticsConfig = () => {
     commitLensOpticsConfig(createNeutralLensOpticsConfig(), DEFAULT_LENS_OPTICS_PRESET_ID);
+  };
+
+  const commitHalationBloomConfig = (
+    nextConfig: HalationBloomConfig,
+    presetId: HalationBloomPresetId | null,
+  ) => {
+    const normalized = normalizeHalationBloomConfig(nextConfig);
+    setHalationConfig(normalized);
+    setActiveHalationPresetId(presetId);
+    onHalationBloomChange?.(normalized, buildHalationBloomFilterCss(normalized));
+  };
+
+  const handleSelectHalationPreset = (presetId: HalationBloomPresetId) => {
+    const preset = getHalationBloomPreset(presetId);
+    commitHalationBloomConfig(preset.config, preset.id);
+  };
+
+  const handleResetHalationBloom = () => {
+    commitHalationBloomConfig(createNeutralHalationBloomConfig(), DEFAULT_HALATION_BLOOM_PRESET_ID);
   };
 
   const commitWheelGrade = (
@@ -1076,6 +1123,182 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {lensOpticsSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="halation-bloom-panel"
+        aria-label="Halation and Optical Bloom"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="halation-bloom-collapse-toggle"
+            aria-expanded={halationExpanded}
+            onClick={() => setHalationExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {halationExpanded ? '▾' : '▸'} Halation &amp; Optical Bloom
+          </button>
+
+          <button
+            type="button"
+            data-testid="halation-bloom-reset"
+            aria-label="Reset Halation and Optical Bloom"
+            onClick={handleResetHalationBloom}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {halationExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Halation and Optical Bloom presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {HALATION_BLOOM_PRESETS.map((preset) => {
+                const active = activeHalationPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`halation-bloom-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectHalationPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Halation</span>
+                  <span className="font-mono">{Math.round(halationConfig.halationStrength)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Halation strength"
+                  data-testid="halation-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.halationStrength}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      halationConfig.bloomIntensity > 0 ||
+                      halationConfig.diffusionStrength > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        halationStrength: nextVal,
+                        halationSpreadPx:
+                          nextVal > 0 && halationConfig.halationSpreadPx === 0
+                            ? 8
+                            : halationConfig.halationSpreadPx,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Bloom</span>
+                  <span className="font-mono">{Math.round(halationConfig.bloomIntensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Bloom intensity"
+                  data-testid="bloom-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.bloomIntensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      halationConfig.halationStrength > 0 ||
+                      nextVal > 0 ||
+                      halationConfig.diffusionStrength > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        bloomIntensity: nextVal,
+                        bloomRadiusPx:
+                          nextVal > 0 && halationConfig.bloomRadiusPx === 0
+                            ? 14
+                            : halationConfig.bloomRadiusPx,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Pro-Mist</span>
+                  <span className="font-mono">{Math.round(halationConfig.diffusionStrength)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Pro-Mist diffusion strength"
+                  data-testid="diffusion-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={halationConfig.diffusionStrength}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      halationConfig.halationStrength > 0 ||
+                      halationConfig.bloomIntensity > 0 ||
+                      nextVal > 0;
+                    commitHalationBloomConfig(
+                      {
+                        ...halationConfig,
+                        enabled: hasAny,
+                        diffusionStrength: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="halation-bloom-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {halationSummary.activePresetLabel} · Halation {halationSummary.halationLabel} · Bloom{' '}
+              {halationSummary.bloomLabel} · Diffusion {halationSummary.diffusionLabel} ·{' '}
+              {halationSummary.estimatedGpuCostLabel} · {halationCssFilter}
             </p>
           </div>
         )}
