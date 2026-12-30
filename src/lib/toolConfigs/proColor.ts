@@ -90,11 +90,27 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Cinema', values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06 } },
-      { label: 'Action Blockbuster', values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2 } },
-      { label: 'Neon Night', values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15 } },
-    ],
+    presets: freezeToolPresets([
+      { label: 'Subtle Cinema', values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06, crf: 20 } },
+      { label: 'Action Blockbuster', values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2, crf: 19 } },
+      { label: 'Neon Night', values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15, crf: 19 } },
+      { label: 'Golden Desert Teal', values: { tealShadows: 0.16, orangeHighlights: 0.28, contrast: 1.16, crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const t = clampNum(p.tealShadows, 0.16, 0, 0.4, 2);
+      const o = clampNum(p.orangeHighlights, 0.18, 0, 0.4, 2);
+      const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const lookKey = t >= 0.24 ? 'neon' : o >= 0.24 ? 'blockbuster' : t <= 0.12 ? 'subtle' : 'cinema';
+      const lookLabels: ReadonlyMap<string, string> = new Map([
+        ['subtle', 'Subtle Cinema'],
+        ['cinema', 'Balanced Blockbuster'],
+        ['blockbuster', 'Bold Orange & Teal'],
+        ['neon', 'Deep Teal Shadows'],
+      ]);
+      const lookLabel = lookLabels.get(lookKey) ?? 'Balanced Blockbuster';
+      return `Orange & Teal · ${lookLabel} (Teal ${t.toFixed(2)}, Orange ${o.toFixed(2)}) · Contrast ${contrast} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const t = clampNum(p.tealShadows, 0.16, 0, 0.4, 2);
       const o = clampNum(p.orangeHighlights, 0.18, 0, 0.4, 2);
@@ -553,11 +569,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fix Tungsten (Cool Down)', values: { warmth: -0.18, tint: 0, autoBalance: false } },
-      { label: 'Fix Fluorescent (Add Magenta)', values: { warmth: 0.04, tint: 0.12, autoBalance: false } },
-      { label: 'Warm Daylight', values: { warmth: 0.14, tint: 0.02, autoBalance: false } },
-    ],
+    presets: freezeToolPresets([
+      { label: 'Fix Tungsten (Cool Down)', values: { warmth: -0.18, tint: 0, autoBalance: false, crf: 20 } },
+      { label: 'Fix Fluorescent (Add Magenta)', values: { warmth: 0.04, tint: 0.12, autoBalance: false, crf: 20 } },
+      { label: 'Warm Daylight', values: { warmth: 0.14, tint: 0.02, autoBalance: false, crf: 19 } },
+      { label: 'Neutral Studio Auto', values: { warmth: 0, tint: 0, autoBalance: true, crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const w = clampNum(p.warmth, 0, -0.4, 0.4, 2);
+      const t = clampNum(p.tint, 0, -0.3, 0.3, 2);
+      const autoKey = p.autoBalance ? 'auto' : 'manual';
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const tempKey = w < -0.02 ? 'cool' : w > 0.02 ? 'warm' : 'neutral';
+      const tempLabels: ReadonlyMap<string, string> = new Map([
+        ['cool', 'Cool Tungsten Fix'],
+        ['neutral', 'Neutral Temp'],
+        ['warm', 'Warm Daylight'],
+      ]);
+      const autoLabels: ReadonlyMap<string, string> = new Map([
+        ['auto', 'Auto Gray-World On'],
+        ['manual', 'Manual Cast Fix'],
+      ]);
+      const tempLabel = tempLabels.get(tempKey) ?? 'Neutral Temp';
+      const autoLabel = autoLabels.get(autoKey) ?? 'Auto Gray-World On';
+      const wStr = w >= 0 ? `+${w.toFixed(2)}` : w.toFixed(2);
+      const tStr = t >= 0 ? `+${t.toFixed(2)}` : t.toFixed(2);
+      return `White Balance · ${tempLabel} (Temp ${wStr}, Tint ${tStr}) · ${autoLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const w = clampNum(p.warmth, 0, -0.4, 0.4, 2);
       const t = clampNum(p.tint, 0, -0.3, 0.3, 2);

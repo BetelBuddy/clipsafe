@@ -68,6 +68,22 @@ import {
   type FilmGateWeavePresetId,
   type FilmGateWeaveSummary,
 } from '@/lib/filmGateWeaveEngine';
+import {
+  COLOR_CURVES_PRESETS,
+  DEFAULT_COLOR_CURVES_PRESET_ID,
+  buildColorCurveSvgPath,
+  createLinearBypassColorCurvesConfig,
+  evaluateMonotoneCurve,
+  getColorCurvesPreset,
+  normalizeColorCurvesConfig,
+  normalizeCurvePoints,
+  summarizeColorCurvesConfig,
+  type ColorCurveChannel,
+  type ColorCurvePoint,
+  type ColorCurvesConfig,
+  type ColorCurvesPresetId,
+  type ColorCurvesSummary,
+} from '@/lib/colorCurvesEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -91,6 +107,8 @@ export interface VideoScopesPanelProps {
   onHalationBloomChange?: (config: HalationBloomConfig, cssFilter: string) => void;
   /** Optional callback fired when Film Gate Weave, Cinema Flicker & Anamorphic Matte settings change. */
   onFilmGateWeaveChange?: (config: FilmGateWeaveConfig, summary: FilmGateWeaveSummary) => void;
+  /** Optional callback fired when Color Curves (Luma / RGB / Hue-vs-Sat) settings change. */
+  onColorCurvesChange?: (config: ColorCurvesConfig, summary: ColorCurvesSummary) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -102,6 +120,60 @@ const SCOPE_MODES: ReadonlyArray<{ id: VideoScopeMode; label: string; title: str
   { id: 'histogram', label: 'Histogram', title: 'RGB & Luma tonal distribution histogram' },
   { id: 'vectorscope', label: 'Vectorscope', title: 'Rec.709 Cb/Cr chroma scatter & skin-tone line' },
 ];
+
+const CURVE_CHANNELS: ReadonlyArray<{ id: ColorCurveChannel; label: string; title: string }> = [
+  { id: 'luma', label: 'Luma', title: 'Master Luminance Spline Curve' },
+  { id: 'red', label: 'R', title: 'Red Channel Spline Curve' },
+  { id: 'green', label: 'G', title: 'Green Channel Spline Curve' },
+  { id: 'blue', label: 'B', title: 'Blue Channel Spline Curve' },
+];
+
+const CURVE_CHANNEL_STROKES: ReadonlyMap<ColorCurveChannel, string> = new Map([
+  ['luma', '#f4f4f5'],
+  ['red', '#f87171'],
+  ['green', '#4ade80'],
+  ['blue', '#60a5fa'],
+]);
+
+function getCurveChannelPoints(
+  cfg: ColorCurvesConfig,
+  channel: ColorCurveChannel,
+): readonly ColorCurvePoint[] {
+  switch (channel) {
+    case 'red':
+      return cfg.red;
+    case 'green':
+      return cfg.green;
+    case 'blue':
+      return cfg.blue;
+    case 'luma':
+    default:
+      return cfg.luma;
+  }
+}
+
+function applyMidtoneLiftToChannel(
+  cfg: ColorCurvesConfig,
+  channel: ColorCurveChannel,
+  lift: number,
+): ColorCurvesConfig {
+  const existing = getCurveChannelPoints(cfg, channel);
+  const targetY = Math.max(0.05, Math.min(0.95, 0.5 + lift));
+  const filtered = existing.filter((pt) => Math.abs(pt.x - 0.5) > 0.02);
+  const nextPoints = normalizeCurvePoints([...filtered, { x: 0.5, y: targetY }]);
+  const base = { ...cfg, enabled: true, activeChannel: channel };
+  switch (channel) {
+    case 'red':
+      return { ...base, red: nextPoints };
+    case 'green':
+      return { ...base, green: nextPoints };
+    case 'blue':
+      return { ...base, blue: nextPoints };
+    case 'luma':
+    default:
+      return { ...base, luma: nextPoints };
+  }
+}
 
 const FALLBACK_WIDTH = 32;
 const FALLBACK_HEIGHT = 18;
@@ -136,6 +208,7 @@ export function VideoScopesPanel({
   onLensOpticsChange,
   onHalationBloomChange,
   onFilmGateWeaveChange,
+  onColorCurvesChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -171,6 +244,12 @@ export function VideoScopesPanel({
   const [filmGateConfig, setFilmGateConfig] = useState<FilmGateWeaveConfig>(() =>
     createCleanBypassFilmGateWeaveConfig(),
   );
+  const [colorCurvesExpanded, setColorCurvesExpanded] = useState(true);
+  const [activeColorCurvesPresetId, setActiveColorCurvesPresetId] =
+    useState<ColorCurvesPresetId | null>(DEFAULT_COLOR_CURVES_PRESET_ID);
+  const [colorCurvesConfig, setColorCurvesConfig] = useState<ColorCurvesConfig>(() =>
+    createLinearBypassColorCurvesConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -197,6 +276,22 @@ export function VideoScopesPanel({
     () => summarizeFilmGateWeaveConfig(filmGateConfig),
     [filmGateConfig],
   );
+  const colorCurvesSummary = useMemo(
+    () => summarizeColorCurvesConfig(colorCurvesConfig),
+    [colorCurvesConfig],
+  );
+  const activeChannelPoints = useMemo(
+    () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
+    [colorCurvesConfig],
+  );
+  const activeCurveSvgPath = useMemo(
+    () => buildColorCurveSvgPath(activeChannelPoints, 160, 72, 32),
+    [activeChannelPoints],
+  );
+  const activeMidtoneLift = useMemo(() => {
+    const raw = evaluateMonotoneCurve(activeChannelPoints, 0.5) - 0.5;
+    return Math.max(-0.35, Math.min(0.35, Number(raw.toFixed(2))));
+  }, [activeChannelPoints]);
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
     [splitEnabled],
@@ -278,6 +373,38 @@ export function VideoScopesPanel({
     commitFilmGateWeaveConfig(
       createCleanBypassFilmGateWeaveConfig(),
       DEFAULT_FILM_GATE_WEAVE_PRESET_ID,
+    );
+  };
+
+  const commitColorCurvesConfig = (
+    nextConfig: ColorCurvesConfig,
+    presetId: ColorCurvesPresetId | null,
+  ) => {
+    const normalized = normalizeColorCurvesConfig(nextConfig);
+    setColorCurvesConfig(normalized);
+    setActiveColorCurvesPresetId(presetId);
+    onColorCurvesChange?.(normalized, summarizeColorCurvesConfig(normalized));
+  };
+
+  const handleSelectColorCurvesPreset = (presetId: ColorCurvesPresetId) => {
+    const preset = getColorCurvesPreset(presetId);
+    commitColorCurvesConfig(
+      { ...preset.config, activeChannel: colorCurvesConfig.activeChannel },
+      preset.id,
+    );
+  };
+
+  const handleSelectColorCurvesChannel = (channel: ColorCurveChannel) => {
+    commitColorCurvesConfig(
+      { ...colorCurvesConfig, activeChannel: channel },
+      activeColorCurvesPresetId,
+    );
+  };
+
+  const handleResetColorCurves = () => {
+    commitColorCurvesConfig(
+      createLinearBypassColorCurvesConfig(),
+      DEFAULT_COLOR_CURVES_PRESET_ID,
     );
   };
 
@@ -1517,6 +1644,201 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {filmGateSummary.summaryLine}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="color-curves-panel"
+        aria-label="Color Curves (Luma / RGB)"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="color-curves-collapse-toggle"
+            aria-expanded={colorCurvesExpanded}
+            onClick={() => setColorCurvesExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {colorCurvesExpanded ? '▾' : '▸'} Color Curves (Luma / RGB)
+          </button>
+
+          <button
+            type="button"
+            data-testid="color-curves-reset"
+            aria-label="Reset Color Curves"
+            onClick={handleResetColorCurves}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {colorCurvesExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <div
+                role="group"
+                aria-label="Color Curves presets"
+                className="flex flex-wrap items-center gap-1"
+              >
+                {COLOR_CURVES_PRESETS.map((preset) => {
+                  const active = activeColorCurvesPresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      data-testid={`color-curves-preset-${preset.id}`}
+                      aria-pressed={active}
+                      title={preset.description}
+                      onClick={() => handleSelectColorCurvesPreset(preset.id)}
+                      className={cn(
+                        'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {preset.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Color Curve channel"
+                className="flex items-center gap-1"
+              >
+                {CURVE_CHANNELS.map((item) => {
+                  const active = colorCurvesConfig.activeChannel === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-testid={`color-curves-channel-${item.id}`}
+                      aria-pressed={active}
+                      title={item.title}
+                      onClick={() => handleSelectColorCurvesChannel(item.id)}
+                      className={cn(
+                        'h-6 px-1.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <svg
+              viewBox="0 0 160 72"
+              data-testid="color-curves-svg"
+              aria-label={`${colorCurvesConfig.activeChannel} monotone tone curve preview`}
+              className="w-full h-18 rounded border border-border bg-zinc-950"
+            >
+              <line x1="40" y1="0" x2="40" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="80" y1="0" x2="80" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="120" y1="0" x2="120" y2="72" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="18" x2="160" y2="18" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="36" x2="160" y2="36" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line x1="0" y1="54" x2="160" y2="54" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <line
+                x1="0"
+                y1="72"
+                x2="160"
+                y2="0"
+                stroke="rgba(255,255,255,0.16)"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+              />
+              <path
+                data-testid="color-curves-svg-path"
+                d={activeCurveSvgPath}
+                fill="none"
+                stroke={CURVE_CHANNEL_STROKES.get(colorCurvesConfig.activeChannel) ?? '#f4f4f5'}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Midtone Lift</span>
+                  <span className="font-mono">
+                    {activeMidtoneLift >= 0
+                      ? `+${activeMidtoneLift.toFixed(2)}`
+                      : activeMidtoneLift.toFixed(2)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Midtone Lift"
+                  data-testid="color-curves-midtone-slider"
+                  min={-0.35}
+                  max={0.35}
+                  step={0.01}
+                  value={activeMidtoneLift}
+                  onChange={(e) => {
+                    const nextLift = Number(e.target.value);
+                    commitColorCurvesConfig(
+                      applyMidtoneLiftToChannel(
+                        colorCurvesConfig,
+                        colorCurvesConfig.activeChannel,
+                        nextLift,
+                      ),
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Hue-vs-Sat Boost</span>
+                  <span className="font-mono">
+                    {colorCurvesConfig.hueSatBoost >= 0
+                      ? `+${Math.round(colorCurvesConfig.hueSatBoost * 100)}%`
+                      : `${Math.round(colorCurvesConfig.hueSatBoost * 100)}%`}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Hue-vs-Sat Boost"
+                  data-testid="color-curves-huesat-slider"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={colorCurvesConfig.hueSatBoost}
+                  onChange={(e) => {
+                    const nextBoost = Number(e.target.value);
+                    commitColorCurvesConfig(
+                      {
+                        ...colorCurvesConfig,
+                        enabled: true,
+                        hueSatBoost: nextBoost,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="color-curves-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {colorCurvesSummary.summaryLabel}
             </p>
           </div>
         )}
