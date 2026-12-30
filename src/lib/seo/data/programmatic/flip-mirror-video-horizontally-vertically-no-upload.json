@@ -1,0 +1,82 @@
+{
+  "path": "/guides/flip-mirror-video-horizontally-vertically-no-upload",
+  "routeType": "guides",
+  "slug": "flip-mirror-video-horizontally-vertically-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/flip",
+  "ctaLabel": "Flip or Mirror Video in Browser",
+  "secondaryCtaPath": "/app/rotate",
+  "secondaryCtaLabel": "Launch Rotate Video Tool",
+  "title": "Flip or Mirror Video Horizontally & Vertically (No Upload) | ClipSafe",
+  "description": "Flip or mirror any MP4, MOV, WebM, or MKV video horizontally (selfie fix), vertically (upside-down mount fix), or both axes with instant live preview and 4 studio presets—100% private in your browser.",
+  "h1": "Flip or Mirror a Video Horizontally & Vertically in Your Browser (No Upload)",
+  "subtitle": "Un-mirror backward selfie text, correct upside-down camera mounts, or invert both axes in seconds using 4 one-click presets (Mirror Horizontal, Vertical Flip, 180° Invert, Compact Mirror) and instant live preview in ClipSafe (/app/flip)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Flip Video tool (/app/flip), drop your local MP4, MOV, WebM, or MKV file into the browser, click one of 4 studio presets—Mirror Horizontal (Selfie Fix), Vertical Flip (Upside Down), 180° Invert (Both Axes), or Compact Mirror (CRF 23)—verify the instant CSS live preview and status readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Local Mirrored Selfie Video, Backwards Webcam Recording, or Upside-Down Action/Dashcam Clip (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Properly Oriented Horizontal-Flipped, Vertical-Flipped, or 180°-Inverted Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "4 One-Click Flip Presets & Instant Live Preview",
+      "from": "Waiting for a remote server to re-encode your entire clip before you can even tell whether you chose horizontal or vertical flip",
+      "to": "Instant real-time browser preview with 4 studio presets (Mirror Horizontal Selfie Fix, Vertical Flip Upside Down, 180° Invert Both Axes, Compact Mirror CRF 23) and a live status readout"
+    },
+    {
+      "aspect": "Exact FFmpeg hflip/vflip Quality Control",
+      "from": "Cloud flippers that crush bitrate, drop frame rate, or stamp giant watermarks over your un-mirrored video",
+      "to": "Native FFmpeg.wasm hflip, vflip, and hflip,vflip filters with crisp CRF 18 studio quality (or CRF 23 compact web sharing) and selectable MP4/WebM/MOV output"
+    },
+    {
+      "aspect": "100% Private Zero-Upload Local Processing",
+      "from": "Uploading personal selfie videos, client webcam recordings, or dashcam footage to third-party web servers",
+      "to": "100% client-side FFmpeg.wasm processing directly on your device—media never leaves your browser and works offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "Use Mirror Horizontal (Selfie Fix) when front-facing phone cameras or webcams render shirts, whiteboards, or street signs backward—it applies FFmpeg hflip so text reads naturally left-to-right.",
+    "For an upside-down GoPro, dashcam, or tripod mount, check whether the camera was rotated 180° rather than vertically mirrored: 180° Invert (Both Axes) fixes upside-down camera mounts without reversing left and right.",
+    "Keep CRF 18 (the default in Mirror Horizontal, Vertical Flip, and 180° Invert) for archival or editing masters; switch to Compact Mirror (CRF 23) when sharing quickly over chat or email.",
+    "Need a 90° clockwise or counter-clockwise turn instead of a mirror flip? Use ClipSafe's Rotate Video tool (/app/rotate) to rotate portrait and landscape footage cleanly."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into ClipSafe Flip Video (/app/flip)",
+      "text": "Open /app/flip and drag your local MP4, MOV, WebM, or MKV clip into the drop zone. Zero bytes are ever uploaded."
+    },
+    {
+      "name": "Click a One-Click Flip Preset",
+      "text": "Select Mirror Horizontal (Selfie Fix), Vertical Flip (Upside Down), 180° Invert (Both Axes), or Compact Mirror (CRF 23) to configure direction and quality automatically."
+    },
+    {
+      "name": "Verify Orientation in the Instant Live Preview",
+      "text": "Confirm text, framing, and orientation in the live browser preview and check the live status bar (for example, Flip Video · Horizontal Mirror (L↔R) · CRF 18)."
+    },
+    {
+      "name": "Render Locally With FFmpeg.wasm & Download",
+      "text": "Click Process to apply the FFmpeg hflip/vflip filter locally on your device and download your clean, watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does flipping or mirroring a video in ClipSafe upload my file?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm 100% locally inside your browser. Your selfie, webcam, or dashcam video never leaves your device."
+    },
+    {
+      "question": "How do I fix backwards text in a front-camera selfie video?",
+      "answer": "Open /app/flip, drop your video, and click the Mirror Horizontal (Selfie Fix) preset. It applies a clean horizontal mirror (hflip) at CRF 18 so backwards text reads properly."
+    },
+    {
+      "question": "What is the difference between Vertical Flip and 180° Invert (Both Axes)?",
+      "answer": "Vertical Flip (vflip) flips top-to-bottom like a reflection in water, which leaves left and right mirrored if the camera was physically mounted upside down. 180° Invert (hflip,vflip) flips both axes so upside-down camera mounts look completely normal."
+    },
+    {
+      "question": "Will flipping my video reduce quality or add a watermark?",
+      "answer": "No watermarks are ever added, and the studio presets default to visually lossless CRF 18 encoding so detail remains sharp. You can also choose Compact Mirror (CRF 23) for smaller shareable files."
+    }
+  ],
+  "relatedPaths": [
+    "/app/flip",
+    "/app/rotate",
+    "/app/pad",
+    "/editor"
+  ]
+}

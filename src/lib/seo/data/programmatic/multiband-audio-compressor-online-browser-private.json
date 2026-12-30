@@ -1,0 +1,82 @@
+{
+  "path": "/guides/multiband-audio-compressor-online-browser-private",
+  "routeType": "guides",
+  "slug": "multiband-audio-compressor-online-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Band Compressor in Studio Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Launch Standalone Audio Compressor",
+  "title": "3-Band Multi-Band Audio Compressor Online (Private, No Upload) | ClipSafe",
+  "description": "Control bass rumble, vocal mids, and sibilant highs independently with ClipSafe's deterministic 3-band Linkwitz-Riley multi-band audio compressor—100% offline in your browser with zero uploads.",
+  "h1": "3-Band Multi-Band Audio Compressor in Your Browser (Private, No Upload)",
+  "subtitle": "Shape low, mid, and high frequency dynamics independently with exact complementary crossover reconstruction, 4 studio presets (Broadcast Voice, Podcast Warm Clarity, Music Master Glue, Dialogue Control), parallel wet/dry mix, and a soft safety ceiling—100% offline in ClipSafe.",
+  "directAnswer": "Open your video or audio clip in ClipSafe's Studio Editor (/editor), expand the Multi-Band Compressor & Voice Leveler section inside the lazy Audio Mixer panel, and select Broadcast Voice, Podcast Warm Clarity, Music Master Glue, or Dialogue Control to independently compress low, mid, and high bands with complementary 3-band crossover summation and a 0.99 soft safety ceiling—or use standalone /app/compressor—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Any Local Video or Audio Recording With Uneven Frequency Dynamics (Podcasts, Interviews, Music Stems, YouTube Voiceovers in MP4, MOV, WAV, MP3, or WebM)",
+  "targetFormat": "Balanced, Punchy 3-Band Multi-Band Compressed Audio With Soft Safety Ceiling (<= 0.99 Peak, 100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "3-Band Complementary Crossover vs. Single-Band Pumping",
+      "from": "Full-range single-band compressors that duck bright vocal clarity every time a low-frequency bass note or mic thump hits the threshold",
+      "to": "Deterministic 3-band Linkwitz-Riley-style state-variable crossover (Low/Mid 60–800 Hz, Mid/High 1000–10000 Hz) with exact complementary reconstruction (low + mid + high === input) and independent stereo-linked per-band dynamics"
+    },
+    {
+      "aspect": "4 Studio Presets, Parallel Mix & Soft Safety Ceiling",
+      "from": "Installing heavy DAW VST plugins or fighting complex per-band attack/release curves just to glue voiceovers or music beds",
+      "to": "4 studio presets (Broadcast Voice, Podcast Warm Clarity, Music Master Glue, Dialogue Control), parallel 0–100% wet/dry mix, instant Bypass A/B toggle, and a soft-knee safety limiter strictly capping peaks at <= 0.99"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Browser Privacy",
+      "from": "Uploading unreleased podcasts, client audio masters, or private interviews to cloud AI audio mastering services with subscription paywalls",
+      "to": "100% client-side Float32 stereo DSP inside your browser with zero file uploads, no account required, and full offline PWA capability"
+    }
+  ],
+  "pitfalls": [
+    "Set the Low/Mid crossover between 160–240 Hz for vocals so chest proximity boom is controlled in the Low band without thinning out core speech fundamentals in the Mid band.",
+    "Use Music Master Glue (80% parallel mix, gentle 2.2:1–2.5:1 ratios) when gluing full mixes or background beds so transient punch breathes naturally instead of sounding squashed.",
+    "Click Bypass inside the Audio Multi-Band Compressor panel to A/B level-matched dynamics and verify you are adding clarity rather than just loudness.",
+    "Pair multi-band compression with standalone 5-Band Equalizer (/app/equalizer) or De-Esser (/app/de-esser) when fixing severe room resonance or sharp vocal sibilance before mastering."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio Locally in Studio Editor or /app/compressor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WAV, MP3, or WebM media onto the timeline, or open /app/compressor for quick single-file compression. Zero bytes are uploaded."
+    },
+    {
+      "name": "Expand Multi-Band Compressor in the Lazy Audio Mixer Panel",
+      "text": "Open the Audio Mixer panel in /editor and expand the collapsible Multi-Band Compressor & Voice Leveler section."
+    },
+    {
+      "name": "Choose a Studio Preset & Adjust Crossover or Mid Threshold",
+      "text": "Select Broadcast Voice, Podcast Warm Clarity, Music Master Glue, or Dialogue Control, then fine-tune Low/Mid Crossover Hz, Mid Threshold dB, Voice Leveler dBFS, and parallel Mix %."
+    },
+    {
+      "name": "A/B Verify With Bypass & Export Privately",
+      "text": "Check the live status readout, toggle Bypass to compare against the unprocessed track, and export locally with zero watermarks or uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's Multi-Band Audio Compressor upload my audio or video?",
+      "answer": "No. Both the Studio Editor 3-band crossover DSP engine and standalone /app/compressor (FFmpeg.wasm) run 100% locally inside your browser. Your media never leaves your device."
+    },
+    {
+      "question": "Why use a 3-band multi-band compressor instead of a standard single-band compressor?",
+      "answer": "A single-band compressor pulls down the entire frequency spectrum whenever one range spikes—such as a loud bass thump ducking speech. A 3-band compressor splits Low, Mid, and High bands cleanly so each range is controlled independently without audible pumping."
+    },
+    {
+      "question": "Can the multi-band compressor clip or distort my output peaks?",
+      "answer": "No. ClipSafe's engine includes a built-in soft-knee safety ceiling limiter that strictly keeps output peaks at or below 0.99 linear amplitude, preventing harsh digital clipping."
+    },
+    {
+      "question": "Can I use parallel compression with the Mix slider?",
+      "answer": "Yes. Lowering Mix % (for example, 80% on Music Master Glue or 90% on Podcast Warm Clarity) blends the dry uncompressed signal with the compressed 3-band signal to preserve natural attack transients."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/equalizer",
+    "/guides/broadcast-voice-leveler-podcast-loudness-offline"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 576 static SEO/AEO routes (203 tools across 15 categories + 364 local workflow guides)
+Prerendered Coverage: 580 static SEO/AEO routes (203 tools across 15 categories + 368 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1590,6 +1590,22 @@ Open ClipSafe's Fade to Black tool (/app/fade-to-black), drop your local MP4, MO
 ### Extract an Exact Video Segment by Time Range Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/extract-video-segment-time-range-browser-private
 Open ClipSafe's Extract Segment tool (/app/extract-segment), drop your local MP4, MOV, WebM, or MKV recording, choose a preset such as Quick 10s Intro (Copy), Social 30s Hook (Copy), 60s Highlight (Copy), or Frame-Accurate 15s (Re-encode), adjust your exact Start and End timestamps, and extract locally via FFmpeg.wasm—zero uploads and zero quality loss in stream-copy mode.
+
+### 3-Band Multi-Band Audio Compressor in Your Browser (Private, No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/multiband-audio-compressor-online-browser-private
+Open your video or audio clip in ClipSafe's Studio Editor (/editor), expand the Multi-Band Compressor & Voice Leveler section inside the lazy Audio Mixer panel, and select Broadcast Voice, Podcast Warm Clarity, Music Master Glue, or Dialogue Control to independently compress low, mid, and high bands with complementary 3-band crossover summation and a 0.99 soft safety ceiling—or use standalone /app/compressor—100% locally in your browser with zero uploads.
+
+### Broadcast Voice Leveler & Podcast Loudness Normalization Offline
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-voice-leveler-podcast-loudness-offline
+Open your dialogue or podcast recording in ClipSafe's Studio Editor (/editor), expand the Multi-Band Compressor & Voice Leveler section in the Audio Mixer panel, and select Broadcast Voice (-16 dBFS, 85% strength), Podcast Warm Clarity (-18 dBFS, 70% strength), or Dialogue Control (-20 dBFS, 90% strength) for smooth RMS gain riding with a 0.99 peak ceiling—or run two-pass EBU R128 normalization in standalone /app/loudnorm—100% offline with zero uploads.
+
+### Flip or Mirror a Video Horizontally & Vertically in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/flip-mirror-video-horizontally-vertically-no-upload
+Open ClipSafe's Flip Video tool (/app/flip), drop your local MP4, MOV, WebM, or MKV file into the browser, click one of 4 studio presets—Mirror Horizontal (Selfie Fix), Vertical Flip (Upside Down), 180° Invert (Both Axes), or Compact Mirror (CRF 23)—verify the instant CSS live preview and status readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Pad & Letterbox Video to Any Aspect Ratio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/pad-letterbox-video-aspect-ratio-browser-private
+Open ClipSafe's Pad / Letterbox tool (/app/pad), drop your local MP4, MOV, WebM, or MKV video, select a preset—1080p Letterbox (16:9), Vertical Blur (9:16) with a 24px blurred video backdrop, Square Feed (1:1 White), or 4K Cinema Pillar (3840×2160)—and export locally via FFmpeg.wasm with zero cropping, zero distortion, and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

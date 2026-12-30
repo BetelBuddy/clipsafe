@@ -4002,5 +4002,49 @@
     "subtitle": "Pull clean 10s intros, 30s social hooks, 60s highlights, or frame-accurate 15s clips from long recordings using 4 studio presets and live duration readouts in ClipSafe (/app/extract-segment)—100% offline with zero uploads.",
     "sourceFormat": "Any Local Long-Form Video, Webinar, Livestream, Podcast Recording, or Screen Capture (MP4, MOV, WebM, or MKV)",
     "targetFormat": "Clean Extracted Video Segment (Instant Lossless Stream Copy or Frame-Accurate Re-Encoded Clip, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/multiband-audio-compressor-online-browser-private",
+    "routeType": "guides",
+    "slug": "multiband-audio-compressor-online-browser-private",
+    "title": "3-Band Multi-Band Audio Compressor Online (Private, No Upload) | ClipSafe",
+    "description": "Control bass rumble, vocal mids, and sibilant highs independently with ClipSafe's deterministic 3-band Linkwitz-Riley multi-band audio compressor—100% offline in your browser with zero uploads.",
+    "h1": "3-Band Multi-Band Audio Compressor in Your Browser (Private, No Upload)",
+    "subtitle": "Shape low, mid, and high frequency dynamics independently with exact complementary crossover reconstruction, 4 studio presets (Broadcast Voice, Podcast Warm Clarity, Music Master Glue, Dialogue Control), parallel wet/dry mix, and a soft safety ceiling—100% offline in ClipSafe.",
+    "sourceFormat": "Any Local Video or Audio Recording With Uneven Frequency Dynamics (Podcasts, Interviews, Music Stems, YouTube Voiceovers in MP4, MOV, WAV, MP3, or WebM)",
+    "targetFormat": "Balanced, Punchy 3-Band Multi-Band Compressed Audio With Soft Safety Ceiling (<= 0.99 Peak, 100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/broadcast-voice-leveler-podcast-loudness-offline",
+    "routeType": "guides",
+    "slug": "broadcast-voice-leveler-podcast-loudness-offline",
+    "title": "Broadcast Voice Leveler & Podcast Loudness Offline (No Upload) | ClipSafe",
+    "description": "Automatically level uneven podcast hosts, interviews, and narration to consistent broadcast loudness (-16 to -20 dBFS/LUFS) with ClipSafe's RMS voice leveler and standalone LUFS normalizer—100% offline.",
+    "h1": "Broadcast Voice Leveler & Podcast Loudness Normalization Offline",
+    "subtitle": "Keep whispers audible and shouts controlled across podcasts, tutorials, and interviews using ClipSafe's Studio Editor RMS Broadcast Voice Leveler (-28 to -6 dBFS target) or standalone Loudness Normalize (/app/loudnorm)—100% private with zero uploads.",
+    "sourceFormat": "Any Local Spoken-Word Recording With Uneven Speaker Levels (Multi-Guest Podcasts, YouTube Talking-Head Videos, Documentaries, Zoom Interviews in MP4, MOV, WAV, or MP3)",
+    "targetFormat": "Consistently Leveled Broadcast & Podcast Speech Targeting -14 to -23 dBFS/LUFS With Protected True Peaks (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/flip-mirror-video-horizontally-vertically-no-upload",
+    "routeType": "guides",
+    "slug": "flip-mirror-video-horizontally-vertically-no-upload",
+    "title": "Flip or Mirror Video Horizontally & Vertically (No Upload) | ClipSafe",
+    "description": "Flip or mirror any MP4, MOV, WebM, or MKV video horizontally (selfie fix), vertically (upside-down mount fix), or both axes with instant live preview and 4 studio presets—100% private in your browser.",
+    "h1": "Flip or Mirror a Video Horizontally & Vertically in Your Browser (No Upload)",
+    "subtitle": "Un-mirror backward selfie text, correct upside-down camera mounts, or invert both axes in seconds using 4 one-click presets (Mirror Horizontal, Vertical Flip, 180° Invert, Compact Mirror) and instant live preview in ClipSafe (/app/flip)—zero uploads.",
+    "sourceFormat": "Any Local Mirrored Selfie Video, Backwards Webcam Recording, or Upside-Down Action/Dashcam Clip (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Properly Oriented Horizontal-Flipped, Vertical-Flipped, or 180°-Inverted Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/pad-letterbox-video-aspect-ratio-browser-private",
+    "routeType": "guides",
+    "slug": "pad-letterbox-video-aspect-ratio-browser-private",
+    "title": "Pad & Letterbox Video Aspect Ratio in Browser (No Upload) | ClipSafe",
+    "description": "Add matte black letterbox/pillarbox bars, clean white gallery borders, or a smooth blurred video backdrop to fit 16:9, 9:16, 1:1, or 4K canvases without cropping or stretching—100% private in your browser.",
+    "h1": "Pad & Letterbox Video to Any Aspect Ratio Privately in Your Browser",
+    "subtitle": "Fit vertical, square, or widescreen footage into exact 1080p, 9:16 Reels/Shorts, 1:1 square, or 4K canvases without losing a single pixel using 4 studio presets (1080p Letterbox, Vertical Blur 9:16, Square Feed White, 4K Cinema Pillar) in ClipSafe (/app/pad)—zero uploads.",
+    "sourceFormat": "Any Local Video With a Mismatched Aspect Ratio (Landscape 16:9 Clips for 9:16 Reels/Shorts, Vertical Phone Videos for 16:9 YouTube, or 4:3 Footage for 1:1 Feeds)",
+    "targetFormat": "Exact-Dimension Letterboxed, Pillarboxed, or Blurred-Backdrop Video With Original Aspect Ratio Preserved (100% Offline, Zero Uploads, Watermark-Free)"
   }
 ]
