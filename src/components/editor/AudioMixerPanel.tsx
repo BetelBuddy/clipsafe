@@ -92,6 +92,15 @@ import {
   type AudioNoiseReductionConfig,
   type AudioNoiseReductionPresetId,
 } from '@/lib/audioNoiseReductionDsp';
+import {
+  STEREO_IMAGER_PRESETS,
+  createBypassStereoImagerConfig,
+  getStereoImagerPresetById,
+  normalizeStereoImagerConfig,
+  summarizeStereoImagerConfig,
+  type StereoImagerConfig,
+  type StereoImagerPresetId,
+} from '@/lib/stereoImagerDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -339,6 +348,37 @@ export function AudioMixerPanel({
   const handleResetNoiseReductionConfig = () => {
     setNoiseReductionPresetId(null);
     setNoiseReductionConfig(createBypassAudioNoiseReductionConfig());
+  };
+
+  const [stereoImagerExpanded, setStereoImagerExpanded] = useState<boolean>(true);
+  const [stereoImagerPresetId, setStereoImagerPresetId] =
+    useState<StereoImagerPresetId | null>(null);
+  const [stereoImagerConfig, setStereoImagerConfig] = useState<StereoImagerConfig>(() =>
+    createBypassStereoImagerConfig(),
+  );
+
+  const stereoImagerSummary = useMemo(
+    () => summarizeStereoImagerConfig(stereoImagerConfig),
+    [stereoImagerConfig],
+  );
+
+  const handleSelectStereoImagerPreset = (presetId: StereoImagerPresetId) => {
+    const preset = getStereoImagerPresetById(presetId);
+    if (!preset) return;
+    setStereoImagerPresetId(preset.id);
+    setStereoImagerConfig(preset.config);
+  };
+
+  const handleUpdateStereoImagerConfig = (patch: Partial<StereoImagerConfig>) => {
+    setStereoImagerPresetId(null);
+    setStereoImagerConfig((prev) =>
+      normalizeStereoImagerConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetStereoImagerConfig = () => {
+    setStereoImagerPresetId(null);
+    setStereoImagerConfig(createBypassStereoImagerConfig());
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -1969,6 +2009,183 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {noiseReductionSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Stereo Imager, Haas Widener & Auto-Pan Mastering (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="stereo-imager-panel"
+        aria-label="Stereo Imager, Haas and Auto-Pan"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-imager-collapse-toggle"
+            aria-expanded={stereoImagerExpanded}
+            onClick={() => setStereoImagerExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoImagerExpanded ? '▾' : '▸'} Stereo Imager, Haas &amp; Auto-Pan
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-imager-reset"
+            aria-label="Reset Stereo Imager, Haas and Auto-Pan"
+            onClick={handleResetStereoImagerConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoImagerExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Stereo imager, Haas and auto-pan presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_IMAGER_PRESETS.map((preset) => {
+                const pressed = stereoImagerPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-imager-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoImagerPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Side Gain (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(stereoImagerConfig.sideGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Stereo Side Gain (dB)"
+                  data-testid="stereo-imager-side-gain"
+                  min={-24}
+                  max={12}
+                  step={0.5}
+                  value={stereoImagerConfig.sideGainDb}
+                  onChange={(e) =>
+                    handleUpdateStereoImagerConfig({
+                      sideGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Mono-Maker (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.monoMakerHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Low-End Mono-Maker Crossover (Hz)"
+                  data-testid="stereo-imager-mono-maker"
+                  min={0}
+                  max={300}
+                  step={10}
+                  value={stereoImagerConfig.monoMakerHz}
+                  onChange={(e) =>
+                    handleUpdateStereoImagerConfig({
+                      monoMakerHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Haas Spread (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.haasMix)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Haas Stereo Spread (%)"
+                  data-testid="stereo-imager-haas-spread"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={stereoImagerConfig.haasMix}
+                  onChange={(e) => {
+                    const nextMix = Number(e.target.value);
+                    handleUpdateStereoImagerConfig({
+                      haasMix: nextMix,
+                      haasDelayMs:
+                        nextMix > 0 && stereoImagerConfig.haasDelayMs === 0
+                          ? 12
+                          : stereoImagerConfig.haasDelayMs,
+                    });
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Auto-Pan Depth (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoImagerConfig.autoPanDepth)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Auto-Pan Modulation Depth (%)"
+                  data-testid="stereo-imager-autopan-depth"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={stereoImagerConfig.autoPanDepth}
+                  onChange={(e) => {
+                    const nextDepth = Number(e.target.value);
+                    handleUpdateStereoImagerConfig({
+                      autoPanDepth: nextDepth,
+                      autoPanRateHz:
+                        nextDepth > 0 && stereoImagerConfig.autoPanRateHz === 0
+                          ? 0.5
+                          : stereoImagerConfig.autoPanRateHz,
+                    });
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-imager-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoImagerSummary}
             </div>
           </div>
         )}

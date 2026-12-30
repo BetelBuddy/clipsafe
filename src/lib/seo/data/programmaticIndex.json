@@ -3386,5 +3386,49 @@
     "subtitle": "Suppress reverberant room tails, sharpen consonant articulation, and chain with 50/60 Hz hum removal inside ClipSafe's browser Audio Mixer—zero uploads.",
     "sourceFormat": "Reverberant Home Office, Conference Room, Distant Shotgun Mic, or Muffled Interview Audio",
     "targetFormat": "Intimate, Dry, Articulate Broadcast Dialogue With Controlled Transients (Zero Uploads)"
+  },
+  {
+    "path": "/guides/emulate-kodak-2383-film-print-highlight-rolloff-browser",
+    "routeType": "guides",
+    "slug": "emulate-kodak-2383-film-print-highlight-rolloff-browser",
+    "title": "Emulate Kodak 2383 Film Print & Highlight Roll-Off in Browser | ClipSafe",
+    "description": "Grade digital footage with Kodak 2383 D65/D55 and Fuji 3513 film print tone curves, C1-continuous soft-knee highlight roll-off, shadow/highlight split-toning, and subtractive color density—100% locally in your browser.",
+    "h1": "Emulate Kodak 2383 Film Print, Split-Toning, and Highlight Roll-Off in Your Browser",
+    "subtitle": "Transform clinical Rec.709 footage into organic photochemical print color using 256-entry S-curve LUTs, smooth highlight roll-off, and subtractive density inside ClipSafe's browser Video Editor—zero uploads.",
+    "sourceFormat": "Rec.709 Mirrorless, Smartphone HDR, Log-Converted MP4/MOV, or Indie Cinema Footage",
+    "targetFormat": "Kodak 2383 / Fuji 3513 Print-Emulated Video With Filmic Highlight Roll-Off & Rich Density (Zero Uploads)"
+  },
+  {
+    "path": "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser",
+    "routeType": "guides",
+    "slug": "master-stereo-mid-side-balance-low-end-mono-maker-browser",
+    "title": "Master Stereo Mid/Side Balance & Low-End Mono-Maker in Browser | ClipSafe",
+    "description": "Control center-channel dialogue focus, expand upper stereo width with independent Mid/Side gain, and collapse sub-bass below 110–180 Hz to phase-safe mono—100% locally in your browser.",
+    "h1": "Master Stereo Mid/Side Balance and Low-End Mono-Maker Privately in Your Browser",
+    "subtitle": "Anchor club and cinema bass cleanly to mono with a 24 dB/oct Side high-pass crossover while sculpting Mid/Side width and monitoring Pearson phase correlation inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Wide Stereo Music Beds, Podcast Interviews, Cinema Soundtracks, or Phase-Heavy Video Mixes",
+    "targetFormat": "Phase-Safe, Mono-Compatible Mastered Audio With Tight Low-End & Controlled Stereo Width (Zero Uploads)"
+  },
+  {
+    "path": "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+    "routeType": "guides",
+    "slug": "widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+    "title": "Widen Audio With Haas Stereo Delay & Auto-Panner in Browser | ClipSafe",
+    "description": "Turn narrow mono synths, SFX, and ambient beds into expansive stereo soundstages using fractional Haas micro-delay (0–25 ms) and constant-power LFO auto-panning—100% locally in your browser.",
+    "h1": "Widen Audio With Haas Micro-Delay Stereo Widening and Auto-Panning in Your Browser",
+    "subtitle": "Add natural psychoacoustic stereo width via right-channel Haas micro-delay and smooth constant-power LFO auto-pan motion inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Narrow Mono Synths, Ambient Soundscapes, Background Music Beds, or Sound Design FX",
+    "targetFormat": "Expansive Haas-Widened & Auto-Panned Stereo Audio With Constant-Power Headroom (Zero Uploads)"
+  },
+  {
+    "path": "/guides/import-cube-luts-and-convert-log-to-rec709-video-browser",
+    "routeType": "guides",
+    "slug": "import-cube-luts-and-convert-log-to-rec709-video-browser",
+    "title": "Import .cube LUTs & Convert Log to Rec.709 Video in Browser | ClipSafe",
+    "description": "Apply 3D .cube LUTs or convert flat S-Log3, C-Log, V-Log, and Apple Log footage into broadcast-ready Rec.709 video using curated presets and live status readouts—100% locally in your browser.",
+    "h1": "Import .cube LUTs and Convert Log to Rec.709 Color Space Privately in Your Browser",
+    "subtitle": "Transform flat Sony S-Log3, Canon C-Log, Panasonic V-Log, or Apple Log clips into punchy Rec.709 color and apply custom .cube LUTs with FFmpeg.wasm—zero uploads.",
+    "sourceFormat": "Sony S-Log3, Canon C-Log, Panasonic V-Log, Apple Log, or Flat Cinema MP4/MOV Video",
+    "targetFormat": "Broadcast-Ready Rec.709 or Custom 3D .cube LUT-Graded MP4 Video (Zero Uploads)"
   }
 ]

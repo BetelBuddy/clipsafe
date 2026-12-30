@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 520 static SEO/AEO routes (203 tools across 15 categories + 308 local workflow guides)
+Prerendered Coverage: 524 static SEO/AEO routes (203 tools across 15 categories + 312 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1366,6 +1366,22 @@ Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Sc
 ### Clean Echoey Dialogue With Transient Shaping and Acoustic De-Reverb in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser
 Open your recording in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Transient Shaper & Acoustic De-Reverb. Pick Vocal Room Dry or Dialogue Crisp—and pair with Noise Reduction & Hum Removal if mains buzz is present—to rescue echoey dialogue 100% locally in your browser.
+
+### Emulate Kodak 2383 Film Print, Split-Toning, and Highlight Roll-Off in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/emulate-kodak-2383-film-print-highlight-rolloff-browser
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Film Print 2383 & Split-Tone section. Choose Kodak 2383 Teal & Amber, Fuji 3513 Emerald & Warm, Bleach Bypass Silver, or Clean Rec.709 Roll-Off—or dial Contrast S, Highlight Roll-Off, and Subtractive Density—to emulate cinema print film 100% locally in your browser.
+
+### Master Stereo Mid/Side Balance and Low-End Mono-Maker Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser
+Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Cinema Wide Master, Club Mono Bass, or Podcast Center Focus—or dial Side Gain (dB) and Mono-Maker (Hz)—to balance Mid/Side stereo width and guarantee mono-compatible bass 100% locally in your browser.
+
+### Widen Audio With Haas Micro-Delay Stereo Widening and Auto-Panning in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser
+Open your video or audio clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Haas Ambient Spread or Cinema Wide Master—or adjust Haas Spread (%) and Auto-Pan Depth (%)—to widen mono or narrow tracks and add smooth L/R motion 100% locally in your browser.
+
+### Import .cube LUTs and Convert Log to Rec.709 Color Space Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/import-cube-luts-and-convert-log-to-rec709-video-browser
+Use ClipSafe's standalone Log to Rec.709 tool (/app/log-to-rec709) to convert flat S-Log3, C-Log, V-Log, or Apple Log footage into standard Rec.709 with one-click camera presets, or open the .cube LUT Import tool (/app/lut-import) to apply custom 3D LUTs and blend strength—100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

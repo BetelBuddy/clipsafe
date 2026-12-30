@@ -1,0 +1,73 @@
+{
+  "path": "/guides/emulate-kodak-2383-film-print-highlight-rolloff-browser",
+  "routeType": "guides",
+  "slug": "emulate-kodak-2383-film-print-highlight-rolloff-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Print 2383 & Split-Tone in Editor",
+  "secondaryCtaPath": "/guides/create-35mm-film-halation-highlight-bloom-grading-browser",
+  "secondaryCtaLabel": "Read 35mm Halation & Bloom Guide",
+  "title": "Emulate Kodak 2383 Film Print & Highlight Roll-Off in Browser | ClipSafe",
+  "description": "Grade digital footage with Kodak 2383 D65/D55 and Fuji 3513 film print tone curves, C1-continuous soft-knee highlight roll-off, shadow/highlight split-toning, and subtractive color density—100% locally in your browser.",
+  "h1": "Emulate Kodak 2383 Film Print, Split-Toning, and Highlight Roll-Off in Your Browser",
+  "subtitle": "Transform clinical Rec.709 footage into organic photochemical print color using 256-entry S-curve LUTs, smooth highlight roll-off, and subtractive density inside ClipSafe's browser Video Editor—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Film Print 2383 & Split-Tone section. Choose Kodak 2383 Teal & Amber, Fuji 3513 Emerald & Warm, Bleach Bypass Silver, or Clean Rec.709 Roll-Off—or dial Contrast S, Highlight Roll-Off, and Subtractive Density—to emulate cinema print film 100% locally in your browser.",
+  "sourceFormat": "Rec.709 Mirrorless, Smartphone HDR, Log-Converted MP4/MOV, or Indie Cinema Footage",
+  "targetFormat": "Kodak 2383 / Fuji 3513 Print-Emulated Video With Filmic Highlight Roll-Off & Rich Density (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Highlight Compression & Clipping",
+      "from": "Harsh digital Rec.709 highlight clipping that turns skies and skin speculars into flat white patches",
+      "to": "C1-continuous soft-knee highlight roll-off paired with a monotonic hyperbolic-tangent print S-curve"
+    },
+    {
+      "aspect": "Color Separation & Density",
+      "from": "Over-saturated digital vibrance sliders that make reds and blues look neon and plastic",
+      "to": "Photochemical subtractive color density with tunable shadow/highlight split-tone hue pivots"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Paying for desktop film-emulation plugins or uploading unreleased client footage to cloud colorists",
+      "to": "Zero-dependency browser color grading running locally on your machine with zero uploads, accounts, or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking high Contrast S (>75%) on footage that was already heavily contrasted in-camera; start with Clean Rec.709 Roll-Off or reduce Contrast S to preserve shadow detail.",
+    "Pair Kodak 2383 D65 with subtle 35mm halation only after balancing white balance and exposure so teal shadows do not drift muddy.",
+    "Toggle Bypass frequently to verify that Subtractive Density deepens rich colors without crushing dark skin tones."
+  ],
+  "howTo": [
+    {
+      "name": "Open Film Print 2383 & Split-Tone in Video Scopes",
+      "text": "Load your clip into /editor, open the Video Scopes panel, and expand the collapsible Film Print 2383 & Split-Tone section."
+    },
+    {
+      "name": "Pick a photochemical print stock preset",
+      "text": "Click Kodak 2383 Teal & Amber for classic theatrical warmth, Fuji 3513 Emerald & Warm for lush greens, Bleach Bypass Silver for gritty high-contrast cinema, or Clean Rec.709 Roll-Off for transparent highlight taming."
+    },
+    {
+      "name": "Fine-tune S-curve, roll-off, and subtractive density",
+      "text": "Adjust Contrast S, Highlight Roll-Off, and Subtractive Density while checking your waveform and vectorscope readouts, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes Kodak 2383 film print emulation look different from a basic contrast slider?",
+      "answer": "Kodak 2383 print stock combines a gentle S-curve toe, smooth highlight shoulder roll-off, cool-shadow/warm-highlight split-toning, and subtractive saturation where deeper colors become richer and slightly darker rather than glowing neon."
+    },
+    {
+      "question": "Does ClipSafe's Film Print 2383 engine modify the alpha channel of transparent overlays?",
+      "answer": "No. The pure RGBA print emulation engine preserves alpha bytes untouched while applying the 256-entry tone curve LUT, split-toning, and subtractive density exclusively to RGB channels."
+    },
+    {
+      "question": "Are my video files uploaded to a server when applying Kodak 2383 emulation?",
+      "answer": "No. All film print LUT evaluation, highlight roll-off, and FFmpeg export processing run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/create-35mm-film-halation-highlight-bloom-grading-browser",
+    "/guides/grade-video-with-luma-rgb-color-curves-spline-browser",
+    "/guides/import-cube-luts-and-convert-log-to-rec709-video-browser"
+  ]
+}

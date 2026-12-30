@@ -1,0 +1,73 @@
+{
+  "path": "/guides/widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+  "routeType": "guides",
+  "slug": "widen-audio-with-haas-stereo-delay-and-auto-panner-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Haas Widener & Auto-Pan in Editor",
+  "secondaryCtaPath": "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser",
+  "secondaryCtaLabel": "Read Mid/Side & Mono-Maker Guide",
+  "title": "Widen Audio With Haas Stereo Delay & Auto-Panner in Browser | ClipSafe",
+  "description": "Turn narrow mono synths, SFX, and ambient beds into expansive stereo soundstages using fractional Haas micro-delay (0–25 ms) and constant-power LFO auto-panning—100% locally in your browser.",
+  "h1": "Widen Audio With Haas Micro-Delay Stereo Widening and Auto-Panning in Your Browser",
+  "subtitle": "Add natural psychoacoustic stereo width via right-channel Haas micro-delay and smooth constant-power LFO auto-pan motion inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Open your video or audio clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Stereo Imager, Haas & Auto-Pan section. Select Haas Ambient Spread or Cinema Wide Master—or adjust Haas Spread (%) and Auto-Pan Depth (%)—to widen mono or narrow tracks and add smooth L/R motion 100% locally in your browser.",
+  "sourceFormat": "Narrow Mono Synths, Ambient Soundscapes, Background Music Beds, or Sound Design FX",
+  "targetFormat": "Expansive Haas-Widened & Auto-Panned Stereo Audio With Constant-Power Headroom (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mono-to-Stereo Widening",
+      "from": "Static Mid/Side widening that has zero effect on pure mono recordings because Side energy starts at zero",
+      "to": "Fractional-sample Haas micro-delay (0–25 ms) on the right channel that generates authentic stereo width even from mono sources"
+    },
+    {
+      "aspect": "Stereo Motion & Perceived Loudness",
+      "from": "Linear L/R panning that causes a noticeable -3 dB volume dip every time audio crosses center",
+      "to": "Constant-power sine/cosine LFO Auto-Panner (0–8 Hz) that maintains consistent perceived energy across the stereo field"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading audio clips to cloud spatializers or installing heavy VST plugin suites",
+      "to": "Instant zero-dependency browser DSP with soft safety limiting and zero uploads, sign-ups, or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Haas delay between 5 ms and 18 ms for fused psychoacoustic width; values above 25 ms begin to sound like a distinct slapback echo.",
+    "Avoid applying heavy Haas spread or Auto-Pan to primary lead dialogue—reserve it for ambient beds, pads, guitars, and cinematic risers.",
+    "Pair Haas Ambient Spread with a 90–120 Hz Mono-Maker cutoff so low frequencies remain centered while upper harmonics expand wide."
+  ],
+  "howTo": [
+    {
+      "name": "Open Stereo Imager, Haas & Auto-Pan",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Stereo Imager, Haas & Auto-Pan section."
+    },
+    {
+      "name": "Apply Haas Ambient Spread or Cinema Wide",
+      "text": "Click Haas Ambient Spread for a 14 ms / 65% Haas widener with gentle 0.35 Hz auto-pan, or Cinema Wide Master for subtle 6 ms theatrical width."
+    },
+    {
+      "name": "Customize Haas Spread and Auto-Pan Depth",
+      "text": "Use the Haas Spread (%) and Auto-Pan Depth (%) sliders to dial exact motion and width, verify with Bypass A/B checks, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does the Haas effect widen a mono audio track?",
+      "answer": "The Haas (precedence) effect delays one channel by a tiny 5–20 millisecond offset. Human hearing fuses both channels into a single wide stereo image rather than two separate echoes, creating genuine stereo width even from a mono source."
+    },
+    {
+      "question": "Why does ClipSafe use a constant-power pan law for Auto-Panning?",
+      "answer": "A constant-power sine/cosine pan law keeps total acoustic power (L² + R²) constant as the LFO sweeps from left to right, preventing the center-channel volume dip common in linear panners."
+    },
+    {
+      "question": "Does Haas widening or auto-panning require uploading my media?",
+      "answer": "No. Every Haas fractional delay line, LFO auto-panner, and soft safety limiter runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "/guides/widen-stereo-audio-soundstage-in-video-online-privately"
+  ]
+}
