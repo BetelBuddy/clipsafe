@@ -143,6 +143,15 @@ import {
   type BroadcastLegalizerConfig,
   type BroadcastLegalizerPresetId,
 } from '@/lib/broadcastLegalizerEngine';
+import {
+  FILM_HALATION_BLOOM_PRESETS,
+  createBypassFilmHalationBloomConfig,
+  getFilmHalationBloomPresetById,
+  normalizeFilmHalationBloomConfig,
+  summarizeFilmHalationBloomConfig,
+  type FilmHalationBloomConfig,
+  type FilmHalationBloomPresetId,
+} from '@/lib/filmHalationBloomEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -180,6 +189,8 @@ export interface VideoScopesPanelProps {
   onRetroGlitchVhsChange?: (config: RetroGlitchVhsConfig, summary: string) => void;
   /** Optional callback fired when Broadcast Legalizer, Safe Area Guides & Gamut Limiter settings change. */
   onBroadcastLegalizerChange?: (config: BroadcastLegalizerConfig, summary: string) => void;
+  /** Optional callback fired when Film Halation, Bloom & Optical Glow settings change. */
+  onFilmHalationBloomChange?: (config: FilmHalationBloomConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -286,6 +297,7 @@ export function VideoScopesPanel({
   onMotionBlurDofChange,
   onRetroGlitchVhsChange,
   onBroadcastLegalizerChange,
+  onFilmHalationBloomChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -361,6 +373,12 @@ export function VideoScopesPanel({
     useState<BroadcastLegalizerPresetId | null>(null);
   const [broadcastLegalizerConfig, setBroadcastLegalizerConfig] =
     useState<BroadcastLegalizerConfig>(() => createBypassBroadcastLegalizerConfig());
+  const [filmHalationBloomExpanded, setFilmHalationBloomExpanded] = useState(true);
+  const [activeFilmHalationBloomPresetId, setActiveFilmHalationBloomPresetId] =
+    useState<FilmHalationBloomPresetId | null>(null);
+  const [filmHalationBloomConfig, setFilmHalationBloomConfig] = useState<FilmHalationBloomConfig>(
+    () => createBypassFilmHalationBloomConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -414,6 +432,10 @@ export function VideoScopesPanel({
   const broadcastLegalizerSummary = useMemo(
     () => summarizeBroadcastLegalizerConfig(broadcastLegalizerConfig),
     [broadcastLegalizerConfig],
+  );
+  const filmHalationBloomSummary = useMemo(
+    () => summarizeFilmHalationBloomConfig(filmHalationBloomConfig),
+    [filmHalationBloomConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -653,6 +675,25 @@ export function VideoScopesPanel({
 
   const handleResetBroadcastLegalizer = () => {
     commitBroadcastLegalizerConfig(createBypassBroadcastLegalizerConfig(), null);
+  };
+
+  const commitFilmHalationBloomConfig = (
+    nextConfig: Partial<FilmHalationBloomConfig>,
+    presetId: FilmHalationBloomPresetId | null,
+  ) => {
+    const normalized = normalizeFilmHalationBloomConfig(nextConfig);
+    setFilmHalationBloomConfig(normalized);
+    setActiveFilmHalationBloomPresetId(presetId);
+    onFilmHalationBloomChange?.(normalized, summarizeFilmHalationBloomConfig(normalized));
+  };
+
+  const handleSelectFilmHalationBloomPreset = (presetId: FilmHalationBloomPresetId) => {
+    const preset = getFilmHalationBloomPresetById(presetId);
+    commitFilmHalationBloomConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmHalationBloom = () => {
+    commitFilmHalationBloomConfig(createBypassFilmHalationBloomConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -3313,6 +3354,222 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {broadcastLegalizerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="film-halation-bloom-panel"
+        aria-label="Film Halation and Optical Bloom"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="film-halation-bloom-collapse-toggle"
+            aria-expanded={filmHalationBloomExpanded}
+            onClick={() => setFilmHalationBloomExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {filmHalationBloomExpanded ? '▾' : '▸'} Film Halation &amp; Optical Bloom
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="film-halation-bloom-reset"
+            aria-label="Bypass Film Halation and Optical Bloom"
+            onClick={handleResetFilmHalationBloom}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {filmHalationBloomExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Film Halation and Optical Bloom presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {FILM_HALATION_BLOOM_PRESETS.map((preset) => {
+                const active = activeFilmHalationBloomPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`film-halation-bloom-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmHalationBloomPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(filmHalationBloomConfig.intensity * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Intensity (%)"
+                  data-testid="film-halation-bloom-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(filmHalationBloomConfig.intensity * 100)}
+                  onChange={(e) => {
+                    const nextIntensity = Number(e.target.value) / 100;
+                    commitFilmHalationBloomConfig(
+                      {
+                        ...filmHalationBloomConfig,
+                        enabled: nextIntensity > 0,
+                        intensity: nextIntensity,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(filmHalationBloomConfig.threshold * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Threshold (%)"
+                  data-testid="film-halation-bloom-threshold-slider"
+                  min={30}
+                  max={100}
+                  step={1}
+                  value={Math.round(filmHalationBloomConfig.threshold * 100)}
+                  onChange={(e) => {
+                    const nextThreshold = Number(e.target.value) / 100;
+                    commitFilmHalationBloomConfig(
+                      {
+                        ...filmHalationBloomConfig,
+                        enabled: true,
+                        intensity:
+                          filmHalationBloomConfig.intensity > 0
+                            ? filmHalationBloomConfig.intensity
+                            : 0.45,
+                        threshold: nextThreshold,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {filmHalationBloomConfig.radiusPx}px
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Radius (px)"
+                  data-testid="film-halation-bloom-radius-slider"
+                  min={1}
+                  max={16}
+                  step={1}
+                  value={filmHalationBloomConfig.radiusPx}
+                  onChange={(e) => {
+                    const nextRadius = Number(e.target.value);
+                    commitFilmHalationBloomConfig(
+                      {
+                        ...filmHalationBloomConfig,
+                        enabled: true,
+                        intensity:
+                          filmHalationBloomConfig.intensity > 0
+                            ? filmHalationBloomConfig.intensity
+                            : 0.45,
+                        radiusPx: nextRadius,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Halation Red (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(filmHalationBloomConfig.halationRedShift * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Halation Red (%)"
+                  data-testid="film-halation-bloom-red-shift-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(filmHalationBloomConfig.halationRedShift * 100)}
+                  onChange={(e) => {
+                    const nextRedShift = Number(e.target.value) / 100;
+                    commitFilmHalationBloomConfig(
+                      {
+                        ...filmHalationBloomConfig,
+                        enabled: true,
+                        intensity:
+                          filmHalationBloomConfig.intensity > 0
+                            ? filmHalationBloomConfig.intensity
+                            : 0.45,
+                        halationRedShift: nextRedShift,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="film-halation-bloom-status"
+              className="text-3xs font-mono"
+            >
+              {filmHalationBloomSummary}
             </Text>
           </VStack>
         )}

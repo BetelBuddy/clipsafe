@@ -63,6 +63,19 @@ const HIST_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>(
   ['fullscreen', 'Full-Screen Scope'],
 ]);
 
+const PIP_POSITION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['bottom-right', 'Bottom Right'],
+  ['bottom-left', 'Bottom Left'],
+  ['top-right', 'Top Right'],
+  ['top-left', 'Top Left'],
+]);
+
+const SIDE_BY_SIDE_HEIGHT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['480', '480p Fast'],
+  ['720', '720p HD'],
+  ['1080', '1080p Full HD'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -100,6 +113,35 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Podcast Corner (BR 30%)',
+        description: 'Classic bottom-right speaker webcam inset at 30% width with 24px margin',
+        values: { position: 'bottom-right', scale: 30, margin: 24, crf: 20 },
+      },
+      {
+        label: 'Gaming Facecam (TL 25%)',
+        description: 'Compact top-left facecam overlay keeping bottom HUD unobstructed',
+        values: { position: 'top-left', scale: 25, margin: 16, crf: 20 },
+      },
+      {
+        label: 'Reaction Large (BL 40%)',
+        description: 'Larger bottom-left reaction inset at 40% width for commentary videos',
+        values: { position: 'bottom-left', scale: 40, margin: 20, crf: 20 },
+      },
+      {
+        label: 'Tutorial Presenter (TR 35%)',
+        description: 'Top-right presenter inset with generous 32px safe margin',
+        values: { position: 'top-right', scale: 35, margin: 32, crf: 18 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const posLabel = PIP_POSITION_LABELS.get(String(p.position)) ?? 'Bottom Right';
+      const scalePct = Math.round(sanitizeNumber(p.scale, 30, 15, 55));
+      const marginPx = Math.round(sanitizeNumber(p.margin, 24, 0, 100));
+      const clipStatus = (ctx?.extraVideoCount || 0) > 0 ? '2 Clips Ready' : 'Waiting for Inset Clip';
+      return `PiP · ${posLabel} · ${scalePct}% Width · ${marginPx}px Margin · ${clipStatus}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const m = Math.round(sanitizeNumber(p.margin, 24, 0, 100));
       const frac = sanitizeNumber(p.scale, 30, 15, 55) / 100;
@@ -139,6 +181,35 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'HD Comparison (720p)',
+        description: 'Balanced 720p HD side-by-side comparison for web and review',
+        values: { height: '720', mirrorRight: false, crf: 20 },
+      },
+      {
+        label: 'Full HD Master (1080p)',
+        description: 'Crisp 1080p Full HD side-by-side master for color and VFX inspection',
+        values: { height: '1080', mirrorRight: false, crf: 18 },
+      },
+      {
+        label: 'Mirrored Symmetry (720p)',
+        description: 'Horizontally flips the right clip for mirrored dance or symmetry edits',
+        values: { height: '720', mirrorRight: true, crf: 20 },
+      },
+      {
+        label: 'Fast Preview (480p)',
+        description: 'Lightweight 480p draft export for quick side-by-side checks',
+        values: { height: '480', mirrorRight: false, crf: 24 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const heightLabel = SIDE_BY_SIDE_HEIGHT_LABELS.get(String(p.height)) ?? '720p HD';
+      const mirrorLabel = p.mirrorRight ? 'Right Mirrored' : 'Standard Orientation';
+      const pairLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Clip Pair' : 'Self-Compare';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `Side by Side · ${heightLabel} · ${mirrorLabel} · ${pairLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const h = ensureEven(sanitizeNumber(p.height, 720, 240, 1080), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
