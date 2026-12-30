@@ -63,6 +63,16 @@ import {
   type MultibandDynamicsConfig,
   type MultibandPresetId,
 } from '@/lib/multibandDynamicsEngine';
+import {
+  DEFAULT_HARMONIC_WARMTH_PRESET_ID,
+  HARMONIC_WARMTH_PRESETS,
+  createBypassHarmonicWarmthConfig,
+  getHarmonicWarmthPreset,
+  normalizeHarmonicWarmthConfig,
+  summarizeHarmonicWarmthConfig,
+  type HarmonicWarmthConfig,
+  type HarmonicWarmthPresetId,
+} from '@/lib/harmonicWarmthDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -215,6 +225,38 @@ export function AudioMixerPanel({
     const preset = getMultibandPreset(DEFAULT_MULTIBAND_PRESET_ID);
     setMultibandPresetId(preset.id);
     setMultibandConfig(preset.config);
+  };
+
+  const [harmonicExpanded, setHarmonicExpanded] = useState<boolean>(true);
+  const [harmonicPresetId, setHarmonicPresetId] = useState<HarmonicWarmthPresetId | null>(
+    DEFAULT_HARMONIC_WARMTH_PRESET_ID,
+  );
+  const [harmonicConfig, setHarmonicConfig] = useState<HarmonicWarmthConfig>(() =>
+    createBypassHarmonicWarmthConfig(),
+  );
+
+  const harmonicSummary = useMemo(
+    () => summarizeHarmonicWarmthConfig(harmonicConfig),
+    [harmonicConfig],
+  );
+
+  const handleSelectHarmonicPreset = (presetId: HarmonicWarmthPresetId) => {
+    const preset = getHarmonicWarmthPreset(presetId);
+    setHarmonicPresetId(preset.id);
+    setHarmonicConfig(preset.config);
+  };
+
+  const handleUpdateHarmonicConfig = (patch: Partial<HarmonicWarmthConfig>) => {
+    setHarmonicPresetId(null);
+    setHarmonicConfig((prev) =>
+      normalizeHarmonicWarmthConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetHarmonicConfig = () => {
+    const preset = getHarmonicWarmthPreset(DEFAULT_HARMONIC_WARMTH_PRESET_ID);
+    setHarmonicPresetId(preset.id);
+    setHarmonicConfig(preset.config);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -1426,6 +1468,143 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {multibandSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Harmonic Exciter & Tape Warmth (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="harmonic-warmth-panel"
+        aria-label="Harmonic Exciter and Tape Warmth"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="harmonic-warmth-collapse-toggle"
+            aria-expanded={harmonicExpanded}
+            onClick={() => setHarmonicExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {harmonicExpanded ? '▾' : '▸'} Harmonic Exciter &amp; Tape Warmth
+          </button>
+
+          <button
+            type="button"
+            data-testid="harmonic-warmth-reset"
+            aria-label="Reset Harmonic Exciter and Tape Warmth"
+            onClick={handleResetHarmonicConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {harmonicExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Harmonic exciter and tape warmth presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {HARMONIC_WARMTH_PRESETS.map((preset) => {
+                const pressed = harmonicPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`harmonic-warmth-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectHarmonicPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Exciter Air</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.exciterDrive)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Exciter Air Drive"
+                  data-testid="harmonic-warmth-exciter"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.exciterDrive}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ exciterDrive: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Sub-Bass Punch</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.subBassBoost)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Sub-Bass Punch Boost"
+                  data-testid="harmonic-warmth-sub-bass"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.subBassBoost}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ subBassBoost: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Saturation</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(harmonicConfig.tapeSaturation)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Analog Tape Saturation"
+                  data-testid="harmonic-warmth-tape"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={harmonicConfig.tapeSaturation}
+                  onChange={(e) =>
+                    handleUpdateHarmonicConfig({ tapeSaturation: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="harmonic-warmth-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {harmonicSummary.summaryLine}
             </div>
           </div>
         )}

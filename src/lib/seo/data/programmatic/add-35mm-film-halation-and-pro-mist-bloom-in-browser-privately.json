@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+  "routeType": "guides",
+  "slug": "add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Halation & Pro-Mist Bloom in Editor",
+  "secondaryCtaPath": "/guides/add-organic-film-grain-and-denoise-video-in-browser-privately",
+  "secondaryCtaLabel": "Read Film Grain & Denoise Guide",
+  "title": "Add 35mm Film Halation & Pro-Mist Bloom in Browser Privately | ClipSafe",
+  "description": "Add authentic 35mm red-orange film halation, Black Pro-Mist 1/4 soft diffusion, and anamorphic highlight bloom directly inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+  "h1": "Add 35mm Film Halation and Black Pro-Mist Bloom Privately in Your Browser",
+  "subtitle": "Give crisp digital video organic cinema emulsion glow around specular highlights and gentle Pro-Mist optical diffusion while preserving deep shadow contrast—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Halation & Optical Bloom section. Pick 35mm Film Halation, Black Pro-Mist 1/4, or Dreamy Anamorphic Bloom—or tune Halation Strength, Bloom Intensity, and Pro-Mist Diffusion sliders—to apply organic film glow 100% locally in your browser.",
+  "sourceFormat": "Sharp Digital Mirrorless, Smartphone, Cinema Camera, or Rec.709 MP4/MOV Clip",
+  "targetFormat": "35mm Film-Emulsion Halation & Pro-Mist Diffused Cinema Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Specular Highlight Rendering",
+      "from": "Harsh digital highlight clipping around practical lamps, neon signs, and sunlit edges",
+      "to": "Authentic red-orange 35mm halation scatter and smooth isotropic highlight bloom above your luma threshold"
+    },
+    {
+      "aspect": "Shadow Contrast Preservation",
+      "from": "Global blur or washed-out lift that turns blacks muddy gray across the entire frame",
+      "to": "Shadow-guarded Black Pro-Mist 1/4 optical diffusion that softens mid-highlights while keeping deep blacks rich"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading multi-gigabyte raw footage to cloud film-emulation web apps",
+      "to": "Pure client-side separable optical processing inside your browser with zero uploads and instant A/B bypass"
+    }
+  ],
+  "pitfalls": [
+    "Keep Halation Strength between 20% and 45% for realistic 35mm Kodak 2383 emulation; pushing above 75% can create neon-red halos on bright daytime skies.",
+    "Always inspect your RGB Parade and Waveform scopes after adding Bloom or Pro-Mist diffusion so specular highlights stay within Rec.709 broadcast headroom.",
+    "Combine subtle Pro-Mist 1/4 diffusion with organic 35mm film grain for a cohesive analog look rather than over-softening sharpness."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes in ClipSafe Editor",
+      "text": "Import your clip in /editor, open the lazy Video Scopes panel, and expand the Halation & Optical Bloom section."
+    },
+    {
+      "name": "Choose an optical film preset",
+      "text": "Select 35mm Film Halation for classic red-orange highlight bounce, Black Pro-Mist 1/4 for subtle highlight softening, Dreamy Anamorphic Bloom for wide golden glow, or Clean / Bypass to compare."
+    },
+    {
+      "name": "Dial Halation, Bloom, and Diffusion",
+      "text": "Fine-tune the Halation Strength, Bloom Intensity, and Pro-Mist Diffusion sliders until practical lights and skin highlights look natural, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between 35mm film halation and highlight bloom?",
+      "answer": "Halation mimics light scattering back through red-sensitive film emulsion layers, producing a warm red-orange halo around high-contrast edges. Bloom is a neutral or warm isotropic glow around bright highlights."
+    },
+    {
+      "question": "Will Black Pro-Mist diffusion ruin my shadow contrast?",
+      "answer": "No. ClipSafe's Pro-Mist diffusion applies a luma shadow guard so deep blacks stay anchored while bright highlights and skin speculars soften gently."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add halation or bloom?",
+      "answer": "No. All halation thresholding, separable box-blur bloom passes, and optical diffusion execute 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-organic-film-grain-and-denoise-video-in-browser-privately",
+    "/guides/grade-video-with-3-way-lift-gamma-gain-color-wheels-browser",
+    "/guides/check-exposure-with-false-color-and-zebra-stripes-browser-video-editor"
+  ]
+}

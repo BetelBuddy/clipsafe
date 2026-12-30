@@ -3254,5 +3254,49 @@
     "subtitle": "Lift mechanical lens falloff with negative vignette correction or focus viewer attention with smooth radial anamorphic falloff—100% locally in ClipSafe's browser NLE.",
     "sourceFormat": "Wide-Angle Lens Video With Dark Corners or Flat-Lit Cinema/Vlog Footage",
     "targetFormat": "Evenly Illuminated Frame or Smoothly Vignetted Cinematic Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+    "routeType": "guides",
+    "slug": "add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+    "title": "Add 35mm Film Halation & Pro-Mist Bloom in Browser Privately | ClipSafe",
+    "description": "Add authentic 35mm red-orange film halation, Black Pro-Mist 1/4 soft diffusion, and anamorphic highlight bloom directly inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+    "h1": "Add 35mm Film Halation and Black Pro-Mist Bloom Privately in Your Browser",
+    "subtitle": "Give crisp digital video organic cinema emulsion glow around specular highlights and gentle Pro-Mist optical diffusion while preserving deep shadow contrast—zero uploads.",
+    "sourceFormat": "Sharp Digital Mirrorless, Smartphone, Cinema Camera, or Rec.709 MP4/MOV Clip",
+    "targetFormat": "35mm Film-Emulsion Halation & Pro-Mist Diffused Cinema Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+    "routeType": "guides",
+    "slug": "master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+    "title": "Master Audio With 3-Band Multiband Compressor & True-Peak Limiter | ClipSafe",
+    "description": "Split video audio into complementary Low, Mid, and High bands, apply per-band RMS dynamics compression, and lock peaks to -1.0, -1.5, or -2.0 dBTP inside ClipSafe—100% locally with zero uploads.",
+    "h1": "Master Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser",
+    "subtitle": "Balance booming low end, level spoken vocals, tame harsh high-frequency transients, and enforce a brickwall true-peak ceiling without leaving your browser—zero uploads.",
+    "sourceFormat": "Raw Dialogue, Multi-Track Video Mix, Podcast Recording, or Music Soundtrack",
+    "targetFormat": "3-Band Mastered, Clip-Free Broadcast Audio Locked to True-Peak Ceiling (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+    "routeType": "guides",
+    "slug": "add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+    "title": "Add Analog Tape Saturation & Vocal Harmonic Exciter in Browser | ClipSafe",
+    "description": "Add crisp vocal air presence, warm sub-bass harmonic punch, and smooth tanh analog tape saturation inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+    "h1": "Add Analog Tape Saturation and a Vocal Harmonic Exciter in Your Browser Video Editor",
+    "subtitle": "Enhance dull dialogue with high-frequency harmonic sheen, reinforce thin low end with 80 Hz sub-harmonics, and glue mixes with smooth analog tape warmth—zero uploads.",
+    "sourceFormat": "Flat Webcam Dialogue, Thin Podcast Voiceover, Digital Synth Track, or Trailer Audio",
+    "targetFormat": "Warm, Present, Broadcast-Polished Audio With Controlled Analog Harmonics (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser",
+    "routeType": "guides",
+    "slug": "fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser",
+    "title": "Fix Action-Cam Fisheye Distortion & Chromatic Aberration | ClipSafe",
+    "description": "Straighten curved horizons on GoPro, DJI Osmo Action, and drone footage while eliminating purple/green RGB chromatic aberration edges inside ClipSafe's browser Video Editor—100% locally.",
+    "h1": "Fix Action-Cam Fisheye Lens Distortion and Chromatic Aberration in Your Browser",
+    "subtitle": "Correct wide-angle barrel curvature, align radial red/blue lens fringing, and auto-scale warped borders cleanly inside ClipSafe's browser NLE—zero uploads.",
+    "sourceFormat": "GoPro Hero, DJI Osmo Action, Insta360 Wide, or FPV Drone MP4/MOV Clip",
+    "targetFormat": "Rectilinear Straight-Horizon Video Free of Color Fringing & Black Corners (Zero Uploads)"
   }
 ]

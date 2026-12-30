@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 508 static SEO/AEO routes (203 tools across 15 categories + 296 local workflow guides)
+Prerendered Coverage: 512 static SEO/AEO routes (203 tools across 15 categories + 300 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1318,6 +1318,22 @@ Open ClipSafe's standalone False Color tool (/app/false-color) or Zebra Stripes 
 ### Remove Dark Corner Vignette or Add a Vintage Anamorphic Vignette in Your Browser (No Upload)
 URL: https://clipsafe-edit.vercel.app/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload
 Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Lens Optics, Chromatic Aberration & Vignette section. Use negative Vignette values (-10% to -30%, as in Action Cam Fix and Wide Rectilinear) to brighten dark lens corners, or select Vintage Vignette (+42% falloff, midpoint 0.55) to add a cinematic anamorphic edge frame 100% locally with zero uploads.
+
+### Add 35mm Film Halation and Black Pro-Mist Bloom Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Halation & Optical Bloom section. Pick 35mm Film Halation, Black Pro-Mist 1/4, or Dreamy Anamorphic Bloom—or tune Halation Strength, Bloom Intensity, and Pro-Mist Diffusion sliders—to apply organic film glow 100% locally in your browser.
+
+### Master Audio With a 3-Band Multiband Compressor and True-Peak Limiter in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser
+Open your timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Multiband Dynamics & True-Peak Limiter. Pick Broadcast Master, Podcast Leveler, or Cinema Glue—or dial Low, Mid, and High compression ratios alongside a -1.0, -1.5, or -2.0 dBTP brickwall ceiling—to master broadcast-ready audio 100% locally.
+
+### Add Analog Tape Saturation and a Vocal Harmonic Exciter in Your Browser Video Editor
+URL: https://clipsafe-edit.vercel.app/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor
+Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or dial Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to enrich audio harmonics 100% locally in your browser.
+
+### Fix Action-Cam Fisheye Lens Distortion and Chromatic Aberration in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser
+Import your action-cam clip into ClipSafe's Video Editor (/editor), open the lazy Video Scopes panel, and expand Lens Optics & Distortion Correction. Pick Action-Cam Defish or Anamorphic Clean—or dial radial k1/k2 distortion, Red/Blue chromatic aberration shift, and auto-scale framing—to straighten footage 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

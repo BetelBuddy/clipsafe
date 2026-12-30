@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+  "routeType": "guides",
+  "slug": "add-analog-tape-saturation-and-vocal-harmonic-exciter-in-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Harmonic Exciter & Tape Warmth in Editor",
+  "secondaryCtaPath": "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+  "secondaryCtaLabel": "Read 3-Band Multiband Mastering Guide",
+  "title": "Add Analog Tape Saturation & Vocal Harmonic Exciter in Browser | ClipSafe",
+  "description": "Add crisp vocal air presence, warm sub-bass harmonic punch, and smooth tanh analog tape saturation inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+  "h1": "Add Analog Tape Saturation and a Vocal Harmonic Exciter in Your Browser Video Editor",
+  "subtitle": "Enhance dull dialogue with high-frequency harmonic sheen, reinforce thin low end with 80 Hz sub-harmonics, and glue mixes with smooth analog tape warmth—zero uploads.",
+  "directAnswer": "Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or dial Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to enrich audio harmonics 100% locally in your browser.",
+  "sourceFormat": "Flat Webcam Dialogue, Thin Podcast Voiceover, Digital Synth Track, or Trailer Audio",
+  "targetFormat": "Warm, Present, Broadcast-Polished Audio With Controlled Analog Harmonics (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Vocal Air & Clarity",
+      "from": "Boosting high-shelf EQ that amplifies room hiss and harsh sibilance along with voice",
+      "to": "High-pass harmonic exciter above 3.5 kHz synthesizing smooth tanh overtones for crisp vocal presence"
+    },
+    {
+      "aspect": "Low-End Weight on Small Speakers",
+      "from": "Thin dialogue or trailer hits that disappear on phone and laptop speakers",
+      "to": "1-pole low-pass sub-bass harmonic synthesis below 80 Hz adding rich, controlled punch"
+    },
+    {
+      "aspect": "Analog Tape Glue & Headroom",
+      "from": "Sterile digital peaks that clip harshly when pushed loud",
+      "to": "Smooth tanh soft-clipping tape saturation with gentle HF warmth roll-off and a finite dBTP safety ceiling"
+    }
+  ],
+  "pitfalls": [
+    "Keep Exciter Air below 55% on already bright condenser microphones so high-frequency overtones add sheen rather than listener fatigue.",
+    "Use Sub-Bass Punch sparingly on spoken-only podcasts; reserve higher sub-harmonic drive for trailers, sound design, and music beds.",
+    "Pair Analog Tape Warmth with Multiband Dynamics to lock your final mix to -1.0 dBTP before publishing."
+  ],
+  "howTo": [
+    {
+      "name": "Open Harmonic Exciter & Tape Warmth",
+      "text": "Load your video in /editor, open the Audio Mixer panel, and expand the collapsible Harmonic Exciter & Tape Warmth section."
+    },
+    {
+      "name": "Select a harmonic warmth preset",
+      "text": "Click Analog Tape for smooth tape glue and HF roll-off, Vocal Air for 3.5 kHz dialogue presence, Cinema Sub for deep 80 Hz punch, or Bypass for an exact dry comparison."
+    },
+    {
+      "name": "Fine-tune Exciter, Sub-Bass, and Tape sliders",
+      "text": "Adjust Exciter Air, Sub-Bass Punch, and Tape Saturation percentages while checking the live status readout, then export your finished video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is a harmonic exciter different from a standard treble EQ boost?",
+      "answer": "Treble EQ only turns up frequencies that already exist in the recording (including hiss). A harmonic exciter generates new, musical high-frequency overtones from the signal above the crossover frequency."
+    },
+    {
+      "question": "Will analog tape saturation cause digital clipping?",
+      "answer": "No. ClipSafe's tape stage uses normalized tanh soft-clipping followed by a finite output ceiling clamp (default -1.0 dBTP) so samples stay safely bounded."
+    },
+    {
+      "question": "Does ClipSafe process harmonic exciter and tape saturation locally?",
+      "answer": "Yes. The entire DSP chain runs purely in your browser with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer"
+  ]
+}

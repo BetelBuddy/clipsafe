@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser",
+  "routeType": "guides",
+  "slug": "fix-action-cam-fisheye-lens-distortion-and-chromatic-aberration-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Lens Optics & Defish in Editor",
+  "secondaryCtaPath": "/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+  "secondaryCtaLabel": "Read 35mm Halation & Bloom Guide",
+  "title": "Fix Action-Cam Fisheye Distortion & Chromatic Aberration | ClipSafe",
+  "description": "Straighten curved horizons on GoPro, DJI Osmo Action, and drone footage while eliminating purple/green RGB chromatic aberration edges inside ClipSafe's browser Video Editor—100% locally.",
+  "h1": "Fix Action-Cam Fisheye Lens Distortion and Chromatic Aberration in Your Browser",
+  "subtitle": "Correct wide-angle barrel curvature, align radial red/blue lens fringing, and auto-scale warped borders cleanly inside ClipSafe's browser NLE—zero uploads.",
+  "directAnswer": "Import your action-cam clip into ClipSafe's Video Editor (/editor), open the lazy Video Scopes panel, and expand Lens Optics & Distortion Correction. Pick Action-Cam Defish or Anamorphic Clean—or dial radial k1/k2 distortion, Red/Blue chromatic aberration shift, and auto-scale framing—to straighten footage 100% locally in your browser.",
+  "sourceFormat": "GoPro Hero, DJI Osmo Action, Insta360 Wide, or FPV Drone MP4/MOV Clip",
+  "targetFormat": "Rectilinear Straight-Horizon Video Free of Color Fringing & Black Corners (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Horizon & Architecture Straightness",
+      "from": "Warped horizons, curved doorways, and stretched faces from ultra-wide action-cam optics",
+      "to": "Brown-Conrady radial k1/k2 undistortion restoring straight architectural lines and natural proportions"
+    },
+    {
+      "aspect": "Edge Chromatic Aberration",
+      "from": "Distracting purple, magenta, and cyan color fringes around backlit trees and skylines",
+      "to": "Independent radial Red and Blue channel alignment eliminating lateral chromatic aberration cleanly"
+    },
+    {
+      "aspect": "Border Framing",
+      "from": "Black curved corner cutouts left behind after fisheye defishing",
+      "to": "Automatic safe border zoom scaling that fills the frame with zero black edge artifacts"
+    }
+  ],
+  "pitfalls": [
+    "Avoid over-correcting k1 radial distortion past the lens's natural barrel curve, which introduces pincushion bowing in the opposite direction.",
+    "Inspect high-contrast frame corners at 100% zoom when adjusting Red and Blue chromatic aberration offsets so edge detail stays razor sharp.",
+    "Use Auto-Scale framing after defishing so subtle black corner slivers never appear in your final 16:9 or 9:16 export."
+  ],
+  "howTo": [
+    {
+      "name": "Open Lens Optics in ClipSafe Editor",
+      "text": "Load your GoPro, DJI, or drone video in /editor, open the lazy Video Scopes panel, and expand the Lens Optics & Distortion section."
+    },
+    {
+      "name": "Apply Action-Cam Defish preset",
+      "text": "Click Action-Cam Defish for instant wide-angle barrel correction and chromatic aberration cleanup, or Bypass to compare against the original lens."
+    },
+    {
+      "name": "Fine-tune distortion, CA, and vignette",
+      "text": "Adjust radial distortion, Red/Blue chromatic aberration shift, and corner vignette lift until horizons and edges look rectilinear, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does defishing action-cam video reduce resolution?",
+      "answer": "Radial undistortion slightly zooms the frame to eliminate curved black corners, so starting from 4K or 2.7K action-cam footage yields crisp 1080p or 4K rectilinear results."
+    },
+    {
+      "question": "Can I remove purple and green edge fringing without blurring the image?",
+      "answer": "Yes. ClipSafe's radial chromatic aberration correction shifts the Red and Blue channels independently to realign wavelengths rather than desaturating or blurring edges."
+    },
+    {
+      "question": "Are my GoPro or drone videos uploaded to a server?",
+      "answer": "No. All optical undistortion, chromatic aberration alignment, and vignette correction run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+    "/guides/remove-corner-vignette-or-add-anamorphic-vignette-in-browser-no-upload",
+    "/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser"
+  ]
+}
