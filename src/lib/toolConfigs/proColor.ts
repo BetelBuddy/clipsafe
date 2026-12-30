@@ -55,6 +55,33 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Cinema Teal & Gold', values: { interp: 'tetrahedral', fallbackPreset: 'cinema', contrast: 1.08, saturation: 1.1, crf: 19 } },
+      { label: 'Moody Nordic', values: { interp: 'tetrahedral', fallbackPreset: 'nordic', contrast: 1.12, saturation: 0.92, crf: 19 } },
+      { label: 'Warm Blockbuster', values: { interp: 'trilinear', fallbackPreset: 'blockbuster', contrast: 1.16, saturation: 1.15, crf: 20 } },
+      { label: 'Clean Commercial', values: { interp: 'tetrahedral', fallbackPreset: 'commercial', contrast: 1.04, saturation: 1.05, crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const interp = sanitizeOption(p.interp, ['tetrahedral', 'trilinear', 'nearest'] as const, 'tetrahedral');
+      const fallbackPreset = sanitizeOption(p.fallbackPreset, ['cinema', 'nordic', 'blockbuster', 'commercial'] as const, 'cinema');
+      const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const sat = clampNum(p.saturation, 1.05, 0.5, 1.8, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const interpLabels: ReadonlyMap<string, string> = new Map([
+        ['tetrahedral', 'Tetrahedral'],
+        ['trilinear', 'Trilinear'],
+        ['nearest', 'Nearest'],
+      ]);
+      const lookLabels: ReadonlyMap<string, string> = new Map([
+        ['cinema', 'Cinema Teal & Gold'],
+        ['nordic', 'Moody Nordic'],
+        ['blockbuster', 'Warm Blockbuster'],
+        ['commercial', 'Clean Commercial'],
+      ]);
+      const interpLabel = interpLabels.get(interp) ?? 'Tetrahedral';
+      const lookLabel = lookLabels.get(fallbackPreset) ?? 'Cinema Teal & Gold';
+      return `LUT Import (.cube) · ${lookLabel} · ${interpLabel} · Contrast ${contrast} · Sat ${sat} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const interp = sanitizeOption(p.interp, ['tetrahedral', 'trilinear', 'nearest'] as const, 'tetrahedral');
       const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
@@ -68,14 +95,15 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
           { prefix: 'lut_graded' }
         );
       }
-      const presetMap: Record<string, string> = {
-        cinema: 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12',
-        nordic: 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08',
-        blockbuster: 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14',
-        commercial: 'curves=preset=medium_contrast',
-      };
+      const presetMap: ReadonlyMap<string, string> = new Map([
+        ['cinema', 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12'],
+        ['nordic', 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08'],
+        ['blockbuster', 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14'],
+        ['commercial', 'curves=preset=medium_contrast'],
+      ]);
       const fallbackPreset = sanitizeOption(p.fallbackPreset, ['cinema', 'nordic', 'blockbuster', 'commercial'] as const, 'cinema');
-      return buildVideoFilterArgs(withEvenDimensions(`${presetMap[fallbackPreset]}${post}`), p, ext, { prefix: 'lut_graded' });
+      const presetFilter = presetMap.get(fallbackPreset) ?? 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12';
+      return buildVideoFilterArgs(withEvenDimensions(`${presetFilter}${post}`), p, ext, { prefix: 'lut_graded' });
     },
   },
 
@@ -391,12 +419,27 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'S-Log3 Standard', values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88 } },
-      { label: 'C-Log Natural', values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94 } },
-      { label: 'V-Log Cinema', values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9 } },
-      { label: 'D-Log Vivid', values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9 } },
-    ],
+    presets: freezeToolPresets([
+      { label: 'S-Log3 Standard', values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88, crf: 19 } },
+      { label: 'C-Log Natural', values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94, crf: 19 } },
+      { label: 'V-Log Cinema', values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9, crf: 18 } },
+      { label: 'D-Log Vivid', values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9, crf: 19 } },
+    ]),
+    getLiveStatus: (p) => {
+      const profile = sanitizeOption(p.profile, ['slog3', 'clog', 'vlog', 'dlog'] as const, 'slog3');
+      const contrast = clampNum(p.contrast, 1.32, 1.0, 1.8, 2);
+      const sat = clampNum(p.saturation, 1.35, 1.0, 2.0, 2);
+      const gamma = clampNum(p.gamma, 0.92, 0.65, 1.35, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const profileLabels: ReadonlyMap<string, string> = new Map([
+        ['slog3', 'Sony S-Log3'],
+        ['clog', 'Canon C-Log'],
+        ['vlog', 'Panasonic V-Log'],
+        ['dlog', 'DJI D-Log'],
+      ]);
+      const profileLabel = profileLabels.get(profile) ?? 'Sony S-Log3';
+      return `Log to Rec.709 · ${profileLabel} · Contrast ${contrast} · Sat ${sat} · Gamma ${gamma} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const profile = sanitizeOption(p.profile, ['slog3', 'clog', 'vlog', 'dlog'] as const, 'slog3');
       const contrast = clampNum(p.contrast, 1.32, 1.0, 1.8, 2);

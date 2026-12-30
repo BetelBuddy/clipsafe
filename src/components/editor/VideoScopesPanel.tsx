@@ -84,6 +84,15 @@ import {
   type ColorCurvesPresetId,
   type ColorCurvesSummary,
 } from '@/lib/colorCurvesEngine';
+import {
+  FILM_PRINT_PRESETS,
+  createBypassFilmPrintConfig,
+  getFilmPrintPresetById,
+  normalizeFilmPrintConfig,
+  summarizeFilmPrintConfig,
+  type FilmPrintEmulationConfig,
+  type FilmPrintPresetId,
+} from '@/lib/filmPrintEmulationEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -109,6 +118,8 @@ export interface VideoScopesPanelProps {
   onFilmGateWeaveChange?: (config: FilmGateWeaveConfig, summary: FilmGateWeaveSummary) => void;
   /** Optional callback fired when Color Curves (Luma / RGB / Hue-vs-Sat) settings change. */
   onColorCurvesChange?: (config: ColorCurvesConfig, summary: ColorCurvesSummary) => void;
+  /** Optional callback fired when Film Print 2383 & Split-Tone settings change. */
+  onFilmPrintChange?: (config: FilmPrintEmulationConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -209,6 +220,7 @@ export function VideoScopesPanel({
   onHalationBloomChange,
   onFilmGateWeaveChange,
   onColorCurvesChange,
+  onFilmPrintChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -250,6 +262,12 @@ export function VideoScopesPanel({
   const [colorCurvesConfig, setColorCurvesConfig] = useState<ColorCurvesConfig>(() =>
     createLinearBypassColorCurvesConfig(),
   );
+  const [filmPrintExpanded, setFilmPrintExpanded] = useState(true);
+  const [activeFilmPrintPresetId, setActiveFilmPrintPresetId] =
+    useState<FilmPrintPresetId | null>(null);
+  const [filmPrintConfig, setFilmPrintConfig] = useState<FilmPrintEmulationConfig>(() =>
+    createBypassFilmPrintConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -279,6 +297,10 @@ export function VideoScopesPanel({
   const colorCurvesSummary = useMemo(
     () => summarizeColorCurvesConfig(colorCurvesConfig),
     [colorCurvesConfig],
+  );
+  const filmPrintSummary = useMemo(
+    () => summarizeFilmPrintConfig(filmPrintConfig),
+    [filmPrintConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -406,6 +428,25 @@ export function VideoScopesPanel({
       createLinearBypassColorCurvesConfig(),
       DEFAULT_COLOR_CURVES_PRESET_ID,
     );
+  };
+
+  const commitFilmPrintConfig = (
+    nextConfig: FilmPrintEmulationConfig,
+    presetId: FilmPrintPresetId | null,
+  ) => {
+    const normalized = normalizeFilmPrintConfig(nextConfig);
+    setFilmPrintConfig(normalized);
+    setActiveFilmPrintPresetId(presetId);
+    onFilmPrintChange?.(normalized, summarizeFilmPrintConfig(normalized));
+  };
+
+  const handleSelectFilmPrintPreset = (presetId: FilmPrintPresetId) => {
+    const preset = getFilmPrintPresetById(presetId);
+    commitFilmPrintConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmPrint = () => {
+    commitFilmPrintConfig(createBypassFilmPrintConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -1839,6 +1880,178 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {colorCurvesSummary.summaryLabel}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="film-print-emulation-panel"
+        aria-label="Film Print 2383 and Split-Tone"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="film-print-emulation-collapse-toggle"
+            aria-expanded={filmPrintExpanded}
+            onClick={() => setFilmPrintExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {filmPrintExpanded ? '▾' : '▸'} Film Print 2383 &amp; Split-Tone
+          </button>
+
+          <button
+            type="button"
+            data-testid="film-print-emulation-reset"
+            aria-label="Reset Film Print Emulation"
+            onClick={handleResetFilmPrint}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {filmPrintExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Print 2383 presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {FILM_PRINT_PRESETS.map((preset) => {
+                const active = activeFilmPrintPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`film-print-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmPrintPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Contrast S</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.contrastS)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Film Print Contrast S-Curve"
+                  data-testid="film-print-contrast-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.contrastS}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      filmPrintConfig.highlightRollOff > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      filmPrintConfig.subtractiveDensity > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        contrastS: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Highlight Roll-Off</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.highlightRollOff)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Highlight Roll-Off"
+                  data-testid="film-print-rolloff-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.highlightRollOff}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmPrintConfig.contrastS > 0 ||
+                      nextVal > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      filmPrintConfig.subtractiveDensity > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        highlightRollOff: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Density</span>
+                  <span className="font-mono">{Math.round(filmPrintConfig.subtractiveDensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Subtractive Density"
+                  data-testid="film-print-density-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={filmPrintConfig.subtractiveDensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmPrintConfig.contrastS > 0 ||
+                      filmPrintConfig.highlightRollOff > 0 ||
+                      filmPrintConfig.shadowTintAmount > 0 ||
+                      filmPrintConfig.highlightTintAmount > 0 ||
+                      nextVal > 0;
+                    commitFilmPrintConfig(
+                      {
+                        ...filmPrintConfig,
+                        enabled: hasAny,
+                        subtractiveDensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="film-print-emulation-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {filmPrintSummary}
             </p>
           </div>
         )}
