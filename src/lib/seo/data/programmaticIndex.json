@@ -3958,5 +3958,49 @@
     "subtitle": "Pinpoint every camera cut and chapter break or export a PNG keyframe storyboard ZIP using Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP) presets in ClipSafe (/app/scene-detect)—zero uploads.",
     "sourceFormat": "Any Local Edited Video, Movie Trailer, Commercial, Screen Recording, or Multi-Shot Footage (MP4, MOV, WebM, or MKV)",
     "targetFormat": "Exact Scene-Cut Timestamp & Frame Report (JSON/Table) or HD PNG Scene Keyframe Storyboard ZIP (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/sharpen-video-unsharp-mask-threshold-browser-private",
+    "routeType": "guides",
+    "slug": "sharpen-video-unsharp-mask-threshold-browser-private",
+    "title": "Sharpen Blurry Video With Unsharp Mask & Threshold Offline | ClipSafe",
+    "description": "Sharpen soft or slightly blurry video footage using Rec.709 luma unsharp masking with noise-protecting threshold gating 100% offline in your browser—zero uploads, no watermarks.",
+    "h1": "Sharpen Blurry Video With Threshold-Gated Unsharp Mask Offline",
+    "subtitle": "Recover crisp edge acutance in soft camera footage, screen recordings, and interviews using Unsharp Crisp, Broadcast Detail, and Soft Portrait Crisp presets inside ClipSafe's Studio Editor or standalone /app/sharpen—100% private with zero uploads.",
+    "sourceFormat": "Any Local Soft, Slightly Out-of-Focus, or Compressed Video (MP4, MOV, WebM, or MKV from Phones, Webcams, DSLRs, or Screen Recordings)",
+    "targetFormat": "Crisp, Threshold-Gated Unsharp-Masked Video With Preserved Alpha & Noise-Free Smooth Gradients (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/boost-video-local-micro-contrast-clarity-offline",
+    "routeType": "guides",
+    "slug": "boost-video-local-micro-contrast-clarity-offline",
+    "title": "Boost Local Micro-Contrast & Clarity in Video Offline | ClipSafe",
+    "description": "Add midtone micro-contrast, dimensional punch, and broadcast detail to flat or log video footage without crushing shadows or clipping highlights—100% offline in your browser with zero uploads.",
+    "h1": "Boost Local Micro-Contrast & Midtone Clarity in Video Offline",
+    "subtitle": "Give flat travel, product, and architectural footage rich three-dimensional depth using Local Clarity Punch (+55% midtone clarity, 4 px radius) or soften harsh texture with negative clarity inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Any Local Flat, Low-Contrast, Log, or Soft Video Footage (Travel B-Roll, Product Shots, Architecture, Interviews in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Punchy, Dimensional Video With Midtone-Weighted Local Micro-Contrast & Protected Shadows/Highlights (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-fade-to-black-video-ending-browser-no-upload",
+    "routeType": "guides",
+    "slug": "add-fade-to-black-video-ending-browser-no-upload",
+    "title": "Add Smooth Fade to Black or White to Video (No Upload) | ClipSafe",
+    "description": "Add a cinematic fade to black or dreamy white ending to any video with optional synchronized audio fade-out in seconds—100% private in your browser with FFmpeg.wasm and zero uploads.",
+    "h1": "Add a Smooth Fade to Black or White Video Ending in Your Browser (No Upload)",
+    "subtitle": "Finish videos cleanly using 4 one-click presets (Quick 1s Black, Cinema 2.5s Black, Dreamy White 2s, Silent 4s Slow Fade) with live timing readout and synchronized audio fade-out in ClipSafe (/app/fade-to-black)—zero uploads.",
+    "sourceFormat": "Any Local Video Clip Needing a Clean Ending (YouTube Outro, Short Film, Presentation, Tutorial, or Reel in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Polished Video With Smooth Fade to Black or White Ending & Optional Synchronized Audio Fade-Out (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/extract-video-segment-time-range-browser-private",
+    "routeType": "guides",
+    "slug": "extract-video-segment-time-range-browser-private",
+    "title": "Extract Exact Video Segment Without Uploading (Lossless) | ClipSafe",
+    "description": "Extract an exact start-to-end time range from any long MP4, MOV, WebM, or MKV video locally in your browser with lossless stream-copy or frame-accurate re-encode—zero uploads, no watermarks.",
+    "h1": "Extract an Exact Video Segment by Time Range Privately in Your Browser",
+    "subtitle": "Pull clean 10s intros, 30s social hooks, 60s highlights, or frame-accurate 15s clips from long recordings using 4 studio presets and live duration readouts in ClipSafe (/app/extract-segment)—100% offline with zero uploads.",
+    "sourceFormat": "Any Local Long-Form Video, Webinar, Livestream, Podcast Recording, or Screen Capture (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Clean Extracted Video Segment (Instant Lossless Stream Copy or Frame-Accurate Re-Encoded Clip, Zero Uploads, Watermark-Free)"
   }
 ]

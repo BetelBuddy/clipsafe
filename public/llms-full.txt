@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 572 static SEO/AEO routes (203 tools across 15 categories + 360 local workflow guides)
+Prerendered Coverage: 576 static SEO/AEO routes (203 tools across 15 categories + 364 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1574,6 +1574,22 @@ Open ClipSafe's Remove Silence tool (/app/remove-silence), drop your local MP4, 
 ### Auto-Detect Scene Cuts & Shot Changes in Video Privately (No Upload)
 URL: https://clipsafe-edit.vercel.app/guides/auto-detect-scene-cuts-shot-changes-video-no-upload
 Open ClipSafe's Scene Detect tool (/app/scene-detect), drop your local MP4, MOV, WebM, or MKV video, and select one of 4 built-in presets—Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP, 1280px PNGs)—to extract exact scene-change timestamps and frame numbers locally via FFmpeg.wasm scene scoring with zero uploads.
+
+### Sharpen Blurry Video With Threshold-Gated Unsharp Mask Offline
+URL: https://clipsafe-edit.vercel.app/guides/sharpen-video-unsharp-mask-threshold-browser-private
+Open your footage in ClipSafe's Studio Editor (/editor), expand the Sharpen, Unsharp Mask & Clarity section inside the lazy Video Scopes panel, and select Unsharp Crisp (Amount 85%, Radius 2 px, Threshold 6, Clarity 15%) or Broadcast Detail (Amount 115%, Radius 1 px, Threshold 8) to sharpen true edges while threshold gating keeps smooth sky and skin noise-free—or use standalone /app/sharpen—100% locally in your browser with zero uploads.
+
+### Boost Local Micro-Contrast & Midtone Clarity in Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/boost-video-local-micro-contrast-clarity-offline
+Load your clip in ClipSafe's Studio Editor (/editor), expand the Sharpen, Unsharp Mask & Clarity section inside the lazy Video Scopes panel, and click Local Clarity Punch (Local Clarity mode, Clarity +55%, Radius 4 px, Amount 45%, Threshold 4) to lift midtone local micro-contrast without crushing shadows or blowing out highlights—100% client-side in your browser with zero uploads.
+
+### Add a Smooth Fade to Black or White Video Ending in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/add-fade-to-black-video-ending-browser-no-upload
+Open ClipSafe's Fade to Black tool (/app/fade-to-black), drop your local MP4, MOV, WebM, or MKV video, pick a preset such as Quick 1s Black, Cinema 2.5s Black, Dreamy White (2s), or Silent 4s Slow Fade, set the fade start timestamp, and export locally via FFmpeg.wasm—100% private in your browser with synchronized audio fade-out and zero uploads.
+
+### Extract an Exact Video Segment by Time Range Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-video-segment-time-range-browser-private
+Open ClipSafe's Extract Segment tool (/app/extract-segment), drop your local MP4, MOV, WebM, or MKV recording, choose a preset such as Quick 10s Intro (Copy), Social 30s Hook (Copy), 60s Highlight (Copy), or Frame-Accurate 15s (Re-encode), adjust your exact Start and End timestamps, and extract locally via FFmpeg.wasm—zero uploads and zero quality loss in stream-copy mode.
 
 ## Complete Tool Catalog (203 Tools)
 

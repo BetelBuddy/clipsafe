@@ -1,0 +1,82 @@
+{
+  "path": "/guides/boost-video-local-micro-contrast-clarity-offline",
+  "routeType": "guides",
+  "slug": "boost-video-local-micro-contrast-clarity-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Local Micro-Contrast & Clarity in Studio Editor",
+  "secondaryCtaPath": "/app/sharpen",
+  "secondaryCtaLabel": "Launch Standalone Sharpen Video Tool",
+  "title": "Boost Local Micro-Contrast & Clarity in Video Offline | ClipSafe",
+  "description": "Add midtone micro-contrast, dimensional punch, and broadcast detail to flat or log video footage without crushing shadows or clipping highlights—100% offline in your browser with zero uploads.",
+  "h1": "Boost Local Micro-Contrast & Midtone Clarity in Video Offline",
+  "subtitle": "Give flat travel, product, and architectural footage rich three-dimensional depth using Local Clarity Punch (+55% midtone clarity, 4 px radius) or soften harsh texture with negative clarity inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Load your clip in ClipSafe's Studio Editor (/editor), expand the Sharpen, Unsharp Mask & Clarity section inside the lazy Video Scopes panel, and click Local Clarity Punch (Local Clarity mode, Clarity +55%, Radius 4 px, Amount 45%, Threshold 4) to lift midtone local micro-contrast without crushing shadows or blowing out highlights—100% client-side in your browser with zero uploads.",
+  "sourceFormat": "Any Local Flat, Low-Contrast, Log, or Soft Video Footage (Travel B-Roll, Product Shots, Architecture, Interviews in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Punchy, Dimensional Video With Midtone-Weighted Local Micro-Contrast & Protected Shadows/Highlights (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Midtone-Weighted Local Micro-Contrast vs. Global Contrast",
+      "from": "Global contrast sliders that crush dark shadow detail into pure black and clip bright skies or specular highlights into flat white",
+      "to": "Separable wide-radius local clarity weighted toward midtones (-50% to +100% Clarity) that adds texture pop and depth while naturally tapering off in deep shadows and bright highlights"
+    },
+    {
+      "aspect": "Positive Punch & Negative Portrait Softening in One Control",
+      "from": "Juggling separate sharpening, curves, and skin-smoothing plugins across heavyweight desktop suites",
+      "to": "Unified Clarity slider (-50% to +100%) with 4 studio presets—boost architectural/product B-roll with Local Clarity Punch (+55%) or smooth skin with Soft Portrait Crisp (-15%)"
+    },
+    {
+      "aspect": "Zero-Upload Offline Browser Processing",
+      "from": "Uploading multi-gigabyte camera originals or client B-roll to cloud color-grading services with watermarks and subscription tiers",
+      "to": "100% local RGBA canvas and FFmpeg.wasm processing right inside your browser tab—works offline with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Clarity between +20% and +55% for natural cinematic depth; pushing Clarity close to +100% on backlit subjects can create dark halos around silhouettes.",
+    "Use a wider Radius (3–5 px) with moderate Amount (30–50%) when targeting midtone texture so wood grain, foliage, and fabrics pop without looking artificially over-sharpened.",
+    "Try negative Clarity (-10% to -25%, as in Soft Portrait Crisp) on harsh interview lighting to gently bloom midtone skin texture while keeping eyes and edges sharp.",
+    "Check ClipSafe's Video Scopes waveform and toggle Bypass to confirm your shadows stay above 0 IRE and highlights stay cleanly below 100 IRE after boosting clarity."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Footage Locally Into Studio Editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WebM, or MKV clip onto the timeline. All frames stay strictly on your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand Sharpen, Unsharp Mask & Clarity",
+      "text": "Open the lazy-loaded Video Scopes panel in /editor and expand the Sharpen, Unsharp Mask & Clarity controls."
+    },
+    {
+      "name": "Apply Local Clarity Punch or Broadcast Detail",
+      "text": "Click Local Clarity Punch (+55% Clarity, 4 px Radius) for rich midtone B-roll depth, or Broadcast Detail (+25% Clarity, 1 px Radius) for crisp documentary and interview presence."
+    },
+    {
+      "name": "Fine-Tune Clarity & Radius, A/B With Bypass & Export",
+      "text": "Dial Clarity (-50% to +100%), Radius (1–8 px), and Threshold (0–50) while checking the live status readout and scopes, click Bypass to compare, and export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Local Micro-Contrast Clarity different from regular Contrast or Sharpening?",
+      "answer": "Global contrast stretches the entire brightness range, risking crushed blacks and clipped whites. Unsharp masking targets tiny 1–2 px edges, whereas Local Clarity operates over a wider radius weighted toward midtones to add three-dimensional texture and punch without clipping extremes."
+    },
+    {
+      "question": "Can negative Clarity soften harsh lighting or skin texture?",
+      "answer": "Yes. Setting Clarity below 0% (such as -15% in the Soft Portrait Crisp preset) gently smooths midtone micro-contrast for a flattering, subtle diffusion look while Threshold-gated sharpening keeps eyes and edges crisp."
+    },
+    {
+      "question": "Does boosting video clarity in ClipSafe upload my footage to a server?",
+      "answer": "No. ClipSafe executes its deterministic RGBA Sharpen & Clarity engine and FFmpeg.wasm export entirely inside your local browser with zero uploads or tracking."
+    },
+    {
+      "question": "Does Local Clarity preserve alpha transparency on overlays?",
+      "answer": "Yes. ClipSafe's RGBA engine modifies luminance-weighted RGB channels while preserving every pixel's alpha channel verbatim."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sharpen",
+    "/guides/sharpen-video-unsharp-mask-threshold-browser-private",
+    "/guides/denoise-grainy-low-light-video-online-privately"
+  ]
+}
