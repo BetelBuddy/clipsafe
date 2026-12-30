@@ -170,6 +170,15 @@ import {
   type LensDistortionPresetId,
   type LensDistortionVignetteConfig,
 } from '@/lib/lensDistortionVignetteEngine';
+import {
+  COLOR_TEMP_SPLIT_TONE_PRESETS,
+  createBypassColorTempSplitToneConfig,
+  getColorTempSplitTonePresetById,
+  normalizeColorTempSplitToneConfig,
+  summarizeColorTempSplitToneConfig,
+  type ColorTempSplitToneConfig,
+  type ColorTempSplitTonePresetId,
+} from '@/lib/colorTempSplitToneEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -214,6 +223,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Chromatic Dispersion, Lens Distortion & Anamorphic Vignette settings change. */
   onLensDistortionVignetteChange?: (
     config: LensDistortionVignetteConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Color Temperature, Split-Tone & Film Print settings change. */
+  onColorTempSplitToneChange?: (
+    config: ColorTempSplitToneConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -325,6 +339,7 @@ export function VideoScopesPanel({
   onFilmHalationBloomChange,
   onFilmGrainTextureChange,
   onLensDistortionVignetteChange,
+  onColorTempSplitToneChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -417,6 +432,11 @@ export function VideoScopesPanel({
     useState<LensDistortionPresetId | null>(null);
   const [lensDistortionVignetteConfig, setLensDistortionVignetteConfig] =
     useState<LensDistortionVignetteConfig>(() => createBypassLensDistortionVignetteConfig());
+  const [colorTempSplitToneExpanded, setColorTempSplitToneExpanded] = useState(true);
+  const [activeColorTempSplitTonePresetId, setActiveColorTempSplitTonePresetId] =
+    useState<ColorTempSplitTonePresetId | null>(null);
+  const [colorTempSplitToneConfig, setColorTempSplitToneConfig] =
+    useState<ColorTempSplitToneConfig>(() => createBypassColorTempSplitToneConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -482,6 +502,10 @@ export function VideoScopesPanel({
   const lensDistortionVignetteSummary = useMemo(
     () => summarizeLensDistortionVignetteConfig(lensDistortionVignetteConfig),
     [lensDistortionVignetteConfig],
+  );
+  const colorTempSplitToneSummary = useMemo(
+    () => summarizeColorTempSplitToneConfig(colorTempSplitToneConfig),
+    [colorTempSplitToneConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -781,6 +805,25 @@ export function VideoScopesPanel({
 
   const handleResetLensDistortionVignette = () => {
     commitLensDistortionVignetteConfig(createBypassLensDistortionVignetteConfig(), null);
+  };
+
+  const commitColorTempSplitToneConfig = (
+    nextConfig: Partial<ColorTempSplitToneConfig>,
+    presetId: ColorTempSplitTonePresetId | null,
+  ) => {
+    const normalized = normalizeColorTempSplitToneConfig(nextConfig);
+    setColorTempSplitToneConfig(normalized);
+    setActiveColorTempSplitTonePresetId(presetId);
+    onColorTempSplitToneChange?.(normalized, summarizeColorTempSplitToneConfig(normalized));
+  };
+
+  const handleSelectColorTempSplitTonePreset = (presetId: ColorTempSplitTonePresetId) => {
+    const preset = getColorTempSplitTonePresetById(presetId);
+    commitColorTempSplitToneConfig(preset.config, preset.id);
+  };
+
+  const handleResetColorTempSplitTone = () => {
+    commitColorTempSplitToneConfig(createBypassColorTempSplitToneConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -4109,6 +4152,250 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {lensDistortionVignetteSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="color-temp-split-tone-panel"
+        aria-label="Color Temp, Split-Tone and Film Print"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="color-temp-split-tone-collapse-toggle"
+            aria-expanded={colorTempSplitToneExpanded}
+            onClick={() => setColorTempSplitToneExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {colorTempSplitToneExpanded ? '▾' : '▸'} Color Temp, Split-Tone &amp; Film Print
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="color-temp-split-tone-reset"
+            aria-label="Bypass Color Temp, Split-Tone and Film Print"
+            onClick={handleResetColorTempSplitTone}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {colorTempSplitToneExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Color Temp, Split-Tone and Film Print presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {COLOR_TEMP_SPLIT_TONE_PRESETS.map((preset) => {
+                const active = activeColorTempSplitTonePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`color-temp-split-tone-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectColorTempSplitTonePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Temp (K)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {colorTempSplitToneConfig.temperature > 0
+                      ? `+${colorTempSplitToneConfig.temperature}`
+                      : colorTempSplitToneConfig.temperature}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Temp (K)"
+                  data-testid="color-temp-split-tone-temp-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={colorTempSplitToneConfig.temperature}
+                  onChange={(e) => {
+                    const nextTemp = Number(e.target.value);
+                    const nextMix =
+                      colorTempSplitToneConfig.mix > 0 ? colorTempSplitToneConfig.mix : 100;
+                    const hasAny =
+                      nextTemp !== 0 ||
+                      colorTempSplitToneConfig.tint !== 0 ||
+                      colorTempSplitToneConfig.shadowSat > 0 ||
+                      colorTempSplitToneConfig.highlightSat > 0 ||
+                      colorTempSplitToneConfig.printProfile !== 'neutral-rec709';
+                    commitColorTempSplitToneConfig(
+                      {
+                        ...colorTempSplitToneConfig,
+                        enabled: hasAny,
+                        temperature: nextTemp,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Tint (G/M)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {colorTempSplitToneConfig.tint > 0
+                      ? `+${colorTempSplitToneConfig.tint}`
+                      : colorTempSplitToneConfig.tint}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Tint (G/M)"
+                  data-testid="color-temp-split-tone-tint-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={colorTempSplitToneConfig.tint}
+                  onChange={(e) => {
+                    const nextTint = Number(e.target.value);
+                    const nextMix =
+                      colorTempSplitToneConfig.mix > 0 ? colorTempSplitToneConfig.mix : 100;
+                    const hasAny =
+                      colorTempSplitToneConfig.temperature !== 0 ||
+                      nextTint !== 0 ||
+                      colorTempSplitToneConfig.shadowSat > 0 ||
+                      colorTempSplitToneConfig.highlightSat > 0 ||
+                      colorTempSplitToneConfig.printProfile !== 'neutral-rec709';
+                    commitColorTempSplitToneConfig(
+                      {
+                        ...colorTempSplitToneConfig,
+                        enabled: hasAny,
+                        tint: nextTint,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Split Balance (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {colorTempSplitToneConfig.balance > 0
+                      ? `+${colorTempSplitToneConfig.balance}%`
+                      : `${colorTempSplitToneConfig.balance}%`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Split Balance (%)"
+                  data-testid="color-temp-split-tone-balance-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={colorTempSplitToneConfig.balance}
+                  onChange={(e) => {
+                    const nextBalance = Number(e.target.value);
+                    const nextMix =
+                      colorTempSplitToneConfig.mix > 0 ? colorTempSplitToneConfig.mix : 100;
+                    const hasAny =
+                      colorTempSplitToneConfig.temperature !== 0 ||
+                      colorTempSplitToneConfig.tint !== 0 ||
+                      colorTempSplitToneConfig.shadowSat > 0 ||
+                      colorTempSplitToneConfig.highlightSat > 0 ||
+                      colorTempSplitToneConfig.printProfile !== 'neutral-rec709';
+                    commitColorTempSplitToneConfig(
+                      {
+                        ...colorTempSplitToneConfig,
+                        enabled: hasAny,
+                        balance: nextBalance,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Print Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {colorTempSplitToneConfig.mix}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Print Mix (%)"
+                  data-testid="color-temp-split-tone-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={colorTempSplitToneConfig.mix}
+                  onChange={(e) => {
+                    const nextMix = Number(e.target.value);
+                    const hasAny =
+                      nextMix > 0 &&
+                      (colorTempSplitToneConfig.temperature !== 0 ||
+                        colorTempSplitToneConfig.tint !== 0 ||
+                        colorTempSplitToneConfig.shadowSat > 0 ||
+                        colorTempSplitToneConfig.highlightSat > 0 ||
+                        colorTempSplitToneConfig.printProfile !== 'neutral-rec709');
+                    commitColorTempSplitToneConfig(
+                      {
+                        ...colorTempSplitToneConfig,
+                        enabled: hasAny,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="color-temp-split-tone-status"
+              className="text-3xs font-mono"
+            >
+              {colorTempSplitToneSummary}
             </Text>
           </VStack>
         )}

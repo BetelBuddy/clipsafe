@@ -158,6 +158,18 @@ const EVERY_NTH_CADENCE_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['overview', 'Fast Overview ZIP'],
 ]);
 
+const DURATION_INFO_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Structured Stream Report'],
+  ['burn', 'Timecode Burn-In'],
+]);
+
+const SILENCE_DETECT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['jumpcut', 'Fast Jump-Cut'],
+  ['strict', 'Strict Podcast'],
+  ['standard', 'Standard Speech'],
+  ['deadair', 'Dead Air Only'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -1083,6 +1095,24 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'fontSize', label: 'Overlay Font Size', type: 'slider', defaultValue: 26, min: 14, max: 72, step: 2, unit: 'px' },
       { id: 'color', label: 'Overlay Color', type: 'color', defaultValue: '#ffffff' },
     ],
+    presets: freezeToolPresets([
+      { label: 'Instant Stream Report', values: { mode: 'analyze', position: 'top-left', fontSize: 26, color: '#ffffff' } },
+      { label: 'Top-Left Timecode Burn', values: { mode: 'burn', position: 'top-left', fontSize: 26, color: '#ffffff' } },
+      { label: 'Bottom-Center Dailies Burn', values: { mode: 'burn', position: 'bottom-center', fontSize: 32, color: '#facc15' } },
+      { label: 'Large Review Timecode (48px)', values: { mode: 'burn', position: 'top-right', fontSize: 48, color: '#ffffff' } },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const modeKey = String(p.mode);
+      const modeLabel = DURATION_INFO_MODE_LABELS.get(modeKey) ?? 'Structured Stream Report';
+      if (modeKey === 'burn') {
+        const posLabel = FRAME_COUNT_POSITION_LABELS.get(String(p.position)) ?? 'Top Left';
+        const fontSize = Math.round(sanitizeNumber(p.fontSize, 26, 14, 72));
+        return `Duration & Stream Info · ${modeLabel} · ${posLabel} · ${fontSize}px`;
+      }
+      const res = ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      const dur = ctx.duration > 0 ? `${ctx.duration.toFixed(1)}s` : 'Source';
+      return `Duration & Stream Info · ${modeLabel} · ${res} · ${dur}`;
+    },
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
         const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
@@ -1232,11 +1262,26 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'threshold', label: 'Silence Threshold', type: 'slider', defaultValue: -35, min: -60, max: -10, step: 1, unit: 'dB' },
       { id: 'duration', label: 'Minimum Silence Length', type: 'slider', defaultValue: 0.8, min: 0.1, max: 5, step: 0.1, unit: 's' },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Strict Podcast (-30 dB, 0.5s)', values: { threshold: -30, duration: 0.5 } },
       { label: 'Standard Speech (-35 dB, 0.8s)', values: { threshold: -35, duration: 0.8 } },
+      { label: 'Fast Jump-Cut (-28 dB, 0.3s)', values: { threshold: -28, duration: 0.3 } },
       { label: 'Dead Air Only (-48 dB, 2s)', values: { threshold: -48, duration: 2.0 } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const threshold = Math.round(sanitizeNumber(p.threshold, -35, -60, -10));
+      const duration = sanitizeNumber(p.duration, 0.8, 0.1, 5);
+      const profileKey =
+        threshold >= -29 && duration <= 0.4
+          ? 'jumpcut'
+          : threshold >= -32 && duration <= 0.6
+            ? 'strict'
+            : threshold <= -44 || duration >= 1.5
+              ? 'deadair'
+              : 'standard';
+      const profileLabel = SILENCE_DETECT_PROFILE_LABELS.get(profileKey) ?? 'Standard Speech';
+      return `Silence Detector · ${profileLabel} · ${threshold} dB · ≥${duration.toFixed(1)}s`;
+    },
     buildArgs: (p) => {
       const threshold = sanitizeNumber(p.threshold, -35, -60, -10);
       const duration = sanitizeNumber(p.duration, 0.8, 0.1, 5);
