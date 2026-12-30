@@ -1361,18 +1361,28 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'City Diorama', values: { focusPos: 50, bandHeight: 30, blur: 10, saturation: 1.35 } },
       { label: 'Toy Town Strong', values: { focusPos: 55, bandHeight: 20, blur: 18, saturation: 1.6 } },
       { label: 'Subtle Shallow DOF', values: { focusPos: 50, bandHeight: 45, blur: 6, saturation: 1.1 } },
       { label: 'Horizon Focus', values: { focusPos: 35, bandHeight: 25, blur: 12, saturation: 1.3 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const center = clampNum(p.focusPos, 50, 20, 80, 0);
       const band = clampNum(p.bandHeight, 30, 15, 60, 0);
       const r = clampNum(p.blur, 10, 3, 25, 0);
       const sat = clampNum(p.saturation, 1.35, 1, 2, 2);
-      return `Tilt Shift: Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}×`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const tierKey =
+        r >= 16 ? 'toytown' : band >= 40 ? 'shallow' : center <= 40 ? 'horizon' : 'diorama';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['diorama', 'City Diorama'],
+        ['toytown', 'Toy Town Strong'],
+        ['shallow', 'Subtle Shallow DOF'],
+        ['horizon', 'Horizon Focus'],
+      ]);
+      const tierLabel = tierLabels.get(tierKey) ?? 'City Diorama';
+      return `Tilt Shift · ${tierLabel} · Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}× · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const center = clampNum(p.focusPos, 50, 20, 80, 0) / 100;
@@ -1407,24 +1417,40 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Cinematic Shutter', values: { frames: 4, mode: 'tmix' } },
       { label: 'Silky Long Trail', values: { frames: 8, mode: 'tmix' } },
       { label: 'Neon Light Trails', values: { frames: 6, mode: 'lighten' } },
       { label: 'Dreamy Screen Glow', values: { frames: 6, mode: 'screen' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
       const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));
-      const modeLabels = new Map<string, string>([
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const modeLabels: ReadonlyMap<string, string> = new Map([
         ['tmix', 'Frame Average (tmix)'],
         ['lighten', 'Lighten Trails (tblend)'],
         ['screen', 'Screen Glow (tblend)'],
       ]);
+      const tierKey =
+        mode === 'lighten'
+          ? 'neon'
+          : mode === 'screen'
+            ? 'dreamy'
+            : frames >= 7
+              ? 'long'
+              : 'shutter';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['shutter', 'Cinematic Shutter'],
+        ['long', 'Silky Long Trail'],
+        ['neon', 'Neon Light Trails'],
+        ['dreamy', 'Dreamy Screen Glow'],
+      ]);
       const modeLabel = modeLabels.get(mode) ?? 'Frame Average (tmix)';
+      const tierLabel = tierLabels.get(tierKey) ?? 'Cinematic Shutter';
       return mode === 'tmix'
-        ? `Motion Blur: ${modeLabel} · ${frames}-frame trail`
-        : `Motion Blur: ${modeLabel} · consecutive frame blend`;
+        ? `Motion Blur · ${tierLabel} · ${modeLabel} · ${frames}-frame trail · Quality CRF ${crf}`
+        : `Motion Blur · ${tierLabel} · ${modeLabel} · consecutive frame blend · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');

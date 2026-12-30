@@ -110,6 +110,15 @@ import {
   summarizeGlitchVhsConfig,
   type GlitchVhsFxConfig,
 } from '@/lib/glitchVhsFxEngine';
+import {
+  MOTION_BLUR_DOF_PRESETS,
+  createBypassMotionBlurDofConfig,
+  getMotionBlurDofPresetById,
+  normalizeMotionBlurDofConfig,
+  summarizeMotionBlurDofConfig,
+  type MotionBlurDofConfig,
+  type MotionBlurDofPresetId,
+} from '@/lib/motionBlurDofEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -141,6 +150,8 @@ export interface VideoScopesPanelProps {
   onVintageStylizerChange?: (config: VintageStylizerConfig, summary: string) => void;
   /** Optional callback fired when Glitch, RGB Split & VHS Tracking FX settings change. */
   onGlitchVhsFxChange?: (config: GlitchVhsFxConfig, summary: string) => void;
+  /** Optional callback fired when Motion Blur, Radial Zoom & Tilt-Shift DoF settings change. */
+  onMotionBlurDofChange?: (config: MotionBlurDofConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -244,6 +255,7 @@ export function VideoScopesPanel({
   onFilmPrintChange,
   onVintageStylizerChange,
   onGlitchVhsFxChange,
+  onMotionBlurDofChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -302,6 +314,12 @@ export function VideoScopesPanel({
   const [glitchVhsConfig, setGlitchVhsConfig] = useState<GlitchVhsFxConfig>(() =>
     createBypassGlitchVhsConfig(),
   );
+  const [motionBlurDofExpanded, setMotionBlurDofExpanded] = useState(true);
+  const [activeMotionBlurDofPresetId, setActiveMotionBlurDofPresetId] =
+    useState<MotionBlurDofPresetId | null>(null);
+  const [motionBlurDofConfig, setMotionBlurDofConfig] = useState<MotionBlurDofConfig>(() =>
+    createBypassMotionBlurDofConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -343,6 +361,10 @@ export function VideoScopesPanel({
   const glitchVhsSummary = useMemo(
     () => summarizeGlitchVhsConfig(glitchVhsConfig),
     [glitchVhsConfig],
+  );
+  const motionBlurDofSummary = useMemo(
+    () => summarizeMotionBlurDofConfig(motionBlurDofConfig),
+    [motionBlurDofConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -525,6 +547,25 @@ export function VideoScopesPanel({
 
   const handleResetGlitchVhs = () => {
     commitGlitchVhsConfig(createBypassGlitchVhsConfig(), null);
+  };
+
+  const commitMotionBlurDofConfig = (
+    nextConfig: Partial<MotionBlurDofConfig>,
+    presetId: MotionBlurDofPresetId | null,
+  ) => {
+    const normalized = normalizeMotionBlurDofConfig(nextConfig);
+    setMotionBlurDofConfig(normalized);
+    setActiveMotionBlurDofPresetId(presetId);
+    onMotionBlurDofChange?.(normalized, summarizeMotionBlurDofConfig(normalized));
+  };
+
+  const handleSelectMotionBlurDofPreset = (presetId: MotionBlurDofPresetId) => {
+    const preset = getMotionBlurDofPresetById(presetId);
+    commitMotionBlurDofConfig(preset.config, preset.id);
+  };
+
+  const handleResetMotionBlurDof = () => {
+    commitMotionBlurDofConfig(createBypassMotionBlurDofConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -2568,6 +2609,189 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {glitchVhsSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="motion-blur-dof-panel"
+        aria-label="Motion Blur and Tilt-Shift Depth of Field"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="motion-blur-dof-collapse-toggle"
+            aria-expanded={motionBlurDofExpanded}
+            onClick={() => setMotionBlurDofExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {motionBlurDofExpanded ? '▾' : '▸'} Motion Blur &amp; Tilt-Shift DoF
+          </button>
+
+          <button
+            type="button"
+            data-testid="motion-blur-dof-reset"
+            aria-label="Bypass Motion Blur and Tilt-Shift DoF"
+            onClick={handleResetMotionBlurDof}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {motionBlurDofExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Motion Blur and Tilt-Shift DoF presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {MOTION_BLUR_DOF_PRESETS.map((preset) => {
+                const active = activeMotionBlurDofPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`motion-blur-dof-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectMotionBlurDofPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Strength (%)</span>
+                  <span className="font-mono">
+                    {Math.round(motionBlurDofConfig.strength * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Strength (%)"
+                  data-testid="motion-blur-dof-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(motionBlurDofConfig.strength * 100)}
+                  onChange={(e) => {
+                    const nextStrength = Number(e.target.value) / 100;
+                    commitMotionBlurDofConfig(
+                      {
+                        ...motionBlurDofConfig,
+                        enabled: nextStrength > 0,
+                        strength: nextStrength,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Angle (°)</span>
+                  <span className="font-mono">{Math.round(motionBlurDofConfig.angleDeg)}°</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Angle (°)"
+                  data-testid="motion-blur-dof-angle-slider"
+                  min={-180}
+                  max={180}
+                  step={5}
+                  value={Math.round(motionBlurDofConfig.angleDeg)}
+                  onChange={(e) => {
+                    const nextAngle = Number(e.target.value);
+                    commitMotionBlurDofConfig(
+                      {
+                        ...motionBlurDofConfig,
+                        angleDeg: nextAngle,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Focal Band (%)</span>
+                  <span className="font-mono">
+                    {Math.round(motionBlurDofConfig.focusBandWidth * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Focal Band (%)"
+                  data-testid="motion-blur-dof-band-slider"
+                  min={5}
+                  max={80}
+                  step={1}
+                  value={Math.round(motionBlurDofConfig.focusBandWidth * 100)}
+                  onChange={(e) => {
+                    const nextBand = Number(e.target.value) / 100;
+                    commitMotionBlurDofConfig(
+                      {
+                        ...motionBlurDofConfig,
+                        focusBandWidth: nextBand,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Samples</span>
+                  <span className="font-mono">{motionBlurDofConfig.samples}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Samples"
+                  data-testid="motion-blur-dof-samples-slider"
+                  min={3}
+                  max={15}
+                  step={2}
+                  value={motionBlurDofConfig.samples}
+                  onChange={(e) => {
+                    const nextSamples = Number(e.target.value);
+                    commitMotionBlurDofConfig(
+                      {
+                        ...motionBlurDofConfig,
+                        samples: nextSamples,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="motion-blur-dof-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {motionBlurDofSummary}
             </p>
           </div>
         )}
