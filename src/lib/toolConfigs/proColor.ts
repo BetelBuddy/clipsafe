@@ -743,6 +743,28 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Column Luma Overlay', values: { mode: 'column', layout: 'overlay', crf: 22 } },
+      { label: 'Row Scan Overlay', values: { mode: 'row', layout: 'overlay', crf: 20 } },
+      { label: 'Full-Screen Column Scope', values: { mode: 'column', layout: 'fullscreen', crf: 18 } },
+      { label: 'Full-Screen Row Scan', values: { mode: 'row', layout: 'fullscreen', crf: 19 } },
+    ]),
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['column', 'row'] as const, 'column');
+      const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabels: ReadonlyMap<string, string> = new Map([
+        ['column', 'Column (Standard Luma)'],
+        ['row', 'Row (Horizontal Scan)'],
+      ]);
+      const layoutLabels: ReadonlyMap<string, string> = new Map([
+        ['overlay', 'Corner Overlay (360×200)'],
+        ['fullscreen', 'Full-Screen Waveform'],
+      ]);
+      const modeLabel = modeLabels.get(mode) ?? 'Column (Standard Luma)';
+      const layoutLabel = layoutLabels.get(layout) ?? 'Corner Overlay (360×200)';
+      return `Waveform Monitor · ${modeLabel} · ${layoutLabel} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['column', 'row'] as const, 'column');
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
@@ -912,11 +934,35 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Gold & Indigo', values: { highlightWarmth: 0.22, shadowCool: 0.2, saturation: 1.08 } },
-      { label: 'Mint & Peach', values: { highlightWarmth: 0.14, shadowCool: 0.12, saturation: 1.12 } },
-      { label: 'Reverse Cool/Warm', values: { highlightWarmth: -0.18, shadowCool: -0.15, saturation: 1.0 } },
-    ],
+    presets: freezeToolPresets([
+      { label: 'Gold & Indigo', values: { highlightWarmth: 0.22, shadowCool: 0.2, saturation: 1.08, crf: 20 } },
+      { label: 'Mint & Peach', values: { highlightWarmth: 0.14, shadowCool: 0.12, saturation: 1.12, crf: 20 } },
+      { label: 'Reverse Cool/Warm', values: { highlightWarmth: -0.18, shadowCool: -0.15, saturation: 1.0, crf: 19 } },
+      { label: 'Subtle Editorial Split', values: { highlightWarmth: 0.1, shadowCool: 0.1, saturation: 1.04, crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const hw = clampNum(p.highlightWarmth, 0.18, -0.4, 0.4, 2);
+      const sc = clampNum(p.shadowCool, 0.16, -0.4, 0.4, 2);
+      const sat = clampNum(p.saturation, 1.05, 0.5, 1.6, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const hiKey = hw > 0.02 ? 'warm' : hw < -0.02 ? 'cool' : 'neutral';
+      const hiLabels: ReadonlyMap<string, string> = new Map([
+        ['warm', 'Warm Highlights'],
+        ['cool', 'Cool Highlights'],
+        ['neutral', 'Neutral Highlights'],
+      ]);
+      const shKey = sc > 0.02 ? 'cool' : sc < -0.02 ? 'warm' : 'neutral';
+      const shLabels: ReadonlyMap<string, string> = new Map([
+        ['cool', 'Cool Shadows'],
+        ['warm', 'Warm Shadows'],
+        ['neutral', 'Neutral Shadows'],
+      ]);
+      const hiLabel = hiLabels.get(hiKey) ?? 'Warm Highlights';
+      const shLabel = shLabels.get(shKey) ?? 'Cool Shadows';
+      const hwStr = hw >= 0 ? `+${hw.toFixed(2)}` : hw.toFixed(2);
+      const scStr = sc >= 0 ? `+${sc.toFixed(2)}` : sc.toFixed(2);
+      return `Split Toning · ${hiLabel} (${hwStr}) · ${shLabel} (${scStr}) · Sat ${sat} · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const hw = clampNum(p.highlightWarmth, 0.18, -0.4, 0.4, 2);
       const sc = clampNum(p.shadowCool, 0.16, -0.4, 0.4, 2);

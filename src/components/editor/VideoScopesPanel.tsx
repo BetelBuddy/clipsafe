@@ -57,6 +57,17 @@ import {
   type HalationBloomConfig,
   type HalationBloomPresetId,
 } from '@/lib/halationBloomEngine';
+import {
+  FILM_GATE_WEAVE_PRESETS,
+  DEFAULT_FILM_GATE_WEAVE_PRESET_ID,
+  createCleanBypassFilmGateWeaveConfig,
+  getFilmGateWeavePreset,
+  normalizeFilmGateWeaveConfig,
+  summarizeFilmGateWeaveConfig,
+  type FilmGateWeaveConfig,
+  type FilmGateWeavePresetId,
+  type FilmGateWeaveSummary,
+} from '@/lib/filmGateWeaveEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -78,6 +89,8 @@ export interface VideoScopesPanelProps {
   onLensOpticsChange?: (config: LensOpticsConfig) => void;
   /** Optional callback fired when Halation, Film Bloom & Soft-Diffusion settings change. */
   onHalationBloomChange?: (config: HalationBloomConfig, cssFilter: string) => void;
+  /** Optional callback fired when Film Gate Weave, Cinema Flicker & Anamorphic Matte settings change. */
+  onFilmGateWeaveChange?: (config: FilmGateWeaveConfig, summary: FilmGateWeaveSummary) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -122,6 +135,7 @@ export function VideoScopesPanel({
   onDenoiseGrainChange,
   onLensOpticsChange,
   onHalationBloomChange,
+  onFilmGateWeaveChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -151,6 +165,12 @@ export function VideoScopesPanel({
   const [halationConfig, setHalationConfig] = useState<HalationBloomConfig>(() =>
     createNeutralHalationBloomConfig(),
   );
+  const [filmGateExpanded, setFilmGateExpanded] = useState(true);
+  const [activeFilmGatePresetId, setActiveFilmGatePresetId] =
+    useState<FilmGateWeavePresetId | null>(DEFAULT_FILM_GATE_WEAVE_PRESET_ID);
+  const [filmGateConfig, setFilmGateConfig] = useState<FilmGateWeaveConfig>(() =>
+    createCleanBypassFilmGateWeaveConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -172,6 +192,10 @@ export function VideoScopesPanel({
   const halationCssFilter = useMemo(
     () => buildHalationBloomFilterCss(halationConfig),
     [halationConfig],
+  );
+  const filmGateSummary = useMemo(
+    () => summarizeFilmGateWeaveConfig(filmGateConfig),
+    [filmGateConfig],
   );
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
@@ -233,6 +257,28 @@ export function VideoScopesPanel({
 
   const handleResetHalationBloom = () => {
     commitHalationBloomConfig(createNeutralHalationBloomConfig(), DEFAULT_HALATION_BLOOM_PRESET_ID);
+  };
+
+  const commitFilmGateWeaveConfig = (
+    nextConfig: FilmGateWeaveConfig,
+    presetId: FilmGateWeavePresetId | null,
+  ) => {
+    const normalized = normalizeFilmGateWeaveConfig(nextConfig);
+    setFilmGateConfig(normalized);
+    setActiveFilmGatePresetId(presetId);
+    onFilmGateWeaveChange?.(normalized, summarizeFilmGateWeaveConfig(normalized));
+  };
+
+  const handleSelectFilmGatePreset = (presetId: FilmGateWeavePresetId) => {
+    const preset = getFilmGateWeavePreset(presetId);
+    commitFilmGateWeaveConfig(preset.config, preset.id);
+  };
+
+  const handleResetFilmGateWeave = () => {
+    commitFilmGateWeaveConfig(
+      createCleanBypassFilmGateWeaveConfig(),
+      DEFAULT_FILM_GATE_WEAVE_PRESET_ID,
+    );
   };
 
   const commitWheelGrade = (
@@ -1299,6 +1345,178 @@ export function VideoScopesPanel({
               {halationSummary.activePresetLabel} · Halation {halationSummary.halationLabel} · Bloom{' '}
               {halationSummary.bloomLabel} · Diffusion {halationSummary.diffusionLabel} ·{' '}
               {halationSummary.estimatedGpuCostLabel} · {halationCssFilter}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="film-gate-weave-panel"
+        aria-label="Film Gate Weave and Anamorphic Matte"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="film-gate-weave-collapse-toggle"
+            aria-expanded={filmGateExpanded}
+            onClick={() => setFilmGateExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {filmGateExpanded ? '▾' : '▸'} Film Gate Weave &amp; Anamorphic Matte
+          </button>
+
+          <button
+            type="button"
+            data-testid="film-gate-weave-reset"
+            aria-label="Reset Film Gate Weave and Anamorphic Matte"
+            onClick={handleResetFilmGateWeave}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {filmGateExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Gate Weave and Anamorphic Matte presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {FILM_GATE_WEAVE_PRESETS.map((preset) => {
+                const active = activeFilmGatePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`film-gate-weave-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectFilmGatePreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gate Weave</span>
+                  <span className="font-mono">{filmGateConfig.weaveAmplitudePx.toFixed(1)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gate weave amplitude"
+                  data-testid="film-gate-weave-amplitude-slider"
+                  min={0}
+                  max={12}
+                  step={0.2}
+                  value={filmGateConfig.weaveAmplitudePx}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      filmGateConfig.flickerIntensity > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      filmGateConfig.gateCornerRadiusPx > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        weaveAmplitudePx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Cinema Flicker</span>
+                  <span className="font-mono">{Math.round(filmGateConfig.flickerIntensity)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Cinema flicker intensity"
+                  data-testid="film-gate-flicker-intensity-slider"
+                  min={0}
+                  max={25}
+                  step={1}
+                  value={filmGateConfig.flickerIntensity}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmGateConfig.weaveAmplitudePx > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      nextVal > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      filmGateConfig.gateCornerRadiusPx > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        flickerIntensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gate Corners</span>
+                  <span className="font-mono">{Math.round(filmGateConfig.gateCornerRadiusPx)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gate corner radius"
+                  data-testid="film-gate-corner-radius-slider"
+                  min={0}
+                  max={48}
+                  step={1}
+                  value={filmGateConfig.gateCornerRadiusPx}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      filmGateConfig.weaveAmplitudePx > 0 ||
+                      filmGateConfig.weaveRotationDeg > 0 ||
+                      filmGateConfig.flickerIntensity > 0 ||
+                      filmGateConfig.aspectMatteRatio !== 'none' ||
+                      nextVal > 0;
+                    commitFilmGateWeaveConfig(
+                      {
+                        ...filmGateConfig,
+                        enabled: hasAny,
+                        gateCornerRadiusPx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="film-gate-weave-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {filmGateSummary.summaryLine}
             </p>
           </div>
         )}
