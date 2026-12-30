@@ -47,6 +47,13 @@ import {
   summarizeRenderQueue,
   type RenderQueueJob,
 } from '@/lib/renderQueueEngine';
+import {
+  TIMECODE_RATE_PRESET_MAP,
+  formatSecondsToTimecode,
+  exportMarkerCueSheetCsv,
+  exportMarkerCueSheetMarkdown,
+  type TimecodeRateId,
+} from '@/lib/timecodeEngine';
 import { formatBytes } from '@/lib/formatBytes';
 import { serializeCaptionsToSRT, serializeCaptionsToVTT } from '@/lib/subtitleUtils';
 import { toSafeBlobUrl } from '@/lib/videoStoreLoader';
@@ -57,6 +64,8 @@ import { LazyPanelBoundary } from './LazyPanelBoundary';
 import { CopyChaptersButton } from './ChapterMarkerBar';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+
+const TIMECODE_SELECTOR_RATES: readonly TimecodeRateId[] = ['24', '29.97-df', '30', '60'];
 
 interface Props {
   onClose: () => void;
@@ -104,6 +113,8 @@ export function ExportModal({ onClose }: Props) {
   const [showPreflightIssues, setShowPreflightIssues] = useState(true);
   const [showChaptersSection, setShowChaptersSection] = useState(false);
   const [chaptersStatus, setChaptersStatus] = useState('');
+  const [selectedTimecodeRate, setSelectedTimecodeRate] = useState<TimecodeRateId>('30');
+  const [cueSheetActionStatus, setCueSheetActionStatus] = useState('');
   const [renderQueue, setRenderQueue] = useState<readonly RenderQueueJob[]>([]);
   const renderQueueSeqRef = useRef(0);
   const [exportError, setExportError] = useState<ClassifiedFFmpegError | null>(null);
@@ -260,6 +271,11 @@ export function ExportModal({ onClose }: Props) {
   const renderQueueSummary = useMemo(
     () => summarizeRenderQueue(renderQueue),
     [renderQueue],
+  );
+  const activeTimecodePreset = TIMECODE_RATE_PRESET_MAP.get(selectedTimecodeRate);
+  const formattedDurationTimecode = useMemo(
+    () => formatSecondsToTimecode(effectiveExportDuration, selectedTimecodeRate),
+    [effectiveExportDuration, selectedTimecodeRate],
   );
   const webCodecsCapabilities = useMemo(() => detectWebCodecsCapabilities(), []);
 
@@ -425,6 +441,40 @@ export function ExportModal({ onClose }: Props) {
     const msg = `Downloaded ${label} chapters (${safeName}.${ext}).`;
     setChaptersStatus(msg);
     toast.success(msg);
+  };
+
+  const handleDownloadCueSheet = (kind: 'csv' | 'md') => {
+    const markerInputs = chapters.map((ch) => ({
+      id: ch.id,
+      time: ch.time,
+      label: ch.label,
+      color: ch.color,
+    }));
+    const content =
+      kind === 'csv'
+        ? exportMarkerCueSheetCsv(markerInputs, selectedTimecodeRate, projectName || 'ClipSafe Project')
+        : exportMarkerCueSheetMarkdown(markerInputs, selectedTimecodeRate, projectName || 'ClipSafe Project');
+    const mime = kind === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8';
+    const ext = kind === 'csv' ? 'cuesheet.csv' : 'cuesheet.md';
+    const blob = new Blob([content], { type: mime });
+    const rawUrl = URL.createObjectURL(blob);
+    const safeUrl = toSafeBlobUrl(rawUrl);
+    if (!safeUrl) {
+      URL.revokeObjectURL(rawUrl);
+      setCueSheetActionStatus('Unable to prepare cue sheet download.');
+      return;
+    }
+    const safeName = (projectName || 'clipsafe-export').replace(/[^a-z0-9-_]/gi, '_');
+    const a = document.createElement('a');
+    a.href = safeUrl;
+    a.download = `${safeName}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(rawUrl);
+    const rateLabel = activeTimecodePreset?.label ?? selectedTimecodeRate;
+    const formatLabel = kind === 'csv' ? 'CSV' : 'Markdown';
+    const msg = `Exported ${formatLabel} cue sheet (${safeName}.${ext}) at ${rateLabel} · ${formattedDurationTimecode} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}.`;
+    setCueSheetActionStatus(msg);
+    toast.success(`Downloaded ${safeName}.${ext}`);
   };
 
   const handleAddPresetToQueue = () => {
@@ -1053,6 +1103,82 @@ export function ExportModal({ onClose }: Props) {
               </p>
             </div>
           )}
+        </div>
+
+        {/* SMPTE Timecode & Marker Cue Sheet */}
+        <div
+          data-testid="timecode-cuesheet-panel"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-3xs font-semibold uppercase text-muted-foreground">
+              SMPTE Timecode &amp; Marker Cue Sheet
+            </span>
+            <div
+              className="flex items-center gap-1"
+              role="group"
+              aria-label="SMPTE timecode frame rate"
+            >
+              {TIMECODE_SELECTOR_RATES.map((rateId) => {
+                const preset = TIMECODE_RATE_PRESET_MAP.get(rateId);
+                if (!preset) return null;
+                const isSelected = selectedTimecodeRate === rateId;
+                return (
+                  <button
+                    key={rateId}
+                    type="button"
+                    aria-pressed={isSelected}
+                    data-testid={`timecode-rate-${rateId}`}
+                    onClick={() => {
+                      setSelectedTimecodeRate(rateId);
+                      setCueSheetActionStatus('');
+                    }}
+                    className={cn(
+                      'min-h-[24px] min-w-[24px] px-1.5 py-0.5 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isSelected
+                        ? 'border-primary bg-primary/15 text-foreground'
+                        : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-cuesheet-csv"
+              onClick={() => handleDownloadCueSheet('csv')}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Cue Sheet (.csv)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="export-cuesheet-md"
+              onClick={() => handleDownloadCueSheet('md')}
+              className="h-7 min-h-[24px] px-2 text-xs gap-1"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Cue Sheet (.md)
+            </Button>
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="timecode-cuesheet-status"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {cueSheetActionStatus ||
+              `Duration ${formattedDurationTimecode} (${activeTimecodePreset?.label ?? selectedTimecodeRate}) · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
+          </p>
         </div>
 
         {/* Export Preflight Health Check */}
