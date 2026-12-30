@@ -366,6 +366,7 @@ function hasUnsafeUrlScheme(value: string): boolean {
     lower.startsWith('data:') ||
     lower.startsWith('file:') ||
     lower.startsWith('javascript:') ||
+    lower.startsWith('vbscript:') ||
     lower.startsWith('http://') ||
     lower.startsWith('https://')
   );

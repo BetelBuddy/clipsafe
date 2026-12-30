@@ -214,6 +214,51 @@ describe('Wave 92 — Project Backup JSON Schema Validator & Version Migrator + 
       expect(clip.speed).toBe(0.1);
       expect(JSON.stringify(envelope)).not.toContain('blob:');
     });
+
+    it('strips unsafe URL schemes including vbscript:, javascript:, and data: during export and validation', () => {
+      const envelope = buildProjectBackupEnvelope(
+        {
+          name: '  VbScript:msgbox(1)',
+          tracks: [{ id: 'v1', type: 'video', label: 'javascript:alert(1)' }],
+          clips: [
+            {
+              id: 'c1',
+              trackId: 'v1',
+              label: 'Scene 1: Intro',
+              sourceFileName: 'data:text/html,<script>alert(1)</script>',
+              start: 0,
+              duration: 5,
+            },
+          ],
+        },
+        { exportedAt: '2026-12-29T12:00:00.000Z' },
+      );
+
+      expect(envelope.project.name).toBe('Untitled Project');
+      expect(envelope.project.tracks[0].label).toBe('V1');
+      expect(envelope.project.clips[0].label).toBe('Scene 1: Intro');
+      expect(envelope.project.clips[0].sourceFileName).toBe('Scene 1: Intro');
+      const serialized = JSON.stringify(envelope).toLowerCase();
+      expect(serialized).not.toContain('vbscript:');
+      expect(serialized).not.toContain('javascript:');
+      expect(serialized).not.toContain('data:');
+
+      const validated = validateAndMigrateProjectBackup({
+        format: PROJECT_BACKUP_FORMAT_ID,
+        schemaVersion: 2,
+        project: {
+          name: 'vbscript:msgbox(1)',
+          tracks: [{ id: 'v1', type: 'video', label: 'V1' }],
+          clips: [{ id: 'c1', trackId: 'v1', label: 'vbscript:eval(x)', start: 0, duration: 4 }],
+        },
+      });
+      expect(validated.ok).toBe(true);
+      if (!validated.ok) return;
+      expect(validated.backup.project.name).toBe('Untitled Project');
+      expect(validated.backup.project.clips[0].label).toBe('c1');
+      expect(validated.warnings.some((w) => w.includes('project.name'))).toBe(true);
+      expect(validated.warnings.some((w) => w.includes('clip[0].label'))).toBe(true);
+    });
   });
 
   describe('2. validateAndMigrateProjectBackup & summarizeProjectBackup', () => {
