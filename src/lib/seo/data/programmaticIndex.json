@@ -3914,5 +3914,49 @@
     "subtitle": "Pinpoint every pause, dead-air gap, and quiet segment with exact start/end timestamps, total silence percentage, and downloadable JSON using Strict Podcast, Standard Speech, Fast Jump-Cut, or Dead Air Only presets in ClipSafe (/app/silence-detect).",
     "sourceFormat": "Any Local Video or Audio Recording With Speech or Pauses (MP4, MOV, WebM, MKV, WAV, MP3, or M4A)",
     "targetFormat": "Timestamped Silence Report Table & Structured JSON (Start, End, Duration, Total Silence %, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-analog-tape-saturation-warmth-audio-browser-private",
+    "routeType": "guides",
+    "slug": "add-analog-tape-saturation-warmth-audio-browser-private",
+    "title": "Add Analog Tape Saturation & Warmth to Audio in Browser (Private) | ClipSafe",
+    "description": "Add 15 IPS studio tape glue, asymmetric triode tube warmth, or ferric lo-fi cassette saturation to vocals, podcasts, and video mixes 100% offline in your browser—zero uploads, no account.",
+    "h1": "Add Analog Tape Saturation & Tube Warmth to Audio Privately in Your Browser",
+    "subtitle": "Warm up sterile digital vocals, podcasts, and mixes with Master Tape 15 IPS, Warm Vocal Tube, Bright Air Exciter, and Lo-Fi Cassette Deck presets inside ClipSafe's Studio Editor Audio Mixer—100% offline with zero uploads.",
+    "sourceFormat": "Any Local Audio or Video Recording (Podcast Vocals, Voiceovers, Dialogue Stems, or Music Mixes in WAV, MP3, M4A, MP4, MOV, or WebM)",
+    "targetFormat": "Analog-Saturated Audio & Video With 15 IPS Tape / Triode Tube Harmonics & Soft Safety Ceiling (<= 0.99, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/boost-vocal-presence-air-harmonic-exciter-offline",
+    "routeType": "guides",
+    "slug": "boost-vocal-presence-air-harmonic-exciter-offline",
+    "title": "Boost Vocal Presence & Air With a Harmonic Exciter Offline | ClipSafe",
+    "description": "Add crisp top-end sheen, vocal presence, and upper-band harmonic air to dull podcasts, interviews, and video dialogue without harsh sibilance—100% offline in your browser with zero uploads.",
+    "h1": "Boost Vocal Presence & High-Frequency Air With a Harmonic Exciter Offline",
+    "subtitle": "Restore studio clarity and silky top-end shimmer to muffled microphones using the Bright Air Exciter preset (3.2 kHz+ harmonic synthesis) inside ClipSafe's Studio Editor or standalone Treble Boost (/app/treble-boost)—zero uploads.",
+    "sourceFormat": "Any Local Muffled or Dark Vocal Recording (Podcast Speech, YouTube Commentary, Lavalier Mic Video, or Voiceover in MP4, MOV, WAV, or MP3)",
+    "targetFormat": "Crisp, Airy Vocal Audio & Video With Synthesized High-Frequency Sheen & Zero Sibilance Harshness (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-remove-silence-jump-cuts-video-audio-browser",
+    "routeType": "guides",
+    "slug": "auto-remove-silence-jump-cuts-video-audio-browser",
+    "title": "Automatically Remove Silence & Jump-Cut Video/Audio in Browser | ClipSafe",
+    "description": "Strip dead air, awkward pauses, and silent gaps from YouTube videos, podcasts, and voiceovers automatically in your browser with 4 studio presets (YouTube Jump-Cut, Podcast Tight, Natural Speech, Gentle Dead Air)—zero uploads.",
+    "h1": "Automatically Remove Silence & Dead Air From Video and Audio in Your Browser",
+    "subtitle": "Create tight, engaging jump-cuts and clean podcast tracks in seconds with Podcast Tight (-32 dB), Natural Speech (-38 dB), YouTube Jump-Cut (-30 dB), and Gentle Dead Air (-45 dB) presets in ClipSafe (/app/remove-silence)—zero uploads.",
+    "sourceFormat": "Any Local Talking-Head Video, Tutorial, Podcast, or Voiceover With Pauses (MP4, MOV, WebM, MKV, WAV, MP3, or M4A)",
+    "targetFormat": "Automatically Jump-Cut Video or Tightened Audio With Silent Segments Removed (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/auto-detect-scene-cuts-shot-changes-video-no-upload",
+    "routeType": "guides",
+    "slug": "auto-detect-scene-cuts-shot-changes-video-no-upload",
+    "title": "Auto-Detect Scene Cuts & Shot Changes in Video (No Upload) | ClipSafe",
+    "description": "Automatically detect exact scene cut timestamps, frame numbers, and shot changes—or extract an HD 1280px PNG scene keyframe storyboard ZIP—locally in your browser with FFmpeg.wasm and zero uploads.",
+    "h1": "Auto-Detect Scene Cuts & Shot Changes in Video Privately (No Upload)",
+    "subtitle": "Pinpoint every camera cut and chapter break or export a PNG keyframe storyboard ZIP using Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP) presets in ClipSafe (/app/scene-detect)—zero uploads.",
+    "sourceFormat": "Any Local Edited Video, Movie Trailer, Commercial, Screen Recording, or Multi-Shot Footage (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Exact Scene-Cut Timestamp & Frame Report (JSON/Table) or HD PNG Scene Keyframe Storyboard ZIP (Zero Uploads, Watermark-Free)"
   }
 ]

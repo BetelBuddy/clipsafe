@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 568 static SEO/AEO routes (203 tools across 15 categories + 356 local workflow guides)
+Prerendered Coverage: 572 static SEO/AEO routes (203 tools across 15 categories + 360 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1558,6 +1558,22 @@ Open ClipSafe's Duration & Stream Info tool (/app/duration-info), drop any local
 ### Detect Silence Timestamps in Video & Audio Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/detect-silence-timestamps-video-audio-browser-private
 Open ClipSafe's Silence Detector (/app/silence-detect), drop your local video or audio file, choose a preset—Strict Podcast (-30 dB, 0.5s), Standard Speech (-35 dB, 0.8s), Fast Jump-Cut (-28 dB, 0.3s), or Dead Air Only (-48 dB, 2.0s)—and click Detect Silent Intervals to generate a timestamped table (Start, End, Duration) and raw JSON report locally via FFmpeg.wasm silencedetect with zero uploads.
+
+### Add Analog Tape Saturation & Tube Warmth to Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-analog-tape-saturation-warmth-audio-browser-private
+Open your video or audio clip in ClipSafe's Studio Editor (/editor), expand the Tape Saturation & Harmonic Exciter section inside the lazy Audio Mixer panel, and click Master Tape 15 IPS (15 IPS Tape mode, 6 dB Drive, 45% Warmth, 20% Air Exciter, 80% Mix) or Warm Vocal Tube (Triode Tube mode, 9 dB Drive, 75% Warmth, 75% Mix) locally in your browser—100% offline with zero uploads, DC blocking, and soft safety limiting.
+
+### Boost Vocal Presence & High-Frequency Air With a Harmonic Exciter Offline
+URL: https://clipsafe-edit.vercel.app/guides/boost-vocal-presence-air-harmonic-exciter-offline
+Open your recording in ClipSafe's Studio Editor (/editor), expand the Tape Saturation & Harmonic Exciter section inside the lazy Audio Mixer panel, and click Bright Air Exciter (Air Exciter mode, 4 dB Drive, 25% Warmth, 85% Air Exciter, 65% Mix) to synthesize clean upper-band vocal presence above 3.2 kHz locally in your browser—or use standalone Treble Boost (/app/treble-boost) and De-Esser (/app/de-esser) 100% offline with zero uploads.
+
+### Automatically Remove Silence & Dead Air From Video and Audio in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-remove-silence-jump-cuts-video-audio-browser
+Open ClipSafe's Remove Silence tool (/app/remove-silence), drop your local MP4, MOV, WebM, WAV, or MP3 file, pick one of 4 built-in studio presets—YouTube Jump-Cut (-30 dB, >=0.3s), Podcast Tight (-32 dB, >=0.4s), Natural Speech (-38 dB, >=0.8s), or Gentle Dead Air (-45 dB, >=1.5s)—and export a pause-free video or audio file locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Auto-Detect Scene Cuts & Shot Changes in Video Privately (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/auto-detect-scene-cuts-shot-changes-video-no-upload
+Open ClipSafe's Scene Detect tool (/app/scene-detect), drop your local MP4, MOV, WebM, or MKV video, and select one of 4 built-in presets—Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP, 1280px PNGs)—to extract exact scene-change timestamps and frame numbers locally via FFmpeg.wasm scene scoring with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
