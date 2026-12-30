@@ -46,6 +46,18 @@ const SCENE_DETECT_SENSITIVITY_LABELS: ReadonlyMap<string, string> = new Map<str
   ['major', 'Major Scenes Only'],
 ]);
 
+const FADE_TO_BLACK_STYLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['quick', 'Quick Black'],
+  ['cinema', 'Cinema Black'],
+  ['white', 'Dreamy White'],
+  ['slow', 'Slow Fade'],
+]);
+
+const EXTRACT_SEGMENT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['copy', 'Lossless Stream Copy'],
+  ['reencode', 'Frame-Accurate Re-encode'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -210,11 +222,44 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick 1s Black', values: { duration: 1, color: '#000000', fadeAudio: true } },
-      { label: 'Cinema 2.5s Black', values: { duration: 2.5, color: '#000000', fadeAudio: true } },
-      { label: 'Dreamy White', values: { duration: 2, color: '#ffffff', fadeAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick 1s Black',
+        description: 'Snappy 1.0s fade to black with synchronized audio fade-out',
+        values: { duration: 1, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Cinema 2.5s Black',
+        description: 'Theatrical 2.5s fade to black with smooth audio tail',
+        values: { duration: 2.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Dreamy White (2s)',
+        description: 'Soft 2.0s fade to pure white for flashback or highlight endings',
+        values: { duration: 2, color: '#ffffff', fadeAudio: true },
+      },
+      {
+        label: 'Silent 4s Slow Fade',
+        description: 'Extended 4.0s visual fade to black while keeping original audio level',
+        values: { duration: 4, color: '#000000', fadeAudio: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const startSec = clampNum(p.start, 5, 0, 3600, 1);
+      const durSec = clampNum(p.duration, 2, 0.2, 10, 1);
+      const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000').toLowerCase();
+      const styleKey =
+        colorHex === '#ffffff' || colorHex === '0xffffff' || colorHex === 'white'
+          ? 'white'
+          : durSec <= 1.2
+            ? 'quick'
+            : durSec >= 3.5
+              ? 'slow'
+              : 'cinema';
+      const styleLabel = FADE_TO_BLACK_STYLE_LABELS.get(styleKey) ?? 'Cinema Black';
+      const audioLabel = p.fadeAudio ? 'Audio Fade' : 'Audio Intact';
+      return `Fade to Black · ${styleLabel} · Start ${startSec.toFixed(1)}s · ${durSec.toFixed(1)}s · ${audioLabel}`;
+    },
     validate: (p) => (Number(p.start) < 0 ? 'Fade start time cannot be negative.' : null),
     buildArgs: (p, ext) => {
       const color = sanitizeColor(String(p.color), 'black');
@@ -240,6 +285,36 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick 10s Intro (Copy)',
+        description: 'Instant lossless stream-copy of the first 10 seconds',
+        values: { start: 0, end: 10, mode: 'copy' },
+      },
+      {
+        label: 'Social 30s Hook (Copy)',
+        description: 'Lossless 30-second clip ready for Shorts, Reels, or TikTok',
+        values: { start: 0, end: 30, mode: 'copy' },
+      },
+      {
+        label: '60s Highlight (Copy)',
+        description: 'Lossless 60-second highlight extract with zero re-encoding',
+        values: { start: 0, end: 60, mode: 'copy' },
+      },
+      {
+        label: 'Frame-Accurate 15s (Re-encode)',
+        description: 'Exact frame-accurate 15-second cut via clean re-encoding',
+        values: { start: 0, end: 15, mode: 'reencode' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const startSec = clampNum(p.start, 0, 0, 36000, 1);
+      const endSec = clampNum(p.end, 10, 0.1, 36000, 1);
+      const durSec = Math.max(0, endSec - startSec);
+      const modeKey = String(p.mode ?? 'copy');
+      const modeLabel = EXTRACT_SEGMENT_MODE_LABELS.get(modeKey) ?? 'Lossless Stream Copy';
+      return `Extract Segment · ${startSec.toFixed(1)}s → ${endSec.toFixed(1)}s (${durSec.toFixed(1)}s) · ${modeLabel}`;
+    },
     validate: (p, ctx) => validateTimeRange(Number(p.start), Number(p.end), ctx.duration),
     buildArgs: (p, ext) => {
       const start = Math.max(0, Number(p.start));

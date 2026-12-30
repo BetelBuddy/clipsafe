@@ -179,6 +179,15 @@ import {
   type ColorTempSplitToneConfig,
   type ColorTempSplitTonePresetId,
 } from '@/lib/colorTempSplitToneEngine';
+import {
+  VIDEO_SHARPEN_CLARITY_PRESETS,
+  createBypassVideoSharpenClarityConfig,
+  getVideoSharpenClarityPresetById,
+  normalizeVideoSharpenClarityConfig,
+  summarizeVideoSharpenClarityConfig,
+  type VideoSharpenClarityConfig,
+  type VideoSharpenClarityPresetId,
+} from '@/lib/videoSharpenClarityEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -228,6 +237,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Color Temperature, Split-Tone & Film Print settings change. */
   onColorTempSplitToneChange?: (
     config: ColorTempSplitToneConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Sharpen, Unsharp Mask & Clarity settings change. */
+  onVideoSharpenClarityChange?: (
+    config: VideoSharpenClarityConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -340,6 +354,7 @@ export function VideoScopesPanel({
   onFilmGrainTextureChange,
   onLensDistortionVignetteChange,
   onColorTempSplitToneChange,
+  onVideoSharpenClarityChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -437,6 +452,11 @@ export function VideoScopesPanel({
     useState<ColorTempSplitTonePresetId | null>(null);
   const [colorTempSplitToneConfig, setColorTempSplitToneConfig] =
     useState<ColorTempSplitToneConfig>(() => createBypassColorTempSplitToneConfig());
+  const [videoSharpenClarityExpanded, setVideoSharpenClarityExpanded] = useState(true);
+  const [activeVideoSharpenClarityPresetId, setActiveVideoSharpenClarityPresetId] =
+    useState<VideoSharpenClarityPresetId | null>(null);
+  const [videoSharpenClarityConfig, setVideoSharpenClarityConfig] =
+    useState<VideoSharpenClarityConfig>(() => createBypassVideoSharpenClarityConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -506,6 +526,10 @@ export function VideoScopesPanel({
   const colorTempSplitToneSummary = useMemo(
     () => summarizeColorTempSplitToneConfig(colorTempSplitToneConfig),
     [colorTempSplitToneConfig],
+  );
+  const videoSharpenClaritySummary = useMemo(
+    () => summarizeVideoSharpenClarityConfig(videoSharpenClarityConfig),
+    [videoSharpenClarityConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -824,6 +848,25 @@ export function VideoScopesPanel({
 
   const handleResetColorTempSplitTone = () => {
     commitColorTempSplitToneConfig(createBypassColorTempSplitToneConfig(), null);
+  };
+
+  const commitVideoSharpenClarityConfig = (
+    nextConfig: Partial<VideoSharpenClarityConfig>,
+    presetId: VideoSharpenClarityPresetId | null,
+  ) => {
+    const normalized = normalizeVideoSharpenClarityConfig(nextConfig);
+    setVideoSharpenClarityConfig(normalized);
+    setActiveVideoSharpenClarityPresetId(presetId);
+    onVideoSharpenClarityChange?.(normalized, summarizeVideoSharpenClarityConfig(normalized));
+  };
+
+  const handleSelectVideoSharpenClarityPreset = (presetId: VideoSharpenClarityPresetId) => {
+    const preset = getVideoSharpenClarityPresetById(presetId);
+    commitVideoSharpenClarityConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoSharpenClarity = () => {
+    commitVideoSharpenClarityConfig(createBypassVideoSharpenClarityConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -4396,6 +4439,238 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {colorTempSplitToneSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="video-sharpen-clarity-panel"
+        aria-label="Sharpen, Unsharp Mask and Clarity"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-sharpen-clarity-collapse-toggle"
+            aria-expanded={videoSharpenClarityExpanded}
+            onClick={() => setVideoSharpenClarityExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoSharpenClarityExpanded ? '▾' : '▸'} Sharpen, Unsharp Mask &amp; Clarity
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="video-sharpen-clarity-reset"
+            aria-label="Bypass Sharpen, Unsharp Mask and Clarity"
+            onClick={handleResetVideoSharpenClarity}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoSharpenClarityExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Sharpen, Unsharp Mask and Clarity presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SHARPEN_CLARITY_PRESETS.map((preset) => {
+                const active = activeVideoSharpenClarityPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-sharpen-clarity-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoSharpenClarityPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Amount (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSharpenClarityConfig.amount}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Amount (%)"
+                  data-testid="video-sharpen-clarity-amount-slider"
+                  min={0}
+                  max={200}
+                  step={1}
+                  value={videoSharpenClarityConfig.amount}
+                  onChange={(e) => {
+                    const nextAmount = Number(e.target.value);
+                    const nextMix =
+                      videoSharpenClarityConfig.mix > 0 ? videoSharpenClarityConfig.mix : 100;
+                    const hasAny =
+                      nextAmount > 0 || videoSharpenClarityConfig.clarity !== 0;
+                    commitVideoSharpenClarityConfig(
+                      {
+                        ...videoSharpenClarityConfig,
+                        enabled: hasAny,
+                        amount: nextAmount,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSharpenClarityConfig.radiusPx}px
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Radius (px)"
+                  data-testid="video-sharpen-clarity-radius-slider"
+                  min={1}
+                  max={8}
+                  step={1}
+                  value={videoSharpenClarityConfig.radiusPx}
+                  onChange={(e) => {
+                    const nextRadius = Number(e.target.value);
+                    const hasAny =
+                      videoSharpenClarityConfig.amount > 0 ||
+                      videoSharpenClarityConfig.clarity !== 0;
+                    commitVideoSharpenClarityConfig(
+                      {
+                        ...videoSharpenClarityConfig,
+                        enabled: hasAny,
+                        radiusPx: nextRadius,
+                        mix: hasAny
+                          ? videoSharpenClarityConfig.mix > 0
+                            ? videoSharpenClarityConfig.mix
+                            : 100
+                          : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSharpenClarityConfig.threshold}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Threshold"
+                  data-testid="video-sharpen-clarity-threshold-slider"
+                  min={0}
+                  max={50}
+                  step={1}
+                  value={videoSharpenClarityConfig.threshold}
+                  onChange={(e) => {
+                    const nextThreshold = Number(e.target.value);
+                    const hasAny =
+                      videoSharpenClarityConfig.amount > 0 ||
+                      videoSharpenClarityConfig.clarity !== 0;
+                    commitVideoSharpenClarityConfig(
+                      {
+                        ...videoSharpenClarityConfig,
+                        enabled: hasAny,
+                        threshold: nextThreshold,
+                        mix: hasAny
+                          ? videoSharpenClarityConfig.mix > 0
+                            ? videoSharpenClarityConfig.mix
+                            : 100
+                          : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Clarity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSharpenClarityConfig.clarity > 0
+                      ? `+${videoSharpenClarityConfig.clarity}%`
+                      : `${videoSharpenClarityConfig.clarity}%`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Clarity (%)"
+                  data-testid="video-sharpen-clarity-clarity-slider"
+                  min={-50}
+                  max={100}
+                  step={1}
+                  value={videoSharpenClarityConfig.clarity}
+                  onChange={(e) => {
+                    const nextClarity = Number(e.target.value);
+                    const nextMix =
+                      videoSharpenClarityConfig.mix > 0 ? videoSharpenClarityConfig.mix : 100;
+                    const hasAny =
+                      videoSharpenClarityConfig.amount > 0 || nextClarity !== 0;
+                    commitVideoSharpenClarityConfig(
+                      {
+                        ...videoSharpenClarityConfig,
+                        enabled: hasAny,
+                        clarity: nextClarity,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-sharpen-clarity-status"
+              className="text-3xs font-mono"
+            >
+              {videoSharpenClaritySummary}
             </Text>
           </VStack>
         )}
