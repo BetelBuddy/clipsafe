@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fix-fisheye-lens-distortion-action-cam-video-browser",
+  "routeType": "guides",
+  "slug": "fix-fisheye-lens-distortion-action-cam-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Lens Distortion Engine in Studio Editor",
+  "secondaryCtaPath": "/app/crop",
+  "secondaryCtaLabel": "Launch Standalone Video Crop Tool",
+  "title": "Fix Fisheye Lens Distortion in Action-Cam Video (No Upload) | ClipSafe",
+  "description": "Straighten curved horizons and barrel fisheye distortion on GoPro, DJI, Insta360, and drone videos with Brown–Conrady radial de-warp and edge-scale zoom compensation locally in your browser—zero uploads.",
+  "h1": "Fix Fisheye Lens Distortion in Action-Cam & Drone Video Privately in Your Browser",
+  "subtitle": "De-warp curved wide-angle horizons from GoPro, DJI, and FPV drone footage using pincushion radial K1 correction (-0.60 to +0.60) and automatic edge-scale framing inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your GoPro, DJI, Insta360, or drone footage in ClipSafe's Studio Video Editor (/editor), open the lazy-loaded Video Scopes & Effects panel, and expand Lens Distortion & Vignette. Click the Action Cam De-Warp studio preset (pincushion K1 -0.28, 108% Edge Scale, 8% subtle fringe) or fine-tune Distortion (K1) and Edge Scale (80%–130%) with bilinear RGBA resampling locally in your browser—zero file uploads, no account required, and zero watermarks.",
+  "sourceFormat": "Wide-Angle Action-Cam, GoPro, DJI Osmo, Insta360, or FPV Drone Video (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Rectilinear De-Warped Video With Straight Horizons & Clean Edge-Scale Framing (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Brown–Conrady Radial De-Warp & Edge-Scale Framing",
+      "from": "Curved horizons and bowing vertical walls from ultra-wide action-cam lenses, or manual cropping that still leaves barrel bulge across the center",
+      "to": "Deterministic Brown–Conrady radial K1 distortion correction (-0.60 to +0.60) paired with bilinear RGB sampling and Edge Scale zoom compensation (80%–130%) to eliminate black corner borders"
+    },
+    {
+      "aspect": "One-Click Action-Cam Preset & Instant A/B Bypass",
+      "from": "Installing heavy desktop NLE plugins or paid lens-profile suites just to straighten a few outdoor or drone clips",
+      "to": "Built-in Action Cam De-Warp preset (K1 -0.28, 108% Edge Scale) plus 3 additional cinema presets, live polite status readouts, and one-click Bypass A/B comparison"
+    },
+    {
+      "aspect": "100% Zero-Upload Browser Privacy",
+      "from": "Uploading multi-gigabyte raw 4K action-cam or confidential site-inspection drone videos to cloud web editors with bandwidth caps",
+      "to": "100% client-side deterministic RGBA optical processing and FFmpeg.wasm export—zero server uploads, offline PWA support, and watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Start with the Action Cam De-Warp preset (K1 -0.28, Edge Scale 108%) for standard wide-angle GoPro or DJI footage, then nudge Distortion (K1) closer to -0.40 only for ultra-wide SuperView or fisheye lenses.",
+    "Always pair negative pincushion K1 values with Edge Scale above 100% (typically 105%–118%) so pulled-in frame corners never reveal black border wedges.",
+    "Check straight architectural lines or the horizon near the top and bottom thirds of the frame—over-correcting past K1 -0.45 can introduce unnatural pincushion pinching at the edges.",
+    "Use the standalone Crop Video tool (/app/crop) or Rotate Video tool (/app/rotate) after de-warping if you also need to reframe your straightened action-cam shot for 9:16 Reels or 1:1 square feeds."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Action-Cam or Drone Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your GoPro, DJI, Insta360, or FPV drone MP4/MOV file onto the timeline. Your footage stays strictly in local browser memory with zero uploads."
+    },
+    {
+      "name": "Expand Lens Distortion & Vignette in Video Scopes",
+      "text": "Open the Video Scopes panel inside /editor and expand the collapsible Lens Distortion & Vignette section."
+    },
+    {
+      "name": "Apply the Action Cam De-Warp Preset",
+      "text": "Click Action Cam De-Warp to immediately apply pincushion radial de-warp (K1 -0.28) and 108% Edge Scale zoom compensation to flatten barrel fisheye curvature."
+    },
+    {
+      "name": "Dial K1 & Edge Scale, Verify via Bypass & Export",
+      "text": "Fine-tune Distortion (K1) and Edge Scale (%) until horizons and verticals sit straight, toggle Bypass to compare before/after, and export locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does fixing fisheye lens distortion in ClipSafe upload my GoPro or drone videos?",
+      "answer": "No. ClipSafe executes its deterministic Brown–Conrady radial lens distortion engine and FFmpeg.wasm export 100% locally inside your browser. Your raw action-cam and drone footage never leaves your device."
+    },
+    {
+      "question": "How do negative and positive Distortion (K1) values work?",
+      "answer": "Negative K1 values (-0.60 to -0.01) apply pincushion de-warp to straighten outward-bulging barrel fisheye distortion from wide-angle action cameras. Positive K1 values (+0.01 to +0.60) add outward barrel curvature for creative fisheye or vintage lens looks."
+    },
+    {
+      "question": "Why does Edge Scale zoom slightly when I de-warp fisheye footage?",
+      "answer": "Pulling curved barrel edges inward naturally creates curved empty corners. ClipSafe's Edge Scale control (80%–130%, defaulting to 108% in Action Cam De-Warp) smoothly scales the image to keep the frame edge-to-edge without black borders."
+    },
+    {
+      "question": "Is ClipSafe's browser fisheye remover free, offline-capable, and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires no account or subscription, works offline as a PWA once loaded, and exports full-resolution video with zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/crop",
+    "/app/rotate",
+    "/guides/add-anamorphic-vignette-chromatic-fringe-video-offline"
+  ]
+}

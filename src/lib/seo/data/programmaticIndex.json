@@ -3782,5 +3782,49 @@
     "subtitle": "Inspect exact frame count, FPS, duration, and resolution instantly—or burn Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) frame counters onto video in ClipSafe (/app/frame-count).",
     "sourceFormat": "Any Local Video File (VFX Plates, Animation Renders, Editorial Dailies, Screen Captures, or Camera Clips in MP4, MOV, WebM, or MKV)",
     "targetFormat": "Instant Frame Count & FPS Analysis Report or Video With Burned-In Frame Counter Overlay (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/fix-fisheye-lens-distortion-action-cam-video-browser",
+    "routeType": "guides",
+    "slug": "fix-fisheye-lens-distortion-action-cam-video-browser",
+    "title": "Fix Fisheye Lens Distortion in Action-Cam Video (No Upload) | ClipSafe",
+    "description": "Straighten curved horizons and barrel fisheye distortion on GoPro, DJI, Insta360, and drone videos with Brown–Conrady radial de-warp and edge-scale zoom compensation locally in your browser—zero uploads.",
+    "h1": "Fix Fisheye Lens Distortion in Action-Cam & Drone Video Privately in Your Browser",
+    "subtitle": "De-warp curved wide-angle horizons from GoPro, DJI, and FPV drone footage using pincushion radial K1 correction (-0.60 to +0.60) and automatic edge-scale framing inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Wide-Angle Action-Cam, GoPro, DJI Osmo, Insta360, or FPV Drone Video (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Rectilinear De-Warped Video With Straight Horizons & Clean Edge-Scale Framing (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/add-anamorphic-vignette-chromatic-fringe-video-offline",
+    "routeType": "guides",
+    "slug": "add-anamorphic-vignette-chromatic-fringe-video-offline",
+    "title": "Add Anamorphic Vignette & Chromatic Fringe Offline (No Upload) | ClipSafe",
+    "description": "Add cinematic 2x anamorphic oval vignette falloff, vintage 35mm prime optics, and subtle radial R/B chromatic dispersion to video offline in your browser—100% private with zero uploads.",
+    "h1": "Add Anamorphic Vignette & Chromatic Fringe to Video Offline in Your Browser",
+    "subtitle": "Give clean digital footage authentic cinema-glass character with elliptical anamorphic vignette falloff, lateral red/blue chromatic dispersion, and gentle barrel optics inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Clean Digital Camera, Mirrorless, Smartphone, or Screen-Captured Video (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Cinematic Video With Anamorphic Elliptical Vignette & Radial R/B Chromatic Dispersion (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/extract-first-frame-video-poster-image-no-upload",
+    "routeType": "guides",
+    "slug": "extract-first-frame-video-poster-image-no-upload",
+    "title": "Extract First Frame from Video as Poster Image (No Upload) | ClipSafe",
+    "description": "Extract the exact opening frame of any MP4, MOV, WebM, or MKV video as a lossless PNG or compact JPEG poster image locally in your browser—100% private with zero uploads.",
+    "h1": "Extract the First Frame from Any Video as a Poster Image (No Upload)",
+    "subtitle": "Capture crisp HTML5 <video poster> stills, YouTube thumbnails, and documentation cover images from frame 1 using Original Lossless PNG, Full HD 1920px PNG, YouTube Thumbnail (1280px JPG), or 640px Web Preview presets in ClipSafe (/app/first-frame).",
+    "sourceFormat": "Any Local Video File (MP4, MOV, WebM, MKV, or Screen Recording)",
+    "targetFormat": "Lossless PNG or Compact JPEG Opening Poster Frame Image (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/save-last-frame-video-freeze-ending-browser-private",
+    "routeType": "guides",
+    "slug": "save-last-frame-video-freeze-ending-browser-private",
+    "title": "Save Last Frame of Video for Freeze Endings in Browser (Private) | ClipSafe",
+    "description": "Save the exact final frame of any MP4, MOV, WebM, or MKV video as a lossless PNG or compact JPEG for freeze-frame endings, end-cards, or seamless transitions locally in your browser—zero uploads.",
+    "h1": "Save the Last Frame of a Video for Freeze Endings & End-Cards (Private)",
+    "subtitle": "Grab the crisp final still from any clip for freeze-frame outros, AI video continuation seeds, or seamless match-cut transitions using Exact Final Frame (0.05s PNG), Clean Tail Frame (0.20s PNG), Pre-Fade Safety (0.75s JPG), and End-Card Still (1.50s JPG) in ClipSafe (/app/last-frame).",
+    "sourceFormat": "Any Local Video File (AI-Generated Clips, Reels, Tutorials, Product Demos, or Camera Footage in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Lossless PNG or Compact JPEG Final Video Frame for End-Cards, Freeze Endings, or Continuity Transitions (Zero Uploads)"
   }
 ]

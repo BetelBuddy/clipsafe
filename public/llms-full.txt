@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 556 static SEO/AEO routes (203 tools across 15 categories + 344 local workflow guides)
+Prerendered Coverage: 560 static SEO/AEO routes (203 tools across 15 categories + 348 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1510,6 +1510,22 @@ Open ClipSafe's Thumbnail Contact Sheet tool (/app/thumbnail-grid), drop your vi
 ### Count Exact Video Frames & Verify Frame Rate (FPS) Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/count-exact-video-frames-check-fps-browser-private
 Open ClipSafe's Frame Count & Counter tool (/app/frame-count) and drop your video file. Use Instant Stream Analysis for a zero-encode local probe of exact frame count, FPS, duration, and resolution, or switch to Burn Frame Counter Overlay with one-click Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) presets—all 100% client-side in your browser with zero uploads and zero watermarks.
+
+### Fix Fisheye Lens Distortion in Action-Cam & Drone Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-fisheye-lens-distortion-action-cam-video-browser
+Open your GoPro, DJI, Insta360, or drone footage in ClipSafe's Studio Video Editor (/editor), open the lazy-loaded Video Scopes & Effects panel, and expand Lens Distortion & Vignette. Click the Action Cam De-Warp studio preset (pincushion K1 -0.28, 108% Edge Scale, 8% subtle fringe) or fine-tune Distortion (K1) and Edge Scale (80%–130%) with bilinear RGBA resampling locally in your browser—zero file uploads, no account required, and zero watermarks.
+
+### Add Anamorphic Vignette & Chromatic Fringe to Video Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-anamorphic-vignette-chromatic-fringe-video-offline
+Open your video clip in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Video Scopes panel, and expand Lens Distortion & Vignette. Choose Anamorphic 2x Edge (0.14 barrel K1, 35% radial R/B chromatic fringe, 42% elliptical oval vignette), Vintage 35mm Prime, or Subtle Portrait Vignette—or dial Distortion (K1), Chromatic Fringe (0–100%), Vignette (0–100%), and Edge Scale locally offline with zero uploads and zero watermarks.
+
+### Extract the First Frame from Any Video as a Poster Image (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/extract-first-frame-video-poster-image-no-upload
+Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Extract First Frame tool (/app/first-frame), pick one of four studio presets—Original Lossless PNG, Full HD 1920px PNG, YouTube Thumbnail (1280px JPG), or Lightweight Web Preview (640px JPG)—or set any custom resize width (0–3840px), and download your opening poster frame instantly via local FFmpeg.wasm with zero file uploads, no account, and zero watermarks.
+
+### Save the Last Frame of a Video for Freeze Endings & End-Cards (Private)
+URL: https://clipsafe-edit.vercel.app/guides/save-last-frame-video-freeze-ending-browser-private
+Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Extract Last Frame tool (/app/last-frame), choose a seek-before-end preset—Exact Final Frame (0.05s PNG), Clean Tail Frame (0.20s PNG), Pre-Fade Safety (0.75s JPG), or End-Card Still (1.50s JPG)—or fine-tune the EOF offset slider (0.05s–2.00s) to grab a lossless PNG or compact JPEG completely offline in your browser with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 
