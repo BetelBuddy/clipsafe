@@ -3034,5 +3034,49 @@
     "subtitle": "Catch offline media, loudness violations, and subtitle timing errors before rendering—then export compliant masters and SMPTE cue sheets 100% locally.",
     "sourceFormat": "Finished Multi-Track Edit Ready for Broadcast, YouTube, Podcast, or Client Delivery",
     "targetFormat": "Preflight-Verified, Loudness-Compliant Master Video & SMPTE Cue Sheet (Zero Uploads)"
+  },
+  {
+    "path": "/guides/backup-and-migrate-video-project-json-in-browser-privately",
+    "routeType": "guides",
+    "slug": "backup-and-migrate-video-project-json-in-browser-privately",
+    "title": "Backup & Migrate Video Project JSON in Browser Privately | ClipSafe",
+    "description": "Export deterministic v2 Project Backup JSON envelopes, validate schema integrity with prototype-pollution and 10 MiB guards, and auto-migrate legacy v1 video project backups 100% locally in your browser—zero uploads.",
+    "h1": "Backup and Migrate Video Project JSON Privately in Your Browser",
+    "subtitle": "Archive multi-track timelines as deterministic v2 JSON backups, validate untrusted files safely, and auto-migrate legacy v1 schemas without cloud storage or uploads.",
+    "sourceFormat": "Active Browser Multi-Track Video Project or Legacy v1 Project JSON File",
+    "targetFormat": "Validated, Sanitized Schema v2 Project Backup JSON Envelope (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+    "routeType": "guides",
+    "slug": "apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+    "title": "Apply Ken Burns Zoom & Motion Path Presets in Browser Editor | ClipSafe",
+    "description": "Animate stills, B-roll, and talking-head clips in one click using curated Ken Burns Zoom In/Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, and Cinema Fade Pop motion path presets—100% locally with zero uploads.",
+    "h1": "Apply Ken Burns Zoom and Motion Path Presets Privately in Your Browser Editor",
+    "subtitle": "Generate smooth, duration-aware scale, position, and opacity keyframes with 1-click Pro-NLE motion path presets inside ClipSafe's lazy Keyframe Graph panel.",
+    "sourceFormat": "Static Photo, B-Roll Video Clip, or Talking-Head Shot on Timeline",
+    "targetFormat": "Keyframed Clip With Smooth Eased Scale, Position & Opacity Motion Path (Zero Uploads)"
+  },
+  {
+    "path": "/guides/style-caption-color-and-font-size-for-accessible-video-subtitles-browser",
+    "routeType": "guides",
+    "slug": "style-caption-color-and-font-size-for-accessible-video-subtitles-browser",
+    "title": "Style Caption Color & Font Size for Accessible Video Subtitles | ClipSafe",
+    "description": "Apply WCAG-friendly burned-in subtitle colors and readable font sizes in one click with Caption Color and Caption Size presets (Classic White, Cinema Yellow, Neon Cyan, Shorts Impact, Broadcast 1080p)—100% locally with zero uploads.",
+    "h1": "Style Caption Color and Font Size for Accessible Video Subtitles in Your Browser",
+    "subtitle": "Pick high-contrast subtitle colors and platform-tested font sizes with 1-click FFmpeg.wasm presets—keeping captions crisp on mobile Shorts, YouTube, and broadcast displays.",
+    "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing High-Contrast Burned-In Captions",
+    "targetFormat": "MP4 Video With Accessible Subtitle Color & Platform-Tuned Font Size (Zero Uploads)"
+  },
+  {
+    "path": "/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+    "routeType": "guides",
+    "slug": "animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+    "title": "Animate Keyframe Easing Curves & Punch-In Zoom in Browser Editor | ClipSafe",
+    "description": "Create snappy YouTube punch-in hooks, smooth slide-up reveals, and custom ease-in/ease-out/hold keyframe curves directly in your browser with ClipSafe's lazy Keyframe Graph—zero uploads and single-step undo.",
+    "h1": "Animate Keyframe Easing Curves and Punch-In Zooms Privately in Your Browser",
+    "subtitle": "Combine 1-click Punch-In Hook, Slide-Up Reveal, and Cinema Fade Pop motion presets with interactive cubic-bezier easing controls in ClipSafe's browser NLE.",
+    "sourceFormat": "Talking-Head Hook, Title Graphic, or Product Demo Clip",
+    "targetFormat": "Dynamic Eased Animation With Punch-In Zoom, Reveal Motion & Custom Curves (Zero Uploads)"
   }
 ]

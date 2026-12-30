@@ -14,6 +14,7 @@ import {
 } from '@/lib/motionTracker';
 import type { ChromaKeyConfig } from '@/lib/chromaKeyEngine';
 import type { ShapeMaskConfig } from '@/lib/shapeMaskEngine';
+import type { MotionPathKeyframeSet } from '@/lib/motionPathPresets';
 import {
   SAFE_AREA_GUIDE_PRESETS,
   SAFE_AREA_GUIDE_PRESET_MAP,
@@ -355,6 +356,7 @@ export interface Clip {
     points: SpeedRampPoint[];
   };
   motionTrackKeyframes?: MotionTrackKeyframes;
+  motionPathKeyframes?: MotionPathKeyframeSet;
   chromaKey?: ChromaKeyConfig;
   shapeMask?: ShapeMaskConfig;
   smartReframeKeyframes?: SmartReframeKeyframes;

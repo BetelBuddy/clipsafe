@@ -1,0 +1,73 @@
+{
+  "path": "/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+  "routeType": "guides",
+  "slug": "animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Keyframe Easing & Punch-In Editor",
+  "secondaryCtaPath": "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+  "secondaryCtaLabel": "Read Motion Path Presets Guide",
+  "title": "Animate Keyframe Easing Curves & Punch-In Zoom in Browser Editor | ClipSafe",
+  "description": "Create snappy YouTube punch-in hooks, smooth slide-up reveals, and custom ease-in/ease-out/hold keyframe curves directly in your browser with ClipSafe's lazy Keyframe Graph—zero uploads and single-step undo.",
+  "h1": "Animate Keyframe Easing Curves and Punch-In Zooms Privately in Your Browser",
+  "subtitle": "Combine 1-click Punch-In Hook, Slide-Up Reveal, and Cinema Fade Pop motion presets with interactive cubic-bezier easing controls in ClipSafe's browser NLE.",
+  "directAnswer": "In ClipSafe's Pro-NLE Editor (/editor), select a talking-head or title clip, open the Keyframe Graph panel, and apply Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop in one click—or place custom keyframes at the playhead and switch between Linear, Ease In, Ease Out, Ease In-Out, and Hold easing modes. Every edit is evaluated locally with exact cubic-bezier math and supports single-step undo.",
+  "sourceFormat": "Talking-Head Hook, Title Graphic, or Product Demo Clip",
+  "targetFormat": "Dynamic Eased Animation With Punch-In Zoom, Reveal Motion & Custom Curves (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Opening Hook Engagement",
+      "from": "Static talking-head intros or jarring jump cuts without eased acceleration",
+      "to": "1-click Punch-In Hook preset that punches smoothly to 1.22x with ease-out and settles naturally to 1.06x"
+    },
+    {
+      "aspect": "Easing Curve Control",
+      "from": "Linear-only browser editors with robotic starts and stops",
+      "to": "Full Linear, Ease In, Ease Out, Ease In-Out, Hold, and Cubic-Bezier curve evaluation with live SVG graph preview"
+    },
+    {
+      "aspect": "Short-Clip Safety",
+      "from": "Preset keyframes spilling past clip duration on quick 0.5-second cuts",
+      "to": "Automatic proportional timestamp clamping so every keyframe stays inside [0, clipDurationSec]"
+    }
+  ],
+  "pitfalls": [
+    "Use Ease Out for entrances (Slide-Up Reveal, Punch-In Hook) so motion feels energetic at the start and lands gently without snapping.",
+    "Use Hold easing when you want crisp beat-synced jump cuts in scale or position rather than gradual interpolation.",
+    "Keep locked background music or A-roll tracks locked while applying motion presets to B-roll overlays so accidental edits are impossible."
+  ],
+  "howTo": [
+    {
+      "name": "Select your hook or overlay clip",
+      "text": "Click the target clip in ClipSafe Editor (/editor) and open the lazy-loaded Keyframe Graph panel."
+    },
+    {
+      "name": "Apply Punch-In Hook or Slide-Up Reveal",
+      "text": "Choose Punch-In, Slide Up, or Fade Pop in the Motion Path Presets bar and click Apply Motion Preset to populate all four animation tracks at once."
+    },
+    {
+      "name": "Refine easing curves on individual tracks",
+      "text": "Switch between Scale, Pos X, Pos Y, and Opacity, click any keyframe dot on the SVG graph, and toggle Linear, Ease In, Ease Out, Ease In-Out, or Hold."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Punch-In Hook handle very short clips under 1 second?",
+      "answer": "ClipSafe proportionally clamps all intermediate keyframe timestamps inside [0, clipDurationSec] so even 0.3s clips get clean, finite, in-bounds motion curves."
+    },
+    {
+      "question": "What easing modes are supported in ClipSafe's Keyframe Graph?",
+      "answer": "ClipSafe supports Linear, Ease In, Ease Out, Ease In-Out, Hold (step), and custom Cubic-Bezier curves solved via Newton-Raphson with bisection fallback."
+    },
+    {
+      "question": "Does animating keyframes require an account or cloud rendering?",
+      "answer": "No. Keyframe evaluation, preset generation, preview compositing, and export all run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor",
+    "/guides/animate-cubic-bezier-keyframes-browser-video-editor-no-upload",
+    "/guides/backup-and-migrate-video-project-json-in-browser-privately"
+  ]
+}

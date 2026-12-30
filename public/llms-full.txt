@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 488 static SEO/AEO routes (203 tools across 15 categories + 276 local workflow guides)
+Prerendered Coverage: 492 static SEO/AEO routes (203 tools across 15 categories + 280 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1238,6 +1238,22 @@ Open ClipSafe's standalone Caption Box (/app/caption-box) or Caption Position (/
 ### Export Broadcast-Ready Video With Preflight and Loudness Checks Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser
 Before rendering in ClipSafe's Pro-NLE Editor (/editor), open Export Project to review the automated Project Health Preflight checklist (offline media, empty tracks, out-of-range clips), verify audio loudness compliance (-14 LUFS YouTube, -16 LUFS Podcasts, or -23 LUFS EBU R128 broadcast), choose a curated delivery preset or multi-format batch render queue, and export your master locally with zero uploads.
+
+### Backup and Migrate Video Project JSON Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/backup-and-migrate-video-project-json-in-browser-privately
+Open Export Project inside ClipSafe's Pro-NLE Editor (/editor) and use the Project Backup JSON section to download a deterministic, sanitized v2 .json backup envelope (tracks, clips, markers, and project summary with zero blob URLs). To restore or upgrade an older backup, paste or load the JSON into Validate & Migrate JSON—ClipSafe enforces a 10 MiB cap, blocks prototype-pollution keys, auto-migrates legacy v1 payloads to schemaVersion 2, and restores your timeline in one undoable step.
+
+### Apply Ken Burns Zoom and Motion Path Presets Privately in Your Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/apply-ken-burns-zoom-and-motion-path-presets-browser-editor
+Select any unlocked clip on ClipSafe's Pro-NLE timeline (/editor), open the Keyframe Graph panel, choose one of six curated Motion Path Presets (Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop), and click Apply Motion Preset. ClipSafe generates normalized, duration-clamped scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot while keeping locked tracks protected.
+
+### Style Caption Color and Font Size for Accessible Video Subtitles in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-color-and-font-size-for-accessible-video-subtitles-browser
+Open ClipSafe's Caption Color (/app/caption-color) or Caption Size (/app/caption-size) standalone tools, drop your local video and subtitle text, and choose a curated 1-click preset—such as Classic White, Cinema Yellow, Neon Cyan, or Warm Amber for color, and Compact 1080p, Standard YouTube, Shorts Impact, or Large Accessibility for size. Both tools show a live accessible status readout and render burned-in subtitles 100% locally via FFmpeg.wasm with zero uploads.
+
+### Animate Keyframe Easing Curves and Punch-In Zooms Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor
+In ClipSafe's Pro-NLE Editor (/editor), select a talking-head or title clip, open the Keyframe Graph panel, and apply Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop in one click—or place custom keyframes at the playhead and switch between Linear, Ease In, Ease Out, Ease In-Out, and Hold easing modes. Every edit is evaluated locally with exact cubic-bezier math and supports single-step undo.
 
 ## Complete Tool Catalog (203 Tools)
 

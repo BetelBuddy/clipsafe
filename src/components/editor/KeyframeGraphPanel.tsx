@@ -9,7 +9,15 @@ import {
   type KeyframeGraphProperty,
   type KeyframePoint,
 } from '@/lib/keyframeCurves';
-import { useEditorStore } from '@/stores/editorStore';
+import {
+  DEFAULT_MOTION_PATH_PRESET_ID,
+  MOTION_PATH_PRESETS,
+  generateMotionPathKeyframes,
+  getMotionPathPreset,
+  summarizeMotionPathPreset,
+  type MotionPathPresetId,
+} from '@/lib/motionPathPresets';
+import { DEFAULT_CLIP_TRANSFORM, useEditorStore } from '@/stores/editorStore';
 import { useKeyframeStore, type EasingType } from '@/stores/keyframeStore';
 import { cn } from '@/lib/utils';
 
@@ -63,6 +71,10 @@ export function KeyframeGraphPanel({
   const [property, setProperty] = useState<KeyframeGraphProperty>(initialProperty);
   const [activeEasing, setActiveEasing] = useState<Exclude<EasingPreset, 'cubic-bezier'>>('ease-in-out');
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
+  const [selectedMotionPresetId, setSelectedMotionPresetId] = useState<MotionPathPresetId>(
+    DEFAULT_MOTION_PATH_PRESET_ID,
+  );
+  const [motionPathFeedback, setMotionPathFeedback] = useState<string | null>(null);
   const [localPoints, setLocalPoints] = useState<KeyframePoint[]>(() =>
     initialKeyframes ? [...initialKeyframes] : [],
   );
@@ -72,11 +84,17 @@ export function KeyframeGraphPanel({
   const storeSelectedClipId = useEditorStore((s) => s.selection[0] ?? null);
   const storeDuration = useEditorStore((s) => s.duration);
   const storePlayhead = useEditorStore((s) => s.playhead);
+  const storeClipDuration = useEditorStore((s) => {
+    const id = propClipId !== undefined ? propClipId : (s.selection[0] ?? null);
+    if (!id) return null;
+    return new Map(Object.entries(s.clips)).get(id)?.duration ?? null;
+  });
 
   const storeKeyframes = useKeyframeStore((s) => s.keyframes);
   const addStoreKeyframe = useKeyframeStore((s) => s.addKeyframe);
   const updateStoreKeyframe = useKeyframeStore((s) => s.updateKeyframe);
   const removeStoreKeyframe = useKeyframeStore((s) => s.removeKeyframe);
+  const removeClipKeyframes = useKeyframeStore((s) => s.removeClipKeyframes);
 
   const isStandalone = initialKeyframes !== undefined;
   const activeClipId = propClipId !== undefined ? propClipId : storeSelectedClipId;
@@ -241,6 +259,107 @@ export function KeyframeGraphPanel({
   const activePoint = keyframes.find((k) => k.id === effectiveSelectedId) ?? null;
   const displayedEasing = activePoint?.easing ?? activeEasing;
   const canEditKeyframes = isStandalone || Boolean(activeClipId);
+
+  const effectivePresetDuration = useMemo(() => {
+    if (storeClipDuration !== null && Number.isFinite(storeClipDuration) && storeClipDuration > 0) {
+      return storeClipDuration;
+    }
+    if (propDurationSec !== undefined && Number.isFinite(propDurationSec) && propDurationSec > 0) {
+      return propDurationSec;
+    }
+    return storeDuration > 0 ? storeDuration : 0;
+  }, [propDurationSec, storeClipDuration, storeDuration]);
+
+  const motionPresetSummary = useMemo(
+    () => summarizeMotionPathPreset(selectedMotionPresetId, effectivePresetDuration),
+    [effectivePresetDuration, selectedMotionPresetId],
+  );
+
+  const handleSelectMotionPreset = (presetId: MotionPathPresetId) => {
+    setSelectedMotionPresetId(presetId);
+    setMotionPathFeedback(null);
+  };
+
+  const handleApplyMotionPreset = () => {
+    if (isStandalone || !activeClipId) {
+      setMotionPathFeedback('Select an unlocked clip to apply a motion path preset.');
+      return;
+    }
+
+    const state = useEditorStore.getState();
+    const clipsMap = new Map(Object.entries(state.clips));
+    const clip = clipsMap.get(activeClipId);
+    if (!clip) {
+      setMotionPathFeedback('Selected clip was not found.');
+      return;
+    }
+
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      const lockedMsg = `Track "${track.label}" is locked — unlock track to apply motion preset.`;
+      setMotionPathFeedback(lockedMsg);
+      useEditorStore.setState({ liveAnnouncement: lockedMsg });
+      return;
+    }
+
+    const preset = getMotionPathPreset(selectedMotionPresetId);
+    const generated = generateMotionPathKeyframes(preset.id, clip.duration);
+    if (generated.totalKeyframes === 0) {
+      const emptyMsg = `Clip "${clip.label || clip.id}" duration must be greater than 0s.`;
+      setMotionPathFeedback(emptyMsg);
+      useEditorStore.setState({ liveAnnouncement: emptyMsg });
+      return;
+    }
+
+    // Record a single undoable history snapshot before mutating the clip
+    state.pushHistory(`Apply ${preset.label} motion preset`);
+
+    const baseTransform = clip.transform ?? DEFAULT_CLIP_TRANSFORM;
+    const updatedClip = {
+      ...clip,
+      motionPathKeyframes: generated,
+      transform: {
+        ...baseTransform,
+        scale: generated.scale[0]?.value ?? baseTransform.scale,
+        x: generated.positionX[0]?.value ?? baseTransform.x,
+        y: generated.positionY[0]?.value ?? baseTransform.y,
+      },
+      opacity: generated.opacity[0]?.value ?? clip.opacity,
+    };
+
+    clipsMap.set(activeClipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    // Sync generated keyframes into keyframeStore for immediate curve visualization
+    removeClipKeyframes(activeClipId);
+    const clipStart = Number.isFinite(clip.startOnTimeline) ? Math.max(0, clip.startOnTimeline) : 0;
+    const trackEntries: ReadonlyArray<readonly [KeyframeGraphProperty, typeof generated.scale]> = [
+      ['scale', generated.scale],
+      ['positionX', generated.positionX],
+      ['positionY', generated.positionY],
+      ['opacity', generated.opacity],
+    ];
+    for (const [propName, kfs] of trackEntries) {
+      for (let i = 0; i < kfs.length; i += 1) {
+        const kf = kfs[i];
+        addStoreKeyframe({
+          clipId: activeClipId,
+          property: propName,
+          time: Number((clipStart + kf.time).toFixed(3)),
+          value: kf.value,
+          easing: toStoreEasing(kf.easing),
+        });
+      }
+    }
+
+    const appliedMsg = `Applied ${preset.label} (${generated.totalKeyframes} kfs) to ${clip.label || 'clip'}`;
+    useEditorStore.setState({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: appliedMsg,
+    });
+    setMotionPathFeedback(appliedMsg);
+  };
 
   return (
     <section
@@ -416,6 +535,61 @@ export function KeyframeGraphPanel({
           {propertyMeta.label}: {currentValue.toFixed(2)}
           {propertyMeta.unit} · {keyframes.length} {keyframes.length === 1 ? 'kf' : 'kfs'} ·{' '}
           {displayedEasing} · t={playhead.toFixed(2)}s
+        </div>
+      </div>
+
+      <div
+        data-testid="motion-path-presets-panel"
+        aria-label="Motion Path Presets"
+        className="flex flex-col gap-1.5 border-t border-border/70 pt-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Motion path presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            {MOTION_PATH_PRESETS.map((preset) => {
+              const pressed = selectedMotionPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`motion-preset-${preset.id}`}
+                  aria-pressed={pressed}
+                  title={preset.description}
+                  onClick={() => handleSelectMotionPreset(preset.id)}
+                  className={cn(
+                    'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="apply-motion-preset-button"
+            disabled={isStandalone || !activeClipId}
+            onClick={handleApplyMotionPreset}
+            className="h-6 px-2.5 rounded border border-primary/50 bg-primary/15 text-3xs font-medium text-primary hover:bg-primary/25 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Apply Motion Preset
+          </button>
+        </div>
+
+        <div
+          role={isStandalone ? undefined : 'status'}
+          aria-live={isStandalone ? undefined : 'polite'}
+          data-testid="motion-path-status"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {motionPathFeedback ?? motionPresetSummary}
         </div>
       </div>
     </section>

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/style-caption-color-and-font-size-for-accessible-video-subtitles-browser",
+  "routeType": "guides",
+  "slug": "style-caption-color-and-font-size-for-accessible-video-subtitles-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-color",
+  "ctaLabel": "Open Caption Color & Size Tools",
+  "secondaryCtaPath": "/guides/style-caption-background-box-and-safe-subtitle-position-browser",
+  "secondaryCtaLabel": "Read Caption Box & Safe Position Guide",
+  "title": "Style Caption Color & Font Size for Accessible Video Subtitles | ClipSafe",
+  "description": "Apply WCAG-friendly burned-in subtitle colors and readable font sizes in one click with Caption Color and Caption Size presets (Classic White, Cinema Yellow, Neon Cyan, Shorts Impact, Broadcast 1080p)—100% locally with zero uploads.",
+  "h1": "Style Caption Color and Font Size for Accessible Video Subtitles in Your Browser",
+  "subtitle": "Pick high-contrast subtitle colors and platform-tested font sizes with 1-click FFmpeg.wasm presets—keeping captions crisp on mobile Shorts, YouTube, and broadcast displays.",
+  "directAnswer": "Open ClipSafe's Caption Color (/app/caption-color) or Caption Size (/app/caption-size) standalone tools, drop your local video and subtitle text, and choose a curated 1-click preset—such as Classic White, Cinema Yellow, Neon Cyan, or Warm Amber for color, and Compact 1080p, Standard YouTube, Shorts Impact, or Large Accessibility for size. Both tools show a live accessible status readout and render burned-in subtitles 100% locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing High-Contrast Burned-In Captions",
+  "targetFormat": "MP4 Video With Accessible Subtitle Color & Platform-Tuned Font Size (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Color Contrast & Legibility",
+      "from": "Guessing hex codes that blend into bright skies or low-light scenes on phone screens",
+      "to": "4 curated high-contrast Caption Color presets (Classic White, Cinema Yellow, Neon Cyan, Warm Amber) with crisp stroke separation"
+    },
+    {
+      "aspect": "Font Size Scaling Across Platforms",
+      "from": "Tiny unreadable captions on 9:16 mobile feeds or oversized text wrapping off-screen",
+      "to": "4 curated Caption Size presets tuned for 1080p desktop, YouTube, vertical Shorts/Reels, and large-print accessibility"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading unreleased videos to cloud caption stylers with watermarks or paywalls",
+      "to": "100% in-browser FFmpeg.wasm rendering with zero uploads, zero watermarks, and instant live status feedback"
+    }
+  ],
+  "pitfalls": [
+    "Pair bright yellow or white caption text with an outline or semi-transparent background box when footage switches rapidly between dark and sunlit frames.",
+    "Avoid tiny sub-24px subtitle fonts on 9:16 vertical videos—choose the Shorts Impact or Large Accessibility preset for comfortable mobile reading.",
+    "Keep burned-in captions concise (1–2 lines) so larger accessibility font sizes never overlap the subject's face."
+  ],
+  "howTo": [
+    {
+      "name": "Load your local video into Caption Color or Caption Size",
+      "text": "Open /app/caption-color or /app/caption-size in ClipSafe and select your MP4, MOV, WebM, or MKV file locally."
+    },
+    {
+      "name": "Pick a curated 1-click preset",
+      "text": "Click a preset button (such as Cinema Yellow or Large Accessibility) and check the live status readout confirming your exact color or pixel size."
+    },
+    {
+      "name": "Render and download privately",
+      "text": "Run local FFmpeg.wasm encoding and download your subtitled MP4 with zero server uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which subtitle colors have the best contrast over mixed video footage?",
+      "answer": "Classic White and Cinema Yellow paired with a dark outline or drop shadow offer reliable WCAG-friendly legibility across both bright and dark scenes."
+    },
+    {
+      "question": "Can I chain Caption Color, Caption Size, and Caption Box tools together?",
+      "answer": "Yes. ClipSafe's one-click Continue in Tool handoff lets you pass your rendered output directly to another standalone tool without re-uploading."
+    },
+    {
+      "question": "Does ClipSafe upload my video or subtitle text when styling captions?",
+      "answer": "No. All FFmpeg.wasm caption rendering runs 100% locally in your browser memory."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-color",
+    "/app/caption-size",
+    "/guides/style-caption-background-box-and-safe-subtitle-position-browser",
+    "/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser"
+  ]
+}
