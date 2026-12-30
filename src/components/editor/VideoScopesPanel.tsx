@@ -93,6 +93,15 @@ import {
   type FilmPrintEmulationConfig,
   type FilmPrintPresetId,
 } from '@/lib/filmPrintEmulationEngine';
+import {
+  VINTAGE_STYLIZER_PRESETS,
+  createBypassVintageStylizerConfig,
+  getVintageStylizerPresetById,
+  normalizeVintageStylizerConfig,
+  summarizeVintageStylizerConfig,
+  type VintageStylizerConfig,
+  type VintageStylizerPresetId,
+} from '@/lib/vintageFilmCrtEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -120,6 +129,8 @@ export interface VideoScopesPanelProps {
   onColorCurvesChange?: (config: ColorCurvesConfig, summary: ColorCurvesSummary) => void;
   /** Optional callback fired when Film Print 2383 & Split-Tone settings change. */
   onFilmPrintChange?: (config: FilmPrintEmulationConfig, summary: string) => void;
+  /** Optional callback fired when Film Scratches, Dust & CRT Stylizer settings change. */
+  onVintageStylizerChange?: (config: VintageStylizerConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -221,6 +232,7 @@ export function VideoScopesPanel({
   onFilmGateWeaveChange,
   onColorCurvesChange,
   onFilmPrintChange,
+  onVintageStylizerChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -268,6 +280,12 @@ export function VideoScopesPanel({
   const [filmPrintConfig, setFilmPrintConfig] = useState<FilmPrintEmulationConfig>(() =>
     createBypassFilmPrintConfig(),
   );
+  const [vintageStylizerExpanded, setVintageStylizerExpanded] = useState(true);
+  const [activeVintageStylizerPresetId, setActiveVintageStylizerPresetId] =
+    useState<VintageStylizerPresetId | null>(null);
+  const [vintageStylizerConfig, setVintageStylizerConfig] = useState<VintageStylizerConfig>(() =>
+    createBypassVintageStylizerConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -301,6 +319,10 @@ export function VideoScopesPanel({
   const filmPrintSummary = useMemo(
     () => summarizeFilmPrintConfig(filmPrintConfig),
     [filmPrintConfig],
+  );
+  const vintageStylizerSummary = useMemo(
+    () => summarizeVintageStylizerConfig(vintageStylizerConfig),
+    [vintageStylizerConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -447,6 +469,26 @@ export function VideoScopesPanel({
 
   const handleResetFilmPrint = () => {
     commitFilmPrintConfig(createBypassFilmPrintConfig(), null);
+  };
+
+  const commitVintageStylizerConfig = (
+    nextConfig: VintageStylizerConfig,
+    presetId: VintageStylizerPresetId | null,
+  ) => {
+    const normalized = normalizeVintageStylizerConfig(nextConfig);
+    setVintageStylizerConfig(normalized);
+    setActiveVintageStylizerPresetId(presetId);
+    onVintageStylizerChange?.(normalized, summarizeVintageStylizerConfig(normalized));
+  };
+
+  const handleSelectVintageStylizerPreset = (presetId: VintageStylizerPresetId) => {
+    const preset = getVintageStylizerPresetById(presetId);
+    if (!preset) return;
+    commitVintageStylizerConfig(preset.config, preset.id);
+  };
+
+  const handleResetVintageStylizer = () => {
+    commitVintageStylizerConfig(createBypassVintageStylizerConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -2052,6 +2094,220 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {filmPrintSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="vintage-film-crt-panel"
+        aria-label="Film Scratches, Dust and CRT Stylizer"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="vintage-film-crt-collapse-toggle"
+            aria-expanded={vintageStylizerExpanded}
+            onClick={() => setVintageStylizerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {vintageStylizerExpanded ? '▾' : '▸'} Film Scratches, Dust &amp; CRT Stylizer
+          </button>
+
+          <button
+            type="button"
+            data-testid="vintage-film-crt-reset"
+            aria-label="Bypass Film Scratches, Dust and CRT Stylizer"
+            onClick={handleResetVintageStylizer}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {vintageStylizerExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Film Scratches, Dust and CRT Stylizer presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {VINTAGE_STYLIZER_PRESETS.map((preset) => {
+                const active = activeVintageStylizerPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`vintage-film-crt-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVintageStylizerPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Scratches</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.scratchDensity * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Scratches (%)"
+                  data-testid="vintage-scratches-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.scratchDensity * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      nextVal > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        scratchDensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Dust</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.dustAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Dust (%)"
+                  data-testid="vintage-dust-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.dustAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        dustAmount: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>CRT Scanlines</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.scanlineIntensity * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="CRT Scanlines (%)"
+                  data-testid="vintage-scanlines-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.scanlineIntensity * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.phosphorMaskStrength > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        scanlineIntensity: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Phosphor Grille</span>
+                  <span className="font-mono">
+                    {Math.round(vintageStylizerConfig.phosphorMaskStrength * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Phosphor Grille (%)"
+                  data-testid="vintage-phosphor-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(vintageStylizerConfig.phosphorMaskStrength * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      vintageStylizerConfig.scratchDensity > 0 ||
+                      vintageStylizerConfig.dustAmount > 0 ||
+                      vintageStylizerConfig.scanlineIntensity > 0 ||
+                      nextVal > 0 ||
+                      vintageStylizerConfig.crtCurvatureVignette > 0;
+                    commitVintageStylizerConfig(
+                      {
+                        ...vintageStylizerConfig,
+                        enabled: hasAny,
+                        phosphorMaskStrength: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="vintage-film-crt-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {vintageStylizerSummary}
             </p>
           </div>
         )}
