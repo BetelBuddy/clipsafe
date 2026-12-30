@@ -102,6 +102,14 @@ import {
   type VintageStylizerConfig,
   type VintageStylizerPresetId,
 } from '@/lib/vintageFilmCrtEngine';
+import {
+  GLITCH_VHS_PRESETS,
+  createBypassGlitchVhsConfig,
+  getGlitchVhsPresetById,
+  normalizeGlitchVhsConfig,
+  summarizeGlitchVhsConfig,
+  type GlitchVhsFxConfig,
+} from '@/lib/glitchVhsFxEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -131,6 +139,8 @@ export interface VideoScopesPanelProps {
   onFilmPrintChange?: (config: FilmPrintEmulationConfig, summary: string) => void;
   /** Optional callback fired when Film Scratches, Dust & CRT Stylizer settings change. */
   onVintageStylizerChange?: (config: VintageStylizerConfig, summary: string) => void;
+  /** Optional callback fired when Glitch, RGB Split & VHS Tracking FX settings change. */
+  onGlitchVhsFxChange?: (config: GlitchVhsFxConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -233,6 +243,7 @@ export function VideoScopesPanel({
   onColorCurvesChange,
   onFilmPrintChange,
   onVintageStylizerChange,
+  onGlitchVhsFxChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -286,6 +297,11 @@ export function VideoScopesPanel({
   const [vintageStylizerConfig, setVintageStylizerConfig] = useState<VintageStylizerConfig>(() =>
     createBypassVintageStylizerConfig(),
   );
+  const [glitchVhsExpanded, setGlitchVhsExpanded] = useState(true);
+  const [activeGlitchVhsPresetId, setActiveGlitchVhsPresetId] = useState<string | null>(null);
+  const [glitchVhsConfig, setGlitchVhsConfig] = useState<GlitchVhsFxConfig>(() =>
+    createBypassGlitchVhsConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -323,6 +339,10 @@ export function VideoScopesPanel({
   const vintageStylizerSummary = useMemo(
     () => summarizeVintageStylizerConfig(vintageStylizerConfig),
     [vintageStylizerConfig],
+  );
+  const glitchVhsSummary = useMemo(
+    () => summarizeGlitchVhsConfig(glitchVhsConfig),
+    [glitchVhsConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -489,6 +509,22 @@ export function VideoScopesPanel({
 
   const handleResetVintageStylizer = () => {
     commitVintageStylizerConfig(createBypassVintageStylizerConfig(), null);
+  };
+
+  const commitGlitchVhsConfig = (nextConfig: Partial<GlitchVhsFxConfig>, presetId: string | null) => {
+    const normalized = normalizeGlitchVhsConfig(nextConfig);
+    setGlitchVhsConfig(normalized);
+    setActiveGlitchVhsPresetId(presetId);
+    onGlitchVhsFxChange?.(normalized, summarizeGlitchVhsConfig(normalized));
+  };
+
+  const handleSelectGlitchVhsPreset = (presetId: string) => {
+    const preset = getGlitchVhsPresetById(presetId);
+    commitGlitchVhsConfig(preset.config, preset.id);
+  };
+
+  const handleResetGlitchVhs = () => {
+    commitGlitchVhsConfig(createBypassGlitchVhsConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -2308,6 +2344,230 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {vintageStylizerSummary}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="glitch-vhs-fx-panel"
+        aria-label="Glitch, RGB Split and VHS Tracking FX"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="glitch-vhs-fx-collapse-toggle"
+            aria-expanded={glitchVhsExpanded}
+            onClick={() => setGlitchVhsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {glitchVhsExpanded ? '▾' : '▸'} Glitch, RGB Split &amp; VHS Tracking FX
+          </button>
+
+          <button
+            type="button"
+            data-testid="glitch-vhs-fx-reset"
+            aria-label="Bypass Glitch, RGB Split and VHS Tracking FX"
+            onClick={handleResetGlitchVhs}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {glitchVhsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Glitch, RGB Split and VHS Tracking FX presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {GLITCH_VHS_PRESETS.map((preset) => {
+                const active = activeGlitchVhsPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`glitch-vhs-fx-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectGlitchVhsPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>RGB Split (px)</span>
+                  <span className="font-mono">{Math.round(glitchVhsConfig.rgbSplitPx)}px</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="RGB Split (px)"
+                  data-testid="glitch-rgb-split-slider"
+                  min={0}
+                  max={32}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.rgbSplitPx)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value);
+                    const hasAny =
+                      nextVal > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        rgbSplitPx: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Block Slice (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.blockSliceAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Block Slice (%)"
+                  data-testid="glitch-block-slice-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.blockSliceAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const nextDisp =
+                      nextVal > 0 && glitchVhsConfig.sliceDisplacementPx === 0
+                        ? 16
+                        : glitchVhsConfig.sliceDisplacementPx;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (nextVal > 0 && nextDisp > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        blockSliceAmount: nextVal,
+                        sliceDisplacementPx: nextDisp,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>VHS Tracking (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.vhsTrackingError * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="VHS Tracking (%)"
+                  data-testid="glitch-vhs-tracking-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.vhsTrackingError * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      nextVal > 0 ||
+                      glitchVhsConfig.vhsNoiseAmount > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        vhsTrackingError: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Noise (%)</span>
+                  <span className="font-mono">
+                    {Math.round(glitchVhsConfig.vhsNoiseAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Tape Noise (%)"
+                  data-testid="glitch-vhs-noise-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(glitchVhsConfig.vhsNoiseAmount * 100)}
+                  onChange={(e) => {
+                    const nextVal = Number(e.target.value) / 100;
+                    const hasAny =
+                      glitchVhsConfig.rgbSplitPx > 0 ||
+                      (glitchVhsConfig.blockSliceAmount > 0 &&
+                        glitchVhsConfig.sliceDisplacementPx > 0) ||
+                      glitchVhsConfig.vhsTrackingError > 0 ||
+                      nextVal > 0 ||
+                      glitchVhsConfig.jitterPx > 0;
+                    commitGlitchVhsConfig(
+                      {
+                        ...glitchVhsConfig,
+                        enabled: hasAny,
+                        presetId: hasAny ? 'custom' : 'bypass',
+                        vhsNoiseAmount: nextVal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="glitch-vhs-fx-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {glitchVhsSummary}
             </p>
           </div>
         )}
