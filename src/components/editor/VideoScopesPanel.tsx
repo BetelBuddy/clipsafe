@@ -161,6 +161,15 @@ import {
   type FilmGrainTextureConfig,
   type FilmGrainTexturePresetId,
 } from '@/lib/filmGrainTextureEngine';
+import {
+  LENS_DISTORTION_VIGNETTE_PRESETS,
+  createBypassLensDistortionVignetteConfig,
+  getLensDistortionVignettePresetById,
+  normalizeLensDistortionVignetteConfig,
+  summarizeLensDistortionVignetteConfig,
+  type LensDistortionPresetId,
+  type LensDistortionVignetteConfig,
+} from '@/lib/lensDistortionVignetteEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -202,6 +211,11 @@ export interface VideoScopesPanelProps {
   onFilmHalationBloomChange?: (config: FilmHalationBloomConfig, summary: string) => void;
   /** Optional callback fired when Film Grain, 35mm Dust/Gate Weave & Organic Texture settings change. */
   onFilmGrainTextureChange?: (config: FilmGrainTextureConfig, summary: string) => void;
+  /** Optional callback fired when Video Chromatic Dispersion, Lens Distortion & Anamorphic Vignette settings change. */
+  onLensDistortionVignetteChange?: (
+    config: LensDistortionVignetteConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -310,6 +324,7 @@ export function VideoScopesPanel({
   onBroadcastLegalizerChange,
   onFilmHalationBloomChange,
   onFilmGrainTextureChange,
+  onLensDistortionVignetteChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -397,6 +412,11 @@ export function VideoScopesPanel({
   const [filmGrainTextureConfig, setFilmGrainTextureConfig] = useState<FilmGrainTextureConfig>(
     () => createBypassFilmGrainTextureConfig(),
   );
+  const [lensDistortionVignetteExpanded, setLensDistortionVignetteExpanded] = useState(true);
+  const [activeLensDistortionVignettePresetId, setActiveLensDistortionVignettePresetId] =
+    useState<LensDistortionPresetId | null>(null);
+  const [lensDistortionVignetteConfig, setLensDistortionVignetteConfig] =
+    useState<LensDistortionVignetteConfig>(() => createBypassLensDistortionVignetteConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -458,6 +478,10 @@ export function VideoScopesPanel({
   const filmGrainTextureSummary = useMemo(
     () => summarizeFilmGrainTextureConfig(filmGrainTextureConfig),
     [filmGrainTextureConfig],
+  );
+  const lensDistortionVignetteSummary = useMemo(
+    () => summarizeLensDistortionVignetteConfig(lensDistortionVignetteConfig),
+    [lensDistortionVignetteConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -735,6 +759,28 @@ export function VideoScopesPanel({
 
   const handleResetFilmGrainTexture = () => {
     commitFilmGrainTextureConfig(createBypassFilmGrainTextureConfig(), null);
+  };
+
+  const commitLensDistortionVignetteConfig = (
+    nextConfig: Partial<LensDistortionVignetteConfig>,
+    presetId: LensDistortionPresetId | null,
+  ) => {
+    const normalized = normalizeLensDistortionVignetteConfig(nextConfig);
+    setLensDistortionVignetteConfig(normalized);
+    setActiveLensDistortionVignettePresetId(presetId);
+    onLensDistortionVignetteChange?.(
+      normalized,
+      summarizeLensDistortionVignetteConfig(normalized),
+    );
+  };
+
+  const handleSelectLensDistortionVignettePreset = (presetId: LensDistortionPresetId) => {
+    const preset = getLensDistortionVignettePresetById(presetId);
+    commitLensDistortionVignetteConfig(preset.config, preset.id);
+  };
+
+  const handleResetLensDistortionVignette = () => {
+    commitLensDistortionVignetteConfig(createBypassLensDistortionVignetteConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -3831,6 +3877,238 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {filmGrainTextureSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="lens-distortion-vignette-panel"
+        aria-label="Lens Distortion and Vignette"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="lens-distortion-vignette-collapse-toggle"
+            aria-expanded={lensDistortionVignetteExpanded}
+            onClick={() => setLensDistortionVignetteExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {lensDistortionVignetteExpanded ? '▾' : '▸'} Lens Distortion &amp; Vignette
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="lens-distortion-vignette-reset"
+            aria-label="Bypass Lens Distortion and Vignette"
+            onClick={handleResetLensDistortionVignette}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {lensDistortionVignetteExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Lens Distortion and Vignette presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {LENS_DISTORTION_VIGNETTE_PRESETS.map((preset) => {
+                const active = activeLensDistortionVignettePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`lens-distortion-vignette-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectLensDistortionVignettePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Distortion (K1)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {lensDistortionVignetteConfig.distortionK1 > 0
+                      ? `+${lensDistortionVignetteConfig.distortionK1.toFixed(2)}`
+                      : lensDistortionVignetteConfig.distortionK1.toFixed(2)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Distortion (K1)"
+                  data-testid="lens-distortion-vignette-k1-slider"
+                  min={-0.6}
+                  max={0.6}
+                  step={0.02}
+                  value={lensDistortionVignetteConfig.distortionK1}
+                  onChange={(e) => {
+                    const nextK1 = Number(e.target.value);
+                    const hasAny =
+                      nextK1 !== 0 ||
+                      lensDistortionVignetteConfig.chromaticFringe > 0 ||
+                      lensDistortionVignetteConfig.vignetteStrength > 0 ||
+                      lensDistortionVignetteConfig.edgeScale !== 1;
+                    commitLensDistortionVignetteConfig(
+                      {
+                        ...lensDistortionVignetteConfig,
+                        enabled: hasAny,
+                        mode:
+                          nextK1 < 0
+                            ? 'pincushion-dewarp'
+                            : nextK1 > 0.25
+                              ? 'barrel-fisheye'
+                              : lensDistortionVignetteConfig.mode,
+                        distortionK1: nextK1,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Chromatic Fringe (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(lensDistortionVignetteConfig.chromaticFringe * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chromatic Fringe (%)"
+                  data-testid="lens-distortion-vignette-fringe-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(lensDistortionVignetteConfig.chromaticFringe * 100)}
+                  onChange={(e) => {
+                    const nextFringe = Number(e.target.value) / 100;
+                    const hasAny =
+                      lensDistortionVignetteConfig.distortionK1 !== 0 ||
+                      nextFringe > 0 ||
+                      lensDistortionVignetteConfig.vignetteStrength > 0 ||
+                      lensDistortionVignetteConfig.edgeScale !== 1;
+                    commitLensDistortionVignetteConfig(
+                      {
+                        ...lensDistortionVignetteConfig,
+                        enabled: hasAny,
+                        chromaticFringe: nextFringe,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Vignette (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(lensDistortionVignetteConfig.vignetteStrength * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Vignette (%)"
+                  data-testid="lens-distortion-vignette-vignette-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(lensDistortionVignetteConfig.vignetteStrength * 100)}
+                  onChange={(e) => {
+                    const nextVignette = Number(e.target.value) / 100;
+                    const hasAny =
+                      lensDistortionVignetteConfig.distortionK1 !== 0 ||
+                      lensDistortionVignetteConfig.chromaticFringe > 0 ||
+                      nextVignette > 0 ||
+                      lensDistortionVignetteConfig.edgeScale !== 1;
+                    commitLensDistortionVignetteConfig(
+                      {
+                        ...lensDistortionVignetteConfig,
+                        enabled: hasAny,
+                        vignetteStrength: nextVignette,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Edge Scale (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(lensDistortionVignetteConfig.edgeScale * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Edge Scale (%)"
+                  data-testid="lens-distortion-vignette-scale-slider"
+                  min={80}
+                  max={130}
+                  step={1}
+                  value={Math.round(lensDistortionVignetteConfig.edgeScale * 100)}
+                  onChange={(e) => {
+                    const nextScale = Number(e.target.value) / 100;
+                    const hasAny =
+                      lensDistortionVignetteConfig.distortionK1 !== 0 ||
+                      lensDistortionVignetteConfig.chromaticFringe > 0 ||
+                      lensDistortionVignetteConfig.vignetteStrength > 0 ||
+                      nextScale !== 1;
+                    commitLensDistortionVignetteConfig(
+                      {
+                        ...lensDistortionVignetteConfig,
+                        enabled: hasAny,
+                        edgeScale: nextScale,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="lens-distortion-vignette-status"
+              className="text-3xs font-mono"
+            >
+              {lensDistortionVignetteSummary}
             </Text>
           </VStack>
         )}

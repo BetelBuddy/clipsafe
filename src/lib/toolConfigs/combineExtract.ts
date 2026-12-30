@@ -125,6 +125,25 @@ const FRAME_COUNT_POSITION_LABELS: ReadonlyMap<string, string> = new Map<string,
   ['bottom-right', 'Bottom Right'],
 ]);
 
+const FRAME_EXTRACT_FORMAT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['png', 'PNG (Lossless)'],
+  ['jpg', 'JPEG (Compact)'],
+]);
+
+const FIRST_FRAME_WIDTH_LABELS: ReadonlyMap<number, string> = new Map<number, string>([
+  [0, 'Original Resolution'],
+  [1920, 'Full HD 1920px'],
+  [1280, 'HD Thumbnail 1280px'],
+  [640, 'Web Preview 640px'],
+]);
+
+const LAST_FRAME_OFFSET_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['final', 'Final Frame'],
+  ['clean', 'Clean Tail'],
+  ['pre-fade', 'Pre-Fade Safety'],
+  ['endcard', 'End-Card Capture'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -822,6 +841,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Resize Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Original Lossless PNG',
+        description: 'Capture the opening frame at full native resolution as a lossless PNG',
+        values: { format: 'png', width: 0 },
+      },
+      {
+        label: 'Full HD 1920px PNG',
+        description: 'Resize the opening frame to 1920px wide for crisp 16:9 poster frames',
+        values: { format: 'png', width: 1920 },
+      },
+      {
+        label: 'YouTube Thumbnail (1280px JPG)',
+        description: 'Compact 1280px JPEG ideal for YouTube thumbnails and video posters',
+        values: { format: 'jpg', width: 1280 },
+      },
+      {
+        label: 'Lightweight Web Preview (640px JPG)',
+        description: 'Fast-loading 640px JPEG preview image for docs, embeds, and social cards',
+        values: { format: 'jpg', width: 640 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const width = Math.round(sanitizeNumber(p.width, 0, 0, 3840));
+      const sizeLabel =
+        FIRST_FRAME_WIDTH_LABELS.get(width) ??
+        (width > 0 ? `Resize ${ensureEven(width, 64)}px` : 'Original Resolution');
+      const sourceRes =
+        width === 0 && ctx && ctx.width > 0 && ctx.height > 0 ? ` (${ctx.width}×${ctx.height})` : '';
+      return `First Frame · ${fmtLabel} · ${sizeLabel}${sourceRes}`;
+    },
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
       const width = sanitizeNumber(p.width, 0, 0, 3840);
@@ -844,6 +895,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'offset', label: 'Seek Before End', type: 'slider', defaultValue: 0.2, min: 0.05, max: 2, step: 0.05, unit: 's' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Exact Final Frame (0.05s PNG)',
+        description: 'Seek 0.05s before EOF for the crispest lossless final video frame',
+        values: { format: 'png', offset: 0.05 },
+      },
+      {
+        label: 'Clean Tail Frame (0.20s PNG)',
+        description: 'Balanced 0.20s seek before EOF to avoid black trailing pad frames',
+        values: { format: 'png', offset: 0.2 },
+      },
+      {
+        label: 'Pre-Fade Safety (0.75s JPG)',
+        description: 'Capture 0.75s before EOF as a compact JPEG before short fade-outs',
+        values: { format: 'jpg', offset: 0.75 },
+      },
+      {
+        label: 'End-Card Still (1.50s JPG)',
+        description: 'Capture 1.50s before EOF to grab end-cards, logos, or outro graphics',
+        values: { format: 'jpg', offset: 1.5 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const offset = sanitizeNumber(p.offset, 0.2, 0.05, 2);
+      const offsetKey =
+        offset <= 0.1 ? 'final' : offset <= 0.4 ? 'clean' : offset <= 1.0 ? 'pre-fade' : 'endcard';
+      const offsetLabel = LAST_FRAME_OFFSET_LABELS.get(offsetKey) ?? 'Clean Tail';
+      return `Last Frame · ${fmtLabel} · ${offsetLabel} (-${offset.toFixed(2)}s EOF)`;
+    },
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
       const offset = sanitizeNumber(p.offset, 0.2, 0.05, 2);
