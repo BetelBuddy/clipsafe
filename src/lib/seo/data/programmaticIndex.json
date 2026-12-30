@@ -3518,5 +3518,49 @@
     "subtitle": "Give clean digital footage authentic analog CRT television scanlines, phosphor aperture grille texture, and archival 16mm/Super 8 scratches and dust inside ClipSafe's Video Editor—zero uploads.",
     "sourceFormat": "Clean Digital 1080p/4K MP4, MOV, WebM, Gameplay, Documentary, or Music Video Clips",
     "targetFormat": "Vintage CRT Scanline, Phosphor Grille, or Archival Scratched 16mm/Super 8 Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-vhs-retro-glitch-effect-online-private",
+    "routeType": "guides",
+    "slug": "add-vhs-retro-glitch-effect-online-private",
+    "title": "Add VHS Retro Glitch & Chromatic Aberration Effect Online (Private) | ClipSafe",
+    "description": "Add authentic VHS tape drift, RGB chromatic aberration split, CRT scanline phosphor, and deterministic digital datamosh glitch effects to video online—100% locally in your browser with zero uploads.",
+    "h1": "Add VHS Retro Glitch & Chromatic Aberration Effects Online — 100% Privately",
+    "subtitle": "Style music videos, gaming reels, and lo-fi edits with VHS Tape Drift, RGB Chromatic Split, CRT Scanline Phosphor, and Digital Datamosh Glitch presets directly in ClipSafe's browser Video Editor—zero uploads.",
+    "sourceFormat": "Clean Digital 1080p/4K MP4, MOV, WebM, Gameplay Footage, or Music Video Clips",
+    "targetFormat": "Stylized VHS Tape Drift, RGB Chromatic Split, CRT Scanline, or Datamosh Glitch Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-motion-blur-tilt-shift-video-browser",
+    "routeType": "guides",
+    "slug": "add-motion-blur-tilt-shift-video-browser",
+    "title": "Add Motion Blur & Tilt-Shift Depth of Field to Video in Browser | ClipSafe",
+    "description": "Apply directional whip-pan motion blur, dramatic radial zoom blur, miniature tilt-shift focus bands, and cinematic portrait depth of field to video—100% locally in your browser with zero uploads.",
+    "h1": "Add Motion Blur & Tilt-Shift Depth of Field to Video Privately in Your Browser",
+    "subtitle": "Create Action Whip Pan blur, Dramatic Radial Zoom streaks, Miniature Tilt-Shift dioramas, and Cinematic Portrait DoF directly inside ClipSafe's Studio Editor or standalone tools—zero uploads.",
+    "sourceFormat": "Sharp 24/30/60 fps MP4, MOV, WebM, Drone Aerials, Action Camera, or Talking-Head Video",
+    "targetFormat": "Cinematic Motion-Blurred, Radial Zoom, or Shallow Depth-of-Field Tilt-Shift Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-split-screen-video-no-upload",
+    "routeType": "guides",
+    "slug": "create-split-screen-video-no-upload",
+    "title": "Create Split-Screen Video Online With No Upload (Free & Private) | ClipSafe",
+    "description": "Build crisp before-and-after or side-by-side split-screen comparison videos in your browser with B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, and Edge Detect presets—zero uploads and zero watermarks.",
+    "h1": "Create Split-Screen Comparison Videos Online — Zero Uploads, Zero Watermarks",
+    "subtitle": "Showcase color grades, visual filters, and side-by-side video comparisons with ClipSafe's Before / After Split Screen tool (/app/split-screen) or multi-track Studio Editor—100% locally via FFmpeg.wasm.",
+    "sourceFormat": "Single Raw MP4/MOV/WebM Clip (Before/After) or Two Separate Clips (Multi-Track Side-by-Side)",
+    "targetFormat": "Side-by-Side Split-Screen Comparison MP4/WebM With Optional Center Divider (Zero Uploads)"
+  },
+  {
+    "path": "/guides/overlay-blend-videos-offline-browser",
+    "routeType": "guides",
+    "slug": "overlay-blend-videos-offline-browser",
+    "title": "Overlay & Blend Two Videos Offline in Browser (Screen, Multiply, Overlay) | ClipSafe",
+    "description": "Composite light leaks, bokeh, film textures, or double-exposure videos offline in your browser using Screen, Multiply, Overlay, Addition, and Difference blend modes—100% private with zero uploads.",
+    "h1": "Overlay & Blend Videos Offline in Your Browser — Screen, Multiply & Overlay Modes",
+    "subtitle": "Composite atmospheric light leaks, paper grain textures, double exposures, and experimental glitch blends with ClipSafe's Overlay Blend Modes tool (/app/overlay-blend)—zero uploads, works offline.",
+    "sourceFormat": "Base MP4/MOV/WebM Video + Optional Top Blend Layer (Light Leaks, Bokeh, Smoke, Film Grain, or Second Clip)",
+    "targetFormat": "Blended Double-Exposure or Light-Leak Composited Video (Screen, Multiply, Overlay, Addition, Difference)"
   }
 ]

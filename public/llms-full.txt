@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 532 static SEO/AEO routes (203 tools across 15 categories + 320 local workflow guides)
+Prerendered Coverage: 536 static SEO/AEO routes (203 tools across 15 categories + 324 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1414,6 +1414,22 @@ Open your video or audio track in ClipSafe's Video Editor (/editor), open the la
 ### Apply Vintage CRT Scanlines, Film Scratches, and Gate Dust to Video Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser
 Open your video in ClipSafe's Video Editor (/editor), expand the lazy-loaded Video Scopes panel, and open the Film Scratches, Dust & Vintage CRT section. Pick 16mm Archival, Super 8 Home Movie, Retro CRT Monitor, or VHS Broadcast—or tune Scratches, Dust, Scanlines, and Phosphor Grille sliders—to stylize footage 100% locally in your browser.
+
+### Add VHS Retro Glitch & Chromatic Aberration Effects Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-vhs-retro-glitch-effect-online-private
+Open your clip in ClipSafe's Studio Video Editor (/editor), expand the Retro Glitch & VHS/CRT Signal section inside the lazy-loaded Video Scopes panel, and select VHS Tape Drift, RGB Chromatic Split, CRT Scanline Phosphor, or Digital Datamosh Glitch—or use the standalone Glitch tool (/app/glitch). Every pixel pass runs deterministically inside your browser with zero cloud uploads, no sign-up, and zero watermarks.
+
+### Add Motion Blur & Tilt-Shift Depth of Field to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-motion-blur-tilt-shift-video-browser
+Load your clip in ClipSafe's Studio Video Editor (/editor), open the Video Scopes panel, and expand the Motion Blur & Tilt-Shift DoF section to pick Action Whip Pan, Dramatic Radial Zoom, Miniature Tilt-Shift, or Cinematic Portrait DoF—or use the dedicated /app/motion-blur and /app/tilt-shift tools. All blur kernels and FFmpeg.wasm exports run locally in your browser with zero cloud uploads or watermarks.
+
+### Create Split-Screen Comparison Videos Online — Zero Uploads, Zero Watermarks
+URL: https://clipsafe-edit.vercel.app/guides/create-split-screen-video-no-upload
+Launch ClipSafe's Before / After Split Screen tool (/app/split-screen), drop your video, and click one of four curated presets—B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, or Edge Detect Clean—with an optional crisp white center divider and live status readout. For combining two separate video clips side-by-side, open ClipSafe's multi-track Studio Editor (/editor). Everything runs 100% locally in your browser with zero uploads.
+
+### Overlay & Blend Videos Offline in Your Browser — Screen, Multiply & Overlay Modes
+URL: https://clipsafe-edit.vercel.app/guides/overlay-blend-videos-offline-browser
+Open ClipSafe's Overlay Blend Modes tool (/app/overlay-blend), drop your base video and an optional second overlay video (such as light leaks, smoke, or bokeh), and select a curated preset—Light Leaks (Screen), Texture Darken (Multiply), Punchy Contrast (Overlay), or Psychedelic Glitch (Difference)—with adjustable Blend Opacity (10%–100%). FFmpeg.wasm composites both layers 100% locally and offline in your browser with zero uploads or watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

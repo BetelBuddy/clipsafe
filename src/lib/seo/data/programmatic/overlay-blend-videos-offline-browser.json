@@ -1,0 +1,82 @@
+{
+  "path": "/guides/overlay-blend-videos-offline-browser",
+  "routeType": "guides",
+  "slug": "overlay-blend-videos-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/overlay-blend",
+  "ctaLabel": "Open Overlay Blend Modes Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Overlay & Blend Two Videos Offline in Browser (Screen, Multiply, Overlay) | ClipSafe",
+  "description": "Composite light leaks, bokeh, film textures, or double-exposure videos offline in your browser using Screen, Multiply, Overlay, Addition, and Difference blend modes—100% private with zero uploads.",
+  "h1": "Overlay & Blend Videos Offline in Your Browser — Screen, Multiply & Overlay Modes",
+  "subtitle": "Composite atmospheric light leaks, paper grain textures, double exposures, and experimental glitch blends with ClipSafe's Overlay Blend Modes tool (/app/overlay-blend)—zero uploads, works offline.",
+  "directAnswer": "Open ClipSafe's Overlay Blend Modes tool (/app/overlay-blend), drop your base video and an optional second overlay video (such as light leaks, smoke, or bokeh), and select a curated preset—Light Leaks (Screen), Texture Darken (Multiply), Punchy Contrast (Overlay), or Psychedelic Glitch (Difference)—with adjustable Blend Opacity (10%–100%). FFmpeg.wasm composites both layers 100% locally and offline in your browser with zero uploads or watermarks.",
+  "sourceFormat": "Base MP4/MOV/WebM Video + Optional Top Blend Layer (Light Leaks, Bokeh, Smoke, Film Grain, or Second Clip)",
+  "targetFormat": "Blended Double-Exposure or Light-Leak Composited Video (Screen, Multiply, Overlay, Addition, Difference)",
+  "comparison": [
+    {
+      "aspect": "Compositing Blend Modes",
+      "from": "Basic opacity fade that turns black light-leak backgrounds into muddy gray haze",
+      "to": "True FFmpeg blend math: Screen (drops black for pure glow), Multiply (drops white for dark textures), Overlay, Addition, and Difference"
+    },
+    {
+      "aspect": "Curated Presets & Live Readout",
+      "from": "Trial-and-error blend combinations with no preview of active layer mode",
+      "to": "4 one-click presets (Light Leaks Screen, Texture Darken Multiply, Punchy Contrast Overlay, Psychedelic Glitch Difference) with live opacity & layer status"
+    },
+    {
+      "aspect": "Offline PWA & Privacy",
+      "from": "Uploading multi-gigabyte B-roll and stock overlays to cloud editors",
+      "to": "100% client-side FFmpeg.wasm compositing that works completely offline once loaded, with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Screen mode for black-background light leaks, lens flares, dust, and fire overlays so dark pixels become transparent while bright glows shine through.",
+    "Use Multiply mode for white-background paper textures, grunge mattes, and ink splatters so white areas vanish and dark textures bind to your footage.",
+    "Start Blend Opacity around 55%–70% for cinematic light leaks and contrast overlays; reserve 85%–100% for bold double exposures or Psychedelic Glitch (Difference) music edits.",
+    "ClipSafe automatically scales the second overlay layer to match your base clip's even-pixel resolution, avoiding mismatched aspect-ratio errors."
+  ],
+  "howTo": [
+    {
+      "name": "Launch the Overlay Blend Tool",
+      "text": "Open /app/overlay-blend in your browser (works offline as a PWA after initial load) with no sign-up required."
+    },
+    {
+      "name": "Add Your Base Clip & Top Blend Layer",
+      "text": "Drop your primary video first, then add a second overlay clip (such as light leaks, bokeh, or smoke) in the Top Blend Layer slot—or run a single-clip self-blend pass."
+    },
+    {
+      "name": "Select a Blend Mode Preset & Opacity",
+      "text": "Click Light Leaks (Screen), Texture Darken (Multiply), Punchy Contrast (Overlay), or Psychedelic Glitch (Difference), or customize Blend Mode and Blend Opacity (10%–100%)."
+    },
+    {
+      "name": "Composite & Download Offline",
+      "text": "Run FFmpeg.wasm locally on your machine and download your watermark-free composited MP4 or WebM video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I blend two videos together completely offline in my browser?",
+      "answer": "Yes. Once ClipSafe and its FFmpeg.wasm core are cached in your browser, /app/overlay-blend composites two video streams with zero internet connection and zero file uploads."
+    },
+    {
+      "question": "Which blend mode should I use for light leaks and lens flares?",
+      "answer": "Choose the Light Leaks (Screen) preset (Screen mode at 65% opacity). Screen math drops pure black pixels while brightly adding warm flares, bokeh, and glow over your footage."
+    },
+    {
+      "question": "What happens if my overlay video has a different resolution than my base video?",
+      "answer": "ClipSafe automatically normalizes the top blend layer to match your base video's even-pixel dimensions inside the FFmpeg filter graph so compositing succeeds cleanly."
+    },
+    {
+      "question": "Can I run Overlay Blend with just one video clip?",
+      "answer": "Yes. Adding a second video is optional—if you load a single clip, OverlayBlendTool performs a stylized self-blend pass (useful for punchy contrast or dreamy highlight glow)."
+    }
+  ],
+  "relatedPaths": [
+    "/app/overlay-blend",
+    "/editor",
+    "/offline",
+    "/guides/create-split-screen-video-no-upload"
+  ]
+}
