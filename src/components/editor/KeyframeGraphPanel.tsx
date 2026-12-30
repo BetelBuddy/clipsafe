@@ -29,6 +29,10 @@ import {
 } from '@/lib/videoStabilizerEngine';
 import { DEFAULT_CLIP_TRANSFORM, useEditorStore } from '@/stores/editorStore';
 import { useKeyframeStore, type EasingType } from '@/stores/keyframeStore';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface KeyframeGraphPanelProps {
@@ -475,15 +479,17 @@ export function KeyframeGraphPanel({
   };
 
   return (
-    <section
+    <VStack
+      as="section"
+      gap={1.5}
       data-testid="keyframe-graph-panel"
       aria-label="Keyframe Bezier Curve Editor"
       className={cn(
-        'flex flex-col gap-1.5 rounded border border-border bg-card p-2 text-xs',
+        'rounded border border-border bg-card p-2 text-xs',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
+      <HStack wrap="wrap" align="center" justify="between" gap={1.5}>
         <div
           role="group"
           aria-label="Animated clip property"
@@ -511,7 +517,7 @@ export function KeyframeGraphPanel({
           })}
         </div>
 
-        <div className="flex items-center gap-1">
+        <HStack align="center" gap={1}>
           <button
             type="button"
             data-testid="kf-add-button"
@@ -531,17 +537,19 @@ export function KeyframeGraphPanel({
             Delete
           </button>
           {onClose && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onClose}
               aria-label="Close Keyframe Graph"
-              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
             >
               Close
-            </button>
+            </Button>
           )}
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
       <svg
         viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
@@ -610,7 +618,7 @@ export function KeyframeGraphPanel({
         })}
       </svg>
 
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
+      <HStack wrap="wrap" align="center" justify="between" gap={1.5}>
         <div
           role="group"
           aria-label="Keyframe easing presets"
@@ -649,14 +657,16 @@ export function KeyframeGraphPanel({
           {propertyMeta.unit} · {keyframes.length} {keyframes.length === 1 ? 'kf' : 'kfs'} ·{' '}
           {displayedEasing} · t={playhead.toFixed(2)}s
         </div>
-      </div>
+      </HStack>
 
-      <div
+      <Divider variant="subtle" />
+
+      <VStack
+        gap={1.5}
         data-testid="motion-path-presets-panel"
         aria-label="Motion Path Presets"
-        className="flex flex-col gap-1.5 border-t border-border/70 pt-1.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <HStack wrap="wrap" align="center" justify="between" gap={1.5}>
           <div
             role="group"
             aria-label="Motion path presets"
@@ -694,7 +704,7 @@ export function KeyframeGraphPanel({
           >
             Apply Motion Preset
           </button>
-        </div>
+        </HStack>
 
         <div
           role={isStandalone ? undefined : 'status'}
@@ -704,14 +714,16 @@ export function KeyframeGraphPanel({
         >
           {motionPathFeedback ?? motionPresetSummary}
         </div>
-      </div>
+      </VStack>
 
-      <div
+      <Divider variant="subtle" />
+
+      <VStack
+        gap={1.5}
         data-testid="video-stabilizer-panel"
         aria-label="Video Stabilizer and Horizon Level"
-        className="flex flex-col gap-1.5 border-t border-border/70 pt-1.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <HStack wrap="wrap" align="center" justify="between" gap={1.5}>
           <div
             role="group"
             aria-label="Video stabilization presets"
@@ -749,7 +761,7 @@ export function KeyframeGraphPanel({
           >
             Apply Stabilization Keyframes
           </button>
-        </div>
+        </HStack>
 
         <div
           role={isStandalone ? undefined : 'status'}
@@ -759,7 +771,7 @@ export function KeyframeGraphPanel({
         >
           {stabilizerFeedback ?? stabilizerSummary}
         </div>
-      </div>
-    </section>
+      </VStack>
+    </VStack>
   );
 }

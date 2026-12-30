@@ -1,4 +1,8 @@
 import { type CaptionStyle, DEFAULT_CAPTION_STYLE } from '@/lib/captionStyles';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Badge } from '@/components/ui/badge';
 import {
   buildCaptionOverlayStyles,
   CAPTION_STYLE_PRESETS,
@@ -159,11 +163,13 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
   ];
 
   return (
-    <div className="h-full flex flex-col bg-card">
+    <VStack gap={0} className="h-full bg-card">
       {/* Header */}
-      <div className="h-8 border-b border-border flex items-center px-3 gap-2 flex-shrink-0">
+      <HStack align="center" gap={2} className="h-8 border-b border-border px-3 flex-shrink-0">
         <Type className="w-3.5 h-3.5 text-primary" />
-        <span className="text-xs font-medium">Caption Style</span>
+        <Text as="span" weight="medium" className="text-xs">
+          Caption Style
+        </Text>
         <div className="flex-1" />
         <IconButton variant="ghost" className="h-5 w-5" onClick={() => onChange(DEFAULT_CAPTION_STYLE)} title="Reset" aria-label="Reset caption style">
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
@@ -171,11 +177,13 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
         <IconButton variant="ghost" className="h-5 w-5" onClick={onClose} aria-label="Close caption properties">
           <X className="w-3 h-3" aria-hidden="true" />
         </IconButton>
-      </div>
+      </HStack>
 
       {/* Burn-In Karaoke Caption Style Engine */}
-      <div className="border-b border-border px-2 py-1.5 space-y-1.5">
-        <div className="text-3xs font-medium text-muted-foreground">Burn-In Caption Style</div>
+      <VStack gap={1.5} className="border-b border-border px-2 py-1.5">
+        <Text as="div" weight="medium" color="secondary" className="text-3xs">
+          Burn-In Caption Style
+        </Text>
         <div
           role="group"
           aria-label="Burn-In Caption Style Presets"
@@ -208,39 +216,43 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
             );
           })}
         </div>
-        <div
+        <Text
+          as="div"
           role="status"
           aria-live="polite"
           data-testid="caption-burnin-status"
-          className="text-3xs font-mono text-muted-foreground truncate"
+          color="secondary"
+          className="text-3xs font-mono truncate"
         >
           {burnInOverlaySpec.summary}
-        </div>
-      </div>
+        </Text>
+      </VStack>
 
       {/* Subtitle QC & Auto-Timing */}
-      <div
+      <VStack
         data-testid="subtitle-qc-panel"
-        className="border-b border-border px-2 py-1.5 space-y-1.5"
+        gap={1.5}
+        className="border-b border-border px-2 py-1.5"
       >
-        <div className="flex items-center justify-between gap-1">
-          <span className="text-3xs font-medium text-muted-foreground">
+        <HStack align="center" justify="between" gap={1}>
+          <Text as="span" weight="medium" color="secondary" className="text-3xs">
             Subtitle QC &amp; Auto-Timing
-          </span>
-          <span
+          </Text>
+          <Badge
+            variant="outline"
             data-testid="subtitle-qc-badge"
             className={
               qcReport.ok
-                ? 'inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-mono bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                ? 'rounded px-1.5 py-0.5 text-3xs font-mono bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                : 'rounded px-1.5 py-0.5 text-3xs font-mono bg-amber-500/15 text-amber-400 border-amber-500/30'
             }
           >
             {qcReport.ok
               ? 'Passed'
               : `${qcReport.issues.length} ${qcReport.issues.length === 1 ? 'issue' : 'issues'}`}
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-1">
+          </Badge>
+        </HStack>
+        <HStack wrap="wrap" gap={1}>
           <Button
             type="button"
             variant="outline"
@@ -271,21 +283,25 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
           >
             Export VTT
           </Button>
-        </div>
-        <div
+        </HStack>
+        <Text
+          as="div"
           role="status"
           aria-live="polite"
           data-testid="subtitle-qc-status"
-          className="text-3xs font-mono text-muted-foreground truncate"
+          color="secondary"
+          className="text-3xs font-mono truncate"
         >
           {qcActionMessage ?? qcReport.summary}
-        </div>
-      </div>
+        </Text>
+      </VStack>
 
       {/* Presets */}
-      <div className="border-b border-border px-2 py-1.5">
-        <div className="text-3xs text-muted-foreground mb-1">Presets</div>
-        <div className="flex flex-wrap gap-1">
+      <VStack gap={1} className="border-b border-border px-2 py-1.5">
+        <Text as="div" color="secondary" className="text-3xs">
+          Presets
+        </Text>
+        <HStack wrap="wrap" gap={1}>
           {STYLE_PRESETS.map((p) => (
             <Button
               key={p.label}
@@ -297,8 +313,8 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
               {p.label}
             </Button>
           ))}
-        </div>
-      </div>
+        </HStack>
+      </VStack>
 
       {/* Section tabs & content */}
       <Tabs
@@ -477,6 +493,6 @@ export function CaptionPropertiesPanel({ style, onChange, onClose, cues, onCuesC
           </div>
         </ScrollArea>
       </Tabs>
-    </div>
+    </VStack>
   );
 }

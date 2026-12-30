@@ -1,4 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Button } from '@/components/ui/button';
 import { useShallow } from 'zustand/react/shallow';
 import {
   AUDIO_DSP_PRESETS,
@@ -733,20 +737,24 @@ export function AudioMixerPanel({
   };
 
   return (
-    <section
+    <VStack
+      as="section"
+      gap={2}
       data-testid="audio-mixer-panel"
       aria-label="Broadcast Audio DSP Mixer"
       className={cn(
-        'flex flex-col gap-2 rounded border border-border bg-card p-2.5 text-xs',
+        'rounded border border-border bg-card p-2.5 text-xs',
         className,
       )}
     >
       {/* Header: Track Channel Strip Selector + Close */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <div
+      <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+        <HStack
           role="group"
           aria-label="Audio channel strips"
-          className="flex flex-wrap items-center gap-1"
+          align="center"
+          wrap="wrap"
+          gap={1}
         >
           {mixerTracks.map((track) => {
             const selected = activeTrack?.id === track.id;
@@ -777,9 +785,9 @@ export function AudioMixerPanel({
               </button>
             );
           })}
-        </div>
+        </HStack>
 
-        <div className="flex items-center gap-1">
+        <HStack align="center" gap={1}>
           {activeTrack && (
             <>
               <button
@@ -813,23 +821,27 @@ export function AudioMixerPanel({
             </>
           )}
           {onClose && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onClose}
               aria-label="Close Audio Mixer"
-              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
             >
               Close
-            </button>
+            </Button>
           )}
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
       {/* 4 Curated Broadcast DSP Presets */}
-      <div
+      <HStack
         role="group"
         aria-label="Broadcast audio DSP presets"
-        className="flex flex-wrap items-center gap-1"
+        align="center"
+        wrap="wrap"
+        gap={1}
       >
         {AUDIO_DSP_PRESETS.map((preset) => {
           const pressed = activeConfig.presetId === preset.id;
@@ -853,7 +865,7 @@ export function AudioMixerPanel({
             </button>
           );
         })}
-      </div>
+      </HStack>
 
       {/* 3-Band Parametric EQ + Dynamics Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded border border-border bg-background/60 p-2">
@@ -2623,8 +2635,10 @@ export function AudioMixerPanel({
         )}
       </div>
 
+      <Divider variant="subtle" />
+
       {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <HStack align="center" justify="between" wrap="wrap" gap={2}>
         <button
           type="button"
           data-testid="mixer-auto-duck-button"
@@ -2669,7 +2683,7 @@ export function AudioMixerPanel({
           {' · '}
           <span>Silence: {silenceStatusText}</span>
         </div>
-      </div>
-    </section>
+      </HStack>
+    </VStack>
   );
 }

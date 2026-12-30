@@ -1,4 +1,6 @@
 import { formatDistanceToNow } from 'date-fns';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import { History, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ProjectSummary } from '@/lib/projectPersistence';
@@ -25,21 +27,24 @@ export function DraftRecoveryBanner({
   const relativeTime = formatDistanceToNow(draft.savedAt, { addSuffix: true });
 
   return (
-    <div
+    <HStack
       role="status"
       aria-live="polite"
       data-testid="draft-recovery-banner"
-      className="w-full bg-surface-elevated border-b border-border px-3 py-1.5 flex items-center justify-between gap-3 flex-shrink-0"
+      align="center"
+      justify="between"
+      gap={3}
+      className="w-full bg-surface-elevated border-b border-border px-3 py-1.5 flex-shrink-0"
     >
-      <div className="flex items-center gap-2 min-w-0 text-xs text-foreground/90">
+      <HStack align="center" gap={2} className="min-w-0 text-xs text-foreground/90">
         <History className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-        <span className="truncate">
+        <Text as="span" color="inherit" className="truncate text-xs">
           {hasLiveHandoff
             ? `Previously saved project "${draft.projectName}" (${clipLabel}${mediaPart}, ${relativeTime}) found. Keep your new media or restore the saved project?`
             : `Local draft recovered — ${clipLabel}${mediaPart} ready from ${relativeTime}.`}
-        </span>
-      </div>
-      <div className="flex items-center gap-2 flex-shrink-0">
+        </Text>
+      </HStack>
+      <HStack align="center" gap={2} className="flex-shrink-0">
         {hasLiveHandoff ? (
           <>
             <Button
@@ -85,7 +90,7 @@ export function DraftRecoveryBanner({
             </Button>
           </>
         )}
-      </div>
-    </div>
+      </HStack>
+    </HStack>
   );
 }

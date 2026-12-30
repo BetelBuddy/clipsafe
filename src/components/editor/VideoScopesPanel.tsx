@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Button } from '@/components/ui/button';
 import {
   computeHistogram,
   computeLumaWaveform,
@@ -790,19 +795,22 @@ export function VideoScopesPanel({
     histogram.crushedBlacksPct >= 5 || histogram.clippedHighlightsPct >= 5;
 
   return (
-    <section
+    <VStack
+      as="section"
+      gap={1.5}
       data-testid="video-scopes-panel"
       aria-label="Broadcast Video Scopes"
       className={cn(
-        'flex flex-col gap-1.5 rounded border border-border bg-card p-2 text-xs',
+        'rounded border border-border bg-card p-2 text-xs',
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div
+      <HStack align="center" justify="between" gap={2}>
+        <HStack
           role="group"
           aria-label="Video scope mode"
-          className="flex items-center gap-1"
+          align="center"
+          gap={1}
         >
           {SCOPE_MODES.map((item) => {
             const active = mode === item.id;
@@ -825,19 +833,21 @@ export function VideoScopesPanel({
               </button>
             );
           })}
-        </div>
+        </HStack>
 
         {onClose && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onClose}
             aria-label="Close Video Scopes"
-            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs text-muted-foreground hover:text-foreground"
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
           >
             Close
-          </button>
+          </Button>
         )}
-      </div>
+      </HStack>
 
       <canvas
         ref={canvasRef}
@@ -848,16 +858,19 @@ export function VideoScopesPanel({
         className="w-full h-28 rounded border border-border bg-background"
       />
 
-      <div
+      <Card
+        padding={0}
         data-testid="color-look-presets-panel"
         aria-label="Look Presets and Before/After Split"
-        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack
             role="group"
             aria-label="Color look presets"
-            className="flex flex-wrap items-center gap-1"
+            align="center"
+            wrap="wrap"
+            gap={1}
           >
             {COLOR_LOOK_PRESETS.map((preset) => {
               const active = activeLook.id === preset.id;
@@ -880,7 +893,7 @@ export function VideoScopesPanel({
                 </button>
               );
             })}
-          </div>
+          </HStack>
 
           <button
             type="button"
@@ -897,8 +910,8 @@ export function VideoScopesPanel({
           >
             Before / After Split
           </button>
-        </div>
-      </div>
+        </HStack>
+      </Card>
 
       <div
         data-testid="color-wheels-panel"
@@ -2797,12 +2810,18 @@ export function VideoScopesPanel({
         )}
       </div>
 
-      <div
+      <Divider variant="subtle" />
+
+      <HStack
         role="status"
         aria-live="polite"
         data-testid="video-scopes-status"
+        align="center"
+        justify="between"
+        wrap="wrap"
+        gap={2}
         className={cn(
-          'flex flex-wrap items-center justify-between gap-2 text-3xs font-mono',
+          'text-3xs font-mono',
           hasClippingWarning ? 'text-amber-400' : 'text-muted-foreground',
         )}
       >
@@ -2821,7 +2840,7 @@ export function VideoScopesPanel({
           Look: {activeLook.label} · {activeCssFilter} · Split:{' '}
           {splitEnabled ? `${splitPaths.dividerPercent}%` : 'Off'}
         </span>
-      </div>
-    </section>
+      </HStack>
+    </VStack>
   );
 }

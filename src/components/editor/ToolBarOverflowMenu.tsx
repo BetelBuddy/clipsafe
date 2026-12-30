@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Button } from '@/components/ui/button';
 import {
   Undo2, Redo2, History, Magnet, Play, Pause, SkipBack, SkipForward,
   Scissors, Upload, Sun, Moon, Keyboard, Home, RotateCcw, Copy,
@@ -2590,11 +2593,13 @@ export function ToolBarOverflowMenu({
       <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
         Timeline Gap &amp; Flash-Frame Cleaner
       </DropdownMenuLabel>
-      <div
+      <Text
+        as="div"
         role="status"
         aria-live="polite"
         data-testid="gap-cleaner-status"
-        className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+        color="secondary"
+        className="px-2 py-1 text-3xs leading-snug"
       >
         {gapCleanerFeedback || gapCleanerHeadline}
         {!gapCleanerFeedback && (gapCleanerTotalGaps > 0 || gapCleanerFlashFrames > 0) && (
@@ -2602,7 +2607,7 @@ export function ToolBarOverflowMenu({
             {gapCleanerTotalGaps} {gapCleanerTotalGaps === 1 ? 'gap' : 'gaps'} ({gapCleanerGapDurationSec}s) · {gapCleanerFlashFrames} flash {gapCleanerFlashFrames === 1 ? 'frame' : 'frames'}
           </span>
         )}
-      </div>
+      </Text>
       <DropdownMenuItem
         disabled={gapCleanerUnlockedGaps === 0}
         onSelect={() => handleRunGapCleaner(false)}
@@ -2623,7 +2628,7 @@ export function ToolBarOverflowMenu({
 
       <DropdownMenuSeparator />
 
-      <div data-testid="transition-presets-panel">
+      <VStack gap={0} data-testid="transition-presets-panel">
         <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
           Transition &amp; Crossfade Presets
         </DropdownMenuLabel>
@@ -2655,11 +2660,13 @@ export function ToolBarOverflowMenu({
             );
           })}
         </div>
-        <div
+        <Text
+          as="div"
           role="status"
           aria-live="polite"
           data-testid="transition-presets-status"
-          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+          color="secondary"
+          className="px-2 py-1 text-3xs leading-snug"
         >
           {transitionFeedback ||
             `${transitionReadyCutCount} adjacent ${transitionReadyCutCount === 1 ? 'cut' : 'cuts'} ready · ${activeTransitionPreset.label} (${activeTransitionPreset.curve}, ${activeTransitionPreset.durationSec}s)`}
@@ -2675,7 +2682,7 @@ export function ToolBarOverflowMenu({
                   : ''}
               </span>
             )}
-        </div>
+        </Text>
         <DropdownMenuItem
           disabled={transitionReadyCutCount === 0}
           onSelect={handleApplyTransitionPreset}
@@ -2684,19 +2691,21 @@ export function ToolBarOverflowMenu({
           <Wand2 className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Apply to Adjacent Cuts{transitionReadyCutCount > 0 ? ` (${transitionReadyCutCount})` : ''}
         </DropdownMenuItem>
-      </div>
+      </VStack>
 
       <DropdownMenuSeparator />
 
-      <div data-testid="media-bin-cleanup-panel">
+      <VStack gap={0} data-testid="media-bin-cleanup-panel">
         <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
           Media Bin Smart Cleanup
         </DropdownMenuLabel>
-        <div
+        <Text
+          as="div"
           role="status"
           aria-live="polite"
           data-testid="media-bin-cleanup-status"
-          className="px-2 py-1 text-3xs text-muted-foreground leading-snug"
+          color="secondary"
+          className="px-2 py-1 text-3xs leading-snug"
         >
           {mediaBinCleanupFeedback || mediaBinSummary}
           {!mediaBinCleanupFeedback && mediaBinTotalCount > 0 && (
@@ -2705,7 +2714,7 @@ export function ToolBarOverflowMenu({
               {mediaBinUnusedDurationSec > 0 ? ` (${mediaBinUnusedDurationSec}s)` : ''}
             </span>
           )}
-        </div>
+        </Text>
         <DropdownMenuItem
           disabled={mediaBinUnusedCount === 0}
           onSelect={handleCleanUnusedMediaBin}
@@ -2715,25 +2724,27 @@ export function ToolBarOverflowMenu({
           <FolderOpen className="w-3.5 h-3.5 mr-2" aria-hidden="true" />
           Clean Up Unused Assets{mediaBinUnusedCount > 0 ? ` (${mediaBinUnusedCount})` : ''}
         </DropdownMenuItem>
-      </div>
+      </VStack>
 
       <DropdownMenuSeparator />
 
-      <div data-testid="paste-attributes-panel">
+      <VStack gap={0} data-testid="paste-attributes-panel">
         <DropdownMenuLabel className="text-3xs font-medium text-muted-foreground">
           Paste Clip Attributes
         </DropdownMenuLabel>
-        <div className="px-2 py-1 space-y-1.5">
-          <button
+        <VStack gap={1.5} className="px-2 py-1">
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             disabled={selectedCount === 0}
             onClick={handleCopyClipAttributes}
             data-testid="copy-clip-attributes"
-            className="w-full flex items-center justify-center gap-1.5 rounded border border-border bg-background/60 px-2 py-1 text-3xs font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full h-7 text-3xs gap-1.5"
           >
             <Copy className="w-3 h-3" aria-hidden="true" />
             Copy Attributes from Selected
-          </button>
+          </Button>
           <div
             className="grid grid-cols-3 gap-1"
             role="group"
@@ -2761,11 +2772,13 @@ export function ToolBarOverflowMenu({
               );
             })}
           </div>
-          <div
+          <Text
+            as="div"
             role="status"
             aria-live="polite"
             data-testid="paste-attributes-status"
-            className="text-3xs text-muted-foreground leading-snug"
+            color="secondary"
+            className="text-3xs leading-snug"
           >
             {pasteAttrFeedback ||
               (copiedAttrSnapshot
@@ -2773,19 +2786,21 @@ export function ToolBarOverflowMenu({
                 : selectedCount > 0
                   ? `${selectedCount} ${selectedCount === 1 ? 'clip' : 'clips'} selected · copy attributes to start`
                   : 'Select a clip to copy and batch-paste attributes')}
-          </div>
-          <button
+          </Text>
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             disabled={!copiedAttrSnapshot || selectedCount === 0 || selectedAttrCategories.length === 0}
             onClick={handlePasteClipAttributes}
             data-testid="paste-clip-attributes"
-            className="w-full flex items-center justify-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-1 text-3xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full h-7 text-3xs gap-1.5 border-primary/40 bg-primary/10 text-primary hover:bg-primary/20"
           >
             <Wand2 className="w-3 h-3" aria-hidden="true" />
             Paste Attributes to Selection{selectedCount > 0 ? ` (${selectedCount})` : ''}
-          </button>
-        </div>
-      </div>
+          </Button>
+        </VStack>
+      </VStack>
 
       <DropdownMenuSeparator />
 

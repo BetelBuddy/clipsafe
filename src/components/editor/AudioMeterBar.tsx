@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Badge } from '@/components/ui/badge';
 import {
   BROADCAST_EBU_R128_LUFS,
   PODCAST_LUFS,
@@ -141,25 +143,28 @@ export function AudioMeterBar({
         ))}
       </div>
 
-      <div
+      <HStack
         role="status"
         aria-live="polite"
         data-testid="audio-meter-readout"
-        className="flex items-center gap-1.5 text-muted-foreground whitespace-nowrap"
+        align="center"
+        gap={1.5}
+        className="text-muted-foreground whitespace-nowrap"
       >
         <span>{formatMeterDb(resolvedMetrics.momentaryLufs, 'LUFS')}</span>
         <span className="opacity-70">
           ({target.label} {target.lufs})
         </span>
         {resolvedMetrics.isClipping && (
-          <span
+          <Badge
+            variant="destructive"
             data-testid="audio-meter-clip-badge"
-            className="rounded border border-red-500/60 bg-red-500/15 px-1 text-red-400 font-semibold"
+            className="rounded border border-red-500/60 bg-red-500/15 px-1 py-0 text-3xs text-red-400 font-semibold"
           >
             CLIP 0 dBFS
-          </span>
+          </Badge>
         )}
-      </div>
+      </HStack>
     </div>
   );
 }

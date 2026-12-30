@@ -1,4 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { SkipToContent } from '@/components/SkipToContent';
 import { PreviewPlayer } from './PreviewPlayer';
 import { Timeline } from './Timeline';
@@ -45,13 +48,23 @@ const editorSEO: PageSEO = {
 };
 
 const mediaBinFallback = (
-  <div className="h-full flex flex-col bg-card">
-    <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-1">
-      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex-shrink-0">
+  <VStack gap={0} className="h-full bg-card">
+    <HStack
+      align="center"
+      justify="between"
+      gap={1}
+      className="px-3 py-2 border-b border-border"
+    >
+      <Text
+        as="span"
+        weight="semibold"
+        color="secondary"
+        className="text-xs uppercase tracking-wider flex-shrink-0"
+      >
         Media Bin
-      </span>
-    </div>
-  </div>
+      </Text>
+    </HStack>
+  </VStack>
 );
 
 function DesktopStudioLayout({
@@ -64,15 +77,21 @@ function DesktopStudioLayout({
   banner: ReactNode;
 }) {
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden min-w-0">
+    <VStack gap={0} className="h-screen bg-background overflow-hidden min-w-0">
       <SkipToContent />
       <ToolBar onShowShortcuts={onShowShortcuts} onShowTimelineSearch={onShowTimelineSearch} />
       {banner}
 
-      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
+      <VStack
+        as="main"
+        id="main-content"
+        tabIndex={-1}
+        gap={0}
+        className="flex-1 min-h-0 min-w-0 outline-none"
+      >
         <StudioWorkspace mediaBinFallback={mediaBinFallback} />
-      </main>
-    </div>
+      </VStack>
+    </VStack>
   );
 }
 
@@ -90,11 +109,17 @@ function MobileStudioLayout({
   const hasSelection = useEditorStore((s) => s.selection.length > 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background w-full min-w-0">
+    <VStack gap={0} className="min-h-screen bg-background w-full min-w-0">
       <SkipToContent />
       <ToolBar onShowShortcuts={onShowShortcuts} onShowTimelineSearch={onShowTimelineSearch} />
       {banner}
-      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 min-w-0 outline-none">
+      <VStack
+        as="main"
+        id="main-content"
+        tabIndex={-1}
+        gap={0}
+        className="flex-1 min-h-0 min-w-0 outline-none"
+      >
         <Tabs
           value={activeMobileTab}
           onValueChange={(value) => setActiveMobileTab(value as MobileEditorTab)}
@@ -203,8 +228,8 @@ function MobileStudioLayout({
             />
           </nav>
         </Tabs>
-      </main>
-    </div>
+      </VStack>
+    </VStack>
   );
 }
 

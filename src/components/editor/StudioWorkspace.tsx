@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '@/stores/editorStore';
 import {
@@ -304,12 +306,14 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
   }, [activePresetId, leftCollapsed, persistState]);
 
   const leftPanelContent = (
-    <div className="h-full flex bg-card border-r border-border">
-      <div
+    <HStack gap={0} className="h-full bg-card border-r border-border">
+      <VStack
         role="tablist"
         aria-label="Workspace panels"
         aria-orientation="vertical"
-        className="w-11 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-2 gap-1.5"
+        align="center"
+        gap={1.5}
+        className="w-11 flex-shrink-0 border-r border-border bg-muted/20 py-2"
       >
         <button
           id="desktop-left-tab-media"
@@ -369,7 +373,7 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         >
           <Mic className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
-      </div>
+      </VStack>
 
       <div
         id={`desktop-left-panel-${leftTab}`}
@@ -393,15 +397,16 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </LazyPanelBoundary>
         )}
       </div>
-    </div>
+    </HStack>
   );
 
   const rightPanelContent = (
-    <div className="h-full flex flex-col bg-card border-l border-border">
-      <div
+    <VStack gap={0} className="h-full bg-card border-l border-border">
+      <HStack
         role="tablist"
         aria-label="Inspector and AI panels"
-        className="flex border-b border-border bg-muted/20 p-1 gap-1 flex-shrink-0"
+        gap={1}
+        className="border-b border-border bg-muted/20 p-1 flex-shrink-0"
       >
         <button
           id="desktop-right-tab-inspector"
@@ -437,7 +442,7 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
         >
           <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> AI Copilot
         </button>
-      </div>
+      </HStack>
       <div
         id={`desktop-right-panel-${rightTab}`}
         role="tabpanel"
@@ -454,17 +459,20 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           </LazyPanelBoundary>
         )}
       </div>
-    </div>
+    </VStack>
   );
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 min-w-0">
+    <VStack gap={0} className="flex-1 min-h-0 min-w-0">
       {/* Pro-NLE Studio Workspace Preset & Pane Toggle Bar */}
-      <div
+      <HStack
         data-testid="studio-workspace-bar"
-        className="flex items-center justify-between gap-2 px-2.5 py-1 border-b border-border bg-card/90 text-xs flex-shrink-0"
+        align="center"
+        justify="between"
+        gap={2}
+        className="px-2.5 py-1 border-b border-border bg-card/90 text-xs flex-shrink-0"
       >
-        <div className="flex items-center gap-1.5">
+        <HStack align="center" gap={1.5}>
           <button
             type="button"
             data-testid="toggle-left-panel"
@@ -486,12 +494,13 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
             )}
             <span>Browser</span>
           </button>
-        </div>
+        </HStack>
 
-        <div
+        <HStack
           role="group"
           aria-label="Studio workspace presets"
-          className="flex items-center gap-1"
+          align="center"
+          gap={1}
         >
           {STUDIO_WORKSPACE_PRESETS.map((preset) => {
             const isActive = activePresetId === preset.id;
@@ -514,9 +523,9 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
               </button>
             );
           })}
-        </div>
+        </HStack>
 
-        <div className="flex items-center gap-1.5">
+        <HStack align="center" gap={1.5}>
           <button
             type="button"
             data-testid="toggle-video-scopes"
@@ -711,14 +720,18 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
               <PanelRightClose className="w-3 h-3" aria-hidden="true" />
             )}
           </button>
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
       {/* Optional Lazy Broadcast Scopes, Keyframe Curve Graph, Audio Mixer & Stereo Audio Meter Dock */}
       {(showScopes || showAudioMeter || showAudioMixer || showKeyframeGraph) && (
-        <div
+        <HStack
           data-testid="studio-telemetry-dock"
-          className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-border bg-muted/10 flex-shrink-0"
+          align="center"
+          justify="between"
+          wrap="wrap"
+          gap={2}
+          className="px-2.5 py-1.5 border-b border-border bg-muted/10 flex-shrink-0"
         >
           {showScopes && (
             <div className="flex-1 min-w-[260px] max-w-md">
@@ -746,12 +759,12 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
               <LazyAudioMeterBar />
             </LazyPanelBoundary>
           )}
-        </div>
+        </HStack>
       )}
 
       {/* Multi-Pane Pro-NLE Resizable Grid (desktop lg+ with responsive stacked fallback on < lg) */}
       {isDesktopStudio ? (
-        <div data-testid="studio-desktop-grid" className="flex flex-1 flex-col min-h-0 w-full">
+        <VStack data-testid="studio-desktop-grid" gap={0} className="flex-1 min-h-0 w-full">
           <ResizablePanelGroup
             id="studio-vertical-group"
             orientation="vertical"
@@ -856,11 +869,12 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
               <Timeline />
             </ResizablePanel>
           </ResizablePanelGroup>
-        </div>
+        </VStack>
       ) : (
-        <div
+        <VStack
           data-testid="studio-tablet-stack"
-          className="flex flex-1 flex-col min-h-0 overflow-y-auto"
+          gap={0}
+          className="flex-1 min-h-0 overflow-y-auto"
         >
           <div className="relative min-h-[260px] flex-shrink-0 border-b border-border">
             <PreviewPlayer />
@@ -879,8 +893,8 @@ export function StudioWorkspace({ mediaBinFallback }: StudioWorkspaceProps) {
           <div className="min-h-[240px] flex-1">
             <Timeline />
           </div>
-        </div>
+        </VStack>
       )}
-    </div>
+    </VStack>
   );
 }

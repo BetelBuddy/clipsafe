@@ -1,4 +1,10 @@
 import { useState, useMemo, useId, useRef } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { X, Download, Loader2, Captions, Layers, Sparkles, RotateCw, Bookmark, Scissors, Cpu } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -762,28 +768,38 @@ export function ExportModal({ onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-      <div className="bg-card border border-border rounded-2xl shadow-elevated w-full max-w-lg p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Export Project</h2>
-            <Badge
-              variant={webCodecsEligibility.canAccelerate ? 'default' : 'secondary'}
-              data-testid="export-engine-badge"
-              className="text-3xs"
-            >
-              {webCodecsEligibility.badgeLabel}
-            </Badge>
-          </div>
-          <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close export modal">
-            <X className="w-4 h-4" aria-hidden="true" />
-          </IconButton>
-        </div>
+      <Card
+        padding={0}
+        elevation="med"
+        className="bg-card border border-border rounded-2xl shadow-elevated w-full max-w-lg p-5"
+      >
+        <VStack gap={4}>
+          <HStack align="center" justify="between">
+            <HStack align="center" gap={2}>
+              <Heading level={2} weight="semibold" className="text-sm">
+                Export Project
+              </Heading>
+              <Badge
+                variant={webCodecsEligibility.canAccelerate ? 'default' : 'secondary'}
+                data-testid="export-engine-badge"
+                className="text-3xs"
+              >
+                {webCodecsEligibility.badgeLabel}
+              </Badge>
+            </HStack>
+            <IconButton variant="ghost" className="h-7 w-7" onClick={handleClose} aria-label="Close export modal">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </IconButton>
+          </HStack>
 
-        {/* Export Presets */}
-        <div className="space-y-1.5">
-          <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" /> Export Presets
-          </span>
+          {/* Export Presets */}
+          <VStack gap={1.5}>
+            <HStack align="center" gap={1} className="text-3xs font-semibold uppercase text-muted-foreground">
+              <Sparkles className="w-3 h-3 text-primary" aria-hidden="true" />
+              <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
+                Export Presets
+              </Text>
+            </HStack>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="group" aria-label="Export presets">
             {EXPORT_PRESET_PROFILES.map((preset) => {
               const isSelected = activePresetId === preset.id;
@@ -808,13 +824,13 @@ export function ExportModal({ onClose }: Props) {
               );
             })}
           </div>
-        </div>
+        </VStack>
 
         {/* Broadcast & Social Delivery Presets */}
-        <div className="space-y-1.5">
-          <span className="text-3xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
+        <VStack gap={1.5}>
+          <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
             Delivery Presets (Broadcast &amp; Social)
-          </span>
+          </Text>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Delivery presets">
             {DELIVERY_PRESETS.map((preset) => {
               const isSelected = activeDeliveryPresetId === preset.id;
@@ -841,27 +857,31 @@ export function ExportModal({ onClose }: Props) {
               );
             })}
           </div>
-          <p
+          <Text
+            as="p"
             role="status"
             aria-live="polite"
             data-testid="delivery-preset-status"
-            className="text-3xs font-mono text-muted-foreground bg-muted/30 rounded px-2 py-1"
+            color="secondary"
+            className="text-3xs font-mono bg-muted/30 rounded px-2 py-1"
           >
             {activeDeliveryPreset
               ? formatDeliveryPresetSummary(activeDeliveryPreset, effectiveExportDuration)
               : 'Select a broadcast or social delivery preset to apply target LUFS loudness and bitrate sizing.'}
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {/* Batch Render Queue & Delivery Planner */}
-        <div
+        <Card
+          padding={0}
           data-testid="render-queue-section"
-          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-3xs font-semibold uppercase text-muted-foreground">
-              Batch Render Queue
-            </span>
+          <VStack gap={1.5}>
+            <HStack align="center" justify="between" gap={2}>
+              <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
+                Batch Render Queue
+              </Text>
             <Button
               type="button"
               variant="outline"
@@ -873,7 +893,7 @@ export function ExportModal({ onClose }: Props) {
             >
               Add Preset to Queue
             </Button>
-          </div>
+          </HStack>
           {renderQueue.length > 0 && (
             <ul
               data-testid="render-queue-list"
@@ -904,15 +924,18 @@ export function ExportModal({ onClose }: Props) {
               ))}
             </ul>
           )}
-          <p
+          <Text
+            as="p"
             role="status"
             aria-live="polite"
             data-testid="render-queue-status"
-            className="text-3xs font-mono text-muted-foreground"
+            color="secondary"
+            className="text-3xs font-mono"
           >
             {renderQueueSummary.summary}
-          </p>
-        </div>
+          </Text>
+          </VStack>
+        </Card>
 
         {/* Format, Resolution, FPS */}
         <div className="grid grid-cols-3 gap-2.5">
@@ -1234,19 +1257,22 @@ export function ExportModal({ onClose }: Props) {
         </div>
 
         {/* SMPTE Timecode & Marker Cue Sheet */}
-        <div
+        <Card
+          padding={0}
           data-testid="timecode-cuesheet-panel"
-          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-3xs font-semibold uppercase text-muted-foreground">
-              SMPTE Timecode &amp; Marker Cue Sheet
-            </span>
-            <div
-              className="flex items-center gap-1"
-              role="group"
-              aria-label="SMPTE timecode frame rate"
-            >
+          <VStack gap={1.5}>
+            <HStack align="center" justify="between" gap={2}>
+              <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
+                SMPTE Timecode &amp; Marker Cue Sheet
+              </Text>
+              <HStack
+                align="center"
+                gap={1}
+                role="group"
+                aria-label="SMPTE timecode frame rate"
+              >
               {TIMECODE_SELECTOR_RATES.map((rateId) => {
                 const preset = TIMECODE_RATE_PRESET_MAP.get(rateId);
                 if (!preset) return null;
@@ -1272,9 +1298,9 @@ export function ExportModal({ onClose }: Props) {
                   </button>
                 );
               })}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+              </HStack>
+            </HStack>
+            <HStack align="center" wrap="wrap" gap={1.5}>
             <Button
               type="button"
               variant="outline"
@@ -1297,48 +1323,53 @@ export function ExportModal({ onClose }: Props) {
               <Download className="w-3 h-3" aria-hidden="true" />
               Export Cue Sheet (.md)
             </Button>
-          </div>
-          <p
+          </HStack>
+          <Text
+            as="p"
             role="status"
             aria-live="polite"
             data-testid="timecode-cuesheet-status"
-            className="text-3xs font-mono text-muted-foreground"
+            color="secondary"
+            className="text-3xs font-mono"
           >
             {cueSheetActionStatus ||
               `Duration ${formattedDurationTimecode} (${activeTimecodePreset?.label ?? selectedTimecodeRate}) · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
-          </p>
-        </div>
+          </Text>
+          </VStack>
+        </Card>
 
         {/* Project Backup JSON Export / Validate & Import */}
-        <div
+        <Card
+          padding={0}
           data-testid="project-backup-panel"
-          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-3xs font-semibold uppercase text-muted-foreground">
-                Project Backup JSON
-              </span>
-              {validatedBackupSummary && (
-                <Badge
-                  variant="secondary"
-                  data-testid="project-backup-badge"
-                  className="text-3xs"
-                >
-                  {validatedBackupSummary.migrationBadge ?? validatedBackupSummary.versionBadge}
-                </Badge>
-              )}
-            </div>
-            <button
-              type="button"
-              aria-expanded={showBackupValidator}
-              data-testid="toggle-backup-validator"
-              onClick={() => setShowBackupValidator((prev) => !prev)}
-              className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
-            >
-              {showBackupValidator ? 'Hide validator' : 'Validate / Import JSON'}
-            </button>
-          </div>
+          <VStack gap={1.5}>
+            <HStack align="center" justify="between" gap={2}>
+              <HStack align="center" gap={1.5} className="min-w-0">
+                <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
+                  Project Backup JSON
+                </Text>
+                {validatedBackupSummary && (
+                  <Badge
+                    variant="secondary"
+                    data-testid="project-backup-badge"
+                    className="text-3xs"
+                  >
+                    {validatedBackupSummary.migrationBadge ?? validatedBackupSummary.versionBadge}
+                  </Badge>
+                )}
+              </HStack>
+              <button
+                type="button"
+                aria-expanded={showBackupValidator}
+                data-testid="toggle-backup-validator"
+                onClick={() => setShowBackupValidator((prev) => !prev)}
+                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+              >
+                {showBackupValidator ? 'Hide validator' : 'Validate / Import JSON'}
+              </button>
+            </HStack>
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
@@ -1405,117 +1436,131 @@ export function ExportModal({ onClose }: Props) {
               )}
             </div>
           )}
-          <p
+          <Text
+            as="p"
             role="status"
             aria-live="polite"
             data-testid="project-backup-status"
-            className="text-3xs font-mono text-muted-foreground"
+            color="secondary"
+            className="text-3xs font-mono"
           >
             {backupStatus ||
               `Schema v2 · ${clipList.length} ${clipList.length === 1 ? 'clip' : 'clips'} · ${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} · ${chapters.length} ${chapters.length === 1 ? 'marker' : 'markers'}`}
-          </p>
-        </div>
+          </Text>
+          </VStack>
+        </Card>
 
         {/* Export Preflight Health Check */}
-        <div
+        <Card
+          padding={0}
           data-testid="export-preflight-panel"
-          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 space-y-1.5"
+          className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-3xs font-semibold uppercase text-muted-foreground">
-                Export Preflight
-              </span>
-              <Badge
-                variant={
-                  !preflightReport.ready
-                    ? 'destructive'
-                    : preflightReport.warningCount > 0
-                      ? 'secondary'
-                      : 'default'
-                }
-                data-testid="export-preflight-badge"
-                className="text-3xs"
-              >
-                {!preflightReport.ready
-                  ? `Blocked (${preflightReport.errorCount})`
-                  : preflightReport.warningCount > 0
-                    ? `${preflightReport.warningCount} ${preflightReport.warningCount === 1 ? 'Warning' : 'Warnings'}`
-                    : 'Ready'}
-              </Badge>
-            </div>
-            {preflightReport.issues.length > 0 && (
-              <button
-                type="button"
-                aria-expanded={showPreflightIssues}
-                onClick={() => setShowPreflightIssues((prev) => !prev)}
-                className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
-              >
-                {showPreflightIssues ? 'Hide details' : 'Show details'}
-              </button>
-            )}
-          </div>
-          <p
-            role="status"
-            aria-live="polite"
-            data-testid="export-preflight-status"
-            className="text-3xs text-muted-foreground"
-          >
-            {preflightReport.summary}
-          </p>
-          {showPreflightIssues && preflightReport.issues.length > 0 && (
-            <ul
-              data-testid="export-preflight-issues"
-              className="space-y-1 pt-0.5 text-3xs"
-            >
-              {preflightReport.issues.map((issue) => (
-                <li
-                  key={issue.id}
-                  data-testid={`preflight-issue-${issue.code}`}
-                  className={cn(
-                    'flex items-start gap-1.5 rounded px-1.5 py-0.5',
-                    issue.severity === 'error'
-                      ? 'bg-destructive/10 text-destructive'
-                      : 'bg-amber-500/10 text-amber-800 dark:text-amber-200',
-                  )}
+          <VStack gap={1.5}>
+            <HStack align="center" justify="between" gap={2}>
+              <HStack align="center" gap={1.5} className="min-w-0">
+                <Text as="span" weight="semibold" color="secondary" className="text-3xs uppercase">
+                  Export Preflight
+                </Text>
+                <Badge
+                  variant={
+                    !preflightReport.ready
+                      ? 'destructive'
+                      : preflightReport.warningCount > 0
+                        ? 'secondary'
+                        : 'default'
+                  }
+                  data-testid="export-preflight-badge"
+                  className="text-3xs"
                 >
-                  <span className="font-mono uppercase shrink-0">[{issue.severity}]</span>
-                  <span>{issue.message}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                  {!preflightReport.ready
+                    ? `Blocked (${preflightReport.errorCount})`
+                    : preflightReport.warningCount > 0
+                      ? `${preflightReport.warningCount} ${preflightReport.warningCount === 1 ? 'Warning' : 'Warnings'}`
+                      : 'Ready'}
+                </Badge>
+              </HStack>
+              {preflightReport.issues.length > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={showPreflightIssues}
+                  onClick={() => setShowPreflightIssues((prev) => !prev)}
+                  className="text-3xs text-muted-foreground hover:text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+                >
+                  {showPreflightIssues ? 'Hide details' : 'Show details'}
+                </button>
+              )}
+            </HStack>
+            <Text
+              as="p"
+              role="status"
+              aria-live="polite"
+              data-testid="export-preflight-status"
+              color="secondary"
+              className="text-3xs"
+            >
+              {preflightReport.summary}
+            </Text>
+            {showPreflightIssues && preflightReport.issues.length > 0 && (
+              <ul
+                data-testid="export-preflight-issues"
+                className="space-y-1 pt-0.5 text-3xs"
+              >
+                {preflightReport.issues.map((issue) => (
+                  <li
+                    key={issue.id}
+                    data-testid={`preflight-issue-${issue.code}`}
+                    className={cn(
+                      'flex items-start gap-1.5 rounded px-1.5 py-0.5',
+                      issue.severity === 'error'
+                        ? 'bg-destructive/10 text-destructive'
+                        : 'bg-amber-500/10 text-amber-800 dark:text-amber-200',
+                    )}
+                  >
+                    <span className="font-mono uppercase shrink-0">[{issue.severity}]</span>
+                    <span>{issue.message}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </VStack>
+        </Card>
 
         {/* Summary */}
-        <div className="text-3xs text-muted-foreground space-y-1.5 bg-muted/20 p-2 rounded-md">
-          <div className="flex items-center justify-between gap-2">
-            <span>{clipList.length} clip(s) · {tracks.length} track(s) · 100% browser-local rendering</span>
-            <span
-              data-testid="export-estimated-size"
-              className="font-mono font-medium text-foreground whitespace-nowrap"
-            >
-              Estimated size: {estimatedBytes > 0 ? `~${formatBytes(estimatedBytes)}` : '—'}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {summary.map((item, i) => (
-              <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded bg-background border border-border text-foreground/80">
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
+        <Card padding={0} className="text-3xs text-muted-foreground bg-muted/20 p-2 rounded-md border border-border/50">
+          <VStack gap={1.5}>
+            <HStack align="center" justify="between" gap={2}>
+              <Text as="span" color="secondary" className="text-3xs">
+                {clipList.length} clip(s) · {tracks.length} track(s) · 100% browser-local rendering
+              </Text>
+              <Text
+                as="span"
+                data-testid="export-estimated-size"
+                weight="medium"
+                className="font-mono text-3xs text-foreground whitespace-nowrap"
+              >
+                Estimated size: {estimatedBytes > 0 ? `~${formatBytes(estimatedBytes)}` : '—'}
+              </Text>
+            </HStack>
+            <HStack wrap="wrap" gap={1}>
+              {summary.map((item, i) => (
+                <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded bg-background border border-border text-foreground/80">
+                  {item}
+                </span>
+              ))}
+            </HStack>
+          </VStack>
+        </Card>
 
         {exporting && (
-          <div className="space-y-1">
+          <VStack gap={1}>
             <Progress value={webCodecsProgress ?? progress} className="h-2" />
-            <span className="text-3xs text-muted-foreground">
+            <Text as="span" color="secondary" className="text-3xs">
               {webCodecsProgress !== null
                 ? `Hardware-accelerating via WebCodecs... ${webCodecsProgress}%`
                 : `Rendering locally in browser... ${progress}%`}
-            </span>
-          </div>
+            </Text>
+          </VStack>
         )}
 
         {offlineMediaNames.length > 0 && (
@@ -1543,7 +1588,9 @@ export function ExportModal({ onClose }: Props) {
           <ErrorRecoveryBanner error={exportError} titlePrefix="Export failed" />
         )}
 
-        <div className="flex gap-2 justify-end pt-1">
+        <Divider variant="subtle" />
+
+        <HStack justify="end" gap={2} className="pt-1">
           <Button
             variant="outline"
             size="sm"
@@ -1572,8 +1619,9 @@ export function ExportModal({ onClose }: Props) {
             )}
             {exportError ? 'Retry Export' : `Export ${format.toUpperCase()}`}
           </Button>
-        </div>
-      </div>
+        </HStack>
+        </VStack>
+      </Card>
     </div>
   );
 }

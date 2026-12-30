@@ -1,4 +1,6 @@
 import { useRef } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEditorStore } from '@/stores/editorStore';
@@ -13,17 +15,20 @@ export function OfflineMediaBanner({ offlineMediaCount }: OfflineMediaBannerProp
   if (offlineMediaCount <= 0) return null;
 
   return (
-    <div
+    <HStack
       role="status"
       data-testid="editor-missing-media-banner"
-      className="px-3 py-1.5 border-b border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-200 flex-shrink-0"
+      align="center"
+      justify="between"
+      gap={2}
+      className="px-3 py-1.5 border-b border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-200 flex-shrink-0"
     >
-      <div className="flex items-center gap-2 min-w-0">
+      <HStack align="center" gap={2} className="min-w-0">
         <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-        <span className="truncate font-medium">
+        <Text as="span" weight="medium" color="inherit" className="truncate text-xs">
           Missing Media ({offlineMediaCount}) — Relink local source {offlineMediaCount === 1 ? 'file' : 'files'} to restore playback and export.
-        </span>
-      </div>
+        </Text>
+      </HStack>
       <Button
         type="button"
         variant="outline"
@@ -48,6 +53,6 @@ export function OfflineMediaBanner({ offlineMediaCount }: OfflineMediaBannerProp
           e.currentTarget.value = '';
         }}
       />
-    </div>
+    </HStack>
   );
 }
