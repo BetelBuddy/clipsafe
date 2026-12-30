@@ -36,6 +36,16 @@ import {
   type DenoiseGrainConfig,
   type DenoiseGrainPresetId,
 } from '@/lib/denoiseGrainEngine';
+import {
+  LENS_OPTICS_PRESETS,
+  DEFAULT_LENS_OPTICS_PRESET_ID,
+  createNeutralLensOpticsConfig,
+  getLensOpticsPreset,
+  sanitizeLensOpticsConfig,
+  summarizeLensOpticsConfig,
+  type LensOpticsConfig,
+  type LensOpticsPresetId,
+} from '@/lib/lensOpticsEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -53,6 +63,8 @@ export interface VideoScopesPanelProps {
   onGradeChange?: (grade: ColorWheelGrade, cssFilter: string) => void;
   /** Optional callback fired when Denoise, Clarity & Film Grain settings change. */
   onDenoiseGrainChange?: (config: DenoiseGrainConfig) => void;
+  /** Optional callback fired when Lens Optics, Chromatic Aberration & Vignette settings change. */
+  onLensOpticsChange?: (config: LensOpticsConfig) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -95,6 +107,7 @@ export function VideoScopesPanel({
   onLookChange,
   onGradeChange,
   onDenoiseGrainChange,
+  onLensOpticsChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -112,6 +125,12 @@ export function VideoScopesPanel({
   const [denoiseConfig, setDenoiseConfig] = useState<DenoiseGrainConfig>(() =>
     createBypassDenoiseGrainConfig(),
   );
+  const [lensOpticsExpanded, setLensOpticsExpanded] = useState(true);
+  const [activeLensOpticsPresetId, setActiveLensOpticsPresetId] =
+    useState<LensOpticsPresetId | null>(DEFAULT_LENS_OPTICS_PRESET_ID);
+  const [lensOpticsConfig, setLensOpticsConfig] = useState<LensOpticsConfig>(() =>
+    createNeutralLensOpticsConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -121,6 +140,10 @@ export function VideoScopesPanel({
   const denoiseSummary = useMemo(
     () => summarizeDenoiseGrainConfig(denoiseConfig),
     [denoiseConfig],
+  );
+  const lensOpticsSummary = useMemo(
+    () => summarizeLensOpticsConfig(lensOpticsConfig),
+    [lensOpticsConfig],
   );
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
@@ -144,6 +167,25 @@ export function VideoScopesPanel({
 
   const handleResetDenoiseConfig = () => {
     commitDenoiseConfig(createBypassDenoiseGrainConfig(), DEFAULT_DENOISE_GRAIN_PRESET_ID);
+  };
+
+  const commitLensOpticsConfig = (
+    nextConfig: LensOpticsConfig,
+    presetId: LensOpticsPresetId | null,
+  ) => {
+    const sanitized = sanitizeLensOpticsConfig(nextConfig);
+    setLensOpticsConfig(sanitized);
+    setActiveLensOpticsPresetId(presetId);
+    onLensOpticsChange?.(sanitized);
+  };
+
+  const handleSelectLensOpticsPreset = (presetId: LensOpticsPresetId) => {
+    const preset = getLensOpticsPreset(presetId);
+    commitLensOpticsConfig(preset.config, preset.id);
+  };
+
+  const handleResetLensOpticsConfig = () => {
+    commitLensOpticsConfig(createNeutralLensOpticsConfig(), DEFAULT_LENS_OPTICS_PRESET_ID);
   };
 
   const commitWheelGrade = (
@@ -869,6 +911,171 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {denoiseSummary} · Est. Noise {estimatedNoise.toFixed(1)}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="lens-optics-panel"
+        aria-label="Lens Optics, Chromatic Aberration and Vignette"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="lens-optics-collapse-toggle"
+            aria-expanded={lensOpticsExpanded}
+            onClick={() => setLensOpticsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {lensOpticsExpanded ? '▾' : '▸'} Lens Optics, Chromatic Aberration &amp; Vignette
+          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              data-testid="lens-optics-autoscale-toggle"
+              aria-pressed={lensOpticsConfig.autoScale}
+              title="Automatically zoom to remove black undistortion borders"
+              onClick={() =>
+                commitLensOpticsConfig(
+                  { ...lensOpticsConfig, autoScale: !lensOpticsConfig.autoScale },
+                  null,
+                )
+              }
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                lensOpticsConfig.autoScale
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              Auto-Scale
+            </button>
+            <button
+              type="button"
+              data-testid="lens-optics-reset"
+              aria-label="Reset Lens Optics, Chromatic Aberration and Vignette"
+              onClick={handleResetLensOpticsConfig}
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {lensOpticsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Lens Optics presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {LENS_OPTICS_PRESETS.map((preset) => {
+                const active = activeLensOpticsPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`lens-optics-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectLensOpticsPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Distortion (K1)</span>
+                  <span className="font-mono">{lensOpticsConfig.distortionK1.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Radial lens distortion K1"
+                  data-testid="lens-distortion-k1-slider"
+                  min={-0.8}
+                  max={0.8}
+                  step={0.02}
+                  value={lensOpticsConfig.distortionK1}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, distortionK1: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Chromatic</span>
+                  <span className="font-mono">
+                    {(lensOpticsConfig.chromaticAberration * 100).toFixed(1)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Chromatic aberration shift"
+                  data-testid="lens-chromatic-aberration-slider"
+                  min={-0.03}
+                  max={0.03}
+                  step={0.001}
+                  value={lensOpticsConfig.chromaticAberration}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, chromaticAberration: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Vignette</span>
+                  <span className="font-mono">
+                    {Math.round(lensOpticsConfig.vignetteAmount * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Optical vignette amount"
+                  data-testid="lens-vignette-amount-slider"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={lensOpticsConfig.vignetteAmount}
+                  onChange={(e) =>
+                    commitLensOpticsConfig(
+                      { ...lensOpticsConfig, vignetteAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="lens-optics-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {lensOpticsSummary}
             </p>
           </div>
         )}
