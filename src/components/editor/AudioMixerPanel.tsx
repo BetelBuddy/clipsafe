@@ -43,6 +43,16 @@ import {
   summarizeEqPreset,
   type VoiceEqPresetId,
 } from '@/lib/parametricEqEngine';
+import {
+  DEFAULT_SPATIAL_AUDIO_PRESET_ID,
+  SPATIAL_AUDIO_PRESETS,
+  createBypassSpatialAudioConfig,
+  getSpatialAudioPreset,
+  sanitizeSpatialAudioConfig,
+  summarizeSpatialAudioConfig,
+  type SpatialAudioConfig,
+  type SpatialAudioPresetId,
+} from '@/lib/spatialAudioDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -135,6 +145,35 @@ export function AudioMixerPanel({
   const [silenceJumpNote, setSilenceJumpNote] = useState<string>('');
   const [hotspotJumpNote, setHotspotJumpNote] = useState<string>('');
   const [eqPresetId, setEqPresetId] = useState<VoiceEqPresetId>(DEFAULT_PARAMETRIC_EQ_PRESET_ID);
+  const [spatialExpanded, setSpatialExpanded] = useState<boolean>(true);
+  const [spatialPresetId, setSpatialPresetId] = useState<SpatialAudioPresetId | null>(
+    DEFAULT_SPATIAL_AUDIO_PRESET_ID,
+  );
+  const [spatialConfig, setSpatialConfig] = useState<SpatialAudioConfig>(() =>
+    createBypassSpatialAudioConfig(),
+  );
+
+  const spatialSummary = useMemo(
+    () => summarizeSpatialAudioConfig(spatialConfig),
+    [spatialConfig],
+  );
+
+  const handleSelectSpatialPreset = (presetId: SpatialAudioPresetId) => {
+    const preset = getSpatialAudioPreset(presetId);
+    setSpatialPresetId(preset.id);
+    setSpatialConfig(preset.config);
+  };
+
+  const handleUpdateSpatialConfig = (patch: Partial<SpatialAudioConfig>) => {
+    setSpatialPresetId(null);
+    setSpatialConfig((prev) => sanitizeSpatialAudioConfig({ ...prev, ...patch }));
+  };
+
+  const handleResetSpatialConfig = () => {
+    const preset = getSpatialAudioPreset(DEFAULT_SPATIAL_AUDIO_PRESET_ID);
+    setSpatialPresetId(preset.id);
+    setSpatialConfig(preset.config);
+  };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
   const parametricEqCurve = useMemo(
@@ -1024,6 +1063,144 @@ export function AudioMixerPanel({
         >
           {parametricEqSummary}
         </div>
+      </div>
+
+      {/* Spatial Audio, Room Reverb & Pitch (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="spatial-audio-panel"
+        aria-label="Spatial Audio, Room Reverb and Pitch"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="spatial-audio-collapse-toggle"
+            aria-expanded={spatialExpanded}
+            onClick={() => setSpatialExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {spatialExpanded ? '▾' : '▸'} Spatial Audio, Room Reverb &amp; Pitch
+          </button>
+
+          <button
+            type="button"
+            data-testid="spatial-audio-reset"
+            aria-label="Reset Spatial Audio, Room Reverb and Pitch"
+            onClick={handleResetSpatialConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {spatialExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Spatial audio and room reverb presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {SPATIAL_AUDIO_PRESETS.map((preset) => {
+                const pressed = spatialPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`spatial-audio-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectSpatialPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Stereo Width</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(spatialConfig.stereoWidth * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Stereo Width"
+                  data-testid="spatial-audio-width"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  value={spatialConfig.stereoWidth}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ stereoWidth: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Room Reverb</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(spatialConfig.reverbWet * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Room Reverb Wet Mix"
+                  data-testid="spatial-audio-reverb-wet"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={spatialConfig.reverbWet}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ reverbWet: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Pitch (st)</span>
+                  <span className="font-mono text-foreground">
+                    {spatialConfig.pitchSemitones > 0 ? '+' : ''}
+                    {spatialConfig.pitchSemitones.toFixed(1)} st
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Pitch Shift Semitones"
+                  data-testid="spatial-audio-pitch"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={spatialConfig.pitchSemitones}
+                  onChange={(e) =>
+                    handleUpdateSpatialConfig({ pitchSemitones: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="spatial-audio-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {spatialSummary}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}

@@ -3166,5 +3166,49 @@
     "subtitle": "Compare Handheld Smooth, Walking Gimbal, Tripod Lock, and Horizon Level presets with real-time crop % readouts and non-destructive keyframes—zero uploads.",
     "sourceFormat": "Handheld Vlog, Walking B-Roll, or Action Camera MP4/MOV Clip",
     "targetFormat": "Gimbal-Smooth Stabilized Video With Zero Black Borders & Undoable Keyframes (Zero Uploads)"
+  },
+  {
+    "path": "/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+    "routeType": "guides",
+    "slug": "denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+    "title": "Denoise Low-Light Video & Add 35mm Film Grain in Browser | ClipSafe",
+    "description": "Clean up high-ISO digital chroma noise with edge-preserving bilateral spatial denoise and layer organic monochrome 35mm silver-halide film grain directly in your browser—zero uploads.",
+    "h1": "Denoise Low-Light Video and Add Organic 35mm Film Grain Privately in Your Browser",
+    "subtitle": "Tame ugly digital high-ISO blotches with edge-preserving 3×3 bilateral denoise, then restore cinematic texture with shadow-weighted 35mm film grain inside ClipSafe's browser NLE.",
+    "sourceFormat": "Noisy High-ISO Low-Light MP4, MOV, or Smartphone Video Footage",
+    "targetFormat": "Clean, Edge-Preserved Video With Optional Organic 35mm Film Grain (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "routeType": "guides",
+    "slug": "add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor",
+    "title": "Add Room Reverb, Stereo Width & Pitch Shift in Browser Editor | ClipSafe",
+    "description": "Shape mid-side stereo width, add damped room-ambience reverb with pre-delay, and shift audio pitch in semitones inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+    "h1": "Add Room Reverb, Stereo Width, and Pitch Shift to Video Audio Privately in Your Browser",
+    "subtitle": "Glue dry voiceovers with Studio Booth ambience, widen cinematic soundscapes with Mid-Side spread, check mono dialogue focus, or shift pitch ±12 semitones—zero uploads.",
+    "sourceFormat": "Dry Voiceover, Stereo Music Bed, Dialogue, or Sound-Design Audio Track",
+    "targetFormat": "Spatially Balanced Stereo or Mono Audio With Room Ambience & Optional Pitch Shift (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload",
+    "routeType": "guides",
+    "slug": "fix-skin-tones-and-video-exposure-in-browser-no-upload",
+    "title": "Fix Skin Tones & Video Exposure in Browser (No Upload) | ClipSafe",
+    "description": "Correct green fluorescent casts, orange tungsten skin tones, and underexposed or blown-out video footage directly in your browser using ClipSafe's Skin Tone Fix, Exposure Fix, and Rec.709 Video Scopes—zero uploads.",
+    "h1": "Fix Skin Tones and Video Exposure Privately in Your Browser (No Upload)",
+    "subtitle": "Rescue underexposed interviews, tame harsh window highlights, and align natural skin tones onto the Rec.709 Vectorscope I-line with one-click presets and zero cloud uploads.",
+    "sourceFormat": "Underexposed, Overexposed, or Color-Cast Interview & Talking-Head Video",
+    "targetFormat": "Naturally Exposed Video With Balanced Rec.709 Skin Tones (Zero Uploads)"
+  },
+  {
+    "path": "/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser",
+    "routeType": "guides",
+    "slug": "sharpen-soft-video-footage-with-unsharp-mask-clarity-browser",
+    "title": "Sharpen Soft Video With Unsharp-Mask Clarity in Browser | ClipSafe",
+    "description": "Restore crisp micro-contrast to slightly soft webcam, screen-recording, or lens-soft video footage using ClipSafe's luma-thresholded Unsharp-Mask Clarity engine—100% locally with zero uploads.",
+    "h1": "Sharpen Soft Video Footage With Luma-Thresholded Unsharp-Mask Clarity in Your Browser",
+    "subtitle": "Enhance edges and midtone micro-contrast without amplifying flat-area sensor noise or creating ugly white halos—100% locally in ClipSafe's browser video editor.",
+    "sourceFormat": "Slightly Soft Webcam, Screen Recording, Smartphone, or Vintage Lens MP4/MOV Clip",
+    "targetFormat": "Crisp, Halo-Free Sharpened Video With Clean Micro-Contrast (Zero Uploads)"
   }
 ]

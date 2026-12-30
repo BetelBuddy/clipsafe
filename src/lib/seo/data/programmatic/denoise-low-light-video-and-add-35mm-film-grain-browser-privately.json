@@ -1,0 +1,73 @@
+{
+  "path": "/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+  "routeType": "guides",
+  "slug": "denoise-low-light-video-and-add-35mm-film-grain-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Denoise & 35mm Film Grain in Editor",
+  "secondaryCtaPath": "/guides/denoise-grainy-low-light-video-online-privately",
+  "secondaryCtaLabel": "Read Standalone Video Denoise Guide",
+  "title": "Denoise Low-Light Video & Add 35mm Film Grain in Browser | ClipSafe",
+  "description": "Clean up high-ISO digital chroma noise with edge-preserving bilateral spatial denoise and layer organic monochrome 35mm silver-halide film grain directly in your browser—zero uploads.",
+  "h1": "Denoise Low-Light Video and Add Organic 35mm Film Grain Privately in Your Browser",
+  "subtitle": "Tame ugly digital high-ISO blotches with edge-preserving 3×3 bilateral denoise, then restore cinematic texture with shadow-weighted 35mm film grain inside ClipSafe's browser NLE.",
+  "directAnswer": "Open your low-light clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain module. Pick Low-Light Clean to run edge-preserving 3×3 bilateral spatial noise reduction without smearing facial details, or select 35mm Film Grain to blend deterministic, luminance-weighted silver-halide texture over cleaned footage—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Noisy High-ISO Low-Light MP4, MOV, or Smartphone Video Footage",
+  "targetFormat": "Clean, Edge-Preserved Video With Optional Organic 35mm Film Grain (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Edge Preservation vs Plastic Smoothing",
+      "from": "Aggressive blur filters that wipe out eyelashes, hair texture, and architectural lines along with sensor noise",
+      "to": "Edge-preserving 3×3 bilateral spatial denoise that smooths flat shadow noise while protecting sharp luminance edges"
+    },
+    {
+      "aspect": "Digital Noise vs Cinematic 35mm Texture",
+      "from": "Blotchy red/green high-ISO sensor noise and 8-bit shadow banding after compression",
+      "to": "Deterministic seeded monochrome silver-halide grain weighted naturally into shadows and midtones to mask banding"
+    },
+    {
+      "aspect": "Zero-Upload Local Privacy",
+      "from": "Uploading multi-gigabyte raw night shoots or private event footage to cloud AI denoisers",
+      "to": "100% client-side browser processing with zero accounts, zero watermarks, and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Pushing denoise strength to 100% on flat skin tones creates a waxy look; pair moderate denoise (35–55%) with light 35mm monochrome grain (15–25%) for natural texture.",
+    "Always inspect shadow noise on the live Luma Waveform scope before exporting so you do not crush dark details.",
+    "Avoid stacking heavy sharpening before denoising—denoise first so you do not amplify sensor speckle."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Scopes in ClipSafe Editor",
+      "text": "Load your low-light clip in /editor and open the lazy Video Scopes panel to access the Denoise, Clarity & Film Grain controls alongside live Rec.709 scopes."
+    },
+    {
+      "name": "Apply Low-Light Clean or 35mm Film Grain preset",
+      "text": "Click Low-Light Clean to reduce high-ISO shadow noise with edge-preserving bilateral filtering, or click 35mm Grain to add deterministic monochrome film texture."
+    },
+    {
+      "name": "Fine-tune sliders and export locally",
+      "text": "Dial in Denoise, Clarity, and Film Grain sliders while watching the polite live readout, then export your graded video locally with zero cloud uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why add 35mm film grain after denoising low-light video?",
+      "answer": "Heavy denoising can leave 8-bit shadows looking overly smooth or banded. Adding subtle, shadow-weighted monochrome 35mm grain restores organic micro-texture and helps H.264/HEVC encoders avoid color banding."
+    },
+    {
+      "question": "Is ClipSafe's film grain deterministic across renders?",
+      "answer": "Yes. ClipSafe uses a deterministic seeded Mulberry32 generator so repeated exports with the same seed and settings produce consistent, reproducible grain texture."
+    },
+    {
+      "question": "Does ClipSafe upload my low-light video files to denoise them?",
+      "answer": "No. Every bilateral denoise pass, unsharp-mask clarity boost, and film grain synthesis runs 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/denoise-grainy-low-light-video-online-privately",
+    "/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately",
+    "/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser"
+  ]
+}

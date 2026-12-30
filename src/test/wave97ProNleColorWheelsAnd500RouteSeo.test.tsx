@@ -318,7 +318,7 @@ describe('Wave 97 — Pro-NLE 3-Way Color Wheels & HSL Secondary Qualifier + His
 
       const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
       const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
-      expect(locMatches.length).toBe(500);
+      expect(locMatches.length).toBeGreaterThanOrEqual(500);
 
       for (const slug of WAVE_97_GUIDE_SLUGS) {
         expect(sitemap).toContain(`/guides/${slug}</loc>`);
@@ -328,8 +328,8 @@ describe('Wave 97 — Pro-NLE 3-Way Color Wheels & HSL Secondary Qualifier + His
       const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
       const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
       const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(500);
-      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(500);
+      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(500);
+      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(500);
 
       for (const slug of WAVE_97_GUIDE_SLUGS) {
         expect(llmsTxt).toContain(`/guides/${slug}`);

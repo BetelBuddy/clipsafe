@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 500 static SEO/AEO routes (203 tools across 15 categories + 288 local workflow guides)
+Prerendered Coverage: 504 static SEO/AEO routes (203 tools across 15 categories + 292 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1286,6 +1286,22 @@ Open your video or podcast timeline in ClipSafe's Video Editor (/editor), expand
 ### Fix Handheld Camera Shake With Border-Safe Auto-Zoom Stabilization in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor
 To smooth handheld or walking camera shake without ugly black corner borders, open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose Handheld Smooth or Walking Gimbal in the Video Stabilizer card. ClipSafe applies Gaussian trajectory smoothing, displays the exact border-safe auto-zoom crop percentage (clamped safely up to 1.35x), and writes non-destructive positionX, positionY, rotation, and scale keyframes in a single undoable step—100% locally with zero uploads.
+
+### Denoise Low-Light Video and Add Organic 35mm Film Grain Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/denoise-low-light-video-and-add-35mm-film-grain-browser-privately
+Open your low-light clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain module. Pick Low-Light Clean to run edge-preserving 3×3 bilateral spatial noise reduction without smearing facial details, or select 35mm Film Grain to blend deterministic, luminance-weighted silver-halide texture over cleaned footage—100% locally in your browser with zero uploads.
+
+### Add Room Reverb, Stereo Width, and Pitch Shift to Video Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor
+Open your video project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Spatial Audio, Room Reverb & Pitch section. Choose from four studio presets—Studio Booth (12% short room glue), Cinematic Hall (135% stereo width + 35% 1.8s hall reverb), Mono Dialogue (0% centered mono focus), or Dry—or fine-tune Stereo Width, Room Reverb Wet %, and Pitch (±12 semitones) 100% locally in your browser.
+
+### Fix Skin Tones and Video Exposure Privately in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/fix-skin-tones-and-video-exposure-in-browser-no-upload
+To fix unnatural skin tones or bad exposure without uploading private footage, use ClipSafe's standalone Skin Tone Fix (/app/skin-tone-fix) and Exposure Fix (/app/exposure-fix) tools with curated presets, or open /editor for full 3-Way Lift/Gamma/Gain Color Wheels, HSL Secondary Skin-Tone Qualifier, and live Rec.709 Waveform and Vectorscope monitoring—100% locally in your browser.
+
+### Sharpen Soft Video Footage With Luma-Thresholded Unsharp-Mask Clarity in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/sharpen-soft-video-footage-with-unsharp-mask-clarity-browser
+Open your soft clip in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Denoise, Clarity & Film Grain section. Choose the Documentary Clarity preset—or dial in the Clarity slider alongside light bilateral denoise—to apply luma-thresholded unsharp-mask sharpening that crisps up eyes, text, and fine textures without amplifying background noise or uploading your video.
 
 ## Complete Tool Catalog (203 Tools)
 
