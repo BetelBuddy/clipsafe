@@ -3298,5 +3298,49 @@
     "subtitle": "Correct wide-angle barrel curvature, align radial red/blue lens fringing, and auto-scale warped borders cleanly inside ClipSafe's browser NLE—zero uploads.",
     "sourceFormat": "GoPro Hero, DJI Osmo Action, Insta360 Wide, or FPV Drone MP4/MOV Clip",
     "targetFormat": "Rectilinear Straight-Horizon Video Free of Color Fringing & Black Corners (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+    "routeType": "guides",
+    "slug": "remove-room-echo-dereverb-and-shape-audio-transients-browser",
+    "title": "Remove Room Echo (De-Reverb) & Shape Audio Transients in Browser | ClipSafe",
+    "description": "Reduce hollow room echo with dual-envelope acoustic de-reverb and add crisp dynamic transient punch directly inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+    "h1": "Remove Room Echo (De-Reverb) and Shape Audio Transients Privately in Your Browser",
+    "subtitle": "Tighten reverberant home-office dialogue, suppress decaying room tails, and sharpen percussive or consonant attack transients inside ClipSafe's browser NLE—zero uploads.",
+    "sourceFormat": "Echoey Room Dialogue, Distant Shotgun/Lavalier Mic Audio, or Soft Drum/SFX Video Track",
+    "targetFormat": "Dry, Close-Mic Dialogue & Punchy Transient-Shaped Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+    "routeType": "guides",
+    "slug": "add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+    "title": "Add 35mm Film Gate Weave, Flicker & Anamorphic Matte in Browser | ClipSafe",
+    "description": "Add deterministic 35mm film-gate weave, organic cinema projector flicker, rounded film-gate corners, and 2.39:1 anamorphic letterbox mattes inside ClipSafe's browser Video Editor—100% locally.",
+    "h1": "Add 35mm Film Gate Weave, Cinema Flicker, and Anamorphic Mattes Privately in Your Browser",
+    "subtitle": "Transform clinical digital footage with authentic Super 16mm and 35mm CinemaScope gate weave, shutter flicker, and exact aspect-ratio mattes—zero uploads.",
+    "sourceFormat": "Clean 16:9 Digital Mirrorless, Smartphone, or Screen-Captured MP4/MOV Video",
+    "targetFormat": "Authentic 35mm CinemaScope, Super 16mm, or Academy 4:3 Film-Emulated Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+    "routeType": "guides",
+    "slug": "apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+    "title": "Apply Halation, Film Bloom & Pro-Mist Diffusion in Browser Editor | ClipSafe",
+    "description": "Soften harsh digital highlights with 35mm red-orange film halation, Black Pro-Mist 1/4 optical diffusion, and anamorphic highlight bloom inside ClipSafe's browser Video Editor—100% locally.",
+    "h1": "Apply Halation, Film Bloom, and Pro-Mist Diffusion in Your Browser Video Editor",
+    "subtitle": "Add authentic celluloid highlight glow and soft optical mist diffusion to specular lights, neon signs, and skin tones without washing out shadows—zero uploads.",
+    "sourceFormat": "Over-Sharpened Digital 4K, Smartphone HDR, or Rec.709 Studio Video Clip",
+    "targetFormat": "Cinematic Halated & Pro-Mist Diffused Video With Intact Shadow Contrast (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser",
+    "routeType": "guides",
+    "slug": "add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser",
+    "title": "Add Harmonic Exciter, Sub-Bass & Tape Warmth Audio in Browser | ClipSafe",
+    "description": "Enrich thin video audio with high-frequency vocal harmonic sheen, 80 Hz sub-bass punch, and smooth tanh analog tape saturation directly inside ClipSafe's browser Audio Mixer—100% locally.",
+    "h1": "Add a Harmonic Exciter, Sub-Bass Punch, and Tape Warmth to Video Audio in Your Browser",
+    "subtitle": "Synthesize crisp vocal air above 3.5 kHz, reinforce low-end trailer weight below 80 Hz, and glue mixes with smooth analog tape saturation—zero uploads.",
+    "sourceFormat": "Thin Voiceover, Flat USB Mic Recording, Digital Music Bed, or Trailer Video Audio",
+    "targetFormat": "Rich, Warm, Present Broadcast Audio With Soft-Clipped Headroom (Zero Uploads)"
   }
 ]

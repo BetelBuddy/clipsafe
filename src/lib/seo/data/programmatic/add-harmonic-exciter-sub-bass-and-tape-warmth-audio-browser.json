@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser",
+  "routeType": "guides",
+  "slug": "add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Harmonic Exciter & Tape Warmth in Editor",
+  "secondaryCtaPath": "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+  "secondaryCtaLabel": "Read De-Reverb & Transient Shaper Guide",
+  "title": "Add Harmonic Exciter, Sub-Bass & Tape Warmth Audio in Browser | ClipSafe",
+  "description": "Enrich thin video audio with high-frequency vocal harmonic sheen, 80 Hz sub-bass punch, and smooth tanh analog tape saturation directly inside ClipSafe's browser Audio Mixer—100% locally.",
+  "h1": "Add a Harmonic Exciter, Sub-Bass Punch, and Tape Warmth to Video Audio in Your Browser",
+  "subtitle": "Synthesize crisp vocal air above 3.5 kHz, reinforce low-end trailer weight below 80 Hz, and glue mixes with smooth analog tape saturation—zero uploads.",
+  "directAnswer": "Open your project in ClipSafe's Video Editor (/editor), expand the Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or tune Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to polish audio 100% locally in your browser.",
+  "sourceFormat": "Thin Voiceover, Flat USB Mic Recording, Digital Music Bed, or Trailer Video Audio",
+  "targetFormat": "Rich, Warm, Present Broadcast Audio With Soft-Clipped Headroom (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "High-Frequency Vocal Presence",
+      "from": "Aggressive treble EQ boosts that exaggerate room hiss and sibilance",
+      "to": "High-pass harmonic exciter generating musical overtones above 3.5 kHz for smooth air and clarity"
+    },
+    {
+      "aspect": "Sub-Bass Translation",
+      "from": "Muddy low-shelf EQ boosts that eat headroom and distort on small speakers",
+      "to": "Focused 1-pole low-pass sub-harmonic synthesis below 80 Hz adding controlled low-end punch"
+    },
+    {
+      "aspect": "Analog Mix Glue",
+      "from": "Brittle digital peaks that clip harshly near 0 dBFS",
+      "to": "Normalized tanh analog tape saturation with gentle HF warmth roll-off and finite dBTP ceiling protection"
+    }
+  ],
+  "pitfalls": [
+    "Keep Exciter Air moderate (25–50%) on close-miked vocals so added overtones stay airy rather than brittle.",
+    "Use Cinema Sub-Bass Punch primarily on trailers, impacts, and music beds rather than speech-only interviews.",
+    "Combine Harmonic Warmth with Transient Shaper & De-Reverb first to remove room echo before exciting harmonics."
+  ],
+  "howTo": [
+    {
+      "name": "Open Harmonic Exciter & Tape Warmth",
+      "text": "Load your clip in /editor, open the lazy Audio Mixer panel, and expand the collapsible Harmonic Exciter & Tape Warmth section."
+    },
+    {
+      "name": "Pick a studio warmth preset",
+      "text": "Select Analog Tape Warmth for cohesive mix glue, Vocal Air & Presence for crisp dialogue sheen, Cinema Sub-Bass Punch for deep low-end impact, or Clean / Bypass."
+    },
+    {
+      "name": "Balance Exciter, Sub-Bass, and Tape sliders",
+      "text": "Adjust Exciter Air, Sub-Bass Punch, and Tape Saturation percentages while checking the live status readout, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should I remove room echo before adding a harmonic exciter?",
+      "answer": "A harmonic exciter enriches whatever high-frequency signal enters it. Running ClipSafe's Acoustic De-Reverb first ensures you enhance clean direct voice rather than room reflections."
+    },
+    {
+      "question": "Does ClipSafe's tape saturation prevent digital clipping?",
+      "answer": "Yes. The analog tape stage uses normalized tanh soft-clipping followed by a finite output ceiling clamp (default -1.0 dBTP) so exported audio stays clip-free."
+    },
+    {
+      "question": "Is ClipSafe's Harmonic Exciter & Tape Warmth free and private?",
+      "answer": "Yes. It runs 100% locally in your browser with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+    "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+    "/guides/add-room-reverb-stereo-width-and-pitch-shift-audio-browser-editor"
+  ]
+}

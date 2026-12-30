@@ -73,6 +73,16 @@ import {
   type HarmonicWarmthConfig,
   type HarmonicWarmthPresetId,
 } from '@/lib/harmonicWarmthDsp';
+import {
+  DEFAULT_TRANSIENT_DEREVERB_PRESET_ID,
+  TRANSIENT_DEREVERB_PRESETS,
+  createBypassTransientDereverbConfig,
+  getTransientDereverbPreset,
+  normalizeTransientDereverbConfig,
+  summarizeTransientDereverbConfig,
+  type TransientDereverbConfig,
+  type TransientDereverbPresetId,
+} from '@/lib/transientDereverbDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -257,6 +267,38 @@ export function AudioMixerPanel({
     const preset = getHarmonicWarmthPreset(DEFAULT_HARMONIC_WARMTH_PRESET_ID);
     setHarmonicPresetId(preset.id);
     setHarmonicConfig(preset.config);
+  };
+
+  const [transientExpanded, setTransientExpanded] = useState<boolean>(true);
+  const [transientPresetId, setTransientPresetId] = useState<TransientDereverbPresetId | null>(
+    DEFAULT_TRANSIENT_DEREVERB_PRESET_ID,
+  );
+  const [transientConfig, setTransientConfig] = useState<TransientDereverbConfig>(() =>
+    createBypassTransientDereverbConfig(),
+  );
+
+  const transientSummary = useMemo(
+    () => summarizeTransientDereverbConfig(transientConfig),
+    [transientConfig],
+  );
+
+  const handleSelectTransientPreset = (presetId: TransientDereverbPresetId) => {
+    const preset = getTransientDereverbPreset(presetId);
+    setTransientPresetId(preset.id);
+    setTransientConfig(preset.config);
+  };
+
+  const handleUpdateTransientConfig = (patch: Partial<TransientDereverbConfig>) => {
+    setTransientPresetId(null);
+    setTransientConfig((prev) =>
+      normalizeTransientDereverbConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetTransientConfig = () => {
+    const preset = getTransientDereverbPreset(DEFAULT_TRANSIENT_DEREVERB_PRESET_ID);
+    setTransientPresetId(preset.id);
+    setTransientConfig(preset.config);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -1605,6 +1647,145 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {harmonicSummary.summaryLine}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Transient Shaper & Acoustic De-Reverb (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="transient-dereverb-panel"
+        aria-label="Transient Shaper and Acoustic De-Reverb"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="transient-dereverb-collapse-toggle"
+            aria-expanded={transientExpanded}
+            onClick={() => setTransientExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {transientExpanded ? '▾' : '▸'} Transient Shaper &amp; Acoustic De-Reverb
+          </button>
+
+          <button
+            type="button"
+            data-testid="transient-dereverb-reset"
+            aria-label="Reset Transient Shaper and Acoustic De-Reverb"
+            onClick={handleResetTransientConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {transientExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Transient shaper and acoustic de-reverb presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {TRANSIENT_DEREVERB_PRESETS.map((preset) => {
+                const pressed = transientPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`transient-dereverb-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectTransientPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Attack Punch (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(transientConfig.attackGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Attack Punch (dB)"
+                  data-testid="transient-dereverb-attack"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientConfig.attackGainDb}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({ attackGainDb: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Sustain (dB)</span>
+                  <span className="font-mono text-foreground">
+                    {formatDb(transientConfig.sustainGainDb)}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Sustain (dB)"
+                  data-testid="transient-dereverb-sustain"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientConfig.sustainGainDb}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({ sustainGainDb: Number(e.target.value) })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>De-Reverb (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(transientConfig.deReverbStrength * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="De-Reverb (%)"
+                  data-testid="transient-dereverb-strength"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(transientConfig.deReverbStrength * 100)}
+                  onChange={(e) =>
+                    handleUpdateTransientConfig({
+                      deReverbStrength: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="transient-dereverb-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {transientSummary.summaryLabel}
             </div>
           </div>
         )}

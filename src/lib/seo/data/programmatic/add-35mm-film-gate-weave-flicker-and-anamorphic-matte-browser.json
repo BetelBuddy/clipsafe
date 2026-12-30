@@ -1,0 +1,73 @@
+{
+  "path": "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+  "routeType": "guides",
+  "slug": "add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Gate Weave & Matte in Editor",
+  "secondaryCtaPath": "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+  "secondaryCtaLabel": "Read Halation & Pro-Mist Diffusion Guide",
+  "title": "Add 35mm Film Gate Weave, Flicker & Anamorphic Matte in Browser | ClipSafe",
+  "description": "Add deterministic 35mm film-gate weave, organic cinema projector flicker, rounded film-gate corners, and 2.39:1 anamorphic letterbox mattes inside ClipSafe's browser Video Editor—100% locally.",
+  "h1": "Add 35mm Film Gate Weave, Cinema Flicker, and Anamorphic Mattes Privately in Your Browser",
+  "subtitle": "Transform clinical digital footage with authentic Super 16mm and 35mm CinemaScope gate weave, shutter flicker, and exact aspect-ratio mattes—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Video Editor (/editor), expand the Video Scopes & Color panel, and open the Film Gate Weave & Anamorphic Matte section. Select 35mm CinemaScope 2.39:1, Super 16mm Vintage, or Academy 4:3 Archival—or fine-tune Gate Weave, Cinema Flicker, and Gate Corner Radius sliders—100% locally in your browser.",
+  "sourceFormat": "Clean 16:9 Digital Mirrorless, Smartphone, or Screen-Captured MP4/MOV Video",
+  "targetFormat": "Authentic 35mm CinemaScope, Super 16mm, or Academy 4:3 Film-Emulated Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mechanical Film Gate Motion",
+      "from": "Static, locked-off digital frames that feel sterile compared to celluloid prints",
+      "to": "Deterministic seeded sub-pixel horizontal/vertical gate weave and micro-rotation up to 1.5 degrees"
+    },
+    {
+      "aspect": "Projector Shutter Flicker",
+      "from": "Random harsh brightness flashes that distract viewers or flicker differently on every export",
+      "to": "Seeded deterministic cinema flicker (0–25%) reproducing gentle 24 fps film-gate luminance drift"
+    },
+    {
+      "aspect": "Cinema Aspect Mattes",
+      "from": "Guessing black bar heights manually or cropping footage destructively",
+      "to": "Exact 2.39:1, 1.85:1, 1.66:1, and 4:3 letterbox/pillarbox matte geometry with optional rounded film-gate corners"
+    }
+  ],
+  "pitfalls": [
+    "Keep Gate Weave subtle (1–3 px) on narrative dialogue scenes so it adds organic film texture without triggering motion discomfort.",
+    "Match your matte aspect ratio to your framing: use 2.39:1 CinemaScope for wide landscapes and 4:3 Academy for archival or portrait-focused stories.",
+    "Combine Film Gate Weave with Halation Bloom and Organic Film Grain for a cohesive end-to-end 35mm celluloid look."
+  ],
+  "howTo": [
+    {
+      "name": "Open Film Gate Weave & Anamorphic Matte",
+      "text": "Import your video in /editor, open the Video Scopes panel, and expand the collapsible Film Gate Weave & Anamorphic Matte section."
+    },
+    {
+      "name": "Select a cinema film-gate preset",
+      "text": "Choose 35mm CinemaScope 2.39:1 for widescreen anamorphic framing, Super 16mm Vintage for rounded corners and documentary weave, Academy 4:3 Archival for pillarboxed vintage framing, or Clean / Bypass."
+    },
+    {
+      "name": "Refine weave, flicker, and corner radius",
+      "text": "Tune the Gate Weave, Cinema Flicker, and Gate Corner Radius sliders while verifying the live status readout, then export privately in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is ClipSafe's film gate weave deterministic across previews and exports?",
+      "answer": "Yes. The film-gate weave engine uses a seeded deterministic per-frame evaluator so frame N always produces the exact same X/Y offset, rotation, and brightness multiplier."
+    },
+    {
+      "question": "Which cinema aspect-ratio mattes are supported?",
+      "answer": "ClipSafe supports 2.39:1 CinemaScope anamorphic, 1.85:1 flat theatrical, 1.66:1 European widescreen / Super 16mm, and 4:3 Academy pillarbox mattes, plus Clean / Bypass."
+    },
+    {
+      "question": "Does adding film gate weave or anamorphic mattes upload my video?",
+      "answer": "No. ClipSafe processes every frame locally on your device with zero cloud uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-halation-film-bloom-and-promist-diffusion-browser-editor",
+    "/guides/add-35mm-film-halation-and-pro-mist-bloom-in-browser-privately",
+    "/guides/remove-video-noise-add-film-grain-and-unsharp-clarity-in-browser"
+  ]
+}

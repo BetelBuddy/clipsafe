@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+  "routeType": "guides",
+  "slug": "remove-room-echo-dereverb-and-shape-audio-transients-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Transient Shaper & De-Reverb in Editor",
+  "secondaryCtaPath": "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer",
+  "secondaryCtaLabel": "Read Voice Isolation & 5-Band EQ Guide",
+  "title": "Remove Room Echo (De-Reverb) & Shape Audio Transients in Browser | ClipSafe",
+  "description": "Reduce hollow room echo with dual-envelope acoustic de-reverb and add crisp dynamic transient punch directly inside ClipSafe's browser Audio Mixer—100% locally with zero uploads.",
+  "h1": "Remove Room Echo (De-Reverb) and Shape Audio Transients Privately in Your Browser",
+  "subtitle": "Tighten reverberant home-office dialogue, suppress decaying room tails, and sharpen percussive or consonant attack transients inside ClipSafe's browser NLE—zero uploads.",
+  "directAnswer": "Open your project in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Transient Shaper & Acoustic De-Reverb section. Pick Vocal Room Dry, Percussive Punch, or Dialogue Crisp—or dial Attack Punch (dB), Sustain (dB), and De-Reverb (%) sliders—to remove room echo and shape dynamics 100% locally in your browser.",
+  "sourceFormat": "Echoey Room Dialogue, Distant Shotgun/Lavalier Mic Audio, or Soft Drum/SFX Video Track",
+  "targetFormat": "Dry, Close-Mic Dialogue & Punchy Transient-Shaped Audio (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Untreated Room Echo Suppression",
+      "from": "Harsh noise gates that chop off word endings and leave audible reverb pumping during speech",
+      "to": "Dual-envelope acoustic de-reverb attenuating only decaying slow-envelope room tails while preserving direct voice"
+    },
+    {
+      "aspect": "Dynamic Transient Articulation",
+      "from": "Over-compressing audio until consonants and percussive hits lose clarity and impact",
+      "to": "Independent Attack Punch (-12 to +12 dB) and Sustain (-12 to +12 dB) envelope shaping with soft safety limiting"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading private interview or client recordings to cloud AI de-reverb subscriptions",
+      "to": "Zero-dependency client-side Float32Array DSP running locally in your browser with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing De-Reverb above 75% on very dry studio recordings, as excessive tail suppression can make natural vocal breaths sound abrupt.",
+    "Pair positive Attack Punch (+2 to +4 dB) with slight Sustain reduction (-1.5 to -3.5 dB) to bring distant dialogue forward cleanly.",
+    "Always toggle Bypass to A/B compare your de-reverbed mix against the dry recording before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open Transient Shaper & Acoustic De-Reverb",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Transient Shaper & Acoustic De-Reverb section."
+    },
+    {
+      "name": "Choose a preset for your recording",
+      "text": "Click Vocal Room Dry for echoey rooms, Dialogue Crisp for distant mics, Percussive Punch for drums and sound effects, or Bypass for an exact dry reference."
+    },
+    {
+      "name": "Fine-tune Attack, Sustain, and De-Reverb sliders",
+      "text": "Adjust Attack Punch (dB), Sustain (dB), and De-Reverb (%) while monitoring the live status readout, then export your finished video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does dual-envelope acoustic de-reverb separate voice from room echo?",
+      "answer": "ClipSafe tracks both a fast envelope (immediate direct voice and transients) and a slow room-tail envelope. When the slow envelope exceeds the fast envelope after a word ends, the decaying room tail is smoothly attenuated without dulling direct speech."
+    },
+    {
+      "question": "Will boosting Attack Punch cause digital clipping?",
+      "answer": "No. ClipSafe's transient shaper includes an output trim stage and a smooth soft safety limiter that keeps every processed sample finite and strictly within [-1, 1]."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to remove room echo?",
+      "answer": "Never. All transient shaping and acoustic de-reverb DSP runs 100% locally in your browser with zero uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer",
+    "/guides/master-audio-with-3-band-multiband-compressor-and-true-peak-limiter-browser",
+    "/guides/add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser"
+  ]
+}
