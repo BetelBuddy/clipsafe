@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 560 static SEO/AEO routes (203 tools across 15 categories + 348 local workflow guides)
+Prerendered Coverage: 564 static SEO/AEO routes (203 tools across 15 categories + 352 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1526,6 +1526,22 @@ Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Extract First Frame tool 
 ### Save the Last Frame of a Video for Freeze Endings & End-Cards (Private)
 URL: https://clipsafe-edit.vercel.app/guides/save-last-frame-video-freeze-ending-browser-private
 Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Extract Last Frame tool (/app/last-frame), choose a seek-before-end preset—Exact Final Frame (0.05s PNG), Clean Tail Frame (0.20s PNG), Pre-Fade Safety (0.75s JPG), or End-Card Still (1.50s JPG)—or fine-tune the EOF offset slider (0.05s–2.00s) to grab a lossless PNG or compact JPEG completely offline in your browser with zero uploads and zero watermarks.
+
+### Change Audio Pitch & Preserve Natural Voice Formants Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/change-audio-pitch-preserve-voice-formants-browser
+Open your voiceover, podcast, or vocal clip in ClipSafe's Studio Video Editor (/editor), expand the Pitch Shifter & Tape Varispeed section inside the lazy Audio Mixer panel, and click the Broadcast Voice (-2 st) preset (Voice Formant mode, -2.0 st, -10¢, 85% Formant preservation) or dial Pitch (-12 to +12 st), Fine (-100 to +100¢), Formant (0%–100%), and Mix (0%–100%) locally in your browser with soft safety limiting—zero file uploads, no account, and zero watermarks.
+
+### Make Slowed Tape Varispeed & Stereo Micro-Detune Audio Offline (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/make-slowed-tape-varispeed-audio-offline-no-upload
+Drop your track or video into ClipSafe's Studio Video Editor (/editor), open the lazy Audio Mixer panel, expand Pitch Shifter & Tape Varispeed, and click Slowed Tape (-3 st) for classic 0.84x linearly resampled analog tape slowdown—or click Stereo Micro-Detune (±12¢) for wide opposing left/right micro-shift thickening. Everything runs 100% locally in your browser with soft safety limiting, zero uploads, offline PWA support, and zero watermarks.
+
+### Extract a Video Frame at Any Exact Timestamp as Lossless PNG (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/extract-video-frame-exact-timestamp-png-no-upload
+Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Frame at Exact Time tool (/app/frame-at-time), pick one of four studio presets—Opening 1.0s Still (PNG), Intro Hook 3.0s (PNG), Mid-Clip 10.0s Preview (JPG), or Chapter Cue 30.0s (JPG)—or enter any exact timestamp in seconds (0 to 36,000s with automatic duration validation), and download a clean lossless PNG or compact JPEG locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Extract Every Nth Frame of a Video as an Image Sequence in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-every-nth-frame-video-image-sequence-browser
+Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Every Nth Frame tool (/app/every-nth-frame), select a cadence preset—Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG)—or set any custom frame interval (2–120) and max width (0–3840px), and export your clean image sequence locally via FFmpeg.wasm with zero file uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

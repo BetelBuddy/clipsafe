@@ -3826,5 +3826,49 @@
     "subtitle": "Grab the crisp final still from any clip for freeze-frame outros, AI video continuation seeds, or seamless match-cut transitions using Exact Final Frame (0.05s PNG), Clean Tail Frame (0.20s PNG), Pre-Fade Safety (0.75s JPG), and End-Card Still (1.50s JPG) in ClipSafe (/app/last-frame).",
     "sourceFormat": "Any Local Video File (AI-Generated Clips, Reels, Tutorials, Product Demos, or Camera Footage in MP4, MOV, WebM, or MKV)",
     "targetFormat": "Lossless PNG or Compact JPEG Final Video Frame for End-Cards, Freeze Endings, or Continuity Transitions (Zero Uploads)"
+  },
+  {
+    "path": "/guides/change-audio-pitch-preserve-voice-formants-browser",
+    "routeType": "guides",
+    "slug": "change-audio-pitch-preserve-voice-formants-browser",
+    "title": "Change Audio Pitch & Preserve Voice Formants in Browser | ClipSafe",
+    "description": "Shift vocal pitch by semitones or fine cents without chipmunk or Darth Vader artifacts using dual-tap Hann overlap-add DSP and spectral-tilt formant preservation locally in your browser—zero uploads.",
+    "h1": "Change Audio Pitch & Preserve Natural Voice Formants Privately in Your Browser",
+    "subtitle": "Transpose narration, vocals, and dialogue by ±12 semitones and ±100 cents while keeping natural vocal timbre intact with Broadcast Voice (-2 st) and Bright Harmony (+4 st) presets inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Any Local Voiceover, Podcast, Vocal Stem, or Video With Speech Track (MP4, MOV, WAV, MP3, M4A, or WebM)",
+    "targetFormat": "Pitch-Shifted Audio or Video With Natural Formant-Preserved Vocal Timbre (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/make-slowed-tape-varispeed-audio-offline-no-upload",
+    "routeType": "guides",
+    "slug": "make-slowed-tape-varispeed-audio-offline-no-upload",
+    "title": "Make Slowed Tape Varispeed Audio Offline (No Upload) | ClipSafe",
+    "description": "Create warm slowed-down analog tape varispeed (0.84x / -3 st) and wide stereo micro-detune (±12¢) audio locally in your browser—100% private offline DSP with zero uploads or watermarks.",
+    "h1": "Make Slowed Tape Varispeed & Stereo Micro-Detune Audio Offline (No Upload)",
+    "subtitle": "Craft dreamy slowed + pitched tape varispeed edits and lush opposing ±12¢ stereo micro-detune thickening using Slowed Tape (-3 st) and Stereo Micro-Detune (±12¢) inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Any Local Song, Beat, Lo-Fi Loop, Vocal Stem, or Video Clip (MP4, MOV, WAV, MP3, M4A, or WebM)",
+    "targetFormat": "Slowed Tape Varispeed or Wide Stereo Micro-Detuned Audio/Video (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/extract-video-frame-exact-timestamp-png-no-upload",
+    "routeType": "guides",
+    "slug": "extract-video-frame-exact-timestamp-png-no-upload",
+    "title": "Extract Video Frame at Exact Timestamp as PNG (No Upload) | ClipSafe",
+    "description": "Capture a lossless PNG or compact JPEG frame at any exact second or timestamp from MP4, MOV, WebM, or MKV videos locally in your browser—100% private with zero uploads.",
+    "h1": "Extract a Video Frame at Any Exact Timestamp as Lossless PNG (No Upload)",
+    "subtitle": "Grab pixel-accurate stills from any second of a video using Opening 1.0s Still (PNG), Intro Hook 3.0s (PNG), Mid-Clip 10.0s Preview (JPG), or Chapter Cue 30.0s (JPG) presets—or enter any custom timestamp in ClipSafe (/app/frame-at-time).",
+    "sourceFormat": "Any Local Video File (MP4, MOV, WebM, MKV, Screen Recording, or Camera Footage)",
+    "targetFormat": "Pixel-Accurate Lossless PNG or Compact JPEG Still Frame at Exact Timestamp (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/extract-every-nth-frame-video-image-sequence-browser",
+    "routeType": "guides",
+    "slug": "extract-every-nth-frame-video-image-sequence-browser",
+    "title": "Extract Every Nth Frame of Video as Image Sequence | ClipSafe",
+    "description": "Export every Nth frame (every 5th, 15th, 30th, or 60th frame) of any MP4, MOV, WebM, or MKV video as a clean PNG or JPEG image sequence ZIP locally in your browser—zero uploads.",
+    "h1": "Extract Every Nth Frame of a Video as an Image Sequence in Your Browser",
+    "subtitle": "Turn any video into an organized PNG or JPEG image sequence for animation study, ML datasets, or storyboards using Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG) in ClipSafe (/app/every-nth-frame).",
+    "sourceFormat": "Any Local Video File (Animation Reference, Sports Footage, ML Dataset Clips, Screen Recordings, or Dailies in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Clean PNG or JPEG Image Sequence Exported at Every Nth Frame Interval (Zero Uploads, Watermark-Free)"
   }
 ]

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/extract-every-nth-frame-video-image-sequence-browser",
+  "routeType": "guides",
+  "slug": "extract-every-nth-frame-video-image-sequence-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/every-nth-frame",
+  "ctaLabel": "Open Every Nth Frame Tool",
+  "secondaryCtaPath": "/app/thumbnail-grid",
+  "secondaryCtaLabel": "Launch Video Thumbnail Grid Tool",
+  "title": "Extract Every Nth Frame of Video as Image Sequence | ClipSafe",
+  "description": "Export every Nth frame (every 5th, 15th, 30th, or 60th frame) of any MP4, MOV, WebM, or MKV video as a clean PNG or JPEG image sequence ZIP locally in your browser—zero uploads.",
+  "h1": "Extract Every Nth Frame of a Video as an Image Sequence in Your Browser",
+  "subtitle": "Turn any video into an organized PNG or JPEG image sequence for animation study, ML datasets, or storyboards using Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG) in ClipSafe (/app/every-nth-frame).",
+  "directAnswer": "Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Every Nth Frame tool (/app/every-nth-frame), select a cadence preset—Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG)—or set any custom frame interval (2–120) and max width (0–3840px), and export your clean image sequence locally via FFmpeg.wasm with zero file uploads and zero watermarks.",
+  "sourceFormat": "Any Local Video File (Animation Reference, Sports Footage, ML Dataset Clips, Screen Recordings, or Dailies in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Clean PNG or JPEG Image Sequence Exported at Every Nth Frame Interval (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Exact Frame-Interval Sampling (Every 2nd–120th Frame)",
+      "from": "Dumping thousands of redundant consecutive frames that flood your disk, or manually stepping frame-by-frame to capture motion studies",
+      "to": "Deterministic FFmpeg select='not(mod(n,N))' interval sampling (N = 2..120) with 4 studio presets from Dense Motion Study (Every 5th · PNG) to Fast Overview ZIP (Every 60th · JPG)"
+    },
+    {
+      "aspect": "Format & Max-Width Scaling With Live Readout",
+      "from": "Extracting oversized 4K PNGs when you only need lightweight 640px–1280px review stills, then running a second batch resizer",
+      "to": "Built-in Lossless PNG or Compact JPEG output plus optional Max Width scaling (0 = Original up to 3840px) previewed in a live polite status bar before running"
+    },
+    {
+      "aspect": "100% Zero-Upload Private Sequence Extraction",
+      "from": "Uploading proprietary computer-vision datasets, confidential animation dailies, or private footage to third-party web converters",
+      "to": "100% client-side FFmpeg.wasm frame-sequence extraction—your video never leaves your device, works offline as a PWA, and exports watermark-free"
+    }
+  ],
+  "pitfalls": [
+    "Match your N interval to your source FPS: on a 30 fps clip, Every 15th frame captures 2 frames per second (ideal for storyboards), while Every 30th frame captures roughly 1 frame per second.",
+    "Use Dense Motion Study (Every 5th · PNG) at Original Resolution (width = 0) for animation key-pose breakdowns, golf/sports swing analysis, or clean computer-vision training frames.",
+    "Set Max Width to 1280px or 640px with Compact JPEG (like Fast Overview ZIP · Every 60th) when sampling long 10–30 minute recordings to keep browser memory usage and archive size lightweight.",
+    "If you want all sampled frames stitched into a single printable contact-sheet PNG instead of individual image files, switch to ClipSafe's Video Thumbnail Grid tool (/app/thumbnail-grid)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Every Nth Frame & Drop Your Video",
+      "text": "Open ClipSafe's Every Nth Frame tool (/app/every-nth-frame) and drop your local MP4, MOV, WebM, or MKV file. All processing stays strictly inside your browser with zero uploads."
+    },
+    {
+      "name": "Choose a Studio Cadence Preset",
+      "text": "Click Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG)."
+    },
+    {
+      "name": "Optionally Customize Interval (N), Format & Max Width",
+      "text": "Fine-tune the frame interval (2–120), switch between Lossless PNG and Compact JPEG, or set Max Width (0 = Original up to 3840px) while verifying the live status bar."
+    },
+    {
+      "name": "Export & Download Your Image Sequence Locally",
+      "text": "Run the local FFmpeg.wasm extraction and download your clean, watermark-free image sequence directly to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does extracting every Nth frame in ClipSafe upload my video to a server?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm completely inside your web browser. Your footage and extracted image sequence never leave your device, making it ideal for private ML datasets, animation dailies, and client reviews."
+    },
+    {
+      "question": "What interval range and presets does /app/every-nth-frame support?",
+      "answer": "You can extract every 2nd through every 120th frame, with four one-click presets: Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), and Fast Overview ZIP (Every 60th · JPG)."
+    },
+    {
+      "question": "How is Every Nth Frame different from Extract Frames by FPS or Thumbnail Grid?",
+      "answer": "Every Nth Frame (/app/every-nth-frame) samples deterministically by exact frame index regardless of frame rate, Extract Frames (/app/extract-frames) samples by frames-per-second, and Thumbnail Grid (/app/thumbnail-grid) tiles frames into a single contact-sheet image."
+    },
+    {
+      "question": "Can I keep original 4K resolution or downscale frames during extraction?",
+      "answer": "Yes. Leave Max Width at 0 to preserve full native resolution (including 4K), or enter any even pixel width up to 3840px (such as 1280px or 640px) to scale frames cleanly while preserving aspect ratio."
+    }
+  ],
+  "relatedPaths": [
+    "/app/every-nth-frame",
+    "/app/thumbnail-grid",
+    "/app/extract-frames",
+    "/guides/extract-video-frame-exact-timestamp-png-no-upload"
+  ]
+}
