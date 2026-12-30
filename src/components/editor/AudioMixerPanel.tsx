@@ -150,6 +150,15 @@ import {
   type AudioPitchVarispeedConfig,
   type AudioPitchVarispeedPresetId,
 } from '@/lib/audioPitchVarispeedEngine';
+import {
+  AUDIO_TAPE_SATURATION_PRESETS,
+  createBypassAudioTapeSaturationConfig,
+  getAudioTapeSaturationPresetById,
+  normalizeAudioTapeSaturationConfig,
+  summarizeAudioTapeSaturationConfig,
+  type AudioTapeSaturationConfig,
+  type AudioTapeSaturationPresetId,
+} from '@/lib/audioTapeSaturationEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -173,6 +182,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioPitchVarispeedConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Tape Saturation & Harmonic Exciter config updates. */
+  onAudioTapeSaturationChange?: (
+    config: Readonly<AudioTapeSaturationConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -187,6 +201,7 @@ export function AudioMixerPanel({
   onAudioSpatializerChange,
   onAudioTransientShaperChange,
   onAudioPitchVarispeedChange,
+  onAudioTapeSaturationChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -674,6 +689,55 @@ export function AudioMixerPanel({
 
   const handleResetPitchVarispeedConfig = () => {
     commitAudioPitchVarispeedConfig(createBypassAudioPitchVarispeedConfig(), null);
+  };
+
+  const [tapeSaturationExpanded, setTapeSaturationExpanded] = useState<boolean>(true);
+  const [tapeSaturationPresetId, setTapeSaturationPresetId] =
+    useState<AudioTapeSaturationPresetId | null>(null);
+  const [tapeSaturationConfig, setTapeSaturationConfig] = useState<
+    Readonly<AudioTapeSaturationConfig>
+  >(() => createBypassAudioTapeSaturationConfig());
+
+  const tapeSaturationSummary = useMemo(
+    () => summarizeAudioTapeSaturationConfig(tapeSaturationConfig),
+    [tapeSaturationConfig],
+  );
+
+  const commitAudioTapeSaturationConfig = (
+    nextConfig: Partial<AudioTapeSaturationConfig>,
+    nextPresetId: AudioTapeSaturationPresetId | null,
+  ) => {
+    const normalized = normalizeAudioTapeSaturationConfig(nextConfig);
+    setTapeSaturationPresetId(nextPresetId);
+    setTapeSaturationConfig(normalized);
+    onAudioTapeSaturationChange?.(normalized, summarizeAudioTapeSaturationConfig(normalized));
+  };
+
+  const handleSelectTapeSaturationPreset = (presetId: AudioTapeSaturationPresetId) => {
+    const preset = getAudioTapeSaturationPresetById(presetId);
+    commitAudioTapeSaturationConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateTapeSaturationConfig = (patch: Partial<AudioTapeSaturationConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : tapeSaturationConfig.mix <= 0
+          ? 75
+          : tapeSaturationConfig.mix;
+    commitAudioTapeSaturationConfig(
+      {
+        ...tapeSaturationConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetTapeSaturationConfig = () => {
+    commitAudioTapeSaturationConfig(createBypassAudioTapeSaturationConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -3374,6 +3438,189 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {pitchVarispeedSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      {/* Wave 138: Audio Tape Saturation, Harmonic Exciter & Analog Warmth (100% Astryx UI) */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-tape-saturation-panel"
+        aria-label="Tape Saturation and Harmonic Exciter"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-tape-saturation-collapse-toggle"
+            aria-expanded={tapeSaturationExpanded}
+            onClick={() => setTapeSaturationExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {tapeSaturationExpanded ? '▾' : '▸'} Tape Saturation &amp; Harmonic Exciter
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-tape-saturation-reset"
+            aria-label="Bypass Tape Saturation and Harmonic Exciter"
+            onClick={handleResetTapeSaturationConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {tapeSaturationExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Tape Saturation and Harmonic Exciter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TAPE_SATURATION_PRESETS.map((preset) => {
+                const active = tapeSaturationPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-tape-saturation-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectTapeSaturationPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Drive (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {tapeSaturationConfig.driveDb > 0
+                      ? `+${tapeSaturationConfig.driveDb.toFixed(1)} dB`
+                      : `${tapeSaturationConfig.driveDb.toFixed(1)} dB`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Drive (dB)"
+                  data-testid="audio-tape-saturation-drive-slider"
+                  min={0}
+                  max={24}
+                  step={0.5}
+                  value={tapeSaturationConfig.driveDb}
+                  onChange={(e) =>
+                    handleUpdateTapeSaturationConfig({
+                      driveDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(tapeSaturationConfig.warmth)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Warmth (%)"
+                  data-testid="audio-tape-saturation-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(tapeSaturationConfig.warmth)}
+                  onChange={(e) =>
+                    handleUpdateTapeSaturationConfig({
+                      warmth: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Air Exciter (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(tapeSaturationConfig.airExciter)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Air Exciter (%)"
+                  data-testid="audio-tape-saturation-air-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(tapeSaturationConfig.airExciter)}
+                  onChange={(e) =>
+                    handleUpdateTapeSaturationConfig({
+                      airExciter: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(tapeSaturationConfig.mix)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="audio-tape-saturation-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(tapeSaturationConfig.mix)}
+                  onChange={(e) =>
+                    handleUpdateTapeSaturationConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-tape-saturation-status"
+              className="text-3xs font-mono"
+            >
+              {tapeSaturationSummary}
             </Text>
           </VStack>
         )}

@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import {
   buildAtempoChain,
   buildFitScaleFilter,
@@ -28,6 +28,35 @@ import {
   withEvenDimensions,
 } from './videoFilterHelpers';
 
+const REMOVE_SILENCE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['jumpcut', 'YouTube Jump-Cut'],
+  ['podcast', 'Podcast Tight'],
+  ['natural', 'Natural Speech'],
+  ['gentle', 'Gentle Dead Air'],
+]);
+
+const SCENE_DETECT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Timestamp Report (JSON)'],
+  ['keyframes', 'Keyframe Storyboard (ZIP)'],
+]);
+
+const SCENE_DETECT_SENSITIVITY_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['sensitive', 'Sensitive Cuts'],
+  ['standard', 'Standard Cuts'],
+  ['major', 'Major Scenes Only'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
+
 export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== CUT & TRIM ====================
   RemoveSilenceTool: {
@@ -41,11 +70,43 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Podcast Tight', values: { threshold: -32, minDuration: 0.4, trimStart: true } },
-      { label: 'Natural Speech', values: { threshold: -38, minDuration: 0.8, trimStart: true } },
-      { label: 'Gentle', values: { threshold: -45, minDuration: 1.5, trimStart: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Podcast Tight (-32 dB)',
+        description: 'Removes pauses over 0.4s below -32 dB including leading dead air',
+        values: { threshold: -32, minDuration: 0.4, trimStart: true },
+      },
+      {
+        label: 'Natural Speech (-38 dB)',
+        description: 'Preserves conversational breath pauses while trimming dead gaps over 0.8s',
+        values: { threshold: -38, minDuration: 0.8, trimStart: true },
+      },
+      {
+        label: 'YouTube Jump-Cut (-30 dB)',
+        description: 'Fast-paced creator jump-cut trimming pauses over 0.3s below -30 dB',
+        values: { threshold: -30, minDuration: 0.3, trimStart: true },
+      },
+      {
+        label: 'Gentle Dead Air (-45 dB)',
+        description: 'Only removes extended silence over 1.5s below -45 dB without trimming intro',
+        values: { threshold: -45, minDuration: 1.5, trimStart: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const thresholdDb = Math.round(clampNum(p.threshold, -35, -60, -10, 0));
+      const minDur = clampNum(p.minDuration, 0.6, 0.1, 5, 1);
+      const profileKey =
+        thresholdDb >= -30 && minDur <= 0.35
+          ? 'jumpcut'
+          : thresholdDb >= -34 && minDur <= 0.5
+            ? 'podcast'
+            : thresholdDb <= -43 || minDur >= 1.2
+              ? 'gentle'
+              : 'natural';
+      const profileLabel = REMOVE_SILENCE_PROFILE_LABELS.get(profileKey) ?? 'Natural Speech';
+      const leadLabel = p.trimStart ? 'Trim Lead' : 'Keep Lead';
+      return `Remove Silence · ${profileLabel} · ${thresholdDb} dB · ≥${minDur.toFixed(1)}s · ${leadLabel}`;
+    },
     buildArgs: (p, ext) => {
       const startPart = p.trimStart ? `start_periods=1:start_duration=${p.minDuration}:start_threshold=${p.threshold}dB:` : '';
       const af = `silenceremove=${startPart}stop_periods=-1:stop_duration=${p.minDuration}:stop_threshold=${p.threshold}dB`;
@@ -70,11 +131,40 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       ] },
       { id: 'thumbWidth', label: 'Keyframe Width (ZIP mode)', type: 'slider', defaultValue: 640, min: 320, max: 1920, step: 80, unit: 'px' },
     ],
-    presets: [
-      { label: 'Sensitive Cuts', values: { threshold: 0.2 } },
-      { label: 'Standard Cuts', values: { threshold: 0.35 } },
-      { label: 'Major Scenes Only', values: { threshold: 0.55 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Sensitive Cuts (0.20)',
+        description: 'Detects subtle camera cuts and B-roll transitions at 0.20 threshold',
+        values: { threshold: 0.2, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'Standard Cuts (0.35)',
+        description: 'Balanced scene cut detection at 0.35 threshold for typical edits',
+        values: { threshold: 0.35, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'Major Scenes Only (0.55)',
+        description: 'Detects only hard scene transitions and chapter breaks at 0.55 threshold',
+        values: { threshold: 0.55, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'HD Keyframe Storyboard (ZIP)',
+        description: 'Extracts 1280px PNG scene keyframes into a downloadable ZIP archive',
+        values: { threshold: 0.35, exportMode: 'keyframes', thumbWidth: 1280 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const th = clampNum(p.threshold, 0.35, 0.1, 0.8, 2);
+      const modeKey = String(p.exportMode ?? 'analyze');
+      const modeLabel = SCENE_DETECT_MODE_LABELS.get(modeKey) ?? 'Timestamp Report (JSON)';
+      const sensKey = th <= 0.25 ? 'sensitive' : th >= 0.5 ? 'major' : 'standard';
+      const sensLabel = SCENE_DETECT_SENSITIVITY_LABELS.get(sensKey) ?? 'Standard Cuts';
+      if (modeKey === 'keyframes') {
+        const w = ensureEven(clampNum(p.thumbWidth, 640, 320, 1920, 0), 320);
+        return `Scene Detect · ${sensLabel} (${th.toFixed(2)}) · ${modeLabel} · ${w}px`;
+      }
+      return `Scene Detect · ${sensLabel} (${th.toFixed(2)}) · ${modeLabel}`;
+    },
     buildArgs: (p) => {
       const th = Number(p.threshold);
       if (p.exportMode === 'keyframes') {
