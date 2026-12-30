@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Button } from '@/components/ui/button';
 import { useShallow } from 'zustand/react/shallow';
@@ -122,6 +123,15 @@ import {
   summarizeStereoModulationConfig,
   type StereoModulationConfig,
 } from '@/lib/stereoModulationDsp';
+import {
+  AUDIO_SPATIALIZER_PRESETS,
+  createBypassAudioSpatializerConfig,
+  getAudioSpatializerPresetById,
+  normalizeAudioSpatializerConfig,
+  summarizeAudioSpatializerConfig,
+  type AudioSpatializerConfig,
+  type AudioSpatializerPresetId,
+} from '@/lib/audioSpatializerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -130,6 +140,11 @@ export interface AudioMixerPanelProps {
   initialTrackId?: string;
   /** Optional close handler for docked workspace views. */
   onClose?: () => void;
+  /** Optional callback fired when Audio Spatializer & Haas Panning config updates. */
+  onAudioSpatializerChange?: (
+    config: Readonly<AudioSpatializerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -141,6 +156,7 @@ function formatDb(value: number): string {
 export function AudioMixerPanel({
   initialTrackId,
   onClose,
+  onAudioSpatializerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -481,6 +497,55 @@ export function AudioMixerPanel({
   const handleResetStereoModulationConfig = () => {
     setStereoModulationPresetId(null);
     setStereoModulationConfig(createBypassStereoModulationConfig());
+  };
+
+  const [audioSpatializerExpanded, setAudioSpatializerExpanded] = useState<boolean>(true);
+  const [audioSpatializerPresetId, setAudioSpatializerPresetId] =
+    useState<AudioSpatializerPresetId | null>(null);
+  const [audioSpatializerConfig, setAudioSpatializerConfig] = useState<
+    Readonly<AudioSpatializerConfig>
+  >(() => createBypassAudioSpatializerConfig());
+
+  const audioSpatializerSummary = useMemo(
+    () => summarizeAudioSpatializerConfig(audioSpatializerConfig),
+    [audioSpatializerConfig],
+  );
+
+  const commitAudioSpatializerConfig = (
+    nextConfig: Partial<AudioSpatializerConfig>,
+    nextPresetId: AudioSpatializerPresetId | null,
+  ) => {
+    const normalized = normalizeAudioSpatializerConfig(nextConfig);
+    setAudioSpatializerPresetId(nextPresetId);
+    setAudioSpatializerConfig(normalized);
+    onAudioSpatializerChange?.(normalized, summarizeAudioSpatializerConfig(normalized));
+  };
+
+  const handleSelectAudioSpatializerPreset = (presetId: AudioSpatializerPresetId) => {
+    const preset = getAudioSpatializerPresetById(presetId);
+    commitAudioSpatializerConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioSpatializerConfig = (patch: Partial<AudioSpatializerConfig>) => {
+    const nextDryWet =
+      patch.dryWetPct !== undefined
+        ? patch.dryWetPct
+        : audioSpatializerConfig.dryWetPct <= 0
+          ? 75
+          : audioSpatializerConfig.dryWetPct;
+    commitAudioSpatializerConfig(
+      {
+        ...audioSpatializerConfig,
+        ...patch,
+        enabled: nextDryWet > 0,
+        dryWetPct: nextDryWet,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioSpatializerConfig = () => {
+    commitAudioSpatializerConfig(createBypassAudioSpatializerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -2634,6 +2699,191 @@ export function AudioMixerPanel({
           </div>
         )}
       </div>
+
+      {/* Wave 126: Audio Spatializer, Stereo Width & Haas Panning (100% Astryx UI) */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-spatializer-panel"
+        aria-label="Audio Spatializer and Haas Panning"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-spatializer-collapse-toggle"
+            aria-expanded={audioSpatializerExpanded}
+            onClick={() => setAudioSpatializerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {audioSpatializerExpanded ? '▾' : '▸'} Audio Spatializer &amp; Haas Panning
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-spatializer-reset"
+            aria-label="Bypass Audio Spatializer and Haas Panning"
+            onClick={handleResetAudioSpatializerConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioSpatializerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Spatializer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SPATIALIZER_PRESETS.map((preset) => {
+                const active = audioSpatializerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-spatializer-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioSpatializerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Stereo Width (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpatializerConfig.stereoWidthPct}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Width (%)"
+                  data-testid="audio-spatializer-width-slider"
+                  min={0}
+                  max={200}
+                  step={1}
+                  value={audioSpatializerConfig.stereoWidthPct}
+                  onChange={(e) =>
+                    handleUpdateAudioSpatializerConfig({
+                      stereoWidthPct: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Haas Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Number(audioSpatializerConfig.haasDelayMs.toFixed(1))} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Haas Delay (ms)"
+                  data-testid="audio-spatializer-haas-slider"
+                  min={0}
+                  max={30}
+                  step={0.5}
+                  value={audioSpatializerConfig.haasDelayMs}
+                  onChange={(e) =>
+                    handleUpdateAudioSpatializerConfig({
+                      haasDelayMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Pan (-100..100)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpatializerConfig.panPosition === 0
+                      ? 'C'
+                      : audioSpatializerConfig.panPosition < 0
+                        ? `L${Math.abs(audioSpatializerConfig.panPosition)}`
+                        : `R${audioSpatializerConfig.panPosition}`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Pan (-100..100)"
+                  data-testid="audio-spatializer-pan-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={audioSpatializerConfig.panPosition}
+                  onChange={(e) =>
+                    handleUpdateAudioSpatializerConfig({
+                      panPosition: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpatializerConfig.dryWetPct}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="audio-spatializer-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={audioSpatializerConfig.dryWetPct}
+                  onChange={(e) =>
+                    handleUpdateAudioSpatializerConfig({
+                      dryWetPct: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-spatializer-status"
+              className="text-3xs font-mono"
+            >
+              {audioSpatializerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
 
       <Divider variant="subtle" />
 

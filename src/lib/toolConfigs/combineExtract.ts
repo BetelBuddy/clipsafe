@@ -76,6 +76,19 @@ const SIDE_BY_SIDE_HEIGHT_LABELS: ReadonlyMap<string, string> = new Map<string, 
   ['1080', '1080p Full HD'],
 ]);
 
+const STACK_VERTICAL_WIDTH_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['720', '720px Fast Vertical'],
+  ['1080', '1080px Full HD Vertical'],
+  ['1280', '1280px Widescreen'],
+]);
+
+const GRID_2X2_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['640x360', 'HD 16:9 Quad'],
+  ['960x540', 'Full HD 16:9 Quad'],
+  ['540x540', 'Square Social 2×2'],
+  ['360x640', 'Vertical Reels Quad'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -242,6 +255,34 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok / Reels Split (720px)',
+        description: 'Fast 720px vertical split-screen stack tuned for short-form social feeds',
+        values: { width: '720', crf: 20 },
+      },
+      {
+        label: 'Full HD Vertical (1080px)',
+        description: 'Crisp 1080px Full HD vertical stack for reaction and tutorial masters',
+        values: { width: '1080', crf: 18 },
+      },
+      {
+        label: 'Widescreen Stack (1280px)',
+        description: 'Wide 1280px top/bottom comparison layout for desktop playback',
+        values: { width: '1280', crf: 20 },
+      },
+      {
+        label: 'Fast Draft Stack (720px)',
+        description: 'Lightweight 720px draft export for quick vertical framing previews',
+        values: { width: '720', crf: 26 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const widthLabel = STACK_VERTICAL_WIDTH_LABELS.get(String(p.width)) ?? '720px Fast Vertical';
+      const pairLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Clip Stack' : 'Self-Stack';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `Stack Vertical · ${widthLabel} · ${pairLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const w = ensureEven(sanitizeNumber(p.width, 720, 240, 1920), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
@@ -270,6 +311,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'HD 16:9 Quad (640×360)',
+        description: 'Balanced 1280×720 output mosaic with four 16:9 HD cells',
+        values: { cellWidth: 640, cellHeight: 360, crf: 20 },
+      },
+      {
+        label: 'Full HD 16:9 Quad (960×540)',
+        description: 'Sharp 1920×1080 Full HD 2×2 multicam mosaic master',
+        values: { cellWidth: 960, cellHeight: 540, crf: 18 },
+      },
+      {
+        label: 'Square Social 2×2 (540×540)',
+        description: '1080×1080 square social collage with four equal square tiles',
+        values: { cellWidth: 540, cellHeight: 540, crf: 20 },
+      },
+      {
+        label: 'Vertical Reels Quad (360×640)',
+        description: '720×1280 vertical quad-split layout for mobile feeds',
+        values: { cellWidth: 360, cellHeight: 640, crf: 20 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 640, 160, 1920), 160);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 360, 120, 1080), 120);
+      const layoutLabel = GRID_2X2_LAYOUT_LABELS.get(`${cw}x${ch}`) ?? 'Custom Mosaic';
+      const clipCount = Math.min(4, 1 + Math.max(0, ctx?.extraVideoCount || 0));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `2×2 Grid · ${layoutLabel} (${cw * 2}×${ch * 2}) · ${clipCount}/4 Clips · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const cw = ensureEven(sanitizeNumber(p.cellWidth, 640, 160, 1920), 160);
       const ch = ensureEven(sanitizeNumber(p.cellHeight, 360, 120, 1080), 120);
