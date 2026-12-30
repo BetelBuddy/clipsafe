@@ -1,0 +1,82 @@
+{
+  "path": "/guides/put-two-videos-side-by-side-offline-browser",
+  "routeType": "guides",
+  "slug": "put-two-videos-side-by-side-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/side-by-side",
+  "ctaLabel": "Open Side by Side Tool",
+  "secondaryCtaPath": "/app/split-screen",
+  "secondaryCtaLabel": "Launch Multi-Pane Split Screen",
+  "title": "Put Two Videos Side by Side Offline in Your Browser (Free & Private) | ClipSafe",
+  "description": "Combine two videos side by side horizontally with matched row height (480p, 720p HD, 1080p Full HD) and optional right-clip horizontal mirroring directly in your browser—100% offline with zero uploads.",
+  "h1": "Put Two Videos Side by Side Offline in Your Browser — Zero Uploads",
+  "subtitle": "Create before-and-after comparisons, color-grade reviews, or mirrored dance/symmetry edits using HD Comparison (720p), Full HD Master (1080p), Mirrored Symmetry (720p), and Fast Preview (480p) presets in ClipSafe (/app/side-by-side).",
+  "directAnswer": "Open ClipSafe's Side by Side Comparison tool (/app/side-by-side), drop your left and right video clips, and pick a preset—HD Comparison (720p), Full HD Master (1080p), Mirrored Symmetry (720p), or Fast Preview (480p). ClipSafe automatically normalizes both videos to the same row height and stacks them horizontally via local FFmpeg.wasm with zero uploads, no account, and full offline PWA support.",
+  "sourceFormat": "Two Local Videos (Before/After Takes, Camera A/B, or Single Clip Mirrored Against Itself in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Horizontally Stacked Side-by-Side Comparison Video (480p, 720p HD, or 1080p Full HD, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Automatic Height Matching & Resolution Presets",
+      "from": "Mismatched clip resolutions causing stretched frames, black pillars, or FFmpeg hstack errors",
+      "to": "Automatic aspect-preserving row height scaling (480p Fast, 720p HD, 1080p Full HD) with 4 one-click studio presets and live status readouts"
+    },
+    {
+      "aspect": "Optional Horizontal Mirroring & Single-Clip Symmetry",
+      "from": "Exporting a flipped duplicate in a separate tool before combining clips side by side",
+      "to": "Built-in Flip Right Clip Horizontally toggle and Mirrored Symmetry (720p) preset—even works with a single clip compared against itself"
+    },
+    {
+      "aspect": "Offline Privacy & Client Review Security",
+      "from": "Uploading unreleased VFX before/afters, medical/fitness footage, or client color passes to cloud editors",
+      "to": "100% browser-local FFmpeg.wasm rendering that works completely offline after first load with zero server uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Full HD Master (1080p, CRF 18) when comparing subtle color grading, film halation, denoising, or VFX sharpness so compression artifacts don't mask real differences.",
+    "Use Fast Preview (480p, CRF 24) to verify clip sync and framing quickly on long takes before running a final 1080p Full HD render.",
+    "Enable Flip Right Clip Horizontally (or click Mirrored Symmetry 720p) when building choreography, product symmetry, or side-by-side form checks.",
+    "If you need vertical top-and-bottom stacking or 3–4 pane grids instead of a horizontal 2-up comparison, switch to ClipSafe's Split Screen tool (/app/split-screen)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Left & Right Video Clips Locally",
+      "text": "Open ClipSafe's Side by Side Comparison tool (/app/side-by-side) and drop your primary left-side clip plus an optional second clip for the right pane. Files never leave your device."
+    },
+    {
+      "name": "Choose a Side-by-Side Preset",
+      "text": "Click HD Comparison (720p), Full HD Master (1080p), Mirrored Symmetry (720p), or Fast Preview (480p) to configure height, mirroring, and CRF quality instantly."
+    },
+    {
+      "name": "Review Orientation & Output Format",
+      "text": "Toggle Flip Right Clip Horizontally if needed, confirm your preferred MP4 or WebM output format, and check the live status bar."
+    },
+    {
+      "name": "Render Locally & Download",
+      "text": "Click Process to stack both streams horizontally inside your browser with FFmpeg.wasm and save your watermark-free comparison video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I put two videos side by side completely offline in ClipSafe?",
+      "answer": "Yes. Once ClipSafe is loaded (or installed as an offline PWA), FFmpeg.wasm executes 100% locally in your browser with zero internet uploads required."
+    },
+    {
+      "question": "What happens if my two videos have different resolutions?",
+      "answer": "ClipSafe automatically scales both clips to your selected Row Height (480p, 720p HD, or 1080p Full HD) while preserving each clip's original aspect ratio before stacking them side by side."
+    },
+    {
+      "question": "Can I mirror a single video against itself side by side?",
+      "answer": "Yes. If you leave the optional right-side video input empty and select Mirrored Symmetry (720p) or enable Flip Right Clip Horizontally, ClipSafe compares your primary clip side by side against its mirrored reflection."
+    },
+    {
+      "question": "Does ClipSafe add a watermark or require an account for side-by-side exports?",
+      "answer": "No. ClipSafe is free, open source (MIT), requires zero login, and exports clean, watermark-free MP4 or WebM files."
+    }
+  ],
+  "relatedPaths": [
+    "/app/side-by-side",
+    "/app/split-screen",
+    "/guides/make-picture-in-picture-video-no-upload",
+    "/guides/compare-color-grade-before-after-split-screen-browser-editor"
+  ]
+}

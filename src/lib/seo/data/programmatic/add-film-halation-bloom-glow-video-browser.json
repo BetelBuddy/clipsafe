@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-film-halation-bloom-glow-video-browser",
+  "routeType": "guides",
+  "slug": "add-film-halation-bloom-glow-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Halation & Bloom in Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Launch Standalone Film Grain Tool",
+  "title": "Add 35mm Film Halation & Optical Bloom Glow to Video in Browser | ClipSafe",
+  "description": "Add authentic 35mm Kodak 5219 film halation, warm red-orange emulsion highlight scatter, and anamorphic optical bloom to video directly in your browser—100% private with zero uploads.",
+  "h1": "Add 35mm Film Halation & Optical Bloom Glow to Video Privately in Your Browser",
+  "subtitle": "Simulate analog film emulsion red-orange halation and wide anamorphic highlight bloom with configurable Threshold, Radius, Intensity, and Halation Red Shift inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Studio Video Editor (/editor), expand the Film Halation & Optical Bloom section inside the lazy-loaded Video Scopes panel, and select Kodak 5219 Halation, Black Pro-Mist 1/4, Anamorphic Streak Bloom, or Dreamy Pastel Glow. Every highlight-threshold extraction and optical scatter pass runs deterministically inside your browser with zero cloud uploads, no account required, and zero watermarks.",
+  "sourceFormat": "Digital MP4, MOV, WebM, Log/Rec.709 Camera Footage, or High-Contrast Night/Neon Video",
+  "targetFormat": "35mm Film Halation & Optical Bloom Graded Video (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Highlight Threshold & Warm Emulsion Scatter",
+      "from": "Generic soft-blur filters that wash out midtones, dull skin textures, and flatten shadow contrast",
+      "to": "Deterministic highlight-threshold extraction (30%–100%) with adjustable Radius (1–16 px), Intensity (%), and warm red-orange Halation Red Shift (%) that preserves dark shadows and alpha verbatim"
+    },
+    {
+      "aspect": "Cinema Optical Presets & Instant A/B Bypass",
+      "from": "Manually chaining complex node trees or paid desktop plugins just to test analog glow looks",
+      "to": "Four built-in studio presets (Kodak 5219 Halation, Black Pro-Mist 1/4, Anamorphic Streak Bloom, Dreamy Pastel Glow) plus one-click Bypass A/B toggling"
+    },
+    {
+      "aspect": "Privacy & Offline Execution",
+      "from": "Uploading unreleased music videos, short films, or client dailies to cloud VFX websites",
+      "to": "100% local browser execution via WebAssembly/Canvas with zero file uploads, zero accounts, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Keep Threshold (%) around 68%–80% on daylight footage so halation blooms strictly around bright specular edges and practical lights rather than glowing across skin midtones.",
+    "Use Kodak 5219 Halation (radius 6 px, halation red shift 80%) for classic 35mm night exteriors, and switch to Anamorphic Streak Bloom (radius 10 px, cool warmth) for widescreen sci-fi or neon signage.",
+    "Pair subtle Film Halation in /editor with ClipSafe's standalone Film Grain tool (/app/film-grain) to complete an organic 35mm photochemical texture without losing sharpness.",
+    "Toggle Bypass on and off while inspecting bright practical lights and backlit hair to confirm the optical bloom enhances depth without clipping adjacent detail."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, or WebM footage onto the timeline. Your video stays strictly in local browser memory with zero server uploads."
+    },
+    {
+      "name": "Open Film Halation & Optical Bloom",
+      "text": "Open the Video Scopes panel in /editor and expand the collapsible Film Halation & Optical Bloom section."
+    },
+    {
+      "name": "Select a Cinema Halation or Bloom Preset",
+      "text": "Click Kodak 5219 Halation, Black Pro-Mist 1/4, Anamorphic Streak Bloom, or Dreamy Pastel Glow to apply an instant optical look."
+    },
+    {
+      "name": "Fine-Tune Sliders & Export Locally",
+      "text": "Adjust Intensity (%), Threshold (%), Radius (px), and Halation Red (%), verify the effect with Bypass A/B toggling, and export your graded video watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding film halation or bloom in ClipSafe upload my video?",
+      "answer": "No. ClipSafe processes every Film Halation & Optical Bloom preview and FFmpeg.wasm export 100% locally inside your browser. Your raw footage never leaves your device."
+    },
+    {
+      "question": "What is the difference between film halation and standard optical bloom?",
+      "answer": "Standard optical bloom scatters bright highlights symmetrically around light sources, whereas 35mm film halation adds a warm red-orange scatter fringe caused by light bouncing off the film base back into the red-sensitive emulsion layer. ClipSafe lets you dial Halation Red (%) independently."
+    },
+    {
+      "question": "Which optical glow presets are built into ClipSafe's Film Halation & Bloom engine?",
+      "answer": "ClipSafe includes four deeply frozen studio presets—Kodak 5219 Halation, Black Pro-Mist 1/4, Anamorphic Streak Bloom, and Dreamy Pastel Glow—plus a one-click Bypass reset and four precision sliders."
+    },
+    {
+      "question": "Is ClipSafe's film halation tool free and watermark-free?",
+      "answer": "Yes. ClipSafe is free, open source (MIT), requires zero account registration, works offline as a PWA, and never adds watermarks to your exports."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/guides/add-black-pro-mist-diffusion-video-online",
+    "/guides/add-film-grain-16mm-35mm-texture-to-video-online-privately"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 540 static SEO/AEO routes (203 tools across 15 categories + 328 local workflow guides)
+Prerendered Coverage: 544 static SEO/AEO routes (203 tools across 15 categories + 332 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1446,6 +1446,22 @@ Open ClipSafe's Color Histogram Overlay tool (/app/color-histogram) to burn a St
 ### Add Action-Safe & Title-Safe Area Guides in Your Browser Video Editor
 URL: https://clipsafe-edit.vercel.app/guides/add-action-title-safe-area-guides-video-editor
 Open your project in ClipSafe's Studio Video Editor (/editor), toggle Safe Zones on the preview canvas or expand Broadcast Legalizer & Safe Area Guides inside the Video Scopes panel, and adjust Action Safe (%) (75%–100%) and Title Safe (%) (60%–98%) or apply Rec.709 (90%/80%) and EBU R103 (93%/86%) presets. Guides stay strictly non-exported and run 100% locally in your browser.
+
+### Add 35mm Film Halation & Optical Bloom Glow to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-film-halation-bloom-glow-video-browser
+Open your clip in ClipSafe's Studio Video Editor (/editor), expand the Film Halation & Optical Bloom section inside the lazy-loaded Video Scopes panel, and select Kodak 5219 Halation, Black Pro-Mist 1/4, Anamorphic Streak Bloom, or Dreamy Pastel Glow. Every highlight-threshold extraction and optical scatter pass runs deterministically inside your browser with zero cloud uploads, no account required, and zero watermarks.
+
+### Make a Picture-in-Picture (PiP) Video Privately in Your Browser — Zero Uploads
+URL: https://clipsafe-edit.vercel.app/guides/make-picture-in-picture-video-no-upload
+Open ClipSafe's Picture in Picture tool (/app/pip), drop your main background video plus your overlay inset clip, and choose a one-click preset—Podcast Corner (BR 30%), Gaming Facecam (TL 25%), Reaction Large (BL 40%), or Tutorial Presenter (TR 35%). ClipSafe composites both streams locally via FFmpeg.wasm in your browser with zero server uploads, no sign-up, and zero watermarks.
+
+### Put Two Videos Side by Side Offline in Your Browser — Zero Uploads
+URL: https://clipsafe-edit.vercel.app/guides/put-two-videos-side-by-side-offline-browser
+Open ClipSafe's Side by Side Comparison tool (/app/side-by-side), drop your left and right video clips, and pick a preset—HD Comparison (720p), Full HD Master (1080p), Mirrored Symmetry (720p), or Fast Preview (480p). ClipSafe automatically normalizes both videos to the same row height and stacks them horizontally via local FFmpeg.wasm with zero uploads, no account, and full offline PWA support.
+
+### Add a Black Pro-Mist Diffusion Filter Effect to Video Online — 100% Privately
+URL: https://clipsafe-edit.vercel.app/guides/add-black-pro-mist-diffusion-video-online
+Open your footage in ClipSafe's Studio Video Editor (/editor), expand Film Halation & Optical Bloom inside the lazy-loaded Video Scopes panel, and select Black Pro-Mist 1/4 (threshold 65%, radius 8 px, intensity 42%) or Dreamy Pastel Glow. ClipSafe applies highlight-targeted optical diffusion deterministically in your browser with zero uploads, no sign-up, and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

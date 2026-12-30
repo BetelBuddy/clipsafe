@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-black-pro-mist-diffusion-video-online",
+  "routeType": "guides",
+  "slug": "add-black-pro-mist-diffusion-video-online",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro-Mist Diffusion in Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Launch Standalone Vignette Tool",
+  "title": "Add Black Pro-Mist Diffusion Filter Effect to Video Online (Private) | ClipSafe",
+  "description": "Emulate a Tiffen Black Pro-Mist 1/4 optical diffusion filter on digital video in your browser—softening harsh specular highlights while keeping shadow contrast rich, 100% locally with zero uploads.",
+  "h1": "Add a Black Pro-Mist Diffusion Filter Effect to Video Online — 100% Privately",
+  "subtitle": "Soften clinical digital highlights and create subtle cinematic highlight halos while preserving crisp blacks using the Black Pro-Mist 1/4 and Dreamy Pastel Glow presets inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Studio Video Editor (/editor), expand Film Halation & Optical Bloom inside the lazy-loaded Video Scopes panel, and select Black Pro-Mist 1/4 (threshold 65%, radius 8 px, intensity 42%) or Dreamy Pastel Glow. ClipSafe applies highlight-targeted optical diffusion deterministically in your browser with zero uploads, no sign-up, and zero watermarks.",
+  "sourceFormat": "Sharp Digital Mirrorless, Smartphone, Action-Cam, or Rec.709/Log MP4, MOV, or WebM Video",
+  "targetFormat": "Cinematic Black Pro-Mist Diffused Video With Soft Highlight Halos & Preserved Shadow Contrast (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Shadow Contrast Preservation vs Full-Frame Blur",
+      "from": "Standard Gaussian blur or glow overlays that turn shadows muddy gray and erase facial detail",
+      "to": "Threshold-gated Pro-Mist diffusion (30%–100% luma threshold) that blooms only bright highlights while leaving dark shadows clean and punchy"
+    },
+    {
+      "aspect": "Post-Production Flexibility vs Physical Glass Filters",
+      "from": "Being permanently locked into a physical 1/4 or 1/2 glass filter strength baked in on set",
+      "to": "Non-destructive Intensity (%), Threshold (%), Radius (px), and Halation Red (%) controls with instant Bypass A/B comparison"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Paying for subscription VFX suites or uploading client interviews and wedding films to cloud filters",
+      "to": "Free, MIT open-source, 100% browser-local execution with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with the Black Pro-Mist 1/4 preset (threshold 65%, radius 8 px, intensity 42%) for interviews and portraits—it takes the digital edge off skin speculars without softening eyelashes.",
+    "Raise Threshold (%) toward 72%–80% in bright outdoor daylight so white skies don't spill excessive haze onto foreground subjects.",
+    "Combine subtle Pro-Mist diffusion with a gentle cinematic vignette (/app/vignette) to draw viewer focus cleanly toward the center frame.",
+    "Lower Intensity (%) to 25%–35% on 4K talking-head exports destined for heavy social compression so fine highlight halos stay smooth without banding."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Digital Footage Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, or WebM clip. All media remains strictly in local browser memory with zero cloud uploads."
+    },
+    {
+      "name": "Expand Film Halation & Optical Bloom",
+      "text": "Open the Video Scopes panel in /editor and expand the Film Halation & Optical Bloom section."
+    },
+    {
+      "name": "Apply the Black Pro-Mist 1/4 Preset",
+      "text": "Click Black Pro-Mist 1/4 for balanced cinema highlight diffusion—or Dreamy Pastel Glow for a softer, lower-threshold music-video bloom."
+    },
+    {
+      "name": "Dial Intensity, Threshold & Export",
+      "text": "Fine-tune Intensity (%), Threshold (%), and Radius (px), A/B check with Bypass, and export your diffused video watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding a Black Pro-Mist diffusion effect in ClipSafe upload my footage?",
+      "answer": "No. ClipSafe executes all optical diffusion calculations and FFmpeg.wasm exports 100% locally inside your browser—your video never leaves your device."
+    },
+    {
+      "question": "How does Black Pro-Mist 1/4 differ from Kodak 5219 Halation in ClipSafe?",
+      "answer": "Black Pro-Mist 1/4 uses a balanced neutral-warm optical diffusion mode (threshold 65%, radius 8 px, subtle 20% red shift) to soften specular highlights and digital sharpness, whereas Kodak 5219 Halation emphasizes a stronger 80% red-orange emulsion scatter around high-contrast bright edges."
+    },
+    {
+      "question": "Will Pro-Mist diffusion make my dark shadows look washed out?",
+      "answer": "No. Because ClipSafe extracts only pixels above your configurable luminance Threshold (%) before blurring and compositing, dark shadows remain untouched and rich in contrast."
+    },
+    {
+      "question": "Can I use ClipSafe's Pro-Mist diffusion filter for free without a watermark?",
+      "answer": "Yes. ClipSafe is free, open source (MIT), works offline as a PWA, requires no login, and never stamps a watermark on exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/guides/add-film-halation-bloom-glow-video-browser",
+    "/guides/add-cinematic-vignette-to-video-privately-offline"
+  ]
+}

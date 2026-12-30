@@ -3606,5 +3606,49 @@
     "subtitle": "Keep lower thirds, captions, logos, and essential action safely framed for TV overscan and social crops using configurable Action Safe (%) and Title Safe (%) guides inside ClipSafe (/editor)—zero uploads.",
     "sourceFormat": "16:9 Broadcast HD/4K, 9:16 Vertical Social, 1:1 Square, or 4:5 Portrait Video Timelines",
     "targetFormat": "Cleanly Framed Video With Lower Thirds, Subtitles & Action Safely Inside Broadcast/Social Margins (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-film-halation-bloom-glow-video-browser",
+    "routeType": "guides",
+    "slug": "add-film-halation-bloom-glow-video-browser",
+    "title": "Add 35mm Film Halation & Optical Bloom Glow to Video in Browser | ClipSafe",
+    "description": "Add authentic 35mm Kodak 5219 film halation, warm red-orange emulsion highlight scatter, and anamorphic optical bloom to video directly in your browser—100% private with zero uploads.",
+    "h1": "Add 35mm Film Halation & Optical Bloom Glow to Video Privately in Your Browser",
+    "subtitle": "Simulate analog film emulsion red-orange halation and wide anamorphic highlight bloom with configurable Threshold, Radius, Intensity, and Halation Red Shift inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Digital MP4, MOV, WebM, Log/Rec.709 Camera Footage, or High-Contrast Night/Neon Video",
+    "targetFormat": "35mm Film Halation & Optical Bloom Graded Video (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/make-picture-in-picture-video-no-upload",
+    "routeType": "guides",
+    "slug": "make-picture-in-picture-video-no-upload",
+    "title": "Make a Picture-in-Picture (PiP) Video Online With No Upload | ClipSafe",
+    "description": "Overlay a webcam, facecam, or reaction clip in any corner of your main video using one-click studio PiP presets—100% locally in your browser with zero uploads and zero watermarks.",
+    "h1": "Make a Picture-in-Picture (PiP) Video Privately in Your Browser — Zero Uploads",
+    "subtitle": "Place a presenter webcam, gaming facecam, or reaction inset in any corner with Podcast Corner, Gaming Facecam, Reaction Large, and Tutorial Presenter presets in ClipSafe (/app/pip)—zero uploads.",
+    "sourceFormat": "Two Local Video Clips (Main Screen/Footage + Webcam, Facecam, or Reaction Overlay in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Composited Picture-in-Picture (PiP) MP4 or WebM Video With Custom Corner, Scale & Safe Margin (Zero Uploads)"
+  },
+  {
+    "path": "/guides/put-two-videos-side-by-side-offline-browser",
+    "routeType": "guides",
+    "slug": "put-two-videos-side-by-side-offline-browser",
+    "title": "Put Two Videos Side by Side Offline in Your Browser (Free & Private) | ClipSafe",
+    "description": "Combine two videos side by side horizontally with matched row height (480p, 720p HD, 1080p Full HD) and optional right-clip horizontal mirroring directly in your browser—100% offline with zero uploads.",
+    "h1": "Put Two Videos Side by Side Offline in Your Browser — Zero Uploads",
+    "subtitle": "Create before-and-after comparisons, color-grade reviews, or mirrored dance/symmetry edits using HD Comparison (720p), Full HD Master (1080p), Mirrored Symmetry (720p), and Fast Preview (480p) presets in ClipSafe (/app/side-by-side).",
+    "sourceFormat": "Two Local Videos (Before/After Takes, Camera A/B, or Single Clip Mirrored Against Itself in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Horizontally Stacked Side-by-Side Comparison Video (480p, 720p HD, or 1080p Full HD, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-black-pro-mist-diffusion-video-online",
+    "routeType": "guides",
+    "slug": "add-black-pro-mist-diffusion-video-online",
+    "title": "Add Black Pro-Mist Diffusion Filter Effect to Video Online (Private) | ClipSafe",
+    "description": "Emulate a Tiffen Black Pro-Mist 1/4 optical diffusion filter on digital video in your browser—softening harsh specular highlights while keeping shadow contrast rich, 100% locally with zero uploads.",
+    "h1": "Add a Black Pro-Mist Diffusion Filter Effect to Video Online — 100% Privately",
+    "subtitle": "Soften clinical digital highlights and create subtle cinematic highlight halos while preserving crisp blacks using the Black Pro-Mist 1/4 and Dreamy Pastel Glow presets inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Sharp Digital Mirrorless, Smartphone, Action-Cam, or Rec.709/Log MP4, MOV, or WebM Video",
+    "targetFormat": "Cinematic Black Pro-Mist Diffused Video With Soft Highlight Halos & Preserved Shadow Contrast (Zero Uploads)"
   }
 ]
