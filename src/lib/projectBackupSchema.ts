@@ -359,17 +359,10 @@ function stripControlChars(value: string): string {
   return out.trim();
 }
 
+const RFC3986_URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+
 function hasUnsafeUrlScheme(value: string): boolean {
-  const lower = value.trim().toLowerCase();
-  return (
-    lower.startsWith('blob:') ||
-    lower.startsWith('data:') ||
-    lower.startsWith('file:') ||
-    lower.startsWith('javascript:') ||
-    lower.startsWith('vbscript:') ||
-    lower.startsWith('http://') ||
-    lower.startsWith('https://')
-  );
+  return RFC3986_URI_SCHEME_RE.test(value.trim());
 }
 
 function sanitizeSafeString(

@@ -215,7 +215,7 @@ describe('Wave 92 — Project Backup JSON Schema Validator & Version Migrator + 
       expect(JSON.stringify(envelope)).not.toContain('blob:');
     });
 
-    it('strips unsafe URL schemes including vbscript:, javascript:, and data: during export and validation', () => {
+    it('strips any RFC-3986 URL scheme including vbscript:, javascript:, data:, file:, and https: during export and validation', () => {
       const envelope = buildProjectBackupEnvelope(
         {
           name: '  VbScript:msgbox(1)',
@@ -230,6 +230,10 @@ describe('Wave 92 — Project Backup JSON Schema Validator & Version Migrator + 
               duration: 5,
             },
           ],
+          markers: [
+            { id: 'm1', time: 1, label: 'file:///etc/passwd' },
+            { id: 'm2', time: 2, label: 'custom+scheme:payload' },
+          ],
         },
         { exportedAt: '2026-12-29T12:00:00.000Z' },
       );
@@ -238,25 +242,40 @@ describe('Wave 92 — Project Backup JSON Schema Validator & Version Migrator + 
       expect(envelope.project.tracks[0].label).toBe('V1');
       expect(envelope.project.clips[0].label).toBe('Scene 1: Intro');
       expect(envelope.project.clips[0].sourceFileName).toBe('Scene 1: Intro');
+      expect(envelope.project.markers[0].label).toBe('Marker 1');
+      expect(envelope.project.markers[1].label).toBe('Marker 2');
+      expect(envelope.exportedAt).toBe('2026-12-29T12:00:00.000Z');
       const serialized = JSON.stringify(envelope).toLowerCase();
       expect(serialized).not.toContain('vbscript:');
       expect(serialized).not.toContain('javascript:');
       expect(serialized).not.toContain('data:');
+      expect(serialized).not.toContain('file:');
+      expect(serialized).not.toContain('custom+scheme:');
 
       const validated = validateAndMigrateProjectBackup({
         format: PROJECT_BACKUP_FORMAT_ID,
         schemaVersion: 2,
         project: {
           name: 'vbscript:msgbox(1)',
-          tracks: [{ id: 'v1', type: 'video', label: 'V1' }],
-          clips: [{ id: 'c1', trackId: 'v1', label: 'vbscript:eval(x)', start: 0, duration: 4 }],
+          tracks: [{ id: 'v1', type: 'video', label: 'javascript:void(0)' }],
+          clips: [
+            {
+              id: 'c1',
+              trackId: 'v1',
+              label: 'https://evil.example/payload',
+              start: 0,
+              duration: 4,
+            },
+          ],
         },
       });
       expect(validated.ok).toBe(true);
       if (!validated.ok) return;
       expect(validated.backup.project.name).toBe('Untitled Project');
+      expect(validated.backup.project.tracks[0].label).toBe('V1');
       expect(validated.backup.project.clips[0].label).toBe('c1');
       expect(validated.warnings.some((w) => w.includes('project.name'))).toBe(true);
+      expect(validated.warnings.some((w) => w.includes('track[0].label'))).toBe(true);
       expect(validated.warnings.some((w) => w.includes('clip[0].label'))).toBe(true);
     });
   });
