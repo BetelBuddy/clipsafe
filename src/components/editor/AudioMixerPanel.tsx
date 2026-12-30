@@ -132,6 +132,15 @@ import {
   type AudioSpatializerConfig,
   type AudioSpatializerPresetId,
 } from '@/lib/audioSpatializerEngine';
+import {
+  AUDIO_TRANSIENT_SHAPER_PRESETS,
+  createBypassAudioTransientShaperConfig,
+  getAudioTransientShaperPresetById,
+  normalizeAudioTransientShaperConfig,
+  summarizeAudioTransientShaperConfig,
+  type AudioTransientShaperConfig,
+  type TransientShaperPresetId,
+} from '@/lib/audioTransientShaperEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -143,6 +152,11 @@ export interface AudioMixerPanelProps {
   /** Optional callback fired when Audio Spatializer & Haas Panning config updates. */
   onAudioSpatializerChange?: (
     config: Readonly<AudioSpatializerConfig>,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Audio Transient Shaper & Punch config updates. */
+  onAudioTransientShaperChange?: (
+    config: Readonly<AudioTransientShaperConfig>,
     summary: string,
   ) => void;
   className?: string;
@@ -157,6 +171,7 @@ export function AudioMixerPanel({
   initialTrackId,
   onClose,
   onAudioSpatializerChange,
+  onAudioTransientShaperChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -546,6 +561,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioSpatializerConfig = () => {
     commitAudioSpatializerConfig(createBypassAudioSpatializerConfig(), null);
+  };
+
+  const [transientShaperExpanded, setTransientShaperExpanded] = useState<boolean>(true);
+  const [transientShaperPresetId, setTransientShaperPresetId] =
+    useState<TransientShaperPresetId | null>(null);
+  const [transientShaperConfig, setTransientShaperConfig] = useState<
+    Readonly<AudioTransientShaperConfig>
+  >(() => createBypassAudioTransientShaperConfig());
+
+  const transientShaperSummary = useMemo(
+    () => summarizeAudioTransientShaperConfig(transientShaperConfig),
+    [transientShaperConfig],
+  );
+
+  const commitAudioTransientShaperConfig = (
+    nextConfig: Partial<AudioTransientShaperConfig>,
+    nextPresetId: TransientShaperPresetId | null,
+  ) => {
+    const normalized = normalizeAudioTransientShaperConfig(nextConfig);
+    setTransientShaperPresetId(nextPresetId);
+    setTransientShaperConfig(normalized);
+    onAudioTransientShaperChange?.(normalized, summarizeAudioTransientShaperConfig(normalized));
+  };
+
+  const handleSelectTransientShaperPreset = (presetId: TransientShaperPresetId) => {
+    const preset = getAudioTransientShaperPresetById(presetId);
+    commitAudioTransientShaperConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateTransientShaperConfig = (patch: Partial<AudioTransientShaperConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : transientShaperConfig.mix <= 0
+          ? 0.85
+          : transientShaperConfig.mix;
+    commitAudioTransientShaperConfig(
+      {
+        ...transientShaperConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetTransientShaperConfig = () => {
+    commitAudioTransientShaperConfig(createBypassAudioTransientShaperConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -2880,6 +2944,187 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioSpatializerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      {/* Wave 130: Audio Transient Shaper, Punch & Sustain Dynamics (100% Astryx UI) */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-transient-shaper-panel"
+        aria-label="Transient Shaper and Punch"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-transient-shaper-collapse-toggle"
+            aria-expanded={transientShaperExpanded}
+            onClick={() => setTransientShaperExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {transientShaperExpanded ? '▾' : '▸'} Transient Shaper &amp; Punch
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-transient-shaper-reset"
+            aria-label="Bypass Transient Shaper and Punch"
+            onClick={handleResetTransientShaperConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {transientShaperExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Transient Shaper presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TRANSIENT_SHAPER_PRESETS.map((preset) => {
+                const active = transientShaperPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-transient-shaper-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectTransientShaperPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Attack (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(transientShaperConfig.attackDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Attack (dB)"
+                  data-testid="audio-transient-shaper-attack-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientShaperConfig.attackDb}
+                  onChange={(e) =>
+                    handleUpdateTransientShaperConfig({
+                      attackDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Sustain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(transientShaperConfig.sustainDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sustain (dB)"
+                  data-testid="audio-transient-shaper-sustain-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={transientShaperConfig.sustainDb}
+                  onChange={(e) =>
+                    handleUpdateTransientShaperConfig({
+                      sustainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Sensitivity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(transientShaperConfig.sensitivity * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sensitivity (%)"
+                  data-testid="audio-transient-shaper-sensitivity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(transientShaperConfig.sensitivity * 100)}
+                  onChange={(e) =>
+                    handleUpdateTransientShaperConfig({
+                      sensitivity: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(transientShaperConfig.mix * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="audio-transient-shaper-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(transientShaperConfig.mix * 100)}
+                  onChange={(e) =>
+                    handleUpdateTransientShaperConfig({
+                      mix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-transient-shaper-status"
+              className="text-3xs font-mono"
+            >
+              {transientShaperSummary}
             </Text>
           </VStack>
         )}

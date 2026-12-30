@@ -103,6 +103,28 @@ const CROSS_DISSOLVE_PACE_LABELS: ReadonlyMap<string, string> = new Map<string, 
   ['epic', 'Long Title Dissolve'],
 ]);
 
+const THUMBNAIL_GRID_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['4x3', 'Standard 4×3 Sheet'],
+  ['3x3', 'Square 3×3 Preview'],
+  ['5x4', 'Detailed 5×4 Overview'],
+  ['6x4', 'Archive 6×4 High-Density'],
+]);
+
+const FRAME_COUNT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Analyze Frame Count & FPS'],
+  ['burn', 'Burn Frame Counter'],
+]);
+
+const FRAME_COUNT_POSITION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['bottom-center', 'Bottom Center'],
+  ['top-center', 'Top Center'],
+  ['center', 'Center'],
+  ['top-left', 'Top Left'],
+  ['top-right', 'Top Right'],
+  ['bottom-left', 'Bottom Left'],
+  ['bottom-right', 'Bottom Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -657,6 +679,37 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'tileWidth', label: 'Tile Width', type: 'slider', defaultValue: 320, min: 160, max: 640, step: 32, unit: 'px' },
       { id: 'padding', label: 'Tile Gap', type: 'slider', defaultValue: 4, min: 0, max: 16, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Standard 4×3 Sheet (12 Frames)',
+        description: 'Classic 12-frame 4×3 storyboard contact sheet with 320px tiles',
+        values: { cols: 4, rows: 3, tileWidth: 320, padding: 4 },
+      },
+      {
+        label: 'Square 3×3 Preview (9 Frames)',
+        description: 'Compact 9-frame 3×3 preview grid with larger 384px tiles and 6px gap',
+        values: { cols: 3, rows: 3, tileWidth: 384, padding: 6 },
+      },
+      {
+        label: 'Detailed 5×4 Overview (20 Frames)',
+        description: '20-frame editorial review sheet ideal for longer clips and dailies',
+        values: { cols: 5, rows: 4, tileWidth: 256, padding: 4 },
+      },
+      {
+        label: 'Archive 6×4 High-Density (24 Frames)',
+        description: 'High-density 24-frame archive sheet with tight 2px gaps',
+        values: { cols: 6, rows: 4, tileWidth: 224, padding: 2 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const cols = Math.round(sanitizeNumber(p.cols, 4, 2, 8));
+      const rows = Math.round(sanitizeNumber(p.rows, 3, 2, 8));
+      const total = cols * rows;
+      const layoutLabel = THUMBNAIL_GRID_LAYOUT_LABELS.get(`${cols}x${rows}`) ?? 'Custom Grid';
+      const tw = ensureEven(sanitizeNumber(p.tileWidth, 320, 160, 640), 160);
+      const pad = Math.round(sanitizeNumber(p.padding, 4, 0, 16));
+      return `Contact Sheet · ${layoutLabel} (${cols}×${rows}, ${total} frames) · ${tw}px tiles · ${pad}px gap`;
+    },
     buildArgs: (p, _ext, ctx) => {
       const cols = Math.round(sanitizeNumber(p.cols, 4, 2, 8));
       const rows = Math.round(sanitizeNumber(p.rows, 3, 2, 8));
@@ -686,6 +739,39 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'fontSize', label: 'Counter Font Size', type: 'slider', defaultValue: 32, min: 16, max: 96, step: 2, unit: 'px' },
       { id: 'color', label: 'Counter Color', type: 'color', defaultValue: '#ffffff' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Instant Stream Analysis',
+        description: 'Zero-encode stream probe for exact frame count, FPS, duration, and resolution',
+        values: { mode: 'analyze', position: 'top-left', fontSize: 32, color: '#ffffff' },
+      },
+      {
+        label: 'Editorial Top-Left Burn (32px)',
+        description: 'Clean white frame counter overlay in the top-left corner for edit reviews',
+        values: { mode: 'burn', position: 'top-left', fontSize: 32, color: '#ffffff' },
+      },
+      {
+        label: 'VFX Review Bottom-Right (40px)',
+        description: 'High-visibility yellow frame counter in the bottom-right corner for VFX notes',
+        values: { mode: 'burn', position: 'bottom-right', fontSize: 40, color: '#fde047' },
+      },
+      {
+        label: 'Large Timecode Slate (56px)',
+        description: 'Bold 56px cyan bottom-center frame counter for dailies and sync slates',
+        values: { mode: 'burn', position: 'bottom-center', fontSize: 56, color: '#38bdf8' },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const modeKey = String(p.mode ?? 'analyze');
+      const modeLabel = FRAME_COUNT_MODE_LABELS.get(modeKey) ?? 'Analyze Frame Count & FPS';
+      if (modeKey === 'burn') {
+        const posLabel = FRAME_COUNT_POSITION_LABELS.get(String(p.position ?? 'top-left')) ?? 'Top Left';
+        const fontSize = Math.round(sanitizeNumber(p.fontSize, 32, 16, 96));
+        return `Frame Counter · ${modeLabel} · ${posLabel} · ${fontSize}px`;
+      }
+      const res = ctx && ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      return `Frame Counter · ${modeLabel} · ${res}`;
+    },
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
         const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
