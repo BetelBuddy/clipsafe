@@ -17,6 +17,16 @@ import {
   summarizeMotionPathPreset,
   type MotionPathPresetId,
 } from '@/lib/motionPathPresets';
+import {
+  DEFAULT_STABILIZER_PRESET_ID,
+  STABILIZER_PRESETS,
+  buildPreviewMotionSamples,
+  computeStabilizationPlan,
+  generateStabilizationKeyframes,
+  getStabilizerPreset,
+  summarizeStabilizationPlan,
+  type StabilizerPresetId,
+} from '@/lib/videoStabilizerEngine';
 import { DEFAULT_CLIP_TRANSFORM, useEditorStore } from '@/stores/editorStore';
 import { useKeyframeStore, type EasingType } from '@/stores/keyframeStore';
 import { cn } from '@/lib/utils';
@@ -75,6 +85,10 @@ export function KeyframeGraphPanel({
     DEFAULT_MOTION_PATH_PRESET_ID,
   );
   const [motionPathFeedback, setMotionPathFeedback] = useState<string | null>(null);
+  const [selectedStabilizerPresetId, setSelectedStabilizerPresetId] = useState<StabilizerPresetId>(
+    DEFAULT_STABILIZER_PRESET_ID,
+  );
+  const [stabilizerFeedback, setStabilizerFeedback] = useState<string | null>(null);
   const [localPoints, setLocalPoints] = useState<KeyframePoint[]>(() =>
     initialKeyframes ? [...initialKeyframes] : [],
   );
@@ -274,6 +288,105 @@ export function KeyframeGraphPanel({
     () => summarizeMotionPathPreset(selectedMotionPresetId, effectivePresetDuration),
     [effectivePresetDuration, selectedMotionPresetId],
   );
+
+  const previewStabilizationPlan = useMemo(() => {
+    const samples = buildPreviewMotionSamples(effectivePresetDuration);
+    return computeStabilizationPlan(samples, selectedStabilizerPresetId, effectivePresetDuration);
+  }, [effectivePresetDuration, selectedStabilizerPresetId]);
+
+  const stabilizerSummary = useMemo(
+    () => summarizeStabilizationPlan(previewStabilizationPlan),
+    [previewStabilizationPlan],
+  );
+
+  const handleSelectStabilizerPreset = (presetId: StabilizerPresetId) => {
+    setSelectedStabilizerPresetId(presetId);
+    setStabilizerFeedback(null);
+  };
+
+  const handleApplyStabilization = () => {
+    if (isStandalone || !activeClipId) {
+      setStabilizerFeedback('Select an unlocked clip to apply stabilization keyframes.');
+      return;
+    }
+
+    const state = useEditorStore.getState();
+    const clipsMap = new Map(Object.entries(state.clips));
+    const clip = clipsMap.get(activeClipId);
+    if (!clip) {
+      setStabilizerFeedback('Selected clip was not found.');
+      return;
+    }
+
+    const track = state.tracks.find((t) => t.id === clip.trackId);
+    if (track?.locked) {
+      const lockedMsg = `Track "${track.label}" is locked — unlock track to apply stabilization.`;
+      setStabilizerFeedback(lockedMsg);
+      useEditorStore.setState({ liveAnnouncement: lockedMsg });
+      return;
+    }
+
+    const preset = getStabilizerPreset(selectedStabilizerPresetId);
+    const samples = buildPreviewMotionSamples(clip.duration);
+    const plan = computeStabilizationPlan(samples, preset.id, clip.duration);
+    const generated = generateStabilizationKeyframes(plan);
+
+    if (generated.totalKeyframes === 0) {
+      const emptyMsg = `Clip "${clip.label || clip.id}" duration must be greater than 0s.`;
+      setStabilizerFeedback(emptyMsg);
+      useEditorStore.setState({ liveAnnouncement: emptyMsg });
+      return;
+    }
+
+    // Record a single undoable history snapshot before mutating the clip
+    state.pushHistory(`Apply ${preset.label} stabilization`);
+
+    const baseTransform = clip.transform ?? DEFAULT_CLIP_TRANSFORM;
+    const updatedClip = {
+      ...clip,
+      stabilizationKeyframes: generated,
+      transform: {
+        ...baseTransform,
+        x: generated.positionX[0]?.value ?? baseTransform.x,
+        y: generated.positionY[0]?.value ?? baseTransform.y,
+        rotation: generated.rotation[0]?.value ?? baseTransform.rotation,
+        scale: generated.scale[0]?.value ?? baseTransform.scale,
+      },
+    };
+
+    clipsMap.set(activeClipId, updatedClip);
+    const nextClips = Object.fromEntries(clipsMap);
+
+    // Sync generated stabilization keyframes into keyframeStore for immediate curve visualization
+    removeClipKeyframes(activeClipId);
+    const clipStart = Number.isFinite(clip.startOnTimeline) ? Math.max(0, clip.startOnTimeline) : 0;
+    const trackEntries: ReadonlyArray<readonly [KeyframeGraphProperty, typeof generated.scale]> = [
+      ['positionX', generated.positionX],
+      ['positionY', generated.positionY],
+      ['rotation', generated.rotation],
+      ['scale', generated.scale],
+    ];
+    for (const [propName, kfs] of trackEntries) {
+      for (let i = 0; i < kfs.length; i += 1) {
+        const kf = kfs[i];
+        addStoreKeyframe({
+          clipId: activeClipId,
+          property: propName,
+          time: Number((clipStart + kf.time).toFixed(3)),
+          value: kf.value,
+          easing: toStoreEasing(kf.easing),
+        });
+      }
+    }
+
+    const appliedMsg = `Applied ${preset.label} (${generated.autoZoomScale.toFixed(2)}x zoom, ${generated.totalKeyframes} kfs) to ${clip.label || 'clip'}`;
+    useEditorStore.setState({
+      clips: nextClips,
+      hasUnsavedChanges: true,
+      liveAnnouncement: appliedMsg,
+    });
+    setStabilizerFeedback(appliedMsg);
+  };
 
   const handleSelectMotionPreset = (presetId: MotionPathPresetId) => {
     setSelectedMotionPresetId(presetId);
@@ -590,6 +703,61 @@ export function KeyframeGraphPanel({
           className="text-3xs font-mono text-muted-foreground"
         >
           {motionPathFeedback ?? motionPresetSummary}
+        </div>
+      </div>
+
+      <div
+        data-testid="video-stabilizer-panel"
+        aria-label="Video Stabilizer and Horizon Level"
+        className="flex flex-col gap-1.5 border-t border-border/70 pt-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Video stabilization presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            {STABILIZER_PRESETS.map((preset) => {
+              const pressed = selectedStabilizerPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`stabilizer-preset-${preset.id}`}
+                  aria-pressed={pressed}
+                  title={preset.description}
+                  onClick={() => handleSelectStabilizerPreset(preset.id)}
+                  className={cn(
+                    'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="apply-stabilization-button"
+            disabled={isStandalone || !activeClipId}
+            onClick={handleApplyStabilization}
+            className="h-6 px-2.5 rounded border border-primary/50 bg-primary/15 text-3xs font-medium text-primary hover:bg-primary/25 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Apply Stabilization Keyframes
+          </button>
+        </div>
+
+        <div
+          role={isStandalone ? undefined : 'status'}
+          aria-live={isStandalone ? undefined : 'polite'}
+          data-testid="video-stabilizer-status"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {stabilizerFeedback ?? stabilizerSummary}
         </div>
       </div>
     </section>

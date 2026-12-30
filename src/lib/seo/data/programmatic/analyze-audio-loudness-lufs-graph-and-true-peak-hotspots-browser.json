@@ -1,0 +1,73 @@
+{
+  "path": "/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser",
+  "routeType": "guides",
+  "slug": "analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Audio Loudness Graph in Editor",
+  "secondaryCtaPath": "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+  "secondaryCtaLabel": "Read Broadcast Loudness Preflight Guide",
+  "title": "Analyze Audio Loudness LUFS Graph & True-Peak Hotspots in Browser | ClipSafe",
+  "description": "Inspect multi-track Momentary and Short-Term LUFS graphs, Loudness Range (LRA), and ranked True-Peak dBTP hotspots for YouTube (-14), Podcast (-16), EBU R128 (-23), and ATSC A/85 (-24)—100% locally with zero uploads.",
+  "h1": "Analyze Audio Loudness LUFS Graphs and True-Peak Hotspots Privately in Your Browser",
+  "subtitle": "Visualize short-term LUFS loudness curves across multi-track timelines, spot true-peak clipping windows, and jump straight to the worst peak in one click.",
+  "directAnswer": "Open ClipSafe's browser Video Editor (/editor) and open the lazy Audio Mixer panel to view the Loudness Graph & True-Peak History analyzer. Switch between YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.5 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), and ATSC A/85 (-24 LUFS / -2.0 dBTP) targets, inspect the live inline SVG short-term LUFS curve and LRA readout, and click Jump to Worst Peak to seek the playhead directly to the highest true-peak hotspot—all 100% locally with zero uploads.",
+  "sourceFormat": "Multi-Track Video or Podcast Timeline With Dialogue, Music & SFX Stems",
+  "targetFormat": "Broadcast & Streaming Loudness-Compliant Audio Mix With Zero True-Peak Clipping",
+  "comparison": [
+    {
+      "aspect": "Time-Series Loudness Visibility",
+      "from": "Single average loudness number that hides brief loud spikes or quiet dialogue sections",
+      "to": "Interactive SVG Short-Term (3s) LUFS history curve with target threshold line and Loudness Range (LRA) readout"
+    },
+    {
+      "aspect": "True-Peak Hotspot Hunting",
+      "from": "Scrubbing an entire timeline manually to locate distorted -0.2 dBTP peaks",
+      "to": "Automatic ranked true-peak hotspot detection with exact MM:SS.cc ranges and 1-click Jump to Worst Peak navigation"
+    },
+    {
+      "aspect": "Platform Compliance Targets",
+      "from": "Guessing gain staging across YouTube, Spotify, EBU R128, and ATSC A/85",
+      "to": "Instant PASS / OVER_TARGET / TRUE_PEAK_CLIP status across all four broadcast and streaming standards"
+    }
+  ],
+  "pitfalls": [
+    "Remember that YouTube and EBU R128 enforce a -1.0 dBTP true-peak ceiling while Podcasts (-1.5 dBTP) and ATSC A/85 (-2.0 dBTP) require extra headroom.",
+    "Check muted and soloed tracks before evaluating integrated LUFS—ClipSafe's loudness analyzer accurately reflects your active track mute, solo, fade, and DSP gain routing.",
+    "If LRA is excessively wide (> 15 LU) on a voiceover or podcast mix, tame loud peaks or enable dialogue compression so quiet speech remains audible on mobile speakers."
+  ],
+  "howTo": [
+    {
+      "name": "Load your multi-track audio and video timeline",
+      "text": "Open /editor and arrange your dialogue, music, and SFX clips across tracks with your desired volume and fade settings."
+    },
+    {
+      "name": "Select your delivery loudness standard",
+      "text": "Open the Audio Mixer panel and choose YouTube (-14 LUFS), Podcast (-16 LUFS), EBU R128 (-23 LUFS), or ATSC A/85 (-24 LUFS) in the Loudness Graph section."
+    },
+    {
+      "name": "Jump to hotspots and trim excess peaks",
+      "text": "Review the SVG curve and compliance status, click Jump to Worst Peak to inspect clipping timestamps, and adjust clip gain or submix levels locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Momentary LUFS, Short-Term LUFS, and Integrated LUFS?",
+      "answer": "Momentary LUFS measures a 400 ms sliding window for fast transients, Short-Term LUFS averages a 3-second window for perceived section loudness, and Integrated LUFS computes the gated program-wide average across the entire timeline."
+    },
+    {
+      "question": "What does Loudness Range (LRA) tell me about my mix?",
+      "answer": "LRA measures the 10th-to-95th percentile spread of gated short-term loudness in Loudness Units (LU), showing how wide the dynamic gap is between your quietest and loudest passages."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks to measure LUFS?",
+      "answer": "No. The entire multi-track loudness history and true-peak hotspot engine runs 100% locally in your browser memory."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+    "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately",
+    "/guides/backup-and-migrate-browser-video-project-json-privately"
+  ]
+}

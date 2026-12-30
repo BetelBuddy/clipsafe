@@ -15,6 +15,7 @@ import {
 import type { ChromaKeyConfig } from '@/lib/chromaKeyEngine';
 import type { ShapeMaskConfig } from '@/lib/shapeMaskEngine';
 import type { MotionPathKeyframeSet } from '@/lib/motionPathPresets';
+import type { StabilizationKeyframeSet } from '@/lib/videoStabilizerEngine';
 import {
   SAFE_AREA_GUIDE_PRESETS,
   SAFE_AREA_GUIDE_PRESET_MAP,
@@ -357,6 +358,7 @@ export interface Clip {
   };
   motionTrackKeyframes?: MotionTrackKeyframes;
   motionPathKeyframes?: MotionPathKeyframeSet;
+  stabilizationKeyframes?: StabilizationKeyframeSet;
   chromaKey?: ChromaKeyConfig;
   shapeMask?: ShapeMaskConfig;
   smartReframeKeyframes?: SmartReframeKeyframes;

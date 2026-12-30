@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 492 static SEO/AEO routes (203 tools across 15 categories + 280 local workflow guides)
+Prerendered Coverage: 496 static SEO/AEO routes (203 tools across 15 categories + 284 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1254,6 +1254,22 @@ Open ClipSafe's Caption Color (/app/caption-color) or Caption Size (/app/caption
 ### Animate Keyframe Easing Curves and Punch-In Zooms Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/animate-keyframe-easing-curves-and-punch-in-zoom-browser-editor
 In ClipSafe's Pro-NLE Editor (/editor), select a talking-head or title clip, open the Keyframe Graph panel, and apply Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop in one click—or place custom keyframes at the playhead and switch between Linear, Ease In, Ease Out, Ease In-Out, and Hold easing modes. Every edit is evaluated locally with exact cubic-bezier math and supports single-step undo.
+
+### Stabilize Shaky Video and Level Horizons Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately
+Open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose one of four Video Stabilizer presets: Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level. ClipSafe smooths 2D camera trajectory jitter with a Gaussian-weighted moving average, computes counter-motion pan and roll compensation, calculates the minimum border-safe auto-zoom scale (up to 1.35x) to eliminate black edges, and applies positionX, positionY, rotation, and scale keyframes in one undoable step—100% locally with zero uploads.
+
+### Analyze Audio Loudness LUFS Graphs and True-Peak Hotspots Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser
+Open ClipSafe's browser Video Editor (/editor) and open the lazy Audio Mixer panel to view the Loudness Graph & True-Peak History analyzer. Switch between YouTube (-14 LUFS / -1.0 dBTP), Podcast (-16 LUFS / -1.5 dBTP), EBU R128 (-23 LUFS / -1.0 dBTP), and ATSC A/85 (-24 LUFS / -2.0 dBTP) targets, inspect the live inline SVG short-term LUFS curve and LRA readout, and click Jump to Worst Peak to seek the playhead directly to the highest true-peak hotspot—all 100% locally with zero uploads.
+
+### Animate Ken Burns Zoom and Motion Path Keyframes in a Private Browser Editor
+URL: https://clipsafe-edit.vercel.app/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor
+Select any video or photo clip on an unlocked track in ClipSafe's Video Editor (/editor), open the lazy Keyframe Graph panel, and pick a curated motion path preset—Ken Burns Zoom In, Ken Burns Zoom Out, Smooth Pan Left, Punch-In Hook, Slide-Up Reveal, or Cinema Fade Pop. Click Apply Motion Preset to populate duration-scaled scale, positionX, positionY, and opacity keyframes in a single undoable history snapshot, then refine any point's easing curve (Linear, Ease In, Ease Out, Ease In-Out, or Hold) locally with zero uploads.
+
+### Backup and Migrate Browser Video Project JSON Files Privately
+URL: https://clipsafe-edit.vercel.app/guides/backup-and-migrate-browser-video-project-json-privately
+In ClipSafe's Video Editor (/editor), open the Export modal and use the Project Backup JSON section to download a deterministic Schema v2 `.clipsafe.json` envelope containing your tracks, clips, chapters, markers, and project settings. To restore on another browser or device, import the JSON file—ClipSafe enforces a 10 MiB pre-parse size guard, recursively blocks prototype-pollution keys and unsafe URI schemes, automatically migrates legacy v1 backups to v2, and restores your timeline in one undoable step with zero server uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -3078,5 +3078,49 @@
     "subtitle": "Combine 1-click Punch-In Hook, Slide-Up Reveal, and Cinema Fade Pop motion presets with interactive cubic-bezier easing controls in ClipSafe's browser NLE.",
     "sourceFormat": "Talking-Head Hook, Title Graphic, or Product Demo Clip",
     "targetFormat": "Dynamic Eased Animation With Punch-In Zoom, Reveal Motion & Custom Curves (Zero Uploads)"
+  },
+  {
+    "path": "/guides/stabilize-shaky-video-and-level-horizon-in-browser-privately",
+    "routeType": "guides",
+    "slug": "stabilize-shaky-video-and-level-horizon-in-browser-privately",
+    "title": "Stabilize Shaky Video & Level Horizon in Browser Privately | ClipSafe",
+    "description": "Smooth handheld jitter, walking shake, and tilted horizons directly in your browser using ClipSafe's Gaussian trajectory stabilizer and border-safe auto-zoom keyframes—100% locally with zero uploads.",
+    "h1": "Stabilize Shaky Video and Level Horizons Privately in Your Browser",
+    "subtitle": "Pick Handheld Smooth, Walking Gimbal, Tripod Lock, or Horizon Level presets in ClipSafe's lazy Keyframe Graph panel to generate border-safe stabilization keyframes in one click.",
+    "sourceFormat": "Shaky Handheld, Walking, or Tilted-Horizon Video Clip on Timeline",
+    "targetFormat": "Stabilized & Horizon-Leveled Clip With Border-Safe Auto-Zoom Keyframes (Zero Uploads)"
+  },
+  {
+    "path": "/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser",
+    "routeType": "guides",
+    "slug": "analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser",
+    "title": "Analyze Audio Loudness LUFS Graph & True-Peak Hotspots in Browser | ClipSafe",
+    "description": "Inspect multi-track Momentary and Short-Term LUFS graphs, Loudness Range (LRA), and ranked True-Peak dBTP hotspots for YouTube (-14), Podcast (-16), EBU R128 (-23), and ATSC A/85 (-24)—100% locally with zero uploads.",
+    "h1": "Analyze Audio Loudness LUFS Graphs and True-Peak Hotspots Privately in Your Browser",
+    "subtitle": "Visualize short-term LUFS loudness curves across multi-track timelines, spot true-peak clipping windows, and jump straight to the worst peak in one click.",
+    "sourceFormat": "Multi-Track Video or Podcast Timeline With Dialogue, Music & SFX Stems",
+    "targetFormat": "Broadcast & Streaming Loudness-Compliant Audio Mix With Zero True-Peak Clipping"
+  },
+  {
+    "path": "/guides/animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor",
+    "routeType": "guides",
+    "slug": "animate-ken-burns-zoom-and-motion-path-keyframes-browser-editor",
+    "title": "Animate Ken Burns Zoom & Motion Path Keyframes in Browser Editor | ClipSafe",
+    "description": "Build smooth Ken Burns slow zooms, overscanned pans, punch-in hooks, slide-up reveals, and cubic-bezier motion path keyframes directly in your browser—100% locally with single-step undo and zero uploads.",
+    "h1": "Animate Ken Burns Zoom and Motion Path Keyframes in a Private Browser Editor",
+    "subtitle": "Generate duration-aware scale, position, and opacity keyframes from curated motion presets and refine easing curves directly inside ClipSafe's Keyframe Graph.",
+    "sourceFormat": "Static Photo, B-Roll Shot, Title Card, or Talking-Head Video Clip",
+    "targetFormat": "Smoothly Animated Keyframed Clip With Eased Scale, Pan & Opacity Motion"
+  },
+  {
+    "path": "/guides/backup-and-migrate-browser-video-project-json-privately",
+    "routeType": "guides",
+    "slug": "backup-and-migrate-browser-video-project-json-privately",
+    "title": "Backup & Migrate Browser Video Project JSON Privately | ClipSafe",
+    "description": "Export deterministic v2 JSON project backups, move edits between browsers or machines safely with 10 MiB and prototype-pollution guards, and auto-migrate legacy v1 project files—100% locally with zero cloud storage.",
+    "h1": "Backup and Migrate Browser Video Project JSON Files Privately",
+    "subtitle": "Keep portable, schema-validated v2 JSON backups of your multi-track browser video edits and auto-migrate older v1 project files without cloud accounts.",
+    "sourceFormat": "Local Browser IndexedDB Video Project or Legacy v1 .clipsafe.json Backup",
+    "targetFormat": "Portable, Schema-Validated v2 Project Backup JSON File (Zero Cloud Storage)"
   }
 ]

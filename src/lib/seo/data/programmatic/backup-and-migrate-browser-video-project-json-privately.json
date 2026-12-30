@@ -1,0 +1,73 @@
+{
+  "path": "/guides/backup-and-migrate-browser-video-project-json-privately",
+  "routeType": "guides",
+  "slug": "backup-and-migrate-browser-video-project-json-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Project Backup in Editor",
+  "secondaryCtaPath": "/guides/backup-and-migrate-video-project-json-in-browser-privately",
+  "secondaryCtaLabel": "Read Project JSON Schema Guide",
+  "title": "Backup & Migrate Browser Video Project JSON Privately | ClipSafe",
+  "description": "Export deterministic v2 JSON project backups, move edits between browsers or machines safely with 10 MiB and prototype-pollution guards, and auto-migrate legacy v1 project files—100% locally with zero cloud storage.",
+  "h1": "Backup and Migrate Browser Video Project JSON Files Privately",
+  "subtitle": "Keep portable, schema-validated v2 JSON backups of your multi-track browser video edits and auto-migrate older v1 project files without cloud accounts.",
+  "directAnswer": "In ClipSafe's Video Editor (/editor), open the Export modal and use the Project Backup JSON section to download a deterministic Schema v2 `.clipsafe.json` envelope containing your tracks, clips, chapters, markers, and project settings. To restore on another browser or device, import the JSON file—ClipSafe enforces a 10 MiB pre-parse size guard, recursively blocks prototype-pollution keys and unsafe URI schemes, automatically migrates legacy v1 backups to v2, and restores your timeline in one undoable step with zero server uploads.",
+  "sourceFormat": "Local Browser IndexedDB Video Project or Legacy v1 .clipsafe.json Backup",
+  "targetFormat": "Portable, Schema-Validated v2 Project Backup JSON File (Zero Cloud Storage)",
+  "comparison": [
+    {
+      "aspect": "Cross-Device Portability",
+      "from": "Browser edits trapped inside a single device's local IndexedDB storage",
+      "to": "Deterministic, human-readable v2 JSON backup files you can archive in Git, USB drives, or encrypted folders"
+    },
+    {
+      "aspect": "Untrusted File Safety",
+      "from": "Raw JSON.parse() imports vulnerable to malformed timelines, oversized payloads, or prototype pollution",
+      "to": "Built-in 10 MiB pre-parse guard, recursive __proto__/constructor rejection, and RFC-3986 URI scheme validation"
+    },
+    {
+      "aspect": "Legacy Compatibility",
+      "from": "Older project exports breaking after editor schema upgrades",
+      "to": "Automatic v1-to-v2 schema migration with clear validation diagnostics before restoring"
+    }
+  ],
+  "pitfalls": [
+    "Keep your original source media files alongside your `.clipsafe.json` backup—ClipSafe's JSON archive stores timeline structure, cuts, keyframes, and metadata so backups stay lightweight.",
+    "Always inspect the validation summary before confirming a restore so you can catch missing media references early and relink them in one click.",
+    "Avoid hand-editing JSON backups with non-UTF-8 editors that insert smart quotes or trailing commas."
+  ],
+  "howTo": [
+    {
+      "name": "Export a deterministic v2 JSON backup",
+      "text": "Open /editor, launch the Export modal, and click Export Project Backup JSON to save your versioned `.clipsafe.json` file locally."
+    },
+    {
+      "name": "Transfer or archive your project privately",
+      "text": "Copy the lightweight JSON file and source clips to your backup drive or secondary machine without uploading to third-party cloud editors."
+    },
+    {
+      "name": "Validate, migrate, and restore in one click",
+      "text": "Import the JSON file in the Export modal; ClipSafe validates schema integrity, auto-migrates legacy v1 backups to v2, and restores your timeline cleanly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does a ClipSafe Project Backup JSON file include raw multi-gigabyte video files?",
+      "answer": "No. The JSON backup stores your complete timeline structure, tracks, clips, keyframes, transitions, and chapters so it stays compact and fast to validate, while source media stays on your local disk for quick relinking."
+    },
+    {
+      "question": "What happens if I import an older v1 ClipSafe backup file?",
+      "answer": "ClipSafe automatically detects legacy v1 or unversioned project backups and migrates them to Schema v2 safely before restoring."
+    },
+    {
+      "question": "Is my project JSON sent to any server during validation or migration?",
+      "answer": "No. All serialization, schema validation, security sanitization, and migration happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/backup-and-migrate-video-project-json-in-browser-privately",
+    "/guides/version-project-snapshots-and-timeline-diff-browser-video-editor",
+    "/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser"
+  ]
+}
