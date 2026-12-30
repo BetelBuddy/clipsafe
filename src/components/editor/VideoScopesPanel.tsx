@@ -134,6 +134,15 @@ import {
   type RetroGlitchVhsConfig,
   type RetroGlitchVhsPresetId,
 } from '@/lib/retroGlitchVhsEngine';
+import {
+  BROADCAST_LEGALIZER_PRESETS,
+  createBypassBroadcastLegalizerConfig,
+  getBroadcastLegalizerPresetById,
+  normalizeBroadcastLegalizerConfig,
+  summarizeBroadcastLegalizerConfig,
+  type BroadcastLegalizerConfig,
+  type BroadcastLegalizerPresetId,
+} from '@/lib/broadcastLegalizerEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -169,6 +178,8 @@ export interface VideoScopesPanelProps {
   onMotionBlurDofChange?: (config: MotionBlurDofConfig, summary: string) => void;
   /** Optional callback fired when Retro Glitch, Chromatic Aberration & VHS/CRT Signal settings change. */
   onRetroGlitchVhsChange?: (config: RetroGlitchVhsConfig, summary: string) => void;
+  /** Optional callback fired when Broadcast Legalizer, Safe Area Guides & Gamut Limiter settings change. */
+  onBroadcastLegalizerChange?: (config: BroadcastLegalizerConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -274,6 +285,7 @@ export function VideoScopesPanel({
   onGlitchVhsFxChange,
   onMotionBlurDofChange,
   onRetroGlitchVhsChange,
+  onBroadcastLegalizerChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -344,6 +356,11 @@ export function VideoScopesPanel({
   const [retroGlitchVhsConfig, setRetroGlitchVhsConfig] = useState<RetroGlitchVhsConfig>(() =>
     createBypassRetroGlitchVhsConfig(),
   );
+  const [broadcastLegalizerExpanded, setBroadcastLegalizerExpanded] = useState(true);
+  const [activeBroadcastLegalizerPresetId, setActiveBroadcastLegalizerPresetId] =
+    useState<BroadcastLegalizerPresetId | null>(null);
+  const [broadcastLegalizerConfig, setBroadcastLegalizerConfig] =
+    useState<BroadcastLegalizerConfig>(() => createBypassBroadcastLegalizerConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -393,6 +410,10 @@ export function VideoScopesPanel({
   const retroGlitchVhsSummary = useMemo(
     () => summarizeRetroGlitchVhsConfig(retroGlitchVhsConfig),
     [retroGlitchVhsConfig],
+  );
+  const broadcastLegalizerSummary = useMemo(
+    () => summarizeBroadcastLegalizerConfig(broadcastLegalizerConfig),
+    [broadcastLegalizerConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -613,6 +634,25 @@ export function VideoScopesPanel({
 
   const handleResetRetroGlitchVhs = () => {
     commitRetroGlitchVhsConfig(createBypassRetroGlitchVhsConfig(), null);
+  };
+
+  const commitBroadcastLegalizerConfig = (
+    nextConfig: Partial<BroadcastLegalizerConfig>,
+    presetId: BroadcastLegalizerPresetId | null,
+  ) => {
+    const normalized = normalizeBroadcastLegalizerConfig(nextConfig);
+    setBroadcastLegalizerConfig(normalized);
+    setActiveBroadcastLegalizerPresetId(presetId);
+    onBroadcastLegalizerChange?.(normalized, summarizeBroadcastLegalizerConfig(normalized));
+  };
+
+  const handleSelectBroadcastLegalizerPreset = (presetId: BroadcastLegalizerPresetId) => {
+    const preset = getBroadcastLegalizerPresetById(presetId);
+    commitBroadcastLegalizerConfig(preset.config, preset.id);
+  };
+
+  const handleResetBroadcastLegalizer = () => {
+    commitBroadcastLegalizerConfig(createBypassBroadcastLegalizerConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -3069,6 +3109,210 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {retroGlitchVhsSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="broadcast-legalizer-panel"
+        aria-label="Broadcast Legalizer and Safe Area Guides"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="broadcast-legalizer-collapse-toggle"
+            aria-expanded={broadcastLegalizerExpanded}
+            onClick={() => setBroadcastLegalizerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {broadcastLegalizerExpanded ? '▾' : '▸'} Broadcast Legalizer &amp; Safe Area Guides
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="broadcast-legalizer-reset"
+            aria-label="Bypass Broadcast Legalizer and Safe Area Guides"
+            onClick={handleResetBroadcastLegalizer}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {broadcastLegalizerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Broadcast Legalizer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {BROADCAST_LEGALIZER_PRESETS.map((preset) => {
+                const active = activeBroadcastLegalizerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`broadcast-legalizer-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectBroadcastLegalizerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Knee Softness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(broadcastLegalizerConfig.kneeSoftness * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Knee Softness (%)"
+                  data-testid="broadcast-legalizer-knee-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(broadcastLegalizerConfig.kneeSoftness * 100)}
+                  onChange={(e) => {
+                    const nextKnee = Number(e.target.value) / 100;
+                    commitBroadcastLegalizerConfig(
+                      {
+                        ...broadcastLegalizerConfig,
+                        enabled: true,
+                        kneeSoftness: nextKnee,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Chroma Limit (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(broadcastLegalizerConfig.chromaLimit * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chroma Limit (%)"
+                  data-testid="broadcast-legalizer-chroma-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(broadcastLegalizerConfig.chromaLimit * 100)}
+                  onChange={(e) => {
+                    const nextChroma = Number(e.target.value) / 100;
+                    commitBroadcastLegalizerConfig(
+                      {
+                        ...broadcastLegalizerConfig,
+                        enabled: true,
+                        chromaLimit: nextChroma,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Action Safe (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(broadcastLegalizerConfig.actionSafePct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Action Safe (%)"
+                  data-testid="broadcast-legalizer-action-safe-slider"
+                  min={75}
+                  max={100}
+                  step={1}
+                  value={Math.round(broadcastLegalizerConfig.actionSafePct)}
+                  onChange={(e) => {
+                    const nextActionSafe = Number(e.target.value);
+                    commitBroadcastLegalizerConfig(
+                      {
+                        ...broadcastLegalizerConfig,
+                        enabled: true,
+                        actionSafePct: nextActionSafe,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Title Safe (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(broadcastLegalizerConfig.titleSafePct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Title Safe (%)"
+                  data-testid="broadcast-legalizer-title-safe-slider"
+                  min={60}
+                  max={98}
+                  step={1}
+                  value={Math.round(broadcastLegalizerConfig.titleSafePct)}
+                  onChange={(e) => {
+                    const nextTitleSafe = Number(e.target.value);
+                    commitBroadcastLegalizerConfig(
+                      {
+                        ...broadcastLegalizerConfig,
+                        enabled: true,
+                        titleSafePct: nextTitleSafe,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="broadcast-legalizer-status"
+              className="text-3xs font-mono"
+            >
+              {broadcastLegalizerSummary}
             </Text>
           </VStack>
         )}

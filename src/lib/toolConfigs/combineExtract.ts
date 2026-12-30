@@ -41,6 +41,28 @@ const BLEND_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
   ['difference', 'Difference (Abstract)'],
 ]);
 
+const BITRATE_PLATFORM_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['youtube-1080', 'YouTube 1080p (8,000 kbps)'],
+  ['tiktok', 'TikTok / Reels (5,000 kbps)'],
+  ['web', 'Web Streaming (2,500 kbps)'],
+]);
+
+const BITRATE_UNIT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['kbps', 'kbps'],
+  ['mbps', 'Mbps'],
+]);
+
+const HIST_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['stack', 'Stacked RGB Channels'],
+  ['parade', 'Parade Side-by-Side'],
+  ['overlay', 'Overlaid RGB'],
+]);
+
+const HIST_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['overlay', 'Corner Overlay'],
+  ['fullscreen', 'Full-Screen Scope'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -652,6 +674,19 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Mbps (Megabits/sec)', value: 'mbps' },
       ] },
     ],
+    presets: freezeToolPresets([
+      { label: 'YouTube 1080p (kbps)', values: { targetPlatform: 'youtube-1080', unit: 'kbps' } },
+      { label: 'YouTube 1080p (Mbps)', values: { targetPlatform: 'youtube-1080', unit: 'mbps' } },
+      { label: 'TikTok / Reels (5 Mbps)', values: { targetPlatform: 'tiktok', unit: 'mbps' } },
+      { label: 'Web Streaming (2,500 kbps)', values: { targetPlatform: 'web', unit: 'kbps' } },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const platformLabel =
+        BITRATE_PLATFORM_LABELS.get(String(p.targetPlatform)) ?? 'YouTube 1080p (8,000 kbps)';
+      const unitLabel = BITRATE_UNIT_LABELS.get(String(p.unit)) ?? 'kbps';
+      const res = ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      return `Bitrate Analyzer · ${platformLabel} · Unit ${unitLabel} · ${res}`;
+    },
     buildArgs: () => ({
       args: ['-i', 'input', '-f', 'null', '-'],
       outputFileName: 'bitrate_report.json',
@@ -703,6 +738,18 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Stacked Corner Scope', values: { mode: 'stack', layout: 'overlay', crf: 20 } },
+      { label: 'RGB Parade Corner Scope', values: { mode: 'parade', layout: 'overlay', crf: 20 } },
+      { label: 'Full-Screen RGB Parade', values: { mode: 'parade', layout: 'fullscreen', crf: 18 } },
+      { label: 'Overlaid RGB Full-Screen', values: { mode: 'overlay', layout: 'fullscreen', crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const modeLabel = HIST_MODE_LABELS.get(String(p.mode)) ?? 'Stacked RGB Channels';
+      const layoutLabel = HIST_LAYOUT_LABELS.get(String(p.layout)) ?? 'Corner Overlay';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `Color Histogram · ${modeLabel} · ${layoutLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const mode = ALLOWED_HIST_MODES.has(String(p.mode)) ? String(p.mode) : 'stack';
       if (p.layout === 'fullscreen') {
