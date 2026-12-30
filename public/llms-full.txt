@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 496 static SEO/AEO routes (203 tools across 15 categories + 284 local workflow guides)
+Prerendered Coverage: 500 static SEO/AEO routes (203 tools across 15 categories + 288 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1270,6 +1270,22 @@ Select any video or photo clip on an unlocked track in ClipSafe's Video Editor (
 ### Backup and Migrate Browser Video Project JSON Files Privately
 URL: https://clipsafe-edit.vercel.app/guides/backup-and-migrate-browser-video-project-json-privately
 In ClipSafe's Video Editor (/editor), open the Export modal and use the Project Backup JSON section to download a deterministic Schema v2 `.clipsafe.json` envelope containing your tracks, clips, chapters, markers, and project settings. To restore on another browser or device, import the JSON file—ClipSafe enforces a 10 MiB pre-parse size guard, recursively blocks prototype-pollution keys and unsafe URI schemes, automatically migrates legacy v1 backups to v2, and restores your timeline in one undoable step with zero server uploads.
+
+### Color Grade Video With 3-Way Lift, Gamma, and Gain Wheels Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser
+Open your footage in ClipSafe's browser Video Editor (/editor), expand the lazy Video Scopes panel, and open the 3-Way Wheels & HSL Qualifier section. Pick a curated starting preset—Neutral Rec.709, Teal & Orange Cinema, Warm Skin-Tone Qualifier, or Crisp Documentary Broadcast—then fine-tune Lift (shadows), Gamma (midtones), Gain (highlights), and Temperature/Tint white balance while watching the live Rec.709 Waveform, RGB Parade, and Vectorscope—100% locally in your browser with zero uploads.
+
+### Isolate Skin Tones With an HSL Secondary Qualifier Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor
+Open your clip in ClipSafe's Video Editor (/editor), launch the lazy Video Scopes panel, and select the Warm Skin preset or enable the HSL Qualifier toggle inside 3-Way Wheels & HSL Qualifier. Click Matte to inspect the isolated grayscale qualifier mask, dial the Hue Center around the natural skin-tone band (~22°), and check the Vectorscope skin-tone I-line so faces stay natural while stylized background grades remain untouched—100% locally with zero uploads.
+
+### Clean Dialogue With 5-Band Parametric EQ, De-Esser, and Voice Isolation in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/clean-dialogue-5-band-parametric-eq-de-esser-browser-editor
+Open your video or podcast timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and select one of four curated 5-Band EQ & De-Esser presets: Broadcast Dialogue, Voice Isolation, De-Ess Podcast, or Flat. ClipSafe plots the combined analytical 5-band RBJ biquad and de-esser notch response from 20 Hz to 20 kHz on a live SVG log-frequency curve so you can eliminate low-end rumble, muddy midrange, and harsh 'S' sibilance 100% locally with zero uploads.
+
+### Fix Handheld Camera Shake With Border-Safe Auto-Zoom Stabilization in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor
+To smooth handheld or walking camera shake without ugly black corner borders, open your clip in ClipSafe's browser Video Editor (/editor), expand the lazy Keyframe Graph panel, and choose Handheld Smooth or Walking Gimbal in the Video Stabilizer card. ClipSafe applies Gaussian trajectory smoothing, displays the exact border-safe auto-zoom crop percentage (clamped safely up to 1.35x), and writes non-destructive positionX, positionY, rotation, and scale keyframes in a single undoable step—100% locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

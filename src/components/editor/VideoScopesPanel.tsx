@@ -14,6 +14,17 @@ import {
   type ColorLookPreset,
   type ColorLookPresetId,
 } from '@/lib/colorLookPresets';
+import {
+  COLOR_WHEEL_PRESETS,
+  DEFAULT_COLOR_WHEEL_PRESET_ID,
+  buildColorWheelsCssFilter,
+  createNeutralColorGrade,
+  getColorWheelPreset,
+  sanitizeColorGrade,
+  summarizeColorGrade,
+  type ColorWheelGrade,
+  type ColorWheelPresetId,
+} from '@/lib/colorWheelsEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -27,6 +38,8 @@ export interface VideoScopesPanelProps {
   initialMode?: VideoScopeMode;
   /** Optional callback fired when active look preset or split comparison toggles. */
   onLookChange?: (preset: ColorLookPreset, cssFilter: string, splitEnabled: boolean) => void;
+  /** Optional callback fired when 3-way color wheels or HSL qualifier grade changes. */
+  onGradeChange?: (grade: ColorWheelGrade, cssFilter: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -67,20 +80,75 @@ export function VideoScopesPanel({
   height,
   initialMode = 'waveform',
   onLookChange,
+  onGradeChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
   const [mode, setMode] = useState<VideoScopeMode>(initialMode);
   const [activeLookId, setActiveLookId] = useState<ColorLookPresetId>('neutral-rec709');
   const [splitEnabled, setSplitEnabled] = useState(false);
+  const [wheelsExpanded, setWheelsExpanded] = useState(true);
+  const [activeWheelPresetId, setActiveWheelPresetId] = useState<ColorWheelPresetId | null>(
+    DEFAULT_COLOR_WHEEL_PRESET_ID,
+  );
+  const [wheelGrade, setWheelGrade] = useState<ColorWheelGrade>(() => createNeutralColorGrade());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
   const activeCssFilter = useMemo(() => buildCssFilterFromLook(activeLook, 1), [activeLook]);
+  const wheelCssFilter = useMemo(() => buildColorWheelsCssFilter(wheelGrade), [wheelGrade]);
+  const wheelSummary = useMemo(() => summarizeColorGrade(wheelGrade), [wheelGrade]);
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
     [splitEnabled],
   );
+
+  const commitWheelGrade = (
+    nextGrade: ColorWheelGrade,
+    presetId: ColorWheelPresetId | null,
+  ) => {
+    const sanitized = sanitizeColorGrade(nextGrade);
+    setWheelGrade(sanitized);
+    setActiveWheelPresetId(presetId);
+    onGradeChange?.(sanitized, buildColorWheelsCssFilter(sanitized));
+  };
+
+  const handleSelectWheelPreset = (presetId: ColorWheelPresetId) => {
+    const preset = getColorWheelPreset(presetId);
+    commitWheelGrade(preset.grade, preset.id);
+  };
+
+  const handleResetWheelGrade = () => {
+    commitWheelGrade(createNeutralColorGrade(), DEFAULT_COLOR_WHEEL_PRESET_ID);
+  };
+
+  const handleToggleQualifier = () => {
+    commitWheelGrade(
+      {
+        ...wheelGrade,
+        qualifier: {
+          ...wheelGrade.qualifier,
+          enabled: !wheelGrade.qualifier.enabled,
+          mattePreview: !wheelGrade.qualifier.enabled ? wheelGrade.qualifier.mattePreview : false,
+        },
+      },
+      null,
+    );
+  };
+
+  const handleToggleMattePreview = () => {
+    commitWheelGrade(
+      {
+        ...wheelGrade,
+        qualifier: {
+          ...wheelGrade.qualifier,
+          enabled: true,
+          mattePreview: !wheelGrade.qualifier.mattePreview,
+        },
+      },
+      null,
+    );
+  };
 
   const handleSelectLook = (presetId: ColorLookPresetId) => {
     setActiveLookId(presetId);
@@ -360,6 +428,263 @@ export function VideoScopesPanel({
             Before / After Split
           </button>
         </div>
+      </div>
+
+      <div
+        data-testid="color-wheels-panel"
+        aria-label="3-Way Color Wheels and HSL Qualifier"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="color-wheels-collapse-toggle"
+            aria-expanded={wheelsExpanded}
+            onClick={() => setWheelsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {wheelsExpanded ? '▾' : '▸'} 3-Way Wheels &amp; HSL Qualifier
+          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              data-testid="hsl-qualifier-toggle"
+              aria-pressed={wheelGrade.qualifier.enabled}
+              onClick={handleToggleQualifier}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                wheelGrade.qualifier.enabled
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              HSL Qualifier
+            </button>
+            <button
+              type="button"
+              data-testid="hsl-matte-preview-toggle"
+              aria-pressed={wheelGrade.qualifier.enabled && wheelGrade.qualifier.mattePreview}
+              onClick={handleToggleMattePreview}
+              className={cn(
+                'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                wheelGrade.qualifier.enabled && wheelGrade.qualifier.mattePreview
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+              )}
+            >
+              Matte
+            </button>
+            <button
+              type="button"
+              data-testid="color-wheels-reset"
+              aria-label="Reset 3-Way Color Wheels"
+              onClick={handleResetWheelGrade}
+              className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {wheelsExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="3-Way Color Wheel presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {COLOR_WHEEL_PRESETS.map((preset) => {
+                const active = activeWheelPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`color-wheel-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectWheelPreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Lift</span>
+                  <span className="font-mono">{wheelGrade.lift.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Lift luma balance"
+                  data-testid="wheel-lift-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.lift.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        lift: { ...wheelGrade.lift, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gamma</span>
+                  <span className="font-mono">{wheelGrade.gamma.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gamma luma balance"
+                  data-testid="wheel-gamma-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.gamma.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        gamma: { ...wheelGrade.gamma, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Gain</span>
+                  <span className="font-mono">{wheelGrade.gain.luma.toFixed(2)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Gain luma balance"
+                  data-testid="wheel-gain-luma"
+                  min={-1}
+                  max={1}
+                  step={0.02}
+                  value={wheelGrade.gain.luma}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        gain: { ...wheelGrade.gain, luma: Number(e.target.value) },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Temp</span>
+                  <span className="font-mono">{Math.round(wheelGrade.temperature)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="White balance temperature"
+                  data-testid="wheel-temperature"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={wheelGrade.temperature}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      { ...wheelGrade, temperature: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tint</span>
+                  <span className="font-mono">{Math.round(wheelGrade.tint)}</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="White balance tint"
+                  data-testid="wheel-tint"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={wheelGrade.tint}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      { ...wheelGrade, tint: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            {wheelGrade.qualifier.enabled && (
+              <label className="flex flex-col gap-0.5 text-3xs text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Qualifier Hue Center</span>
+                  <span className="font-mono">{Math.round(wheelGrade.qualifier.hueCenter)}°</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="HSL Qualifier hue center"
+                  data-testid="hsl-qualifier-hue"
+                  min={0}
+                  max={359}
+                  step={1}
+                  value={wheelGrade.qualifier.hueCenter}
+                  onChange={(e) =>
+                    commitWheelGrade(
+                      {
+                        ...wheelGrade,
+                        qualifier: {
+                          ...wheelGrade.qualifier,
+                          hueCenter: Number(e.target.value),
+                        },
+                      },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            )}
+
+            <p
+              aria-live="polite"
+              data-testid="color-wheels-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {wheelSummary} · {wheelCssFilter}
+            </p>
+          </div>
+        )}
       </div>
 
       <div

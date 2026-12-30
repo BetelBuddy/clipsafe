@@ -3122,5 +3122,49 @@
     "subtitle": "Keep portable, schema-validated v2 JSON backups of your multi-track browser video edits and auto-migrate older v1 project files without cloud accounts.",
     "sourceFormat": "Local Browser IndexedDB Video Project or Legacy v1 .clipsafe.json Backup",
     "targetFormat": "Portable, Schema-Validated v2 Project Backup JSON File (Zero Cloud Storage)"
+  },
+  {
+    "path": "/guides/color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+    "routeType": "guides",
+    "slug": "color-grade-video-3-way-lift-gamma-gain-wheels-browser",
+    "title": "3-Way Color Wheels (Lift, Gamma, Gain) Video Grading in Browser | ClipSafe",
+    "description": "Balance shadows (Lift), midtones (Gamma), highlights (Gain), and white balance Temperature/Tint privately in your browser using ClipSafe's 3-Way Color Wheels and live Rec.709 Video Scopes—zero uploads.",
+    "h1": "Color Grade Video With 3-Way Lift, Gamma, and Gain Wheels Privately in Your Browser",
+    "subtitle": "Shape shadow depth, midtone warmth, and highlight roll-off alongside live Waveform, RGB Parade, Histogram, and Vectorscope scopes in ClipSafe's browser NLE.",
+    "sourceFormat": "Flat, Unbalanced, or Mixed-Lighting Video Footage on Timeline",
+    "targetFormat": "Rec.709 Balanced & Cinematically Graded Video With 3-Way Lift/Gamma/Gain Control (Zero Uploads)"
+  },
+  {
+    "path": "/guides/isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+    "routeType": "guides",
+    "slug": "isolate-skin-tones-hsl-secondary-qualifier-browser-editor",
+    "title": "Isolate Skin Tones With HSL Secondary Qualifier in Browser | ClipSafe",
+    "description": "Key and isolate natural skin tones using ClipSafe's HSL Secondary Qualifier matte, hue-center targeting, soft edge feathering, and Vectorscope I-line—100% locally in your browser with zero uploads.",
+    "h1": "Isolate Skin Tones With an HSL Secondary Qualifier Privately in Your Browser",
+    "subtitle": "Target specific hue, saturation, and luminance ranges with soft-feathered matte preview and Rec.709 Vectorscope skin-tone alignment—zero cloud uploads.",
+    "sourceFormat": "Talking-Head, Interview, or Stylized Teal & Orange Video Clip",
+    "targetFormat": "Cleanly Isolated & Balanced Skin Tones Using Feathered HSL Secondary Matte (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clean-dialogue-5-band-parametric-eq-de-esser-browser-editor",
+    "routeType": "guides",
+    "slug": "clean-dialogue-5-band-parametric-eq-de-esser-browser-editor",
+    "title": "Clean Dialogue With 5-Band Parametric EQ & De-Esser in Browser | ClipSafe",
+    "description": "Remove room rumble, boxiness, and harsh vocal sibilance directly in your browser with ClipSafe's 5-Band Parametric EQ curve visualizer, De-Esser notch, and Voice Isolation presets—zero uploads.",
+    "h1": "Clean Dialogue With 5-Band Parametric EQ, De-Esser, and Voice Isolation in Your Browser",
+    "subtitle": "Tame 80–100 Hz rumble, 250 Hz mud, and 6.5–7.2 kHz sibilance inside ClipSafe's lazy Audio Mixer panel with live log-frequency EQ curves and zero uploads.",
+    "sourceFormat": "Dialogue, Interview, Podcast, or Tutorial Audio Track on Timeline",
+    "targetFormat": "Clean, De-Essed, Broadcast-Ready Vocal Track With Balanced 5-Band EQ Curve (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-handheld-shake-auto-zoom-stabilization-browser-editor",
+    "routeType": "guides",
+    "slug": "fix-handheld-shake-auto-zoom-stabilization-browser-editor",
+    "title": "Fix Handheld Shake & Border-Safe Auto-Zoom Stabilization in Browser | ClipSafe",
+    "description": "Eliminate walking jitter and handheld camera micro-shake with ClipSafe's Gaussian trajectory stabilizer, border-safe auto-zoom crop cap, and undoable motion keyframes—100% locally with zero uploads.",
+    "h1": "Fix Handheld Camera Shake With Border-Safe Auto-Zoom Stabilization in Your Browser",
+    "subtitle": "Compare Handheld Smooth, Walking Gimbal, Tripod Lock, and Horizon Level presets with real-time crop % readouts and non-destructive keyframes—zero uploads.",
+    "sourceFormat": "Handheld Vlog, Walking B-Roll, or Action Camera MP4/MOV Clip",
+    "targetFormat": "Gimbal-Smooth Stabilized Video With Zero Black Borders & Undoable Keyframes (Zero Uploads)"
   }
 ]

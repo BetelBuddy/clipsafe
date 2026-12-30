@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clean-dialogue-5-band-parametric-eq-de-esser-browser-editor",
+  "routeType": "guides",
+  "slug": "clean-dialogue-5-band-parametric-eq-de-esser-browser-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 5-Band EQ & De-Esser in Editor",
+  "secondaryCtaPath": "/guides/equalize-video-audio-5-band-eq-online-privately",
+  "secondaryCtaLabel": "Read Standalone 5-Band EQ Guide",
+  "title": "Clean Dialogue With 5-Band Parametric EQ & De-Esser in Browser | ClipSafe",
+  "description": "Remove room rumble, boxiness, and harsh vocal sibilance directly in your browser with ClipSafe's 5-Band Parametric EQ curve visualizer, De-Esser notch, and Voice Isolation presets—zero uploads.",
+  "h1": "Clean Dialogue With 5-Band Parametric EQ, De-Esser, and Voice Isolation in Your Browser",
+  "subtitle": "Tame 80–100 Hz rumble, 250 Hz mud, and 6.5–7.2 kHz sibilance inside ClipSafe's lazy Audio Mixer panel with live log-frequency EQ curves and zero uploads.",
+  "directAnswer": "Open your video or podcast timeline in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and select one of four curated 5-Band EQ & De-Esser presets: Broadcast Dialogue, Voice Isolation, De-Ess Podcast, or Flat. ClipSafe plots the combined analytical 5-band RBJ biquad and de-esser notch response from 20 Hz to 20 kHz on a live SVG log-frequency curve so you can eliminate low-end rumble, muddy midrange, and harsh 'S' sibilance 100% locally with zero uploads.",
+  "sourceFormat": "Dialogue, Interview, Podcast, or Tutorial Audio Track on Timeline",
+  "targetFormat": "Clean, De-Essed, Broadcast-Ready Vocal Track With Balanced 5-Band EQ Curve (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Vocal Clarity & Sibilance Control",
+      "from": "Harsh 'S/T' sibilance spikes and muddy 200–300 Hz room resonance that fatigue listeners",
+      "to": "Dedicated 80–100 Hz high-pass filter, midrange mud cut, 3.2 kHz presence boost, and 6.5–7.2 kHz De-Esser notch"
+    },
+    {
+      "aspect": "Visual Curve Verification",
+      "from": "Blindly tweaking numeric audio sliders without seeing how EQ bands interact across 20 Hz–20 kHz",
+      "to": "Real-time analytical log-scale SVG response curve showing the 0 dB line, 5 band nodes, and De-Esser notch"
+    },
+    {
+      "aspect": "Zero-Upload Privacy",
+      "from": "Uploading confidential client interviews or unreleased podcasts to cloud AI voice enhancers",
+      "to": "100% browser-local DSP and curve visualization with zero external APIs or server storage"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking excessive high-shelf treble boost without a De-Esser—brightening vocals above 6 kHz amplifies harsh 'S' and 'SH' sibilance.",
+    "Keep high-pass filtering around 80–100 Hz for dialogue; pushing it above 140 Hz strips natural chest warmth from deeper voices.",
+    "Pair your cleaned dialogue track with the Multi-Track LUFS Loudness Graph so peaks stay safely below -1.0 dBTP."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Audio Mixer in ClipSafe Editor",
+      "text": "Load your clip in /editor and click Mixer to open the lazy-loaded Audio Mixer panel containing the 5-Band EQ & De-Esser Curve module."
+    },
+    {
+      "name": "Pick a curated vocal cleanup preset",
+      "text": "Choose Broadcast Dialogue for general interviews, Voice Isolation for noisy rooms, De-Ess Podcast for close-mic sibilance, or Flat to A/B compare against the dry signal."
+    },
+    {
+      "name": "Verify response curve and loudness compliance",
+      "text": "Inspect the log-scale 20 Hz–20 kHz SVG curve and status readout, then check the Loudness Graph to confirm YouTube (-14 LUFS) or Podcast (-16 LUFS) compliance before exporting."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency range does a vocal De-Esser target?",
+      "answer": "Vocal sibilance typically peaks between 5 kHz and 8 kHz. ClipSafe's presets center the De-Esser notch between 6.5 kHz and 7.2 kHz to soften harsh 'S' sounds while keeping speech crisp."
+    },
+    {
+      "question": "When should I use Broadcast Dialogue vs Voice Isolation?",
+      "answer": "Use Broadcast Dialogue for clean studio or lapel mics needing subtle polish (80 Hz HPF, +3 dB presence), and Voice Isolation for echoey or noisy rooms requiring stronger 100 Hz rumble and hiss suppression."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks for voice isolation or de-essing?",
+      "answer": "No. Every EQ calculation, SVG curve preview, and audio export executes 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/equalize-video-audio-5-band-eq-online-privately",
+    "/guides/remove-vocal-sibilance-de-esser-video-audio-online-privately",
+    "/guides/analyze-audio-loudness-lufs-graph-and-true-peak-hotspots-browser"
+  ]
+}
