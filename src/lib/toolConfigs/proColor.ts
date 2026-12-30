@@ -568,6 +568,34 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Natural Portrait Warmth', values: { warmth: 0.08, saturation: 1.06, soften: 1.5, crf: 20 } },
+      { label: 'Reduce Redness & Cool', values: { warmth: -0.08, saturation: 0.96, soften: 1.0, crf: 19 } },
+      { label: 'Golden Hour Glow', values: { warmth: 0.16, saturation: 1.14, soften: 2.0, crf: 19 } },
+      { label: 'Crisp Studio Interview', values: { warmth: 0.04, saturation: 1.02, soften: 0.5, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const warmth = clampNum(p.warmth, 0.08, -0.2, 0.25, 2);
+      const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
+      const soften = clampNum(p.soften, 1.5, 0, 5, 1);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const toneKey = warmth < -0.02 ? 'cool' : warmth <= 0.1 ? 'natural' : 'golden';
+      const toneLabels: ReadonlyMap<string, string> = new Map([
+        ['cool', 'Redness Reduce'],
+        ['natural', 'Natural Portrait'],
+        ['golden', 'Golden Warmth'],
+      ]);
+      const smoothKey = soften <= 0.5 ? 'crisp' : soften <= 2 ? 'subtle' : 'soft';
+      const smoothLabels: ReadonlyMap<string, string> = new Map([
+        ['crisp', 'Crisp Texture'],
+        ['subtle', 'Subtle Smoothing'],
+        ['soft', 'Soft Retouch'],
+      ]);
+      const toneLabel = toneLabels.get(toneKey) ?? 'Natural Portrait';
+      const smoothLabel = smoothLabels.get(smoothKey) ?? 'Subtle Smoothing';
+      const warmthStr = warmth >= 0 ? `+${warmth.toFixed(2)}` : warmth.toFixed(2);
+      return `Skin Tone Fix · ${toneLabel} (Warmth ${warmthStr}, Sat ${sat}) · ${smoothLabel} (${soften}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const w = clampNum(p.warmth, 0.08, -0.2, 0.25, 2);
       const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
@@ -725,6 +753,34 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Shadow Lift (+0.7 EV)', values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 } },
+      { label: 'Low-Light Rescue (+1.5 EV)', values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 } },
+      { label: 'Highlight Tame (-0.8 EV)', values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 } },
+      { label: 'Balanced Daylight (+0.3 EV)', values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 } },
+    ],
+    getLiveStatus: (p) => {
+      const ev = clampNum(p.ev, 0.5, -2.5, 2.5, 1);
+      const gamma = clampNum(p.gamma, 1.05, 0.5, 2.0, 2);
+      const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      const evKey = ev < -0.2 ? 'tame' : ev <= 0.8 ? 'balanced' : 'rescue';
+      const evLabels: ReadonlyMap<string, string> = new Map([
+        ['tame', 'Highlight Tame'],
+        ['balanced', 'Balanced Exposure'],
+        ['rescue', 'Low-Light Rescue'],
+      ]);
+      const gammaKey = gamma < 0.98 ? 'deep' : gamma <= 1.18 ? 'natural' : 'lifted';
+      const gammaLabels: ReadonlyMap<string, string> = new Map([
+        ['deep', 'Deep Shadows'],
+        ['natural', 'Natural Gamma'],
+        ['lifted', 'Shadow Lift'],
+      ]);
+      const evLabel = evLabels.get(evKey) ?? 'Balanced Exposure';
+      const gammaLabel = gammaLabels.get(gammaKey) ?? 'Natural Gamma';
+      const evStr = ev >= 0 ? `+${ev.toFixed(1)}` : ev.toFixed(1);
+      return `Exposure Fix · ${evLabel} (${evStr} EV) · ${gammaLabel} (Gamma ${gamma}, Contrast ${contrast}) · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => ({
       filter: `brightness(${Math.max(0.2, 1 + clampNum(p.ev, 0.5, -2.5, 2.5, 1) * 0.22).toFixed(2)}) contrast(${clampNum(p.contrast, 1.0, 0.7, 1.5, 2)})`,
     }),

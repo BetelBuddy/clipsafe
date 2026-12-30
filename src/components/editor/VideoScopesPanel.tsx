@@ -25,6 +25,17 @@ import {
   type ColorWheelGrade,
   type ColorWheelPresetId,
 } from '@/lib/colorWheelsEngine';
+import {
+  DENOISE_GRAIN_PRESETS,
+  DEFAULT_DENOISE_GRAIN_PRESET_ID,
+  createBypassDenoiseGrainConfig,
+  estimateNoiseLevel,
+  getDenoiseGrainPreset,
+  sanitizeDenoiseGrainConfig,
+  summarizeDenoiseGrainConfig,
+  type DenoiseGrainConfig,
+  type DenoiseGrainPresetId,
+} from '@/lib/denoiseGrainEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -40,6 +51,8 @@ export interface VideoScopesPanelProps {
   onLookChange?: (preset: ColorLookPreset, cssFilter: string, splitEnabled: boolean) => void;
   /** Optional callback fired when 3-way color wheels or HSL qualifier grade changes. */
   onGradeChange?: (grade: ColorWheelGrade, cssFilter: string) => void;
+  /** Optional callback fired when Denoise, Clarity & Film Grain settings change. */
+  onDenoiseGrainChange?: (config: DenoiseGrainConfig) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -81,6 +94,7 @@ export function VideoScopesPanel({
   initialMode = 'waveform',
   onLookChange,
   onGradeChange,
+  onDenoiseGrainChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -92,16 +106,45 @@ export function VideoScopesPanel({
     DEFAULT_COLOR_WHEEL_PRESET_ID,
   );
   const [wheelGrade, setWheelGrade] = useState<ColorWheelGrade>(() => createNeutralColorGrade());
+  const [denoiseExpanded, setDenoiseExpanded] = useState(true);
+  const [activeDenoisePresetId, setActiveDenoisePresetId] =
+    useState<DenoiseGrainPresetId | null>(DEFAULT_DENOISE_GRAIN_PRESET_ID);
+  const [denoiseConfig, setDenoiseConfig] = useState<DenoiseGrainConfig>(() =>
+    createBypassDenoiseGrainConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
   const activeCssFilter = useMemo(() => buildCssFilterFromLook(activeLook, 1), [activeLook]);
   const wheelCssFilter = useMemo(() => buildColorWheelsCssFilter(wheelGrade), [wheelGrade]);
   const wheelSummary = useMemo(() => summarizeColorGrade(wheelGrade), [wheelGrade]);
+  const denoiseSummary = useMemo(
+    () => summarizeDenoiseGrainConfig(denoiseConfig),
+    [denoiseConfig],
+  );
   const splitPaths = useMemo(
     () => computeSplitScreenClipPaths(splitEnabled ? 0.5 : 1, 'vertical'),
     [splitEnabled],
   );
+
+  const commitDenoiseConfig = (
+    nextConfig: DenoiseGrainConfig,
+    presetId: DenoiseGrainPresetId | null,
+  ) => {
+    const sanitized = sanitizeDenoiseGrainConfig(nextConfig);
+    setDenoiseConfig(sanitized);
+    setActiveDenoisePresetId(presetId);
+    onDenoiseGrainChange?.(sanitized);
+  };
+
+  const handleSelectDenoisePreset = (presetId: DenoiseGrainPresetId) => {
+    const preset = getDenoiseGrainPreset(presetId);
+    commitDenoiseConfig(preset.config, preset.id);
+  };
+
+  const handleResetDenoiseConfig = () => {
+    commitDenoiseConfig(createBypassDenoiseGrainConfig(), DEFAULT_DENOISE_GRAIN_PRESET_ID);
+  };
 
   const commitWheelGrade = (
     nextGrade: ColorWheelGrade,
@@ -177,6 +220,11 @@ export function VideoScopesPanel({
   const histogram = useMemo(
     () => computeHistogram(frameData.buffer, 128),
     [frameData.buffer],
+  );
+
+  const estimatedNoise = useMemo(
+    () => estimateNoiseLevel(frameData.buffer, frameData.width, frameData.height),
+    [frameData.buffer, frameData.height, frameData.width],
   );
 
   const waveform = useMemo(
@@ -682,6 +730,145 @@ export function VideoScopesPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {wheelSummary} · {wheelCssFilter}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        data-testid="denoise-grain-panel"
+        aria-label="Denoise, Clarity and Film Grain"
+        className="flex flex-col gap-1.5 rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="denoise-grain-collapse-toggle"
+            aria-expanded={denoiseExpanded}
+            onClick={() => setDenoiseExpanded((prev) => !prev)}
+            className="h-6 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {denoiseExpanded ? '▾' : '▸'} Denoise, Clarity &amp; Film Grain
+          </button>
+
+          <button
+            type="button"
+            data-testid="denoise-grain-reset"
+            aria-label="Reset Denoise, Clarity and Film Grain"
+            onClick={handleResetDenoiseConfig}
+            className="h-6 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Reset
+          </button>
+        </div>
+
+        {denoiseExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Denoise, Clarity and Film Grain presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {DENOISE_GRAIN_PRESETS.map((preset) => {
+                const active = activeDenoisePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`denoise-grain-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectDenoisePreset(preset.id)}
+                    className={cn(
+                      'h-6 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Denoise</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.denoiseStrength * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Bilateral denoise strength"
+                  data-testid="denoise-strength-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.denoiseStrength}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, denoiseStrength: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Clarity</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.clarityAmount * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Unsharp-mask clarity amount"
+                  data-testid="clarity-amount-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.clarityAmount}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, clarityAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Film Grain</span>
+                  <span className="font-mono">{Math.round(denoiseConfig.grainAmount * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Organic film grain amount"
+                  data-testid="grain-amount-slider"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={denoiseConfig.grainAmount}
+                  onChange={(e) =>
+                    commitDenoiseConfig(
+                      { ...denoiseConfig, grainAmount: Number(e.target.value) },
+                      null,
+                    )
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <p
+              aria-live="polite"
+              data-testid="denoise-grain-status"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {denoiseSummary} · Est. Noise {estimatedNoise.toFixed(1)}
             </p>
           </div>
         )}
