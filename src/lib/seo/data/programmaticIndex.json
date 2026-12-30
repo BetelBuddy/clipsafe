@@ -3738,5 +3738,49 @@
     "subtitle": "Emulate classic 8mm home-movie projectors with the Super8 Home Reel preset—combining coarse 3.1 px silver-halide grain, chromatic dye texture, 48% archival dust, and 1.8 px gate weave inside ClipSafe's Studio Editor—zero uploads.",
     "sourceFormat": "Modern Smartphone, Action-Cam, Mirrorless, or Travel Video (MP4, MOV, WebM, or MKV)",
     "targetFormat": "Authentic Super8 Vintage Home-Reel Video With Coarse Grain, Archival Dust & Gate Weave (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/shape-audio-transients-add-drum-punch-browser-private",
+    "routeType": "guides",
+    "slug": "shape-audio-transients-add-drum-punch-browser-private",
+    "title": "Shape Audio Transients & Add Drum Punch in Browser (Private) | ClipSafe",
+    "description": "Boost drum snap, percussive punch, and cinematic foley impact with ClipSafe Studio's client-side Audio Transient Shaper (-12 to +12 dB attack & sustain)—100% private with zero uploads.",
+    "h1": "Shape Audio Transients & Add Drum Punch Privately in Your Browser",
+    "subtitle": "Tighten flabby drum stems, add percussive snap, and sculpt foley impact with dual-envelope Attack (-12 to +12 dB), Sustain (-12 to +12 dB), Sensitivity, and parallel Mix controls inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Drum Stems, Percussion Loops, Foley SFX, Music Mixes, or Video Audio Tracks (WAV, MP3, FLAC, M4A, MP4, MOV, WebM)",
+    "targetFormat": "Punchy, Transient-Shaped Stereo Audio or Video Mix With Soft Safety Ceiling Limiting (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/reduce-room-reverb-tame-audio-sustain-offline-browser",
+    "routeType": "guides",
+    "slug": "reduce-room-reverb-tame-audio-sustain-offline-browser",
+    "title": "Reduce Room Reverb & Tame Audio Sustain Offline in Browser | ClipSafe",
+    "description": "Tighten echoey room recordings, boxy podcast interviews, and lingering sustain tails offline in ClipSafe Studio's client-side Audio Transient Shaper—100% private with zero uploads.",
+    "h1": "Reduce Room Reverb & Tame Echoey Audio Sustain Offline in Your Browser",
+    "subtitle": "Clean up reverberant rooms, conference-call echo, and muddy vocal tails using Tight Room De-Reverb (-8.0 dB sustain) and Crisp Vocal Consonants inside ClipSafe's Studio Editor—zero cloud uploads.",
+    "sourceFormat": "Echoey Room Recordings, Podcasts, Conference Interviews, YouTube Voiceovers, or Reverberant Video Clips (WAV, MP3, M4A, MP4, MOV, WebM)",
+    "targetFormat": "Tight, Dry, Intelligible Dialogue or Studio Audio/Video Export With Tamed Room Sustain (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/create-video-thumbnail-contact-sheet-grid-no-upload",
+    "routeType": "guides",
+    "slug": "create-video-thumbnail-contact-sheet-grid-no-upload",
+    "title": "Create Video Thumbnail Contact Sheet Grid in Browser (No Upload) | ClipSafe",
+    "description": "Generate evenly-spaced PNG video thumbnail contact sheets (4×3 12-frame, 3×3 9-frame, 5×4 20-frame, or 6×4 24-frame archive grids) offline in your browser—100% private with zero uploads.",
+    "h1": "Create a Video Thumbnail Contact Sheet Grid Offline (No Upload)",
+    "subtitle": "Turn any MP4, MOV, WebM, or MKV video into a crisp PNG storyboard contact sheet with Standard 4×3 (12 Frames), Square 3×3 (9 Frames), Detailed 5×4 (20 Frames), and Archive 6×4 (24 Frames) presets in ClipSafe (/app/thumbnail-grid).",
+    "sourceFormat": "Any Local Video File (Dailies, Film Footage, Screen Recordings, Tutorials, or Archival Clips in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Evenly-Spaced High-Resolution PNG Video Thumbnail Contact Sheet Grid (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/count-exact-video-frames-check-fps-browser-private",
+    "routeType": "guides",
+    "slug": "count-exact-video-frames-check-fps-browser-private",
+    "title": "Count Exact Video Frames & Check FPS in Browser (Private) | ClipSafe",
+    "description": "Count exact total video frames, verify true frame rate (FPS), or burn a live frame-number counter overlay for VFX and editorial review locally in your browser—100% private with zero uploads.",
+    "h1": "Count Exact Video Frames & Verify Frame Rate (FPS) Privately in Your Browser",
+    "subtitle": "Inspect exact frame count, FPS, duration, and resolution instantly—or burn Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) frame counters onto video in ClipSafe (/app/frame-count).",
+    "sourceFormat": "Any Local Video File (VFX Plates, Animation Renders, Editorial Dailies, Screen Captures, or Camera Clips in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Instant Frame Count & FPS Analysis Report or Video With Burned-In Frame Counter Overlay (Zero Uploads, Watermark-Free)"
   }
 ]

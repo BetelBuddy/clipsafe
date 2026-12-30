@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 552 static SEO/AEO routes (203 tools across 15 categories + 340 local workflow guides)
+Prerendered Coverage: 556 static SEO/AEO routes (203 tools across 15 categories + 344 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1494,6 +1494,22 @@ Open ClipSafe's Cross Dissolve tool (/app/cross-dissolve), drop Clip 1 plus an o
 ### Create a Super8 Vintage Film Grain, Dust & Gate Weave Effect Privately Online
 URL: https://clipsafe-edit.vercel.app/guides/create-super8-vintage-film-gate-weave-effect-online
 Open your video in ClipSafe's Studio Video Editor (/editor), open the Video Scopes panel, and expand Film Grain & 35mm Texture. Click the Super8 Home Reel preset to immediately apply warm coarse Super8 grain (82% intensity, 3.1 px grain size, 45% chroma grain), archival dust speckles (48%), and organic projector gate weave (1.8 px), then fine-tune any slider and export locally with zero uploads and zero watermarks.
+
+### Shape Audio Transients & Add Drum Punch Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/shape-audio-transients-add-drum-punch-browser-private
+Open your audio or video stems in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Audio Mixer panel, and expand Transient Shaper & Punch. Pick a one-click studio preset—Snappy Drum Punch, Cinematic Foley Impact, Crisp Vocal Consonants, or Tight Room De-Reverb—or dial Attack (-12 to +12 dB), Sustain (-12 to +12 dB), Sensitivity (0–100%), and Mix (0–100%) locally in your browser with zero file uploads, no account required, and zero watermarks.
+
+### Reduce Room Reverb & Tame Echoey Audio Sustain Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/reduce-room-reverb-tame-audio-sustain-offline-browser
+Load your reverberant interview, podcast, or video clip in ClipSafe's Studio Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand Transient Shaper & Punch. Click Tight Room De-Reverb (+1.0 dB attack, -8.0 dB sustain, 72% sensitivity, 85% mix) or Crisp Vocal Consonants (+3.5 dB attack, -2.5 dB sustain) to attenuate lingering room reflections locally in your browser—100% offline with zero uploads and zero watermarks.
+
+### Create a Video Thumbnail Contact Sheet Grid Offline (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/create-video-thumbnail-contact-sheet-grid-no-upload
+Open ClipSafe's Thumbnail Contact Sheet tool (/app/thumbnail-grid), drop your video file, and pick a one-click grid preset—Standard 4×3 Sheet (12 frames, 320px tiles), Square 3×3 Preview (9 frames, 384px tiles), Detailed 5×4 Overview (20 frames, 256px tiles), or Archive 6×4 High-Density (24 frames, 224px tiles). ClipSafe samples evenly-spaced frames across the full video duration and renders a crisp PNG contact sheet locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Count Exact Video Frames & Verify Frame Rate (FPS) Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/count-exact-video-frames-check-fps-browser-private
+Open ClipSafe's Frame Count & Counter tool (/app/frame-count) and drop your video file. Use Instant Stream Analysis for a zero-encode local probe of exact frame count, FPS, duration, and resolution, or switch to Burn Frame Counter Overlay with one-click Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) presets—all 100% client-side in your browser with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

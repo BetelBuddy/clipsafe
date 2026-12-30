@@ -1,0 +1,82 @@
+{
+  "path": "/guides/create-video-thumbnail-contact-sheet-grid-no-upload",
+  "routeType": "guides",
+  "slug": "create-video-thumbnail-contact-sheet-grid-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/thumbnail-grid",
+  "ctaLabel": "Open Thumbnail Contact Sheet Tool",
+  "secondaryCtaPath": "/app/extract-frames",
+  "secondaryCtaLabel": "Launch Extract Frames to ZIP",
+  "title": "Create Video Thumbnail Contact Sheet Grid in Browser (No Upload) | ClipSafe",
+  "description": "Generate evenly-spaced PNG video thumbnail contact sheets (4×3 12-frame, 3×3 9-frame, 5×4 20-frame, or 6×4 24-frame archive grids) offline in your browser—100% private with zero uploads.",
+  "h1": "Create a Video Thumbnail Contact Sheet Grid Offline (No Upload)",
+  "subtitle": "Turn any MP4, MOV, WebM, or MKV video into a crisp PNG storyboard contact sheet with Standard 4×3 (12 Frames), Square 3×3 (9 Frames), Detailed 5×4 (20 Frames), and Archive 6×4 (24 Frames) presets in ClipSafe (/app/thumbnail-grid).",
+  "directAnswer": "Open ClipSafe's Thumbnail Contact Sheet tool (/app/thumbnail-grid), drop your video file, and pick a one-click grid preset—Standard 4×3 Sheet (12 frames, 320px tiles), Square 3×3 Preview (9 frames, 384px tiles), Detailed 5×4 Overview (20 frames, 256px tiles), or Archive 6×4 High-Density (24 frames, 224px tiles). ClipSafe samples evenly-spaced frames across the full video duration and renders a crisp PNG contact sheet locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Local Video File (Dailies, Film Footage, Screen Recordings, Tutorials, or Archival Clips in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Evenly-Spaced High-Resolution PNG Video Thumbnail Contact Sheet Grid (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "One-Click Editorial Contact Sheet Presets",
+      "from": "Writing complex FFmpeg `fps` + `scale` + `tile` filtergraph commands by hand or scrubbing and screenshotting frames manually",
+      "to": "Four studio presets (Standard 4×3 12-Frame, Square 3×3 9-Frame, Detailed 5×4 20-Frame, Archive 6×4 24-Frame) plus custom Columns (2–8), Rows (2–8), Tile Width (160–640 px), and Tile Gap (0–16 px) sliders"
+    },
+    {
+      "aspect": "Duration-Aware Even Frame Sampling & Live Readout",
+      "from": "Contact sheets that cut off halfway through long videos or leave blank black tiles at the end of the grid",
+      "to": "Automatic duration-aware `fps=total/duration` sampling that spans your entire video evenly from start to finish, paired with a live layout, total-frame, tile-width, and gap status readout"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading unreleased client dailies, security footage, or large raw video files to online thumbnail-sheet generators",
+      "to": "100% browser-side FFmpeg.wasm `tile` rendering—zero server uploads, no sign-up, offline PWA support, and instant lossless PNG downloads"
+    }
+  ],
+  "pitfalls": [
+    "Choose Standard 4×3 Sheet (12 frames, 320px tiles, 4px gap) for quick client approvals and Notion/Slack previews where readability and compact PNG size both matter.",
+    "Use Detailed 5×4 Overview (20 frames, 256px tiles) or Archive 6×4 High-Density (24 frames, 224px tiles, 2px gap) for long lectures, podcasts, and media-asset archival indexing.",
+    "Pick Square 3×3 Preview (9 frames, 384px tiles, 6px gap) when you want larger, crisper individual thumbnails for social teasers or visual QA.",
+    "Need every extracted frame as an individual image file instead of a single combined contact sheet? Jump straight to ClipSafe's Extract Frames to ZIP tool (/app/extract-frames)."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video File Locally",
+      "text": "Open ClipSafe's Thumbnail Contact Sheet tool (/app/thumbnail-grid) and drop your MP4, MOV, WebM, or MKV video into the drop zone. Your footage never leaves your device."
+    },
+    {
+      "name": "Select a Contact Sheet Grid Preset",
+      "text": "Click Standard 4×3 Sheet (12 Frames), Square 3×3 Preview (9 Frames), Detailed 5×4 Overview (20 Frames), or Archive 6×4 High-Density (24 Frames) to configure grid geometry instantly."
+    },
+    {
+      "name": "Customize Columns, Rows, Tile Width & Gap",
+      "text": "Optionally fine-tune Columns (2–8), Rows (2–8), Tile Width (160–640 px), and Tile Gap (0–16 px) while checking the live contact-sheet frame count and pixel readout."
+    },
+    {
+      "name": "Generate & Download Your PNG Contact Sheet",
+      "text": "Run local FFmpeg.wasm tiling in your browser and download the watermark-free PNG thumbnail contact sheet directly from memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video when generating a thumbnail contact sheet?",
+      "answer": "No. ClipSafe decodes frames and builds the PNG contact sheet 100% locally inside your web browser using FFmpeg.wasm. Your video never leaves your computer or phone."
+    },
+    {
+      "question": "How many frames can I include in a single contact sheet grid?",
+      "answer": "The built-in presets cover 9 frames (3×3), 12 frames (4×3), 20 frames (5×4), and 24 frames (6×4), and the custom Columns (2–8) and Rows (2–8) sliders support up to 64 frames (8×8) in a single PNG contact sheet."
+    },
+    {
+      "question": "How does ClipSafe choose which timestamps appear on the contact sheet?",
+      "answer": "ClipSafe reads your video's duration locally and automatically computes an evenly-spaced sampling rate across the entire clip so every tile represents a balanced progression from opening to closing frame."
+    },
+    {
+      "question": "Is ClipSafe's video thumbnail contact sheet maker free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), works offline once loaded, requires no account, and never adds watermarks to your PNG contact sheets."
+    }
+  ],
+  "relatedPaths": [
+    "/app/thumbnail-grid",
+    "/app/extract-frames",
+    "/app/thumbnail-generator",
+    "/guides/count-exact-video-frames-check-fps-browser-private"
+  ]
+}
