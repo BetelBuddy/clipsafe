@@ -1,7 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
-import { VStack } from '@astryxdesign/core/VStack';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import {
   Scissors,
   Minimize2,
@@ -22,6 +25,7 @@ import {
   Github,
   Lock,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
 import { FileDropZone } from '@/components/FileDropZone';
@@ -126,120 +130,178 @@ export default function LandingPage() {
 
       <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 outline-none">
         {/* Hero */}
-        <section className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full border border-border bg-surface text-xs font-medium text-muted-foreground mb-6 max-w-full">
+        <VStack
+          as="section"
+          align="center"
+          className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center"
+        >
+          <Badge
+            variant="outline"
+            className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full border-border bg-surface text-xs font-medium text-muted-foreground mb-6 max-w-full"
+          >
             <Lock className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
             <span>100% in your browser · Zero uploads</span>
-          </div>
+          </Badge>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-foreground break-words">
+          <Heading
+            level={1}
+            weight="semibold"
+            justify="center"
+            className="text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-foreground break-words"
+          >
             Private video editing &amp; tools.
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground mt-5 max-w-2xl mx-auto leading-relaxed">
+          </Heading>
+          <Text
+            as="p"
+            size="lg"
+            color="secondary"
+            justify="center"
+            className="text-base sm:text-lg md:text-xl text-muted-foreground mt-5 max-w-2xl mx-auto leading-relaxed"
+          >
             100% in your browser. Zero uploads. Local-first editing. Optional cloud AI. Trim, compress, convert, and edit video locally with desktop-grade speed and complete privacy.
-          </p>
+          </Text>
 
           {/* Quick-Start Action Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+          <HStack
+            align="center"
+            justify="center"
+            wrap="wrap"
+            gap={3}
+            className="flex-col sm:flex-row mt-8 w-full sm:w-auto"
+          >
             <Button asChild size="lg" className="w-full sm:w-auto px-7 gap-2">
               <Link to="/editor">
-                <Film className="w-4 h-4" />
+                <Film className="w-4 h-4" aria-hidden="true" />
                 Open Video Editor
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto px-7 gap-2">
               <Link to="/tools">
-                <Grid2x2 className="w-4 h-4" />
+                <Grid2x2 className="w-4 h-4" aria-hidden="true" />
                 Browse Tools
               </Link>
             </Button>
-          </div>
+          </HStack>
 
           {/* Instant File Dropzone */}
-          <div className="mt-10 max-w-2xl mx-auto">
+          <div className="mt-10 w-full max-w-2xl mx-auto">
             <FileDropZone
               compact
               onFileLoaded={() => navigate('/app/trim')}
             />
           </div>
-        </section>
+        </VStack>
 
         {/* Clean Trust Strip */}
-        <section aria-label="Privacy and reliability highlights" className="border-y border-border bg-surface">
+        <section aria-label="Privacy and reliability highlights" className="bg-surface">
+          <Divider variant="subtle" />
           <div className="max-w-6xl mx-auto px-5 sm:px-6 py-7">
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-6">
               {trustItems.map((item) => (
-                <div key={item.label} className="flex items-start gap-3">
+                <HStack key={item.label} align="start" gap={3}>
                   <div className="w-9 h-9 rounded-xl border border-border bg-background flex items-center justify-center flex-shrink-0 shadow-subtle">
-                    <item.icon className="w-4 h-4 text-primary" />
+                    <item.icon className="w-4 h-4 text-primary" aria-hidden="true" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
-                  </div>
-                </div>
+                  <VStack gap={0.5} className="min-w-0">
+                    <Text as="p" weight="semibold" size="sm" color="inherit" className="text-foreground">
+                      {item.label}
+                    </Text>
+                    <Text as="p" size="xsm" color="secondary" className="text-xs text-muted-foreground">
+                      {item.detail}
+                    </Text>
+                  </VStack>
+                </HStack>
               ))}
             </div>
           </div>
+          <Divider variant="subtle" />
         </section>
 
         {/* Popular Tools Grid */}
-        <section id="tools" className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-6 py-16 md:py-24">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+        <VStack
+          as="section"
+          id="tools"
+          gap={8}
+          className="scroll-mt-20 max-w-6xl mx-auto px-5 sm:px-6 py-16 md:py-24"
+        >
+          <HStack
+            align="end"
+            justify="between"
+            wrap="wrap"
+            gap={4}
+            className="flex-col sm:flex-row sm:items-end"
+          >
+            <VStack gap={1.5}>
+              <Heading level={2} weight="semibold" className="text-2xl sm:text-3xl tracking-tight text-foreground">
                 Popular video tools
-              </h2>
-              <p className="text-sm sm:text-base text-muted-foreground mt-1.5">
+              </Heading>
+              <Text as="p" color="secondary" className="text-sm sm:text-base text-muted-foreground">
                 Pick a focused utility and process your video locally in seconds.
-              </p>
-            </div>
+              </Text>
+            </VStack>
             <Button asChild variant="ghost" className="gap-1 text-primary hover:text-primary">
               <Link to="/tools">
                 View all tools
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </Button>
-          </div>
+          </HStack>
 
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
             {popularTools.map((tool) => (
-              <Link
+              <Card
                 key={tool.title}
-                to={tool.path}
-                className="group flex flex-col rounded-2xl bg-card border border-border p-5 shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150"
+                padding={0}
+                className="group rounded-2xl bg-card border border-border shadow-subtle hover:border-primary/40 hover:shadow-elevated transition-all duration-150"
               >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-border/60 flex items-center justify-center text-foreground group-hover:text-primary group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
-                    <tool.icon className="w-5 h-5" />
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <h3 className="font-semibold text-base text-foreground">{tool.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{tool.desc}</p>
-              </Link>
+                <Link to={tool.path} className="flex flex-col p-5 h-full">
+                  <HStack align="center" justify="between" className="mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-border/60 flex items-center justify-center text-foreground group-hover:text-primary group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
+                      <tool.icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
+                  </HStack>
+                  <Heading level={3} weight="semibold" className="text-base text-foreground">
+                    {tool.title}
+                  </Heading>
+                  <Text as="p" size="sm" color="secondary" className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                    {tool.desc}
+                  </Text>
+                </Link>
+              </Card>
             ))}
           </div>
-        </section>
+        </VStack>
 
         {/* Privacy Section */}
         <section id="privacy" className="scroll-mt-20 max-w-4xl mx-auto px-5 sm:px-6 pb-20 md:pb-28">
-          <div className="rounded-3xl bg-surface border border-border p-6 sm:p-12 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-subtle flex items-center justify-center mx-auto mb-5">
-              <ShieldCheck className="w-6 h-6 text-primary" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              Your videos never leave your device
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground mt-3 max-w-xl mx-auto leading-relaxed">
-              ClipSafe runs FFmpeg directly inside your browser via WebAssembly. There are no upload servers, no cloud storage, and no accounts required.
-            </p>
-            <div className="mt-6">
-              <Button asChild variant="outline" className="whitespace-normal h-auto py-2.5 max-w-full">
-                <Link to="/privacy">Learn how local processing works</Link>
-              </Button>
-            </div>
-          </div>
+          <Card
+            variant="muted"
+            padding={0}
+            className="rounded-3xl bg-surface border border-border p-6 sm:p-12 text-center"
+          >
+            <VStack align="center" gap={3}>
+              <div className="w-12 h-12 rounded-2xl bg-background border border-border shadow-subtle flex items-center justify-center mb-2">
+                <ShieldCheck className="w-6 h-6 text-primary" aria-hidden="true" />
+              </div>
+              <Heading level={2} weight="semibold" justify="center" className="text-2xl sm:text-3xl tracking-tight text-foreground">
+                Your videos never leave your device
+              </Heading>
+              <Text
+                as="p"
+                color="secondary"
+                justify="center"
+                className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed"
+              >
+                ClipSafe runs FFmpeg directly inside your browser via WebAssembly. There are no upload servers, no cloud storage, and no accounts required.
+              </Text>
+              <div className="mt-3">
+                <Button asChild variant="outline" className="whitespace-normal h-auto py-2.5 max-w-full">
+                  <Link to="/privacy">Learn how local processing works</Link>
+                </Button>
+              </div>
+            </VStack>
+          </Card>
         </section>
       </main>
 
