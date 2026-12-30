@@ -30,6 +30,11 @@ import {
   findNextSilenceBoundary,
   type SilenceSensitivityPresetId,
 } from '@/lib/audioWaveformCache';
+import {
+  LOUDNESS_HISTORY_TARGETS,
+  analyzeMultiTrackLoudnessHistory,
+  buildLoudnessSparklineSvg,
+} from '@/lib/loudnessHistoryEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -120,6 +125,7 @@ export function AudioMixerPanel({
   const [busMixState, setBusMixState] = useState<AudioBusMixState>(() => createDefaultBusMixState());
   const [silencePresetId, setSilencePresetId] = useState<SilenceSensitivityPresetId>('standard');
   const [silenceJumpNote, setSilenceJumpNote] = useState<string>('');
+  const [hotspotJumpNote, setHotspotJumpNote] = useState<string>('');
 
   const activeSilencePreset = useMemo(
     () => SILENCE_SENSITIVITY_PRESET_MAP.get(silencePresetId) ?? SILENCE_SENSITIVITY_PRESETS[1],
@@ -285,6 +291,52 @@ export function AudioMixerPanel({
       ),
     [trackLoudnessEstimate, selectedStandardId],
   );
+
+  const loudnessHistory = useMemo(() => {
+    const trackInputs = mixerTracks.map((track) => {
+      const cfg = dspMap.get(track.id);
+      const dspGainDb =
+        cfg && !cfg.bypass ? (cfg.lowGainDb + cfg.midGainDb + cfg.highGainDb) / 3 : 0;
+      return {
+        id: track.id,
+        type: track.type,
+        muted: track.muted,
+        solo: track.solo,
+        volume: track.volume,
+        dspGainDb,
+      };
+    });
+    return analyzeMultiTrackLoudnessHistory(trackInputs, Object.values(clips), {
+      targetId: selectedStandardId,
+    });
+  }, [mixerTracks, clips, dspMap, selectedStandardId]);
+
+  const loudnessSparkline = useMemo(
+    () =>
+      buildLoudnessSparklineSvg(loudnessHistory.samples, {
+        width: 320,
+        height: 68,
+        padding: 4,
+        targetLufs: loudnessHistory.target.targetLufs,
+      }),
+    [loudnessHistory],
+  );
+
+  const worstHotspot = loudnessHistory.hotspots[0] ?? null;
+
+  const handleSelectLoudnessTarget = (targetId: LoudnessStandardId) => {
+    setSelectedStandardId(targetId);
+    setHotspotJumpNote('');
+  };
+
+  const handleJumpWorstHotspot = () => {
+    if (!worstHotspot) return;
+    // Imperative seek keeps 0 playhead store subscriptions in AudioMixerPanel
+    useEditorStore.getState().setPlayhead(worstHotspot.peakTimeSec);
+    setHotspotJumpNote(
+      `Jumped to ${worstHotspot.startTimecode} (${worstHotspot.maxTruePeakDbtp.toFixed(1)} dBTP)`,
+    );
+  };
 
   const handleNormalizeLoudness = () => {
     if (!activeTrack || isLocked || loudnessCompliance.compliant) return;
@@ -709,6 +761,137 @@ export function AudioMixerPanel({
             className="text-3xs font-mono text-muted-foreground"
           >
             {silenceStatusText}
+          </span>
+        </div>
+      </div>
+
+      {/* Multi-Track Loudness History Graph & True-Peak Hotspot Analyzer (Zero playhead subscriptions) */}
+      <div
+        data-testid="loudness-history-panel"
+        aria-label="Multi-Track Audio Loudness History and True-Peak Graph"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Loudness history target selector"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <span className="text-3xs font-medium text-muted-foreground">Loudness Graph</span>
+            {LOUDNESS_HISTORY_TARGETS.map((target) => {
+              const pressed = selectedStandardId === target.id;
+              return (
+                <button
+                  key={target.id}
+                  type="button"
+                  data-testid={`loudness-history-target-${target.id}`}
+                  aria-pressed={pressed}
+                  title={target.description}
+                  onClick={() => handleSelectLoudnessTarget(target.id)}
+                  className={cn(
+                    'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {target.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="loudness-jump-hotspot-button"
+            disabled={!worstHotspot}
+            onClick={handleJumpWorstHotspot}
+            className={cn(
+              'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40',
+              worstHotspot
+                ? 'border-destructive/60 bg-destructive/15 text-destructive hover:bg-destructive/25'
+                : 'border-border bg-muted/20 text-muted-foreground',
+            )}
+          >
+            {worstHotspot
+              ? `Jump to Worst Peak (${worstHotspot.startTimecode})`
+              : 'No Peak Hotspots'}
+          </button>
+        </div>
+
+        <svg
+          data-testid="loudness-history-svg"
+          role="img"
+          aria-label={`Short-term LUFS history graph for ${loudnessHistory.target.label}`}
+          viewBox={`0 0 ${loudnessSparkline.width} ${loudnessSparkline.height}`}
+          className="h-14 w-full rounded border border-border/60 bg-background/80"
+          preserveAspectRatio="none"
+        >
+          <line
+            data-testid="loudness-target-line"
+            x1={0}
+            y1={loudnessSparkline.targetLineY}
+            x2={loudnessSparkline.width}
+            y2={loudnessSparkline.targetLineY}
+            stroke="currentColor"
+            strokeOpacity={0.4}
+            strokeDasharray="4 3"
+            strokeWidth={1}
+          />
+          {loudnessSparkline.areaPath && (
+            <path
+              d={loudnessSparkline.areaPath}
+              fill="currentColor"
+              fillOpacity={0.12}
+              className="text-primary"
+            />
+          )}
+          {loudnessSparkline.shortTermPath && (
+            <path
+              data-testid="loudness-short-term-path"
+              d={loudnessSparkline.shortTermPath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-primary"
+            />
+          )}
+          {loudnessSparkline.hotspotMarkers.map((pt, idx) => (
+            <circle
+              key={`hotspot-${pt.timeSec}-${idx}`}
+              data-testid={`loudness-hotspot-marker-${idx}`}
+              cx={pt.x}
+              cy={pt.y}
+              r={2.5}
+              fill="#ef4444"
+            />
+          ))}
+        </svg>
+
+        <div
+          data-testid="loudness-history-summary"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-2 text-3xs font-mono text-muted-foreground"
+        >
+          <span>
+            Integrated {loudnessHistory.integratedLufs.toFixed(1)} LUFS · LRA{' '}
+            {loudnessHistory.lraLu.toFixed(1)} LU · Max TP{' '}
+            {loudnessHistory.maxTruePeakDbtp.toFixed(1)} dBTP · {loudnessHistory.hotspots.length}{' '}
+            {loudnessHistory.hotspots.length === 1 ? 'hotspot' : 'hotspots'}
+            {hotspotJumpNote ? ` · ${hotspotJumpNote}` : ''}
+          </span>
+          <span
+            data-testid="loudness-history-compliance"
+            className={cn(
+              'font-semibold',
+              loudnessHistory.complianceStatus === 'PASS'
+                ? 'text-emerald-400'
+                : loudnessHistory.complianceStatus === 'TRUE_PEAK_CLIP'
+                  ? 'text-destructive'
+                  : 'text-amber-400',
+            )}
+          >
+            {loudnessHistory.complianceStatus}
           </span>
         </div>
       </div>

@@ -980,6 +980,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Hormozi Yellow Hook', values: { size: 64, position: 'center', color: '#facc15', borderw: 5, crf: 18 } },
+      { label: 'Clean White Shorts', values: { size: 54, position: 'bottom-center', color: '#ffffff', borderw: 4, crf: 20 } },
+      { label: 'Neon Cyan Alert', values: { size: 60, position: 'top-center', color: '#22d3ee', borderw: 4, crf: 20 } },
+      { label: 'Compact Subtitle Caps', values: { size: 36, position: 'bottom-center', color: '#f8fafc', borderw: 2, crf: 22 } },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 54, 20, 130));
+      const bw = Math.round(sanitizeNumber(p.borderw, 4, 0, 12));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const color = sanitizeColor(String(p.color), '#facc15').replace(/^0x/i, '#');
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const tierKey = sz >= 72 ? 'headline' : sz >= 48 ? 'impact' : 'compact';
+      const tierLabels: ReadonlyMap<string, string> = new Map([
+        ['compact', 'Compact'],
+        ['impact', 'Impact'],
+        ['headline', 'Headline'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = tierLabels.get(tierKey) ?? 'Impact';
+      return `ALL-CAPS (${tierLabel}) · ${sz}px · ${posLabel} · ${color} · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -1104,6 +1134,33 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      { label: 'Standard 2-Line Stack', values: { size: 40, spacing: 14, color: '#ffffff', crf: 20 } },
+      { label: 'Compact 3-Line Subtitle', values: { size: 30, spacing: 10, color: '#f8fafc', crf: 22 } },
+      { label: 'Bold Yellow Hook Stack', values: { size: 56, spacing: 18, color: '#facc15', crf: 18 } },
+      { label: 'Airy Editorial Stack', values: { size: 44, spacing: 26, color: '#e2e8f0', crf: 19 } },
+    ],
+    getLiveStatus: (p) => {
+      const activeLines = [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).length;
+      const sz = Math.round(sanitizeNumber(p.size, 40, 16, 96));
+      const sp = Math.round(sanitizeNumber(p.spacing, 14, 4, 40));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const lineLabels: ReadonlyMap<number, string> = new Map([
+        [0, '0 lines'],
+        [1, '1 line'],
+        [2, '2 lines'],
+        [3, '3 lines'],
+      ]);
+      const densityKey = sp >= 22 ? 'airy' : sp >= 12 ? 'balanced' : 'tight';
+      const densityLabels: ReadonlyMap<string, string> = new Map([
+        ['tight', 'Tight'],
+        ['balanced', 'Balanced'],
+        ['airy', 'Airy'],
+      ]);
+      const lineLabel = lineLabels.get(activeLines) ?? `${activeLines} lines`;
+      const densityLabel = densityLabels.get(densityKey) ?? 'Balanced';
+      return `${lineLabel} · ${sz}px · ${sp}px spacing (${densityLabel}) · CRF ${crf}`;
+    },
     validate: (p) => (![p.line1, p.line2, p.line3].some((l) => String(l || '').trim()) ? 'Enter at least one caption line.' : null),
     getPreviewOverlay: (p) => ({
       text: [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).join(' / '),
