@@ -3342,5 +3342,49 @@
     "subtitle": "Synthesize crisp vocal air above 3.5 kHz, reinforce low-end trailer weight below 80 Hz, and glue mixes with smooth analog tape saturation—zero uploads.",
     "sourceFormat": "Thin Voiceover, Flat USB Mic Recording, Digital Music Bed, or Trailer Video Audio",
     "targetFormat": "Rich, Warm, Present Broadcast Audio With Soft-Clipped Headroom (Zero Uploads)"
+  },
+  {
+    "path": "/guides/grade-video-with-luma-rgb-color-curves-spline-browser",
+    "routeType": "guides",
+    "slug": "grade-video-with-luma-rgb-color-curves-spline-browser",
+    "title": "Grade Video With Luma & RGB Color Curves Splines in Browser | ClipSafe",
+    "description": "Shape shadow roll-off, midtone contrast, and split-tone RGB color channels using overshoot-free Fritsch-Carlson monotone spline Color Curves directly inside ClipSafe's browser Video Editor—100% locally.",
+    "h1": "Grade Video With Luma, RGB, and Hue-vs-Sat Color Curves Privately in Your Browser",
+    "subtitle": "Sculpt film S-curves, faded matte log looks, and teal-shadow/warm-highlight RGB splits using 256-entry LUT spline grading inside ClipSafe's browser NLE—zero uploads.",
+    "sourceFormat": "Flat Log, Rec.709 Mirrorless, Smartphone HDR, or Screen-Captured MP4/MOV Video",
+    "targetFormat": "Monotone-Spline Color-Graded Video With Controlled Highlights & Split-Tone RGB Balance (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+    "routeType": "guides",
+    "slug": "remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+    "title": "Remove 50/60 Hz Mains Hum, Fan Noise & Boost Dialogue Clarity in Browser | ClipSafe",
+    "description": "Eliminate 50 Hz EU or 60 Hz US electrical hum and harmonics with a multi-stage biquad notch cascade, soft-knee broadband denoise, 80 Hz rumble high-pass, and voice clarity DSP—100% locally in your browser.",
+    "h1": "Remove 50/60 Hz Mains Hum, Broadband Fan Noise, and Boost Dialogue Clarity in Your Browser",
+    "subtitle": "Notch out AC ground-loop buzz across 1–4 harmonics, suppress continuous HVAC/laptop hiss, cut low-end rumble, and lift 2.5–5 kHz vocal presence inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Interview, Podcast, Screencast, or Camera Audio With 50/60 Hz Mains Buzz, Laptop Fan Hiss, or Desk Rumble",
+    "targetFormat": "Clean, Broadcast-Ready Dialogue Free of Electrical Hum & Background Hiss (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-35mm-film-halation-highlight-bloom-grading-browser",
+    "routeType": "guides",
+    "slug": "create-35mm-film-halation-highlight-bloom-grading-browser",
+    "title": "Create 35mm Film Halation & Highlight Bloom Grading in Browser | ClipSafe",
+    "description": "Emulate authentic Kodak 35mm red-orange film halation, thresholded specular highlight bloom, and optical soft-diffusion directly inside ClipSafe's browser Video Editor—100% locally with zero uploads.",
+    "h1": "Create 35mm Film Halation and Specular Highlight Bloom Grading Privately in Your Browser",
+    "subtitle": "Tame clinical digital sharpness by adding threshold-isolated red-orange halation fringes and organic highlight bloom around practical lights, headlights, and backlit edges—zero uploads.",
+    "sourceFormat": "Sharp Digital Mirrorless, Action Camera, Cinema Raw Proxy, or Rec.709 MP4/MOV Clip",
+    "targetFormat": "35mm Film-Emulated Video With Organic Red-Orange Halation & Intact Shadow Contrast (Zero Uploads)"
+  },
+  {
+    "path": "/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser",
+    "routeType": "guides",
+    "slug": "clean-dialogue-with-transient-shaper-and-dereverb-browser",
+    "title": "Clean Dialogue With Transient Shaper & De-Reverb in Browser | ClipSafe",
+    "description": "Rescue echoey conference rooms, distant lavalier mics, and muffled podcast dialogue using ClipSafe's dual-envelope Transient Shaper and Acoustic De-Reverb DSP—100% locally in your browser.",
+    "h1": "Clean Echoey Dialogue With Transient Shaping and Acoustic De-Reverb in Your Browser",
+    "subtitle": "Suppress reverberant room tails, sharpen consonant articulation, and chain with 50/60 Hz hum removal inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Reverberant Home Office, Conference Room, Distant Shotgun Mic, or Muffled Interview Audio",
+    "targetFormat": "Intimate, Dry, Articulate Broadcast Dialogue With Controlled Transients (Zero Uploads)"
   }
 ]

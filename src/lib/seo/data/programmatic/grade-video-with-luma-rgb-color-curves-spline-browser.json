@@ -1,0 +1,73 @@
+{
+  "path": "/guides/grade-video-with-luma-rgb-color-curves-spline-browser",
+  "routeType": "guides",
+  "slug": "grade-video-with-luma-rgb-color-curves-spline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Color Curves in Browser Editor",
+  "secondaryCtaPath": "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+  "secondaryCtaLabel": "Read Tone Curves Overview Guide",
+  "title": "Grade Video With Luma & RGB Color Curves Splines in Browser | ClipSafe",
+  "description": "Shape shadow roll-off, midtone contrast, and split-tone RGB color channels using overshoot-free Fritsch-Carlson monotone spline Color Curves directly inside ClipSafe's browser Video Editor—100% locally.",
+  "h1": "Grade Video With Luma, RGB, and Hue-vs-Sat Color Curves Privately in Your Browser",
+  "subtitle": "Sculpt film S-curves, faded matte log looks, and teal-shadow/warm-highlight RGB splits using 256-entry LUT spline grading inside ClipSafe's browser NLE—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Color Curves (Luma / RGB) section. Choose Film S-Curve, Faded Matte, Teal / Warm, or Linear—or select Luma, R, G, or B channels and dial Midtone Lift and Hue-vs-Sat Boost—to grade footage 100% locally in your browser.",
+  "sourceFormat": "Flat Log, Rec.709 Mirrorless, Smartphone HDR, or Screen-Captured MP4/MOV Video",
+  "targetFormat": "Monotone-Spline Color-Graded Video With Controlled Highlights & Split-Tone RGB Balance (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Spline Interpolation Accuracy",
+      "from": "Naive cubic splines that ring or overshoot highlights into clipped digital banding",
+      "to": "Fritsch-Carlson monotone cubic Hermite splines compiled to 256-entry Uint8Array LUTs guaranteed overshoot-free"
+    },
+    {
+      "aspect": "Channel & Saturation Control",
+      "from": "Global brightness/contrast sliders that crush shadows and shift skin tones unpredictably",
+      "to": "Independent Luma, Red, Green, and Blue curve channels paired with Hue-vs-Sat boost and live SVG curve preview"
+    },
+    {
+      "aspect": "Privacy & Local Speed",
+      "from": "Uploading unreleased client footage to cloud color-grading web apps with watermarked exports",
+      "to": "100% client-side browser DSP running locally with zero uploads, zero sign-up, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking extreme Luma S-curve contrast with high Hue-vs-Sat Boost on already saturated Rec.709 footage, as skin tones can clip into orange.",
+    "Check the Video Scopes Waveform and RGB Parade while lifting blacks in Faded Matte mode so shadows sit cleanly around 5–10 IRE.",
+    "Toggle the Linear preset to A/B compare your spline grade against the original ungraded signal before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open Color Curves in Video Scopes",
+      "text": "Load your clip in /editor, open the Video Scopes panel, and expand the collapsible Color Curves (Luma / RGB) section."
+    },
+    {
+      "name": "Pick a starting curve preset",
+      "text": "Click Film S-Curve for punchy theatrical contrast, Faded Matte for editorial lifted blacks, Teal / Warm for split-tone RGB grading, or Linear for identity bypass."
+    },
+    {
+      "name": "Refine channel lift and Hue-vs-Sat",
+      "text": "Switch between Luma, R, G, and B channel pills, adjust Midtone Lift and Hue-vs-Sat Boost while inspecting the live SVG curve graph, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe use Fritsch-Carlson monotone cubic splines for Color Curves?",
+      "answer": "Standard cubic splines can oscillate and overshoot between control points, creating inverted shadows or clipped highlights. Fritsch-Carlson monotone interpolation guarantees smooth, overshoot-free tone transitions clamped strictly to [0, 1]."
+    },
+    {
+      "question": "Does applying Luma and RGB curves modify alpha transparency?",
+      "answer": "No. ClipSafe's Color Curves LUT engine transforms Red, Green, and Blue channels while preserving every pixel's alpha channel verbatim."
+    },
+    {
+      "question": "Are my video frames uploaded to a server during spline color grading?",
+      "answer": "Never. All Color Curves LUT generation and RGBA pixel processing runs 100% locally in your browser with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/apply-cinematic-tone-curves-color-grading-video-online-privately",
+    "/guides/create-35mm-film-halation-highlight-bloom-grading-browser",
+    "/guides/add-35mm-film-gate-weave-flicker-and-anamorphic-matte-browser"
+  ]
+}

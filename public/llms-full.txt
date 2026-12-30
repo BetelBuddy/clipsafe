@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 516 static SEO/AEO routes (203 tools across 15 categories + 304 local workflow guides)
+Prerendered Coverage: 520 static SEO/AEO routes (203 tools across 15 categories + 308 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1350,6 +1350,22 @@ Open your clip in ClipSafe's Video Editor (/editor), expand the Video Scopes pan
 ### Add a Harmonic Exciter, Sub-Bass Punch, and Tape Warmth to Video Audio in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/add-harmonic-exciter-sub-bass-and-tape-warmth-audio-browser
 Open your project in ClipSafe's Video Editor (/editor), expand the Audio Mixer panel, and open the Harmonic Exciter & Tape Warmth section. Choose Analog Tape Warmth, Vocal Air & Presence, or Cinema Sub-Bass Punch—or tune Exciter Air, Sub-Bass Punch, and Tape Saturation sliders—to polish audio 100% locally in your browser.
+
+### Grade Video With Luma, RGB, and Hue-vs-Sat Color Curves Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/grade-video-with-luma-rgb-color-curves-spline-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Color Curves (Luma / RGB) section. Choose Film S-Curve, Faded Matte, Teal / Warm, or Linear—or select Luma, R, G, or B channels and dial Midtone Lift and Hue-vs-Sat Boost—to grade footage 100% locally in your browser.
+
+### Remove 50/60 Hz Mains Hum, Broadband Fan Noise, and Boost Dialogue Clarity in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction & Hum Removal section. Select 60 Hz Dialogue (US), 50 Hz Interview (EU), Fan & Hiss Cut, or Rumble + Crisp—or dial Broadband Cut (dB), Dialogue Clarity (%), and High-Pass Rumble (Hz)—to clean dialogue 100% locally in your browser.
+
+### Create 35mm Film Halation and Specular Highlight Bloom Grading Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/create-35mm-film-halation-highlight-bloom-grading-browser
+Open your footage in ClipSafe's Video Editor (/editor), expand the lazy Video Scopes panel, and open the Glow / Halation & Optical Diffusion section. Choose 35mm Film Halation, Black Pro-Mist 1/4, or Anamorphic Bloom—or tune Threshold, Radius, Halation Tint, and Diffusion Mix—to grade cinematic film glow 100% locally in your browser.
+
+### Clean Echoey Dialogue With Transient Shaping and Acoustic De-Reverb in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser
+Open your recording in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Transient Shaper & Acoustic De-Reverb. Pick Vocal Room Dry or Dialogue Crisp—and pair with Noise Reduction & Hum Removal if mains buzz is present—to rescue echoey dialogue 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,0 +1,73 @@
+{
+  "path": "/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser",
+  "routeType": "guides",
+  "slug": "clean-dialogue-with-transient-shaper-and-dereverb-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dialogue Transient & De-Reverb in Editor",
+  "secondaryCtaPath": "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+  "secondaryCtaLabel": "Read Acoustic De-Reverb Technical Guide",
+  "title": "Clean Dialogue With Transient Shaper & De-Reverb in Browser | ClipSafe",
+  "description": "Rescue echoey conference rooms, distant lavalier mics, and muffled podcast dialogue using ClipSafe's dual-envelope Transient Shaper and Acoustic De-Reverb DSP—100% locally in your browser.",
+  "h1": "Clean Echoey Dialogue With Transient Shaping and Acoustic De-Reverb in Your Browser",
+  "subtitle": "Suppress reverberant room tails, sharpen consonant articulation, and chain with 50/60 Hz hum removal inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Open your recording in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open Transient Shaper & Acoustic De-Reverb. Pick Vocal Room Dry or Dialogue Crisp—and pair with Noise Reduction & Hum Removal if mains buzz is present—to rescue echoey dialogue 100% locally in your browser.",
+  "sourceFormat": "Reverberant Home Office, Conference Room, Distant Shotgun Mic, or Muffled Interview Audio",
+  "targetFormat": "Intimate, Dry, Articulate Broadcast Dialogue With Controlled Transients (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Consonant Articulation vs Room Tail",
+      "from": "Broad EQ boosts that raise room echo alongside vocal brightness",
+      "to": "Dual fast/slow envelope separation boosting direct consonant attacks while attenuating trailing room decay"
+    },
+    {
+      "aspect": "End-to-End Dialogue Rescue Chain",
+      "from": "Exporting audio back and forth across multiple paid desktop plugins",
+      "to": "Unified browser Audio Mixer chaining Noise Reduction, Hum Notch, De-Reverb, Transient Shaper, and Loudness Compliance"
+    },
+    {
+      "aspect": "Confidentiality & Zero Upload",
+      "from": "Uploading internal corporate meetings or legal interviews to cloud audio cleanup services",
+      "to": "100% client-side Float32Array DSP running locally on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Always remove 50/60 Hz mains hum and steady fan hiss before pushing Attack Punch so transient boosting does not accentuate background buzz.",
+    "Use moderate Sustain reduction (-1.5 to -3.5 dB) for natural speech; heavy sustain cuts can make quiet filler words sound choppy.",
+    "Verify final loudness compliance (-14 LUFS for YouTube or -16 LUFS for podcasts) after tightening room reverb."
+  ],
+  "howTo": [
+    {
+      "name": "Clean hum and rumble first",
+      "text": "In /editor, open the Audio Mixer panel and apply a Noise Reduction & Hum Removal preset if your dialogue has 50/60 Hz buzz or fan hiss."
+    },
+    {
+      "name": "Activate Acoustic De-Reverb & Transient Shaper",
+      "text": "Expand Transient Shaper & Acoustic De-Reverb and choose Vocal Room Dry for echoey rooms or Dialogue Crisp for distant lavalier microphones."
+    },
+    {
+      "name": "Balance Attack, Sustain, and De-Reverb",
+      "text": "Fine-tune Attack Punch (dB), Sustain (dB), and De-Reverb (%) until speech sounds close and natural, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I apply Noise Reduction before or after De-Reverb on noisy echoey dialogue?",
+      "answer": "Start by removing steady 50/60 Hz mains hum, low-end rumble, and broadband fan hiss, then apply Acoustic De-Reverb and subtle Attack Punch so the envelope followers track clean speech instead of background noise."
+    },
+    {
+      "question": "Can Transient Shaping help muffled lavalier or webcam microphones?",
+      "answer": "Yes. Adding +2.0 to +3.5 dB of Attack Punch alongside -1.5 dB Sustain tightens speech transients and makes distant or muffled mics sound noticeably closer and clearer."
+    },
+    {
+      "question": "Is my dialogue audio ever sent to an external server?",
+      "answer": "No. ClipSafe processes every audio buffer 100% locally in your browser with zero uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/remove-room-echo-dereverb-and-shape-audio-transients-browser",
+    "/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer"
+  ]
+}

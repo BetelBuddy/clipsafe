@@ -1,0 +1,73 @@
+{
+  "path": "/guides/remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+  "routeType": "guides",
+  "slug": "remove-50hz-60hz-mains-hum-broadband-noise-dialogue-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Noise Reduction & Hum Removal in Editor",
+  "secondaryCtaPath": "/guides/remove-50hz-60hz-audio-hum-from-video-online-privately",
+  "secondaryCtaLabel": "Read Standalone Hum Removal Guide",
+  "title": "Remove 50/60 Hz Mains Hum, Fan Noise & Boost Dialogue Clarity in Browser | ClipSafe",
+  "description": "Eliminate 50 Hz EU or 60 Hz US electrical hum and harmonics with a multi-stage biquad notch cascade, soft-knee broadband denoise, 80 Hz rumble high-pass, and voice clarity DSP—100% locally in your browser.",
+  "h1": "Remove 50/60 Hz Mains Hum, Broadband Fan Noise, and Boost Dialogue Clarity in Your Browser",
+  "subtitle": "Notch out AC ground-loop buzz across 1–4 harmonics, suppress continuous HVAC/laptop hiss, cut low-end rumble, and lift 2.5–5 kHz vocal presence inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction & Hum Removal section. Select 60 Hz Dialogue (US), 50 Hz Interview (EU), Fan & Hiss Cut, or Rumble + Crisp—or dial Broadband Cut (dB), Dialogue Clarity (%), and High-Pass Rumble (Hz)—to clean dialogue 100% locally in your browser.",
+  "sourceFormat": "Interview, Podcast, Screencast, or Camera Audio With 50/60 Hz Mains Buzz, Laptop Fan Hiss, or Desk Rumble",
+  "targetFormat": "Clean, Broadcast-Ready Dialogue Free of Electrical Hum & Background Hiss (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Electrical Mains Hum Removal",
+      "from": "Wide low-shelf EQ cuts that thin out male and female voices while leaving 120/180 Hz buzz harmonics audible",
+      "to": "Precision high-Q biquad notch cascade targeting 50 Hz or 60 Hz plus up to 4 harmonics with up to -24 dB depth"
+    },
+    {
+      "aspect": "Broadband Hiss & Voice Presence",
+      "from": "Aggressive hard noise gates that pump background hiss in and out between syllables",
+      "to": "Adaptive soft-knee broadband noise-floor attenuation paired with a 3.6 kHz dialogue presence clarity shelf"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Uploading confidential client interviews or podcasts to cloud AI denoiser subscriptions",
+      "to": "Pure zero-dependency browser DSP running locally on your machine with zero uploads, accounts, or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Match the mains hum preset to the region where the audio was recorded: 60 Hz for North America and eastern Japan, 50 Hz for Europe, UK, Australia, and most of Asia.",
+    "Keep High-Pass Rumble between 75 Hz and 100 Hz for dialogue so you strip wind and mic-stand thumps without thinning vocal warmth.",
+    "Click Bypass periodically to A/B check that broadband attenuation removes hiss cleanly without dulling soft speech endings."
+  ],
+  "howTo": [
+    {
+      "name": "Open Noise Reduction & Hum Removal",
+      "text": "Load your clip in /editor, open the Audio Mixer panel, and expand the collapsible Noise Reduction & Hum Removal section."
+    },
+    {
+      "name": "Select a regional hum or broadband preset",
+      "text": "Click 60 Hz Dialogue for US electrical buzz, 50 Hz Interview for EU/UK mains hum, Fan & Hiss Cut for AC/laptop noise, or Rumble + Crisp for clean broadcast speech."
+    },
+    {
+      "name": "Fine-tune denoise, clarity, and rumble cut",
+      "text": "Adjust Broadband Cut (dB), Dialogue Clarity (%), and High-Pass Rumble (Hz) while monitoring the polite live status readout, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does mains hum require notching multiple harmonics instead of just 50 Hz or 60 Hz?",
+      "answer": "Real-world power supply and ground-loop buzz contains strong harmonic overtones at 2x, 3x, and 4x the fundamental (e.g., 60, 120, 180, and 240 Hz). Notching up to 4 harmonics removes the audible buzz character without hollowing out voice fundamentals."
+    },
+    {
+      "question": "How does Dialogue Clarity improve speech intelligibility after noise reduction?",
+      "answer": "Dialogue Clarity applies a gentle peaking presence lift centered at 3.6 kHz (spanning the 2.5–5 kHz consonant articulation band), restoring crispness and intelligibility after broadband hiss suppression."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks to remove hum or background noise?",
+      "answer": "No. ClipSafe's biquad notch filters, soft-knee broadband denoiser, and high-pass rumble filter run 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/remove-50hz-60hz-audio-hum-from-video-online-privately",
+    "/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser",
+    "/guides/de-ess-voice-isolation-and-5-band-parametric-eq-browser-audio-mixer"
+  ]
+}

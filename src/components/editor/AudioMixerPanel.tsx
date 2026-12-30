@@ -83,6 +83,15 @@ import {
   type TransientDereverbConfig,
   type TransientDereverbPresetId,
 } from '@/lib/transientDereverbDsp';
+import {
+  AUDIO_NOISE_REDUCTION_PRESETS,
+  createBypassAudioNoiseReductionConfig,
+  getAudioNoiseReductionPresetById,
+  normalizeAudioNoiseReductionConfig,
+  summarizeNoiseReductionConfig,
+  type AudioNoiseReductionConfig,
+  type AudioNoiseReductionPresetId,
+} from '@/lib/audioNoiseReductionDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -299,6 +308,37 @@ export function AudioMixerPanel({
     const preset = getTransientDereverbPreset(DEFAULT_TRANSIENT_DEREVERB_PRESET_ID);
     setTransientPresetId(preset.id);
     setTransientConfig(preset.config);
+  };
+
+  const [noiseReductionExpanded, setNoiseReductionExpanded] = useState<boolean>(true);
+  const [noiseReductionPresetId, setNoiseReductionPresetId] =
+    useState<AudioNoiseReductionPresetId | null>(null);
+  const [noiseReductionConfig, setNoiseReductionConfig] = useState<AudioNoiseReductionConfig>(() =>
+    createBypassAudioNoiseReductionConfig(),
+  );
+
+  const noiseReductionSummary = useMemo(
+    () => summarizeNoiseReductionConfig(noiseReductionConfig),
+    [noiseReductionConfig],
+  );
+
+  const handleSelectNoiseReductionPreset = (presetId: AudioNoiseReductionPresetId) => {
+    const preset = getAudioNoiseReductionPresetById(presetId);
+    if (!preset) return;
+    setNoiseReductionPresetId(preset.id);
+    setNoiseReductionConfig(preset.config);
+  };
+
+  const handleUpdateNoiseReductionConfig = (patch: Partial<AudioNoiseReductionConfig>) => {
+    setNoiseReductionPresetId(null);
+    setNoiseReductionConfig((prev) =>
+      normalizeAudioNoiseReductionConfig({ ...prev, ...patch, enabled: true }),
+    );
+  };
+
+  const handleResetNoiseReductionConfig = () => {
+    setNoiseReductionPresetId(null);
+    setNoiseReductionConfig(createBypassAudioNoiseReductionConfig());
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -1786,6 +1826,149 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {transientSummary.summaryLabel}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Spectral Noise Reduction, Hum/Buzz Notch & Dialogue Clarity (Collapsible, zero playhead subscriptions) */}
+      <div
+        data-testid="audio-noise-reduction-panel"
+        aria-label="Noise Reduction and Hum Removal"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="audio-noise-reduction-collapse-toggle"
+            aria-expanded={noiseReductionExpanded}
+            onClick={() => setNoiseReductionExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {noiseReductionExpanded ? '▾' : '▸'} Noise Reduction &amp; Hum Removal
+          </button>
+
+          <button
+            type="button"
+            data-testid="audio-noise-reduction-reset"
+            aria-label="Reset Noise Reduction and Hum Removal"
+            onClick={handleResetNoiseReductionConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {noiseReductionExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Noise reduction and hum removal presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {AUDIO_NOISE_REDUCTION_PRESETS.map((preset) => {
+                const pressed = noiseReductionPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`audio-noise-reduction-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectNoiseReductionPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Broadband Cut (dB)</span>
+                  <span className="font-mono text-foreground">
+                    -{noiseReductionConfig.broadbandReductionDb.toFixed(0)} dB
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Broadband Noise Reduction (dB)"
+                  data-testid="audio-noise-reduction-broadband"
+                  min={0}
+                  max={24}
+                  step={1}
+                  value={noiseReductionConfig.broadbandReductionDb}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      broadbandReductionDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Dialogue Clarity (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(noiseReductionConfig.dialogueClarity)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Dialogue Clarity Presence (%)"
+                  data-testid="audio-noise-reduction-clarity"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={noiseReductionConfig.dialogueClarity}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      dialogueClarity: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>High-Pass Rumble (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(noiseReductionConfig.highPassHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="High-Pass Rumble Cutoff (Hz)"
+                  data-testid="audio-noise-reduction-highpass"
+                  min={0}
+                  max={160}
+                  step={5}
+                  value={noiseReductionConfig.highPassHz}
+                  onChange={(e) =>
+                    handleUpdateNoiseReductionConfig({
+                      highPassHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="audio-noise-reduction-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {noiseReductionSummary}
             </div>
           </div>
         )}
