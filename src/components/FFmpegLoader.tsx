@@ -1,4 +1,9 @@
 import { useEffect, useCallback } from 'react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { loadFFmpeg } from '@/lib/ffmpeg';
 import { useVideoStore } from '@/stores/videoStore';
 import { ErrorRecoveryBanner } from '@/components/ErrorRecoveryBanner';
@@ -26,21 +31,25 @@ export function FFmpegLoader({ children }: { children: React.ReactNode }) {
     <>
       {ffmpegError && !ffmpegLoaded && !ffmpegLoading && (
         <div className="px-4 pt-3 max-w-2xl mx-auto w-full">
-          <div className="bg-card border border-border rounded-xl p-4 space-y-3 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold">Unable to load video engine</h2>
-                <p className="text-xs text-muted-foreground">
-                  ClipSafe runs FFmpeg directly in your browser and needs to load the WebAssembly core once.
-                </p>
-              </div>
-              <Button onClick={triggerLoad} size="sm" className="gap-1.5 shrink-0">
-                <RotateCw className="w-3.5 h-3.5" />
-                Retry Engine Load
-              </Button>
-            </div>
-            <ErrorRecoveryBanner error={ffmpegError} />
-          </div>
+          <Card padding={0} className="bg-card border-border rounded-xl p-4 shadow-sm">
+            <VStack gap={3}>
+              <HStack align="start" justify="between" gap={3}>
+                <VStack gap={1}>
+                  <Heading level={2} className="text-sm font-semibold">
+                    Unable to load video engine
+                  </Heading>
+                  <Text as="p" className="text-xs text-muted-foreground">
+                    ClipSafe runs FFmpeg directly in your browser and needs to load the WebAssembly core once.
+                  </Text>
+                </VStack>
+                <Button onClick={triggerLoad} size="sm" className="gap-1.5 shrink-0">
+                  <RotateCw className="w-3.5 h-3.5" />
+                  Retry Engine Load
+                </Button>
+              </HStack>
+              <ErrorRecoveryBanner error={ffmpegError} />
+            </VStack>
+          </Card>
         </div>
       )}
       {children}

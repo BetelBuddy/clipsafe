@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Scale, CheckCircle2, ArrowRight } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@/components/ui/button';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
@@ -26,7 +29,7 @@ export default function ComparePage() {
   return (
     <SEOPageLayout breadcrumbs={breadcrumbs}>
       <SEOHead seo={seo} />
-      <article className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <VStack as="article" gap={8} className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
         <SEOHero
           badgeIcon={<Scale className="w-3.5 h-3.5" />}
           badgeText="Honest Comparison"
@@ -36,8 +39,10 @@ export default function ComparePage() {
 
         <SEOQuickAnswer answer={pageData.directAnswer} />
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Side-by-Side Feature Matrix</h2>
+        <VStack as="section" gap={4}>
+          <Heading level={2} className="text-2xl font-bold">
+            Side-by-Side Feature Matrix
+          </Heading>
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-card border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
@@ -55,7 +60,7 @@ export default function ComparePage() {
                     <td className="p-4 text-foreground font-medium">
                       <span className="inline-flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
-                        <span>{row.clipsafe}</span>
+                        <Text as="span">{row.clipsafe}</Text>
                       </span>
                     </td>
                     <td className="p-4 text-muted-foreground">{row.cloudConverters}</td>
@@ -65,7 +70,7 @@ export default function ComparePage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </VStack>
 
         <SEOFaqSection faqs={pageData.faqs} />
 
@@ -79,7 +84,7 @@ export default function ComparePage() {
             <Link to="/formats">Browse Conversion Guides</Link>
           </Button>
         </SEOBottomCta>
-      </article>
+      </VStack>
     </SEOPageLayout>
   );
 }

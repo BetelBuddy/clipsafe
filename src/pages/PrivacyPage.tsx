@@ -1,5 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Shield, Film, ArrowLeft, Cpu, Cloud, CheckCircle2, Lock } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { Divider } from '@astryxdesign/core/Divider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SEOHead } from '@/components/seo/SEOHead';
@@ -51,50 +57,55 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-background">
       <SEOHead seo={privacySEO} />
       <nav className="border-b border-border">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
+        <HStack align="center" gap={4} className="max-w-4xl mx-auto px-6 h-16">
           <Button asChild variant="ghost" size="sm">
             <Link to="/">
               <ArrowLeft className="w-4 h-4 mr-2" /> Back
             </Link>
           </Button>
-          <div className="flex items-center gap-2 font-bold">
+          <HStack align="center" gap={2} className="font-bold">
             <Film className="w-5 h-5 text-primary" />
-            ClipSafe
-          </div>
-        </div>
+            <Text as="span" weight="bold">ClipSafe</Text>
+          </HStack>
+        </HStack>
       </nav>
-      <div className="max-w-3xl mx-auto px-6 py-16 space-y-12">
-        <div className="text-center">
+      <VStack gap={8} className="max-w-3xl mx-auto px-6 py-16 space-y-12">
+        <VStack align="center" className="text-center">
           <Shield className="w-16 h-16 text-primary mx-auto mb-6" />
-          <h1 className="text-4xl font-bold">Local-First Privacy Architecture</h1>
-          <p className="text-muted-foreground mt-4 text-lg">
+          <Heading level={1} className="text-4xl font-bold">
+            Local-First Privacy Architecture
+          </Heading>
+          <Text as="p" className="text-muted-foreground mt-4 text-lg">
             Core video editing runs 100% inside your browser with zero uploads. Optional Cloud AI
             features are strictly opt-in and connect directly from your browser to your chosen provider.
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {/* Two-path architecture diagram */}
-        <section aria-label="Two-path privacy architecture" className="space-y-4">
-          <h2 className="text-xl font-bold text-center">Two-Path Data Flow</h2>
+        <VStack as="section" gap={4} aria-label="Two-path privacy architecture">
+          <Heading level={2} className="text-xl font-bold text-center">
+            Two-Path Data Flow
+          </Heading>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Path 1: Local Processing */}
-            <div
+            <Card
+              padding={0}
               data-testid="architecture-path-local"
-              className="rounded-xl bg-card border border-emerald-500/30 p-6 flex flex-col gap-4"
+              className="rounded-xl bg-card border-emerald-500/30 p-6 flex flex-col gap-4"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-semibold text-base">
+              <HStack align="center" justify="between" gap={2}>
+                <HStack align="center" gap={2} className="font-semibold text-base">
                   <Cpu className="w-5 h-5 text-emerald-400" />
-                  <span>Path 1: Local Processing</span>
-                </div>
+                  <Text as="span" weight="semibold">Path 1: Local Processing</Text>
+                </HStack>
                 <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-3xs">
                   Default · Offline
                 </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
+              </HStack>
+              <Text as="p" className="text-xs text-muted-foreground">
                 Used by all core video tools (trim, compress, convert, merge, resize, filters, timeline export).
-              </p>
-              <div className="rounded-lg bg-surface p-4 border border-border flex flex-col items-center gap-2 text-xs font-mono">
+              </Text>
+              <VStack align="center" gap={2} className="rounded-lg bg-surface p-4 border border-border text-xs font-mono">
                 <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
                   Your Device (Video / Audio Files)
                 </span>
@@ -106,31 +117,34 @@ export default function PrivacyPage() {
                 <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
                   Local Output File Download
                 </span>
-              </div>
-              <div className="flex items-start gap-2 text-xs text-muted-foreground mt-auto">
+              </VStack>
+              <HStack align="start" gap={2} className="text-xs text-muted-foreground mt-auto">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                <span>Zero network requests leave your browser after initial load. Video frames never leave your device.</span>
-              </div>
-            </div>
+                <Text as="span">
+                  Zero network requests leave your browser after initial load. Video frames never leave your device.
+                </Text>
+              </HStack>
+            </Card>
 
             {/* Path 2: Optional Cloud AI */}
-            <div
+            <Card
+              padding={0}
               data-testid="architecture-path-cloud-ai"
-              className="rounded-xl bg-card border border-amber-500/30 p-6 flex flex-col gap-4"
+              className="rounded-xl bg-card border-amber-500/30 p-6 flex flex-col gap-4"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-semibold text-base">
+              <HStack align="center" justify="between" gap={2}>
+                <HStack align="center" gap={2} className="font-semibold text-base">
                   <Cloud className="w-5 h-5 text-amber-400" />
-                  <span>Path 2: Optional Cloud AI</span>
-                </div>
+                  <Text as="span" weight="semibold">Path 2: Optional Cloud AI</Text>
+                </HStack>
                 <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-3xs">
                   Opt-In · BYOK
                 </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
+              </HStack>
+              <Text as="p" className="text-xs text-muted-foreground">
                 Only active if you enter your own API key and explicitly approve the inline consent prompt.
-              </p>
-              <div className="rounded-lg bg-surface p-4 border border-border flex flex-col items-center gap-2 text-xs font-mono">
+              </Text>
+              <VStack align="center" gap={2} className="rounded-lg bg-surface p-4 border border-border text-xs font-mono">
                 <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
                   Explicit User Consent + Your API Key
                 </span>
@@ -142,25 +156,35 @@ export default function PrivacyPage() {
                 <span className="w-full text-center px-3 py-2 bg-surface-elevated rounded-md border border-border">
                   Your Chosen Endpoint (OpenAI · Gemini · Anthropic · OpenRouter)
                 </span>
-              </div>
-              <div className="flex items-start gap-2 text-xs text-muted-foreground mt-auto">
+              </VStack>
+              <HStack align="start" gap={2} className="text-xs text-muted-foreground mt-auto">
                 <Lock className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <span>No ClipSafe proxy server. Silent cross-provider failover is blocked unless you consent to the fallback provider.</span>
-              </div>
-            </div>
+                <Text as="span">
+                  No ClipSafe proxy server. Silent cross-provider failover is blocked unless you consent to the fallback provider.
+                </Text>
+              </HStack>
+            </Card>
           </div>
-        </section>
+        </VStack>
 
-        <div className="space-y-6">
-          <h2 className="text-2xl font-bold">FAQ</h2>
+        <Divider />
+
+        <VStack gap={4} className="space-y-6">
+          <Heading level={2} className="text-2xl font-bold">
+            FAQ
+          </Heading>
           {privacyFAQs.map((faq) => (
-            <div key={faq.question} className="rounded-lg bg-card border border-border p-6">
-              <h3 className="font-semibold">{faq.question}</h3>
-              <p className="text-sm text-muted-foreground mt-2">{faq.answer}</p>
-            </div>
+            <Card key={faq.question} padding={0} className="rounded-lg bg-card border-border p-6">
+              <Heading level={3} className="font-semibold">
+                {faq.question}
+              </Heading>
+              <Text as="p" className="text-sm text-muted-foreground mt-2">
+                {faq.answer}
+              </Text>
+            </Card>
           ))}
-        </div>
-      </div>
+        </VStack>
+      </VStack>
     </div>
   );
 }

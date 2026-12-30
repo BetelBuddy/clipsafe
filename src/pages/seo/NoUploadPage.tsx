@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Shield, Cpu, HardDrive, WifiOff, ArrowRight, CheckCircle2, Terminal } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@/components/ui/button';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
@@ -29,7 +34,7 @@ export default function NoUploadPage() {
   return (
     <SEOPageLayout breadcrumbs={breadcrumbs}>
       <SEOHead seo={seo} />
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <VStack as="article" gap={8} className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-12">
         <SEOHero
           badgeIcon={<Shield className="w-3.5 h-3.5" />}
           badgeText="Zero-Upload Architecture"
@@ -41,67 +46,87 @@ export default function NoUploadPage() {
         <SEOQuickAnswer answer={pageData.directAnswer} />
 
         {/* Visual Dataflow Comparison */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Local WebAssembly vs. Traditional Cloud Uploads</h2>
+        <VStack as="section" gap={4}>
+          <Heading level={2} className="text-2xl font-bold">
+            Local WebAssembly vs. Traditional Cloud Uploads
+          </Heading>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-card border border-primary/40 p-6 space-y-3">
-              <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>ClipSafe (100% In-Browser)</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="px-2.5 py-1.5 rounded bg-muted">Your Device</span>
-                <span className="text-primary">→</span>
-                <span className="px-2.5 py-1.5 rounded bg-muted">Browser RAM + FFmpeg.wasm</span>
-                <span className="text-primary">→</span>
-                <span className="px-2.5 py-1.5 rounded bg-muted">Local Download</span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Zero network transfer of your media. Instant start, no server queue, no cloud retention, and works offline.
-              </p>
-            </div>
+            <Card padding={0} className="rounded-xl bg-card border-primary/40 p-6">
+              <VStack gap={3}>
+                <HStack align="center" gap={2} className="text-primary font-semibold text-sm">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <Text as="span" weight="semibold">ClipSafe (100% In-Browser)</Text>
+                </HStack>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Your Device</span>
+                  <span className="text-primary">→</span>
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Browser RAM + FFmpeg.wasm</span>
+                  <span className="text-primary">→</span>
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Local Download</span>
+                </div>
+                <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                  Zero network transfer of your media. Instant start, no server queue, no cloud retention, and works offline.
+                </Text>
+              </VStack>
+            </Card>
 
-            <div className="rounded-xl bg-card border border-border p-6 space-y-3">
-              <div className="text-muted-foreground font-semibold text-sm">Traditional Online Converters</div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
-                <span className="px-2.5 py-1.5 rounded bg-muted">Your Device</span>
-                <span>→</span>
-                <span className="px-2.5 py-1.5 rounded bg-muted">Upload to Server</span>
-                <span>→</span>
-                <span className="px-2.5 py-1.5 rounded bg-muted">Queue</span>
-                <span>→</span>
-                <span className="px-2.5 py-1.5 rounded bg-muted">Download</span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Slow uploads on big files, third-party storage exposure, strict MB caps, daily limits, and watermarks.
-              </p>
-            </div>
+            <Card padding={0} className="rounded-xl bg-card border-border p-6">
+              <VStack gap={3}>
+                <Text as="div" className="text-muted-foreground font-semibold text-sm">
+                  Traditional Online Converters
+                </Text>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Your Device</span>
+                  <span>→</span>
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Upload to Server</span>
+                  <span>→</span>
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Queue</span>
+                  <span>→</span>
+                  <span className="px-2.5 py-1.5 rounded bg-muted">Download</span>
+                </div>
+                <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                  Slow uploads on big files, third-party storage exposure, strict MB caps, daily limits, and watermarks.
+                </Text>
+              </VStack>
+            </Card>
           </div>
-        </section>
+        </VStack>
 
         {/* Technical Pillars */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <Cpu className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">FFmpeg.wasm Engine</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Full FFmpeg compiled to WebAssembly runs inside a dedicated browser sandbox using your local CPU.
-            </p>
-          </div>
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <HardDrive className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">In-Memory Processing</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Files are read via browser File APIs into ephemeral RAM and exported as local <code className="text-foreground">blob://</code> URLs.
-            </p>
-          </div>
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <WifiOff className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">Verifiably Offline</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Turn on Airplane Mode after loading any tool—conversions keep running with zero network access.
-            </p>
-          </div>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <Cpu className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                FFmpeg.wasm Engine
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                Full FFmpeg compiled to WebAssembly runs inside a dedicated browser sandbox using your local CPU.
+              </Text>
+            </VStack>
+          </Card>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <HardDrive className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                In-Memory Processing
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                Files are read via browser File APIs into ephemeral RAM and exported as local <code className="text-foreground">blob://</code> URLs.
+              </Text>
+            </VStack>
+          </Card>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <WifiOff className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                Verifiably Offline
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                Turn on Airplane Mode after loading any tool—conversions keep running with zero network access.
+              </Text>
+            </VStack>
+          </Card>
         </section>
 
         {/* Verify Yourself Steps */}
@@ -128,7 +153,7 @@ export default function NoUploadPage() {
             <Link to="/is-it-safe">Read Security &amp; Safety Guide</Link>
           </Button>
         </SEOBottomCta>
-      </article>
+      </VStack>
     </SEOPageLayout>
   );
 }

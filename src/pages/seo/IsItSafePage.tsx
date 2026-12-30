@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Code2, EyeOff, ArrowRight, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@/components/ui/button';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
@@ -49,7 +53,7 @@ export default function IsItSafePage() {
   return (
     <SEOPageLayout breadcrumbs={breadcrumbs}>
       <SEOHead seo={seo} />
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <VStack as="article" gap={8} className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-12">
         <SEOHero
           badgeIcon={<ShieldCheck className="w-3.5 h-3.5" />}
           badgeText="Security & Privacy Audit"
@@ -60,31 +64,45 @@ export default function IsItSafePage() {
         <SEOQuickAnswer answer={pageData.directAnswer} />
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <EyeOff className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">Zero Server Access</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              We cannot view, copy, sell, or hand over your videos because we never receive them.
-            </p>
-          </div>
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <Lock className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">Browser Sandbox Isolation</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Cross-Origin Isolation (COOP/COEP) + Wasm sandboxing keeps processing isolated to your tab.
-            </p>
-          </div>
-          <div className="rounded-xl bg-card border border-border p-5 space-y-2">
-            <Code2 className="w-6 h-6 text-primary" />
-            <h3 className="font-semibold text-sm">MIT Open Source</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Every line of source code is publicly auditable on GitHub under the permissive MIT License.
-            </p>
-          </div>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <EyeOff className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                Zero Server Access
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                We cannot view, copy, sell, or hand over your videos because we never receive them.
+              </Text>
+            </VStack>
+          </Card>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <Lock className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                Browser Sandbox Isolation
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                Cross-Origin Isolation (COOP/COEP) + Wasm sandboxing keeps processing isolated to your tab.
+              </Text>
+            </VStack>
+          </Card>
+          <Card padding={0} className="rounded-xl bg-card border-border p-5">
+            <VStack gap={2}>
+              <Code2 className="w-6 h-6 text-primary" />
+              <Heading level={3} className="font-semibold text-sm">
+                MIT Open Source
+              </Heading>
+              <Text as="p" className="text-xs text-muted-foreground leading-relaxed">
+                Every line of source code is publicly auditable on GitHub under the permissive MIT License.
+              </Text>
+            </VStack>
+          </Card>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Security Comparison: Upload Converters vs. ClipSafe</h2>
+        <VStack as="section" gap={4}>
+          <Heading level={2} className="text-2xl font-bold">
+            Security Comparison: Upload Converters vs. ClipSafe
+          </Heading>
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-card border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
@@ -115,7 +133,7 @@ export default function IsItSafePage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </VStack>
 
         <SEOFaqSection faqs={pageData.faqs} />
 
@@ -138,7 +156,7 @@ export default function IsItSafePage() {
             </a>
           </Button>
         </SEOBottomCta>
-      </article>
+      </VStack>
     </SEOPageLayout>
   );
 }

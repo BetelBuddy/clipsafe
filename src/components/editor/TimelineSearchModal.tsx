@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Bookmark, Film, Search } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import {
   Dialog,
   DialogContent,
@@ -120,7 +123,7 @@ export function TimelineSearchModal({ open, onOpenChange }: TimelineSearchModalP
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-2.5">
+        <VStack gap={2}>
           <div className="relative">
             <Search
               className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -140,8 +143,8 @@ export function TimelineSearchModal({ open, onOpenChange }: TimelineSearchModalP
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <div role="group" aria-label="Filter search results" className="flex items-center gap-1">
+          <HStack align="center" justify="between" gap={2}>
+            <HStack align="center" gap={1} role="group" aria-label="Filter search results">
               {FILTER_OPTIONS.map((opt) => {
                 const isPressed = filter === opt.id;
                 return (
@@ -164,12 +167,12 @@ export function TimelineSearchModal({ open, onOpenChange }: TimelineSearchModalP
                   </button>
                 );
               })}
-            </div>
-            <span className="text-3xs text-muted-foreground tabular-nums" role="status" aria-live="polite">
+            </HStack>
+            <Text as="span" className="text-3xs text-muted-foreground tabular-nums" role="status" aria-live="polite">
               {results.length} {results.length === 1 ? 'result' : 'results'}
-            </span>
-          </div>
-        </div>
+            </Text>
+          </HStack>
+        </VStack>
 
         <div
           role="listbox"
@@ -178,7 +181,9 @@ export function TimelineSearchModal({ open, onOpenChange }: TimelineSearchModalP
         >
           {results.length === 0 ? (
             <div className="px-3 py-6 text-center text-xs text-muted-foreground">
-              No matching clips or chapters found.
+              <Text as="p" className="text-xs text-muted-foreground">
+                No matching clips or chapters found.
+              </Text>
             </div>
           ) : (
             results.map((item, idx) => {

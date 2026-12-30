@@ -1,6 +1,11 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, Film, Grid2x2, Keyboard, ChevronDown, Github, Pin } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { Kbd } from '@astryxdesign/core/Kbd';
+import { Divider } from '@astryxdesign/core/Divider';
 import { TOOLS, CATEGORIES } from '@/lib/toolRegistry';
 import { useFavoriteTools } from '@/lib/favoriteTools';
 import {
@@ -72,7 +77,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         </Link>
 
         {!collapsed && (
-          <div className="space-y-1.5">
+          <VStack gap={2}>
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
               <Input
@@ -91,7 +96,7 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                   aria-keyshortcuts="Meta+K Control+K"
                   className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-6 min-w-6 px-1.5 rounded text-3xs font-medium text-muted-foreground bg-muted hover:text-foreground transition-colors"
                 >
-                  <kbd className="font-sans">⌘K</kbd>
+                  <Kbd keys="⌘K" className="font-sans" />
                 </button>
               )}
             </div>
@@ -108,11 +113,11 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
                   ) : (
                     <Grid2x2 className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                   )}
-                  <span>{item.compactLabel}</span>
+                  <Text as="span">{item.compactLabel}</Text>
                 </Link>
               ))}
             </div>
-          </div>
+          </VStack>
         )}
       </SidebarHeader>
 
@@ -120,11 +125,11 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         {pinnedTools.length > 0 && (
           <div className="mb-2 pb-2 border-b border-sidebar-border/70" data-testid="sidebar-pinned-tools">
             {!collapsed && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <HStack align="center" gap={1} className="px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <Pin className="w-3 h-3 text-primary" aria-hidden="true" />
-                <span>Pinned Tools</span>
+                <Text as="span">Pinned Tools</Text>
                 <span className="ml-auto tabular-nums text-muted-foreground/70">{pinnedTools.length}</span>
-              </div>
+              </HStack>
             )}
             <SidebarMenu className="space-y-0.5">
               {pinnedTools.map((tool) => {
@@ -229,18 +234,21 @@ export function AppSidebar({ onShortcutsClick, onSearchClick }: AppSidebarProps)
         </button>
 
         {!collapsed && (
-          <div className="mt-1 pt-2 px-2.5 border-t border-sidebar-border/60 flex items-center justify-between text-2xs text-muted-foreground">
-            <span>100% Local</span>
-            <a
-              href="https://github.com/BetelBuddy/clipsafe"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-            >
-              <Github className="w-3 h-3" />
-              <span>GitHub</span>
-            </a>
-          </div>
+          <>
+            <Divider className="my-1 opacity-60" />
+            <HStack align="center" justify="between" className="pt-1 px-2.5 text-2xs text-muted-foreground">
+              <Text as="span">100% Local</Text>
+              <a
+                href="https://github.com/BetelBuddy/clipsafe"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              >
+                <Github className="w-3 h-3" />
+                <span>GitHub</span>
+              </a>
+            </HStack>
+          </>
         )}
       </SidebarFooter>
     </Sidebar>

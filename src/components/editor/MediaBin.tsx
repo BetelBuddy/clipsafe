@@ -1,5 +1,8 @@
 import { useState, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import { useEditorStore, isMediaFileOffline } from '@/stores/editorStore';
 import { Plus, Film, Music, Image, Trash2, Search, LayoutGrid, List, Upload, Link2, Type, Subtitles, Sparkles, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
@@ -140,9 +143,11 @@ export function MediaBin() {
       onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
       onDragOver={(e) => e.preventDefault()}
     >
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border gap-1">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex-shrink-0">Media Bin</span>
-        <div className="flex items-center gap-1">
+      <HStack align="center" justify="between" gap={1} className="px-3 py-2 border-b border-border">
+        <Text as="span" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex-shrink-0">
+          Media Bin
+        </Text>
+        <HStack align="center" gap={1}>
           <IconButton variant="ghost" className="h-6 w-6" title="Add text clip" aria-label="Add text clip" onClick={() => addTextClip('New Title')}>
             <Type className="w-3 h-3" aria-hidden="true" />
           </IconButton>
@@ -163,7 +168,7 @@ export function MediaBin() {
           <IconButton variant="ghost" className="h-6 w-6" onClick={() => inputRef.current?.click()} title="Import media or SRT/VTT" aria-label="Import media">
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           </IconButton>
-        </div>
+        </HStack>
         <input
           ref={inputRef}
           type="file"
@@ -189,19 +194,22 @@ export function MediaBin() {
           className="hidden"
           onChange={(e) => { void handleRelinkAll(e.target.files); e.currentTarget.value = ''; }}
         />
-      </div>
+      </HStack>
 
       {offlineMedia.length > 0 && (
-        <div
+        <HStack
+          align="center"
+          justify="between"
+          gap={2}
           data-testid="media-bin-missing-banner"
-          className="px-2.5 py-2 border-b border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-2"
+          className="px-2.5 py-2 border-b border-amber-500/30 bg-amber-500/10"
         >
-          <div className="flex items-center gap-1.5 min-w-0 text-amber-700 dark:text-amber-300">
+          <HStack align="center" gap={1} className="min-w-0 text-amber-700 dark:text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-            <span className="text-3xs font-semibold truncate">
+            <Text as="span" className="text-3xs font-semibold truncate">
               Missing Media ({offlineMedia.length})
-            </span>
-          </div>
+            </Text>
+          </HStack>
           <Button
             type="button"
             variant="outline"
@@ -212,7 +220,7 @@ export function MediaBin() {
             <RefreshCw className="w-3 h-3" aria-hidden="true" />
             Relink All...
           </Button>
-        </div>
+        </HStack>
       )}
 
       {relinkStatus && (
@@ -277,14 +285,19 @@ export function MediaBin() {
       <ScrollArea className="flex-1">
         {filtered.length === 0 ? (
           mediaFiles.length > 0 && hasActiveFilters ? (
-            <div
+            <VStack
+              align="center"
+              justify="center"
+              gap={2}
               data-testid="media-bin-no-matches"
-              className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4 text-center"
+              className="min-h-44 w-full text-muted-foreground text-xs p-4 text-center"
             >
-              <span className="font-medium text-foreground">No matching media</span>
-              <span className="text-3xs opacity-75">
+              <Text as="span" className="font-medium text-foreground">
+                No matching media
+              </Text>
+              <Text as="span" className="text-3xs opacity-75">
                 Try a different search term or type filter.
-              </span>
+              </Text>
               <Button
                 type="button"
                 variant="outline"
@@ -297,9 +310,9 @@ export function MediaBin() {
               >
                 Clear filters
               </Button>
-            </div>
+            </VStack>
           ) : (
-            <div className="flex flex-col items-center justify-center min-h-44 w-full text-muted-foreground text-xs gap-2 p-4">
+            <VStack align="center" justify="center" gap={2} className="min-h-44 w-full text-muted-foreground text-xs p-4">
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
@@ -308,10 +321,12 @@ export function MediaBin() {
                 <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
                   <Upload className="w-5 h-5 opacity-60" aria-hidden="true" />
                 </div>
-                <span className="font-medium">Import Media &amp; Captions</span>
-                <span className="text-3xs opacity-70 text-center">
+                <Text as="span" weight="medium">
+                  Import Media &amp; Captions
+                </Text>
+                <Text as="span" className="text-3xs opacity-70 text-center">
                   Video, Audio, Images, SRT/VTT
-                </span>
+                </Text>
               </button>
               <Button
                 type="button"
@@ -330,7 +345,7 @@ export function MediaBin() {
                 )}
                 <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
               </Button>
-            </div>
+            </VStack>
           )
         ) : gridView ? (
           <div className="p-2 grid grid-cols-2 gap-1.5">
