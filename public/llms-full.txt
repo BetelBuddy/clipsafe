@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 548 static SEO/AEO routes (203 tools across 15 categories + 336 local workflow guides)
+Prerendered Coverage: 552 static SEO/AEO routes (203 tools across 15 categories + 340 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1478,6 +1478,22 @@ Open ClipSafe's 2×2 Video Grid tool (/app/grid-2x2), drop your primary video pl
 ### Check Audio Mono Compatibility & Phase Correlation Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/check-audio-mono-compatibility-phase-online-free
 Open your podcast, interview, or video mix in ClipSafe's Studio Editor (/editor), expand Audio Spatializer & Haas Panning inside the Audio Mixer panel, and select Podcast Mono-Safe Focus (65% stereo width, 0 ms Haas delay, 180 Hz bass mono fold). ClipSafe computes deterministic stereo phase correlation (-1 to +1) and mono-safe status locally in your browser—100% free, zero uploads, and zero watermarks.
+
+### Add 35mm Film Grain & Archival Dust to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-35mm-film-grain-dust-video-browser-private
+Open your footage in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Video Scopes & Color panel, and expand Film Grain & 35mm Texture. Pick a one-click studio preset—Kodak Vision3 35mm, Tri-X 16mm Doc, Super8 Home Reel, or IMAX 65mm Clean—or dial Intensity (0–100%), Grain Size (0.5–4.0 px), Dust (0–100%), and Gate Weave (0–4 px) locally in your browser with zero file uploads, no account required, and zero watermarks.
+
+### Make a 3×3 Nine-Panel Video Grid Collage Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/make-3x3-nine-video-grid-collage-no-upload
+Open ClipSafe's 3×3 Video Grid tool (/app/grid-3x3), drop your primary clip plus up to 8 additional videos, and select a one-click mosaic preset—720p 16:9 Wall (1278×720), 1080p Full HD Wall (1920×1080), Square Social 3×3 (1080×1080), or Vertical Reels Wall (720×1278). ClipSafe scales, letterboxes, and synchronizes all nine tiles locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks.
+
+### Add a Smooth Cross Dissolve Transition Between Two Videos Offline
+URL: https://clipsafe-edit.vercel.app/guides/add-cross-dissolve-transition-between-videos-offline
+Open ClipSafe's Cross Dissolve tool (/app/cross-dissolve), drop Clip 1 plus an optional Clip 2, and pick a one-click studio preset—Quick Cut Dissolve (0.6s), Cinema Standard (1.5s), Dreamy Slow Blend (2.8s), or Long Title Dissolve (4.0s). ClipSafe normalizes frame rates and resolutions automatically and renders a smooth FFmpeg `xfade=transition=dissolve` blend locally in your browser—100% offline with zero uploads and zero watermarks.
+
+### Create a Super8 Vintage Film Grain, Dust & Gate Weave Effect Privately Online
+URL: https://clipsafe-edit.vercel.app/guides/create-super8-vintage-film-gate-weave-effect-online
+Open your video in ClipSafe's Studio Video Editor (/editor), open the Video Scopes panel, and expand Film Grain & 35mm Texture. Click the Super8 Home Reel preset to immediately apply warm coarse Super8 grain (82% intensity, 3.1 px grain size, 45% chroma grain), archival dust speckles (48%), and organic projector gate weave (1.8 px), then fine-tune any slider and export locally with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

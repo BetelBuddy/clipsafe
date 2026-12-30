@@ -3694,5 +3694,49 @@
     "subtitle": "Eliminate hollow phase cancellation on phone speakers and smart speakers using Podcast Mono-Safe Focus, low-end Bass Mono Folding (0–300 Hz), and deterministic phase correlation checks inside ClipSafe's Studio Editor—zero uploads.",
     "sourceFormat": "Stereo Podcasts, Video Interviews, Broadcast Voiceovers, or Music Mixes (MP4, MOV, WAV, MP3, FLAC, M4A)",
     "targetFormat": "Phase-Coherent, Mono-Compatible Broadcast & Podcast Audio/Video Mix (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/add-35mm-film-grain-dust-video-browser-private",
+    "routeType": "guides",
+    "slug": "add-35mm-film-grain-dust-video-browser-private",
+    "title": "Add 35mm Film Grain & Organic Dust to Video in Browser (Private) | ClipSafe",
+    "description": "Apply deterministic Kodak Vision3 35mm, Tri-X 16mm monochrome, and IMAX 65mm silver-halide film grain with organic dust speckles directly in your browser—100% private with zero uploads.",
+    "h1": "Add 35mm Film Grain & Archival Dust to Video Privately in Your Browser",
+    "subtitle": "Give clean digital footage tactile Kodak Vision3 35mm and Tri-X 16mm silver-halide grain, adjustable grain size (0.5–4.0 px), organic dust speckles, and subtle gate weave inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Digital Mirrorless, Cinema, Smartphone, or Screen-Recorded Video (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Cinematic 35mm / 16mm Film-Grained Video With Silver-Halide Midtone Texture & Organic Dust (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/make-3x3-nine-video-grid-collage-no-upload",
+    "routeType": "guides",
+    "slug": "make-3x3-nine-video-grid-collage-no-upload",
+    "title": "Make a 3×3 Nine-Video Grid Collage in Browser (No Upload, Free) | ClipSafe",
+    "description": "Combine up to 9 videos into a synchronized 3×3 Brady-Bunch video wall mosaic (720p, 1080p Full HD, 1080×1080 Square, or Vertical Reels Wall) in your browser—100% private with zero uploads.",
+    "h1": "Make a 3×3 Nine-Panel Video Grid Collage Privately in Your Browser",
+    "subtitle": "Arrange up to 9 choir vocals, band takes, product angles, or event clips into a synchronized 3×3 video wall with 720p 16:9 Wall, 1080p Full HD Wall, Square Social 3×3, and Vertical Reels Wall presets in ClipSafe (/app/grid-3x3).",
+    "sourceFormat": "Up to 9 Local Video Clips (Virtual Choirs, Band Performances, Multicam Feeds, or Product Showcases in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Synchronized 3×3 Nine-Panel Mosaic Video (1278×720, 1920×1080 Full HD, 1080×1080 Square, or 720×1278 Vertical, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-cross-dissolve-transition-between-videos-offline",
+    "routeType": "guides",
+    "slug": "add-cross-dissolve-transition-between-videos-offline",
+    "title": "Add Cross Dissolve Transition Between Videos Offline (No Upload) | ClipSafe",
+    "description": "Blend two video clips with a smooth FFmpeg xfade cross-dissolve transition (0.6s Quick Cut, 1.5s Cinema Standard, 2.8s Dreamy Blend, or 4.0s Long Title) offline in your browser—zero uploads.",
+    "h1": "Add a Smooth Cross Dissolve Transition Between Two Videos Offline",
+    "subtitle": "Create seamless narrative scene dissolves between two clips—or a soft dissolve intro on a single clip—using Quick Cut (0.6s), Cinema Standard (1.5s), Dreamy Slow Blend (2.8s), and Long Title Dissolve (4.0s) presets in ClipSafe (/app/cross-dissolve).",
+    "sourceFormat": "Two Local Video Clips (Clip 1 + Clip 2) or a Single Clip for a Dissolve Intro (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Seamlessly Dissolved MP4 or WebM Video With Normalized Frame Rate & Aspect-Safe Framing (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/create-super8-vintage-film-gate-weave-effect-online",
+    "routeType": "guides",
+    "slug": "create-super8-vintage-film-gate-weave-effect-online",
+    "title": "Create Super8 Vintage Film Grain, Dust & Gate Weave Effect Online | ClipSafe",
+    "description": "Transform digital video into authentic Super8 home-reel footage with heavy organic silver-halide grain, archival dust speckles, and projector gate weave (0–4 px) in your browser—zero uploads.",
+    "h1": "Create a Super8 Vintage Film Grain, Dust & Gate Weave Effect Privately Online",
+    "subtitle": "Emulate classic 8mm home-movie projectors with the Super8 Home Reel preset—combining coarse 3.1 px silver-halide grain, chromatic dye texture, 48% archival dust, and 1.8 px gate weave inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Modern Smartphone, Action-Cam, Mirrorless, or Travel Video (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Authentic Super8 Vintage Home-Reel Video With Coarse Grain, Archival Dust & Gate Weave (Zero Uploads, Watermark-Free)"
   }
 ]
