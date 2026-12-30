@@ -141,6 +141,15 @@ import {
   type AudioTransientShaperConfig,
   type TransientShaperPresetId,
 } from '@/lib/audioTransientShaperEngine';
+import {
+  AUDIO_PITCH_VARISPEED_PRESETS,
+  createBypassAudioPitchVarispeedConfig,
+  getAudioPitchVarispeedPresetById,
+  normalizeAudioPitchVarispeedConfig,
+  summarizeAudioPitchVarispeedConfig,
+  type AudioPitchVarispeedConfig,
+  type AudioPitchVarispeedPresetId,
+} from '@/lib/audioPitchVarispeedEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -159,6 +168,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTransientShaperConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Pitch Shifter & Tape Varispeed config updates. */
+  onAudioPitchVarispeedChange?: (
+    config: Readonly<AudioPitchVarispeedConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -172,6 +186,7 @@ export function AudioMixerPanel({
   onClose,
   onAudioSpatializerChange,
   onAudioTransientShaperChange,
+  onAudioPitchVarispeedChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -610,6 +625,55 @@ export function AudioMixerPanel({
 
   const handleResetTransientShaperConfig = () => {
     commitAudioTransientShaperConfig(createBypassAudioTransientShaperConfig(), null);
+  };
+
+  const [pitchVarispeedExpanded, setPitchVarispeedExpanded] = useState<boolean>(true);
+  const [pitchVarispeedPresetId, setPitchVarispeedPresetId] =
+    useState<AudioPitchVarispeedPresetId | null>(null);
+  const [pitchVarispeedConfig, setPitchVarispeedConfig] = useState<
+    Readonly<AudioPitchVarispeedConfig>
+  >(() => createBypassAudioPitchVarispeedConfig());
+
+  const pitchVarispeedSummary = useMemo(
+    () => summarizeAudioPitchVarispeedConfig(pitchVarispeedConfig),
+    [pitchVarispeedConfig],
+  );
+
+  const commitAudioPitchVarispeedConfig = (
+    nextConfig: Partial<AudioPitchVarispeedConfig>,
+    nextPresetId: AudioPitchVarispeedPresetId | null,
+  ) => {
+    const normalized = normalizeAudioPitchVarispeedConfig(nextConfig);
+    setPitchVarispeedPresetId(nextPresetId);
+    setPitchVarispeedConfig(normalized);
+    onAudioPitchVarispeedChange?.(normalized, summarizeAudioPitchVarispeedConfig(normalized));
+  };
+
+  const handleSelectPitchVarispeedPreset = (presetId: AudioPitchVarispeedPresetId) => {
+    const preset = getAudioPitchVarispeedPresetById(presetId);
+    commitAudioPitchVarispeedConfig(preset.config, preset.id);
+  };
+
+  const handleUpdatePitchVarispeedConfig = (patch: Partial<AudioPitchVarispeedConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : pitchVarispeedConfig.mix <= 0
+          ? 1
+          : pitchVarispeedConfig.mix;
+    commitAudioPitchVarispeedConfig(
+      {
+        ...pitchVarispeedConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetPitchVarispeedConfig = () => {
+    commitAudioPitchVarispeedConfig(createBypassAudioPitchVarispeedConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -3125,6 +3189,191 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {transientShaperSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      {/* Wave 134: Audio Pitch Shifter, Formant & Tape Speed Varispeed (100% Astryx UI) */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-pitch-varispeed-panel"
+        aria-label="Pitch Shifter and Tape Varispeed"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-pitch-varispeed-collapse-toggle"
+            aria-expanded={pitchVarispeedExpanded}
+            onClick={() => setPitchVarispeedExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {pitchVarispeedExpanded ? '▾' : '▸'} Pitch Shifter &amp; Tape Varispeed
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-pitch-varispeed-reset"
+            aria-label="Bypass Pitch Shifter and Tape Varispeed"
+            onClick={handleResetPitchVarispeedConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {pitchVarispeedExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Pitch Shifter and Tape Varispeed presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PITCH_VARISPEED_PRESETS.map((preset) => {
+                const active = pitchVarispeedPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-pitch-varispeed-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectPitchVarispeedPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Pitch (st)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {pitchVarispeedConfig.semitones > 0
+                      ? `+${pitchVarispeedConfig.semitones.toFixed(1)} st`
+                      : `${pitchVarispeedConfig.semitones.toFixed(1)} st`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Pitch (st)"
+                  data-testid="audio-pitch-varispeed-semitones-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={pitchVarispeedConfig.semitones}
+                  onChange={(e) =>
+                    handleUpdatePitchVarispeedConfig({
+                      semitones: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Fine (¢)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {pitchVarispeedConfig.fineCents > 0
+                      ? `+${Math.round(pitchVarispeedConfig.fineCents)}¢`
+                      : `${Math.round(pitchVarispeedConfig.fineCents)}¢`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Fine (¢)"
+                  data-testid="audio-pitch-varispeed-fine-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={Math.round(pitchVarispeedConfig.fineCents)}
+                  onChange={(e) =>
+                    handleUpdatePitchVarispeedConfig({
+                      fineCents: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Formant (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(pitchVarispeedConfig.formantPreserve * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Formant (%)"
+                  data-testid="audio-pitch-varispeed-formant-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(pitchVarispeedConfig.formantPreserve * 100)}
+                  onChange={(e) =>
+                    handleUpdatePitchVarispeedConfig({
+                      formantPreserve: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(pitchVarispeedConfig.mix * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="audio-pitch-varispeed-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(pitchVarispeedConfig.mix * 100)}
+                  onChange={(e) =>
+                    handleUpdatePitchVarispeedConfig({
+                      mix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-pitch-varispeed-status"
+              className="text-3xs font-mono"
+            >
+              {pitchVarispeedSummary}
             </Text>
           </VStack>
         )}

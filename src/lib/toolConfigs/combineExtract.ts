@@ -144,6 +144,20 @@ const LAST_FRAME_OFFSET_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['endcard', 'End-Card Capture'],
 ]);
 
+const FRAME_AT_TIME_CUE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['opening', 'Opening Still'],
+  ['intro', 'Intro Hook'],
+  ['mid', 'Mid-Clip Preview'],
+  ['chapter', 'Chapter Cue'],
+]);
+
+const EVERY_NTH_CADENCE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['dense', 'Dense Motion Study'],
+  ['storyboard', 'Standard Storyboard'],
+  ['social', 'Compact Social Pack'],
+  ['overview', 'Fast Overview ZIP'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -946,6 +960,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'JPEG (Compact)', value: 'jpg' },
       ] },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Opening 1.0s Still (PNG)',
+        description: 'Capture a lossless PNG opening still at 1.0s after title fade-in',
+        values: { time: 1, format: 'png' },
+      },
+      {
+        label: 'Intro Hook 3.0s (PNG)',
+        description: 'Grab a crisp lossless PNG frame at the 3.0s hook moment',
+        values: { time: 3, format: 'png' },
+      },
+      {
+        label: 'Mid-Clip 10.0s Preview (JPG)',
+        description: 'Save a compact JPEG preview frame at the 10.0s mark',
+        values: { time: 10, format: 'jpg' },
+      },
+      {
+        label: 'Chapter Cue 30.0s (JPG)',
+        description: 'Capture a lightweight JPEG chapter marker frame at 30.0s',
+        values: { time: 30, format: 'jpg' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const safeTime = sanitizeNumber(p.time, 1, 0, 36000);
+      const cueKey =
+        safeTime <= 1.5 ? 'opening' : safeTime <= 5 ? 'intro' : safeTime <= 20 ? 'mid' : 'chapter';
+      const cueLabel = FRAME_AT_TIME_CUE_LABELS.get(cueKey) ?? 'Opening Still';
+      return `Frame at Time · ${fmtLabel} · ${cueLabel} (${safeTime.toFixed(1)}s)`;
+    },
     validate: (p, ctx) => {
       if (Number(p.time) < 0) return 'Timestamp cannot be negative.';
       if (ctx.duration > 0 && Number(p.time) > ctx.duration) return `Timestamp exceeds video duration (${ctx.duration.toFixed(1)}s).`;
@@ -976,6 +1020,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Dense Motion Study (Every 5th · PNG)',
+        description: 'Extract every 5th frame at original resolution as lossless PNGs',
+        values: { n: 5, format: 'png', width: 0 },
+      },
+      {
+        label: 'Standard Storyboard (Every 15th · PNG)',
+        description: 'Balanced 15-frame storyboard cadence at 1280px lossless PNG',
+        values: { n: 15, format: 'png', width: 1280 },
+      },
+      {
+        label: 'Compact Social Pack (Every 30th · JPG)',
+        description: 'Sample roughly once per second at 1280px compact JPEG',
+        values: { n: 30, format: 'jpg', width: 1280 },
+      },
+      {
+        label: 'Fast Overview ZIP (Every 60th · JPG)',
+        description: 'Lightweight 60-frame interval archive at 640px web preview size',
+        values: { n: 60, format: 'jpg', width: 640 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const n = Math.round(sanitizeNumber(p.n, 15, 2, 120));
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const width = Math.round(sanitizeNumber(p.width, 0, 0, 3840));
+      const cadenceKey = n <= 8 ? 'dense' : n <= 20 ? 'storyboard' : n <= 45 ? 'social' : 'overview';
+      const cadenceLabel = EVERY_NTH_CADENCE_LABELS.get(cadenceKey) ?? 'Standard Storyboard';
+      const widthLabel =
+        FIRST_FRAME_WIDTH_LABELS.get(width) ?? (width > 0 ? `${width}px width` : 'Original Resolution');
+      return `Every Nth Frame · Every ${n} frames (${cadenceLabel}) · ${fmtLabel} · ${widthLabel}`;
+    },
     buildArgs: (p) => {
       const n = Math.round(sanitizeNumber(p.n, 15, 2, 120));
       const width = sanitizeNumber(p.width, 0, 0, 3840);
