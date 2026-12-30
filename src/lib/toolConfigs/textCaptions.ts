@@ -1200,6 +1200,48 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      {
+        label: 'YouTube Thumbnail Bold',
+        values: { size: 68, position: 'bottom-center', borderw: 9, color: '#ffffff', bordercolor: '#000000', crf: 18 },
+      },
+      {
+        label: 'Shorts Yellow Punch',
+        values: { size: 62, position: 'center', borderw: 10, color: '#facc15', bordercolor: '#111827', crf: 19 },
+      },
+      {
+        label: 'Clean Subtitle Stroke',
+        values: { size: 42, position: 'bottom-center', borderw: 4, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 },
+      },
+      {
+        label: 'Comic Poster Heavy',
+        values: { size: 84, position: 'top-center', borderw: 14, color: '#38bdf8', bordercolor: '#09090b', crf: 18 },
+      },
+    ],
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 56, 20, 130));
+      const bw = Math.round(sanitizeNumber(p.borderw, 7, 2, 20));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const strokeHex = hexToCss(String(p.bordercolor || '#111827'));
+      const posLabels: ReadonlyMap<string, string> = new Map([
+        ['top-left', 'Top-Left'],
+        ['top-center', 'Top-Center'],
+        ['top-right', 'Top-Right'],
+        ['center', 'Center'],
+        ['bottom-left', 'Bottom-Left'],
+        ['bottom-center', 'Bottom-Center'],
+        ['bottom-right', 'Bottom-Right'],
+      ]);
+      const weightKey = bw >= 12 ? 'heavy' : bw >= 6 ? 'bold' : 'clean';
+      const weightLabels: ReadonlyMap<string, string> = new Map([
+        ['clean', 'Clean'],
+        ['bold', 'Bold'],
+        ['heavy', 'Heavy'],
+      ]);
+      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const weightLabel = weightLabels.get(weightKey) ?? 'Bold';
+      return `${posLabel} · ${sz}px · ${bw}px ${weightLabel} stroke (${strokeHex}) · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({
       text: String(p.text),
@@ -1239,6 +1281,44 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: [
+      {
+        label: 'Smooth Left Reveal',
+        values: { direction: 'left', speed: 600, size: 48, borderW: 2, color: '#ffffff', crf: 20 },
+      },
+      {
+        label: 'Snappy Right Whip',
+        values: { direction: 'right', speed: 1200, size: 56, borderW: 4, color: '#facc15', crf: 18 },
+      },
+      {
+        label: 'Lower-Third Rise',
+        values: { direction: 'up', speed: 450, size: 42, borderW: 2, color: '#f8fafc', crf: 20 },
+      },
+      {
+        label: 'Dramatic Slow Glide',
+        values: { direction: 'left', speed: 250, size: 52, borderW: 3, color: '#e2e8f0', crf: 18 },
+      },
+    ],
+    getLiveStatus: (p) => {
+      const spd = Math.round(sanitizeNumber(p.speed, 600, 150, 1800));
+      const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
+      const bw = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      const dirLabels: ReadonlyMap<string, string> = new Map([
+        ['left', 'Slide In From Left'],
+        ['right', 'Slide In From Right'],
+        ['up', 'Slide Up From Bottom'],
+      ]);
+      const paceKey = spd >= 1000 ? 'snappy' : spd >= 450 ? 'smooth' : 'slow';
+      const paceLabels: ReadonlyMap<string, string> = new Map([
+        ['slow', 'Slow Glide'],
+        ['smooth', 'Smooth'],
+        ['snappy', 'Snappy'],
+      ]);
+      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Slide In From Left';
+      const paceLabel = paceLabels.get(paceKey) ?? 'Smooth';
+      return `${dirLabel} · ${spd} px/s (${paceLabel}) · ${sz}px · ${bw}px outline · CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
     buildArgs: (p, ext) => {

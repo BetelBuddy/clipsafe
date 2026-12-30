@@ -35,6 +35,14 @@ import {
   analyzeMultiTrackLoudnessHistory,
   buildLoudnessSparklineSvg,
 } from '@/lib/loudnessHistoryEngine';
+import {
+  DEFAULT_PARAMETRIC_EQ_PRESET_ID,
+  PARAMETRIC_EQ_PRESETS,
+  buildParametricEqSvgCurve,
+  getParametricEqPreset,
+  summarizeEqPreset,
+  type VoiceEqPresetId,
+} from '@/lib/parametricEqEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -126,6 +134,20 @@ export function AudioMixerPanel({
   const [silencePresetId, setSilencePresetId] = useState<SilenceSensitivityPresetId>('standard');
   const [silenceJumpNote, setSilenceJumpNote] = useState<string>('');
   const [hotspotJumpNote, setHotspotJumpNote] = useState<string>('');
+  const [eqPresetId, setEqPresetId] = useState<VoiceEqPresetId>(DEFAULT_PARAMETRIC_EQ_PRESET_ID);
+
+  const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
+  const parametricEqCurve = useMemo(
+    () =>
+      buildParametricEqSvgCurve(activeEqPreset, {
+        width: 320,
+        height: 72,
+        padding: 6,
+        sampleCount: 64,
+      }),
+    [activeEqPreset],
+  );
+  const parametricEqSummary = useMemo(() => summarizeEqPreset(activeEqPreset), [activeEqPreset]);
 
   const activeSilencePreset = useMemo(
     () => SILENCE_SENSITIVITY_PRESET_MAP.get(silencePresetId) ?? SILENCE_SENSITIVITY_PRESETS[1],
@@ -893,6 +915,114 @@ export function AudioMixerPanel({
           >
             {loudnessHistory.complianceStatus}
           </span>
+        </div>
+      </div>
+
+      {/* 5-Band Parametric EQ, De-Esser & Voice Isolation Curve (Zero playhead subscriptions) */}
+      <div
+        data-testid="parametric-eq-panel"
+        aria-label="5-Band Parametric EQ, De-Esser and Voice Isolation Curve"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            role="group"
+            aria-label="Voice EQ and De-Esser presets"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <span className="text-3xs font-medium text-muted-foreground">5-Band EQ &amp; De-Esser</span>
+            {PARAMETRIC_EQ_PRESETS.map((preset) => {
+              const pressed = eqPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`parametric-eq-preset-${preset.id}`}
+                  aria-pressed={pressed}
+                  title={preset.description}
+                  onClick={() => setEqPresetId(preset.id)}
+                  className={cn(
+                    'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                    pressed
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {preset.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-3xs font-mono text-muted-foreground">20 Hz – 20 kHz</span>
+        </div>
+
+        <svg
+          data-testid="parametric-eq-svg"
+          role="img"
+          aria-label={`5-band parametric EQ response curve for ${activeEqPreset.label}`}
+          viewBox={`0 0 ${parametricEqCurve.width} ${parametricEqCurve.height}`}
+          className="h-16 w-full rounded border border-border/60 bg-background/80"
+          preserveAspectRatio="none"
+        >
+          <line
+            data-testid="parametric-eq-zero-line"
+            x1={0}
+            y1={parametricEqCurve.zeroDbY}
+            x2={parametricEqCurve.width}
+            y2={parametricEqCurve.zeroDbY}
+            stroke="currentColor"
+            strokeOpacity={0.35}
+            strokeDasharray="4 3"
+            strokeWidth={1}
+          />
+          {parametricEqCurve.areaPath && (
+            <path
+              d={parametricEqCurve.areaPath}
+              fill="currentColor"
+              fillOpacity={0.14}
+              className="text-primary"
+            />
+          )}
+          {parametricEqCurve.curvePath && (
+            <path
+              data-testid="parametric-eq-curve-path"
+              d={parametricEqCurve.curvePath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              className="text-primary"
+            />
+          )}
+          {parametricEqCurve.bandNodes.map((node, idx) => (
+            <circle
+              key={node.id}
+              data-testid={`parametric-eq-node-${idx}`}
+              cx={node.x}
+              cy={node.y}
+              r={node.enabled ? 2.8 : 2}
+              fill={node.enabled ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth={1.2}
+              className={node.enabled ? 'text-emerald-400' : 'text-muted-foreground'}
+            />
+          ))}
+          {parametricEqCurve.deEsserNode?.enabled && (
+            <circle
+              data-testid="parametric-eq-deesser-node"
+              cx={parametricEqCurve.deEsserNode.x}
+              cy={parametricEqCurve.deEsserNode.y}
+              r={3}
+              fill="#f59e0b"
+            />
+          )}
+        </svg>
+
+        <div
+          data-testid="parametric-eq-status"
+          aria-live="polite"
+          className="text-3xs font-mono text-muted-foreground"
+        >
+          {parametricEqSummary}
         </div>
       </div>
 
