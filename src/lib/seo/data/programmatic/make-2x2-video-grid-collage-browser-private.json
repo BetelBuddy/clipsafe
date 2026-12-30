@@ -1,0 +1,82 @@
+{
+  "path": "/guides/make-2x2-video-grid-collage-browser-private",
+  "routeType": "guides",
+  "slug": "make-2x2-video-grid-collage-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/grid-2x2",
+  "ctaLabel": "Open 2×2 Video Grid Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Make a 2×2 Video Grid Collage in Your Browser (Free & Private) | ClipSafe",
+  "description": "Compose up to four videos into a synchronized 2×2 mosaic grid (HD 16:9, Full HD 1080p, Square 1080×1080, or Vertical Reels Quad) directly in your browser—100% private with zero uploads.",
+  "h1": "Make a 2×2 Four-Panel Video Grid Collage Privately in Your Browser",
+  "subtitle": "Combine 4 multicam angles, music performance takes, or product demos into a synchronized 2×2 collage with HD 16:9 Quad, Full HD 16:9 Quad, Square Social 2×2, and Vertical Reels Quad presets in ClipSafe (/app/grid-2x2).",
+  "directAnswer": "Open ClipSafe's 2×2 Video Grid tool (/app/grid-2x2), drop your primary video plus up to 3 additional clips, and select a one-click mosaic preset—HD 16:9 Quad (640×360), Full HD 16:9 Quad (960×540), Square Social 2×2 (540×540), or Vertical Reels Quad (360×640). ClipSafe letterboxes and aligns all four quadrants locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks.",
+  "sourceFormat": "Up to 4 Local Video Clips (Multicam Angles, Music Takes, Tutorials, or Product Demos in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Synchronized 2×2 Four-Panel Mosaic Video (1280×720, 1920×1080, 1080×1080 Square, or 720×1280 Vertical, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Four-Panel Mosaic Presets & Custom Cell Geometry",
+      "from": "Manually laying out four video tracks, calculating quadrant offsets, and fighting mismatched aspect ratios",
+      "to": "Four studio presets (HD 16:9 Quad 1280×720, Full HD 16:9 Quad 1920×1080, Square Social 2×2 1080×1080, Vertical Reels Quad 720×1280) plus custom even Cell Width & Cell Height controls"
+    },
+    {
+      "aspect": "Automatic Aspect-Safe Padding & Sync",
+      "from": "Stretched or distorted quadrants when mixing landscape, square, and vertical phone clips in one collage",
+      "to": "Automatic aspect-preserving scale-and-pad per quadrant (`force_original_aspect_ratio=decrease`) with PTS sync and live `W×H` output resolution readout"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading four heavy multicam or family videos to cloud collage builders with slow queues and paywalled HD exports",
+      "to": "100% browser-side FFmpeg.wasm compositing—zero server uploads, no sign-up, offline PWA support, and watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Use Full HD 16:9 Quad (960×540 cells → 1920×1080 output, CRF 18) for YouTube multicam reviews and music performance collages so every quadrant stays sharp on desktop monitors.",
+    "Pick Square Social 2×2 (540×540 cells → 1080×1080) for Instagram/LinkedIn feeds or Vertical Reels Quad (360×640 cells → 720×1280) for mobile portrait feeds.",
+    "If you load fewer than 4 clips (for example, 2 or 3 clips), ClipSafe automatically fills any remaining quadrant with Clip 1 so you can also build symmetrical pattern grids in seconds.",
+    "For four-clip collages that require per-quadrant audio mixing, animated titles, or custom start-time offsets, open your clips in ClipSafe's multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Up to Four Video Clips Locally",
+      "text": "Open ClipSafe's 2×2 Video Grid tool (/app/grid-2x2) and drop your primary clip plus up to 3 additional videos into the multi-video drop zone. All files remain strictly on your device."
+    },
+    {
+      "name": "Select a 2×2 Mosaic Preset",
+      "text": "Click HD 16:9 Quad (640×360), Full HD 16:9 Quad (960×540), Square Social 2×2 (540×540), or Vertical Reels Quad (360×640) to configure quadrant dimensions and quality automatically."
+    },
+    {
+      "name": "Customize Cell Width, Cell Height & Quality",
+      "text": "Optionally fine-tune Cell Width (160–1920 px), Cell Height (120–1080 px), CRF quality, and output format while verifying the live total output resolution readout."
+    },
+    {
+      "name": "Composite & Download Locally",
+      "text": "Run local FFmpeg.wasm 2×2 compositing in your browser and download your watermark-free four-panel collage directly from memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my four videos when building a 2×2 video grid collage?",
+      "answer": "No. ClipSafe composites all four quadrants locally inside your browser using FFmpeg.wasm. Your footage never leaves your computer or phone."
+    },
+    {
+      "question": "What output resolutions do the 2×2 Video Grid presets produce?",
+      "answer": "HD 16:9 Quad exports 1280×720 (640×360 per cell), Full HD 16:9 Quad exports 1920×1080 (960×540 per cell), Square Social 2×2 exports 1080×1080 (540×540 per cell), and Vertical Reels Quad exports 720×1280 (360×640 per cell)."
+    },
+    {
+      "question": "Can I mix videos with different aspect ratios in a 2×2 grid without stretching them?",
+      "answer": "Yes. Each quadrant automatically scales with aspect ratio preserved and clean black padding so vertical, square, and widescreen clips never appear squashed or stretched."
+    },
+    {
+      "question": "Is ClipSafe's 2×2 video grid maker free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, open source (MIT), requires zero sign-up, works offline once loaded, and never stamps watermarks on your collages."
+    }
+  ],
+  "relatedPaths": [
+    "/app/grid-2x2",
+    "/app/stack-vertical",
+    "/guides/stack-two-videos-vertically-top-bottom-offline",
+    "/guides/create-split-screen-video-no-upload"
+  ]
+}

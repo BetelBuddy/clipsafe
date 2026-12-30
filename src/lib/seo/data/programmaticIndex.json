@@ -3650,5 +3650,49 @@
     "subtitle": "Soften clinical digital highlights and create subtle cinematic highlight halos while preserving crisp blacks using the Black Pro-Mist 1/4 and Dreamy Pastel Glow presets inside ClipSafe's Studio Editor (/editor)—zero uploads.",
     "sourceFormat": "Sharp Digital Mirrorless, Smartphone, Action-Cam, or Rec.709/Log MP4, MOV, or WebM Video",
     "targetFormat": "Cinematic Black Pro-Mist Diffused Video With Soft Highlight Halos & Preserved Shadow Contrast (Zero Uploads)"
+  },
+  {
+    "path": "/guides/widen-stereo-audio-haas-effect-browser-no-upload",
+    "routeType": "guides",
+    "slug": "widen-stereo-audio-haas-effect-browser-no-upload",
+    "title": "Widen Stereo Audio & Apply Haas Effect in Browser (No Upload) | ClipSafe",
+    "description": "Expand narrow stereo mixes and apply psychoacoustic Haas precedence panning (0–30 ms), Mid/Side width (0–200%), and bass mono folding directly in your browser—100% private with zero uploads.",
+    "h1": "Widen Stereo Audio & Apply the Haas Panning Effect Privately in Your Browser",
+    "subtitle": "Shape Mid/Side stereo width (0–200%), Haas precedence delay (0–30 ms), constant-power panning (-100 to +100), and sub-bass mono folding inside ClipSafe's Studio Editor Audio Mixer—zero uploads.",
+    "sourceFormat": "Stereo or Mono Video/Audio Clips (MP4, MOV, WebM, WAV, MP3, FLAC, or M4A)",
+    "targetFormat": "Spatially Widened Stereo Mix With Haas Precedence Depth & Mono-Safe Low End (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/stack-two-videos-vertically-top-bottom-offline",
+    "routeType": "guides",
+    "slug": "stack-two-videos-vertically-top-bottom-offline",
+    "title": "Stack Two Videos Vertically (Top & Bottom) Offline for Reels & TikTok | ClipSafe",
+    "description": "Combine two videos vertically top-and-bottom for TikTok, Instagram Reels, and YouTube Shorts using one-click 720px, 1080px, and 1280px presets—100% offline in your browser with zero uploads.",
+    "h1": "Stack Two Videos Vertically (Top & Bottom) Offline in Your Browser — Zero Uploads",
+    "subtitle": "Build split-screen reaction videos, gameplay-plus-commentary Reels, and vertical comparisons with TikTok / Reels Split (720px), Full HD Vertical (1080px), Widescreen Stack (1280px), and Fast Draft presets in ClipSafe (/app/stack-vertical).",
+    "sourceFormat": "Two Local Videos (Top Clip + Bottom Clip, or Single Self-Stacked Clip in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Vertically Stacked Top-and-Bottom MP4 or WebM Video (720px, 1080px Full HD, or 1280px Widescreen, Zero Uploads)"
+  },
+  {
+    "path": "/guides/make-2x2-video-grid-collage-browser-private",
+    "routeType": "guides",
+    "slug": "make-2x2-video-grid-collage-browser-private",
+    "title": "Make a 2×2 Video Grid Collage in Your Browser (Free & Private) | ClipSafe",
+    "description": "Compose up to four videos into a synchronized 2×2 mosaic grid (HD 16:9, Full HD 1080p, Square 1080×1080, or Vertical Reels Quad) directly in your browser—100% private with zero uploads.",
+    "h1": "Make a 2×2 Four-Panel Video Grid Collage Privately in Your Browser",
+    "subtitle": "Combine 4 multicam angles, music performance takes, or product demos into a synchronized 2×2 collage with HD 16:9 Quad, Full HD 16:9 Quad, Square Social 2×2, and Vertical Reels Quad presets in ClipSafe (/app/grid-2x2).",
+    "sourceFormat": "Up to 4 Local Video Clips (Multicam Angles, Music Takes, Tutorials, or Product Demos in MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Synchronized 2×2 Four-Panel Mosaic Video (1280×720, 1920×1080, 1080×1080 Square, or 720×1280 Vertical, Zero Uploads)"
+  },
+  {
+    "path": "/guides/check-audio-mono-compatibility-phase-online-free",
+    "routeType": "guides",
+    "slug": "check-audio-mono-compatibility-phase-online-free",
+    "title": "Check Audio Mono Compatibility & Phase Correlation Online Free | ClipSafe",
+    "description": "Verify stereo phase correlation (-1 to +1), fold low-end bass to mono (0–300 Hz), and lock mono-safe podcast & broadcast dialogue mixes directly in your browser—100% free with zero uploads.",
+    "h1": "Check Audio Mono Compatibility & Phase Correlation Privately in Your Browser",
+    "subtitle": "Eliminate hollow phase cancellation on phone speakers and smart speakers using Podcast Mono-Safe Focus, low-end Bass Mono Folding (0–300 Hz), and deterministic phase correlation checks inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Stereo Podcasts, Video Interviews, Broadcast Voiceovers, or Music Mixes (MP4, MOV, WAV, MP3, FLAC, M4A)",
+    "targetFormat": "Phase-Coherent, Mono-Compatible Broadcast & Podcast Audio/Video Mix (Zero Uploads, Watermark-Free)"
   }
 ]

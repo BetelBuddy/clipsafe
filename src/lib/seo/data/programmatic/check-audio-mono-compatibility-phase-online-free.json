@@ -1,0 +1,82 @@
+{
+  "path": "/guides/check-audio-mono-compatibility-phase-online-free",
+  "routeType": "guides",
+  "slug": "check-audio-mono-compatibility-phase-online-free",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Mono-Safe Audio Spatializer in Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch Standalone Audio Loudness Normalizer",
+  "title": "Check Audio Mono Compatibility & Phase Correlation Online Free | ClipSafe",
+  "description": "Verify stereo phase correlation (-1 to +1), fold low-end bass to mono (0–300 Hz), and lock mono-safe podcast & broadcast dialogue mixes directly in your browser—100% free with zero uploads.",
+  "h1": "Check Audio Mono Compatibility & Phase Correlation Privately in Your Browser",
+  "subtitle": "Eliminate hollow phase cancellation on phone speakers and smart speakers using Podcast Mono-Safe Focus, low-end Bass Mono Folding (0–300 Hz), and deterministic phase correlation checks inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your podcast, interview, or video mix in ClipSafe's Studio Editor (/editor), expand Audio Spatializer & Haas Panning inside the Audio Mixer panel, and select Podcast Mono-Safe Focus (65% stereo width, 0 ms Haas delay, 180 Hz bass mono fold). ClipSafe computes deterministic stereo phase correlation (-1 to +1) and mono-safe status locally in your browser—100% free, zero uploads, and zero watermarks.",
+  "sourceFormat": "Stereo Podcasts, Video Interviews, Broadcast Voiceovers, or Music Mixes (MP4, MOV, WAV, MP3, FLAC, M4A)",
+  "targetFormat": "Phase-Coherent, Mono-Compatible Broadcast & Podcast Audio/Video Mix (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Deterministic Phase Correlation & Mono-Safe Guard",
+      "from": "Exporting stereo mixes blindly only to discover vanishing vocals or thin bass when played on mobile phones or mono TVs",
+      "to": "Deterministic stereo phase correlation analysis (`[-1, 1]`), explicit `monoSafe` verification (`>= 0`), and one-click Podcast Mono-Safe Focus preset (65% width, 180 Hz bass mono fold)"
+    },
+    {
+      "aspect": "Frequency-Targeted Bass Mono Folding",
+      "from": "Collapsing the entire mix to flat mono and losing all natural stereo ambience in music beds or room mics",
+      "to": "Configurable low-end Bass Mono crossover (0–300 Hz) that locks sub-bass and voice fundamentals dead-center while preserving clean upper-mid stereo width"
+    },
+    {
+      "aspect": "Zero-Upload Privacy & Integrated Broadcast Polish",
+      "from": "Uploading unreleased podcast episodes or embargoed client interviews to online phase-checker websites",
+      "to": "100% local browser execution inside ClipSafe Studio (/editor) paired with standalone LUFS loudness normalization (/app/loudnorm)—zero uploads, zero accounts"
+    }
+  ],
+  "pitfalls": [
+    "Watch out for excessive Haas delay or extreme stereo widening (>160%) on dialogue—always keep Podcast Mono-Safe Focus (0 ms Haas delay) on spoken-word voice tracks so consonants never comb-filter in mono.",
+    "Set Bass Mono Folding to 140–180 Hz for podcasts and voiceovers so vocal chest resonance and background music lows stay rock-solid across headphones, car stereos, and phone speakers.",
+    "Pair your mono-safe spatialized mix in /editor with LUFS loudness normalization (/app/loudnorm at -16 LUFS for podcasts or -14 LUFS for YouTube) to achieve broadcast-ready consistency.",
+    "Use the one-click Bypass button to A/B compare your original stereo recording against Podcast Mono-Safe Focus before exporting to verify zero tonal coloration."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Podcast or Video Mix Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your stereo audio or video file onto the timeline. Your media stays strictly in browser memory with zero server uploads."
+    },
+    {
+      "name": "Open Audio Spatializer in the Audio Mixer",
+      "text": "Open the Audio Mixer panel in /editor and expand the collapsible Audio Spatializer & Haas Panning section."
+    },
+    {
+      "name": "Apply Podcast Mono-Safe Focus",
+      "text": "Click Podcast Mono-Safe Focus to tighten stereo width to 65%, zero out Haas delay, and fold low frequencies below 180 Hz cleanly to mono for positive phase correlation."
+    },
+    {
+      "name": "Verify With Bypass A/B & Export Locally",
+      "text": "Fine-tune Stereo Width (%) and Mix (%) if needed, A/B check with Bypass, and export your mono-compatible broadcast video or audio watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does a positive vs negative audio phase correlation score mean?",
+      "answer": "Phase correlation ranges from -1.0 to +1.0. Values between 0 and +1.0 indicate mono-compatible stereo audio where left and right channels reinforce each other when summed to mono; negative values (below 0) warn of phase cancellation that can make vocals or bass sound hollow or disappear on mono speakers."
+    },
+    {
+      "question": "Does checking mono compatibility in ClipSafe upload my podcast or video?",
+      "answer": "No. Every audio analysis, spatialization pass, and FFmpeg.wasm export runs 100% locally inside your browser with zero file uploads."
+    },
+    {
+      "question": "Why is bass mono folding important for mono compatibility?",
+      "answer": "Low frequencies carry the highest energy and longest wavelengths, so even small left/right phase differences below 180 Hz cause severe bass loss when summed to mono. Folding lows to mono keeps the bottom end tight while leaving higher frequencies spacious."
+    },
+    {
+      "question": "Can I combine mono-safe phase alignment with LUFS loudness normalization in ClipSafe?",
+      "answer": "Yes. Lock your stereo image and phase safety inside ClipSafe's Studio Editor (/editor), then normalize loudness to Podcast (-16 LUFS), YouTube (-14 LUFS), or Broadcast (-23 LUFS) using ClipSafe's standalone Audio Loudness Normalizer (/app/loudnorm)."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/guides/widen-stereo-audio-haas-effect-browser-no-upload",
+    "/guides/master-stereo-mid-side-balance-low-end-mono-maker-browser"
+  ]
+}

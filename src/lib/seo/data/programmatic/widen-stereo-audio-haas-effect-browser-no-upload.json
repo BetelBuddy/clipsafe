@@ -1,0 +1,82 @@
+{
+  "path": "/guides/widen-stereo-audio-haas-effect-browser-no-upload",
+  "routeType": "guides",
+  "slug": "widen-stereo-audio-haas-effect-browser-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Audio Spatializer in Studio Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Launch Standalone Stereo Widener Tool",
+  "title": "Widen Stereo Audio & Apply Haas Effect in Browser (No Upload) | ClipSafe",
+  "description": "Expand narrow stereo mixes and apply psychoacoustic Haas precedence panning (0–30 ms), Mid/Side width (0–200%), and bass mono folding directly in your browser—100% private with zero uploads.",
+  "h1": "Widen Stereo Audio & Apply the Haas Panning Effect Privately in Your Browser",
+  "subtitle": "Shape Mid/Side stereo width (0–200%), Haas precedence delay (0–30 ms), constant-power panning (-100 to +100), and sub-bass mono folding inside ClipSafe's Studio Editor Audio Mixer—zero uploads.",
+  "directAnswer": "Open your video or audio clip in ClipSafe's Studio Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand Audio Spatializer & Haas Panning. Pick a one-click studio preset—Wide Cinema Stage, Haas Vocal Doubler, Binaural Headphone Depth, or Podcast Mono-Safe Focus—or dial Stereo Width (%), Haas Delay (ms), Pan, and Mix (%) locally in your browser with zero file uploads, no account required, and zero watermarks.",
+  "sourceFormat": "Stereo or Mono Video/Audio Clips (MP4, MOV, WebM, WAV, MP3, FLAC, or M4A)",
+  "targetFormat": "Spatially Widened Stereo Mix With Haas Precedence Depth & Mono-Safe Low End (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Mid/Side Width, Haas Precedence & Binaural Staging",
+      "from": "Crude stereo-boost plugins that push sub-bass out of phase and cause hollow comb-filtering on phones",
+      "to": "Four deterministic modes (Mid/Side Widener, Haas Precedence 0–30 ms, Binaural Stage crossfeed, Mono-Safe Podcast) with built-in Bass Mono Folding (0–300 Hz) and constant-power panning"
+    },
+    {
+      "aspect": "Studio Presets & Instant A/B Bypass",
+      "from": "Manually wiring delay lines, Mid/Side matrices, and high-pass side filters in a heavy desktop DAW",
+      "to": "Four one-click studio presets (Wide Cinema Stage, Haas Vocal Doubler, Binaural Headphone Depth, Podcast Mono-Safe Focus) plus one-click Bypass A/B toggling and live status readout"
+    },
+    {
+      "aspect": "Privacy & Zero-Upload Local DSP",
+      "from": "Uploading unreleased music videos, client voiceovers, or confidential podcasts to cloud mastering sites",
+      "to": "100% browser-side deterministic audio DSP and FFmpeg.wasm export—zero server uploads, zero accounts, works offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "Keep Haas Delay between 6 ms and 18 ms (such as Haas Vocal Doubler at 14 ms) to widen vocals and acoustic guitars without creating an audible slapback echo.",
+    "Always keep Bass Mono Folding active (90–140 Hz) when widening stereo mixes above 120% so kick drums and sub-bass remain centered and punchy on club systems and phone speakers.",
+    "Use Dry/Wet Mix (%) around 60%–80% instead of 100% on dialogue or lead vocals to preserve center presence while adding spacious stereo air around the edges.",
+    "Toggle Bypass on and off—and verify Mono-Safe phase correlation—before exporting to ensure your wider stereo field collapses cleanly on mono smart speakers."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio Track Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, WAV, or MP3 file onto the timeline. Every byte stays in local browser memory with zero server uploads."
+    },
+    {
+      "name": "Open Audio Spatializer & Haas Panning",
+      "text": "Open the Audio Mixer panel in /editor and expand the collapsible Audio Spatializer & Haas Panning section."
+    },
+    {
+      "name": "Select a Studio Spatializer Preset",
+      "text": "Click Wide Cinema Stage, Haas Vocal Doubler, Binaural Headphone Depth, or Podcast Mono-Safe Focus to immediately configure width, Haas delay, and bass mono crossover."
+    },
+    {
+      "name": "Fine-Tune Width, Haas Delay, Pan & Export",
+      "text": "Dial Stereo Width (0–200%), Haas Delay (0–30 ms), Pan (-100 to +100), and Mix (0–100%), A/B check with Bypass, and export your finished video or audio locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does widening stereo audio with the Haas effect in ClipSafe upload my files?",
+      "answer": "No. ClipSafe runs its Audio Spatializer & Haas Panning DSP and FFmpeg.wasm export 100% locally inside your web browser. Your video and audio tracks never leave your device."
+    },
+    {
+      "question": "What is the Haas precedence effect in stereo audio widening?",
+      "answer": "The Haas effect is a psychoacoustic phenomenon where delaying one stereo channel by roughly 4–25 milliseconds relative to the other makes the brain perceive a dramatically wider soundstage rather than two separate echoes. ClipSafe pairs Haas delay (0–30 ms) with low-end bass mono folding to keep mixes tight."
+    },
+    {
+      "question": "When should I use the Studio Editor Audio Spatializer vs the standalone Stereo Widener (/app/stereo-widen)?",
+      "answer": "Use the Studio Editor (/editor) when you want Haas precedence delay, binaural crossfeed, constant-power panning, and multi-track mixing. Use /app/stereo-widen for quick single-file Mid/Side stereo widening presets."
+    },
+    {
+      "question": "Is ClipSafe's Audio Spatializer free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires no account or sign-up, works offline once loaded, and never adds watermarks to audio or video exports."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/guides/check-audio-mono-compatibility-phase-online-free",
+    "/guides/widen-stereo-audio-soundstage-in-video-online-privately"
+  ]
+}

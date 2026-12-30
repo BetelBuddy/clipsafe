@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 544 static SEO/AEO routes (203 tools across 15 categories + 332 local workflow guides)
+Prerendered Coverage: 548 static SEO/AEO routes (203 tools across 15 categories + 336 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1462,6 +1462,22 @@ Open ClipSafe's Side by Side Comparison tool (/app/side-by-side), drop your left
 ### Add a Black Pro-Mist Diffusion Filter Effect to Video Online — 100% Privately
 URL: https://clipsafe-edit.vercel.app/guides/add-black-pro-mist-diffusion-video-online
 Open your footage in ClipSafe's Studio Video Editor (/editor), expand Film Halation & Optical Bloom inside the lazy-loaded Video Scopes panel, and select Black Pro-Mist 1/4 (threshold 65%, radius 8 px, intensity 42%) or Dreamy Pastel Glow. ClipSafe applies highlight-targeted optical diffusion deterministically in your browser with zero uploads, no sign-up, and zero watermarks.
+
+### Widen Stereo Audio & Apply the Haas Panning Effect Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/widen-stereo-audio-haas-effect-browser-no-upload
+Open your video or audio clip in ClipSafe's Studio Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand Audio Spatializer & Haas Panning. Pick a one-click studio preset—Wide Cinema Stage, Haas Vocal Doubler, Binaural Headphone Depth, or Podcast Mono-Safe Focus—or dial Stereo Width (%), Haas Delay (ms), Pan, and Mix (%) locally in your browser with zero file uploads, no account required, and zero watermarks.
+
+### Stack Two Videos Vertically (Top & Bottom) Offline in Your Browser — Zero Uploads
+URL: https://clipsafe-edit.vercel.app/guides/stack-two-videos-vertically-top-bottom-offline
+Open ClipSafe's Stack Vertical tool (/app/stack-vertical), drop your top video clip and optional bottom video clip, and click a one-click preset—TikTok / Reels Split (720px), Full HD Vertical (1080px), Widescreen Stack (1280px), or Fast Draft Stack (720px). ClipSafe scales both clips to matching even column widths and stacks them vertically via FFmpeg.wasm locally in your browser—100% offline, zero uploads, and zero watermarks.
+
+### Make a 2×2 Four-Panel Video Grid Collage Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/make-2x2-video-grid-collage-browser-private
+Open ClipSafe's 2×2 Video Grid tool (/app/grid-2x2), drop your primary video plus up to 3 additional clips, and select a one-click mosaic preset—HD 16:9 Quad (640×360), Full HD 16:9 Quad (960×540), Square Social 2×2 (540×540), or Vertical Reels Quad (360×640). ClipSafe letterboxes and aligns all four quadrants locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks.
+
+### Check Audio Mono Compatibility & Phase Correlation Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/check-audio-mono-compatibility-phase-online-free
+Open your podcast, interview, or video mix in ClipSafe's Studio Editor (/editor), expand Audio Spatializer & Haas Panning inside the Audio Mixer panel, and select Podcast Mono-Safe Focus (65% stereo width, 0 ms Haas delay, 180 Hz bass mono fold). ClipSafe computes deterministic stereo phase correlation (-1 to +1) and mono-safe status locally in your browser—100% free, zero uploads, and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 
