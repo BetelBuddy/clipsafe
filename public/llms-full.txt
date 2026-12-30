@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 480 static SEO/AEO routes (203 tools across 15 categories + 268 local workflow guides)
+Prerendered Coverage: 484 static SEO/AEO routes (203 tools across 15 categories + 272 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1206,6 +1206,22 @@ Use ClipSafe's standalone Progress Bar (/app/progress-bar) and Caption Fade-In (
 ### Build a Complete Pro Video Edit With a Zero-Upload WebCodecs Browser NLE
 URL: https://clipsafe-edit.vercel.app/guides/build-pro-video-edit-with-zero-upload-webcodecs-browser-nle
 Launch ClipSafe's Pro-NLE Editor (/editor) to assemble, polish, and export broadcast-ready multi-track videos with zero cloud uploads. Import local media with automatic 4K proxy support, cut with Blade/Ripple/Roll/Slip/Slide tools, clean gaps and flash frames in one click, batch-apply equal-power crossfades, grade with 3D LUTs and live Video Scopes, validate Whisper SRT/VTT captions, and export via hardware-accelerated WebCodecs or FFmpeg.wasm directly to your disk.
+
+### Organize Media Bin Smart Folders and Remove Unused Assets Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/organize-media-bin-smart-folders-and-remove-unused-assets-browser
+Open ClipSafe's Pro-NLE Editor (/editor) and use Media Bin Smart Folders and Color Tags to filter assets across All, Video, Audio, Images, Used, Unused, and High-Res (1080p+) smart bins. Open the toolbar overflow menu's Media Bin Smart Cleanup panel to review live used-vs-unused counts and unused duration, then click Clean Up Unused Assets to remove unreferenced files in a single undoable snapshot—100% locally with zero uploads.
+
+### Detect and Jump Audio Silence With Waveform Peaks Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser
+Open the lazy-loaded Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) and use the Silence Detector & Jump panel. Pick Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) sensitivity to analyze your track's silence spans and speech ratio, then click Jump to Next Cut / Silence to snap the playhead directly to the next silence start or end boundary for rapid blade cuts—100% locally with zero uploads.
+
+### Style Caption Outlines and Drop Shadows for Readable Subtitles Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser
+Open ClipSafe's Caption Outline Tool (/app/caption-outline) or Caption Shadow Tool (/app/caption-shadow), drop your local video file, and pick a curated one-click preset—such as YouTube Bold, Shorts Impact, Broadcast Clean, Cinema Soft Drop, or Deep Dramatic. Verify the live anchor, font size, outline/shadow offset, and CRF status readout, then export your high-contrast burned-in caption locally with zero uploads.
+
+### Master Podcast and YouTube Audio Stems Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/master-podcast-and-youtube-audio-stems-in-browser-privately
+Open the Audio Mixer in ClipSafe's Pro-NLE Editor (/editor) to route tracks into Dialogue, Music, and SFX submix buses with independent Solo and Mute controls. Apply Broadcast Voice or Podcast Warm DSP presets, trigger 1-Click Auto-Duck Music under dialogue, verify loudness compliance against YouTube (-14 LUFS), Podcast (-16 LUFS), or EBU R128 (-23 LUFS), and hit 1-Click Normalize—100% locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

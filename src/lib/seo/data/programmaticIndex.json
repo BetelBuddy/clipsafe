@@ -2946,5 +2946,49 @@
     "subtitle": "Follow a full end-to-end professional editing workflow—from 4K proxy assembly and gap cleanup to equal-power crossfades, LUT grading, subtitle QC, and hardware-accelerated local export—entirely inside your browser.",
     "sourceFormat": "Local 4K/1080p Camera Footage, Audio Stems, Graphics & Subtitles (MP4, MOV, WebM, WAV)",
     "targetFormat": "Broadcast & Social Delivery Master MP4/WebM Plus FCPXML/EDL/OTIO & SRT/VTT (Zero Uploads)"
+  },
+  {
+    "path": "/guides/organize-media-bin-smart-folders-and-remove-unused-assets-browser",
+    "routeType": "guides",
+    "slug": "organize-media-bin-smart-folders-and-remove-unused-assets-browser",
+    "title": "Organize Media Bin Smart Folders & Remove Unused Assets in Browser | ClipSafe",
+    "description": "Filter local project footage with 7 smart bins (All, Video, Audio, Images, Used, Unused, High-Res 1080p+), apply A-Roll/B-Roll/Audio-Bed/Graphics color tags, and purge unused assets in 1 undoable click—zero uploads.",
+    "h1": "Organize Media Bin Smart Folders and Remove Unused Assets Privately in Your Browser",
+    "subtitle": "Keep large multi-track browser video projects tidy with instant smart-bin filtering, color-coded asset tags, and one-click unused-media cleanup that never touches clips active on your timeline.",
+    "sourceFormat": "Multi-Asset Browser Video Project With A-Roll, B-Roll, Audio Beds, Graphics & Unused Takes",
+    "targetFormat": "Color-Tagged, Smart-Filtered Media Bin With Unused Assets Purged Safely (Zero Uploads)"
+  },
+  {
+    "path": "/guides/detect-and-jump-audio-silence-with-waveform-peaks-browser",
+    "routeType": "guides",
+    "slug": "detect-and-jump-audio-silence-with-waveform-peaks-browser",
+    "title": "Detect & Jump Audio Silence With Waveform Peaks in Browser | ClipSafe",
+    "description": "Scan local audio PCM with bounded LRU waveform peak caching, choose Tight (-32 dB), Standard (-40 dB), or Gentle (-48 dB) silence sensitivity, and jump the playhead directly to the next silence boundary—zero uploads.",
+    "h1": "Detect and Jump Audio Silence With Waveform Peaks Privately in Your Browser",
+    "subtitle": "Accelerate talking-head, interview, and podcast editing with memory-bounded waveform peak caching and one-click silence-boundary playhead navigation running 100% locally.",
+    "sourceFormat": "Long-Form Talking-Head Video, Podcast Recording, or Interview Audio Track",
+    "targetFormat": "Tightly Paced Edit With Rapid Silence-Boundary Navigation & Bounded Waveform Cache (Zero Uploads)"
+  },
+  {
+    "path": "/guides/style-caption-outline-and-drop-shadow-for-readable-subtitles-browser",
+    "routeType": "guides",
+    "slug": "style-caption-outline-and-drop-shadow-for-readable-subtitles-browser",
+    "title": "Style Caption Outline & Drop Shadow for Readable Subtitles in Browser | ClipSafe",
+    "description": "Make burned-in subtitles razor-sharp over bright or busy video backgrounds with curated 1-click Caption Outline (YouTube Bold, Shorts Impact, Broadcast Clean) and Caption Shadow (Cinema Soft Drop, Deep Dramatic) presets—zero uploads.",
+    "h1": "Style Caption Outlines and Drop Shadows for Readable Subtitles Privately in Your Browser",
+    "subtitle": "Guarantee high-contrast legibility on YouTube, TikTok, Reels, and broadcast exports using curated 1-click outline and drop-shadow subtitle presets rendered locally via FFmpeg.wasm.",
+    "sourceFormat": "Local Video Clip (MP4, MOV, WebM, MKV) Needing High-Contrast Burned-In Captions",
+    "targetFormat": "MP4 Video With Crisp Outlined or Drop-Shadowed Subtitles (Zero Uploads)"
+  },
+  {
+    "path": "/guides/master-podcast-and-youtube-audio-stems-in-browser-privately",
+    "routeType": "guides",
+    "slug": "master-podcast-and-youtube-audio-stems-in-browser-privately",
+    "title": "Master Podcast & YouTube Audio Stems Privately in Browser | ClipSafe",
+    "description": "Route Dialogue, Music, and SFX into dedicated submix buses, apply 3-band EQ, compression, noise gate, and 1-click Auto-Ducking, hit -14/-16/-23 LUFS compliance, and plan stem exports locally—zero uploads.",
+    "h1": "Master Podcast and YouTube Audio Stems Privately in Your Browser",
+    "subtitle": "Combine Dialogue, Music, and SFX submix buses with broadcast loudness compliance, 1-click music auto-ducking, and silence-jump cleanup inside ClipSafe's zero-upload browser Audio Mixer.",
+    "sourceFormat": "Multi-Track Podcast Episode or YouTube Edit (Dialogue, Music Bed, and SFX Tracks)",
+    "targetFormat": "Loudness-Compliant Broadcast Master & Clean Dialogue/Music/SFX Stems (Zero Uploads)"
   }
 ]

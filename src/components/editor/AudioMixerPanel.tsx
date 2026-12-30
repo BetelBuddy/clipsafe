@@ -23,6 +23,13 @@ import {
   type AudioBusMixState,
   type AudioBusRole,
 } from '@/lib/audioSubmixEngine';
+import {
+  SILENCE_SENSITIVITY_PRESETS,
+  SILENCE_SENSITIVITY_PRESET_MAP,
+  detectSilenceSpans,
+  findNextSilenceBoundary,
+  type SilenceSensitivityPresetId,
+} from '@/lib/audioWaveformCache';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -46,6 +53,7 @@ export function AudioMixerPanel({
 }: AudioMixerPanelProps) {
   const {
     tracks,
+    clips,
     trackAudioDsp,
     setTrackAudioDsp,
     applyTrackAudioPreset,
@@ -56,6 +64,7 @@ export function AudioMixerPanel({
   } = useEditorStore(
     useShallow((s) => ({
       tracks: s.tracks,
+      clips: s.clips,
       trackAudioDsp: s.trackAudioDsp,
       setTrackAudioDsp: s.setTrackAudioDsp,
       applyTrackAudioPreset: s.applyTrackAudioPreset,
@@ -109,6 +118,111 @@ export function AudioMixerPanel({
 
   const [selectedStandardId, setSelectedStandardId] = useState<LoudnessStandardId>('youtube');
   const [busMixState, setBusMixState] = useState<AudioBusMixState>(() => createDefaultBusMixState());
+  const [silencePresetId, setSilencePresetId] = useState<SilenceSensitivityPresetId>('standard');
+  const [silenceJumpNote, setSilenceJumpNote] = useState<string>('');
+
+  const activeSilencePreset = useMemo(
+    () => SILENCE_SENSITIVITY_PRESET_MAP.get(silencePresetId) ?? SILENCE_SENSITIVITY_PRESETS[1],
+    [silencePresetId],
+  );
+
+  const silenceAnalysis = useMemo(() => {
+    const sampleRate = 100;
+    const trackMap = new Map(mixerTracks.map((t) => [t.id, t]));
+    const allClips = Object.values(clips);
+    const activeTrackClips = activeTrack
+      ? allClips.filter((c) => c.trackId === activeTrack.id)
+      : [];
+    const targetClips =
+      activeTrackClips.length > 0
+        ? activeTrackClips
+        : allClips.filter((c) => trackMap.has(c.trackId));
+
+    let maxEndSec = 0;
+    for (const clip of targetClips) {
+      const start = Number.isFinite(clip.startOnTimeline) ? Math.max(0, clip.startOnTimeline) : 0;
+      const dur = Number.isFinite(clip.duration) ? Math.max(0, clip.duration) : 0;
+      if (start + dur > maxEndSec) {
+        maxEndSec = start + dur;
+      }
+    }
+
+    if (maxEndSec <= 0) {
+      return detectSilenceSpans([], sampleRate, {
+        thresholdDb: activeSilencePreset.thresholdDb,
+        minSilenceSec: activeSilencePreset.minSilenceSec,
+      });
+    }
+
+    const cappedDuration = Math.min(60, maxEndSec);
+    const totalSamples = Math.max(1, Math.ceil(cappedDuration * sampleRate));
+    const envelope = new Float32Array(totalSamples);
+
+    for (const clip of targetClips) {
+      if (clip.disabled) continue;
+      const track = trackMap.get(clip.trackId);
+      const trackMuted = Boolean(track?.muted);
+      if (clip.muted || trackMuted) continue;
+
+      const clipVol =
+        typeof clip.volume === 'number' && Number.isFinite(clip.volume)
+          ? Math.max(0, clip.volume)
+          : 1;
+      const trackVol =
+        track && typeof track.volume === 'number' && Number.isFinite(track.volume)
+          ? Math.max(0, track.volume)
+          : 1;
+      const amp = Math.min(1, clipVol * trackVol);
+      if (amp <= 0) continue;
+
+      const startSec = Number.isFinite(clip.startOnTimeline)
+        ? Math.max(0, clip.startOnTimeline)
+        : 0;
+      const endSec = Math.min(
+        cappedDuration,
+        startSec + (Number.isFinite(clip.duration) ? Math.max(0, clip.duration) : 0),
+      );
+      const startIdx = Math.max(0, Math.floor(startSec * sampleRate));
+      const endIdx = Math.min(totalSamples, Math.ceil(endSec * sampleRate));
+      for (let i = startIdx; i < endIdx; i += 1) {
+        const current = envelope.at(i) ?? 0;
+        if (amp > current) {
+          envelope[i] = amp;
+        }
+      }
+    }
+
+    return detectSilenceSpans(envelope, sampleRate, {
+      thresholdDb: activeSilencePreset.thresholdDb,
+      minSilenceSec: activeSilencePreset.minSilenceSec,
+    });
+  }, [activeTrack, clips, mixerTracks, activeSilencePreset]);
+
+  const silenceStatusText = silenceJumpNote
+    ? `${silenceAnalysis.summary} · ${silenceJumpNote}`
+    : silenceAnalysis.summary;
+
+  const handleSelectSilencePreset = (presetId: SilenceSensitivityPresetId) => {
+    setSilencePresetId(presetId);
+    setSilenceJumpNote('');
+  };
+
+  const handleJumpNextSilence = () => {
+    // Read playhead imperatively to keep 0 playhead subscriptions in AudioMixerPanel
+    const state = useEditorStore.getState();
+    const currentPlayhead = Number.isFinite(state.playhead) ? state.playhead : 0;
+    const nextBoundary = findNextSilenceBoundary(
+      silenceAnalysis.spans,
+      currentPlayhead,
+      'next',
+    );
+    if (nextBoundary !== null) {
+      state.setPlayhead(nextBoundary);
+      setSilenceJumpNote(`Jumped to ${nextBoundary.toFixed(2)}s`);
+    } else {
+      setSilenceJumpNote(`No next silence after ${currentPlayhead.toFixed(2)}s`);
+    }
+  };
 
   const trackBusAssignments = useMemo(() => {
     const map = new Map<string, AudioBusRole>();
@@ -545,6 +659,60 @@ export function AudioMixerPanel({
         </span>
       </div>
 
+      {/* Silence Detector & Jump (Zero playhead subscriptions) */}
+      <div
+        data-testid="audio-silence-panel"
+        aria-label="Silence Detector and Jump"
+        className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div
+          role="group"
+          aria-label="Silence sensitivity presets"
+          className="flex flex-wrap items-center gap-1"
+        >
+          <span className="text-3xs font-medium text-muted-foreground">Silence Detector</span>
+          {SILENCE_SENSITIVITY_PRESETS.map((preset) => {
+            const pressed = silencePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`audio-silence-preset-${preset.id}`}
+                aria-pressed={pressed}
+                title={preset.description}
+                onClick={() => handleSelectSilencePreset(preset.id)}
+                className={cn(
+                  'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  pressed
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="audio-silence-jump"
+            onClick={handleJumpNextSilence}
+            className="h-5 px-2 rounded border border-primary/50 bg-primary/15 text-3xs font-medium text-foreground hover:bg-primary/25 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Jump to Next Cut / Silence
+          </button>
+          <span
+            data-testid="audio-silence-status"
+            aria-live="polite"
+            className="text-3xs font-mono text-muted-foreground"
+          >
+            {silenceStatusText}
+          </span>
+        </div>
+      </div>
+
       {/* Footer: 1-Click Auto-Duck Music + Polite Live Status Readout */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -588,6 +756,8 @@ export function AudioMixerPanel({
           </span>
           {' · '}
           <span data-testid="audio-submix-status">{stemExportSummary}</span>
+          {' · '}
+          <span>Silence: {silenceStatusText}</span>
         </div>
       </div>
     </section>
