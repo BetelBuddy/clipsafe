@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import {
   buildDrawtextFilter,
   ensureEven,
@@ -24,6 +24,33 @@ const ALLOWED_SPLIT_FILTERS = new Set([
 
 const ALLOWED_BLEND_MODES = new Set(['screen', 'multiply', 'overlay', 'addition', 'difference']);
 const ALLOWED_HIST_MODES = new Set(['stack', 'parade', 'overlay']);
+
+const SPLIT_FILTER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['eq=saturation=0:contrast=1.2', 'Black & White'],
+  ['colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12', 'Cinema Warm Grade'],
+  ['negate', 'Negative / Invert'],
+  ['gblur=sigma=8', 'Gaussian Blur'],
+  ['edgedetect=mode=colormix', 'Edge Detect'],
+]);
+
+const BLEND_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['screen', 'Screen (Light Leaks / Glow)'],
+  ['multiply', 'Multiply (Darken / Texture)'],
+  ['overlay', 'Overlay (Contrast Blend)'],
+  ['addition', 'Addition (Brighten)'],
+  ['difference', 'Difference (Abstract)'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== COMBINE & LAYOUT ====================
@@ -225,6 +252,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'B&W Comparison',
+        description: 'Classic left original vs. right high-contrast monochrome with center divider',
+        values: { filter: 'eq=saturation=0:contrast=1.2', divider: true },
+      },
+      {
+        label: 'Cinema Warm Grade',
+        description: 'Side-by-side color-grade preview with warm highlights and cool shadows',
+        values: { filter: 'colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12', divider: true },
+      },
+      {
+        label: 'Gaussian Blur Split',
+        description: 'Sharp original vs. soft Gaussian blur comparison',
+        values: { filter: 'gblur=sigma=8', divider: true },
+      },
+      {
+        label: 'Edge Detect Clean',
+        description: 'Stylized color-mix edge detect comparison without center divider line',
+        values: { filter: 'edgedetect=mode=colormix', divider: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const rawFilter = String(p.filter ?? '');
+      const filterKey = ALLOWED_SPLIT_FILTERS.has(rawFilter)
+        ? rawFilter
+        : 'eq=saturation=0:contrast=1.2';
+      const filterLabel = SPLIT_FILTER_LABELS.get(filterKey) ?? 'Black & White';
+      const dividerLabel = p.divider ? 'White Divider On' : 'No Divider';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `Split Screen · ${filterLabel} · ${dividerLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const rightFilter = ALLOWED_SPLIT_FILTERS.has(String(p.filter))
         ? String(p.filter)
@@ -259,6 +318,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Light Leaks (Screen)',
+        description: 'Brightens highlights for atmospheric light leaks, flares, and bokeh overlays',
+        values: { mode: 'screen', opacity: 0.65 },
+      },
+      {
+        label: 'Texture Darken (Multiply)',
+        description: 'Deepens midtones and shadows for film grain, vignette, and paper textures',
+        values: { mode: 'multiply', opacity: 0.75 },
+      },
+      {
+        label: 'Punchy Contrast (Overlay)',
+        description: 'Boosts contrast while blending two video textures smoothly',
+        values: { mode: 'overlay', opacity: 0.55 },
+      },
+      {
+        label: 'Psychedelic Glitch (Difference)',
+        description: 'High-contrast inverted abstract blend for experimental retro visuals',
+        values: { mode: 'difference', opacity: 0.85 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const rawMode = String(p.mode ?? '');
+      const modeKey = ALLOWED_BLEND_MODES.has(rawMode) ? rawMode : 'screen';
+      const modeLabel = BLEND_MODE_LABELS.get(modeKey) ?? 'Screen (Light Leaks / Glow)';
+      const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.65, 0.1, 1) * 100);
+      const layerLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Layer Composite' : 'Self-Blend Pass';
+      return `Overlay Blend · ${modeLabel} · ${opacityPct}% Opacity · ${layerLabel}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);

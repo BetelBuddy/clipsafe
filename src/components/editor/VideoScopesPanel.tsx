@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Button } from '@/components/ui/button';
 import {
@@ -124,6 +125,15 @@ import {
   type MotionBlurDofConfig,
   type MotionBlurDofPresetId,
 } from '@/lib/motionBlurDofEngine';
+import {
+  RETRO_GLITCH_VHS_PRESETS,
+  createBypassRetroGlitchVhsConfig,
+  getRetroGlitchVhsPresetById,
+  normalizeRetroGlitchVhsConfig,
+  summarizeRetroGlitchVhsConfig,
+  type RetroGlitchVhsConfig,
+  type RetroGlitchVhsPresetId,
+} from '@/lib/retroGlitchVhsEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -157,6 +167,8 @@ export interface VideoScopesPanelProps {
   onGlitchVhsFxChange?: (config: GlitchVhsFxConfig, summary: string) => void;
   /** Optional callback fired when Motion Blur, Radial Zoom & Tilt-Shift DoF settings change. */
   onMotionBlurDofChange?: (config: MotionBlurDofConfig, summary: string) => void;
+  /** Optional callback fired when Retro Glitch, Chromatic Aberration & VHS/CRT Signal settings change. */
+  onRetroGlitchVhsChange?: (config: RetroGlitchVhsConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -261,6 +273,7 @@ export function VideoScopesPanel({
   onVintageStylizerChange,
   onGlitchVhsFxChange,
   onMotionBlurDofChange,
+  onRetroGlitchVhsChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -325,6 +338,12 @@ export function VideoScopesPanel({
   const [motionBlurDofConfig, setMotionBlurDofConfig] = useState<MotionBlurDofConfig>(() =>
     createBypassMotionBlurDofConfig(),
   );
+  const [retroGlitchVhsExpanded, setRetroGlitchVhsExpanded] = useState(true);
+  const [activeRetroGlitchVhsPresetId, setActiveRetroGlitchVhsPresetId] =
+    useState<RetroGlitchVhsPresetId | null>(null);
+  const [retroGlitchVhsConfig, setRetroGlitchVhsConfig] = useState<RetroGlitchVhsConfig>(() =>
+    createBypassRetroGlitchVhsConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -370,6 +389,10 @@ export function VideoScopesPanel({
   const motionBlurDofSummary = useMemo(
     () => summarizeMotionBlurDofConfig(motionBlurDofConfig),
     [motionBlurDofConfig],
+  );
+  const retroGlitchVhsSummary = useMemo(
+    () => summarizeRetroGlitchVhsConfig(retroGlitchVhsConfig),
+    [retroGlitchVhsConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -571,6 +594,25 @@ export function VideoScopesPanel({
 
   const handleResetMotionBlurDof = () => {
     commitMotionBlurDofConfig(createBypassMotionBlurDofConfig(), null);
+  };
+
+  const commitRetroGlitchVhsConfig = (
+    nextConfig: Partial<RetroGlitchVhsConfig>,
+    presetId: RetroGlitchVhsPresetId | null,
+  ) => {
+    const normalized = normalizeRetroGlitchVhsConfig(nextConfig);
+    setRetroGlitchVhsConfig(normalized);
+    setActiveRetroGlitchVhsPresetId(presetId);
+    onRetroGlitchVhsChange?.(normalized, summarizeRetroGlitchVhsConfig(normalized));
+  };
+
+  const handleSelectRetroGlitchVhsPreset = (presetId: RetroGlitchVhsPresetId) => {
+    const preset = getRetroGlitchVhsPresetById(presetId);
+    commitRetroGlitchVhsConfig(preset.config, preset.id);
+  };
+
+  const handleResetRetroGlitchVhs = () => {
+    commitRetroGlitchVhsConfig(createBypassRetroGlitchVhsConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -2809,6 +2851,228 @@ export function VideoScopesPanel({
           </div>
         )}
       </div>
+
+      <VStack
+        gap={1.5}
+        data-testid="retro-glitch-vhs-panel"
+        aria-label="Retro Glitch and VHS/CRT Signal"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="retro-glitch-vhs-collapse-toggle"
+            aria-expanded={retroGlitchVhsExpanded}
+            onClick={() => setRetroGlitchVhsExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {retroGlitchVhsExpanded ? '▾' : '▸'} Retro Glitch &amp; VHS/CRT Signal
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="retro-glitch-vhs-reset"
+            aria-label="Bypass Retro Glitch and VHS/CRT Signal"
+            onClick={handleResetRetroGlitchVhs}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {retroGlitchVhsExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Retro Glitch and VHS/CRT Signal presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {RETRO_GLITCH_VHS_PRESETS.map((preset) => {
+                const active = activeRetroGlitchVhsPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`retro-glitch-vhs-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectRetroGlitchVhsPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(retroGlitchVhsConfig.intensity * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Intensity (%)"
+                  data-testid="retro-glitch-vhs-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(retroGlitchVhsConfig.intensity * 100)}
+                  onChange={(e) => {
+                    const nextIntensity = Number(e.target.value) / 100;
+                    commitRetroGlitchVhsConfig(
+                      {
+                        ...retroGlitchVhsConfig,
+                        enabled: nextIntensity > 0,
+                        intensity: nextIntensity,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    RGB Shift (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(retroGlitchVhsConfig.rgbShiftPx)}px
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="RGB Shift (px)"
+                  data-testid="retro-glitch-vhs-rgb-shift-slider"
+                  min={0}
+                  max={24}
+                  step={1}
+                  value={Math.round(retroGlitchVhsConfig.rgbShiftPx)}
+                  onChange={(e) => {
+                    const nextShift = Number(e.target.value);
+                    commitRetroGlitchVhsConfig(
+                      {
+                        ...retroGlitchVhsConfig,
+                        enabled: retroGlitchVhsConfig.intensity > 0 || nextShift > 0,
+                        intensity:
+                          retroGlitchVhsConfig.intensity > 0
+                            ? retroGlitchVhsConfig.intensity
+                            : nextShift > 0
+                              ? 0.5
+                              : 0,
+                        rgbShiftPx: nextShift,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Scanlines (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(retroGlitchVhsConfig.scanlines * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Scanlines (%)"
+                  data-testid="retro-glitch-vhs-scanlines-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(retroGlitchVhsConfig.scanlines * 100)}
+                  onChange={(e) => {
+                    const nextScanlines = Number(e.target.value) / 100;
+                    commitRetroGlitchVhsConfig(
+                      {
+                        ...retroGlitchVhsConfig,
+                        enabled: retroGlitchVhsConfig.intensity > 0 || nextScanlines > 0,
+                        intensity:
+                          retroGlitchVhsConfig.intensity > 0
+                            ? retroGlitchVhsConfig.intensity
+                            : nextScanlines > 0
+                              ? 0.5
+                              : 0,
+                        scanlines: nextScanlines,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Jitter (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(retroGlitchVhsConfig.jitter * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Jitter (%)"
+                  data-testid="retro-glitch-vhs-jitter-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(retroGlitchVhsConfig.jitter * 100)}
+                  onChange={(e) => {
+                    const nextJitter = Number(e.target.value) / 100;
+                    commitRetroGlitchVhsConfig(
+                      {
+                        ...retroGlitchVhsConfig,
+                        enabled: retroGlitchVhsConfig.intensity > 0 || nextJitter > 0,
+                        intensity:
+                          retroGlitchVhsConfig.intensity > 0
+                            ? retroGlitchVhsConfig.intensity
+                            : nextJitter > 0
+                              ? 0.5
+                              : 0,
+                        jitter: nextJitter,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="retro-glitch-vhs-status"
+              className="text-3xs font-mono"
+            >
+              {retroGlitchVhsSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
 
       <Divider variant="subtle" />
 
