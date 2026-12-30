@@ -3870,5 +3870,49 @@
     "subtitle": "Turn any video into an organized PNG or JPEG image sequence for animation study, ML datasets, or storyboards using Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG) in ClipSafe (/app/every-nth-frame).",
     "sourceFormat": "Any Local Video File (Animation Reference, Sports Footage, ML Dataset Clips, Screen Recordings, or Dailies in MP4, MOV, WebM, or MKV)",
     "targetFormat": "Clean PNG or JPEG Image Sequence Exported at Every Nth Frame Interval (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/apply-kodak-2383-film-print-lut-split-tone-video-browser",
+    "routeType": "guides",
+    "slug": "apply-kodak-2383-film-print-lut-split-tone-video-browser",
+    "title": "Apply Kodak 2383 Film Print LUT & Split-Tone Video in Browser | ClipSafe",
+    "description": "Grade video with theatrical Kodak 2383 teal-and-orange, Fuji 3513 emerald, or Noir Bleach Bypass 3x3 film print matrices and Rec.709 luma-weighted shadow/highlight split-toning locally in your browser—zero uploads.",
+    "h1": "Apply Kodak 2383 Film Print LUT & Split-Tone Grading Privately in Your Browser",
+    "subtitle": "Transform flat digital footage into theatrical 35mm cinema looks with Kodak 2383 Cinema, Fuji 3513 Cool Mint, Golden Hour Warmth, and Noir Bleach Bypass presets inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Any Local Digital Video Clip (Rec.709, Smartphone, Mirrorless, or Cinema Camera MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Film-Print Graded Video With Kodak 2383 / Fuji 3513 / Bleach Bypass 3x3 Matrix & Split-Toning (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/fix-video-white-balance-color-temperature-tint-offline",
+    "routeType": "guides",
+    "slug": "fix-video-white-balance-color-temperature-tint-offline",
+    "title": "Fix Video White Balance, Color Temperature & Tint Offline | ClipSafe",
+    "description": "Correct orange tungsten casts, cold blue shade, and green fluorescent lighting in MP4, MOV, or WebM videos using Kelvin Temperature (-100..+100) and Green/Magenta Tint (-100..+100) controls locally in your browser—100% offline.",
+    "h1": "Fix Video White Balance, Color Temperature & Tint Offline in Your Browser",
+    "subtitle": "Neutralize yellow indoor lighting, icy blue outdoor shade, or sickly green fluorescent casts with precision Temp (K) and Tint (G/M) sliders in ClipSafe's Studio Editor or Auto White Balance tool—zero uploads.",
+    "sourceFormat": "Any Local Video With Warm Tungsten, Cool Shade, or Green/Magenta Lighting Cast (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Color-Corrected Video With Neutral Whites & Natural Skin Tones (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/check-exact-video-duration-stream-info-no-upload",
+    "routeType": "guides",
+    "slug": "check-exact-video-duration-stream-info-no-upload",
+    "title": "Check Exact Video Duration & Stream Info (No Upload, Free) | ClipSafe",
+    "description": "Inspect exact video duration, resolution, video/audio codecs, FPS, bitrate, pixel format, and sample rate—or burn a live HH:MM:SS timecode overlay—locally in your browser with FFmpeg.wasm and zero uploads.",
+    "h1": "Check Exact Video Duration, Codecs & Stream Info Privately (No Upload)",
+    "subtitle": "Probe exact duration, FPS, bitrate, pixel format, and audio sample rate instantly with Instant Stream Report—or burn review timecode overlays using Top-Left, Bottom-Center Dailies, or Large Review (48px) presets in ClipSafe (/app/duration-info).",
+    "sourceFormat": "Any Local Video or Audio File (MP4, MOV, WebM, MKV, AVI, TS, MP3, or WAV)",
+    "targetFormat": "Structured Duration & Stream JSON Report (Instant) or Timecode-Burned Review Video (Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/detect-silence-timestamps-video-audio-browser-private",
+    "routeType": "guides",
+    "slug": "detect-silence-timestamps-video-audio-browser-private",
+    "title": "Detect Silence Timestamps in Video & Audio in Browser (Private) | ClipSafe",
+    "description": "Scan any local MP4, MOV, WAV, or MP3 file to list every silent interval with exact start, end, and duration timestamps using FFmpeg.wasm silencedetect and 4 studio presets—100% private with zero uploads.",
+    "h1": "Detect Silence Timestamps in Video & Audio Privately in Your Browser",
+    "subtitle": "Pinpoint every pause, dead-air gap, and quiet segment with exact start/end timestamps, total silence percentage, and downloadable JSON using Strict Podcast, Standard Speech, Fast Jump-Cut, or Dead Air Only presets in ClipSafe (/app/silence-detect).",
+    "sourceFormat": "Any Local Video or Audio Recording With Speech or Pauses (MP4, MOV, WebM, MKV, WAV, MP3, or M4A)",
+    "targetFormat": "Timestamped Silence Report Table & Structured JSON (Start, End, Duration, Total Silence %, Zero Uploads)"
   }
 ]

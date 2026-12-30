@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 564 static SEO/AEO routes (203 tools across 15 categories + 352 local workflow guides)
+Prerendered Coverage: 568 static SEO/AEO routes (203 tools across 15 categories + 356 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1542,6 +1542,22 @@ Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Frame at Exact Time tool 
 ### Extract Every Nth Frame of a Video as an Image Sequence in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/extract-every-nth-frame-video-image-sequence-browser
 Drop your MP4, MOV, WebM, or MKV video into ClipSafe's Every Nth Frame tool (/app/every-nth-frame), select a cadence preset—Dense Motion Study (Every 5th · PNG), Standard Storyboard (Every 15th · PNG), Compact Social Pack (Every 30th · JPG), or Fast Overview ZIP (Every 60th · JPG)—or set any custom frame interval (2–120) and max width (0–3840px), and export your clean image sequence locally via FFmpeg.wasm with zero file uploads and zero watermarks.
+
+### Apply Kodak 2383 Film Print LUT & Split-Tone Grading Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-kodak-2383-film-print-lut-split-tone-video-browser
+Open your video clip in ClipSafe's Studio Video Editor (/editor), expand the Color Temp, Split-Tone & Film Print LUT section inside the lazy Video Scopes panel, and click Kodak 2383 Cinema (Kodak 2383 3x3 print matrix, +14 Temp, -4 Tint, 205° cyan shadows at 28%, 38° warm amber highlights at 26%, 85% Mix) or Fuji 3513 Cool Mint / Noir Bleach Bypass locally in your browser—zero file uploads, no account, and zero watermarks.
+
+### Fix Video White Balance, Color Temperature & Tint Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-video-white-balance-color-temperature-tint-offline
+Load your video in ClipSafe's Studio Video Editor (/editor), expand the Color Temp, Split-Tone & Film Print LUT section inside the lazy Video Scopes panel, and adjust Temp (K) (-100 cool blue to +100 warm amber) and Tint (G/M) (-100 green to +100 magenta) with Print Mix at 100% to restore natural neutrals and accurate skin tones—100% offline in your browser with zero uploads and zero watermarks.
+
+### Check Exact Video Duration, Codecs & Stream Info Privately (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/check-exact-video-duration-stream-info-no-upload
+Open ClipSafe's Duration & Stream Info tool (/app/duration-info), drop any local MP4, MOV, WebM, MKV, or audio file, keep the Instant Stream Report preset selected, and click Inspect Duration & Streams to view exact duration, resolution, video/audio codecs, frame rate, bitrate, pixel format, and audio sample rate locally via FFmpeg.wasm—or switch to Top-Left Timecode Burn, Bottom-Center Dailies Burn, or Large Review Timecode (48px) to burn a live timestamp overlay with zero uploads.
+
+### Detect Silence Timestamps in Video & Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/detect-silence-timestamps-video-audio-browser-private
+Open ClipSafe's Silence Detector (/app/silence-detect), drop your local video or audio file, choose a preset—Strict Podcast (-30 dB, 0.5s), Standard Speech (-35 dB, 0.8s), Fast Jump-Cut (-28 dB, 0.3s), or Dead Air Only (-48 dB, 2.0s)—and click Detect Silent Intervals to generate a timestamped table (Start, End, Duration) and raw JSON report locally via FFmpeg.wasm silencedetect with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
