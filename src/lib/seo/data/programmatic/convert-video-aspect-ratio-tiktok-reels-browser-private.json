@@ -1,0 +1,82 @@
+{
+  "path": "/guides/convert-video-aspect-ratio-tiktok-reels-browser-private",
+  "routeType": "guides",
+  "slug": "convert-video-aspect-ratio-tiktok-reels-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/aspect-ratio",
+  "ctaLabel": "Open Aspect Ratio Converter",
+  "secondaryCtaPath": "/app/fit-canvas",
+  "secondaryCtaLabel": "Launch Custom Fit to Canvas Tool",
+  "title": "Convert Video Aspect Ratio for TikTok, Reels & YouTube (No Upload) | ClipSafe",
+  "description": "Convert any video to 9:16 TikTok/Reels, 4:5 Instagram Portrait, 1:1 Square, 16:9 YouTube, 4:3 Classic, or 21:9 Cinema with blurred background, solid pad, or center crop—100% private in your browser.",
+  "h1": "Convert Video Aspect Ratio for TikTok, Reels & YouTube Privately in Your Browser",
+  "subtitle": "Reframe horizontal or vertical footage into 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080), 16:9 (1920×1080), or 21:9 (2560×1080) using 4 studio presets (TikTok 9:16 Blur BG, Instagram 4:5 Crop, Square 1:1 Pad, Cinema 21:9 Letterbox) and live status readouts in ClipSafe (/app/aspect-ratio)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Aspect Ratio tool (/app/aspect-ratio), drop your local video, and pick one of 4 studio presets—TikTok 9:16 Blur BG (1080×1920 blurred backdrop), Instagram 4:5 Crop (1080×1350), Square 1:1 Pad (1080×1080), or Cinema 21:9 Letterbox (2560×1080)—to convert aspect ratios 100% locally in your browser with FFmpeg.wasm and zero uploads.",
+  "sourceFormat": "Any Local Video File in 16:9 Landscape, 9:16 Vertical, 4:3 Classic, or Screen-Recording Dimensions (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Platform-Exact 9:16, 4:5, 1:1, 16:9, 4:3, or 21:9 Video With Blurred Backdrop, Solid Pad, or Center Crop (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Platform-Ready Presets With Live Dimension Readout",
+      "from": "Memorizing social pixel dimensions (1080×1350 vs 1080×1920) and manually typing FFmpeg scale/pad/crop filtergraphs",
+      "to": "4 deeply frozen one-click presets (TikTok 9:16 Blur BG, Instagram 4:5 Crop, Square 1:1 Pad, Cinema 21:9 Letterbox) plus a live status readout showing exact target resolution and fit mode"
+    },
+    {
+      "aspect": "Blurred Backdrop vs. Solid Bars vs. Edge-to-Edge Crop",
+      "from": "Forced black bars or stretched, distorted faces when repurposing horizontal YouTube clips for vertical feeds",
+      "to": "Choose Blurred Video Background (adjustable 6–50px blur), Solid Color Pad, Center Crop, or Stretch Fill per clip with even-pixel H.264/WebM encoding"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Privacy",
+      "from": "Uploading client campaigns, unreleased reels, or personal footage to ad-heavy online video resizers with watermarks",
+      "to": "100% local FFmpeg.wasm conversion inside your browser—zero uploads, zero watermarks, no sign-up required"
+    }
+  ],
+  "pitfalls": [
+    "Use TikTok 9:16 Blur BG when repurposing wide 16:9 interviews or gameplay so the entire horizontal frame remains visible over a smooth 24px blurred backdrop.",
+    "Choose Instagram 4:5 Crop (1080×1350) for feed posts to maximize vertical screen real estate without black bars.",
+    "Use Square 1:1 Pad or Cinema 21:9 Letterbox when preserving every pixel of text overlays or lower-thirds near the frame edges.",
+    "Need non-standard pixel dimensions instead of fixed aspect ratios? Switch to ClipSafe's Fit to Canvas tool (/app/fit-canvas) for arbitrary W×H targets."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into /app/aspect-ratio",
+      "text": "Open ClipSafe's Aspect Ratio Converter (/app/aspect-ratio) and select your local MP4, MOV, WebM, or MKV file. Zero bytes leave your device."
+    },
+    {
+      "name": "Pick a Studio Preset or Target Aspect Ratio",
+      "text": "Click TikTok 9:16 Blur BG, Instagram 4:5 Crop, Square 1:1 Pad, or Cinema 21:9 Letterbox—or choose any of the 6 aspect ratios (16:9, 9:16, 1:1, 4:5, 4:3, 21:9)."
+    },
+    {
+      "name": "Adjust Fit Mode, Blur Strength & Quality",
+      "text": "Confirm the live status readout (e.g., 9:16 Vertical 1080×1920 · Blurred Video BG 24px) and optionally tune blur strength, pad color, or CRF quality."
+    },
+    {
+      "name": "Process Locally & Download Watermark-Free",
+      "text": "Click Process to render via local FFmpeg.wasm and download your platform-ready video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video when changing aspect ratio?",
+      "answer": "No. Aspect Ratio conversion runs 100% inside your browser using local FFmpeg.wasm. Your footage never touches a remote server."
+    },
+    {
+      "question": "How do I turn a 16:9 YouTube video into 9:16 TikTok/Reels without cutting off the sides?",
+      "answer": "Select the TikTok 9:16 Blur BG preset in /app/aspect-ratio. It keeps your full 16:9 frame uncropped in the center and fills the top and bottom with a smooth blurred version of your video."
+    },
+    {
+      "question": "What is the exact resolution of the Instagram 4:5 preset?",
+      "answer": "The Instagram 4:5 Crop preset outputs 1080×1350 pixels—Instagram's recommended vertical feed resolution—cropped cleanly from center."
+    },
+    {
+      "question": "Will my converted video have a watermark?",
+      "answer": "Never. ClipSafe exports clean, watermark-free MP4 or WebM videos with no account or subscription required."
+    }
+  ],
+  "relatedPaths": [
+    "/app/aspect-ratio",
+    "/app/fit-canvas",
+    "/app/pad",
+    "/guides/fit-video-to-canvas-custom-dimensions-browser-private"
+  ]
+}

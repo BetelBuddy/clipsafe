@@ -168,6 +168,15 @@ import {
   type AudioMultibandCompConfig,
   type AudioMultibandCompPresetId,
 } from '@/lib/audioMultibandCompEngine';
+import {
+  AUDIO_DEESSER_PLOSIVE_PRESETS,
+  createBypassAudioDeEsserPlosiveConfig,
+  getAudioDeEsserPlosivePresetById,
+  normalizeAudioDeEsserPlosiveConfig,
+  summarizeAudioDeEsserPlosiveConfig,
+  type AudioDeEsserPlosiveConfig,
+  type AudioDeEsserPlosivePresetId,
+} from '@/lib/audioDeEsserPlosiveEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -201,6 +210,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioMultibandCompConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio De-Esser, Plosive Guard & Sibilance Control config updates. */
+  onAudioDeEsserPlosiveChange?: (
+    config: Readonly<AudioDeEsserPlosiveConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -217,6 +231,7 @@ export function AudioMixerPanel({
   onAudioPitchVarispeedChange,
   onAudioTapeSaturationChange,
   onAudioMultibandCompChange,
+  onAudioDeEsserPlosiveChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -823,6 +838,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioMultibandCompConfig = () => {
     commitAudioMultibandCompConfig(createBypassAudioMultibandCompConfig(), null);
+  };
+
+  const [audioDeEsserPlosiveExpanded, setAudioDeEsserPlosiveExpanded] = useState<boolean>(true);
+  const [audioDeEsserPlosivePresetId, setAudioDeEsserPlosivePresetId] =
+    useState<AudioDeEsserPlosivePresetId | null>(null);
+  const [audioDeEsserPlosiveConfig, setAudioDeEsserPlosiveConfig] = useState<
+    Readonly<AudioDeEsserPlosiveConfig>
+  >(() => createBypassAudioDeEsserPlosiveConfig());
+
+  const audioDeEsserPlosiveSummary = useMemo(
+    () => summarizeAudioDeEsserPlosiveConfig(audioDeEsserPlosiveConfig),
+    [audioDeEsserPlosiveConfig],
+  );
+
+  const commitAudioDeEsserPlosiveConfig = (
+    nextConfig: Partial<AudioDeEsserPlosiveConfig>,
+    nextPresetId: AudioDeEsserPlosivePresetId | null,
+  ) => {
+    const normalized = normalizeAudioDeEsserPlosiveConfig(nextConfig);
+    setAudioDeEsserPlosivePresetId(nextPresetId);
+    setAudioDeEsserPlosiveConfig(normalized);
+    onAudioDeEsserPlosiveChange?.(normalized, summarizeAudioDeEsserPlosiveConfig(normalized));
+  };
+
+  const handleSelectAudioDeEsserPlosivePreset = (presetId: AudioDeEsserPlosivePresetId) => {
+    const preset = getAudioDeEsserPlosivePresetById(presetId);
+    commitAudioDeEsserPlosiveConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioDeEsserPlosiveConfig = (
+    patch: Partial<AudioDeEsserPlosiveConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioDeEsserPlosiveConfig.mix <= 0
+          ? 100
+          : audioDeEsserPlosiveConfig.mix;
+    const nextMaxReductionDb =
+      patch.maxReductionDb !== undefined
+        ? patch.maxReductionDb
+        : audioDeEsserPlosiveConfig.maxReductionDb <= 0
+          ? 9
+          : audioDeEsserPlosiveConfig.maxReductionDb;
+    const nextPlosiveEnabled =
+      patch.plosiveGuardEnabled !== undefined
+        ? patch.plosiveGuardEnabled
+        : patch.plosiveCutoffHz !== undefined
+          ? true
+          : audioDeEsserPlosiveConfig.plosiveGuardEnabled;
+    const nextPlosiveClampDb =
+      patch.plosiveClampDb !== undefined
+        ? patch.plosiveClampDb
+        : nextPlosiveEnabled && audioDeEsserPlosiveConfig.plosiveClampDb <= 0
+          ? 12
+          : audioDeEsserPlosiveConfig.plosiveClampDb;
+    commitAudioDeEsserPlosiveConfig(
+      {
+        ...audioDeEsserPlosiveConfig,
+        ...patch,
+        maxReductionDb: nextMaxReductionDb,
+        plosiveGuardEnabled: nextPlosiveEnabled,
+        plosiveClampDb: nextPlosiveClampDb,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDeEsserPlosiveConfig = () => {
+    commitAudioDeEsserPlosiveConfig(createBypassAudioDeEsserPlosiveConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -3891,6 +3978,188 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioMultibandCompSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      {/* Pro-NLE Phase 63: Audio De-Esser, Plosive Guard & Sibilance Control (100% Astryx UI) */}
+      <VStack
+        as="section"
+        gap={1.5}
+        data-testid="audio-deesser-plosive-panel"
+        aria-label="Audio De-Esser, Plosive Guard and Sibilance Control"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-deesser-plosive-collapse-toggle"
+            aria-expanded={audioDeEsserPlosiveExpanded}
+            onClick={() => setAudioDeEsserPlosiveExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {audioDeEsserPlosiveExpanded ? '▾' : '▸'} De-Esser, Plosive Guard &amp; Sibilance Control
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-deesser-plosive-reset"
+            aria-label="Bypass Audio De-Esser and Plosive Guard"
+            onClick={handleResetAudioDeEsserPlosiveConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDeEsserPlosiveExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio De-Esser and Plosive Guard presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DEESSER_PLOSIVE_PRESETS.map((preset) => {
+                const active = audioDeEsserPlosivePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-deesser-plosive-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioDeEsserPlosivePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Sibilance Freq (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDeEsserPlosiveConfig.centerFreqHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sibilance Freq (Hz)"
+                  data-testid="audio-deesser-plosive-freq-slider"
+                  min={3000}
+                  max={11000}
+                  step={100}
+                  value={Math.round(audioDeEsserPlosiveConfig.centerFreqHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioDeEsserPlosiveConfig({
+                      centerFreqHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioDeEsserPlosiveConfig.thresholdDb.toFixed(0)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="De-Esser Threshold (dB)"
+                  data-testid="audio-deesser-plosive-threshold-slider"
+                  min={-48}
+                  max={-6}
+                  step={1}
+                  value={Math.round(audioDeEsserPlosiveConfig.thresholdDb)}
+                  onChange={(e) =>
+                    handleUpdateAudioDeEsserPlosiveConfig({
+                      thresholdDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Plosive Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDeEsserPlosiveConfig.plosiveCutoffHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Plosive Cutoff (Hz)"
+                  data-testid="audio-deesser-plosive-cutoff-slider"
+                  min={50}
+                  max={220}
+                  step={5}
+                  value={Math.round(audioDeEsserPlosiveConfig.plosiveCutoffHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioDeEsserPlosiveConfig({
+                      plosiveCutoffHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDeEsserPlosiveConfig.mix)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="De-Esser Mix (%)"
+                  data-testid="audio-deesser-plosive-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioDeEsserPlosiveConfig.mix)}
+                  onChange={(e) =>
+                    handleUpdateAudioDeEsserPlosiveConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-deesser-plosive-status"
+              className="text-3xs font-mono"
+            >
+              {audioDeEsserPlosiveSummary}
             </Text>
           </VStack>
         )}

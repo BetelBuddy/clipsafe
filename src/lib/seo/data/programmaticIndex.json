@@ -4090,5 +4090,49 @@
     "subtitle": "Remove curved barrel distortion from GoPro, DJI, Insta360, and wide-angle smartphone videos—or relax telephoto pincushion bow—using 4 calibrated k1/k2 studio presets (GoPro Wide Defish, Subtle Wide-Angle Fix, Telephoto Pincushion Fix, Drone Horizon Straighten) in ClipSafe (/app/lens-correction) with zero uploads.",
     "sourceFormat": "Wide-Angle Action Camera, GoPro, Drone, Dashcam, Smartphone Ultra-Wide, or Telephoto Video With Barrel or Pincushion Distortion (MP4, MOV, WebM, or MKV)",
     "targetFormat": "Rectilinear Straightened Video With Flat Horizons and Natural Verticals (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/de-ess-harsh-sibilance-vocals-browser-private",
+    "routeType": "guides",
+    "slug": "de-ess-harsh-sibilance-vocals-browser-private",
+    "title": "De-Ess Harsh Vocal Sibilance Online Privately (No Upload) | ClipSafe",
+    "description": "Tame piercing 'S', 'SH', and 'T' vocal sibilance in dialogue, voiceovers, and podcasts using ClipSafe's split-band & wideband De-Esser with air-shelf recovery—100% private in your browser with zero uploads.",
+    "h1": "De-Ess Harsh Vocal Sibilance Privately in Your Browser (No Upload)",
+    "subtitle": "Eliminate piercing 5–9 kHz vocal sibilance without dulling dialogue clarity using ClipSafe's split-band & wideband Audio De-Esser, Plosive Guard & Sibilance Control engine with 4 studio presets (Broadcast Voice, Podcast Close-Mic, Harsh Sibilance, Subtle Air Polish) and live Bypass A/B—100% offline.",
+    "sourceFormat": "Dialogue, Voiceover, YouTube Commentary, Podcast, or Interview Video/Audio With Harsh 'S'/'SH'/'T' Sibilance (MP4, MOV, WAV, MP3, M4A, or WebM)",
+    "targetFormat": "Smooth, Broadcast-Ready Vocal Audio With Tamed Sibilance and Restored Top-End Air (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/remove-podcast-plosives-mic-pops-offline-browser",
+    "routeType": "guides",
+    "slug": "remove-podcast-plosives-mic-pops-offline-browser",
+    "title": "Remove Podcast Plosives & Mic Pops Offline in Browser (No Upload) | ClipSafe",
+    "description": "Eliminate low-end 'P', 'B', and 'T' microphone pops and sub-bass rumble from podcasts, interviews, and close-mic recordings using ClipSafe's dynamic Plosive Guard—100% offline with zero uploads.",
+    "h1": "Remove Podcast Plosives & Microphone Pops Offline in Your Browser",
+    "subtitle": "Clamp sub-bass 'P' and 'B' air-blast thumps without thinning vocal chest warmth using ClipSafe's dynamic Plosive Guard (50–220 Hz cutoff, transient pop clamp, soft safety ceiling) and Podcast Close-Mic preset—100% local in your browser with zero uploads.",
+    "sourceFormat": "Close-Mic Podcast, Interview, Livestream, or Voiceover Recording With 'P'/'B' Plosive Thumps and Sub-Bass Rumble (WAV, MP3, M4A, MP4, or MOV)",
+    "targetFormat": "Clean, Pop-Free Broadcast Dialogue With Intact Vocal Warmth and Safe Peak Ceiling (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/convert-video-aspect-ratio-tiktok-reels-browser-private",
+    "routeType": "guides",
+    "slug": "convert-video-aspect-ratio-tiktok-reels-browser-private",
+    "title": "Convert Video Aspect Ratio for TikTok, Reels & YouTube (No Upload) | ClipSafe",
+    "description": "Convert any video to 9:16 TikTok/Reels, 4:5 Instagram Portrait, 1:1 Square, 16:9 YouTube, 4:3 Classic, or 21:9 Cinema with blurred background, solid pad, or center crop—100% private in your browser.",
+    "h1": "Convert Video Aspect Ratio for TikTok, Reels & YouTube Privately in Your Browser",
+    "subtitle": "Reframe horizontal or vertical footage into 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080), 16:9 (1920×1080), or 21:9 (2560×1080) using 4 studio presets (TikTok 9:16 Blur BG, Instagram 4:5 Crop, Square 1:1 Pad, Cinema 21:9 Letterbox) and live status readouts in ClipSafe (/app/aspect-ratio)—zero uploads.",
+    "sourceFormat": "Any Local Video File in 16:9 Landscape, 9:16 Vertical, 4:3 Classic, or Screen-Recording Dimensions (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Platform-Exact 9:16, 4:5, 1:1, 16:9, 4:3, or 21:9 Video With Blurred Backdrop, Solid Pad, or Center Crop (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-step-print-stop-motion-strobe-video-no-upload",
+    "routeType": "guides",
+    "slug": "add-step-print-stop-motion-strobe-video-no-upload",
+    "title": "Add Step-Print Stop-Motion & Strobe Video Effect Online (No Upload) | ClipSafe",
+    "description": "Create Wong Kar-wai step-printing, posterize-time stop-motion, and music-video strobe frame stutter effects locally in your browser with FFmpeg.wasm—100% private with zero uploads.",
+    "h1": "Add Step-Print Stop-Motion & Posterize-Time Strobe Effect in Your Browser",
+    "subtitle": "Drop intermediate frames and hold remaining frames for authentic cinema step-printing, stop-motion stutter, or condensed fast-cut strobe using 4 studio presets (Subtle Cinema 3f, Stop Motion 6f, Heavy Strobe 10f, Hyper Cut 4f Fast) in ClipSafe (/app/step-print)—100% offline with zero uploads.",
+    "sourceFormat": "Standard 24fps, 30fps, or 60fps Video Clip, Music Video Footage, B-Roll, or Animation (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Stylized Step-Printed Cinema, Stop-Motion, or Posterize-Time Strobe Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
   }
 ]

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/de-ess-harsh-sibilance-vocals-browser-private",
+  "routeType": "guides",
+  "slug": "de-ess-harsh-sibilance-vocals-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open De-Esser & Plosive Guard in Studio Editor",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Launch Standalone De-Esser Tool",
+  "title": "De-Ess Harsh Vocal Sibilance Online Privately (No Upload) | ClipSafe",
+  "description": "Tame piercing 'S', 'SH', and 'T' vocal sibilance in dialogue, voiceovers, and podcasts using ClipSafe's split-band & wideband De-Esser with air-shelf recovery—100% private in your browser with zero uploads.",
+  "h1": "De-Ess Harsh Vocal Sibilance Privately in Your Browser (No Upload)",
+  "subtitle": "Eliminate piercing 5–9 kHz vocal sibilance without dulling dialogue clarity using ClipSafe's split-band & wideband Audio De-Esser, Plosive Guard & Sibilance Control engine with 4 studio presets (Broadcast Voice, Podcast Close-Mic, Harsh Sibilance, Subtle Air Polish) and live Bypass A/B—100% offline.",
+  "directAnswer": "Open your dialogue or podcast clip in ClipSafe's Studio Editor (/editor), expand the De-Esser, Plosive Guard & Sibilance Control section inside the lazy Audio Mixer panel, and select Broadcast Voice or Harsh Sibilance to run split-band or wideband dynamic sibilance attenuation with air-shelf recovery—or launch standalone /app/de-esser—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Dialogue, Voiceover, YouTube Commentary, Podcast, or Interview Video/Audio With Harsh 'S'/'SH'/'T' Sibilance (MP4, MOV, WAV, MP3, M4A, or WebM)",
+  "targetFormat": "Smooth, Broadcast-Ready Vocal Audio With Tamed Sibilance and Restored Top-End Air (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Split-Band Dynamic De-Essing vs. Static Treble Cut",
+      "from": "Static high-shelf EQ cuts that permanently muffle consonants and make voices sound dull throughout the entire recording",
+      "to": "Split-band RBJ bandpass sidechain detection that dynamically attenuates only the piercing 3–11 kHz sibilant burst and restores natural sheen via an air-shelf recovery filter"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets + Continuous Controls",
+      "from": "Installing heavy DAW plugins or dialing confusing compressor sidechain matrices just to clean a voiceover",
+      "to": "4 one-click studio presets (Broadcast Voice, Podcast Close-Mic, Harsh Sibilance, Subtle Air Polish) with live Sibilance Freq (Hz), Threshold (dB), Plosive Cutoff (Hz), and Mix (%) sliders plus instant Bypass A/B"
+    },
+    {
+      "aspect": "100% Browser-Private Zero-Upload DSP",
+      "from": "Uploading unreleased podcasts, client voiceovers, or confidential interviews to cloud audio enhancers",
+      "to": "100% local Float32Array DSP & FFmpeg.wasm processing inside your browser with zero uploads, no account required, and offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Avoid over-reducing sibilance beyond 9–12 dB; excessive attenuation introduces an unnatural lisp—use the Mix (%) slider and Bypass button to A/B check natural articulation.",
+    "Match Sibilance Freq (Hz) to the speaker's voice: lower voices often peak around 5.5–6.8 kHz, while brighter condenser mics and higher voices peak around 7.2–8.5 kHz.",
+    "Use Split-Band presets (Broadcast Voice, Podcast Close-Mic, Subtle Air Polish) to keep vocal midrange intact, and reserve Wideband (Harsh Sibilance) for severely bright recordings.",
+    "Pair de-essing with ClipSafe's Plosive Guard or standalone /app/de-esser for fast single-file vocal cleanup."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Vocal Video or Audio Locally in /editor or /app/de-esser",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local dialogue, podcast, or video file onto the timeline—or launch /app/de-esser for single-file cleanup. Zero bytes leave your device."
+    },
+    {
+      "name": "Expand De-Esser, Plosive Guard & Sibilance Control in Audio Mixer",
+      "text": "Open the lazy Audio Mixer panel in /editor and expand the collapsible De-Esser, Plosive Guard & Sibilance Control section."
+    },
+    {
+      "name": "Choose a Studio Preset & Fine-Tune Sibilance Frequency",
+      "text": "Click Broadcast Voice, Podcast Close-Mic, Harsh Sibilance, or Subtle Air Polish, then dial Sibilance Freq (Hz), Threshold (dB), and Mix (%) until 'S' consonants sound smooth."
+    },
+    {
+      "name": "A/B Check With Bypass & Export Clean Audio or Video",
+      "text": "Toggle Bypass to confirm sibilance is tamed without lisping, then export locally with zero watermarks and soft-ceiling peak safety."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my voiceover or podcast to de-ess it?",
+      "answer": "No. Both the Studio Editor Audio De-Esser & Plosive Guard engine and standalone /app/de-esser run 100% locally in your browser. Your audio and video files never leave your device."
+    },
+    {
+      "question": "What is the difference between split-band and wideband de-essing?",
+      "answer": "Split-band de-essing isolates and ducks only the targeted 3–11 kHz sibilant frequency band while leaving vocal warmth untouched. Wideband de-essing briefly dips the full signal during severe sibilant spikes."
+    },
+    {
+      "question": "Will de-essing make my voice sound muffled or dull?",
+      "answer": "Not when tuned properly. ClipSafe's engine includes an air-shelf recovery filter above 10.5 kHz and a parallel Mix (%) control so vocals retain crisp sheen without harshness."
+    },
+    {
+      "question": "Can I remove microphone P/B plosives at the same time?",
+      "answer": "Yes. The same De-Esser, Plosive Guard & Sibilance Control panel includes a sub-bass plosive detector and transient clamp (50–220 Hz) to tame close-mic pops in one pass."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/noise-gate",
+    "/guides/remove-podcast-plosives-mic-pops-offline-browser"
+  ]
+}

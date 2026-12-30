@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 584 static SEO/AEO routes (203 tools across 15 categories + 372 local workflow guides)
+Prerendered Coverage: 588 static SEO/AEO routes (203 tools across 15 categories + 376 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1622,6 +1622,22 @@ Open ClipSafe's standalone Fit to Canvas tool (/app/fit-canvas), drop your local
 ### Fix GoPro Fisheye & Wide-Angle Lens Distortion Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/fix-gopro-fisheye-lens-distortion-video-no-upload
 Open ClipSafe's standalone Lens Correction tool (/app/lens-correction), drop your local GoPro, drone, or wide-angle video, select GoPro Wide Defish (-0.24 k1), Drone Horizon Straighten (-0.18 k1), Subtle Wide-Angle Fix (-0.12 k1), or Telephoto Pincushion Fix (+0.16 k1), verify the live k1/k2/center readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### De-Ess Harsh Vocal Sibilance Privately in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/de-ess-harsh-sibilance-vocals-browser-private
+Open your dialogue or podcast clip in ClipSafe's Studio Editor (/editor), expand the De-Esser, Plosive Guard & Sibilance Control section inside the lazy Audio Mixer panel, and select Broadcast Voice or Harsh Sibilance to run split-band or wideband dynamic sibilance attenuation with air-shelf recovery—or launch standalone /app/de-esser—100% locally in your browser with zero uploads.
+
+### Remove Podcast Plosives & Microphone Pops Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-podcast-plosives-mic-pops-offline-browser
+Load your podcast or interview in ClipSafe's Studio Editor (/editor), expand De-Esser, Plosive Guard & Sibilance Control in the lazy Audio Mixer panel, and select Podcast Close-Mic (130 Hz cutoff, -21 dB threshold, 16 dB transient clamp) to dynamically attenuate sub-bass microphone pops while preserving natural vocal warmth—100% offline with zero uploads.
+
+### Convert Video Aspect Ratio for TikTok, Reels & YouTube Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-video-aspect-ratio-tiktok-reels-browser-private
+Open ClipSafe's Aspect Ratio tool (/app/aspect-ratio), drop your local video, and pick one of 4 studio presets—TikTok 9:16 Blur BG (1080×1920 blurred backdrop), Instagram 4:5 Crop (1080×1350), Square 1:1 Pad (1080×1080), or Cinema 21:9 Letterbox (2560×1080)—to convert aspect ratios 100% locally in your browser with FFmpeg.wasm and zero uploads.
+
+### Add Step-Print Stop-Motion & Posterize-Time Strobe Effect in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-step-print-stop-motion-strobe-video-no-upload
+Open ClipSafe's Step Printing / Strobe tool (/app/step-print), drop your local video, and pick one of 4 studio presets—Subtle Cinema (3f), Stop Motion (6f), Heavy Strobe (10f), or Hyper Cut (4f Fast)—to apply authentic FFmpeg framestep & posterize-time stutter 100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

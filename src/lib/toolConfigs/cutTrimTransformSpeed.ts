@@ -82,6 +82,38 @@ const LENS_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>
   ['neutral', 'Neutral Geometry'],
 ]);
 
+const ASPECT_RATIO_DIM_MAP: ReadonlyMap<string, readonly [number, number]> = new Map<
+  string,
+  readonly [number, number]
+>([
+  ['16:9', [1920, 1080]],
+  ['9:16', [1080, 1920]],
+  ['1:1', [1080, 1080]],
+  ['4:5', [1080, 1350]],
+  ['4:3', [1440, 1080]],
+  ['21:9', [2560, 1080]],
+]);
+
+const ASPECT_RATIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['16:9', '16:9 Widescreen (1920×1080)'],
+  ['9:16', '9:16 Vertical (1080×1920)'],
+  ['1:1', '1:1 Square (1080×1080)'],
+  ['4:5', '4:5 Portrait (1080×1350)'],
+  ['4:3', '4:3 Classic (1440×1080)'],
+  ['21:9', '21:9 Ultrawide (2560×1080)'],
+]);
+
+const STEP_PRINT_STYLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Subtle Cinema'],
+  ['stop-motion', 'Stop Motion'],
+  ['strobe', 'Heavy Strobe'],
+]);
+
+const STEP_PRINT_TIMING_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['hold', 'Hold Duration'],
+  ['fast', 'Condensed Fast-Cut'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -592,23 +624,49 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'TikTok 9:16 Blur BG', values: { ratio: '9:16', fitMode: 'blur-pad', blurStrength: 24 } },
-      { label: 'Instagram 4:5 Crop', values: { ratio: '4:5', fitMode: 'crop' } },
-      { label: 'Square 1:1 Pad', values: { ratio: '1:1', fitMode: 'pad', color: '#000000' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok 9:16 Blur BG',
+        description: 'Converts to 1080×1920 vertical frame with smooth 24px blurred video backdrop',
+        values: { ratio: '9:16', fitMode: 'blur-pad', blurStrength: 24 },
+      },
+      {
+        label: 'Instagram 4:5 Crop',
+        description: 'Center-crops to 1080×1350 portrait feed dimensions with zero borders',
+        values: { ratio: '4:5', fitMode: 'crop' },
+      },
+      {
+        label: 'Square 1:1 Pad',
+        description: 'Fits into 1080×1080 square canvas with matte black letterbox/pillarbox bars',
+        values: { ratio: '1:1', fitMode: 'pad', color: '#000000' },
+      },
+      {
+        label: 'Cinema 21:9 Letterbox',
+        description: 'Ultrawide 2560×1080 cinematic canvas with solid black framing',
+        values: { ratio: '21:9', fitMode: 'pad', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const ratio = sanitizeOption(p.ratio, ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9'] as const, '16:9');
+      const ratioLabel = ASPECT_RATIO_LABELS.get(ratio) ?? '16:9 Widescreen (1920×1080)';
+      const modeKey = sanitizeOption(p.fitMode, ['pad', 'blur-pad', 'crop', 'stretch'] as const, 'pad');
+      const modeLabel = FIT_CANVAS_MODE_LABELS.get(modeKey) ?? 'Solid Pad';
+      if (modeKey === 'blur-pad') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Aspect Ratio · ${ratioLabel} · ${modeLabel} (${blur}px)`;
+      }
+      if (modeKey === 'pad') {
+        const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+          .toLowerCase()
+          .replace(/^0x/, '#');
+        return `Aspect Ratio · ${ratioLabel} · ${modeLabel} (${colorHex})`;
+      }
+      return `Aspect Ratio · ${ratioLabel} · ${modeLabel}`;
+    },
     buildArgs: (p, ext) => {
-      const dimMap: Record<string, [number, number]> = {
-        '16:9': [1920, 1080],
-        '9:16': [1080, 1920],
-        '1:1': [1080, 1080],
-        '4:5': [1080, 1350],
-        '4:3': [1440, 1080],
-        '21:9': [2560, 1080],
-      };
       const ratio = sanitizeOption(p.ratio, ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9'] as const, '16:9');
       const fitMode = sanitizeOption(p.fitMode, ['pad', 'blur-pad', 'crop', 'stretch'] as const, 'pad');
-      const [w, h] = dimMap[ratio];
+      const [w, h] = ASPECT_RATIO_DIM_MAP.get(ratio) ?? [1920, 1080];
       if (fitMode === 'blur-pad') {
         const fc = buildBlurPadFilter(w, h, clampNum(p.blurStrength, 24, 6, 50, 0));
         return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'aspect' });
@@ -1025,11 +1083,36 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Cinema', values: { step: 3, preserveDuration: true } },
-      { label: 'Stop Motion', values: { step: 6, preserveDuration: true } },
-      { label: 'Heavy Strobe', values: { step: 10, preserveDuration: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Cinema (3f)',
+        description: 'Keeps every 3rd frame while holding original runtime for dreamy step-printed motion',
+        values: { step: 3, preserveDuration: true },
+      },
+      {
+        label: 'Stop Motion (6f)',
+        description: 'Classic posterize-time stop-motion stutter keeping every 6th frame',
+        values: { step: 6, preserveDuration: true },
+      },
+      {
+        label: 'Heavy Strobe (10f)',
+        description: 'Bold 10-frame strobe cadence for music videos and stylized transitions',
+        values: { step: 10, preserveDuration: true },
+      },
+      {
+        label: 'Hyper Cut (4f Fast)',
+        description: 'Drops 3 of every 4 frames without holding duration for punchy 4× jump-cut speed',
+        values: { step: 4, preserveDuration: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const step = Math.round(clampNum(p.step, 4, 2, 16, 0));
+      const styleKey = step <= 4 ? 'subtle' : step <= 8 ? 'stop-motion' : 'strobe';
+      const styleLabel = STEP_PRINT_STYLE_LABELS.get(styleKey) ?? 'Stop Motion';
+      const timingKey = p.preserveDuration === false ? 'fast' : 'hold';
+      const timingLabel = STEP_PRINT_TIMING_LABELS.get(timingKey) ?? 'Hold Duration';
+      return `Step Print · Every ${step} Frames · ${styleLabel} · ${timingLabel}`;
+    },
     buildArgs: (p, ext) => {
       const step = Math.round(clampNum(p.step, 4, 2, 16, 0));
       const base = p.preserveDuration
