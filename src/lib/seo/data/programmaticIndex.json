@@ -4046,5 +4046,49 @@
     "subtitle": "Fit vertical, square, or widescreen footage into exact 1080p, 9:16 Reels/Shorts, 1:1 square, or 4K canvases without losing a single pixel using 4 studio presets (1080p Letterbox, Vertical Blur 9:16, Square Feed White, 4K Cinema Pillar) in ClipSafe (/app/pad)—zero uploads.",
     "sourceFormat": "Any Local Video With a Mismatched Aspect Ratio (Landscape 16:9 Clips for 9:16 Reels/Shorts, Vertical Phone Videos for 16:9 YouTube, or 4:3 Footage for 1:1 Feeds)",
     "targetFormat": "Exact-Dimension Letterboxed, Pillarboxed, or Blurred-Backdrop Video With Original Aspect Ratio Preserved (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/deinterlace-1080i-video-remove-combing-browser-private",
+    "routeType": "guides",
+    "slug": "deinterlace-1080i-video-remove-combing-browser-private",
+    "title": "De-Interlace 1080i Video & Remove Combing Online (No Upload) | ClipSafe",
+    "description": "Remove jagged horizontal combing lines from 1080i broadcast, DV, MiniDV, and VHS camcorder footage with ClipSafe's edge-aware YADIF de-interlacing engine—100% private in your browser with zero uploads.",
+    "h1": "De-Interlace 1080i Video & Remove Combing Artifacts in Your Browser (No Upload)",
+    "subtitle": "Convert interlaced Top-Field-First (1080i/576i) and Bottom-Field-First (DV/VHS) recordings into crisp progressive frames using edge-directed YADIF interpolation, 4 studio presets (1080i De-Interlace, LED 60Hz Deflicker, Action Pan Deskew, VHS Camcorder Restore), and live A/B Bypass—100% offline in ClipSafe.",
+    "sourceFormat": "Interlaced Broadcast, Camcorder, DVD, or VHS Capture Footage With Horizontal Combing Artifacts (1080i, 576i, 480i, AVCHD, MPEG-2, MP4, or MOV)",
+    "targetFormat": "Clean Progressive De-Interlaced Video Without Sawtooth Motion Combing (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/remove-led-video-flicker-banding-offline-browser",
+    "routeType": "guides",
+    "slug": "remove-led-video-flicker-banding-offline-browser",
+    "title": "Remove LED Video Flicker & Banding Offline in Browser (No Upload) | ClipSafe",
+    "description": "Eliminate rolling 50/60Hz LED, fluorescent, and PWM screen flicker banding from indoor videos and slow-motion clips—100% locally in your browser with zero uploads.",
+    "h1": "Remove LED Video Flicker & Horizontal Banding Offline in Your Browser",
+    "subtitle": "Neutralize periodic 50/60Hz mains scanline brightness waves and straighten fast-pan CMOS rolling-shutter skew using ClipSafe's Studio Editor De-Interlace, Deflicker & Deskew engine or standalone /app/flicker-remove—100% private with zero uploads.",
+    "sourceFormat": "Indoor Video, Interview, Real-Estate Walkthrough, or Slow-Motion Clip With 50/60Hz LED or Fluorescent Flicker Banding (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Smooth, Banding-Free Video With Consistent Exposure Across Scanlines and Frames (100% Offline, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/fit-video-to-canvas-custom-dimensions-browser-private",
+    "routeType": "guides",
+    "slug": "fit-video-to-canvas-custom-dimensions-browser-private",
+    "title": "Fit Video to Custom Canvas Dimensions Online (No Upload) | ClipSafe",
+    "description": "Scale, pad, blur-fill, or center-crop any MP4, MOV, WebM, or MKV video to exact custom pixel dimensions (1080p, 9:16 Reels, 1:1 Square, or 4K) locally in your browser with zero uploads.",
+    "h1": "Fit Any Video to Custom Canvas Dimensions Privately in Your Browser",
+    "subtitle": "Deliver exact pixel dimensions for YouTube 1080p, TikTok/Reels 9:16 with blurred video backdrop, Instagram 1:1 square crop, or 4K cinema canvases using 4 studio presets and live dimension readouts in ClipSafe (/app/fit-canvas)—100% offline with zero uploads.",
+    "sourceFormat": "Any Local Video With Non-Standard, Portrait, Landscape, or Screen-Recording Dimensions (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Exact Custom-Canvas Video (Solid Pad, Blurred Video Backdrop, Center Crop, or Stretch Fill, 100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-gopro-fisheye-lens-distortion-video-no-upload",
+    "routeType": "guides",
+    "slug": "fix-gopro-fisheye-lens-distortion-video-no-upload",
+    "title": "Fix GoPro Fisheye & Wide-Angle Lens Distortion Online (No Upload) | ClipSafe",
+    "description": "Straighten curved horizons, GoPro/action-cam barrel fisheye, drone wide-angle warp, and telephoto pincushion distortion locally in your browser with zero uploads.",
+    "h1": "Fix GoPro Fisheye & Wide-Angle Lens Distortion Privately in Your Browser",
+    "subtitle": "Remove curved barrel distortion from GoPro, DJI, Insta360, and wide-angle smartphone videos—or relax telephoto pincushion bow—using 4 calibrated k1/k2 studio presets (GoPro Wide Defish, Subtle Wide-Angle Fix, Telephoto Pincushion Fix, Drone Horizon Straighten) in ClipSafe (/app/lens-correction) with zero uploads.",
+    "sourceFormat": "Wide-Angle Action Camera, GoPro, Drone, Dashcam, Smartphone Ultra-Wide, or Telephoto Video With Barrel or Pincushion Distortion (MP4, MOV, WebM, or MKV)",
+    "targetFormat": "Rectilinear Straightened Video With Flat Horizons and Natural Verticals (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
   }
 ]

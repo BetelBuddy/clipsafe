@@ -69,6 +69,19 @@ const PAD_BG_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>(
   ['blur', 'Blurred Video BG'],
 ]);
 
+const FIT_CANVAS_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['pad', 'Solid Pad'],
+  ['blur-pad', 'Blurred Video BG'],
+  ['crop', 'Center Crop'],
+  ['stretch', 'Stretch Fill'],
+]);
+
+const LENS_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['barrel', 'Barrel Defish'],
+  ['pincushion', 'Pincushion Fix'],
+  ['neutral', 'Neutral Geometry'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -677,11 +690,45 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'YouTube 1080p', values: { width: 1920, height: 1080, fitMode: 'pad' } },
-      { label: 'TikTok / Reels Blur', values: { width: 1080, height: 1920, fitMode: 'blur-pad', blurStrength: 24 } },
-      { label: 'Instagram Square', values: { width: 1080, height: 1080, fitMode: 'crop' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube 1080p Pad',
+        description: 'Fits any aspect ratio into a 1920×1080 canvas with matte black letterbox bars',
+        values: { width: 1920, height: 1080, fitMode: 'pad', color: '#000000' },
+      },
+      {
+        label: 'TikTok / Reels 9:16 Blur',
+        description: '1080×1920 vertical canvas with smooth 24px blurred video background fill',
+        values: { width: 1080, height: 1920, fitMode: 'blur-pad', blurStrength: 24 },
+      },
+      {
+        label: 'Instagram Square Crop',
+        description: '1080×1080 square frame center-cropped to fill edge-to-edge without bars',
+        values: { width: 1080, height: 1080, fitMode: 'crop' },
+      },
+      {
+        label: '4K Cinema Canvas (3840×2160)',
+        description: 'Ultra-HD 3840×2160 mastering frame with solid black pillarbox/letterbox padding',
+        values: { width: 3840, height: 2160, fitMode: 'pad', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const w = ensureEven(clampNum(p.width, 1920, 128, 3840, 0), 128);
+      const h = ensureEven(clampNum(p.height, 1080, 128, 2160, 0), 128);
+      const modeKey = String(p.fitMode ?? 'pad');
+      const modeLabel = FIT_CANVAS_MODE_LABELS.get(modeKey) ?? 'Solid Pad';
+      if (modeKey === 'blur-pad') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Fit to Canvas · ${w}×${h} · ${modeLabel} (${blur}px)`;
+      }
+      if (modeKey === 'pad') {
+        const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+          .toLowerCase()
+          .replace(/^0x/, '#');
+        return `Fit to Canvas · ${w}×${h} · ${modeLabel} (${colorHex})`;
+      }
+      return `Fit to Canvas · ${w}×${h} · ${modeLabel}`;
+    },
     buildArgs: (p, ext) => {
       const w = ensureEven(clampNum(p.width, 1920, 128, 3840, 0), 128);
       const h = ensureEven(clampNum(p.height, 1080, 128, 2160, 0), 128);
@@ -707,11 +754,39 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'GoPro Wide Fix', values: { k1: -0.24, k2: -0.04, cx: 0.5, cy: 0.5 } },
-      { label: 'Subtle Defish', values: { k1: -0.12, k2: -0.02, cx: 0.5, cy: 0.5 } },
-      { label: 'Pincushion Fix', values: { k1: 0.16, k2: 0.02, cx: 0.5, cy: 0.5 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'GoPro Wide Defish',
+        description: 'Strong negative k1/k2 barrel correction for ultra-wide action-camera footage',
+        values: { k1: -0.24, k2: -0.04, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Subtle Wide-Angle Fix',
+        description: 'Gentle -0.12 barrel straightening for 16–24mm mirrorless and smartphone lenses',
+        values: { k1: -0.12, k2: -0.02, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Telephoto Pincushion Fix',
+        description: 'Positive k1/k2 correction to relax inward-bowed telephoto zoom distortion',
+        values: { k1: 0.16, k2: 0.02, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Drone Horizon Straighten',
+        description: 'Balanced -0.18 aerial wide-lens correction preserving crisp edge detail',
+        values: { k1: -0.18, k2: -0.03, cx: 0.5, cy: 0.5 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const k1 = clampNum(p.k1, -0.2, -0.5, 0.5, 2);
+      const k2 = clampNum(p.k2, -0.05, -0.5, 0.5, 2);
+      const cx = clampNum(p.cx, 0.5, 0.2, 0.8, 2);
+      const cy = clampNum(p.cy, 0.5, 0.2, 0.8, 2);
+      const profileKey = k1 < -0.01 ? 'barrel' : k1 > 0.01 ? 'pincushion' : 'neutral';
+      const profileLabel = LENS_PROFILE_LABELS.get(profileKey) ?? 'Neutral Geometry';
+      const k1Str = k1 > 0 ? `+${k1.toFixed(2)}` : k1.toFixed(2);
+      const k2Str = k2 > 0 ? `+${k2.toFixed(2)}` : k2.toFixed(2);
+      return `Lens Correction · ${profileLabel} · k1 ${k1Str} · k2 ${k2Str} · Center (${cx.toFixed(2)}, ${cy.toFixed(2)})`;
+    },
     buildArgs: (p, ext) => {
       const cx = clampNum(p.cx, 0.5, 0.2, 0.8, 3);
       const cy = clampNum(p.cy, 0.5, 0.2, 0.8, 3);

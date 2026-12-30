@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fix-gopro-fisheye-lens-distortion-video-no-upload",
+  "routeType": "guides",
+  "slug": "fix-gopro-fisheye-lens-distortion-video-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/lens-correction",
+  "ctaLabel": "Open Lens Correction Tool",
+  "secondaryCtaPath": "/app/rolling-shutter-fix",
+  "secondaryCtaLabel": "Launch Rolling-Shutter Fix Tool",
+  "title": "Fix GoPro Fisheye & Wide-Angle Lens Distortion Online (No Upload) | ClipSafe",
+  "description": "Straighten curved horizons, GoPro/action-cam barrel fisheye, drone wide-angle warp, and telephoto pincushion distortion locally in your browser with zero uploads.",
+  "h1": "Fix GoPro Fisheye & Wide-Angle Lens Distortion Privately in Your Browser",
+  "subtitle": "Remove curved barrel distortion from GoPro, DJI, Insta360, and wide-angle smartphone videos—or relax telephoto pincushion bow—using 4 calibrated k1/k2 studio presets (GoPro Wide Defish, Subtle Wide-Angle Fix, Telephoto Pincushion Fix, Drone Horizon Straighten) in ClipSafe (/app/lens-correction) with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Lens Correction tool (/app/lens-correction), drop your local GoPro, drone, or wide-angle video, select GoPro Wide Defish (-0.24 k1), Drone Horizon Straighten (-0.18 k1), Subtle Wide-Angle Fix (-0.12 k1), or Telephoto Pincushion Fix (+0.16 k1), verify the live k1/k2/center readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Wide-Angle Action Camera, GoPro, Drone, Dashcam, Smartphone Ultra-Wide, or Telephoto Video With Barrel or Pincushion Distortion (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Rectilinear Straightened Video With Flat Horizons and Natural Verticals (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Calibrated k1/k2 Radial Distortion Model vs. Heavy Cropping",
+      "from": "Zooming in 30%+ to hide curved edges—destroying resolution while leaving the center horizon bowed",
+      "to": "FFmpeg Brown-Conrady quadratic (k1) and quartic (k2) radial lenscorrection with adjustable optical center (cx, cy) that straightens horizons and vertical architecture across the full frame"
+    },
+    {
+      "aspect": "4 Calibrated Camera Presets + Live Geometry Readout",
+      "from": "Guessing positive vs. negative radial coefficients or opening heavy desktop VFX suites just to defish a drone shot",
+      "to": "4 deeply frozen studio presets (GoPro Wide Defish, Subtle Wide-Angle Fix, Telephoto Pincushion Fix, Drone Horizon Straighten) with a live Barrel/Pincushion profile and k1/k2/center readout"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Browser Privacy",
+      "from": "Uploading multi-gigabyte 4K GoPro or aerial inspection clips to cloud editors",
+      "to": "100% client-side FFmpeg.wasm execution in your browser with zero file uploads, no account required, and full offline PWA capability"
+    }
+  ],
+  "pitfalls": [
+    "Use negative k1 values (-0.12 to -0.24) to straighten outward-bowed barrel/fisheye distortion from GoPro, drone, and ultra-wide action lenses.",
+    "Use positive k1 values (+0.10 to +0.20) to correct inward-pinched pincushion distortion from long telephoto zooms.",
+    "Keep optical center (cx, cy) at (0.50, 0.50) unless your footage was previously asymmetrically cropped off-center.",
+    "Pair Lens Correction (/app/lens-correction) with Rolling-Shutter Fix (/app/rolling-shutter-fix) or Video Stabilize (/app/video-stabilize) when cleaning handheld action-cam or FPV drone footage."
+  ],
+  "howTo": [
+    {
+      "name": "Open Lens Correction (/app/lens-correction) & Drop Your Video",
+      "text": "Launch /app/lens-correction in ClipSafe and load your local GoPro, drone, smartphone, or camera clip. Zero bytes are uploaded."
+    },
+    {
+      "name": "Choose a Calibrated Studio Preset",
+      "text": "Select GoPro Wide Defish, Subtle Wide-Angle Fix, Telephoto Pincushion Fix, or Drone Horizon Straighten to apply proven k1/k2 radial coefficients."
+    },
+    {
+      "name": "Fine-Tune k1, k2 & Optical Center (cx, cy)",
+      "text": "Adjust Quadratic Distortion (k1), Quartic Distortion (k2), and Horizontal/Vertical Center while checking the live Barrel Defish / Pincushion Fix status readout."
+    },
+    {
+      "name": "Export Straightened Rectilinear Video Locally",
+      "text": "Click Process to render locally in your browser via FFmpeg.wasm with even-dimension codec safety and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my GoPro or drone video to remove fisheye distortion?",
+      "answer": "No. ClipSafe's /app/lens-correction tool runs FFmpeg.wasm 100% locally inside your browser. Your original footage never leaves your device."
+    },
+    {
+      "question": "What do the k1 and k2 sliders control in Lens Correction?",
+      "answer": "k1 is the primary quadratic radial distortion coefficient that fixes overall barrel (negative) or pincushion (positive) curvature; k2 is the secondary quartic coefficient that fine-tunes extreme corner curvature."
+    },
+    {
+      "question": "Which preset works best for GoPro Hero or DJI Action ultra-wide footage?",
+      "answer": "Start with GoPro Wide Defish (k1 -0.24, k2 -0.04) for SuperView/Wide modes, or Drone Horizon Straighten (k1 -0.18, k2 -0.03) for aerial DJI wide lenses."
+    },
+    {
+      "question": "Can I also fix shaky footage or rolling-shutter skew offline?",
+      "answer": "Yes. Chain your straightened video into ClipSafe's standalone Rolling-Shutter Fix (/app/rolling-shutter-fix), Video Stabilize (/app/video-stabilize), or the Studio Editor (/editor)."
+    }
+  ],
+  "relatedPaths": [
+    "/app/lens-correction",
+    "/app/rolling-shutter-fix",
+    "/app/video-stabilize",
+    "/editor"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 580 static SEO/AEO routes (203 tools across 15 categories + 368 local workflow guides)
+Prerendered Coverage: 584 static SEO/AEO routes (203 tools across 15 categories + 372 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1606,6 +1606,22 @@ Open ClipSafe's Flip Video tool (/app/flip), drop your local MP4, MOV, WebM, or 
 ### Pad & Letterbox Video to Any Aspect Ratio Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/pad-letterbox-video-aspect-ratio-browser-private
 Open ClipSafe's Pad / Letterbox tool (/app/pad), drop your local MP4, MOV, WebM, or MKV video, select a preset—1080p Letterbox (16:9), Vertical Blur (9:16) with a 24px blurred video backdrop, Square Feed (1:1 White), or 4K Cinema Pillar (3840×2160)—and export locally via FFmpeg.wasm with zero cropping, zero distortion, and zero uploads.
+
+### De-Interlace 1080i Video & Remove Combing Artifacts in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/deinterlace-1080i-video-remove-combing-browser-private
+Open your interlaced video in ClipSafe's Studio Editor (/editor), expand the De-Interlace, Deflicker & Deskew section inside the lazy Video Scopes panel, and select 1080i De-Interlace (TFF) or VHS Camcorder Restore (BFF) to run edge-aware vertical de-interlacing that smooths horizontal combing artifacts while preserving diagonal edges—or use standalone /app/deinterlace—100% locally in your browser with zero uploads.
+
+### Remove LED Video Flicker & Horizontal Banding Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-led-video-flicker-banding-offline-browser
+Load your flickering video into ClipSafe's Studio Editor (/editor), expand De-Interlace, Deflicker & Deskew inside the lazy Video Scopes panel, and select LED 60Hz Deflicker to neutralize horizontal scanline brightness banding toward the smooth local exposure envelope—or use standalone /app/flicker-remove for single-clip temporal deflickering—100% offline in your browser with zero uploads.
+
+### Fit Any Video to Custom Canvas Dimensions Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fit-video-to-canvas-custom-dimensions-browser-private
+Open ClipSafe's standalone Fit to Canvas tool (/app/fit-canvas), drop your local video file, pick one of 4 studio presets (YouTube 1080p Pad, TikTok / Reels 9:16 Blur, Instagram Square Crop, or 4K Cinema Canvas) or enter exact even-pixel width and height (128–3840 px), and export locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Fix GoPro Fisheye & Wide-Angle Lens Distortion Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-gopro-fisheye-lens-distortion-video-no-upload
+Open ClipSafe's standalone Lens Correction tool (/app/lens-correction), drop your local GoPro, drone, or wide-angle video, select GoPro Wide Defish (-0.24 k1), Drone Horizon Straighten (-0.18 k1), Subtle Wide-Angle Fix (-0.12 k1), or Telephoto Pincushion Fix (+0.16 k1), verify the live k1/k2/center readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

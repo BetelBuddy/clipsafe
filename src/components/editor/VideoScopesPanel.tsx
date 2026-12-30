@@ -188,6 +188,15 @@ import {
   type VideoSharpenClarityConfig,
   type VideoSharpenClarityPresetId,
 } from '@/lib/videoSharpenClarityEngine';
+import {
+  VIDEO_DEINTERLACE_DEFLICKER_PRESETS,
+  createBypassVideoDeinterlaceDeflickerConfig,
+  getVideoDeinterlaceDeflickerPresetById,
+  normalizeVideoDeinterlaceDeflickerConfig,
+  summarizeVideoDeinterlaceDeflickerConfig,
+  type VideoDeinterlaceDeflickerConfig,
+  type VideoDeinterlaceDeflickerPresetId,
+} from '@/lib/videoDeinterlaceDeflickerEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -242,6 +251,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Sharpen, Unsharp Mask & Clarity settings change. */
   onVideoSharpenClarityChange?: (
     config: VideoSharpenClarityConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video De-Interlace, Deflicker & Rolling-Shutter Stabilizer settings change. */
+  onVideoDeinterlaceDeflickerChange?: (
+    config: VideoDeinterlaceDeflickerConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -355,6 +369,7 @@ export function VideoScopesPanel({
   onLensDistortionVignetteChange,
   onColorTempSplitToneChange,
   onVideoSharpenClarityChange,
+  onVideoDeinterlaceDeflickerChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -457,6 +472,11 @@ export function VideoScopesPanel({
     useState<VideoSharpenClarityPresetId | null>(null);
   const [videoSharpenClarityConfig, setVideoSharpenClarityConfig] =
     useState<VideoSharpenClarityConfig>(() => createBypassVideoSharpenClarityConfig());
+  const [videoDeinterlaceDeflickerExpanded, setVideoDeinterlaceDeflickerExpanded] = useState(true);
+  const [activeVideoDeinterlaceDeflickerPresetId, setActiveVideoDeinterlaceDeflickerPresetId] =
+    useState<VideoDeinterlaceDeflickerPresetId | null>(null);
+  const [videoDeinterlaceDeflickerConfig, setVideoDeinterlaceDeflickerConfig] =
+    useState<VideoDeinterlaceDeflickerConfig>(() => createBypassVideoDeinterlaceDeflickerConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -530,6 +550,10 @@ export function VideoScopesPanel({
   const videoSharpenClaritySummary = useMemo(
     () => summarizeVideoSharpenClarityConfig(videoSharpenClarityConfig),
     [videoSharpenClarityConfig],
+  );
+  const videoDeinterlaceDeflickerSummary = useMemo(
+    () => summarizeVideoDeinterlaceDeflickerConfig(videoDeinterlaceDeflickerConfig),
+    [videoDeinterlaceDeflickerConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -867,6 +891,30 @@ export function VideoScopesPanel({
 
   const handleResetVideoSharpenClarity = () => {
     commitVideoSharpenClarityConfig(createBypassVideoSharpenClarityConfig(), null);
+  };
+
+  const commitVideoDeinterlaceDeflickerConfig = (
+    nextConfig: Partial<VideoDeinterlaceDeflickerConfig>,
+    presetId: VideoDeinterlaceDeflickerPresetId | null,
+  ) => {
+    const normalized = normalizeVideoDeinterlaceDeflickerConfig(nextConfig);
+    setVideoDeinterlaceDeflickerConfig(normalized);
+    setActiveVideoDeinterlaceDeflickerPresetId(presetId);
+    onVideoDeinterlaceDeflickerChange?.(
+      normalized,
+      summarizeVideoDeinterlaceDeflickerConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoDeinterlaceDeflickerPreset = (
+    presetId: VideoDeinterlaceDeflickerPresetId,
+  ) => {
+    const preset = getVideoDeinterlaceDeflickerPresetById(presetId);
+    commitVideoDeinterlaceDeflickerConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoDeinterlaceDeflicker = () => {
+    commitVideoDeinterlaceDeflickerConfig(createBypassVideoDeinterlaceDeflickerConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -4671,6 +4719,243 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoSharpenClaritySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <VStack
+        gap={1.5}
+        data-testid="video-deinterlace-deflicker-panel"
+        aria-label="De-Interlace, Deflicker and Rolling-Shutter Stabilizer"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-deinterlace-deflicker-collapse-toggle"
+            aria-expanded={videoDeinterlaceDeflickerExpanded}
+            onClick={() => setVideoDeinterlaceDeflickerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoDeinterlaceDeflickerExpanded ? '▾' : '▸'} De-Interlace, Deflicker &amp; Deskew
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="video-deinterlace-deflicker-reset"
+            aria-label="Bypass De-Interlace, Deflicker and Rolling-Shutter Stabilizer"
+            onClick={handleResetVideoDeinterlaceDeflicker}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoDeinterlaceDeflickerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="De-Interlace, Deflicker and Rolling-Shutter Stabilizer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DEINTERLACE_DEFLICKER_PRESETS.map((preset) => {
+                const active = activeVideoDeinterlaceDeflickerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-deinterlace-deflicker-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoDeinterlaceDeflickerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    De-Interlace (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDeinterlaceDeflickerConfig.deinterlaceStrength}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="De-Interlace (%)"
+                  data-testid="video-deinterlace-deflicker-deinterlace-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDeinterlaceDeflickerConfig.deinterlaceStrength}
+                  onChange={(e) => {
+                    const nextDeinterlace = Number(e.target.value);
+                    const nextMix =
+                      videoDeinterlaceDeflickerConfig.mix > 0
+                        ? videoDeinterlaceDeflickerConfig.mix
+                        : 100;
+                    const hasAny =
+                      nextDeinterlace > 0 ||
+                      videoDeinterlaceDeflickerConfig.deflickerStrength > 0 ||
+                      videoDeinterlaceDeflickerConfig.rollingShutterSkew !== 0;
+                    commitVideoDeinterlaceDeflickerConfig(
+                      {
+                        ...videoDeinterlaceDeflickerConfig,
+                        enabled: hasAny,
+                        deinterlaceStrength: nextDeinterlace,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Deflicker (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDeinterlaceDeflickerConfig.deflickerStrength}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Deflicker (%)"
+                  data-testid="video-deinterlace-deflicker-deflicker-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDeinterlaceDeflickerConfig.deflickerStrength}
+                  onChange={(e) => {
+                    const nextDeflicker = Number(e.target.value);
+                    const nextMix =
+                      videoDeinterlaceDeflickerConfig.mix > 0
+                        ? videoDeinterlaceDeflickerConfig.mix
+                        : 100;
+                    const hasAny =
+                      videoDeinterlaceDeflickerConfig.deinterlaceStrength > 0 ||
+                      nextDeflicker > 0 ||
+                      videoDeinterlaceDeflickerConfig.rollingShutterSkew !== 0;
+                    commitVideoDeinterlaceDeflickerConfig(
+                      {
+                        ...videoDeinterlaceDeflickerConfig,
+                        enabled: hasAny,
+                        deflickerStrength: nextDeflicker,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Skew (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDeinterlaceDeflickerConfig.rollingShutterSkew > 0
+                      ? `+${videoDeinterlaceDeflickerConfig.rollingShutterSkew}px`
+                      : `${videoDeinterlaceDeflickerConfig.rollingShutterSkew}px`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Skew (px)"
+                  data-testid="video-deinterlace-deflicker-skew-slider"
+                  min={-40}
+                  max={40}
+                  step={1}
+                  value={videoDeinterlaceDeflickerConfig.rollingShutterSkew}
+                  onChange={(e) => {
+                    const nextSkew = Number(e.target.value);
+                    const nextMix =
+                      videoDeinterlaceDeflickerConfig.mix > 0
+                        ? videoDeinterlaceDeflickerConfig.mix
+                        : 100;
+                    const hasAny =
+                      videoDeinterlaceDeflickerConfig.deinterlaceStrength > 0 ||
+                      videoDeinterlaceDeflickerConfig.deflickerStrength > 0 ||
+                      nextSkew !== 0;
+                    commitVideoDeinterlaceDeflickerConfig(
+                      {
+                        ...videoDeinterlaceDeflickerConfig,
+                        enabled: hasAny,
+                        rollingShutterSkew: nextSkew,
+                        mix: hasAny ? nextMix : 0,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDeinterlaceDeflickerConfig.mix}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="video-deinterlace-deflicker-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDeinterlaceDeflickerConfig.mix}
+                  onChange={(e) => {
+                    const nextMix = Number(e.target.value);
+                    const hasAny =
+                      videoDeinterlaceDeflickerConfig.deinterlaceStrength > 0 ||
+                      videoDeinterlaceDeflickerConfig.deflickerStrength > 0 ||
+                      videoDeinterlaceDeflickerConfig.rollingShutterSkew !== 0;
+                    commitVideoDeinterlaceDeflickerConfig(
+                      {
+                        ...videoDeinterlaceDeflickerConfig,
+                        enabled: hasAny && nextMix > 0,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-deinterlace-deflicker-status"
+              className="text-3xs font-mono"
+            >
+              {videoDeinterlaceDeflickerSummary}
             </Text>
           </VStack>
         )}
