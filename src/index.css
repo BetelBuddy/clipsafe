@@ -1,4 +1,14 @@
-@tailwind base;
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
+
+@layer tw-preflight {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -114,6 +124,10 @@
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/15 selection:text-foreground;
   }
+}
+
+.dark {
+  color-scheme: dark;
 }
 
 @layer utilities {

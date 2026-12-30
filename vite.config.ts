@@ -33,6 +33,15 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/react-resizable-panels')) {
             return 'resizable-panels';
           }
+          if (
+            id.includes('node_modules/@astryxdesign/') ||
+            id.includes('node_modules/@stylexjs/')
+          ) {
+            return 'astryx';
+          }
+          if (id.includes('node_modules/react-router')) {
+            return 'router';
+          }
           return undefined;
         },
       },
