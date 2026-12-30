@@ -3474,5 +3474,49 @@
     "subtitle": "Strip 50/60 Hz ground-loop hum with surgical harmonic notch filters, attenuate HVAC hiss, and sharpen vocal intelligibility inside ClipSafe's browser Audio Mixer—zero uploads.",
     "sourceFormat": "Noisy Interviews, Ground-Loop Hum Recordings, Zoom Calls, Podcast Mic Tracks, or Field Video Audio",
     "targetFormat": "Clean, Hum-Free, Broadcast-Clear Dialogue Audio With Zero Uploads or Cloud AI"
+  },
+  {
+    "path": "/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+    "routeType": "guides",
+    "slug": "add-stereo-delay-tape-echo-and-ping-pong-audio-browser",
+    "title": "Add Stereo Delay, Tape Echo & Ping-Pong Audio Effects in Browser | ClipSafe",
+    "description": "Add studio stereo delay, vintage tape echo with warm high-frequency damping, and BPM-synced ping-pong bounces to video or audio tracks—100% locally in your browser with zero uploads.",
+    "h1": "Add Stereo Delay, Tape Echo, and Ping-Pong Audio Effects Privately in Your Browser",
+    "subtitle": "Create rhythmic ping-pong stereo bounces, warm analog tape slapback, and tempo-locked dub echoes directly inside ClipSafe's browser Audio Mixer—zero uploads or plugins required.",
+    "sourceFormat": "Dry Dialogue, Vocals, Guitar Stems, Podcast Intros, Sound Effects, or Video Audio Tracks",
+    "targetFormat": "Stereo Delay, Analog Tape Echo, or Ping-Pong Bounced Mastered Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+    "routeType": "guides",
+    "slug": "add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+    "title": "Add Video Glitch, RGB Split & VHS Tracking Effects in Browser | ClipSafe",
+    "description": "Apply deterministic RGB chromatic channel splitting, horizontal block-slice signal tearing, and analog VHS head-switching tracking warp to video—100% locally in your browser with zero uploads.",
+    "h1": "Add Video Glitch, RGB Channel-Split, and VHS Tracking Effects Privately in Your Browser",
+    "subtitle": "Create cyberpunk RGB split glitches, digital datamosh slice tearing, and authentic bottom-edge VHS head-switching tracking distortion directly in ClipSafe's Video Editor—zero uploads.",
+    "sourceFormat": "Clean Digital MP4, MOV, WebM, Gameplay Captures, Music Videos, or Social Clips",
+    "targetFormat": "Cyberpunk RGB-Split Glitched, Datamosh-Torn, or VHS Tracking-Warped Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-audio-chorus-flanger-and-phaser-modulation-browser",
+    "routeType": "guides",
+    "slug": "add-audio-chorus-flanger-and-phaser-modulation-browser",
+    "title": "Add Audio Chorus, Flanger & Phaser Modulation in Browser | ClipSafe",
+    "description": "Thicken vocals, synth pads, and guitars with quadrature stereo chorus, through-zero-style jet tape flanger, and 4-stage analog all-pass phaser modulation—100% locally in your browser with zero uploads.",
+    "h1": "Add Audio Chorus, Flanger, and Phaser Stereo Modulation Privately in Your Browser",
+    "subtitle": "Shape lush quadrature stereo chorus, resonant jet tape flanger sweeps, and 4-stage all-pass phaser notches directly inside ClipSafe's browser Audio Mixer—zero uploads or plugins.",
+    "sourceFormat": "Mono or Stereo Vocals, Synth Pads, Guitars, Podcast Stingers, or Video Audio Tracks",
+    "targetFormat": "Wide Stereo Chorus, Resonant Tape Flanger, or Analog 4-Stage Phaser Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+    "routeType": "guides",
+    "slug": "apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+    "title": "Apply Vintage CRT Scanlines, Film Scratches & Dust to Video in Browser | ClipSafe",
+    "description": "Stylize digital video with deterministic 16mm vertical emulsion scratches, organic gate dust, horizontal CRT scanlines, and RGB phosphor grille masks—100% locally in your browser with zero uploads.",
+    "h1": "Apply Vintage CRT Scanlines, Film Scratches, and Gate Dust to Video Privately in Your Browser",
+    "subtitle": "Give clean digital footage authentic analog CRT television scanlines, phosphor aperture grille texture, and archival 16mm/Super 8 scratches and dust inside ClipSafe's Video Editor—zero uploads.",
+    "sourceFormat": "Clean Digital 1080p/4K MP4, MOV, WebM, Gameplay, Documentary, or Music Video Clips",
+    "targetFormat": "Vintage CRT Scanline, Phosphor Grille, or Archival Scratched 16mm/Super 8 Video (Zero Uploads)"
   }
 ]

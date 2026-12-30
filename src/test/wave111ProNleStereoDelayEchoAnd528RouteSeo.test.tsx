@@ -446,7 +446,7 @@ describe('Wave 111 — Pro-NLE Phase 46: Audio Stereo Delay, Tape Echo & Ping-Po
 
       const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
       const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
-      expect(locMatches.length).toBe(528);
+      expect(locMatches.length).toBeGreaterThanOrEqual(528);
 
       for (const slug of WAVE_111_GUIDE_SLUGS) {
         expect(sitemap).toContain(`/guides/${slug}</loc>`);
@@ -456,8 +456,8 @@ describe('Wave 111 — Pro-NLE Phase 46: Audio Stereo Delay, Tape Echo & Ping-Po
       const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
       const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
       const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(528);
-      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(528);
+      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(528);
+      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(528);
 
       for (const slug of WAVE_111_GUIDE_SLUGS) {
         expect(llmsTxt).toContain(`/guides/${slug}`);

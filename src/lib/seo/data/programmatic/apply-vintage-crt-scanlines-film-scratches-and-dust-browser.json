@@ -1,0 +1,73 @@
+{
+  "path": "/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+  "routeType": "guides",
+  "slug": "apply-vintage-crt-scanlines-film-scratches-and-dust-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Vintage CRT & Film Scratches in Editor",
+  "secondaryCtaPath": "/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+  "secondaryCtaLabel": "Read Video Glitch & VHS Tracking Guide",
+  "title": "Apply Vintage CRT Scanlines, Film Scratches & Dust to Video in Browser | ClipSafe",
+  "description": "Stylize digital video with deterministic 16mm vertical emulsion scratches, organic gate dust, horizontal CRT scanlines, and RGB phosphor grille masks—100% locally in your browser with zero uploads.",
+  "h1": "Apply Vintage CRT Scanlines, Film Scratches, and Gate Dust to Video Privately in Your Browser",
+  "subtitle": "Give clean digital footage authentic analog CRT television scanlines, phosphor aperture grille texture, and archival 16mm/Super 8 scratches and dust inside ClipSafe's Video Editor—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Video Editor (/editor), expand the lazy-loaded Video Scopes panel, and open the Film Scratches, Dust & Vintage CRT section. Pick 16mm Archival, Super 8 Home Movie, Retro CRT Monitor, or VHS Broadcast—or tune Scratches, Dust, Scanlines, and Phosphor Grille sliders—to stylize footage 100% locally in your browser.",
+  "sourceFormat": "Clean Digital 1080p/4K MP4, MOV, WebM, Gameplay, Documentary, or Music Video Clips",
+  "targetFormat": "Vintage CRT Scanline, Phosphor Grille, or Archival Scratched 16mm/Super 8 Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Procedural Film & CRT Realism",
+      "from": "Static looped stock overlays that repeat visibly and wash out contrast",
+      "to": "Seeded per-frame procedural vertical emulsion scratches, organic dark/bright gate dust specks, horizontal CRT scanlines, and RGB phosphor triads"
+    },
+    {
+      "aspect": "Fine-Grained Creative Control",
+      "from": "All-or-nothing vintage filters with baked-in color casts you cannot adjust",
+      "to": "Independent sliders for scratch density, dust specks, scanline intensity, and phosphor grille strength with instant Bypass A/B checks"
+    },
+    {
+      "aspect": "Privacy & Cost",
+      "from": "Expensive NLE vintage plugins or cloud video stylizers that watermark exports",
+      "to": "Free, zero-upload browser processing with zero watermarks and deterministic local export"
+    }
+  ],
+  "pitfalls": [
+    "Keep CRT scanline intensity moderate (25%–55%) on 1080p footage so small on-screen text remains crisp and readable.",
+    "Combine light 16mm scratches with subtle gate dust for documentary flashbacks instead of maxing every artifact slider simultaneously.",
+    "Pair Retro CRT Monitor with subtle Glitch/VHS Tracking FX for authentic 90s broadcast and arcade aesthetics."
+  ],
+  "howTo": [
+    {
+      "name": "Open Film Scratches, Dust & Vintage CRT",
+      "text": "Import your clip in /editor, open the Video Scopes panel, and expand the Film Scratches, Dust & Vintage CRT section."
+    },
+    {
+      "name": "Choose a Celluloid or CRT Monitor Preset",
+      "text": "Select 16mm Archival, Super 8 Home Movie, Retro CRT Monitor, or VHS Broadcast to load authentic analog texture settings."
+    },
+    {
+      "name": "Balance Scratches, Dust & Scanlines",
+      "text": "Fine-tune the scratch, dust, scanline, and phosphor grille sliders, verify with Bypass A/B, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I combine CRT scanlines with vintage film scratches and dust?",
+      "answer": "Yes. Each artifact layer—vertical scratches, gate dust, horizontal CRT scanlines, and RGB phosphor grille—can be blended independently in the same pass."
+    },
+    {
+      "question": "Will the scratches and dust flicker naturally from frame to frame?",
+      "answer": "Yes. ClipSafe's procedural generator is deterministically seeded by frame index, producing organic per-frame celluloid movement without repeating stock loops."
+    },
+    {
+      "question": "Does applying CRT scanlines or film scratches upload my footage?",
+      "answer": "No. All pixel processing runs 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser",
+    "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video",
+    "/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser"
+  ]
+}

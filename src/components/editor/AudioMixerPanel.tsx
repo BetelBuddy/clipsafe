@@ -110,6 +110,14 @@ import {
   type StereoDelayConfig,
   type StereoDelayPresetId,
 } from '@/lib/stereoDelayEchoDsp';
+import {
+  STEREO_MODULATION_PRESETS,
+  createBypassStereoModulationConfig,
+  getStereoModulationPresetById,
+  normalizeStereoModulationConfig,
+  summarizeStereoModulationConfig,
+  type StereoModulationConfig,
+} from '@/lib/stereoModulationDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -429,6 +437,46 @@ export function AudioMixerPanel({
   const handleResetStereoDelayConfig = () => {
     setStereoDelayPresetId(null);
     setStereoDelayConfig(createBypassStereoDelayConfig());
+  };
+
+  const [stereoModulationExpanded, setStereoModulationExpanded] = useState<boolean>(true);
+  const [stereoModulationPresetId, setStereoModulationPresetId] = useState<string | null>(null);
+  const [stereoModulationConfig, setStereoModulationConfig] = useState<StereoModulationConfig>(() =>
+    createBypassStereoModulationConfig(),
+  );
+
+  const stereoModulationSummary = useMemo(
+    () => summarizeStereoModulationConfig(stereoModulationConfig),
+    [stereoModulationConfig],
+  );
+
+  const handleSelectStereoModulationPreset = (presetId: string) => {
+    const preset = getStereoModulationPresetById(presetId);
+    setStereoModulationPresetId(preset.id);
+    setStereoModulationConfig(preset.config);
+  };
+
+  const handleUpdateStereoModulationConfig = (patch: Partial<StereoModulationConfig>) => {
+    setStereoModulationPresetId(null);
+    setStereoModulationConfig((prev) =>
+      normalizeStereoModulationConfig({
+        ...prev,
+        ...patch,
+        presetId: 'custom',
+        enabled: true,
+        wetMix:
+          patch.wetMix !== undefined
+            ? patch.wetMix
+            : prev.wetMix <= 0
+              ? 0.42
+              : prev.wetMix,
+      }),
+    );
+  };
+
+  const handleResetStereoModulationConfig = () => {
+    setStereoModulationPresetId(null);
+    setStereoModulationConfig(createBypassStereoModulationConfig());
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -2403,6 +2451,173 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {stereoDelaySummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Wave 113: Chorus, Flanger & Phaser Modulation */}
+      <div
+        data-testid="stereo-modulation-panel"
+        aria-label="Chorus, Flanger and Phaser Modulation"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-modulation-collapse-toggle"
+            aria-expanded={stereoModulationExpanded}
+            onClick={() => setStereoModulationExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoModulationExpanded ? '▾' : '▸'} Chorus, Flanger &amp; Phaser Modulation
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-modulation-reset"
+            aria-label="Reset Chorus, Flanger and Phaser Modulation"
+            onClick={handleResetStereoModulationConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoModulationExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Chorus, flanger and phaser modulation presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_MODULATION_PRESETS.map((preset) => {
+                const pressed = stereoModulationPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-modulation-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoModulationPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Rate (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Number(stereoModulationConfig.rateHz.toFixed(2))} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Rate (Hz)"
+                  data-testid="stereo-modulation-rate"
+                  min={0.05}
+                  max={10}
+                  step={0.05}
+                  value={stereoModulationConfig.rateHz}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      rateHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Depth (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.depth * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Depth (%)"
+                  data-testid="stereo-modulation-depth"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.depth * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      depth: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Feedback (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.feedback * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Feedback (%)"
+                  data-testid="stereo-modulation-feedback"
+                  min={-85}
+                  max={85}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.feedback * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      feedback: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Wet Mix (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoModulationConfig.wetMix * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Modulation Wet Mix (%)"
+                  data-testid="stereo-modulation-wet-mix"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoModulationConfig.wetMix * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoModulationConfig({
+                      wetMix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-modulation-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoModulationSummary}
             </div>
           </div>
         )}

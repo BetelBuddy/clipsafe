@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 528 static SEO/AEO routes (203 tools across 15 categories + 316 local workflow guides)
+Prerendered Coverage: 532 static SEO/AEO routes (203 tools across 15 categories + 320 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1398,6 +1398,22 @@ Use ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration) 
 ### Fix Audio Hum, Electrical Buzz, and Dialogue Clarity Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately
 Load your interview, podcast, or video clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction, Hum Notch & Dialogue Clarity section. Select 60 Hz US Hum + Voice, 50 Hz EU Hum + Voice, or Studio Hiss Cleaner—or adjust Broadband Denoise (%), Hum Notch Depth (dB), and Dialogue Clarity (%)—to rescue noisy speech 100% locally in your browser.
+
+### Add Stereo Delay, Tape Echo, and Ping-Pong Audio Effects Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-stereo-delay-tape-echo-and-ping-pong-audio-browser
+Open your media in ClipSafe's Video Editor (/editor), expand the lazy-loaded Audio Mixer panel, and open the Stereo Delay, Tape Echo & Ping-Pong section. Select Dotted 1/8 Ping-Pong, Analog Tape Slapback, Dub Vintage Echo, or Wide Studio Delay—or fine-tune BPM, Feedback (%), Wet Mix (%), and Tape Damping (Hz)—to render lush stereo echoes 100% locally in your browser.
+
+### Add Video Glitch, RGB Channel-Split, and VHS Tracking Effects Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-video-glitch-rgb-split-and-vhs-tracking-effect-browser
+Load your clip in ClipSafe's Video Editor (/editor), open the lazy-loaded Video Scopes panel, and expand the Glitch, RGB Split & VHS Tracking FX section. Choose Cyber RGB Glitch, VHS Tracking Warp, Signal Tear, or Subtle Tape Drift—or adjust RGB Split (px), Block Slice (%), VHS Tracking (%), and Tape Noise (%)—to render deterministic RGBA glitch effects 100% locally in your browser.
+
+### Add Audio Chorus, Flanger, and Phaser Stereo Modulation Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-audio-chorus-flanger-and-phaser-modulation-browser
+Open your video or audio track in ClipSafe's Video Editor (/editor), open the lazy-loaded Audio Mixer panel, and expand the Chorus, Flanger & Phaser Modulation section. Choose Lush Stereo Chorus, Jet Tape Flanger, Analog 4-Stage Phaser, or Vocal Doubler—or dial Rate (Hz), Depth (%), Feedback (%), and Wet Mix (%)—to process stereo modulation 100% locally in your browser.
+
+### Apply Vintage CRT Scanlines, Film Scratches, and Gate Dust to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/apply-vintage-crt-scanlines-film-scratches-and-dust-browser
+Open your video in ClipSafe's Video Editor (/editor), expand the lazy-loaded Video Scopes panel, and open the Film Scratches, Dust & Vintage CRT section. Pick 16mm Archival, Super 8 Home Movie, Retro CRT Monitor, or VHS Broadcast—or tune Scratches, Dust, Scanlines, and Phosphor Grille sliders—to stylize footage 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 
