@@ -1,0 +1,73 @@
+{
+  "path": "/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+  "routeType": "guides",
+  "slug": "create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/chromatic-aberration",
+  "ctaLabel": "Open Chromatic Aberration Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open CRT Phosphor Grille in Editor",
+  "title": "Create Vintage VHS Phosphor Grille & Chromatic Aberration in Browser | ClipSafe",
+  "description": "Combine RGB phosphor aperture grille masks, CRT corner curvature vignette, and RGB chromatic aberration fringing for authentic 90s VHS and arcade monitor aesthetics—100% locally in your browser.",
+  "h1": "Create Vintage VHS Phosphor Grille and Chromatic Aberration Effects in Your Browser",
+  "subtitle": "Blend authentic RGB CRT aperture grille triads, horizontal scanlines, and red/blue optical color fringing with ClipSafe's browser Video Editor and Chromatic Aberration tool—zero uploads.",
+  "directAnswer": "Use ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration) or Vintage tool (/app/vintage) for instant one-click VHS RGB fringing presets, or open the Video Editor (/editor) and expand Video Scopes → Film Scratches, Dust & CRT Stylizer to layer VHS CRT Scanlines and Arcade Phosphor Grille masks with zero uploads.",
+  "sourceFormat": "Modern 1080p/4K MP4, MOV, WebM, Gameplay Capture, or Music Video Footage",
+  "targetFormat": "Authentic 90s VHS / Arcade CRT Video With RGB Phosphor Grille & Chromatic Aberration (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "CRT Phosphor Mask Accuracy",
+      "from": "Simple dark horizontal stripes that look flat and artificial on modern high-DPI displays",
+      "to": "True RGB triad phosphor aperture grille modulation (x % 3 subpixel weighting) paired with configurable scanline pitch and radial CRT curvature vignette"
+    },
+    {
+      "aspect": "Chromatic Aberration Control",
+      "from": "Heavy destructive glitch filters that make text and faces completely unreadable",
+      "to": "Curated presets from Subtle Lens Fringe to VHS RGB Split and Heavy Glitch Prism with live status readouts"
+    },
+    {
+      "aspect": "Local Privacy & Performance",
+      "from": "Uploading unreleased music videos or client edits to cloud VHS filter websites",
+      "to": "100% client-side FFmpeg.wasm & zero-dep RGBA processing with zero uploads, zero watermarks, and instant exports"
+    }
+  ],
+  "pitfalls": [
+    "Keep chromatic aberration pixel shifts modest (2–5 px) on talking-head videos so captions and eyes stay crisp while edges show authentic analog fringing.",
+    "Pair Arcade Phosphor Grille (72% 2px scanlines, 78% phosphor mask) with a slight brightness boost if your source gameplay footage is very dark.",
+    "Preview at 100% zoom when dialing 2px CRT scanlines to avoid moiré interference from downscaled viewport previews."
+  ],
+  "howTo": [
+    {
+      "name": "Apply Chromatic Aberration or Vintage Preset",
+      "text": "Open /app/chromatic-aberration or /app/vintage, drop your video locally, and select a curated preset such as VHS RGB Split or Warm 70s VHS."
+    },
+    {
+      "name": "Layer CRT Phosphor Grille in the Video Editor",
+      "text": "Open /editor, expand Video Scopes → Film Scratches, Dust & CRT Stylizer, and click VHS CRT Scanlines or Arcade Phosphor Grille."
+    },
+    {
+      "name": "Balance Scanlines & Phosphor Mask, Then Export",
+      "text": "Fine-tune CRT Scanlines (%) and Phosphor Grille (%) sliders, check Bypass A/B, and export your stylized MP4 locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is an RGB phosphor aperture grille on a CRT monitor?",
+      "answer": "Classic Trinitron and arcade CRT monitors illuminated vertical red, green, and blue phosphor triads separated by fine dark scanlines. ClipSafe models this x % 3 RGB triad modulation alongside radial corner falloff."
+    },
+    {
+      "question": "Can I combine VHS CRT scanlines with chromatic aberration and film scratches?",
+      "answer": "Yes. You can apply standalone chromatic aberration via /app/chromatic-aberration and chain it directly into the Video Editor's Film Scratches, Dust & CRT Stylizer."
+    },
+    {
+      "question": "Are my video files uploaded to a server during VHS or CRT rendering?",
+      "answer": "Never. All pixel processing and FFmpeg.wasm encoding happen strictly inside your browser with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/app/vintage",
+    "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video"
+  ]
+}

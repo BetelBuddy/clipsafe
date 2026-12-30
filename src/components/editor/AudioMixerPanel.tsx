@@ -101,6 +101,15 @@ import {
   type StereoImagerConfig,
   type StereoImagerPresetId,
 } from '@/lib/stereoImagerDsp';
+import {
+  STEREO_DELAY_PRESETS,
+  createBypassStereoDelayConfig,
+  getStereoDelayPresetById,
+  normalizeStereoDelayConfig,
+  summarizeStereoDelayConfig,
+  type StereoDelayConfig,
+  type StereoDelayPresetId,
+} from '@/lib/stereoDelayEchoDsp';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -379,6 +388,47 @@ export function AudioMixerPanel({
   const handleResetStereoImagerConfig = () => {
     setStereoImagerPresetId(null);
     setStereoImagerConfig(createBypassStereoImagerConfig());
+  };
+
+  const [stereoDelayExpanded, setStereoDelayExpanded] = useState<boolean>(true);
+  const [stereoDelayPresetId, setStereoDelayPresetId] =
+    useState<StereoDelayPresetId | null>(null);
+  const [stereoDelayConfig, setStereoDelayConfig] = useState<StereoDelayConfig>(() =>
+    createBypassStereoDelayConfig(),
+  );
+
+  const stereoDelaySummary = useMemo(
+    () => summarizeStereoDelayConfig(stereoDelayConfig),
+    [stereoDelayConfig],
+  );
+
+  const handleSelectStereoDelayPreset = (presetId: StereoDelayPresetId) => {
+    const preset = getStereoDelayPresetById(presetId);
+    if (!preset) return;
+    setStereoDelayPresetId(preset.id);
+    setStereoDelayConfig(preset.config);
+  };
+
+  const handleUpdateStereoDelayConfig = (patch: Partial<StereoDelayConfig>) => {
+    setStereoDelayPresetId(null);
+    setStereoDelayConfig((prev) =>
+      normalizeStereoDelayConfig({
+        ...prev,
+        ...patch,
+        enabled: true,
+        wetMix:
+          patch.wetMix !== undefined
+            ? patch.wetMix
+            : prev.wetMix <= 0
+              ? 0.3
+              : prev.wetMix,
+      }),
+    );
+  };
+
+  const handleResetStereoDelayConfig = () => {
+    setStereoDelayPresetId(null);
+    setStereoDelayConfig(createBypassStereoDelayConfig());
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -2186,6 +2236,173 @@ export function AudioMixerPanel({
               className="text-3xs font-mono text-muted-foreground"
             >
               {stereoImagerSummary}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Wave 111: Stereo Delay, Tape Echo & Ping-Pong Rhythmic Sync */}
+      <div
+        data-testid="stereo-delay-echo-panel"
+        aria-label="Stereo Delay, Tape Echo and Ping-Pong"
+        className="flex flex-col gap-1.5 rounded border border-border bg-background/50 px-2 py-1.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <button
+            type="button"
+            data-testid="stereo-delay-echo-collapse-toggle"
+            aria-expanded={stereoDelayExpanded}
+            onClick={() => setStereoDelayExpanded((prev) => !prev)}
+            className="h-5 px-1.5 rounded text-3xs font-semibold text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {stereoDelayExpanded ? '▾' : '▸'} Stereo Delay, Tape Echo &amp; Ping-Pong
+          </button>
+
+          <button
+            type="button"
+            data-testid="stereo-delay-echo-reset"
+            aria-label="Reset Stereo Delay, Tape Echo and Ping-Pong"
+            onClick={handleResetStereoDelayConfig}
+            className="h-5 px-2 rounded border border-border bg-muted/20 text-3xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Bypass
+          </button>
+        </div>
+
+        {stereoDelayExpanded && (
+          <div className="flex flex-col gap-1.5">
+            <div
+              role="group"
+              aria-label="Stereo delay, tape echo and ping-pong presets"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {STEREO_DELAY_PRESETS.map((preset) => {
+                const pressed = stereoDelayPresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`stereo-delay-echo-preset-${preset.id}`}
+                    aria-pressed={pressed}
+                    title={preset.description}
+                    onClick={() => handleSelectStereoDelayPreset(preset.id)}
+                    className={cn(
+                      'h-5 px-2 rounded border text-3xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                      pressed
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>BPM</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.bpm)} BPM
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Sync Tempo (BPM)"
+                  data-testid="stereo-delay-echo-bpm"
+                  min={40}
+                  max={240}
+                  step={1}
+                  value={stereoDelayConfig.bpm}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      bpm: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Feedback (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.feedback * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Feedback (%)"
+                  data-testid="stereo-delay-echo-feedback"
+                  min={0}
+                  max={85}
+                  step={1}
+                  value={Math.round(stereoDelayConfig.feedback * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      feedback: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Wet Mix (%)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.wetMix * 100)}%
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Delay Wet Mix (%)"
+                  data-testid="stereo-delay-echo-wet-mix"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(stereoDelayConfig.wetMix * 100)}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      wetMix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <span className="flex justify-between">
+                  <span>Tape Damping (Hz)</span>
+                  <span className="font-mono text-foreground">
+                    {Math.round(stereoDelayConfig.dampingHz)} Hz
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Tape Damping Low-Pass Cutoff (Hz)"
+                  data-testid="stereo-delay-echo-damping"
+                  min={800}
+                  max={18000}
+                  step={100}
+                  value={stereoDelayConfig.dampingHz}
+                  onChange={(e) =>
+                    handleUpdateStereoDelayConfig({
+                      dampingHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <div
+              data-testid="stereo-delay-echo-status"
+              aria-live="polite"
+              className="text-3xs font-mono text-muted-foreground"
+            >
+              {stereoDelaySummary}
             </div>
           </div>
         )}

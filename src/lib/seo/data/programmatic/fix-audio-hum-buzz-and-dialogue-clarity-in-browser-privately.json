@@ -1,0 +1,73 @@
+{
+  "path": "/guides/fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately",
+  "routeType": "guides",
+  "slug": "fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Audio Noise Reduction in Editor",
+  "secondaryCtaPath": "/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser",
+  "secondaryCtaLabel": "Read Transient & De-Reverb Guide",
+  "title": "Fix Audio Hum, Buzz & Dialogue Clarity in Browser Privately | ClipSafe",
+  "description": "Eliminate 50 Hz / 60 Hz mains hum, harmonic power-line buzz, and broadband room hiss while boosting speech presence and clarity—100% locally in your browser with zero uploads.",
+  "h1": "Fix Audio Hum, Electrical Buzz, and Dialogue Clarity Privately in Your Browser",
+  "subtitle": "Strip 50/60 Hz ground-loop hum with surgical harmonic notch filters, attenuate HVAC hiss, and sharpen vocal intelligibility inside ClipSafe's browser Audio Mixer—zero uploads.",
+  "directAnswer": "Load your interview, podcast, or video clip in ClipSafe's Video Editor (/editor), expand the lazy Audio Mixer panel, and open the Noise Reduction, Hum Notch & Dialogue Clarity section. Select 60 Hz US Hum + Voice, 50 Hz EU Hum + Voice, or Studio Hiss Cleaner—or adjust Broadband Denoise (%), Hum Notch Depth (dB), and Dialogue Clarity (%)—to rescue noisy speech 100% locally in your browser.",
+  "sourceFormat": "Noisy Interviews, Ground-Loop Hum Recordings, Zoom Calls, Podcast Mic Tracks, or Field Video Audio",
+  "targetFormat": "Clean, Hum-Free, Broadcast-Clear Dialogue Audio With Zero Uploads or Cloud AI",
+  "comparison": [
+    {
+      "aspect": "Hum & Buzz Removal Precision",
+      "from": "Wide low-cut filters that strip vocal chest warmth along with 50/60 Hz electrical hum",
+      "to": "Cascaded narrow-Q harmonic notch filters targeting 50/60 Hz plus 2nd and 3rd harmonics (100/120 Hz, 150/180 Hz) while preserving vocal body"
+    },
+    {
+      "aspect": "Dialogue Intelligibility",
+      "from": "Heavy broadband noise gates that chop off soft consonants and leave unnatural pumping",
+      "to": "Gentle broadband floor attenuation paired with 2.8 kHz speech-presence clarity boost and high-pass rumble cleanup"
+    },
+    {
+      "aspect": "Confidentiality & Privacy",
+      "from": "Uploading confidential legal, medical, or client interviews to cloud AI audio enhancers",
+      "to": "100% local zero-dependency browser DSP—raw audio never leaves your device"
+    }
+  ],
+  "pitfalls": [
+    "Choose 60 Hz Hum Notch for North America/Japan/South Korea recordings and 50 Hz Hum Notch for Europe/UK/Australia/Asia mains grids.",
+    "Avoid pushing Broadband Denoise to 100% on quiet whispers; 40%–65% removes constant HVAC or fan hiss while keeping natural room breath.",
+    "Chain Hum Notch & Dialogue Clarity with Acoustic De-Reverb and Broadcast Loudness Compliance (-14 LUFS) for ready-to-publish podcasts and YouTube videos."
+  ],
+  "howTo": [
+    {
+      "name": "Open Noise Reduction & Dialogue Clarity",
+      "text": "Import your video or audio clip into /editor, open the Audio Mixer panel, and expand Noise Reduction, Hum Notch & Dialogue Clarity."
+    },
+    {
+      "name": "Select 50 Hz or 60 Hz Hum Preset",
+      "text": "Click 60 Hz US Hum + Voice, 50 Hz EU Hum + Voice, Studio Hiss Cleaner, or Broadcast Dialogue Polish for instant one-click cleanup."
+    },
+    {
+      "name": "Dial Denoise & Clarity Sliders, Then Export",
+      "text": "Fine-tune Broadband Denoise (%), Hum Notch Depth (dB), and Dialogue Clarity (%), verify with Bypass A/B, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I know whether my audio has 50 Hz or 60 Hz electrical hum?",
+      "answer": "Power-line hum matches your local AC mains frequency: 60 Hz in the US, Canada, and parts of Japan/Korea; 50 Hz across Europe, the UK, Australia, and most of Asia. You can A/B both presets live in the Audio Mixer."
+    },
+    {
+      "question": "Why does ClipSafe notch harmonics (100/120 Hz and 150/180 Hz) in addition to the fundamental?",
+      "answer": "Real-world dimmer switches, fluorescent ballasts, and cheap USB preamps produce buzzy overtones at 2× and 3× the mains frequency. Harmonic notching removes both the low hum and the audible buzz."
+    },
+    {
+      "question": "Is it safe to clean confidential interviews or meetings in ClipSafe?",
+      "answer": "Yes. ClipSafe executes all noise reduction, harmonic notching, and FFmpeg.wasm audio export 100% locally in your browser with zero server uploads or cloud AI APIs."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/guides/clean-dialogue-with-transient-shaper-and-dereverb-browser",
+    "/guides/clean-dialogue-5-band-parametric-eq-de-esser-browser-editor",
+    "/guides/apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser"
+  ]
+}

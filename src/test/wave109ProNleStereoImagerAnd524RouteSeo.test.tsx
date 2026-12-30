@@ -403,7 +403,7 @@ describe('Wave 109 — Pro-NLE Phase 44: Audio Stereo Auto-Panner, Haas Widener 
 
       const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
       const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
-      expect(locMatches.length).toBe(524);
+      expect(locMatches.length).toBeGreaterThanOrEqual(524);
 
       for (const slug of WAVE_109_GUIDE_SLUGS) {
         expect(sitemap).toContain(`/guides/${slug}</loc>`);
@@ -413,8 +413,8 @@ describe('Wave 109 — Pro-NLE Phase 44: Audio Stereo Auto-Panner, Haas Widener 
       const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
       const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
       const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(524);
-      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(524);
+      expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(524);
+      expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(524);
 
       for (const slug of WAVE_109_GUIDE_SLUGS) {
         expect(llmsTxt).toContain(`/guides/${slug}`);

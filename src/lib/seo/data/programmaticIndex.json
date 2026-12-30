@@ -3430,5 +3430,49 @@
     "subtitle": "Transform flat Sony S-Log3, Canon C-Log, Panasonic V-Log, or Apple Log clips into punchy Rec.709 color and apply custom .cube LUTs with FFmpeg.wasm—zero uploads.",
     "sourceFormat": "Sony S-Log3, Canon C-Log, Panasonic V-Log, Apple Log, or Flat Cinema MP4/MOV Video",
     "targetFormat": "Broadcast-Ready Rec.709 or Custom 3D .cube LUT-Graded MP4 Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video",
+    "routeType": "guides",
+    "slug": "add-16mm-film-scratches-dust-and-crt-scanlines-browser-video",
+    "title": "Add 16mm Film Scratches, Dust & CRT Scanlines to Video in Browser | ClipSafe",
+    "description": "Overlay deterministic 16mm archival emulsion scratches, Super 8 gate dust, and horizontal CRT scanlines onto digital video footage—100% locally in your browser with zero uploads.",
+    "h1": "Add 16mm Film Scratches, Dust, and CRT Scanlines to Video Privately in Your Browser",
+    "subtitle": "Transform clean digital MP4 or MOV clips into authentic archival 16mm celluloid, Super 8 home movies, or retro CRT television monitors inside ClipSafe's browser Video Editor—zero uploads.",
+    "sourceFormat": "Clean Digital Rec.709 MP4, MOV, WebM, Mirrorless, or Smartphone Video Clips",
+    "targetFormat": "16mm Archival Scratched, Super 8 Dusted, or CRT Scanline Stylized Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser",
+    "routeType": "guides",
+    "slug": "apply-bpm-synced-ping-pong-delay-and-tape-echo-audio-browser",
+    "title": "Apply BPM-Synced Ping-Pong Delay & Tape Echo to Audio in Browser | ClipSafe",
+    "description": "Add musical tempo-synced dotted-eighth ping-pong delay, warm analog tape slapback, and dub vintage echo with feedback damping—100% locally in your browser with zero uploads.",
+    "h1": "Apply BPM-Synced Ping-Pong Delay and Analog Tape Echo to Audio Privately in Your Browser",
+    "subtitle": "Lock echoes to your project BPM (1/4, 1/8, 1/8D, 1/16) with alternating L→R ping-pong bounces, 1-pole tape damping, and subtle wow/flutter modulation inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Dry Vocals, Podcast Stingers, Guitars, Synths, Sound Design SFX, or Video Audio Tracks",
+    "targetFormat": "Tempo-Synced Ping-Pong Stereo Delay or Warm Analog Tape-Echo Mastered Audio (Zero Uploads)"
+  },
+  {
+    "path": "/guides/create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+    "routeType": "guides",
+    "slug": "create-vintage-vhs-phosphor-grille-and-chromatic-aberration-browser",
+    "title": "Create Vintage VHS Phosphor Grille & Chromatic Aberration in Browser | ClipSafe",
+    "description": "Combine RGB phosphor aperture grille masks, CRT corner curvature vignette, and RGB chromatic aberration fringing for authentic 90s VHS and arcade monitor aesthetics—100% locally in your browser.",
+    "h1": "Create Vintage VHS Phosphor Grille and Chromatic Aberration Effects in Your Browser",
+    "subtitle": "Blend authentic RGB CRT aperture grille triads, horizontal scanlines, and red/blue optical color fringing with ClipSafe's browser Video Editor and Chromatic Aberration tool—zero uploads.",
+    "sourceFormat": "Modern 1080p/4K MP4, MOV, WebM, Gameplay Capture, or Music Video Footage",
+    "targetFormat": "Authentic 90s VHS / Arcade CRT Video With RGB Phosphor Grille & Chromatic Aberration (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately",
+    "routeType": "guides",
+    "slug": "fix-audio-hum-buzz-and-dialogue-clarity-in-browser-privately",
+    "title": "Fix Audio Hum, Buzz & Dialogue Clarity in Browser Privately | ClipSafe",
+    "description": "Eliminate 50 Hz / 60 Hz mains hum, harmonic power-line buzz, and broadband room hiss while boosting speech presence and clarity—100% locally in your browser with zero uploads.",
+    "h1": "Fix Audio Hum, Electrical Buzz, and Dialogue Clarity Privately in Your Browser",
+    "subtitle": "Strip 50/60 Hz ground-loop hum with surgical harmonic notch filters, attenuate HVAC hiss, and sharpen vocal intelligibility inside ClipSafe's browser Audio Mixer—zero uploads.",
+    "sourceFormat": "Noisy Interviews, Ground-Loop Hum Recordings, Zoom Calls, Podcast Mic Tracks, or Field Video Audio",
+    "targetFormat": "Clean, Hum-Free, Broadcast-Clear Dialogue Audio With Zero Uploads or Cloud AI"
   }
 ]
