@@ -58,6 +58,17 @@ const EXTRACT_SEGMENT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string,
   ['reencode', 'Frame-Accurate Re-encode'],
 ]);
 
+const FLIP_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['hflip', 'Horizontal Mirror (L↔R)'],
+  ['vflip', 'Vertical Flip (Upside Down)'],
+  ['hflip,vflip', '180° Both Axes (H+V)'],
+]);
+
+const PAD_BG_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['solid', 'Solid Bars'],
+  ['blur', 'Blurred Video BG'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -445,6 +456,34 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Mirror Horizontal (Selfie Fix)',
+        description: 'Flips video left-to-right to correct front-camera mirrored footage',
+        values: { direction: 'hflip', crf: 18 },
+      },
+      {
+        label: 'Vertical Flip (Upside Down)',
+        description: 'Flips video top-to-bottom for inverted camera mounts',
+        values: { direction: 'vflip', crf: 18 },
+      },
+      {
+        label: '180° Invert (Both Axes)',
+        description: 'Mirrors both horizontally and vertically for full 180-degree inversion',
+        values: { direction: 'hflip,vflip', crf: 18 },
+      },
+      {
+        label: 'Compact Mirror (CRF 23)',
+        description: 'Horizontal mirror with balanced CRF 23 web compression',
+        values: { direction: 'hflip', crf: 23 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const dirKey = String(p.direction ?? 'hflip');
+      const dirLabel = FLIP_DIRECTION_LABELS.get(dirKey) ?? 'Horizontal Mirror (L↔R)';
+      const crf = Math.round(clampNum(p.crf, 18, 14, 35, 0));
+      return `Flip Video · ${dirLabel} · CRF ${crf}`;
+    },
     getPreviewStyle: (p) => {
       if (p.direction === 'hflip') return { transform: 'scaleX(-1)' };
       if (p.direction === 'vflip') return { transform: 'scaleY(-1)' };
@@ -472,11 +511,42 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '1080p (16:9)', values: { w: 1920, h: 1080, bgMode: 'solid', color: '#000000' } },
-      { label: 'Vertical Blur (9:16)', values: { w: 1080, h: 1920, bgMode: 'blur', blurStrength: 24 } },
-      { label: 'Square (1:1)', values: { w: 1080, h: 1080, bgMode: 'solid', color: '#ffffff' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '1080p Letterbox (16:9)',
+        description: 'Classic 1920×1080 widescreen letterbox with matte black bars',
+        values: { w: 1920, h: 1080, bgMode: 'solid', color: '#000000' },
+      },
+      {
+        label: 'Vertical Blur (9:16)',
+        description: '1080×1920 Reels/Shorts frame with smooth 24px blurred video backdrop',
+        values: { w: 1080, h: 1920, bgMode: 'blur', blurStrength: 24 },
+      },
+      {
+        label: 'Square Feed (1:1 White)',
+        description: '1080×1080 square canvas with clean white gallery borders',
+        values: { w: 1080, h: 1080, bgMode: 'solid', color: '#ffffff' },
+      },
+      {
+        label: '4K Cinema Pillar (3840×2160)',
+        description: 'Ultra-HD 3840×2160 master canvas with solid black pillarbox bars',
+        values: { w: 3840, h: 2160, bgMode: 'solid', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const w = ensureEven(clampNum(p.w, 1920, 128, 3840, 0), 128);
+      const h = ensureEven(clampNum(p.h, 1080, 128, 2160, 0), 128);
+      const bgKey = String(p.bgMode ?? 'solid');
+      const bgLabel = PAD_BG_MODE_LABELS.get(bgKey) ?? 'Solid Bars';
+      if (bgKey === 'blur') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Pad / Letterbox · ${w}×${h} · ${bgLabel} (${blur}px)`;
+      }
+      const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+        .toLowerCase()
+        .replace(/^0x/, '#');
+      return `Pad / Letterbox · ${w}×${h} · ${bgLabel} (${colorHex})`;
+    },
     buildArgs: (p, ext) => {
       const w = ensureEven(clampNum(p.w, 1920, 128, 3840, 0), 128);
       const h = ensureEven(clampNum(p.h, 1080, 128, 2160, 0), 128);

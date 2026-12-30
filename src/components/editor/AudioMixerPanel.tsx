@@ -159,6 +159,15 @@ import {
   type AudioTapeSaturationConfig,
   type AudioTapeSaturationPresetId,
 } from '@/lib/audioTapeSaturationEngine';
+import {
+  AUDIO_MULTIBAND_COMP_PRESETS,
+  createBypassAudioMultibandCompConfig,
+  getAudioMultibandCompPresetById,
+  normalizeAudioMultibandCompConfig,
+  summarizeAudioMultibandCompConfig,
+  type AudioMultibandCompConfig,
+  type AudioMultibandCompPresetId,
+} from '@/lib/audioMultibandCompEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -187,6 +196,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTapeSaturationConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Multi-Band Compressor & Broadcast Voice Leveler config updates. */
+  onAudioMultibandCompChange?: (
+    config: Readonly<AudioMultibandCompConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -202,6 +216,7 @@ export function AudioMixerPanel({
   onAudioTransientShaperChange,
   onAudioPitchVarispeedChange,
   onAudioTapeSaturationChange,
+  onAudioMultibandCompChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -738,6 +753,76 @@ export function AudioMixerPanel({
 
   const handleResetTapeSaturationConfig = () => {
     commitAudioTapeSaturationConfig(createBypassAudioTapeSaturationConfig(), null);
+  };
+
+  const [audioMultibandCompExpanded, setAudioMultibandCompExpanded] = useState<boolean>(true);
+  const [audioMultibandCompPresetId, setAudioMultibandCompPresetId] =
+    useState<AudioMultibandCompPresetId | null>(null);
+  const [audioMultibandCompConfig, setAudioMultibandCompConfig] = useState<
+    Readonly<AudioMultibandCompConfig>
+  >(() => createBypassAudioMultibandCompConfig());
+
+  const audioMultibandCompSummary = useMemo(
+    () => summarizeAudioMultibandCompConfig(audioMultibandCompConfig),
+    [audioMultibandCompConfig],
+  );
+
+  const commitAudioMultibandCompConfig = (
+    nextConfig: Partial<AudioMultibandCompConfig>,
+    nextPresetId: AudioMultibandCompPresetId | null,
+  ) => {
+    const normalized = normalizeAudioMultibandCompConfig(nextConfig);
+    setAudioMultibandCompPresetId(nextPresetId);
+    setAudioMultibandCompConfig(normalized);
+    onAudioMultibandCompChange?.(normalized, summarizeAudioMultibandCompConfig(normalized));
+  };
+
+  const handleSelectAudioMultibandCompPreset = (presetId: AudioMultibandCompPresetId) => {
+    const preset = getAudioMultibandCompPresetById(presetId);
+    commitAudioMultibandCompConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioMultibandCompConfig = (patch: Partial<AudioMultibandCompConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioMultibandCompConfig.mix <= 0
+          ? 90
+          : audioMultibandCompConfig.mix;
+    const nextLevelerStrength =
+      patch.voiceLevelerStrength !== undefined
+        ? patch.voiceLevelerStrength
+        : audioMultibandCompConfig.voiceLevelerStrength <= 0 &&
+            patch.voiceLevelerTargetDbfs !== undefined
+          ? 75
+          : audioMultibandCompConfig.voiceLevelerStrength;
+    const nextMidBand = patch.midBand
+      ? {
+          ...audioMultibandCompConfig.midBand,
+          ...patch.midBand,
+          ratio:
+            patch.midBand.ratio !== undefined
+              ? patch.midBand.ratio
+              : audioMultibandCompConfig.midBand.ratio <= 1
+                ? 3.0
+                : audioMultibandCompConfig.midBand.ratio,
+        }
+      : audioMultibandCompConfig.midBand;
+    commitAudioMultibandCompConfig(
+      {
+        ...audioMultibandCompConfig,
+        ...patch,
+        midBand: nextMidBand,
+        voiceLevelerStrength: nextLevelerStrength,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioMultibandCompConfig = () => {
+    commitAudioMultibandCompConfig(createBypassAudioMultibandCompConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -3621,6 +3706,191 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {tapeSaturationSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      {/* Pro-NLE Phase 61: Audio Multi-Band Compressor & Broadcast Voice Leveler (100% Astryx UI) */}
+      <VStack
+        as="section"
+        gap={1.5}
+        data-testid="audio-multiband-comp-panel"
+        aria-label="Multi-Band Compressor and Broadcast Voice Leveler"
+        className="rounded border border-border/70 bg-muted/15 p-1.5"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-multiband-comp-collapse-toggle"
+            aria-expanded={audioMultibandCompExpanded}
+            onClick={() => setAudioMultibandCompExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {audioMultibandCompExpanded ? '▾' : '▸'} Multi-Band Compressor &amp; Voice Leveler
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-multiband-comp-reset"
+            aria-label="Bypass Multi-Band Compressor and Broadcast Voice Leveler"
+            onClick={handleResetAudioMultibandCompConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioMultibandCompExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Multi-Band Compressor and Broadcast Voice Leveler presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_MULTIBAND_COMP_PRESETS.map((preset) => {
+                const active = audioMultibandCompPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-multiband-comp-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioMultibandCompPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Low/Mid Xover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioMultibandCompConfig.lowMidHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Low/Mid Xover (Hz)"
+                  data-testid="audio-multiband-comp-lowmid-slider"
+                  min={60}
+                  max={800}
+                  step={10}
+                  value={Math.round(audioMultibandCompConfig.lowMidHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioMultibandCompConfig({
+                      lowMidHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mid Threshold (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioMultibandCompConfig.midBand.thresholdDb.toFixed(0)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mid Threshold (dB)"
+                  data-testid="audio-multiband-comp-mid-threshold-slider"
+                  min={-48}
+                  max={0}
+                  step={1}
+                  value={Math.round(audioMultibandCompConfig.midBand.thresholdDb)}
+                  onChange={(e) =>
+                    handleUpdateAudioMultibandCompConfig({
+                      midBand: {
+                        ...audioMultibandCompConfig.midBand,
+                        thresholdDb: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Voice Leveler (dBFS)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioMultibandCompConfig.voiceLevelerTargetDbfs.toFixed(0)} dBFS
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Voice Leveler (dBFS)"
+                  data-testid="audio-multiband-comp-leveler-target-slider"
+                  min={-28}
+                  max={-6}
+                  step={1}
+                  value={Math.round(audioMultibandCompConfig.voiceLevelerTargetDbfs)}
+                  onChange={(e) =>
+                    handleUpdateAudioMultibandCompConfig({
+                      voiceLevelerTargetDbfs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioMultibandCompConfig.mix)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="audio-multiband-comp-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioMultibandCompConfig.mix)}
+                  onChange={(e) =>
+                    handleUpdateAudioMultibandCompConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-multiband-comp-status"
+              className="text-3xs font-mono"
+            >
+              {audioMultibandCompSummary}
             </Text>
           </VStack>
         )}
