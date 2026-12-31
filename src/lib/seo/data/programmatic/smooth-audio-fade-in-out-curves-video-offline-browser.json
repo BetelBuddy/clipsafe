@@ -1,0 +1,82 @@
+{
+  "path": "/guides/smooth-audio-fade-in-out-curves-video-offline-browser",
+  "routeType": "guides",
+  "slug": "smooth-audio-fade-in-out-curves-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-fade",
+  "ctaLabel": "Open Audio Fade In / Out Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Smooth Audio Fade In & Fade Out Curves for Video Offline | ClipSafe",
+  "description": "Add linear, exponential, or logarithmic audio fade-in and fade-out curves to any video with 4 calibrated presets and live duration telemetry—100% offline in your browser.",
+  "h1": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline",
+  "subtitle": "Eliminate abrupt audio pops and harsh endings with 4 studio presets (Quick 0.5s, Smooth 1.5s, Cinematic 3s, Fade Out Only) in ClipSafe's Audio Fade tool (/app/audio-fade).",
+  "directAnswer": "Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video locally, and pick Quick 0.5s (Linear), Smooth 1.5s (Exponential), Cinematic 3s (Exponential), or Fade Out Only (Logarithmic). ClipSafe calculates the exact fade-out timestamp from your clip duration and exports locally with zero video re-encoding and zero uploads.",
+  "sourceFormat": "Abruptly Trimmed Clips, Music Intros/Outros, Social Reels, or Lecture Recordings (MP4, MOV, WebM, MP3)",
+  "targetFormat": "Polished Video With Smooth Linear, Exponential, or Logarithmic Audio Fades & Untouched Video Stream (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Exponential & Logarithmic Curves vs. Abrupt Hard Cuts",
+      "from": "Startling clicks at 0.0s and sudden music cutoffs at the end of a trimmed video",
+      "to": "Mathematically smooth Linear, Exponential (natural), and Logarithmic (fast) FFmpeg afade curves"
+    },
+    {
+      "aspect": "Automatic Clip-Duration Fade-Out Timing",
+      "from": "Manually calculating `total_duration - fade_seconds` in FFmpeg command lines",
+      "to": "Automatic clip duration detection with live status readout showing exact mode, curve, and clip length"
+    },
+    {
+      "aspect": "100% Local Browser Privacy",
+      "from": "Uploading client videos or unreleased music promos to web fade tools",
+      "to": "Zero-upload client-side FFmpeg.wasm processing with lossless video stream copy"
+    }
+  ],
+  "pitfalls": [
+    "Use Exponential (Natural) curves for music beds and cinematic endings because human hearing perceives loudness logarithmically.",
+    "Use Quick 0.5s (Linear) for short social clips or talking-head cuts where a long 3-second fade would swallow the first sentence.",
+    "Choose Fade Out Only when your speaker starts immediately at frame 1 but the ending needs a clean tail-off.",
+    "Normalize your clip volume (/app/volume-normalize) before or after fading so intros and outros sit at a consistent streaming LUFS."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Fade (/app/audio-fade)",
+      "text": "Navigate to /app/audio-fade and load your video or audio clip from local storage."
+    },
+    {
+      "name": "Select One of 4 Studio Fade Presets",
+      "text": "Click Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only to apply calibrated duration and curve settings."
+    },
+    {
+      "name": "Customize Fade Type, Duration & Curve",
+      "text": "Fine-tune Fade In Only, Fade Out Only, or Both, choose 0.2s–10s duration, and pick Linear, Exponential, or Logarithmic."
+    },
+    {
+      "name": "Export Offline With Zero Video Quality Loss",
+      "text": "Click Run to apply FFmpeg afade locally while stream-copying your video untouched."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which audio fade curve sounds most natural for music?",
+      "answer": "Exponential (`exp`) sounds most natural for music fade-ins and cinematic fade-outs, while Linear (`tri`) works great for quick 0.5s dialogue transitions."
+    },
+    {
+      "question": "Does ClipSafe automatically time the fade-out to the end of my video?",
+      "answer": "Yes. ClipSafe reads your local clip's exact duration and starts the fade-out at `duration - fadeLength` automatically."
+    },
+    {
+      "question": "Will adding an audio fade reduce my video resolution or bitrate?",
+      "answer": "No. ClipSafe copies the video stream directly without re-encoding video frames."
+    },
+    {
+      "question": "Are my video files uploaded to a server?",
+      "answer": "Never. All fade processing runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-fade",
+    "/app/volume-normalize",
+    "/editor",
+    "/app/compressor"
+  ]
+}

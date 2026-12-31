@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 632 static SEO/AEO routes (203 tools across 15 categories + 420 local workflow guides)
+Prerendered Coverage: 636 static SEO/AEO routes (203 tools across 15 categories + 424 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1814,6 +1814,22 @@ Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video S
 ### Balance Video Exposure With Offline Auto Levels Histogram Equalization
 URL: https://clipsafe-edit.vercel.app/guides/auto-levels-histogram-equalize-video-exposure-offline-browser
 Open ClipSafe's standalone Auto Levels tool (/app/auto-levels), drop your video locally, and pick one of 4 studio presets—Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%). Fine-tune Equalization Strength, Blend Intensity, and Quality CRF with live telemetry, then export privately with zero uploads.
+
+### Duck Background Music Under Dialogue Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-dialogue-ducking-sidechain-music-bed-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio tracks locally, open the Audio Mixer panel, and expand Dialogue Ducking & Mix Glue. Choose Podcast Voiceover Duck (-12 dB at -28 dB threshold) or Cinema Score Bed (-9 dB with 550 ms release), then fine-tune Duck Depth, Threshold, Release, and Mix (%) for smooth, pump-free sidechain ducking—100% offline.
+
+### Auto-Level Voiceovers & Apply Broadcast Mix Glue Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-mix-glue-auto-level-voiceover-offline-browser
+Open ClipSafe's Studio Editor (/editor), open the Audio Mixer, and expand Dialogue Ducking & Mix Glue. Choose Broadcast Mix Glue (-6 dB gentle ducking, 85% parallel mix, +1.5 dB vocal presence) or Interview Auto-Level (-14 dB room/bed suppression, fast 12 ms attack) to lock dialogue into a polished broadcast pocket—100% locally with zero uploads.
+
+### Normalize Video Volume to YouTube & Podcast LUFS Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/volume-normalize-lufs-youtube-podcast-video-offline-browser
+Open ClipSafe's Volume Normalize tool (/app/volume-normalize), drop your video file locally, and select one of the 4 calibrated studio presets: YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS). ClipSafe normalizes loudness with True Peak ceiling protection while stream-copying your video untouched—100% offline with zero uploads.
+
+### Add Smooth Audio Fade In & Fade Out Curves to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/smooth-audio-fade-in-out-curves-video-offline-browser
+Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video locally, and pick Quick 0.5s (Linear), Smooth 1.5s (Exponential), Cinematic 3s (Exponential), or Fade Out Only (Logarithmic). ClipSafe calculates the exact fade-out timestamp from your clip duration and exports locally with zero video re-encoding and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -57,6 +57,25 @@ const DEESSER_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['heavy-sibilance', 'Heavy Sibilance'],
 ]);
 
+const VOLUME_NORMALIZE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['broadcast', 'Broadcast EBU R128'],
+  ['podcast', 'Podcast & Spoken Word'],
+  ['streaming', 'YouTube / Streaming'],
+  ['social', 'Loud Social Feed'],
+]);
+
+const AUDIO_FADE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['in', 'Fade In Only'],
+  ['out', 'Fade Out Only'],
+  ['both', 'Fade In & Out'],
+]);
+
+const AUDIO_FADE_CURVE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tri', 'Linear'],
+  ['exp', 'Exponential'],
+  ['log', 'Logarithmic'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -99,25 +118,27 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'truePeak', label: 'True Peak Ceiling (dBTP — prevents clipping)', type: 'slider', defaultValue: -1.5, min: -3, max: -0.5, step: 0.5, unit: 'dBTP' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'YouTube (-14 LUFS)', values: { target: -14, truePeak: -1.5 } },
       { label: 'Podcast (-16 LUFS)', values: { target: -16, truePeak: -1.5 } },
       { label: 'Broadcast (-23 LUFS)', values: { target: -23, truePeak: -2 } },
       { label: 'Loud Social (-11 LUFS)', values: { target: -11, truePeak: -1 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const target = sanitizeNumber(p.target, -14, -24, -8);
       const truePeak = sanitizeNumber(p.truePeak, -1.5, -3, -0.5);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         target <= -22
-          ? 'Broadcast EBU R128'
+          ? 'broadcast'
           : target <= -16
-            ? 'Podcast & Spoken Word'
+            ? 'podcast'
             : target <= -13
-              ? 'YouTube / Streaming'
-              : 'Loud Social Feed';
-      return `Target: ${target} LUFS (${profile}) · True Peak: ${truePeak} dBTP · Audio: ${bitrate} (video stream copied)`;
+              ? 'streaming'
+              : 'social';
+      const profile = VOLUME_NORMALIZE_PROFILE_LABELS.get(profileKey) ?? 'YouTube / Streaming';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Target: ${target} LUFS (${profile}) · True Peak: ${truePeak} dBTP · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const target = sanitizeNumber(p.target, -14, -24, -8);
@@ -186,26 +207,22 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Quick 0.5s', values: { type: 'both', duration: 0.5, curve: 'tri' } },
       { label: 'Smooth 1.5s', values: { type: 'both', duration: 1.5, curve: 'exp' } },
       { label: 'Cinematic 3s', values: { type: 'both', duration: 3, curve: 'exp' } },
       { label: 'Fade Out Only', values: { type: 'out', duration: 2, curve: 'log' } },
-    ],
+    ]),
     getLiveStatus: (p, ctx) => {
       const d = sanitizeNumber(p.duration, 2, 0.2, 10);
       const fadeType = ALLOWED_FADE_TYPES.has(String(p.type)) ? String(p.type) : 'both';
       const curve = ALLOWED_FADE_CURVES.has(String(p.curve)) ? String(p.curve) : 'tri';
-      const modeLabel =
-        fadeType === 'in'
-          ? 'Fade In Only'
-          : fadeType === 'out'
-            ? 'Fade Out Only'
-            : 'Fade In & Out';
-      const curveLabel = curve === 'exp' ? 'Exponential' : curve === 'log' ? 'Logarithmic' : 'Linear';
+      const modeLabel = AUDIO_FADE_MODE_LABELS.get(fadeType) ?? 'Fade In & Out';
+      const curveLabel = AUDIO_FADE_CURVE_LABELS.get(curve) ?? 'Linear';
       const bitrate = safeBitrate(p.bitrate);
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
       const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
-      return `${modeLabel} · ${d}s (${curveLabel} curve)${durationNote} · Audio: ${bitrate}`;
+      return `${modeLabel} · ${d}s (${curveLabel} curve)${durationNote} · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext, ctx) => {
       const d = sanitizeNumber(p.duration, 2, 0.2, 10);

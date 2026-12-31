@@ -4618,5 +4618,49 @@
     "subtitle": "Pick from 4 studio presets (Subtle Balance, Natural Pop, Punchy Contrast, High-Contrast Rescue) in ClipSafe's standalone Auto Levels tool (/app/auto-levels)—100% offline.",
     "sourceFormat": "Underexposed Webcam Clips, Washed-Out Daylight Footage, Flat Screen Captures, or Hazy Action-Cam Videos (MP4, MOV, WebM)",
     "targetFormat": "Contrast-Balanced, Histogram-Equalized Video With Tunable Blend Intensity & CRF Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-dialogue-ducking-sidechain-music-bed-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dialogue-ducking-sidechain-music-bed-offline-browser",
+    "title": "Audio Dialogue Ducking & Sidechain Music Bed Offline | ClipSafe",
+    "description": "Automatically duck background music under podcast voiceovers, interviews, and film dialogue using smooth attack/hold/release sidechain envelopes offline in your browser—zero uploads.",
+    "h1": "Duck Background Music Under Dialogue Offline in Your Browser",
+    "subtitle": "Keep voiceovers crystal clear over music beds with ClipSafe's Dialogue Ducking & Mix Glue engine inside /editor—100% client-side with zero cloud uploads.",
+    "sourceFormat": "Podcast Voiceovers + Music Beds, YouTube Narration Tracks, Documentary Interviews, or Film Score Mixes (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Balanced, Intelligible Voice-Over-Music Mix With Smooth Sidechain Ducking & Soft Safety Ceiling <= 0.99 (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/broadcast-mix-glue-auto-level-voiceover-offline-browser",
+    "routeType": "guides",
+    "slug": "broadcast-mix-glue-auto-level-voiceover-offline-browser",
+    "title": "Broadcast Mix Glue & Voiceover Auto-Leveler Offline | ClipSafe",
+    "description": "Glue dialogue and background beds into a cohesive broadcast mix with self-sidechain mono auto-leveling, vocal presence lift, and parallel dry/wet blend offline in your browser.",
+    "h1": "Auto-Level Voiceovers & Apply Broadcast Mix Glue Offline in Browser",
+    "subtitle": "Unify spoken-word interviews, narrations, and broadcast promos with ClipSafe's Interview Auto-Level & Broadcast Mix Glue presets inside /editor—100% offline.",
+    "sourceFormat": "Two-Person Interviews, Corporate Broadcast Promos, News Packages, or Single-Track Voiceovers (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Cohesive Broadcast-Ready Audio Mix With Consistent Speech Intelligibility & Parallel Mix Glue (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/volume-normalize-lufs-youtube-podcast-video-offline-browser",
+    "routeType": "guides",
+    "slug": "volume-normalize-lufs-youtube-podcast-video-offline-browser",
+    "title": "Volume Normalize Video to YouTube & Podcast LUFS Offline | ClipSafe",
+    "description": "Normalize video audio loudness to -14 LUFS (YouTube/TikTok), -16 LUFS (Podcast), -23 LUFS (Broadcast), or -11 LUFS (Social) with True Peak protection—video stream copied, 100% offline.",
+    "h1": "Normalize Video Volume to YouTube & Podcast LUFS Offline in Browser",
+    "subtitle": "Pick from 4 deeply frozen studio presets in ClipSafe's Volume Normalize tool (/app/volume-normalize) with live LUFS telemetry and zero video re-encoding.",
+    "sourceFormat": "Quiet Screen Recordings, Uneven YouTube Vlogs, Video Podcasts, or Mobile Clips (MP4, MOV, MKV, WebM)",
+    "targetFormat": "LUFS-Normalized Video With True Peak Ceiling (-1.0 to -2.0 dBTP) & Untouched Stream-Copied Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/smooth-audio-fade-in-out-curves-video-offline-browser",
+    "routeType": "guides",
+    "slug": "smooth-audio-fade-in-out-curves-video-offline-browser",
+    "title": "Smooth Audio Fade In & Fade Out Curves for Video Offline | ClipSafe",
+    "description": "Add linear, exponential, or logarithmic audio fade-in and fade-out curves to any video with 4 calibrated presets and live duration telemetry—100% offline in your browser.",
+    "h1": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline",
+    "subtitle": "Eliminate abrupt audio pops and harsh endings with 4 studio presets (Quick 0.5s, Smooth 1.5s, Cinematic 3s, Fade Out Only) in ClipSafe's Audio Fade tool (/app/audio-fade).",
+    "sourceFormat": "Abruptly Trimmed Clips, Music Intros/Outros, Social Reels, or Lecture Recordings (MP4, MOV, WebM, MP3)",
+    "targetFormat": "Polished Video With Smooth Linear, Exponential, or Logarithmic Audio Fades & Untouched Video Stream (100% Offline, Zero Uploads)"
   }
 ]

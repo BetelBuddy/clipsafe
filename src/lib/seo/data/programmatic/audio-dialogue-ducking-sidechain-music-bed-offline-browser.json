@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dialogue-ducking-sidechain-music-bed-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dialogue-ducking-sidechain-music-bed-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dialogue Ducking in Studio Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Launch Standalone Audio Compressor",
+  "title": "Audio Dialogue Ducking & Sidechain Music Bed Offline | ClipSafe",
+  "description": "Automatically duck background music under podcast voiceovers, interviews, and film dialogue using smooth attack/hold/release sidechain envelopes offline in your browser—zero uploads.",
+  "h1": "Duck Background Music Under Dialogue Offline in Your Browser",
+  "subtitle": "Keep voiceovers crystal clear over music beds with ClipSafe's Dialogue Ducking & Mix Glue engine inside /editor—100% client-side with zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio tracks locally, open the Audio Mixer panel, and expand Dialogue Ducking & Mix Glue. Choose Podcast Voiceover Duck (-12 dB at -28 dB threshold) or Cinema Score Bed (-9 dB with 550 ms release), then fine-tune Duck Depth, Threshold, Release, and Mix (%) for smooth, pump-free sidechain ducking—100% offline.",
+  "sourceFormat": "Podcast Voiceovers + Music Beds, YouTube Narration Tracks, Documentary Interviews, or Film Score Mixes (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Balanced, Intelligible Voice-Over-Music Mix With Smooth Sidechain Ducking & Soft Safety Ceiling <= 0.99 (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Sidechain RMS Envelope vs. Manual Keyframe Automation",
+      "from": "Drawing dozens of volume keyframes by hand every time a narrator pauses or resumes speaking",
+      "to": "Deterministic sidechain RMS tracking with calibrated attack, hold, and release times plus FFmpeg sidechaincompress export"
+    },
+    {
+      "aspect": "Vocal Presence Clarity & Safety Ceiling",
+      "from": "Muffled voiceovers fighting mid-heavy music beds or clipping when stems sum together",
+      "to": "Built-in vocal presence boost (+1.0 to +2.5 dB) paired with a Float32-safe soft ceiling <= 0.99"
+    },
+    {
+      "aspect": "100% Local Browser Privacy",
+      "from": "Uploading unreleased podcasts, client promos, or confidential interviews to cloud audio mixing platforms",
+      "to": "Zero-dependency client-side DSP running entirely on your device with zero uploads and instant Bypass A/B checks"
+    }
+  ],
+  "pitfalls": [
+    "Set Hold between 100 ms and 180 ms so the music bed does not awkwardly swell up between short breaths or commas.",
+    "Use a faster attack (12–15 ms) for punchy podcast voiceovers and a slower attack/release (35/550 ms) for orchestral cinema scores.",
+    "Lower Threshold (dB) only until quiet dialogue triggers ducking cleanly; setting it too low lets room noise keep the music permanently quiet.",
+    "Need quick single-track dynamic control without a multi-track timeline? Pair with ClipSafe's standalone Audio Compressor (/app/compressor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Tracks",
+      "text": "Open /editor and drop your dialogue and background music clips from local storage. Your media never leaves your browser."
+    },
+    {
+      "name": "Open the Audio Mixer & Expand Dialogue Ducking",
+      "text": "Toggle the Audio Mixer panel and expand the Dialogue Ducking & Mix Glue section."
+    },
+    {
+      "name": "Pick a Studio Sidechain Ducking Preset",
+      "text": "Click Podcast Voiceover Duck, Cinema Score Bed, Interview Auto-Level, or Broadcast Mix Glue to apply a calibrated envelope."
+    },
+    {
+      "name": "Dial In Duck Depth, Threshold, Release & Mix",
+      "text": "Adjust Duck Depth (dB), Threshold (dB), Release (ms), and Mix (%) while checking the live readout and toggling Bypass for exact A/B checks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does sidechain audio ducking work in ClipSafe?",
+      "answer": "ClipSafe tracks the RMS envelope of your dialogue sidechain and smoothly attenuates the music bed by up to your chosen Duck Depth (dB) whenever speech crosses the threshold, then releases cleanly after the hold window."
+    },
+    {
+      "question": "How do I prevent pumping between sentences?",
+      "answer": "Use the Cinema Score Bed or Podcast Voiceover Duck presets, which combine a 120–180 ms hold window with a 280–550 ms release so music rises naturally only during genuine pauses."
+    },
+    {
+      "question": "Does ClipSafe upload my voiceover or music files?",
+      "answer": "Never. All sidechain ducking DSP, audio metering, and FFmpeg exports run 100% locally in your browser with zero server uploads."
+    },
+    {
+      "question": "Can I combine Dialogue Ducking with LUFS normalization?",
+      "answer": "Yes. After ducking your music bed in /editor, normalize your final video loudness to -14 or -16 LUFS with /app/volume-normalize or /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/volume-normalize",
+    "/app/audio-fade"
+  ]
+}

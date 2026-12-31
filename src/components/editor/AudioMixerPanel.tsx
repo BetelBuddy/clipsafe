@@ -222,6 +222,15 @@ import {
   type AudioSpectralDenoiseHumConfig,
   type AudioSpectralDenoiseHumPresetId,
 } from '@/lib/audioSpectralDenoiseHumEngine';
+import {
+  AUDIO_DIALOGUE_DUCKING_PRESETS,
+  createBypassAudioDialogueDuckingConfig,
+  getAudioDialogueDuckingPresetById,
+  normalizeAudioDialogueDuckingConfig,
+  summarizeAudioDialogueDuckingConfig,
+  type AudioDialogueDuckingConfig,
+  type AudioDialogueDuckingPresetId,
+} from '@/lib/audioDialogueDuckingEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -285,6 +294,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioSpectralDenoiseHumConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Dialogue Ducking, Sidechain Auto-Leveler & Broadcast Mix Glue config updates. */
+  onAudioDialogueDuckingChange?: (
+    config: Readonly<AudioDialogueDuckingConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -307,6 +321,7 @@ export function AudioMixerPanel({
   onAudioTruePeakLimiterChange,
   onAudioParametricEqChange,
   onAudioSpectralDenoiseHumChange,
+  onAudioDialogueDuckingChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1237,6 +1252,63 @@ export function AudioMixerPanel({
 
   const handleResetAudioSpectralDenoiseHumConfig = () => {
     commitAudioSpectralDenoiseHumConfig(createBypassAudioSpectralDenoiseHumConfig(), null);
+  };
+
+  const [audioDialogueDuckingExpanded, setAudioDialogueDuckingExpanded] =
+    useState<boolean>(true);
+  const [audioDialogueDuckingPresetId, setAudioDialogueDuckingPresetId] =
+    useState<AudioDialogueDuckingPresetId | null>(null);
+  const [audioDialogueDuckingConfig, setAudioDialogueDuckingConfig] = useState<
+    Readonly<AudioDialogueDuckingConfig>
+  >(() => createBypassAudioDialogueDuckingConfig());
+
+  const audioDialogueDuckingSummary = useMemo(
+    () => summarizeAudioDialogueDuckingConfig(audioDialogueDuckingConfig),
+    [audioDialogueDuckingConfig],
+  );
+
+  const commitAudioDialogueDuckingConfig = (
+    nextConfig: Partial<AudioDialogueDuckingConfig>,
+    nextPresetId: AudioDialogueDuckingPresetId | null,
+  ) => {
+    const normalized = normalizeAudioDialogueDuckingConfig(nextConfig);
+    setAudioDialogueDuckingPresetId(nextPresetId);
+    setAudioDialogueDuckingConfig(normalized);
+    onAudioDialogueDuckingChange?.(
+      normalized,
+      summarizeAudioDialogueDuckingConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioDialogueDuckingPreset = (
+    presetId: AudioDialogueDuckingPresetId,
+  ) => {
+    const preset = getAudioDialogueDuckingPresetById(presetId);
+    commitAudioDialogueDuckingConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioDialogueDuckingConfig = (
+    patch: Partial<AudioDialogueDuckingConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioDialogueDuckingConfig.mix <= 0
+          ? 1
+          : audioDialogueDuckingConfig.mix;
+    commitAudioDialogueDuckingConfig(
+      {
+        ...audioDialogueDuckingConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDialogueDuckingConfig = () => {
+    commitAudioDialogueDuckingConfig(createBypassAudioDialogueDuckingConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -5390,6 +5462,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioSpectralDenoiseHumSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 75: Audio Dialogue Ducking, Sidechain Auto-Leveler & Broadcast Mix Glue Engine */}
+      <VStack
+        data-testid="audio-dialogue-ducking-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dialogue-ducking-toggle"
+            aria-expanded={audioDialogueDuckingExpanded}
+            onClick={() => setAudioDialogueDuckingExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioDialogueDuckingExpanded ? '▾' : '▸'} Dialogue Ducking &amp; Mix Glue
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dialogue-ducking-reset"
+            onClick={handleResetAudioDialogueDuckingConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDialogueDuckingExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Dialogue Ducking & Mix Glue presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DIALOGUE_DUCKING_PRESETS.map((preset) => {
+                const active = audioDialogueDuckingPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-dialogue-ducking-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioDialogueDuckingPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Duck Depth (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioDialogueDuckingConfig.duckDepthDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dialogue Ducking Depth (dB)"
+                  data-testid="audio-dialogue-ducking-depth-slider"
+                  min={-24}
+                  max={0}
+                  step={0.5}
+                  value={audioDialogueDuckingConfig.duckDepthDb}
+                  onChange={(e) =>
+                    handleUpdateAudioDialogueDuckingConfig({
+                      duckDepthDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDialogueDuckingConfig.thresholdDb)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dialogue Ducking Threshold (dB)"
+                  data-testid="audio-dialogue-ducking-threshold-slider"
+                  min={-48}
+                  max={-6}
+                  step={1}
+                  value={Math.round(audioDialogueDuckingConfig.thresholdDb)}
+                  onChange={(e) =>
+                    handleUpdateAudioDialogueDuckingConfig({
+                      thresholdDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Release (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDialogueDuckingConfig.releaseMs)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dialogue Ducking Release (ms)"
+                  data-testid="audio-dialogue-ducking-release-slider"
+                  min={50}
+                  max={1500}
+                  step={10}
+                  value={Math.round(audioDialogueDuckingConfig.releaseMs)}
+                  onChange={(e) =>
+                    handleUpdateAudioDialogueDuckingConfig({
+                      releaseMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDialogueDuckingConfig.mix * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dialogue Ducking Mix (%)"
+                  data-testid="audio-dialogue-ducking-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioDialogueDuckingConfig.mix * 100)}
+                  onChange={(e) =>
+                    handleUpdateAudioDialogueDuckingConfig({
+                      mix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-dialogue-ducking-status"
+              className="text-3xs font-mono"
+            >
+              {audioDialogueDuckingSummary}
             </Text>
           </VStack>
         )}
