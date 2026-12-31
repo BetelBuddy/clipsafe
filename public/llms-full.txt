@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 680 static SEO/AEO routes (203 tools across 15 categories + 468 local workflow guides)
+Prerendered Coverage: 684 static SEO/AEO routes (203 tools across 15 categories + 472 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2006,6 +2006,22 @@ Open ClipSafe's standalone RGB Glitch & CRT tool (/app/glitch), drop your video 
 ### Video Solarize & Sabattier Darkroom Presets Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-solarize-sabattier-darkroom-presets-offline-browser
 Open ClipSafe's standalone Solarize tool (/app/solarize), load your video locally, and pick Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip. ClipSafe runs an exact FFmpeg lutrgb threshold inversion plus saturation shaping with live tier and CRF telemetry—100% locally in your browser with zero uploads.
+
+### Audio Stereo Delay & Ping-Pong Echo Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-delay-ping-pong-echo-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Stereo Delay & Tape Echo. Select Slapback Vocal Booth, Wide Ping-Pong Echo, Warm Tape Space Echo, or Cinematic Dub Trails, then fine-tune Left Delay (ms), Right Delay (ms), Feedback (%), and Mix (%) with damped high-cut/low-cut feedback and Float32 soft limiting (<= 0.99)—100% offline with zero uploads.
+
+### Vintage Tape Echo & Dub Feedback Trails Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-vintage-tape-echo-feedback-trails-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your audio or video file locally, open the Audio Mixer, and expand Stereo Delay & Tape Echo. Choose Warm Tape Space Echo (340/365 ms, 54% feedback, 3.4 kHz high-cut, 62% tape flutter) or Cinematic Dub Trails (520/760 ms, 68% feedback) for warm magnetic repeats with soft saturation and Float32 limiting (<= 0.99)—100% offline with zero uploads.
+
+### Audio Only Export (MP3, WAV, FLAC, M4A) Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-only-export-mp3-wav-flac-presets-offline-browser
+Open ClipSafe's Audio Only Export tool (/app/audio-only-export), drop any local MP4, MOV, MKV, or WebM video, and pick one of 4 calibrated presets—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—or switch to FLAC / OGG with 44.1 kHz or 48 kHz sample rate and live file-size telemetry, executing 100% locally in your browser with zero uploads.
+
+### All-Intra Editing Master & Proxy MOV Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/prores-all-intra-editing-master-presets-offline-browser
+Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your local camera or screen recording, and choose one of 4 calibrated presets—All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k—to generate frame-accurate All-Intra MOV files for Premiere Pro, DaVinci Resolve, and Final Cut Pro 100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

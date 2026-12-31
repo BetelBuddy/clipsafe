@@ -5146,5 +5146,49 @@
     "subtitle": "Invert highlights or deep shadows with Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, and Deep Shadow Flip presets in /app/solarize—100% offline.",
     "sourceFormat": "Music Videos, Experimental Shorts, Art Films, or Portrait Clips (MP4, MOV, WebM)",
     "targetFormat": "Sabattier Solarized Video With Calibrated Threshold & Saturation (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-stereo-delay-ping-pong-echo-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-delay-ping-pong-echo-offline-browser",
+    "title": "Audio Stereo Delay & Ping-Pong Echo Offline in Browser | ClipSafe",
+    "description": "Add wide dual-channel stereo delay, alternating ping-pong echoes, and tight vocal slapback locally in your browser with Float32 DSP and FFmpeg export—zero uploads.",
+    "h1": "Audio Stereo Delay & Ping-Pong Echo Offline in Your Browser",
+    "subtitle": "Shape rhythmic left/right delay offsets, cross-channel ping-pong bounces, and mid/side stereo spread inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Vocals, Synth Leads, Podcast Intros, Guitars, or Sound Effects (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Wide Stereo-Delayed & Ping-Pong Echoed Audio With Clean Feedback Damping (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-vintage-tape-echo-feedback-trails-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vintage-tape-echo-feedback-trails-offline-browser",
+    "title": "Vintage Tape Echo & Dub Feedback Trails Offline in Browser | ClipSafe",
+    "description": "Create warm analog tape echo with subtle wow/flutter pitch modulation, dark high-cut feedback roll-off, and cinematic dub trails locally in your browser—zero uploads.",
+    "h1": "Vintage Tape Echo & Dub Feedback Trails Offline in Your Browser",
+    "subtitle": "Capture classic magnetic space-echo warmth, deterministic tape flutter modulation, and lush dub feedback trails inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Music Stems, Lo-Fi Beats, Guitars, Ambient Video Soundscapes, or Film Dialogue (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Warm Magnetic Tape-Echoed Audio With Modulated Dub Feedback Trails (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-only-export-mp3-wav-flac-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-only-export-mp3-wav-flac-presets-offline-browser",
+    "title": "Audio Only Export (MP3, WAV, FLAC, M4A) Presets Offline | ClipSafe",
+    "description": "Extract clean audio tracks from any video into MP3, uncompressed WAV, lossless FLAC, AAC/M4A, or OGG with 4 frozen studio presets and live size telemetry—zero uploads.",
+    "h1": "Audio Only Export (MP3, WAV, FLAC, M4A) Presets Offline in Browser",
+    "subtitle": "Strip video tracks cleanly and export Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV in /app/audio-only-export—100% offline.",
+    "sourceFormat": "Screen Recordings, Interviews, Concerts, Lectures, or Social Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Standalone MP3, Uncompressed PCM WAV, Lossless FLAC, AAC/M4A, or OGG Audio (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/prores-all-intra-editing-master-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "prores-all-intra-editing-master-presets-offline-browser",
+    "title": "All-Intra Editing Master & Proxy MOV Presets Offline | ClipSafe",
+    "description": "Transcode sluggish Long-GOP footage into buttery All-Intra MOV editing masters and 720p proxies with uncompressed PCM WAV audio using 4 frozen presets—zero uploads.",
+    "h1": "All-Intra Editing Master & Proxy MOV Presets Offline in Browser",
+    "subtitle": "Create frame-accurate All-Intra HQ, Fast Proxy 720p, Near-Lossless CRF 12, or Compact HQ MOV files with PCM 16-bit audio in /app/prores-export—100% offline.",
+    "sourceFormat": "Long-GOP Camera Footage, Variable-Frame-Rate Screen Captures, or Drone Clips (MP4, MOV, MKV, WebM)",
+    "targetFormat": "Frame-Accurate All-Intra Mezzanine or 720p Proxy MOV With Uncompressed PCM 16-bit WAV Audio (100% Offline, Zero Uploads)"
   }
 ]

@@ -276,6 +276,15 @@ import {
   type AudioBaxandallTiltEqConfig,
   type AudioBaxandallTiltEqPresetId,
 } from '@/lib/audioBaxandallTiltEqEngine';
+import {
+  AUDIO_STEREO_TAPE_DELAY_PRESETS,
+  createBypassAudioStereoTapeDelayConfig,
+  getAudioStereoTapeDelayPresetById,
+  sanitizeAudioStereoTapeDelayConfig,
+  summarizeAudioStereoTapeDelayConfig,
+  type AudioStereoTapeDelayConfig,
+  type AudioStereoTapeDelayPresetId,
+} from '@/lib/audioStereoTapeDelayEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -369,6 +378,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioBaxandallTiltEqConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Delay, Ping-Pong Echo & Tape Feedback config updates. */
+  onAudioStereoTapeDelayChange?: (
+    config: Readonly<AudioStereoTapeDelayConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -397,6 +411,7 @@ export function AudioMixerPanel({
   onAudioChorusDoublerChange,
   onAudioDynamicExpanderGateChange,
   onAudioBaxandallTiltEqChange,
+  onAudioStereoTapeDelayChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1654,6 +1669,64 @@ export function AudioMixerPanel({
 
   const handleResetAudioBaxandallTiltEqConfig = () => {
     commitAudioBaxandallTiltEqConfig(createBypassAudioBaxandallTiltEqConfig(), null);
+  };
+
+  const [audioStereoTapeDelayExpanded, setAudioStereoTapeDelayExpanded] =
+    useState<boolean>(true);
+  const [audioStereoTapeDelayPresetId, setAudioStereoTapeDelayPresetId] =
+    useState<AudioStereoTapeDelayPresetId | null>(null);
+  const [audioStereoTapeDelayConfig, setAudioStereoTapeDelayConfig] = useState<
+    Readonly<AudioStereoTapeDelayConfig>
+  >(() => createBypassAudioStereoTapeDelayConfig());
+
+  const audioStereoTapeDelaySummary = useMemo(
+    () => summarizeAudioStereoTapeDelayConfig(audioStereoTapeDelayConfig),
+    [audioStereoTapeDelayConfig],
+  );
+
+  const commitAudioStereoTapeDelayConfig = (
+    nextConfig: Partial<AudioStereoTapeDelayConfig>,
+    nextPresetId: AudioStereoTapeDelayPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioStereoTapeDelayConfig(nextConfig);
+    setAudioStereoTapeDelayPresetId(nextPresetId);
+    setAudioStereoTapeDelayConfig(sanitized);
+    onAudioStereoTapeDelayChange?.(
+      sanitized,
+      summarizeAudioStereoTapeDelayConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioStereoTapeDelayPreset = (
+    presetId: AudioStereoTapeDelayPresetId,
+  ) => {
+    const preset = getAudioStereoTapeDelayPresetById(presetId);
+    if (!preset) return;
+    commitAudioStereoTapeDelayConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioStereoTapeDelayConfig = (
+    patch: Partial<AudioStereoTapeDelayConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioStereoTapeDelayConfig.mix <= 0
+          ? 35
+          : audioStereoTapeDelayConfig.mix;
+    commitAudioStereoTapeDelayConfig(
+      {
+        ...audioStereoTapeDelayConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioStereoTapeDelayConfig = () => {
+    commitAudioStereoTapeDelayConfig(createBypassAudioStereoTapeDelayConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -6907,6 +6980,185 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioBaxandallTiltEqSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 87: Audio Stereo Delay, Ping-Pong Echo & Tape Feedback Engine */}
+      <VStack
+        data-testid="audio-stereo-tape-delay-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-stereo-tape-delay-toggle"
+            aria-expanded={audioStereoTapeDelayExpanded}
+            onClick={() => setAudioStereoTapeDelayExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioStereoTapeDelayExpanded ? '▾' : '▸'} Stereo Delay &amp; Tape Echo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-stereo-tape-delay-reset"
+            onClick={handleResetAudioStereoTapeDelayConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioStereoTapeDelayExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Stereo Delay presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_STEREO_TAPE_DELAY_PRESETS.map((preset) => {
+                const active = audioStereoTapeDelayPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-stereo-tape-delay-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioStereoTapeDelayPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Left Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioStereoTapeDelayConfig.leftDelayMs} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Left Delay (ms)"
+                  data-testid="audio-stereo-tape-delay-left-slider"
+                  min={10}
+                  max={1200}
+                  step={5}
+                  value={audioStereoTapeDelayConfig.leftDelayMs}
+                  onChange={(e) =>
+                    handleUpdateAudioStereoTapeDelayConfig({
+                      leftDelayMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Right Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioStereoTapeDelayConfig.rightDelayMs} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Right Delay (ms)"
+                  data-testid="audio-stereo-tape-delay-right-slider"
+                  min={10}
+                  max={1200}
+                  step={5}
+                  value={audioStereoTapeDelayConfig.rightDelayMs}
+                  onChange={(e) =>
+                    handleUpdateAudioStereoTapeDelayConfig({
+                      rightDelayMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Feedback (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioStereoTapeDelayConfig.feedback}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Delay Feedback (%)"
+                  data-testid="audio-stereo-tape-delay-feedback-slider"
+                  min={0}
+                  max={85}
+                  step={1}
+                  value={audioStereoTapeDelayConfig.feedback}
+                  onChange={(e) =>
+                    handleUpdateAudioStereoTapeDelayConfig({
+                      feedback: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioStereoTapeDelayConfig.mix}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Delay Mix (%)"
+                  data-testid="audio-stereo-tape-delay-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={audioStereoTapeDelayConfig.mix}
+                  onChange={(e) =>
+                    handleUpdateAudioStereoTapeDelayConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-stereo-tape-delay-status"
+              className="text-3xs font-mono"
+            >
+              {audioStereoTapeDelaySummary}
             </Text>
           </VStack>
         )}

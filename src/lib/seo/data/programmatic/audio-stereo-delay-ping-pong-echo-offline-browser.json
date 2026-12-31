@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-stereo-delay-ping-pong-echo-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-delay-ping-pong-echo-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Delay & Ping-Pong Echo in Editor",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Launch Standalone Echo Tool",
+  "title": "Audio Stereo Delay & Ping-Pong Echo Offline in Browser | ClipSafe",
+  "description": "Add wide dual-channel stereo delay, alternating ping-pong echoes, and tight vocal slapback locally in your browser with Float32 DSP and FFmpeg export—zero uploads.",
+  "h1": "Audio Stereo Delay & Ping-Pong Echo Offline in Your Browser",
+  "subtitle": "Shape rhythmic left/right delay offsets, cross-channel ping-pong bounces, and mid/side stereo spread inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Stereo Delay & Tape Echo. Select Slapback Vocal Booth, Wide Ping-Pong Echo, Warm Tape Space Echo, or Cinematic Dub Trails, then fine-tune Left Delay (ms), Right Delay (ms), Feedback (%), and Mix (%) with damped high-cut/low-cut feedback and Float32 soft limiting (<= 0.99)—100% offline with zero uploads.",
+  "sourceFormat": "Vocals, Synth Leads, Podcast Intros, Guitars, or Sound Effects (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Wide Stereo-Delayed & Ping-Pong Echoed Audio With Clean Feedback Damping (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Cross-Channel Ping-Pong Bounce & Mid/Side Spread vs. Mono Echo",
+      "from": "Flat single-channel echoes that pile up in the center and mask lead dialogue or vocals",
+      "to": "Independent Left/Right delay lines (10–1200 ms), alternating L↔R ping-pong routing, and mid/side stereo spread (0–100%) that keeps center vocals clear"
+    },
+    {
+      "aspect": "Damped Feedback Filtering & Soft Ceiling vs. Runaway Muddy Repeats",
+      "from": "Unfiltered delay loops where low-end rumble and harsh sibilance build up until output clips above 0 dBFS",
+      "to": "One-pole low-cut (40–800 Hz) and high-cut (1000–16000 Hz) feedback filters with a Float32-safe soft ceiling (<= 0.99) and exact bit-identical bypass"
+    },
+    {
+      "aspect": "100% Local Browser Float32 DSP vs. Cloud Audio Effects Uploads",
+      "from": "Uploading unreleased music stems, client narration, or private video projects to cloud delay processors",
+      "to": "Zero-dependency planar Float32Array stereo delay DSP and deterministic FFmpeg highpass/lowpass/aecho/alimiter export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Offset Left and Right delay times slightly (for example 280 ms and 420 ms) to create immediate stereo width without phase cancellation when summed to mono.",
+    "Keep Feedback under 45% on dialogue and podcast voiceovers so echo tails decay cleanly before the next phrase begins.",
+    "Use Slapback Vocal Booth (85/105 ms, 14% feedback) for subtle vocal thickness instead of heavy reverb in dry rooms.",
+    "Need a quick standalone echo effect on a single clip without opening the timeline? Launch ClipSafe's standalone Echo tool (/app/echo)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Media",
+      "text": "Navigate to /editor and drop your local video or audio file. Processing stays 100% on your device with zero server uploads."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Stereo Delay & Tape Echo",
+      "text": "Open the Audio Mixer panel and expand the Stereo Delay & Tape Echo section."
+    },
+    {
+      "name": "Pick a Calibrated Stereo Delay or Ping-Pong Preset",
+      "text": "Click Wide Ping-Pong Echo or Slapback Vocal Booth to load tuned L/R delay times, feedback damping, and stereo spread."
+    },
+    {
+      "name": "Dial L/R Delay, Feedback & Mix Before Exporting",
+      "text": "Fine-tune Left Delay (ms), Right Delay (ms), Feedback (%), and Mix (%), then toggle Bypass to A/B check clarity before exporting locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Stereo Dual Delay and Ping-Pong Echo?",
+      "answer": "Stereo Dual Delay runs independent left and right feedback loops in parallel, while Ping-Pong Echo feeds the left tap into the right delay line and back again so repeats alternate across the stereo field."
+    },
+    {
+      "question": "Why are low-cut and high-cut filters important inside a delay feedback loop?",
+      "answer": "Low-cut filtering (40–800 Hz) removes muddy bass buildup across repeats, while high-cut filtering (1000–16000 Hz) softens harsh sibilance so echoes sit naturally behind the dry voice."
+    },
+    {
+      "question": "Does ClipSafe upload my audio or video files when applying stereo delay?",
+      "answer": "Never. All Float32 stereo delay processing and FFmpeg filtergraph exports run 100% locally in your browser."
+    },
+    {
+      "question": "Can I combine Stereo Delay with Stereo Widening or Loudness Normalization?",
+      "answer": "Yes. Shape your stereo delay trails inside /editor, then finalize stereo width in /app/stereo-widen or broadcast loudness targets in /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/audio-delay",
+    "/app/stereo-widen"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-only-export-mp3-wav-flac-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-only-export-mp3-wav-flac-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-only-export",
+  "ctaLabel": "Open Audio Only Export Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Editor",
+  "title": "Audio Only Export (MP3, WAV, FLAC, M4A) Presets Offline | ClipSafe",
+  "description": "Extract clean audio tracks from any video into MP3, uncompressed WAV, lossless FLAC, AAC/M4A, or OGG with 4 frozen studio presets and live size telemetry—zero uploads.",
+  "h1": "Audio Only Export (MP3, WAV, FLAC, M4A) Presets Offline in Browser",
+  "subtitle": "Strip video tracks cleanly and export Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV in /app/audio-only-export—100% offline.",
+  "directAnswer": "Open ClipSafe's Audio Only Export tool (/app/audio-only-export), drop any local MP4, MOV, MKV, or WebM video, and pick one of 4 calibrated presets—Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV—or switch to FLAC / OGG with 44.1 kHz or 48 kHz sample rate and live file-size telemetry, executing 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Screen Recordings, Interviews, Concerts, Lectures, or Social Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Standalone MP3, Uncompressed PCM WAV, Lossless FLAC, AAC/M4A, or OGG Audio (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen Studio Presets & Live Size Telemetry vs. Guessing Bitrates",
+      "from": "Exporting bloated uncompressed files for voice notes or overly compressed 64 kbps audio for music masters",
+      "to": "One-click Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), and Lossless WAV presets with instant format, sample rate, and estimated size readouts"
+    },
+    {
+      "aspect": "44.1 kHz Music & 48 kHz Broadcast Sample Rate Control vs. Fixed Resampling",
+      "from": "Online extractors that silently downsample audio or lock sample rates to 44.1 kHz when you need 48 kHz for video NLEs",
+      "to": "Explicit 44.1 kHz (Music) and 48 kHz (Video / Broadcast) selection across MP3, WAV, FLAC, AAC/M4A, and OGG Vorbis"
+    },
+    {
+      "aspect": "100% Offline FFmpeg.wasm Extraction vs. Cloud Video-to-MP3 Sites",
+      "from": "Uploading gigabyte interview recordings or confidential meetings to ad-heavy cloud video-to-MP3 converters",
+      "to": "Private client-side FFmpeg.wasm `-vn` audio extraction running strictly on your device with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Lossless WAV (48 kHz) when bringing extracted dialogue into Premiere Pro, DaVinci Resolve, or ClipSafe's /editor to avoid generational loss.",
+    "Use FLAC when archiving long lectures or music recordings—it preserves bit-for-bit lossless quality at roughly 60% of WAV file size.",
+    "Pick Voice Note (M4A 96k) or Podcast MP3 (128k) for fast sharing over email, Slack, or mobile messaging apps.",
+    "Want to clean hum, EQ, or normalize loudness right after extracting? Chain into /app/loudnorm or /app/equalizer locally."
+  ],
+  "howTo": [
+    {
+      "name": "Open Audio Only Export & Drop Your Video",
+      "text": "Navigate to /app/audio-only-export and select or drop your local video file. Nothing is ever uploaded."
+    },
+    {
+      "name": "Select One of 4 Calibrated Audio Presets",
+      "text": "Click Podcast MP3 (128k), High Quality MP3 (320k), Voice Note (M4A 96k), or Lossless WAV to populate format and bitrate instantly."
+    },
+    {
+      "name": "Confirm Sample Rate & Live Size Readout",
+      "text": "Choose 44.1 kHz for music or 48 kHz for video/broadcast workflows and check the live status readout for format, bitrate, and estimated output size."
+    },
+    {
+      "name": "Export & Download Locally",
+      "text": "Click process to extract the audio stream via FFmpeg.wasm and save the resulting MP3, WAV, FLAC, M4A, or OGG file straight to your device."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which audio formats does Audio Only Export support?",
+      "answer": "ClipSafe supports MP3 (libmp3lame), WAV (uncompressed 16-bit PCM), FLAC (compressed lossless), AAC/M4A, and OGG Vorbis."
+    },
+    {
+      "question": "Should I choose 44.1 kHz or 48 kHz sample rate?",
+      "answer": "Use 44.1 kHz for music distribution and standard podcasts, and 48 kHz when matching camera video timelines or broadcast NLE projects."
+    },
+    {
+      "question": "Does Audio Only Export upload my video to a server?",
+      "answer": "Never. The video stream is stripped (`-vn`) and the audio is encoded 100% locally in your browser via FFmpeg.wasm."
+    },
+    {
+      "question": "How accurate is the live estimated file size readout?",
+      "answer": "Lossy formats (MP3, AAC, OGG) calculate exact bitrate × duration estimates, WAV computes exact 16-bit stereo PCM byte size, and FLAC estimates ~60% lossless compression."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-only-export",
+    "/app/audio",
+    "/app/loudnorm",
+    "/editor"
+  ]
+}

@@ -39,6 +39,38 @@ const HIGH_EFFICIENCY_SPEED_LABELS: ReadonlyMap<string, string> = new Map([
   ['slow', 'Smaller File'],
 ]);
 
+const PRORES_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
+  ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
+  ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
+]);
+
+const PRORES_AUDIO_CODEC_LABELS: ReadonlyMap<string, string> = new Map([
+  ['pcm', 'PCM 16-bit WAV'],
+  ['aac', 'AAC 320 kbps'],
+]);
+
+const AUDIO_ONLY_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['mp3', 'MP3'],
+  ['wav', 'WAV (Lossless PCM)'],
+  ['flac', 'FLAC (Lossless)'],
+  ['aac', 'AAC / M4A'],
+  ['ogg', 'OGG Vorbis'],
+]);
+
+const AUDIO_ONLY_BITRATE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['96k', '96 kbps'],
+  ['128k', '128 kbps'],
+  ['192k', '192 kbps'],
+  ['256k', '256 kbps'],
+  ['320k', '320 kbps'],
+]);
+
+const AUDIO_ONLY_SAMPLE_RATE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['44100', '44.1 kHz'],
+  ['48000', '48 kHz'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -291,20 +323,15 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC 320 kbps', value: 'aac' },
       ] },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'All-Intra HQ + PCM', values: { profile: 'all-intra-hq', audioCodec: 'pcm' } },
       { label: 'Fast Proxy 720p + PCM', values: { profile: 'all-intra-proxy', audioCodec: 'pcm' } },
       { label: 'Near-Lossless CRF 12 + PCM', values: { profile: 'near-lossless', audioCodec: 'pcm' } },
       { label: 'Compact HQ + AAC 320k', values: { profile: 'all-intra-hq', audioCodec: 'aac' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
-      const profileLabels = new Map<string, string>([
-        ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
-        ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
-        ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
-      ]);
-      const profileLabel = profileLabels.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
-      const audioLabel = p.audioCodec === 'aac' ? 'AAC 320 kbps' : 'PCM 16-bit WAV';
+      const profileLabel = PRORES_PROFILE_LABELS.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
+      const audioLabel = PRORES_AUDIO_CODEC_LABELS.get(String(p.audioCodec)) ?? 'PCM 16-bit WAV';
       return `Editing Master Export: ${profileLabel} · ${audioLabel}`;
     },
     buildArgs: (p) => {
@@ -346,19 +373,25 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '48 kHz (Video / Broadcast)', value: '48000' },
       ] },
     ],
-    presets: AUDIO_EXTRACT_PRESETS.map((preset) => ({
-      id: preset.id,
-      label: preset.label,
-      description: preset.description,
-      values: { format: preset.format, bitrate: preset.bitrate },
-    })),
+    presets: freezeToolPresets(
+      AUDIO_EXTRACT_PRESETS.map((preset) => ({
+        id: preset.id,
+        label: preset.label,
+        description: preset.description,
+        values: { format: preset.format, bitrate: preset.bitrate },
+      })),
+    ),
     getLiveStatus: (p, ctx) => {
-      const fmt = (['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(String(p.format))
-        ? String(p.format)
-        : 'mp3') as AudioExtractFormat;
+      const rawFmt = String(p.format ?? 'mp3');
+      const fmt = (AUDIO_ONLY_FORMAT_LABELS.has(rawFmt) ? rawFmt : 'mp3') as AudioExtractFormat;
+      const formatLabel = AUDIO_ONLY_FORMAT_LABELS.get(fmt) ?? 'MP3';
       const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
-      const sr = Number(p.sampleRate) || 44100;
-      return formatAudioExtractStatus(fmt, br, ctx.duration, sr);
+      const bitrateLabel = AUDIO_ONLY_BITRATE_LABELS.get(br) ?? '192 kbps';
+      const srKey = ALLOWED_AUDIO_SAMPLE_RATES.has(String(p.sampleRate)) ? String(p.sampleRate) : '44100';
+      const srLabel = AUDIO_ONLY_SAMPLE_RATE_LABELS.get(srKey) ?? '44.1 kHz';
+      const isLossless = fmt === 'wav' || fmt === 'flac';
+      const sizeStatus = formatAudioExtractStatus(fmt, br, ctx.duration, Number(srKey));
+      return `Audio Only Export · ${formatLabel} · ${isLossless ? 'Lossless' : bitrateLabel} · ${srLabel} (${sizeStatus})`;
     },
     buildArgs: (p) => {
       const fmt = String(p.format || 'mp3');

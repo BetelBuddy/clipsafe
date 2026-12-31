@@ -1,0 +1,82 @@
+{
+  "path": "/guides/prores-all-intra-editing-master-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "prores-all-intra-editing-master-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/prores-export",
+  "ctaLabel": "Open Editing Master Export Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Editor",
+  "title": "All-Intra Editing Master & Proxy MOV Presets Offline | ClipSafe",
+  "description": "Transcode sluggish Long-GOP footage into buttery All-Intra MOV editing masters and 720p proxies with uncompressed PCM WAV audio using 4 frozen presets—zero uploads.",
+  "h1": "All-Intra Editing Master & Proxy MOV Presets Offline in Browser",
+  "subtitle": "Create frame-accurate All-Intra HQ, Fast Proxy 720p, Near-Lossless CRF 12, or Compact HQ MOV files with PCM 16-bit audio in /app/prores-export—100% offline.",
+  "directAnswer": "Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your local camera or screen recording, and choose one of 4 calibrated presets—All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k—to generate frame-accurate All-Intra MOV files for Premiere Pro, DaVinci Resolve, and Final Cut Pro 100% offline with zero uploads.",
+  "sourceFormat": "Long-GOP Camera Footage, Variable-Frame-Rate Screen Captures, or Drone Clips (MP4, MOV, MKV, WebM)",
+  "targetFormat": "Frame-Accurate All-Intra Mezzanine or 720p Proxy MOV With Uncompressed PCM 16-bit WAV Audio (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Frame-Accurate All-Intra Mezzanine vs. Sluggish Long-GOP H.264",
+      "from": "Stuttering timeline scrubbing because your NLE must decode 30–250 inter-dependent GOP frames on every seek",
+      "to": "Every frame encoded independently (`-intra`) in MOV with even-dimension yuv420p and uncompressed 16-bit PCM WAV audio for instant scrubbing"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Profile Readout vs. Manual FFmpeg Flags",
+      "from": "Memorizing complex `-intra`, CRF, Lanczos proxy scaling, and `pcm_s16le` command-line arguments",
+      "to": "One-click All-Intra HQ + PCM (CRF 15), Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, and Compact HQ + AAC 320k presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Private Browser Transcoding vs. Cloud Mezzanine Converters",
+      "from": "Uploading multi-gigabyte raw camera masters to remote cloud transcoding queues",
+      "to": "Zero-upload FFmpeg.wasm transcoding running strictly on your local machine with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Fast Proxy 720p + PCM when cutting multi-cam or 4K footage on a laptop, then relink to your original camera masters for final color grading.",
+    "Keep Audio Format set to Uncompressed PCM 16-bit WAV for NLE timelines so audio edits remain sample-accurate without AAC encoder priming delay.",
+    "Choose Near-Lossless CRF 12 + PCM for VFX plates, green-screen keys, or multi-generation round-trips where compression artifacts must stay invisible.",
+    "Remember that All-Intra mezzanine files are larger than delivery MP4s—use ClipSafe's /editor or compression tools for final web delivery."
+  ],
+  "howTo": [
+    {
+      "name": "Open Editing Master Export & Drop Your Clip",
+      "text": "Navigate to /app/prores-export and load your local video file directly in your browser."
+    },
+    {
+      "name": "Choose an All-Intra Master or 720p Proxy Preset",
+      "text": "Pick All-Intra HQ + PCM for general NLE editing, Fast Proxy 720p + PCM for lightweight cutting, Near-Lossless CRF 12 + PCM for mastering, or Compact HQ + AAC 320k."
+    },
+    {
+      "name": "Verify Profile & Audio Codec Telemetry",
+      "text": "Check the live status banner to confirm your exact MOV profile (CRF 15, 720p Proxy, or CRF 12) and audio codec (PCM 16-bit WAV or AAC 320 kbps)."
+    },
+    {
+      "name": "Transcode & Download Your MOV Mezzanine Locally",
+      "text": "Run the local FFmpeg.wasm transcode and import the resulting editing_master.mov or editing_proxy.mov straight into your NLE."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does All-Intra MOV scrub faster in video editors?",
+      "answer": "All-Intra encoding stores every frame as a complete keyframe (`-intra`), so your editor can jump directly to any frame without decoding surrounding GOP frames."
+    },
+    {
+      "question": "Why is PCM 16-bit WAV recommended over AAC for editing masters?",
+      "answer": "Uncompressed PCM WAV has zero codec priming latency and zero generational loss, making cuts, fades, and sync across Premiere Pro, Resolve, and Final Cut sample-accurate."
+    },
+    {
+      "question": "When should I use Fast Proxy 720p vs. Near-Lossless CRF 12?",
+      "answer": "Use Fast Proxy 720p + PCM for ultra-responsive offline editing on lightweight hardware, and Near-Lossless CRF 12 + PCM for master archiving, grading, or compositing."
+    },
+    {
+      "question": "Does ClipSafe upload my footage during mezzanine export?",
+      "answer": "Never. All transcoding runs 100% locally in your browser via FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/prores-export",
+    "/app/audio-only-export",
+    "/app/deinterlace",
+    "/editor"
+  ]
+}
