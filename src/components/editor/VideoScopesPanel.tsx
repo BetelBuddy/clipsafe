@@ -294,6 +294,15 @@ import {
   type VideoColorWheelsPivotConfig,
   type VideoColorWheelsPivotPresetId,
 } from '@/lib/videoColorWheelsPivotEngine';
+import {
+  VIDEO_PARAMETRIC_CURVES_PRESETS,
+  createBypassVideoParametricCurvesConfig,
+  getVideoParametricCurvesPresetById,
+  normalizeVideoParametricCurvesConfig,
+  summarizeVideoParametricCurvesConfig,
+  type VideoParametricCurvesConfig,
+  type VideoParametricCurvesPresetId,
+} from '@/lib/videoParametricCurvesEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -403,6 +412,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video 3-Way Lift/Gamma/Gain Color Wheels & Contrast Pivot settings change. */
   onVideoColorWheelsPivotChange?: (
     config: VideoColorWheelsPivotConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Parametric RGB & Luma Spline Curves settings change. */
+  onVideoParametricCurvesChange?: (
+    config: VideoParametricCurvesConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -527,6 +541,7 @@ export function VideoScopesPanel({
   onVideoSelectiveHslChange,
   onVideoFalseColorZebraChange,
   onVideoColorWheelsPivotChange,
+  onVideoParametricCurvesChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -684,6 +699,11 @@ export function VideoScopesPanel({
     useState<VideoColorWheelsPivotPresetId | null>(null);
   const [videoColorWheelsPivotConfig, setVideoColorWheelsPivotConfig] =
     useState<VideoColorWheelsPivotConfig>(() => createBypassVideoColorWheelsPivotConfig());
+  const [videoParametricCurvesExpanded, setVideoParametricCurvesExpanded] = useState(true);
+  const [activeVideoParametricCurvesPresetId, setActiveVideoParametricCurvesPresetId] =
+    useState<VideoParametricCurvesPresetId | null>(null);
+  const [videoParametricCurvesConfig, setVideoParametricCurvesConfig] =
+    useState<VideoParametricCurvesConfig>(() => createBypassVideoParametricCurvesConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -835,6 +855,10 @@ export function VideoScopesPanel({
   const videoColorWheelsPivotSummary = useMemo(
     () => summarizeVideoColorWheelsPivotConfig(videoColorWheelsPivotConfig),
     [videoColorWheelsPivotConfig],
+  );
+  const videoParametricCurvesSummary = useMemo(
+    () => summarizeVideoParametricCurvesConfig(videoParametricCurvesConfig),
+    [videoParametricCurvesConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1453,6 +1477,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoColorWheelsPivot = () => {
     commitVideoColorWheelsPivotConfig(createBypassVideoColorWheelsPivotConfig(), null);
+  };
+
+  const commitVideoParametricCurvesConfig = (
+    nextConfig: Partial<VideoParametricCurvesConfig>,
+    presetId: VideoParametricCurvesPresetId | null,
+  ) => {
+    const normalized = normalizeVideoParametricCurvesConfig(nextConfig);
+    setVideoParametricCurvesConfig(normalized);
+    setActiveVideoParametricCurvesPresetId(presetId);
+    onVideoParametricCurvesChange?.(
+      normalized,
+      summarizeVideoParametricCurvesConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoParametricCurvesPreset = (
+    presetId: VideoParametricCurvesPresetId,
+  ) => {
+    const preset = getVideoParametricCurvesPresetById(presetId);
+    if (!preset) return;
+    commitVideoParametricCurvesConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoParametricCurves = () => {
+    commitVideoParametricCurvesConfig(createBypassVideoParametricCurvesConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -7726,6 +7775,220 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoColorWheelsPivotSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack
+        data-testid="video-parametric-curves-panel"
+        gap={1.5}
+        className="rounded-md border border-border/60 bg-background/40 p-2"
+      >
+        <HStack align="center" justify="between" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-parametric-curves-toggle"
+            aria-expanded={videoParametricCurvesExpanded}
+            onClick={() => setVideoParametricCurvesExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-2xs font-medium text-foreground"
+          >
+            {videoParametricCurvesExpanded ? '▾' : '▸'} Parametric RGB &amp; Luma Spline Curves
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="video-parametric-curves-reset"
+            onClick={handleResetVideoParametricCurves}
+            className="h-6 px-2 text-3xs"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoParametricCurvesExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Parametric RGB & Luma Spline Curves presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_PARAMETRIC_CURVES_PRESETS.map((preset) => {
+                const active = activeVideoParametricCurvesPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-parametric-curves-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoParametricCurvesPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Shadows
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoParametricCurvesConfig.shadows > 0
+                        ? `+${videoParametricCurvesConfig.shadows}`
+                        : videoParametricCurvesConfig.shadows}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Shadows"
+                    data-testid="video-parametric-curves-shadows-slider"
+                    min={-100}
+                    max={100}
+                    step={2}
+                    value={videoParametricCurvesConfig.shadows}
+                    onChange={(e) => {
+                      const nextShadows = Number(e.target.value);
+                      commitVideoParametricCurvesConfig(
+                        {
+                          ...videoParametricCurvesConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoParametricCurvesConfig.mix),
+                          shadows: nextShadows,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Highlights
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoParametricCurvesConfig.highlights > 0
+                        ? `+${videoParametricCurvesConfig.highlights}`
+                        : videoParametricCurvesConfig.highlights}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Highlights"
+                    data-testid="video-parametric-curves-highlights-slider"
+                    min={-100}
+                    max={100}
+                    step={2}
+                    value={videoParametricCurvesConfig.highlights}
+                    onChange={(e) => {
+                      const nextHighlights = Number(e.target.value);
+                      commitVideoParametricCurvesConfig(
+                        {
+                          ...videoParametricCurvesConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoParametricCurvesConfig.mix),
+                          highlights: nextHighlights,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Black Point
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoParametricCurvesConfig.blackPoint.toFixed(2)}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Black Point"
+                    data-testid="video-parametric-curves-black-point-slider"
+                    min={0}
+                    max={0.35}
+                    step={0.01}
+                    value={videoParametricCurvesConfig.blackPoint}
+                    onChange={(e) => {
+                      const nextBlackPoint = Number(e.target.value);
+                      commitVideoParametricCurvesConfig(
+                        {
+                          ...videoParametricCurvesConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoParametricCurvesConfig.mix),
+                          blackPoint: nextBlackPoint,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Mix (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoParametricCurvesConfig.mix)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Mix (%)"
+                    data-testid="video-parametric-curves-mix-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoParametricCurvesConfig.mix}
+                    onChange={(e) => {
+                      const nextMix = Number(e.target.value);
+                      commitVideoParametricCurvesConfig(
+                        {
+                          ...videoParametricCurvesConfig,
+                          enabled: nextMix > 0,
+                          mix: nextMix,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-parametric-curves-status"
+              className="text-3xs font-mono"
+            >
+              {videoParametricCurvesSummary}
             </Text>
           </VStack>
         )}

@@ -5014,5 +5014,49 @@
     "subtitle": "Create backwards sound effects, reverse risers, or reversed MP3 tracks with 4 studio presets and live bitrate telemetry in ClipSafe (/app/audio-reverse)—100% offline.",
     "sourceFormat": "MP4, MOV, WebM, WAV, or MP3 Video and Audio Clips",
     "targetFormat": "Video With Reversed Audio Track (Video Stream Copied) or Standalone Reversed MP3 (128k–320k, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-parametric-rgb-luma-spline-curves-grading-offline-browser",
+    "title": "Video Parametric RGB & Luma Spline Curves Grading Offline | ClipSafe",
+    "description": "Shape Shadows, Darks, Lights, Highlights, and per-channel RGB curves using monotonic 256-entry Hermite spline LUTs locally in your browser—zero uploads.",
+    "h1": "Video Parametric RGB & Luma Spline Curves Grading Offline",
+    "subtitle": "Sculpt filmic S-curves, RGB split curves, and broadcast-safe contrast inside ClipSafe's Studio Editor (/editor)—100% offline with zero server uploads.",
+    "sourceFormat": "Rec.709, Log, Mirrorless, DSLR, Drone, or Smartphone Video (MP4, MOV, WebM)",
+    "targetFormat": "Monotonic Spline-Graded RGB & Luma Video With 256-Entry LUT Precision (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-faded-matte-film-toe-shoulder-curve-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-faded-matte-film-toe-shoulder-curve-grading-offline-browser",
+    "title": "Faded Matte Film Toe & Highlight Shoulder Curve Grading Offline | ClipSafe",
+    "description": "Lift the black point floor for editorial faded matte shadows and roll off highlight shoulders smoothly with 256-entry film spline curves locally in your browser—zero uploads.",
+    "h1": "Faded Matte Film Toe & Highlight Shoulder Curve Grading Offline",
+    "subtitle": "Dial authentic analog black-point lift and soft highlight compression using ClipSafe's Parametric Curves engine inside /editor—100% offline.",
+    "sourceFormat": "Digital Rec.709, Documentary, Editorial, Music Video, or Vlog Footage (MP4, MOV, WebM)",
+    "targetFormat": "Filmic Faded Matte Video With Lifted Black Toe & Soft Highlight Shoulder (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-gaussian-box-motion-blur-privacy-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-gaussian-box-motion-blur-privacy-presets-offline-browser",
+    "title": "Video Gaussian, Box & Motion Blur With Privacy Presets Offline | ClipSafe",
+    "description": "Apply smooth Gaussian blur, fast Box blur, or directional motion blur with 4 frozen presets (Soft Focus, Privacy Blur, Heavy Censorship, Background Bokeh) offline—zero uploads.",
+    "h1": "Video Gaussian, Box & Motion Blur With Privacy Presets Offline",
+    "subtitle": "Soften backgrounds, obscure sensitive screens, or add directional motion blur locally in your browser with ClipSafe's /app/blur tool—100% private.",
+    "sourceFormat": "Screen Recordings, Interviews, B-Roll, or Private Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Gaussian, Box, or Directional Motion Blurred Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-35mm-16mm-film-grain-texture-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-35mm-16mm-film-grain-texture-presets-offline-browser",
+    "title": "Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser | ClipSafe",
+    "description": "Add authentic temporal 35mm, 16mm, or soft documentary film grain texture to digital video with 4 frozen studio presets and live CRF telemetry locally—zero uploads.",
+    "h1": "Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser",
+    "subtitle": "Give clean digital footage organic analog celluloid texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets in /app/film-grain—100% offline.",
+    "sourceFormat": "Clean Digital, Mirrorless, Smartphone, or 3D-Rendered Video (MP4, MOV, WebM)",
+    "targetFormat": "Organic Temporal 35mm or 16mm Film-Grained Video (100% Offline, Zero Uploads)"
   }
 ]

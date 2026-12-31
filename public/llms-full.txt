@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 668 static SEO/AEO routes (203 tools across 15 categories + 456 local workflow guides)
+Prerendered Coverage: 672 static SEO/AEO routes (203 tools across 15 categories + 460 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1958,6 +1958,22 @@ Open ClipSafe's standalone Audio Visualizer (/app/audio-visualizer), load your M
 ### Reverse Audio Track or Export Reversed MP3 With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-reverse-track-mp3-areverse-studio-presets-offline-browser
 Open ClipSafe's standalone Audio Reverse tool (/app/audio-reverse), drop your local video or audio file, and pick one of 4 studio presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe applies FFmpeg's areverse filter locally while copying the video stream untouched or exporting a clean reversed MP3—100% offline with zero uploads.
+
+### Video Parametric RGB & Luma Spline Curves Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your video locally, open Video Scopes, and expand Parametric RGB & Luma Spline Curves. Choose a studio preset such as Cinematic Film Toe/Shoulder, Punchy Commercial S-Curve, or Cool Shadow / Warm Highlight RGB—or dial Shadows, Highlights, Black Point, and Mix (%)—with instant bit-identical Bypass and deterministic FFmpeg curves export.
+
+### Faded Matte Film Toe & Highlight Shoulder Curve Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-faded-matte-film-toe-shoulder-curve-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and select Faded Matte Editorial or Cinematic Film Toe/Shoulder in Parametric RGB & Luma Spline Curves. Raise Black Point (0.00–0.35) to lift crushed blacks into a creamy film toe while White Point (0.65–1.00) softly rolls off bright highlights—100% locally with zero uploads.
+
+### Video Gaussian, Box & Motion Blur With Privacy Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-gaussian-box-motion-blur-privacy-presets-offline-browser
+Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip locally, and pick one of 4 frozen studio presets—Soft Focus (3px Gaussian), Background Bokeh (8px Gaussian), Privacy Blur (12px Gaussian), or Heavy Censorship (24px Box)—or switch to Horizontal/Vertical Motion Blur with live CRF telemetry and zero server uploads.
+
+### Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-35mm-16mm-film-grain-texture-presets-offline-browser
+Open ClipSafe's Film Grain tool (/app/film-grain), drop your video locally, and pick one of 4 deeply frozen studio presets—Fine 35mm (Organic Uniform), Soft Documentary (Averaged Soft), Classic 16mm (Gritty Fine), or Heavy Gritty—with real-time grain character telemetry and 100% offline FFmpeg noise export.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -184,6 +184,33 @@ const INVERT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['classic', 'Classic Negative'],
 ]);
 
+const BLUR_ALGO_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gblur', 'Gaussian Blur'],
+  ['boxblur', 'Box Blur'],
+  ['hblur', 'Horizontal Motion Blur'],
+  ['vblur', 'Vertical Motion Blur'],
+]);
+
+const BLUR_STRENGTH_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Focus'],
+  ['bokeh', 'Background Bokeh'],
+  ['privacy', 'Privacy Blur'],
+  ['censorship', 'Heavy Censorship'],
+]);
+
+const FILM_GRAIN_CHARACTER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['t+u', 'Organic Uniform (35mm)'],
+  ['t', 'Gritty Fine (16mm)'],
+  ['t+a', 'Averaged Soft'],
+]);
+
+const FILM_GRAIN_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine35mm', 'Fine 35mm'],
+  ['documentary', 'Soft Documentary'],
+  ['classic16mm', 'Classic 16mm'],
+  ['gritty', 'Heavy Gritty'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -200,32 +227,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Soft Focus', values: { type: 'gblur', intensity: 3 } },
       { label: 'Privacy Blur', values: { type: 'gblur', intensity: 12 } },
       { label: 'Heavy Censorship', values: { type: 'boxblur', intensity: 24 } },
       { label: 'Background Bokeh', values: { type: 'gblur', intensity: 8 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
       const intensity = clampNum(p.intensity, 6, 1, 30, 1);
-      const algoLabel =
-        type === 'boxblur'
-          ? 'Box Blur'
-          : type === 'hblur'
-            ? 'Horizontal Motion Blur'
-            : type === 'vblur'
-              ? 'Vertical Motion Blur'
-              : 'Gaussian Blur';
-      const strengthTier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const algoLabel = BLUR_ALGO_LABELS.get(type) ?? 'Gaussian Blur';
+      const tierKey =
         intensity <= 4
-          ? 'Soft Focus'
+          ? 'soft'
           : intensity <= 10
-            ? 'Background Bokeh'
+            ? 'bokeh'
             : intensity <= 18
-              ? 'Privacy Blur'
-              : 'Heavy Censorship';
-      return `${algoLabel} · Strength: ${intensity}px (${strengthTier})`;
+              ? 'privacy'
+              : 'censorship';
+      const strengthTier = BLUR_STRENGTH_TIER_LABELS.get(tierKey) ?? 'Background Bokeh';
+      return `${algoLabel} · Strength: ${intensity}px (${strengthTier}) · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({ filter: `blur(${Math.min(18, clampNum(p.intensity, 6, 1, 30, 1) * 0.6)}px)` }),
     buildArgs: (p, ext) => {
@@ -1076,30 +1098,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Fine 35mm', values: { strength: 10, flags: 't+u' } },
       { label: 'Soft Documentary', values: { strength: 14, flags: 't+a' } },
       { label: 'Classic 16mm', values: { strength: 22, flags: 't' } },
       { label: 'Heavy Gritty', values: { strength: 40, flags: 't' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
       const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');
-      const characterLabel =
-        flags === 't'
-          ? 'Gritty Fine (16mm)'
-          : flags === 't+a'
-            ? 'Averaged Soft'
-            : 'Organic Uniform (35mm)';
-      const profile =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const characterLabel = FILM_GRAIN_CHARACTER_LABELS.get(flags) ?? 'Organic Uniform (35mm)';
+      const profileKey =
         strength <= 12
-          ? 'Fine 35mm'
+          ? 'fine35mm'
           : strength <= 18
-            ? 'Soft Documentary'
+            ? 'documentary'
             : strength <= 30
-              ? 'Classic 16mm'
-              : 'Heavy Gritty';
-      return `Grain Strength: ${strength} · ${characterLabel} (${profile})`;
+              ? 'classic16mm'
+              : 'gritty';
+      const profile = FILM_GRAIN_PROFILE_LABELS.get(profileKey) ?? 'Classic 16mm';
+      return `Grain Strength: ${strength} · ${characterLabel} (${profile}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));

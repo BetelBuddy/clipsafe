@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-parametric-rgb-luma-spline-curves-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Parametric RGB & Luma Curves in Editor",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch Standalone Tone Curves Tool",
+  "title": "Video Parametric RGB & Luma Spline Curves Grading Offline | ClipSafe",
+  "description": "Shape Shadows, Darks, Lights, Highlights, and per-channel RGB curves using monotonic 256-entry Hermite spline LUTs locally in your browser—zero uploads.",
+  "h1": "Video Parametric RGB & Luma Spline Curves Grading Offline",
+  "subtitle": "Sculpt filmic S-curves, RGB split curves, and broadcast-safe contrast inside ClipSafe's Studio Editor (/editor)—100% offline with zero server uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your video locally, open Video Scopes, and expand Parametric RGB & Luma Spline Curves. Choose a studio preset such as Cinematic Film Toe/Shoulder, Punchy Commercial S-Curve, or Cool Shadow / Warm Highlight RGB—or dial Shadows, Highlights, Black Point, and Mix (%)—with instant bit-identical Bypass and deterministic FFmpeg curves export.",
+  "sourceFormat": "Rec.709, Log, Mirrorless, DSLR, Drone, or Smartphone Video (MP4, MOV, WebM)",
+  "targetFormat": "Monotonic Spline-Graded RGB & Luma Video With 256-Entry LUT Precision (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Monotonic Hermite Spline Curves vs. Basic Brightness/Contrast",
+      "from": "Linear brightness/contrast sliders that crush shadow detail and clip bright skies abruptly",
+      "to": "Fritsch-Carlson monotonic 256-entry spline LUTs shaping Shadows, Darks, Lights, Highlights, and RGB channel curves smoothly"
+    },
+    {
+      "aspect": "Per-Channel RGB Split Grading & Bit-Identical Bypass",
+      "from": "Destructive color exports without instant before/after verification or alpha channel safety",
+      "to": "Independent Red/Green/Blue curve offsets, 0–100% dry/wet Mix, verbatim alpha preservation, and bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Local Browser Grading & Deterministic FFmpeg Export",
+      "from": "Uploading multi-gigabyte client dailies to cloud grading tools with queues or watermarks",
+      "to": "Zero-dependency client-side RGBA curve processing with exact FFmpeg curves filtergraph export locally in WebAssembly"
+    }
+  ],
+  "pitfalls": [
+    "Pull Shadows slightly negative while lifting Lights gently for a classic S-curve that adds depth without crushing dark clothing.",
+    "Use Cool Shadow / Warm Highlight RGB mode to separate cyan-cool shadows from warm golden highlights cleanly.",
+    "Keep an eye on the Luma Waveform and Histogram while pushing Highlights so specular detail stays below 100 IRE.",
+    "Need a quick single-clip tone curve pass without opening the full timeline? Launch ClipSafe's standalone Tone Curves tool (/app/curves)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and load your local video file. Your footage stays 100% on your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand Parametric RGB & Luma Spline Curves",
+      "text": "Toggle Video Scopes in the editor workspace and expand the Parametric RGB & Luma Spline Curves panel."
+    },
+    {
+      "name": "Pick a Studio Preset or Fine-Tune Tonal Zones",
+      "text": "Click Cinematic Film Toe/Shoulder, Faded Matte Editorial, Punchy Commercial S-Curve, or Cool Shadow / Warm Highlight RGB, then refine Shadows, Highlights, Black Point, and Mix (%)."
+    },
+    {
+      "name": "A/B Check With Bypass & Export Locally",
+      "text": "Click Bypass to verify bit-identical before/after tone response, then export locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe use a Fritsch-Carlson monotonic spline for video curves?",
+      "answer": "Standard cubic splines can overshoot between control points and cause solarization or tonal inversions. Fritsch-Carlson monotonic Hermite interpolation guarantees strictly non-decreasing 256-entry LUTs with smooth roll-off."
+    },
+    {
+      "question": "Can I grade Red, Green, and Blue curves independently?",
+      "answer": "Yes. In RGB Split Curves mode, ClipSafe computes separate 256-entry R, G, and B LUTs and emits a deterministic FFmpeg curves=r='...':g='...':b='...' filtergraph."
+    },
+    {
+      "question": "Does Bypass preserve alpha and return bit-identical pixels?",
+      "answer": "Yes. When Bypass is active or Mix is 0%, ClipSafe returns an exact bit-identical copy of the source RGBA buffer and preserves alpha verbatim."
+    },
+    {
+      "question": "Are my videos uploaded to any cloud server during curve grading?",
+      "answer": "Never. All spline LUT computation, tonal telemetry, and FFmpeg exports run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/guides/video-faded-matte-film-toe-shoulder-curve-grading-offline-browser",
+    "/guides/video-color-wheels-lift-gamma-gain-grading-offline-browser"
+  ]
+}

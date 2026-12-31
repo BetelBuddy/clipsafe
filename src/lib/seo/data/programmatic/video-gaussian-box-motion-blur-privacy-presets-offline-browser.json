@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-gaussian-box-motion-blur-privacy-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-gaussian-box-motion-blur-privacy-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur",
+  "ctaLabel": "Open Video Blur Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Video Gaussian, Box & Motion Blur With Privacy Presets Offline | ClipSafe",
+  "description": "Apply smooth Gaussian blur, fast Box blur, or directional motion blur with 4 frozen presets (Soft Focus, Privacy Blur, Heavy Censorship, Background Bokeh) offline—zero uploads.",
+  "h1": "Video Gaussian, Box & Motion Blur With Privacy Presets Offline",
+  "subtitle": "Soften backgrounds, obscure sensitive screens, or add directional motion blur locally in your browser with ClipSafe's /app/blur tool—100% private.",
+  "directAnswer": "Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip locally, and pick one of 4 frozen studio presets—Soft Focus (3px Gaussian), Background Bokeh (8px Gaussian), Privacy Blur (12px Gaussian), or Heavy Censorship (24px Box)—or switch to Horizontal/Vertical Motion Blur with live CRF telemetry and zero server uploads.",
+  "sourceFormat": "Screen Recordings, Interviews, B-Roll, or Private Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Gaussian, Box, or Directional Motion Blurred Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Blur Algorithms & Curated Presets vs. One-Size Blur",
+      "from": "Single fixed blur strength that either leaves text readable or smears smooth footage harshly",
+      "to": "Gaussian (gblur), fast Box (boxblur), Horizontal Motion, and Vertical Motion blur with 4 deeply frozen studio presets"
+    },
+    {
+      "aspect": "Live Blur Tier & CRF Telemetry",
+      "from": "Exporting blind without knowing whether the blur strength is Soft Focus, Privacy, or Heavy Censorship",
+      "to": "Real-time live status readout showing exact algorithm, pixel sigma strength, tier classification, and CRF quality"
+    },
+    {
+      "aspect": "Zero-Upload Privacy for Sensitive Footage",
+      "from": "Uploading confidential screen recordings, license plates, or internal demos to cloud servers just to blur them",
+      "to": "100% client-side FFmpeg.wasm processing in your browser—your unblurred source video never leaves your machine"
+    }
+  ],
+  "pitfalls": [
+    "Use Privacy Blur (12px Gaussian) or Heavy Censorship (24px Box) when obscuring readable UI text or credentials in screen recordings.",
+    "Choose Soft Focus (3px) or Background Bokeh (8px) for gentle dreamy b-roll backdrops behind titles.",
+    "Switch to Horizontal or Vertical Motion Blur to simulate fast camera pans or whip transitions.",
+    "Need to blur only a single rectangular region like a face or watermark? Open ClipSafe's multi-track Studio Editor (/editor) or Region Blur tool."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Blur Video Tool",
+      "text": "Navigate to /app/blur and drag in your local video file. Processing happens strictly on your device."
+    },
+    {
+      "name": "Select a Studio Preset or Blur Algorithm",
+      "text": "Click Soft Focus, Background Bokeh, Privacy Blur, or Heavy Censorship—or choose Gaussian, Box, Horizontal Motion, or Vertical Motion blur."
+    },
+    {
+      "name": "Adjust Blur Strength & Quality CRF",
+      "text": "Fine-tune Blur Strength (1–30px) and CRF quality while checking the live preview and status readout."
+    },
+    {
+      "name": "Export Locally via FFmpeg.wasm",
+      "text": "Click export to render even-dimension H.264/WebM output directly in your browser and save to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Gaussian Blur and Box Blur?",
+      "answer": "Gaussian Blur (gblur) produces smooth, natural optical falloff ideal for bokeh and soft focus, while Box Blur (boxblur) averages pixels uniformly and is faster for heavy censorship passes."
+    },
+    {
+      "question": "Is it safe to blur confidential screen recordings in ClipSafe?",
+      "answer": "Yes. ClipSafe runs FFmpeg.wasm 100% locally in your browser—your unblurred video is never uploaded to any remote server."
+    },
+    {
+      "question": "Can I create directional motion blur with the Blur tool?",
+      "answer": "Yes. Choose Horizontal Motion Blur or Vertical Motion Blur to apply directional Gaussian sigma along a single axis."
+    },
+    {
+      "question": "Does the Blur tool preserve audio and even video dimensions?",
+      "answer": "Yes. ClipSafe automatically enforces even output dimensions for universal H.264/MP4 playback and preserves your original audio track."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur",
+    "/editor",
+    "/app/film-grain",
+    "/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser"
+  ]
+}
