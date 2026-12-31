@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-baxandall-tilt-eq-warm-analog-shelf-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-baxandall-tilt-eq-warm-analog-shelf-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Baxandall Tilt EQ in Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Standalone Equalizer Tool",
+  "title": "Audio Baxandall Tilt EQ & Warm Analog Shelf Offline in Browser | ClipSafe",
+  "description": "Balance bright or muddy video audio in seconds using a smooth Baxandall bass/treble shelf and single-knob spectral tilt EQ locally in your browser—zero uploads.",
+  "h1": "Audio Baxandall Tilt EQ & Warm Analog Shelf Offline in Your Browser",
+  "subtitle": "Shape vocal warmth, smooth harsh high-mids, and glue mixes with classic wide-slope Baxandall shelving curves and pivot tilt EQ inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Baxandall Tilt EQ & Stereo Air. Pick Warm Podcast Tilt, Bright Vocal Air, Vinyl Baxandall Master, or De-Harsh Broadcast, then dial Tilt (dB), Bass Shelf (dB), Air Boost (dB), and Mix (%) with Float32-safe soft limiting (<= 0.99) and FFmpeg export—100% offline with zero uploads.",
+  "sourceFormat": "Podcasts, YouTube Dialogue, Music Mixes, or Unbalanced Camera Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Tonally Balanced, Warm Analog-Shelved Audio With Smooth Baxandall Curves (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Wide-Slope Baxandall Shelving & Pivot Tilt vs. Narrow Bell EQ",
+      "from": "Surgical peaking filters that can sound phasey or unnatural when trying to shift overall tonal balance across a whole mix",
+      "to": "Musical wide-slope Baxandall bass/treble shelves and a single spectral tilt around a 200–4000 Hz pivot that shifts warmth and brightness naturally"
+    },
+    {
+      "aspect": "Dry/Wet Parallel Mix & Soft Ceiling vs. Hard Digital Clipping",
+      "from": "Stacking +6 dB bass and treble boosts until peaks clip harshly above 0 dBFS on export",
+      "to": "Built-in parallel Mix (0–100%), output trim compensation, and a Float32-safe soft ceiling (<= 0.99) with bit-identical bypass"
+    },
+    {
+      "aspect": "100% Local Browser Float32 DSP vs. Cloud Audio Mastering Uploads",
+      "from": "Uploading unreleased videos, client podcasts, or private interviews to cloud EQ services",
+      "to": "Zero-dependency client-side Float32Array biquad processing and deterministic FFmpeg bass/treble/equalizer filtergraphs running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Start with small Tilt adjustments (±1.5 to ±3.5 dB) around 900–1200 Hz—broad tilt EQ moves both ends simultaneously and adds up quickly.",
+    "Use De-Harsh Broadcast (-3.5 dB tilt with gentle treble roll-off) when bright condenser mics or untreated rooms sound brittle.",
+    "Keep Mix between 75% and 100% and compare with the Bypass button to verify tonal balance without loudness bias.",
+    "Need quick standalone multi-band frequency adjustments without opening the timeline? Launch ClipSafe's standalone Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Clip",
+      "text": "Navigate to /editor and load your local video or audio file. Every sample stays strictly on your device."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Baxandall Tilt EQ & Stereo Air",
+      "text": "Open the Audio Mixer panel and expand the Baxandall Tilt EQ & Stereo Air section."
+    },
+    {
+      "name": "Choose a Studio Tilt or Baxandall Preset",
+      "text": "Click Warm Podcast Tilt, Vinyl Baxandall Master, or De-Harsh Broadcast to load calibrated tilt, pivot, and shelving curves."
+    },
+    {
+      "name": "Fine-Tune Tilt, Bass Shelf, Air Boost & Mix",
+      "text": "Adjust the four sliders and toggle Bypass to A/B check tonal balance before exporting locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes a Baxandall EQ shelf different from a standard parametric shelf?",
+      "answer": "A Baxandall shelf uses a gentler, wider slope (~0.5–0.55) that lifts or attenuates lows and highs gradually across multiple octaves, producing musical analog-style tone shaping without harsh resonance."
+    },
+    {
+      "question": "How does a spectral Tilt EQ work?",
+      "answer": "A Tilt EQ pivots around a center frequency (200–4000 Hz), simultaneously boosting highs while cutting lows for positive tilt, or warming lows while taming highs for negative tilt."
+    },
+    {
+      "question": "Does ClipSafe upload my audio or video files to a server?",
+      "answer": "Never. All Baxandall Tilt EQ DSP and FFmpeg filtergraph exports execute 100% locally in your browser."
+    },
+    {
+      "question": "Should I apply Tilt EQ before or after loudness normalization?",
+      "answer": "Shape tonal balance with Baxandall Tilt EQ first in /editor, then finalize integrated loudness targets in /app/loudnorm so tonal boosts do not push true peaks over broadcast limits."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/bass-boost",
+    "/app/treble-boost"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-stereo-air-enhancer-vocal-presence-shelf-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-air-enhancer-vocal-presence-shelf-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Air Enhancer in Editor",
+  "secondaryCtaPath": "/app/treble-boost",
+  "secondaryCtaLabel": "Launch Standalone Treble Boost Tool",
+  "title": "Audio Stereo Air Enhancer & Vocal Presence Shelf Offline in Browser | ClipSafe",
+  "description": "Add silky 8–16 kHz studio air, open up dull vocals, and widen top-end sheen with ClipSafe's Stereo Air Enhancer & Baxandall Tilt EQ locally in your browser—zero uploads.",
+  "h1": "Audio Stereo Air Enhancer & Vocal Presence Shelf Offline in Your Browser",
+  "subtitle": "Lift lifeless dialogue, lavalier recordings, and acoustic tracks with a smooth 8–16 kHz stereo air shelf inside ClipSafe (/editor)—100% private and offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your clip locally, open the Audio Mixer, and expand Baxandall Tilt EQ & Stereo Air. Select Bright Vocal Air (+2.0 dB tilt, +4.5 dB air shelf at 12.5 kHz) or Vinyl Baxandall Master, then fine-tune Air Boost (0–9 dB), Tilt (dB), Bass Shelf (dB), and Mix (%) with subtle mid/side stereo air sheen and Float32 soft limiting—100% offline with zero uploads.",
+  "sourceFormat": "Dull Lavalier Mics, Muffled Voiceovers, Podcasts, or Acoustic Video Tracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Open, Broadcast-Crisp Vocals & Silky Stereo Top-End Air (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "8–16 kHz Stereo Air Shelf vs. Harsh 3–5 kHz Treble Boost",
+      "from": "Boosting upper-midrange frequencies that exaggerate sibilance, ear fatigue, and boxy room reflections",
+      "to": "Dedicated 8–16 kHz high-frequency air shelf with subtle stereo side sheen that adds open studio shimmer without harshness"
+    },
+    {
+      "aspect": "Integrated Tilt + Bass Control vs. Thin, Tinny Vocals",
+      "from": "Pushing high frequencies alone until dialogue sounds brittle and lacks chest weight",
+      "to": "Paired Baxandall bass shelf and pivot tilt controls that keep vocal warmth anchored while opening up top-end clarity"
+    },
+    {
+      "aspect": "100% Private Local Float32 Processing vs. Cloud Vocal Enhancers",
+      "from": "Uploading confidential client voiceovers or unedited footage to third-party AI vocal polish servers",
+      "to": "Deterministic zero-dependency browser DSP and FFmpeg equalizer/treble export running completely offline"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Air Boost above +5 dB on already bright condenser microphones—subtle +2 to +4.5 dB lifts sound open without revealing hiss.",
+    "Pair Bright Vocal Air with a gentle -1 to -1.5 dB bass shelf around 90 Hz to clear proximity mud from close-miked voiceovers.",
+    "If high-frequency hiss increases during quiet pauses, clean the noise floor first with Dynamic Gate & Expander or /app/denoise.",
+    "Want a fast single-clip high-frequency lift without the multi-track editor? Try ClipSafe's standalone Treble Boost (/app/treble-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio in ClipSafe Editor",
+      "text": "Open /editor and drop your local clip—processing stays 100% inside your browser."
+    },
+    {
+      "name": "Expand Baxandall Tilt EQ & Stereo Air in Audio Mixer",
+      "text": "Open the Audio Mixer panel and expand the Baxandall Tilt EQ & Stereo Air controls."
+    },
+    {
+      "name": "Select Bright Vocal Air Preset",
+      "text": "Click Bright Vocal Air to apply a +2.0 dB vocal tilt and +4.5 dB air shelf centered at 12.5 kHz."
+    },
+    {
+      "name": "Dial Air Boost & Parallel Mix to Taste",
+      "text": "Adjust Air Boost (dB) and Mix (%), compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency range creates 'studio air' on vocals?",
+      "answer": "Vocal air lives between 10 kHz and 16 kHz—above the primary sibilance zone (5–8 kHz)—adding breathy openness and studio sheen without making 'S' sounds sharp."
+    },
+    {
+      "question": "How does the Stereo Air Enhancer treat stereo tracks?",
+      "answer": "On stereo audio, ClipSafe applies the main air shelf across both channels plus a subtle high-frequency side-channel air lift so top-end shimmer feels wide while keeping mono vocal fundamentals centered."
+    },
+    {
+      "question": "Is my audio ever uploaded to the cloud?",
+      "answer": "No. ClipSafe performs all DSP and FFmpeg exports entirely on your local machine with zero uploads."
+    },
+    {
+      "question": "Can I combine Stereo Air Enhancement with compression?",
+      "answer": "Yes. Use /app/compressor or the Editor's Audio Mixer dynamics to level vocal volume first, then add silky air sheen with Baxandall Tilt EQ & Stereo Air."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/treble-boost",
+    "/app/equalizer",
+    "/app/compressor"
+  ]
+}

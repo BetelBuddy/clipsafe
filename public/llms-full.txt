@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 672 static SEO/AEO routes (203 tools across 15 categories + 460 local workflow guides)
+Prerendered Coverage: 676 static SEO/AEO routes (203 tools across 15 categories + 464 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1974,6 +1974,22 @@ Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip lo
 ### Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-35mm-16mm-film-grain-texture-presets-offline-browser
 Open ClipSafe's Film Grain tool (/app/film-grain), drop your video locally, and pick one of 4 deeply frozen studio presets—Fine 35mm (Organic Uniform), Soft Documentary (Averaged Soft), Classic 16mm (Gritty Fine), or Heavy Gritty—with real-time grain character telemetry and 100% offline FFmpeg noise export.
+
+### Audio Baxandall Tilt EQ & Warm Analog Shelf Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-baxandall-tilt-eq-warm-analog-shelf-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Baxandall Tilt EQ & Stereo Air. Pick Warm Podcast Tilt, Bright Vocal Air, Vinyl Baxandall Master, or De-Harsh Broadcast, then dial Tilt (dB), Bass Shelf (dB), Air Boost (dB), and Mix (%) with Float32-safe soft limiting (<= 0.99) and FFmpeg export—100% offline with zero uploads.
+
+### Audio Stereo Air Enhancer & Vocal Presence Shelf Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-air-enhancer-vocal-presence-shelf-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your clip locally, open the Audio Mixer, and expand Baxandall Tilt EQ & Stereo Air. Select Bright Vocal Air (+2.0 dB tilt, +4.5 dB air shelf at 12.5 kHz) or Vinyl Baxandall Master, then fine-tune Air Boost (0–9 dB), Tilt (dB), Bass Shelf (dB), and Mix (%) with subtle mid/side stereo air sheen and Float32 soft limiting—100% offline with zero uploads.
+
+### Remove 50Hz & 60Hz Mains Hum With Harmonic Notch Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-50hz-60hz-mains-hum-harmonic-notch-presets-offline-browser
+Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), drop your video or audio file locally, and choose one of 4 studio presets: 60 Hz Full Notch (Americas), 50 Hz Full Notch (EU/Asia), 60 Hz Fundamental Only, or 50 Hz Studio 320k. Preview the live status readout and export clean, hum-free audio via FFmpeg bandreject filters—100% locally in your browser with zero uploads.
+
+### Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser
+Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), drop your local video or audio clip, and select one of 4 calibrated presets: Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k. Fine-tune Click Detection Sensitivity (1–10) and Analysis Window (20–100 ms) with live Aggressive/Balanced/Gentle status feedback—100% offline via FFmpeg adeclick with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -267,6 +267,15 @@ import {
   type AudioDynamicExpanderGateConfig,
   type AudioDynamicExpanderGatePresetId,
 } from '@/lib/audioDynamicExpanderGateEngine';
+import {
+  AUDIO_BAXANDALL_TILT_EQ_PRESETS,
+  createBypassAudioBaxandallTiltEqConfig,
+  getAudioBaxandallTiltEqPresetById,
+  normalizeAudioBaxandallTiltEqConfig,
+  summarizeAudioBaxandallTiltEqConfig,
+  type AudioBaxandallTiltEqConfig,
+  type AudioBaxandallTiltEqPresetId,
+} from '@/lib/audioBaxandallTiltEqEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -355,6 +364,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDynamicExpanderGateConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Baxandall Tilt EQ & Stereo Air Enhancer config updates. */
+  onAudioBaxandallTiltEqChange?: (
+    config: Readonly<AudioBaxandallTiltEqConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -382,6 +396,7 @@ export function AudioMixerPanel({
   onAudioMidSideMatrixChange,
   onAudioChorusDoublerChange,
   onAudioDynamicExpanderGateChange,
+  onAudioBaxandallTiltEqChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1581,6 +1596,64 @@ export function AudioMixerPanel({
 
   const handleResetAudioDynamicExpanderGateConfig = () => {
     commitAudioDynamicExpanderGateConfig(createBypassAudioDynamicExpanderGateConfig(), null);
+  };
+
+  const [audioBaxandallTiltEqExpanded, setAudioBaxandallTiltEqExpanded] =
+    useState<boolean>(true);
+  const [audioBaxandallTiltEqPresetId, setAudioBaxandallTiltEqPresetId] =
+    useState<AudioBaxandallTiltEqPresetId | null>(null);
+  const [audioBaxandallTiltEqConfig, setAudioBaxandallTiltEqConfig] = useState<
+    Readonly<AudioBaxandallTiltEqConfig>
+  >(() => createBypassAudioBaxandallTiltEqConfig());
+
+  const audioBaxandallTiltEqSummary = useMemo(
+    () => summarizeAudioBaxandallTiltEqConfig(audioBaxandallTiltEqConfig),
+    [audioBaxandallTiltEqConfig],
+  );
+
+  const commitAudioBaxandallTiltEqConfig = (
+    nextConfig: Partial<AudioBaxandallTiltEqConfig>,
+    nextPresetId: AudioBaxandallTiltEqPresetId | null,
+  ) => {
+    const normalized = normalizeAudioBaxandallTiltEqConfig(nextConfig);
+    setAudioBaxandallTiltEqPresetId(nextPresetId);
+    setAudioBaxandallTiltEqConfig(normalized);
+    onAudioBaxandallTiltEqChange?.(
+      normalized,
+      summarizeAudioBaxandallTiltEqConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioBaxandallTiltEqPreset = (
+    presetId: AudioBaxandallTiltEqPresetId,
+  ) => {
+    const preset = getAudioBaxandallTiltEqPresetById(presetId);
+    if (!preset) return;
+    commitAudioBaxandallTiltEqConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioBaxandallTiltEqConfig = (
+    patch: Partial<AudioBaxandallTiltEqConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioBaxandallTiltEqConfig.mix <= 0
+          ? 100
+          : audioBaxandallTiltEqConfig.mix;
+    commitAudioBaxandallTiltEqConfig(
+      {
+        ...audioBaxandallTiltEqConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioBaxandallTiltEqConfig = () => {
+    commitAudioBaxandallTiltEqConfig(createBypassAudioBaxandallTiltEqConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -6655,6 +6728,185 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDynamicExpanderGateSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 85: Audio Harmonic Bass/Treble Tilt EQ, Baxandall Shelf & Stereo Air Enhancer */}
+      <VStack
+        data-testid="audio-baxandall-tilt-eq-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-baxandall-tilt-eq-toggle"
+            aria-expanded={audioBaxandallTiltEqExpanded}
+            onClick={() => setAudioBaxandallTiltEqExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioBaxandallTiltEqExpanded ? '▾' : '▸'} Baxandall Tilt EQ &amp; Stereo Air
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-baxandall-tilt-eq-reset"
+            onClick={handleResetAudioBaxandallTiltEqConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioBaxandallTiltEqExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Baxandall Tilt EQ presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_BAXANDALL_TILT_EQ_PRESETS.map((preset) => {
+                const active = audioBaxandallTiltEqPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-baxandall-tilt-eq-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioBaxandallTiltEqPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Tilt (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(audioBaxandallTiltEqConfig.tiltDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spectral Tilt (dB)"
+                  data-testid="audio-baxandall-tilt-eq-tilt-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioBaxandallTiltEqConfig.tiltDb}
+                  onChange={(e) =>
+                    handleUpdateAudioBaxandallTiltEqConfig({
+                      tiltDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Bass Shelf (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(audioBaxandallTiltEqConfig.bassShelfDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Baxandall Bass Shelf (dB)"
+                  data-testid="audio-baxandall-tilt-eq-bass-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioBaxandallTiltEqConfig.bassShelfDb}
+                  onChange={(e) =>
+                    handleUpdateAudioBaxandallTiltEqConfig({
+                      bassShelfDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Air Boost (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    +{audioBaxandallTiltEqConfig.airBoostDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Air Boost (dB)"
+                  data-testid="audio-baxandall-tilt-eq-air-slider"
+                  min={0}
+                  max={9}
+                  step={0.5}
+                  value={audioBaxandallTiltEqConfig.airBoostDb}
+                  onChange={(e) =>
+                    handleUpdateAudioBaxandallTiltEqConfig({
+                      airBoostDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioBaxandallTiltEqConfig.mix)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Baxandall Tilt EQ Mix (%)"
+                  data-testid="audio-baxandall-tilt-eq-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioBaxandallTiltEqConfig.mix)}
+                  onChange={(e) =>
+                    handleUpdateAudioBaxandallTiltEqConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-baxandall-tilt-eq-status"
+              className="text-3xs font-mono"
+            >
+              {audioBaxandallTiltEqSummary}
             </Text>
           </VStack>
         )}

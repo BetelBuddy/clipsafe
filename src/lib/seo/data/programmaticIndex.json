@@ -5058,5 +5058,49 @@
     "subtitle": "Give clean digital footage organic analog celluloid texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets in /app/film-grain—100% offline.",
     "sourceFormat": "Clean Digital, Mirrorless, Smartphone, or 3D-Rendered Video (MP4, MOV, WebM)",
     "targetFormat": "Organic Temporal 35mm or 16mm Film-Grained Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-baxandall-tilt-eq-warm-analog-shelf-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-baxandall-tilt-eq-warm-analog-shelf-offline-browser",
+    "title": "Audio Baxandall Tilt EQ & Warm Analog Shelf Offline in Browser | ClipSafe",
+    "description": "Balance bright or muddy video audio in seconds using a smooth Baxandall bass/treble shelf and single-knob spectral tilt EQ locally in your browser—zero uploads.",
+    "h1": "Audio Baxandall Tilt EQ & Warm Analog Shelf Offline in Your Browser",
+    "subtitle": "Shape vocal warmth, smooth harsh high-mids, and glue mixes with classic wide-slope Baxandall shelving curves and pivot tilt EQ inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Podcasts, YouTube Dialogue, Music Mixes, or Unbalanced Camera Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Tonally Balanced, Warm Analog-Shelved Audio With Smooth Baxandall Curves (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-stereo-air-enhancer-vocal-presence-shelf-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-air-enhancer-vocal-presence-shelf-offline-browser",
+    "title": "Audio Stereo Air Enhancer & Vocal Presence Shelf Offline in Browser | ClipSafe",
+    "description": "Add silky 8–16 kHz studio air, open up dull vocals, and widen top-end sheen with ClipSafe's Stereo Air Enhancer & Baxandall Tilt EQ locally in your browser—zero uploads.",
+    "h1": "Audio Stereo Air Enhancer & Vocal Presence Shelf Offline in Your Browser",
+    "subtitle": "Lift lifeless dialogue, lavalier recordings, and acoustic tracks with a smooth 8–16 kHz stereo air shelf inside ClipSafe (/editor)—100% private and offline.",
+    "sourceFormat": "Dull Lavalier Mics, Muffled Voiceovers, Podcasts, or Acoustic Video Tracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Open, Broadcast-Crisp Vocals & Silky Stereo Top-End Air (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-50hz-60hz-mains-hum-harmonic-notch-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-50hz-60hz-mains-hum-harmonic-notch-presets-offline-browser",
+    "title": "Remove 50Hz & 60Hz Mains Hum With Harmonic Notch Presets Offline | ClipSafe",
+    "description": "Eliminate 50Hz/60Hz AC power-line buzz and 2nd/3rd harmonics from video and podcast audio using 4 studio notch presets locally in your browser—zero uploads.",
+    "h1": "Remove 50Hz & 60Hz Mains Hum With Harmonic Notch Presets Offline",
+    "subtitle": "Surgically notch out electrical ground-loop hum at 50Hz/60Hz plus 100/120Hz and 150/180Hz harmonics with ClipSafe's Audio Hum Remover (/app/audio-hum-remove)—100% offline.",
+    "sourceFormat": "Interviews, Podcasts, DSLR Mic Recordings, or Ground-Loop Buzz Video Clips (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean, Hum-Free Audio With Preserved Low-End Warmth (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser",
+    "title": "Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser | ClipSafe",
+    "description": "Repair microphone mouth clicks, digital glitches, and vinyl crackle using FFmpeg adeclick with 4 calibrated studio presets locally in your browser—zero uploads.",
+    "h1": "Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser",
+    "subtitle": "Clean sharp impulse spikes, voiceover mouth ticks, and static pops with ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove)—100% offline.",
+    "sourceFormat": "Voiceovers With Mouth Clicks, Vinyl Transfers, Podcast Interviews, or Glitchy Camera Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Smooth, Click-Free Audio With Repaired Impulse Transients (100% Offline, Zero Uploads)"
   }
 ]

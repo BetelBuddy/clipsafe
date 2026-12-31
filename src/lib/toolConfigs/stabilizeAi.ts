@@ -67,6 +67,22 @@ const BG_REMOVE_DESPILL_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['off', 'Despill Off'],
 ]);
 
+const AUDIO_HUM_FREQ_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['60', '60 Hz (Americas)'],
+  ['50', '50 Hz (EU/Asia)'],
+]);
+
+const AUDIO_HUM_HARMONICS_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['full', 'Notch + 2nd & 3rd Harmonics'],
+  ['fundamental', 'Fundamental Only'],
+]);
+
+const AUDIO_CLICK_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['aggressive', 'Aggressive'],
+  ['balanced', 'Balanced'],
+  ['gentle', 'Gentle'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -369,26 +385,36 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
-    presets: [
-      { label: '60 Hz Full Notch', values: { freq: '60', harmonics: true, bitrate: '192k' } },
-      { label: '50 Hz Full Notch', values: { freq: '50', harmonics: true, bitrate: '192k' } },
-      { label: '60 Hz Fundamental Only', values: { freq: '60', harmonics: false, bitrate: '192k' } },
-      { label: '50 Hz Studio 320k', values: { freq: '50', harmonics: true, bitrate: '320k' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '60 Hz Full Notch',
+        description: 'Removes 60 Hz AC mains hum plus 120 Hz & 180 Hz harmonics (Americas)',
+        values: { freq: '60', harmonics: true, bitrate: '192k' },
+      },
+      {
+        label: '50 Hz Full Notch',
+        description: 'Removes 50 Hz AC mains hum plus 100 Hz & 150 Hz harmonics (EU/Asia)',
+        values: { freq: '50', harmonics: true, bitrate: '192k' },
+      },
+      {
+        label: '60 Hz Fundamental Only',
+        description: 'Surgical single 60 Hz notch preserving low-mid vocal warmth',
+        values: { freq: '60', harmonics: false, bitrate: '192k' },
+      },
+      {
+        label: '50 Hz Studio 320k',
+        description: 'Full 50 Hz harmonic notch with archival 320 kbps audio encoding',
+        values: { freq: '50', harmonics: true, bitrate: '320k' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const freq = sanitizeOption(p.freq, ['60', '50'] as const, '60');
-      const freqLabels = new Map<string, string>([
-        ['60', '60 Hz (Americas)'],
-        ['50', '50 Hz (EU/Asia)'],
-      ]);
-      const freqLabel = freqLabels.get(freq) ?? '60 Hz (Americas)';
-      const harmonicsLabel = p.harmonics ? 'Notch + 2nd & 3rd Harmonics' : 'Fundamental Only';
+      const freqLabel = AUDIO_HUM_FREQ_LABELS.get(freq) ?? '60 Hz (Americas)';
+      const harmonicsKey = p.harmonics ? 'full' : 'fundamental';
+      const harmonicsLabel =
+        AUDIO_HUM_HARMONICS_LABELS.get(harmonicsKey) ?? 'Notch + 2nd & 3rd Harmonics';
       const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
-      const bitrateLabels = new Map<string, string>([
-        ['192k', '192 kbps'],
-        ['320k', '320 kbps'],
-      ]);
-      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      const bitrateLabel = AV_SYNC_BITRATE_LABELS.get(bitrate) ?? '192 kbps';
       return `Audio Hum Remover · ${freqLabel} · ${harmonicsLabel} · ${bitrateLabel}`;
     },
     buildArgs: (p, ext) => {
@@ -413,28 +439,35 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
-    presets: [
-      { label: 'Light Voice Pops', values: { threshold: 3.5, window: 45, bitrate: '192k' } },
-      { label: 'Balanced De-Click', values: { threshold: 2, window: 55, bitrate: '192k' } },
-      { label: 'Vinyl Crackle Repair', values: { threshold: 1.5, window: 70, bitrate: '192k' } },
-      { label: 'Studio Master 320k', values: { threshold: 2, window: 55, bitrate: '320k' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Light Voice Pops',
+        description: 'Gentle threshold (3.5) and 45 ms window for subtle vocal plosives and mouth ticks',
+        values: { threshold: 3.5, window: 45, bitrate: '192k' },
+      },
+      {
+        label: 'Balanced De-Click',
+        description: 'Default 2.0 threshold and 55 ms window for everyday dialogue & mic clicks',
+        values: { threshold: 2, window: 55, bitrate: '192k' },
+      },
+      {
+        label: 'Vinyl Crackle Repair',
+        description: 'Sensitive 1.5 threshold and 70 ms window for dense vinyl crackle and static pops',
+        values: { threshold: 1.5, window: 70, bitrate: '192k' },
+      },
+      {
+        label: 'Studio Master 320k',
+        description: 'Balanced click/pop repair exported at studio 320 kbps audio bitrate',
+        values: { threshold: 2, window: 55, bitrate: '320k' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const threshold = clampNum(p.threshold, 2, 1, 10, 1);
       const windowMs = Math.round(clampNum(p.window, 55, 20, 100, 0));
       const tierKey = threshold <= 1.5 ? 'aggressive' : threshold >= 3.5 ? 'gentle' : 'balanced';
-      const tierLabels = new Map<string, string>([
-        ['aggressive', 'Aggressive'],
-        ['balanced', 'Balanced'],
-        ['gentle', 'Gentle'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Balanced';
+      const tierLabel = AUDIO_CLICK_TIER_LABELS.get(tierKey) ?? 'Balanced';
       const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
-      const bitrateLabels = new Map<string, string>([
-        ['192k', '192 kbps'],
-        ['320k', '320 kbps'],
-      ]);
-      const bitrateLabel = bitrateLabels.get(bitrate) ?? '192 kbps';
+      const bitrateLabel = AV_SYNC_BITRATE_LABELS.get(bitrate) ?? '192 kbps';
       return `Audio Click & Pop Remover · Threshold ${threshold.toFixed(1)} (${tierLabel}) · ${windowMs} ms window · ${bitrateLabel}`;
     },
     buildArgs: (p, ext) => buildAudioFilterArgs(`adeclick=w=${p.window}:t=${p.threshold}`, p, ext, 'declicked'),

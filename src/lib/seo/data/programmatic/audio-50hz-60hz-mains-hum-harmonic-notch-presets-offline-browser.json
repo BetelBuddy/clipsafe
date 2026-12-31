@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-50hz-60hz-mains-hum-harmonic-notch-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-50hz-60hz-mains-hum-harmonic-notch-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-hum-remove",
+  "ctaLabel": "Open Audio Hum Remover (50/60 Hz)",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Audio Mixer",
+  "title": "Remove 50Hz & 60Hz Mains Hum With Harmonic Notch Presets Offline | ClipSafe",
+  "description": "Eliminate 50Hz/60Hz AC power-line buzz and 2nd/3rd harmonics from video and podcast audio using 4 studio notch presets locally in your browser—zero uploads.",
+  "h1": "Remove 50Hz & 60Hz Mains Hum With Harmonic Notch Presets Offline",
+  "subtitle": "Surgically notch out electrical ground-loop hum at 50Hz/60Hz plus 100/120Hz and 150/180Hz harmonics with ClipSafe's Audio Hum Remover (/app/audio-hum-remove)—100% offline.",
+  "directAnswer": "Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), drop your video or audio file locally, and choose one of 4 studio presets: 60 Hz Full Notch (Americas), 50 Hz Full Notch (EU/Asia), 60 Hz Fundamental Only, or 50 Hz Studio 320k. Preview the live status readout and export clean, hum-free audio via FFmpeg bandreject filters—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Interviews, Podcasts, DSLR Mic Recordings, or Ground-Loop Buzz Video Clips (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean, Hum-Free Audio With Preserved Low-End Warmth (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Surgical Harmonic Bandreject Notches (Q=6) vs. Steep High-Pass Cut",
+      "from": "Cutting everything below 180 Hz with a high-pass filter that strips vocal chest weight and makes voices sound thin",
+      "to": "Narrow Q=6 bandreject notches targeting only 50/60 Hz plus optional 2nd (100/120 Hz) and 3rd (150/180 Hz) harmonics"
+    },
+    {
+      "aspect": "4 Calibrated Regional & Bitrate Presets vs. Manual Frequency Guessing",
+      "from": "Typing raw FFmpeg bandreject arguments by hand and forgetting harmonic multiples",
+      "to": "One-click 60 Hz Full Notch, 50 Hz Full Notch, 60 Hz Fundamental Only, and 50 Hz Studio 320k presets with live telemetry readout"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Audio Denoisers",
+      "from": "Uploading private interviews or unreleased footage to external servers to strip electrical hum",
+      "to": "FFmpeg.wasm local audio notch filtering right inside your browser with zero uploads or account sign-ups"
+    }
+  ],
+  "pitfalls": [
+    "Choose 60 Hz for North America, Japan (East/West varies), and most of the Americas; choose 50 Hz for Europe, UK, Australia, India, and most of Asia.",
+    "Keep 'Also Notch 2nd & 3rd Harmonics' enabled for gritty transformer buzz, which almost always radiates energy at 100/150 Hz or 120/180 Hz.",
+    "Use 60 Hz Fundamental Only on bass-heavy music or deep baritone narration if harmonic notches slightly thin low-mid warmth.",
+    "If broadband room hiss remains after removing mains hum, follow up with ClipSafe's Noise Reduction (/app/denoise) or multi-track /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open Audio Hum Remover & Load Your Clip",
+      "text": "Visit /app/audio-hum-remove and drop your local video or audio file—nothing leaves your device."
+    },
+    {
+      "name": "Select Your Regional 50 Hz or 60 Hz Preset",
+      "text": "Click 60 Hz Full Notch (Americas), 50 Hz Full Notch (EU/Asia), 60 Hz Fundamental Only, or 50 Hz Studio 320k."
+    },
+    {
+      "name": "Verify Harmonics & Bitrate in Live Status",
+      "text": "Check the live status banner to confirm mains frequency, harmonic notch mode, and 192 kbps / 320 kbps output bitrate."
+    },
+    {
+      "name": "Process & Download Clean Audio Locally",
+      "text": "Run FFmpeg.wasm bandreject filtering in-browser and save your hum-free video or audio file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does electrical hum appear at 100/120 Hz and 150/180 Hz too?",
+      "answer": "Power supplies and ground loops distort the pure 50 Hz or 60 Hz sine wave, generating strong 2nd and 3rd harmonics that sound like an audible buzz unless notched together."
+    },
+    {
+      "question": "Will removing 50/60 Hz hum re-encode my video stream?",
+      "answer": "No. ClipSafe copies the video stream losslessly while applying FFmpeg bandreject filters strictly to the audio track."
+    },
+    {
+      "question": "Does ClipSafe upload my recordings to any server?",
+      "answer": "Never. All hum removal runs 100% locally in your browser using WebAssembly."
+    },
+    {
+      "question": "Can I also warm up or brighten dialogue after removing hum?",
+      "answer": "Yes. Open /editor to polish cleaned dialogue with Baxandall Tilt EQ & Stereo Air or finalize loudness with /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-hum-remove",
+    "/app/audio-click-remove",
+    "/app/denoise",
+    "/editor"
+  ]
+}
