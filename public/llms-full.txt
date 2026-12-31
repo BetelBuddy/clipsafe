@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 616 static SEO/AEO routes (203 tools across 15 categories + 404 local workflow guides)
+Prerendered Coverage: 620 static SEO/AEO routes (203 tools across 15 categories + 408 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1750,6 +1750,22 @@ Open ClipSafe's Studio Editor (/editor), load your black-background graphic or V
 ### Match Shadow and Midtone RGB Color Balance for Seamless Video Compositing
 URL: https://clipsafe-edit.vercel.app/guides/shadow-midtone-rgb-color-balance-compositing-video-offline-browser
 Open ClipSafe's standalone Color Balance tool (/app/color-balance), drop your video locally, and pick Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange—or dial in Shadow R/G/B and Midtone R/G/B sliders independently. ClipSafe displays live cast classification and CRF telemetry and renders via local FFmpeg.wasm with zero uploads.
+
+### Master Video and Podcast Audio With a 5-Band Parametric EQ Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/parametric-5-band-mastering-eq-video-audio-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and select one of 4 studio presets (Podcast Voice Polish, Cinematic Warm Master, Broadcast Rumble Clean, or Acoustic Air Sparkle) in the Parametric 5-Band Mastering EQ & Shelf panel. Fine-tune Low Cut (20–250 Hz), Low Shelf (100 Hz), Presence (3.2 kHz), and Air Shelf (10 kHz) with a Float32-safe soft ceiling and zero uploads.
+
+### Add Silky 10 kHz High-Shelf Air and Vocal Sparkle Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/linear-phase-high-shelf-vocal-air-sparkle-eq-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Parametric 5-Band Mastering EQ & Shelf panel inside Audio Mixer, and click Acoustic Air Sparkle (+4.5 dB @ 10 kHz high shelf, +2.0 dB @ 3.2 kHz presence, 40 Hz sub-cleanup). Adjust Air Shelf (dB) and Presence (dB) to open up muffled vocals without harsh sibilance—100% locally in your browser with zero uploads.
+
+### Remove Low-End Wind, HVAC Rumble, and Mic Thumps With a Broadcast High-Pass Filter
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-low-cut-high-pass-rumble-filter-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your noisy outdoor or studio video, open Audio Mixer, and click Broadcast Rumble Clean in the Parametric 5-Band Mastering EQ & Shelf panel. Its 2nd-order 110 Hz High-Pass Filter, -3.0 dB low-shelf attenuation, and +2.5 dB presence lift strip away wind rumble and desk thumps while keeping voices clear—100% locally with zero uploads.
+
+### Boost Vocal Presence and Treble Clarity in Video Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/treble-boost-vocal-presence-clarity-eq-video-offline-browser
+Open ClipSafe's standalone Treble Boost tool (/app/treble-boost), drop your video or audio file locally, and pick one of 4 studio presets: Vocal Presence (+5 dB @ 3.5 kHz), Podcast Clarity (+4 dB @ 4.5 kHz), Sparkle & Air (+8 dB @ 6 kHz), or Tame Harshness (-5 dB @ 5 kHz). ClipSafe applies FFmpeg shelf EQ and copies the video stream losslessly with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/broadcast-low-cut-high-pass-rumble-filter-video-offline-browser",
+  "routeType": "guides",
+  "slug": "broadcast-low-cut-high-pass-rumble-filter-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Rumble Clean EQ in Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Standalone 5-Band Equalizer",
+  "title": "Broadcast High-Pass Low-Cut Rumble Filter for Video Offline | ClipSafe",
+  "description": "Eliminate wind buffeting, HVAC rumble, desk bumps, and proximity-effect boominess using a 2nd-order High-Pass Filter (20–250 Hz) and Broadcast Rumble Clean EQ preset locally in your browser—zero uploads.",
+  "h1": "Remove Low-End Wind, HVAC Rumble, and Mic Thumps With a Broadcast High-Pass Filter",
+  "subtitle": "Clean sub-110 Hz rumble and restore crisp speech intelligibility using ClipSafe's Broadcast Rumble Clean preset inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your noisy outdoor or studio video, open Audio Mixer, and click Broadcast Rumble Clean in the Parametric 5-Band Mastering EQ & Shelf panel. Its 2nd-order 110 Hz High-Pass Filter, -3.0 dB low-shelf attenuation, and +2.5 dB presence lift strip away wind rumble and desk thumps while keeping voices clear—100% locally with zero uploads.",
+  "sourceFormat": "Outdoor Vlogs, Street Interviews, Desk-Mic Podcasts, HVAC Room Audio, or Handheld Camera Videos (MP4, MOV, WebM, WAV)",
+  "targetFormat": "Clean, Rumble-Free Broadcast Audio With Tight Low-End Headroom (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "2nd-Order High-Pass Filter (20–250 Hz) vs. Broad Bass Cut",
+      "from": "Pulling down a wide bass slider that hollows out male voices while still leaking 30 Hz sub-rumble into your limiter",
+      "to": "Targeted 2nd-order RBJ High-Pass Filter (20–250 Hz) with Broadcast Cleanup Q that strips sub-bass rumble cleanly below the vocal fundamental"
+    },
+    {
+      "aspect": "Headroom Recovery for Compressors & Limiters",
+      "from": "Invisible sub-60 Hz rumble triggering compressors and making dialogue pump",
+      "to": "Removing sub-rumble first so downstream compression and true-peak limiting stay smooth and loud"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy",
+      "from": "Uploading sensitive field journalism or client interviews to cloud audio cleaners",
+      "to": "Pure client-side DSP running inside your browser with zero uploads, no account, and no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For deep baritone voices, set Low Cut around 75–90 Hz so you remove sub-rumble without thinning vocal chest resonance.",
+    "For heavy outdoor wind or air-conditioner rumble, sweep Low Cut up to 110–140 Hz and check the speech warmth with Bypass.",
+    "Do not leave Low Cut above 160 Hz on music beds or cinematic B-roll unless you intentionally want a telephone/radio effect.",
+    "Want to batch-clean multiple clips with a 5-band EQ curve? Use ClipSafe's standalone 5-Band Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Add Your Clip",
+      "text": "Launch /editor and load your video or audio recording locally. Zero files are uploaded."
+    },
+    {
+      "name": "Select Broadcast Rumble Clean in Parametric 5-Band EQ",
+      "text": "Open the Audio Mixer, expand Parametric 5-Band Mastering EQ & Shelf, and click Broadcast Rumble Clean."
+    },
+    {
+      "name": "Sweep the Low Cut (Hz) Slider to Target Rumble",
+      "text": "Adjust Low Cut between 80 Hz and 140 Hz until wind buffeting and AC hum disappear while natural vocal warmth remains."
+    },
+    {
+      "name": "Fine-Tune Presence & Export Clean Audio",
+      "text": "Tweak Presence (dB) for speech clarity, verify with Bypass, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency should I set a high-pass filter for spoken dialogue?",
+      "answer": "Most spoken-word voices sit cleanly with a Low Cut between 80 Hz and 110 Hz. Broadcast Rumble Clean defaults to 110 Hz to eliminate wind, footsteps, and HVAC rumble immediately."
+    },
+    {
+      "question": "Does setting Low Cut to 20 Hz bypass the high-pass filter?",
+      "answer": "Yes. At 20 Hz with flat band gains, the engine preserves exact bypass identity so your audio passes through untouched."
+    },
+    {
+      "question": "Why does cutting rumble make my video louder and cleaner?",
+      "answer": "Sub-audible rumble consumes massive waveform headroom. Removing it frees up dynamic range for compressors and true-peak limiters to deliver cleaner loudness."
+    },
+    {
+      "question": "Is my footage uploaded anywhere during processing?",
+      "answer": "No. ClipSafe runs 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/noise-gate",
+    "/app/loudnorm"
+  ]
+}

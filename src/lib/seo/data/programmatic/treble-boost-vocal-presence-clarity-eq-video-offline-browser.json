@@ -1,0 +1,82 @@
+{
+  "path": "/guides/treble-boost-vocal-presence-clarity-eq-video-offline-browser",
+  "routeType": "guides",
+  "slug": "treble-boost-vocal-presence-clarity-eq-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/treble-boost",
+  "ctaLabel": "Open Standalone Treble Boost Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open 5-Band Mastering EQ in Editor",
+  "title": "Treble Boost & Vocal Presence Clarity EQ for Video Offline | ClipSafe",
+  "description": "Brighten muffled dialogue, restore podcast clarity, or tame harsh highs with 4 studio presets (Vocal Presence +5 dB, Podcast Clarity +4 dB, Sparkle & Air +8 dB, Tame Harshness -5 dB) locally in your browser—zero uploads.",
+  "h1": "Boost Vocal Presence and Treble Clarity in Video Audio Privately in Your Browser",
+  "subtitle": "Fix dull microphones, restore crisp consonants, or soften piercing highs using ClipSafe's standalone Treble Boost tool (/app/treble-boost) with lossless video stream copy—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Treble Boost tool (/app/treble-boost), drop your video or audio file locally, and pick one of 4 studio presets: Vocal Presence (+5 dB @ 3.5 kHz), Podcast Clarity (+4 dB @ 4.5 kHz), Sparkle & Air (+8 dB @ 6 kHz), or Tame Harshness (-5 dB @ 5 kHz). ClipSafe applies FFmpeg shelf EQ and copies the video stream losslessly with zero uploads.",
+  "sourceFormat": "Muffled Course Recordings, Zoom/Meet Exports, Smartphone Vlogs, Podcasts, or Harsh Cymbal/Vocal Clips (MP4, MOV, MKV, WebM, MP3, WAV)",
+  "targetFormat": "Crisp, Clear Video Audio With Lossless Video Stream Copy & Studio Bitrate (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Lossless Video Stream Copy",
+      "from": "Full-project re-exports that waste minutes and degrade H.264/H.265 video quality just to brighten audio",
+      "to": "Direct FFmpeg.wasm treble shelf processing that copies the original video stream bit-for-bit in seconds"
+    },
+    {
+      "aspect": "4 Studio Shelf Presets + Live Telemetry",
+      "from": "Guessing arbitrary EQ frequencies without knowing if you are boosting presence, air, or harshness",
+      "to": "4 curated studio presets (Vocal Presence, Podcast Clarity, Sparkle & Air, Tame Harshness) with live kHz, dB, profile, and bitrate status readout"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading private lectures, client interviews, or family videos to ad-heavy online audio boosters",
+      "to": "100% browser-based WebAssembly execution with zero uploads, no account required, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Vocal Presence (+5 dB @ 3.5 kHz) when speech sounds muffled behind a collar or hoodie; choose Podcast Clarity (+4 dB @ 4.5 kHz) for balanced spoken word.",
+    "Use Tame Harshness (-5 dB @ 5 kHz) to rescue brittle cheap microphones or piercing room reflections.",
+    "Select 320 kbps (Studio Master) audio bitrate when you plan to import the clip into another editor later.",
+    "Need full 5-band sculpting with a Low-Cut HPF and 320 Hz de-mud bell? Use ClipSafe's Studio Editor (/editor) or standalone 5-Band Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Treble Boost & Drop Your File",
+      "text": "Navigate to /app/treble-boost and drop your MP4, MOV, WebM, or audio file. Everything stays on your device."
+    },
+    {
+      "name": "Pick One of 4 Studio Treble Presets",
+      "text": "Click Vocal Presence (+5 dB), Podcast Clarity (+4 dB), Sparkle & Air (+8 dB), or Tame Harshness (-5 dB) to configure gain and shelf frequency immediately."
+    },
+    {
+      "name": "Verify Live Shelf Telemetry & Bitrate",
+      "text": "Fine-tune Treble Gain (-12 to +18 dB), Shelf Frequency (2–10 kHz), and Audio Bitrate (128k / 192k / 320k) while reading the live status bar."
+    },
+    {
+      "name": "Process Locally & Download",
+      "text": "Click Process to apply the FFmpeg treble filter with lossless video stream copy, then download your enhanced file instantly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Treble Boost re-encode or reduce my video quality?",
+      "answer": "No. ClipSafe copies the video stream directly without re-encoding and only processes the audio track, keeping your video 100% lossless and fast."
+    },
+    {
+      "question": "Can I also cut harsh treble instead of boosting it?",
+      "answer": "Yes. Click the Tame Harshness (-5 dB) preset or drag Treble Gain negative (down to -12 dB) to smoothly attenuate shrill highs."
+    },
+    {
+      "question": "When should I use /app/treble-boost vs /app/equalizer?",
+      "answer": "Use /app/treble-boost for fast one-band high-shelf brightness or harshness taming; use /app/equalizer when you also need to shape 60 Hz bass, 230 Hz warmth, and 1 kHz midrange."
+    },
+    {
+      "question": "Are my files ever uploaded to a server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm entirely inside your local browser tab."
+    }
+  ],
+  "relatedPaths": [
+    "/app/treble-boost",
+    "/app/equalizer",
+    "/editor",
+    "/app/bass-boost"
+  ]
+}

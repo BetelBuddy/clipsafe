@@ -27,6 +27,22 @@ const COMPRESSOR_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['limiter', 'Punchy Limiter'],
 ]);
 
+const EQUALIZER_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['flat', 'Flat Neutral'],
+  ['voice-clarity', 'Voice Clarity'],
+  ['v-shape', 'V-Shape Boost'],
+  ['warm-radio', 'Warm Radio'],
+  ['custom', 'Custom 5-Band EQ'],
+]);
+
+const TREBLE_BOOST_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tame-harshness', 'Tame Harshness'],
+  ['flat', 'Flat Treble'],
+  ['sparkle-air', 'Sparkle & Air'],
+  ['vocal-presence', 'Vocal Presence'],
+  ['podcast-clarity', 'Podcast Clarity'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -236,28 +252,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'freq', label: 'Shelf Frequency', type: 'slider', defaultValue: 4000, min: 2000, max: 10000, step: 250, unit: 'Hz' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Vocal Presence (+5 dB)', values: { gain: 5, freq: 3500 } },
       { label: 'Podcast Clarity (+4 dB)', values: { gain: 4, freq: 4500 } },
       { label: 'Sparkle & Air (+8 dB)', values: { gain: 8, freq: 6000 } },
       { label: 'Tame Harshness (-5 dB)', values: { gain: -5, freq: 5000 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const gain = sanitizeNumber(p.gain, 6, -12, 18);
       const freq = sanitizeNumber(p.freq, 4000, 2000, 10000);
       const bitrate = safeBitrate(p.bitrate);
       const sign = gain > 0 ? `+${gain}` : `${gain}`;
-      const profile =
+      const profileKey =
         gain < 0
-          ? 'Tame Harshness'
+          ? 'tame-harshness'
           : gain === 0
-            ? 'Flat Treble'
+            ? 'flat'
             : freq >= 5500
-              ? 'Sparkle & Air'
+              ? 'sparkle-air'
               : freq <= 3750
-                ? 'Vocal Presence'
-                : 'Podcast Clarity';
-      return `Treble: ${sign} dB at ${(freq / 1000).toFixed(2).replace(/\.00$/, '')} kHz (${profile}) · Audio: ${bitrate} (video stream copied)`;
+                ? 'vocal-presence'
+                : 'podcast-clarity';
+      const profile = TREBLE_BOOST_PROFILE_LABELS.get(profileKey) ?? 'Podcast Clarity';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Treble: ${sign} dB at ${(freq / 1000).toFixed(2).replace(/\.00$/, '')} kHz (${profile}) · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const gain = sanitizeNumber(p.gain, 6, -12, 18);
@@ -638,12 +656,12 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'b12k', label: 'Brilliance (12 kHz)', type: 'slider', defaultValue: 0, min: -12, max: 12, step: 1, unit: 'dB' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Voice Clarity', values: { b60: -4, b230: -2, b1k: 2, b3k: 4, b12k: 2 } },
       { label: 'Bass & Sparkle (V-Shape)', values: { b60: 6, b230: 2, b1k: -2, b3k: 3, b12k: 5 } },
       { label: 'Warm Radio', values: { b60: 3, b230: 4, b1k: 1, b3k: -1, b12k: -2 } },
       { label: 'Flat Neutral', values: { b60: 0, b230: 0, b1k: 0, b3k: 0, b12k: 0 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const b60 = sanitizeNumber(p.b60, 0, -12, 12);
       const b230 = sanitizeNumber(p.b230, 0, -12, 12);
@@ -653,16 +671,18 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       const bitrate = safeBitrate(p.bitrate);
       const fmt = (v: number) => `${v > 0 ? '+' : ''}${v}`;
       const isFlat = b60 === 0 && b230 === 0 && b1k === 0 && b3k === 0 && b12k === 0;
-      const profile = isFlat
-        ? 'Flat Neutral'
+      const profileKey = isFlat
+        ? 'flat'
         : b60 < 0 && b3k >= 3
-          ? 'Voice Clarity'
+          ? 'voice-clarity'
           : b60 >= 4 && b12k >= 4 && b1k < 0
-            ? 'V-Shape Boost'
+            ? 'v-shape'
             : b230 >= 3 && b12k <= 0
-              ? 'Warm Radio'
-              : 'Custom 5-Band EQ';
-      return `5-Band EQ (${profile}) · 60Hz ${fmt(b60)} · 230Hz ${fmt(b230)} · 1kHz ${fmt(b1k)} · 3.5kHz ${fmt(b3k)} · 12kHz ${fmt(b12k)} dB · Audio: ${bitrate}`;
+              ? 'warm-radio'
+              : 'custom';
+      const profile = EQUALIZER_PROFILE_LABELS.get(profileKey) ?? 'Custom 5-Band EQ';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `5-Band EQ (${profile}) · 60Hz ${fmt(b60)} · 230Hz ${fmt(b230)} · 1kHz ${fmt(b1k)} · 3.5kHz ${fmt(b3k)} · 12kHz ${fmt(b12k)} dB · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       const b60 = sanitizeNumber(p.b60, 0, -12, 12);

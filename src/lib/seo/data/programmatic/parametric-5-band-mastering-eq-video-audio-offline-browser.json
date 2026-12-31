@@ -1,0 +1,82 @@
+{
+  "path": "/guides/parametric-5-band-mastering-eq-video-audio-offline-browser",
+  "routeType": "guides",
+  "slug": "parametric-5-band-mastering-eq-video-audio-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Parametric 5-Band Mastering EQ in Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Standalone 5-Band Equalizer",
+  "title": "Parametric 5-Band Mastering EQ for Video & Audio Offline | ClipSafe",
+  "description": "Sculpt podcast voice, cinematic warmth, and broadcast clarity with a 5-band RBJ biquad parametric mastering EQ (HPF + Low Shelf + Low-Mid Bell + Presence Bell + Air Shelf) locally in your browser—zero uploads.",
+  "h1": "Master Video and Podcast Audio With a 5-Band Parametric EQ Privately in Your Browser",
+  "subtitle": "Shape low-end rumble, muddy 320 Hz boxiness, 3.2 kHz vocal presence, and 10 kHz mastering air using ClipSafe's Parametric 5-Band Mastering EQ inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and select one of 4 studio presets (Podcast Voice Polish, Cinematic Warm Master, Broadcast Rumble Clean, or Acoustic Air Sparkle) in the Parametric 5-Band Mastering EQ & Shelf panel. Fine-tune Low Cut (20–250 Hz), Low Shelf (100 Hz), Presence (3.2 kHz), and Air Shelf (10 kHz) with a Float32-safe soft ceiling and zero uploads.",
+  "sourceFormat": "Talking-Head Videos, Podcasts, Interviews, Tutorials, Music Covers, or Raw Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Studio-Balanced 5-Band Parametric EQ Master With Soft Safety Ceiling (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "5-Band RBJ Biquad Cascade vs. Basic Tone Sliders",
+      "from": "Coarse bass/treble sliders that boost rumble or harshness across wide overlapping ranges",
+      "to": "Dedicated 2nd-order High-Pass Filter (20–250 Hz), 100 Hz Low Shelf, 320 Hz Low-Mid Bell, 3.2 kHz Presence Bell, and 10 kHz Air Shelf with mode-tuned Q and slopes"
+    },
+    {
+      "aspect": "Float32-Safe Soft Safety Ceiling",
+      "from": "Aggressive EQ boosts that push peaks above 0 dBFS and introduce harsh digital clipping",
+      "to": "Built-in soft safety ceiling bounded at <= 0.99 linear peak plus exact bit-for-bit bypass identity"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading unreleased client videos, podcasts, or music masters to cloud mastering portals",
+      "to": "Deterministic client-side DSP running entirely in your browser with instant A/B bypass and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Always engage Low Cut (80–110 Hz) on dialogue and podcasts before boosting Low Shelf or Presence so mic-stand thumps do not waste headroom.",
+    "Cut 2–3 dB around 320 Hz (Low-Mid Bell) when voices sound boxy or recorded in small rooms, rather than over-boosting treble.",
+    "Use the Bypass button to level-match and A/B compare your EQ curve against the dry track so you do not mistake louder volume for better tone.",
+    "Need a quick single-clip 5-band export without opening the full timeline? Use ClipSafe's standalone 5-Band Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Open /editor and drop your video or audio recording from local storage. Your media never leaves your device."
+    },
+    {
+      "name": "Open the Audio Mixer & Parametric 5-Band Mastering EQ Panel",
+      "text": "Expand the Parametric 5-Band Mastering EQ & Shelf section inside the Audio Mixer panel."
+    },
+    {
+      "name": "Pick a Studio Mastering Preset",
+      "text": "Choose Podcast Voice Polish, Cinematic Warm Master, Broadcast Rumble Clean, or Acoustic Air Sparkle as your starting curve."
+    },
+    {
+      "name": "Dial In Low Cut, Low Shelf, Presence & Air Shelf",
+      "text": "Fine-tune Low Cut (Hz), Low Shelf (dB), Presence (dB), and Air Shelf (dB) while monitoring the live parametric EQ readout and A/B testing with Bypass."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency bands does ClipSafe's Parametric 5-Band Mastering EQ control?",
+      "answer": "It cascades a 2nd-order High-Pass Filter (20–250 Hz), a 100 Hz Low Shelf, a 320 Hz Low-Mid Peaking Bell, a 3.2 kHz Vocal Presence Bell, and a 10 kHz High Air Shelf, each adjustable from -12 dB to +12 dB."
+    },
+    {
+      "question": "Will boosting EQ bands cause digital clipping?",
+      "answer": "No. The engine applies a Float32-safe soft safety ceiling bounded at <= 0.99 linear amplitude so heavy boosts stay clean without harsh digital overs."
+    },
+    {
+      "question": "What is the difference between the /editor Parametric EQ and standalone /app/equalizer?",
+      "answer": "The /editor panel gives you real-time mastering EQ alongside multi-track mixing, compression, and true-peak limiting, while /app/equalizer lets you batch-apply 5-band FFmpeg EQ presets to standalone files with lossless video stream copy."
+    },
+    {
+      "question": "Are my audio or video files uploaded to any server?",
+      "answer": "Never. ClipSafe processes everything 100% locally in your browser with zero uploads, no sign-up, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/treble-boost",
+    "/app/compressor"
+  ]
+}

@@ -4442,5 +4442,49 @@
     "subtitle": "Integrate green-screen subjects into warm sunsets, cool night plates, or cinematic teal-and-orange scenes using ClipSafe's Color Balance tool (/app/color-balance)—100% offline.",
     "sourceFormat": "Chroma-Keyed Clips, Talking-Head Interviews, Multi-Camera Footage, or Color-Mismatched B-Roll (MP4, MOV, WebM, MKV)",
     "targetFormat": "Color-Matched Video With Balanced Shadow & Midtone RGB Casts (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/parametric-5-band-mastering-eq-video-audio-offline-browser",
+    "routeType": "guides",
+    "slug": "parametric-5-band-mastering-eq-video-audio-offline-browser",
+    "title": "Parametric 5-Band Mastering EQ for Video & Audio Offline | ClipSafe",
+    "description": "Sculpt podcast voice, cinematic warmth, and broadcast clarity with a 5-band RBJ biquad parametric mastering EQ (HPF + Low Shelf + Low-Mid Bell + Presence Bell + Air Shelf) locally in your browser—zero uploads.",
+    "h1": "Master Video and Podcast Audio With a 5-Band Parametric EQ Privately in Your Browser",
+    "subtitle": "Shape low-end rumble, muddy 320 Hz boxiness, 3.2 kHz vocal presence, and 10 kHz mastering air using ClipSafe's Parametric 5-Band Mastering EQ inside /editor—100% offline.",
+    "sourceFormat": "Talking-Head Videos, Podcasts, Interviews, Tutorials, Music Covers, or Raw Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Studio-Balanced 5-Band Parametric EQ Master With Soft Safety Ceiling (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/linear-phase-high-shelf-vocal-air-sparkle-eq-offline-browser",
+    "routeType": "guides",
+    "slug": "linear-phase-high-shelf-vocal-air-sparkle-eq-offline-browser",
+    "title": "High-Shelf Vocal Air & Acoustic Sparkle EQ Offline | ClipSafe",
+    "description": "Add silky 10 kHz air shelf shimmer and open acoustic sparkle to muffled vocals, lavalier mics, and acoustic recordings locally in your browser with 4 studio presets—zero uploads.",
+    "h1": "Add Silky 10 kHz High-Shelf Air and Vocal Sparkle Privately in Your Browser",
+    "subtitle": "Lift dull smartphone, webcam, and lavalier recordings with ClipSafe's Acoustic Air Sparkle high-shelf preset inside /editor or standalone Treble Boost (/app/treble-boost)—100% offline.",
+    "sourceFormat": "Muffled Lavalier Interviews, Acoustic Guitars, Podcasts, Voiceovers, or Webcam Videos (MP4, MOV, WebM, WAV)",
+    "targetFormat": "Open, Airy Studio Audio With Smooth 10 kHz High-Shelf Sparkle (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/broadcast-low-cut-high-pass-rumble-filter-video-offline-browser",
+    "routeType": "guides",
+    "slug": "broadcast-low-cut-high-pass-rumble-filter-video-offline-browser",
+    "title": "Broadcast High-Pass Low-Cut Rumble Filter for Video Offline | ClipSafe",
+    "description": "Eliminate wind buffeting, HVAC rumble, desk bumps, and proximity-effect boominess using a 2nd-order High-Pass Filter (20–250 Hz) and Broadcast Rumble Clean EQ preset locally in your browser—zero uploads.",
+    "h1": "Remove Low-End Wind, HVAC Rumble, and Mic Thumps With a Broadcast High-Pass Filter",
+    "subtitle": "Clean sub-110 Hz rumble and restore crisp speech intelligibility using ClipSafe's Broadcast Rumble Clean preset inside /editor—100% offline.",
+    "sourceFormat": "Outdoor Vlogs, Street Interviews, Desk-Mic Podcasts, HVAC Room Audio, or Handheld Camera Videos (MP4, MOV, WebM, WAV)",
+    "targetFormat": "Clean, Rumble-Free Broadcast Audio With Tight Low-End Headroom (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/treble-boost-vocal-presence-clarity-eq-video-offline-browser",
+    "routeType": "guides",
+    "slug": "treble-boost-vocal-presence-clarity-eq-video-offline-browser",
+    "title": "Treble Boost & Vocal Presence Clarity EQ for Video Offline | ClipSafe",
+    "description": "Brighten muffled dialogue, restore podcast clarity, or tame harsh highs with 4 studio presets (Vocal Presence +5 dB, Podcast Clarity +4 dB, Sparkle & Air +8 dB, Tame Harshness -5 dB) locally in your browser—zero uploads.",
+    "h1": "Boost Vocal Presence and Treble Clarity in Video Audio Privately in Your Browser",
+    "subtitle": "Fix dull microphones, restore crisp consonants, or soften piercing highs using ClipSafe's standalone Treble Boost tool (/app/treble-boost) with lossless video stream copy—100% offline.",
+    "sourceFormat": "Muffled Course Recordings, Zoom/Meet Exports, Smartphone Vlogs, Podcasts, or Harsh Cymbal/Vocal Clips (MP4, MOV, MKV, WebM, MP3, WAV)",
+    "targetFormat": "Crisp, Clear Video Audio With Lossless Video Stream Copy & Studio Bitrate (100% Offline, Zero Uploads)"
   }
 ]

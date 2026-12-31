@@ -204,6 +204,15 @@ import {
   type AudioTruePeakLimiterConfig,
   type AudioTruePeakLimiterPresetId,
 } from '@/lib/audioTruePeakLimiterEngine';
+import {
+  AUDIO_PARAMETRIC_EQ_PRESETS,
+  createBypassAudioParametricEqConfig,
+  getAudioParametricEqPresetById,
+  normalizeAudioParametricEqConfig,
+  summarizeAudioParametricEqConfig,
+  type AudioParametricEqConfig,
+  type AudioParametricEqPresetId,
+} from '@/lib/audioParametricEqEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -257,6 +266,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTruePeakLimiterConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Parametric 5-Band Mastering EQ & Linear-Phase Shelf config updates. */
+  onAudioParametricEqChange?: (
+    config: Readonly<AudioParametricEqConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -277,6 +291,7 @@ export function AudioMixerPanel({
   onAudioSubBassEnhancerChange,
   onAudioRoomReverbChange,
   onAudioTruePeakLimiterChange,
+  onAudioParametricEqChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1100,6 +1115,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioTruePeakLimiterConfig = () => {
     commitAudioTruePeakLimiterConfig(createBypassAudioTruePeakLimiterConfig(), null);
+  };
+
+  const [audioParametricEqExpanded, setAudioParametricEqExpanded] = useState<boolean>(true);
+  const [audioParametricEqPresetId, setAudioParametricEqPresetId] =
+    useState<AudioParametricEqPresetId | null>(null);
+  const [audioParametricEqConfig, setAudioParametricEqConfig] = useState<
+    Readonly<AudioParametricEqConfig>
+  >(() => createBypassAudioParametricEqConfig());
+
+  const audioParametricEqSummary = useMemo(
+    () => summarizeAudioParametricEqConfig(audioParametricEqConfig),
+    [audioParametricEqConfig],
+  );
+
+  const commitAudioParametricEqConfig = (
+    nextConfig: Partial<AudioParametricEqConfig>,
+    nextPresetId: AudioParametricEqPresetId | null,
+  ) => {
+    const normalized = normalizeAudioParametricEqConfig(nextConfig);
+    setAudioParametricEqPresetId(nextPresetId);
+    setAudioParametricEqConfig(normalized);
+    onAudioParametricEqChange?.(normalized, summarizeAudioParametricEqConfig(normalized));
+  };
+
+  const handleSelectAudioParametricEqPreset = (presetId: AudioParametricEqPresetId) => {
+    const preset = getAudioParametricEqPresetById(presetId);
+    commitAudioParametricEqConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioParametricEqConfig = (patch: Partial<AudioParametricEqConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioParametricEqConfig.mix <= 0
+          ? 100
+          : audioParametricEqConfig.mix;
+    commitAudioParametricEqConfig(
+      {
+        ...audioParametricEqConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioParametricEqConfig = () => {
+    commitAudioParametricEqConfig(createBypassAudioParametricEqConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -4893,6 +4957,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioTruePeakLimiterSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 71: Audio Parametric 5-Band Mastering EQ & Linear-Phase Shelf Engine */}
+      <VStack
+        data-testid="audio-parametric-eq-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-parametric-eq-toggle"
+            aria-expanded={audioParametricEqExpanded}
+            onClick={() => setAudioParametricEqExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioParametricEqExpanded ? '▾' : '▸'} Parametric 5-Band Mastering EQ &amp; Shelf
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-parametric-eq-reset"
+            onClick={handleResetAudioParametricEqConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioParametricEqExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Parametric 5-Band Mastering EQ presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PARAMETRIC_EQ_PRESETS.map((preset) => {
+                const active = audioParametricEqPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-parametric-eq-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioParametricEqPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Low Cut (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioParametricEqConfig.lowCutHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Parametric EQ Low Cut (Hz)"
+                  data-testid="audio-parametric-eq-lowcut-slider"
+                  min={20}
+                  max={250}
+                  step={5}
+                  value={Math.round(audioParametricEqConfig.lowCutHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioParametricEqConfig({
+                      lowCutHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Low Shelf (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(audioParametricEqConfig.lowShelfDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Parametric EQ Low Shelf (dB)"
+                  data-testid="audio-parametric-eq-lowshelf-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioParametricEqConfig.lowShelfDb}
+                  onChange={(e) =>
+                    handleUpdateAudioParametricEqConfig({
+                      lowShelfDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Presence (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(audioParametricEqConfig.presenceBellDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Parametric EQ Presence (dB)"
+                  data-testid="audio-parametric-eq-presence-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioParametricEqConfig.presenceBellDb}
+                  onChange={(e) =>
+                    handleUpdateAudioParametricEqConfig({
+                      presenceBellDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Air Shelf (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {formatDb(audioParametricEqConfig.highShelfDb)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Parametric EQ Air Shelf (dB)"
+                  data-testid="audio-parametric-eq-highshelf-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioParametricEqConfig.highShelfDb}
+                  onChange={(e) =>
+                    handleUpdateAudioParametricEqConfig({
+                      highShelfDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-parametric-eq-status"
+              className="text-3xs font-mono"
+            >
+              {audioParametricEqSummary}
             </Text>
           </VStack>
         )}
