@@ -118,6 +118,27 @@ const HUE_SHIFT_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
   ['creative', 'Creative Shift'],
 ]);
 
+const SEPIA_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['daguerreotype', 'Deep Daguerreotype'],
+  ['nostalgia', 'Warm Nostalgia'],
+  ['parchment', 'Soft Parchment'],
+  ['classic', 'Classic Antique'],
+]);
+
+const DUOTONE_PAIR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cyber', 'Cyber Purple & Cyan'],
+  ['sunset', 'Sunset Navy & Orange'],
+  ['emerald', 'Emerald & Gold'],
+  ['crimson', 'Crimson & Cream'],
+  ['indigo', 'Indigo & Pink'],
+]);
+
+const DUOTONE_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Poster'],
+  ['balanced', 'Balanced Poster'],
+  ['bold', 'High-Contrast Print'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -712,25 +733,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Warm Nostalgia', values: { intensity: 0.45, contrast: 1.0 } },
       { label: 'Classic Antique', values: { intensity: 0.85, contrast: 1.05 } },
       { label: 'Deep Daguerreotype', values: { intensity: 1.0, contrast: 1.3 } },
       { label: 'Soft Parchment', values: { intensity: 0.65, contrast: 0.9 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const intensity = clampNum(p.intensity, 0.85, 0.1, 1, 2);
       const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const pct = Math.round(intensity * 100);
-      const profile =
+      const profileKey =
         intensity >= 0.95 && contrast >= 1.2
-          ? 'Deep Daguerreotype'
+          ? 'daguerreotype'
           : intensity <= 0.5
-            ? 'Warm Nostalgia'
+            ? 'nostalgia'
             : contrast <= 0.95
-              ? 'Soft Parchment'
-              : 'Classic Antique';
-      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}×`;
+              ? 'parchment'
+              : 'classic';
+      const profile = SEPIA_PROFILE_LABELS.get(profileKey) ?? 'Classic Antique';
+      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}× · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `sepia(${clampNum(p.intensity, 0.85, 0.1, 1, 2)}) contrast(${clampNum(p.contrast, 1.05, 0.7, 1.6, 2)})`,
@@ -1256,12 +1279,12 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Cyber Neon', values: { preset: 'cyber', contrast: 1.35 } },
       { label: 'Sunset Poster', values: { preset: 'sunset', contrast: 1.3 } },
       { label: 'Emerald Gold', values: { preset: 'emerald', contrast: 1.25 } },
       { label: 'Crimson Print', values: { preset: 'crimson', contrast: 1.45 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(
         p.preset,
@@ -1269,15 +1292,11 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
         'cyber',
       );
       const contrast = clampNum(p.contrast, 1.25, 0.8, 2, 2);
-      const pairLabels = new Map<string, string>([
-        ['cyber', 'Cyber Purple & Cyan'],
-        ['sunset', 'Sunset Navy & Orange'],
-        ['emerald', 'Emerald & Gold'],
-        ['crimson', 'Crimson & Cream'],
-        ['indigo', 'Indigo & Pink'],
-      ]);
-      const pairLabel = pairLabels.get(preset) ?? 'Cyber Purple & Cyan';
-      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const pairLabel = DUOTONE_PAIR_LABELS.get(preset) ?? 'Cyber Purple & Cyan';
+      const tierKey = contrast >= 1.4 ? 'bold' : contrast <= 1.05 ? 'soft' : 'balanced';
+      const tier = DUOTONE_CONTRAST_TIER_LABELS.get(tierKey) ?? 'Balanced Poster';
+      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const map: Record<string, string> = {

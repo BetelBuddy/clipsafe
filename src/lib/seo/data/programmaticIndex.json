@@ -4750,5 +4750,49 @@
     "subtitle": "Shape immersive Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×) stereo imaging in /app/stereo-widen—100% offline.",
     "sourceFormat": "Music Videos, Travel Vlogs, Concert Recordings, Podcasts, or Off-Center Stereo Clips (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "Balanced, Wide-Soundstage Stereo Video/Audio With Preserved Video Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-selective-hsl-color-qualifier-secondary-mask-offline-browser",
+    "routeType": "guides",
+    "slug": "video-selective-hsl-color-qualifier-secondary-mask-offline-browser",
+    "title": "Video Selective HSL Color Qualifier & Secondary Mask Offline in Browser | ClipSafe",
+    "description": "Isolate sky blues, foliage greens, or brand colors with a circular HSL secondary qualifier, soft feathered matte preview, and hue-vs-hue recolor locally in your browser—zero uploads.",
+    "h1": "Selective HSL Color Qualifier & Secondary Mask Offline in Your Browser",
+    "subtitle": "Target specific hue, saturation, and luminance ranges with soft feathering and a black-and-white Matte preview inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Travel Vlogs, Commercial Product Shots, Cinema B-Roll, or Landscape Clips (MP4, MOV, WebM)",
+    "targetFormat": "Secondary HSL-Graded Video With Clean Feathered Matte Transitions & Preserved Skin Tones (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-selective-color-pop-hue-vs-hue-recolor-offline-browser",
+    "routeType": "guides",
+    "slug": "video-selective-color-pop-hue-vs-hue-recolor-offline-browser",
+    "title": "Video Selective Color Pop & Hue-vs-Hue Recolor Offline in Browser | ClipSafe",
+    "description": "Create Sin-City style selective red color-pop isolation or precision hue-vs-hue product brand recolors locally in your browser with zero uploads and feathered HSL masks.",
+    "h1": "Selective Color Pop & Hue-vs-Hue Video Recolor Offline in Your Browser",
+    "subtitle": "Isolate one vibrant accent color against a monochrome background or recolor a jacket, car, or product logo using ClipSafe's Selective HSL Qualifier inside /editor—100% offline.",
+    "sourceFormat": "Music Videos, Product Commercials, Automotive Clips, or Stylized Reels (MP4, MOV, WebM)",
+    "targetFormat": "Selective Color-Pop Isolated or Precision Hue-vs-Hue Recolored Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-duotone-color-poster-grade-offline-browser",
+    "routeType": "guides",
+    "slug": "video-duotone-color-poster-grade-offline-browser",
+    "title": "Video Duotone Color Poster Grade (Cyber, Sunset, Emerald & Crimson) Offline | ClipSafe",
+    "description": "Map video shadows and highlights to two contrasting poster-style colors with 4 studio presets, tonal contrast control, and live CRF telemetry locally in your browser—zero uploads.",
+    "h1": "Apply Duotone Poster Color Grades to Video Offline in Your Browser",
+    "subtitle": "Transform footage into bold Spotify-style Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print duotone visuals in /app/duotone—100% offline with zero uploads.",
+    "sourceFormat": "Music Videos, Concert Visualizers, Social Promos, or Branded Reels (MP4, MOV, WebM)",
+    "targetFormat": "High-Contrast Two-Tone Duotone Graded Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-sepia-tone-antique-film-grade-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sepia-tone-antique-film-grade-offline-browser",
+    "title": "Video Sepia Tone & Antique Film Color Grade Offline in Browser | ClipSafe",
+    "description": "Add warm antique sepia toning to any video with adjustable blend intensity (10–100%), contrast, 4 studio presets, real-time preview, and live CRF telemetry—100% offline.",
+    "h1": "Apply Warm Sepia Tone & Antique Film Grades to Video Offline",
+    "subtitle": "Blend subtle Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment sepia looks in /app/sepia with real-time preview and zero cloud uploads.",
+    "sourceFormat": "Documentaries, Wedding Films, Flashback Scenes, or Archival Vlogs (MP4, MOV, WebM)",
+    "targetFormat": "Warm Sepia-Toned Video With Smooth Interpolated Color Matrix & Live Preview Fidelity (100% Offline, Zero Uploads)"
   }
 ]

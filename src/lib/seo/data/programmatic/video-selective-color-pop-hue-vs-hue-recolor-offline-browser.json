@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-selective-color-pop-hue-vs-hue-recolor-offline-browser",
+  "routeType": "guides",
+  "slug": "video-selective-color-pop-hue-vs-hue-recolor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Selective Color-Pop & Recolor in Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Open Standalone Color Balance Tool",
+  "title": "Video Selective Color Pop & Hue-vs-Hue Recolor Offline in Browser | ClipSafe",
+  "description": "Create Sin-City style selective red color-pop isolation or precision hue-vs-hue product brand recolors locally in your browser with zero uploads and feathered HSL masks.",
+  "h1": "Selective Color Pop & Hue-vs-Hue Video Recolor Offline in Your Browser",
+  "subtitle": "Isolate one vibrant accent color against a monochrome background or recolor a jacket, car, or product logo using ClipSafe's Selective HSL Qualifier inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Selective HSL Qualifier panel, and click Selective Red Pop to isolate crimson accents while automatically desaturating the surrounding background to black-and-white—or choose Product Brand Recolor to shift a specific hue cleanly to a new brand color. Adjust Target Hue, Hue Shift, Sat Shift, and Feather with instant visual feedback and zero cloud uploads.",
+  "sourceFormat": "Music Videos, Product Commercials, Automotive Clips, or Stylized Reels (MP4, MOV, WebM)",
+  "targetFormat": "Selective Color-Pop Isolated or Precision Hue-vs-Hue Recolored Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Selective Color-Pop Background Desaturation",
+      "from": "Manually rotoscoping moving red cars or jackets frame-by-frame to isolate one color",
+      "to": "Automatic HSL color-pop isolation that keeps your target hue vivid while smoothly desaturating everything outside the feathered mask"
+    },
+    {
+      "aspect": "Precision Product & Wardrobe Hue-vs-Hue Recolor",
+      "from": "Reshooting product demos when a brand colorway or wardrobe accent needs to change",
+      "to": "Targeted hue-vs-hue recolor that shifts only the qualified color range while preserving shadows, highlights, and alpha"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Sending embargoed product launch footage to third-party cloud VFX tools",
+      "to": "100% client-side local processing with zero server uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For Selective Red Pop, keep Feather around 25–35% so bright specular reflections on red paint or fabric transition smoothly into the monochrome background.",
+    "When recoloring blue or green products, check the Matte preview to make sure nearby reflections on glass or metal aren't unintentionally shifting.",
+    "Boost Sat Shift by +15% to +35% on isolated color-pop subjects so the retained hue pops crisply against the desaturated backdrop.",
+    "Pair secondary recolors with /app/color-balance or /app/duotone when building bold music-video or poster-grade visuals."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Editor (/editor)",
+      "text": "Open /editor and add your local MP4, MOV, or WebM clip to the timeline."
+    },
+    {
+      "name": "Select Selective Red Pop or Product Brand Recolor",
+      "text": "In the Video Scopes panel, expand Selective HSL Qualifier and click Selective Red Pop for monochrome isolation or Product Brand Recolor for hue-vs-hue shifting."
+    },
+    {
+      "name": "Dial In Target Hue, Hue Shift & Feather",
+      "text": "Set Target Hue to match your subject's hue angle (e.g., 0° for red, 220° for blue), tune Hue Shift and Sat Shift, and verify clean edges with Matte."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Render your finished selective-color or recolored video directly in the browser with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Selective Red Pop make the background black-and-white while keeping red in color?",
+      "answer": "It computes a soft per-pixel HSL qualifier weight around 0° (red) and applies 100% outside-mask desaturation to non-qualified pixels while boosting saturation inside the red matte."
+    },
+    {
+      "question": "Can I recolor colors other than red or blue?",
+      "answer": "Yes. Drag the Target Hue slider anywhere from 0° to 360° (yellow ~60°, green ~120°, cyan ~180°, blue ~240°, magenta ~300°) and rotate Hue Shift from -180° to +180°."
+    },
+    {
+      "question": "Does hue-vs-hue recolor preserve original transparency or alpha?",
+      "answer": "Yes. The Selective HSL Qualifier engine operates non-destructively and preserves every pixel's alpha channel verbatim."
+    },
+    {
+      "question": "Is any footage uploaded to process selective color pop?",
+      "answer": "No. ClipSafe executes 100% locally on your device so unreleased commercials and personal videos stay private."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/hue-shift",
+    "/app/duotone"
+  ]
+}

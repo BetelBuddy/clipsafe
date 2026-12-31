@@ -266,6 +266,15 @@ import {
   type VideoHdrToneMapConfig,
   type VideoHdrToneMapPresetId,
 } from '@/lib/videoHdrToneMapLutEngine';
+import {
+  VIDEO_SELECTIVE_HSL_PRESETS,
+  createBypassVideoSelectiveHslConfig,
+  getVideoSelectiveHslPresetById,
+  normalizeVideoSelectiveHslConfig,
+  summarizeVideoSelectiveHslConfig,
+  type VideoSelectiveHslConfig,
+  type VideoSelectiveHslPresetId,
+} from '@/lib/videoSelectiveHslQualifierEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -360,6 +369,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video HDR Tone-Mapping, Highlight Roll-Off & Log-to-Rec.709 LUT settings change. */
   onVideoHdrToneMapChange?: (
     config: VideoHdrToneMapConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Selective HSL Color Qualifier & Hue-vs-Hue Recolor settings change. */
+  onVideoSelectiveHslChange?: (
+    config: VideoSelectiveHslConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -481,6 +495,7 @@ export function VideoScopesPanel({
   onVideoTemporalDenoiseChange,
   onVideoShotColorMatchChange,
   onVideoHdrToneMapChange,
+  onVideoSelectiveHslChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -623,6 +638,11 @@ export function VideoScopesPanel({
     useState<VideoHdrToneMapPresetId | null>(null);
   const [videoHdrToneMapConfig, setVideoHdrToneMapConfig] =
     useState<VideoHdrToneMapConfig>(() => createBypassVideoHdrToneMapConfig());
+  const [videoSelectiveHslExpanded, setVideoSelectiveHslExpanded] = useState(true);
+  const [activeVideoSelectiveHslPresetId, setActiveVideoSelectiveHslPresetId] =
+    useState<VideoSelectiveHslPresetId | null>(null);
+  const [videoSelectiveHslConfig, setVideoSelectiveHslConfig] =
+    useState<VideoSelectiveHslConfig>(() => createBypassVideoSelectiveHslConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -758,6 +778,10 @@ export function VideoScopesPanel({
   const videoHdrToneMapSummary = useMemo(
     () => summarizeVideoHdrToneMapConfig(videoHdrToneMapConfig),
     [videoHdrToneMapConfig],
+  );
+  const videoSelectiveHslSummary = useMemo(
+    () => summarizeVideoSelectiveHslConfig(videoSelectiveHslConfig),
+    [videoSelectiveHslConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1294,6 +1318,38 @@ export function VideoScopesPanel({
 
   const handleResetVideoHdrToneMap = () => {
     commitVideoHdrToneMapConfig(createBypassVideoHdrToneMapConfig(), null);
+  };
+
+  const commitVideoSelectiveHslConfig = (
+    nextConfig: Partial<VideoSelectiveHslConfig>,
+    presetId: VideoSelectiveHslPresetId | null,
+  ) => {
+    const normalized = normalizeVideoSelectiveHslConfig(nextConfig);
+    setVideoSelectiveHslConfig(normalized);
+    setActiveVideoSelectiveHslPresetId(presetId);
+    onVideoSelectiveHslChange?.(normalized, summarizeVideoSelectiveHslConfig(normalized));
+  };
+
+  const handleSelectVideoSelectiveHslPreset = (presetId: VideoSelectiveHslPresetId) => {
+    const preset = getVideoSelectiveHslPresetById(presetId);
+    commitVideoSelectiveHslConfig(preset.config, preset.id);
+  };
+
+  const handleToggleVideoSelectiveHslMatte = () => {
+    const nextMatte = !videoSelectiveHslConfig.showMatte;
+    commitVideoSelectiveHslConfig(
+      {
+        ...videoSelectiveHslConfig,
+        enabled: true,
+        mix: Math.max(100, videoSelectiveHslConfig.mix),
+        showMatte: nextMatte,
+      },
+      activeVideoSelectiveHslPresetId,
+    );
+  };
+
+  const handleResetVideoSelectiveHsl = () => {
+    commitVideoSelectiveHslConfig(createBypassVideoSelectiveHslConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -6923,6 +6979,229 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoHdrToneMapSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack data-testid="video-selective-hsl-qualifier-panel" gap={1.5}>
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-selective-hsl-toggle"
+            aria-expanded={videoSelectiveHslExpanded}
+            onClick={() => setVideoSelectiveHslExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoSelectiveHslExpanded ? '▾' : '▸'} Selective HSL Qualifier
+          </Button>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant={videoSelectiveHslConfig.showMatte ? 'default' : 'outline'}
+              size="sm"
+              data-testid="video-selective-hsl-matte-toggle"
+              aria-pressed={videoSelectiveHslConfig.showMatte}
+              onClick={handleToggleVideoSelectiveHslMatte}
+              className="h-6 px-2 text-3xs"
+            >
+              Matte
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-selective-hsl-reset"
+              aria-label="Bypass Selective HSL Qualifier"
+              onClick={handleResetVideoSelectiveHsl}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {videoSelectiveHslExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Selective HSL Qualifier presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SELECTIVE_HSL_PRESETS.map((preset) => {
+                const active = activeVideoSelectiveHslPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-selective-hsl-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoSelectiveHslPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Target Hue (°)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoSelectiveHslConfig.targetHue)}°
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Target Hue (°)"
+                    data-testid="video-selective-hsl-target-hue-slider"
+                    min={0}
+                    max={360}
+                    step={1}
+                    value={videoSelectiveHslConfig.targetHue}
+                    onChange={(e) => {
+                      const nextHue = Number(e.target.value);
+                      commitVideoSelectiveHslConfig(
+                        {
+                          ...videoSelectiveHslConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoSelectiveHslConfig.mix),
+                          targetHue: nextHue,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Hue Shift (°)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoSelectiveHslConfig.hueShift >= 0 ? '+' : ''}
+                      {Math.round(videoSelectiveHslConfig.hueShift)}°
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Hue Shift (°)"
+                    data-testid="video-selective-hsl-hue-shift-slider"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    value={videoSelectiveHslConfig.hueShift}
+                    onChange={(e) => {
+                      const nextShift = Number(e.target.value);
+                      commitVideoSelectiveHslConfig(
+                        {
+                          ...videoSelectiveHslConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoSelectiveHslConfig.mix),
+                          hueShift: nextShift,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Sat Shift (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoSelectiveHslConfig.satShift >= 0 ? '+' : ''}
+                      {Math.round(videoSelectiveHslConfig.satShift)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Sat Shift (%)"
+                    data-testid="video-selective-hsl-sat-shift-slider"
+                    min={-100}
+                    max={100}
+                    step={1}
+                    value={videoSelectiveHslConfig.satShift}
+                    onChange={(e) => {
+                      const nextSat = Number(e.target.value);
+                      commitVideoSelectiveHslConfig(
+                        {
+                          ...videoSelectiveHslConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoSelectiveHslConfig.mix),
+                          satShift: nextSat,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Feather (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoSelectiveHslConfig.feather)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Feather (%)"
+                    data-testid="video-selective-hsl-feather-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoSelectiveHslConfig.feather}
+                    onChange={(e) => {
+                      const nextFeather = Number(e.target.value);
+                      commitVideoSelectiveHslConfig(
+                        {
+                          ...videoSelectiveHslConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoSelectiveHslConfig.mix),
+                          feather: nextFeather,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-selective-hsl-qualifier-status"
+              className="text-3xs font-mono"
+            >
+              {videoSelectiveHslSummary}
             </Text>
           </VStack>
         )}

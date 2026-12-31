@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-sepia-tone-antique-film-grade-offline-browser",
+  "routeType": "guides",
+  "slug": "video-sepia-tone-antique-film-grade-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sepia",
+  "ctaLabel": "Open Standalone Sepia Tone Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Video Editor",
+  "title": "Video Sepia Tone & Antique Film Color Grade Offline in Browser | ClipSafe",
+  "description": "Add warm antique sepia toning to any video with adjustable blend intensity (10–100%), contrast, 4 studio presets, real-time preview, and live CRF telemetry—100% offline.",
+  "h1": "Apply Warm Sepia Tone & Antique Film Grades to Video Offline",
+  "subtitle": "Blend subtle Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment sepia looks in /app/sepia with real-time preview and zero cloud uploads.",
+  "directAnswer": "Open ClipSafe's standalone Sepia Tone tool (/app/sepia), drop your local video, and pick from 4 calibrated studio presets—Warm Nostalgia (45%), Classic Antique (85%), Deep Daguerreotype (100%, 1.30× contrast), or Soft Parchment (65%). Fine-tune Sepia Intensity (10–100%) and Contrast (0.7–1.6×) with instant live preview and CRF telemetry, then export 100% offline via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Documentaries, Wedding Films, Flashback Scenes, or Archival Vlogs (MP4, MOV, WebM)",
+  "targetFormat": "Warm Sepia-Toned Video With Smooth Interpolated Color Matrix & Live Preview Fidelity (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "True Interpolated Sepia Blend (10–100%)",
+      "from": "All-or-nothing 100% brown filters that look artificial on modern documentary footage",
+      "to": "Linearly interpolated RGB identity-to-sepia colorchannelmixer matrix letting you dial exact 10–100% antique warmth"
+    },
+    {
+      "aspect": "4 Calibrated Antique Presets + Real-Time Preview",
+      "from": "Exporting blind color matrices without knowing how contrast affects shadows",
+      "to": "Instant CSS live preview paired with Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment presets"
+    },
+    {
+      "aspect": "100% Private On-Device Processing",
+      "from": "Uploading personal family videos or wedding reels to online filter servers",
+      "to": "Zero-upload browser-side FFmpeg.wasm rendering with Quality CRF control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Warm Nostalgia (45% intensity) for modern flashback scenes where you want subtle warmth without losing all natural skin-tone separation.",
+    "Choose Deep Daguerreotype (100% intensity, 1.30× contrast) for bold 19th-century archival title cards and historical documentaries.",
+    "Set Quality CRF to 18–20 so smooth warm midtone gradients in faces and skies stay clean without macroblocking.",
+    "Want film grain, vignette, or VHS scanlines alongside warm sepia tones? Chain into /app/vintage or grade non-destructively in /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Sepia Tone (/app/sepia)",
+      "text": "Launch /app/sepia and drop your local MP4, MOV, or WebM video file directly into the browser."
+    },
+    {
+      "name": "Choose an Antique Sepia Preset",
+      "text": "Click Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment to preview calibrated intensity and contrast curves."
+    },
+    {
+      "name": "Fine-Tune Sepia Intensity & Contrast",
+      "text": "Adjust Sepia Intensity (10–100%) and Contrast (0.7–1.6×) while checking the live preview and status telemetry readout."
+    },
+    {
+      "name": "Render Locally With Zero Uploads",
+      "text": "Click Export to encode your sepia-toned video offline via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I apply a partial 40–60% sepia blend instead of full 100% sepia?",
+      "answer": "Yes. ClipSafe linearly interpolates the FFmpeg colorchannelmixer matrix between identity and classic sepia based on your exact Sepia Intensity slider."
+    },
+    {
+      "question": "Does the browser preview match the exported sepia video?",
+      "answer": "Yes. The live preview reflects your chosen sepia intensity and contrast multiplier in real time before FFmpeg.wasm renders the final file."
+    },
+    {
+      "question": "Are my family or client videos uploaded when using Sepia Tone?",
+      "answer": "Never. All preview rendering and FFmpeg.wasm encoding happen 100% locally in your browser."
+    },
+    {
+      "question": "Can I add a dark vignette or film grain to my sepia video?",
+      "answer": "Yes. Chain your output directly into /app/vignette or /app/vintage, or combine effects inside /editor."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sepia",
+    "/editor",
+    "/app/vintage",
+    "/app/vignette"
+  ]
+}

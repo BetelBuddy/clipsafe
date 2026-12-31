@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-selective-hsl-color-qualifier-secondary-mask-offline-browser",
+  "routeType": "guides",
+  "slug": "video-selective-hsl-color-qualifier-secondary-mask-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pro Video Editor & Selective HSL Qualifier",
+  "secondaryCtaPath": "/app/hue-shift",
+  "secondaryCtaLabel": "Open Standalone Hue Shift Tool",
+  "title": "Video Selective HSL Color Qualifier & Secondary Mask Offline in Browser | ClipSafe",
+  "description": "Isolate sky blues, foliage greens, or brand colors with a circular HSL secondary qualifier, soft feathered matte preview, and hue-vs-hue recolor locally in your browser—zero uploads.",
+  "h1": "Selective HSL Color Qualifier & Secondary Mask Offline in Your Browser",
+  "subtitle": "Target specific hue, saturation, and luminance ranges with soft feathering and a black-and-white Matte preview inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's multi-track Video Editor (/editor), expand the Selective HSL Qualifier inside Video Scopes, and pick from 4 studio presets—Cinematic Sky Teal, Autumn Foliage Gold, Selective Red Pop, or Product Brand Recolor. Toggle the black-and-white Matte preview to inspect your circular hue selection, dial in Target Hue (0–360°), Hue Shift (-180° to +180°), Sat Shift (-100% to +100%), and Feather (0–100%), and grade 100% locally with zero uploads.",
+  "sourceFormat": "Travel Vlogs, Commercial Product Shots, Cinema B-Roll, or Landscape Clips (MP4, MOV, WebM)",
+  "targetFormat": "Secondary HSL-Graded Video With Clean Feathered Matte Transitions & Preserved Skin Tones (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Circular Hue Distance + Soft Feathering",
+      "from": "Global hue rotations that accidentally turn human skin tones green or magenta",
+      "to": "Precision circular HSL qualifier isolating only the chosen hue, saturation, and luminance band with smoothstep feathering"
+    },
+    {
+      "aspect": "Live Black/White Matte Preview",
+      "from": "Guessing which pixels are being selected and discovering noisy edges after export",
+      "to": "One-click Matte toggle that visualizes exact qualifier alpha weights in real time"
+    },
+    {
+      "aspect": "100% Private Local Processing",
+      "from": "Uploading unreleased client commercials or travel footage to cloud color-grading platforms",
+      "to": "Zero-upload client-side browser processing with exact bit-identical bypass identity"
+    }
+  ],
+  "pitfalls": [
+    "Always toggle Matte preview briefly after picking a Target Hue so you can verify skin tones stay dark (unselected) while your target sky or product stays bright.",
+    "Increase Feather to 30–45% on 8-bit compressed MP4 footage to prevent harsh chroma banding along sky gradients and foliage edges.",
+    "Keep Hue Shift moderate (-20° to -60°) for natural cinematic sky teal or autumn foliage shifts; reserve >90° shifts for deliberate product recolors.",
+    "Need a quick global color-wheel rotation on a single clip? Use ClipSafe's standalone Hue Shift tool (/app/hue-shift)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Launch /editor, import your local video clip, and open the Video Scopes & Color Grading panel."
+    },
+    {
+      "name": "Choose a Selective HSL Preset",
+      "text": "Select Cinematic Sky Teal, Autumn Foliage Gold, Selective Red Pop, or Product Brand Recolor to load calibrated hue and feather bounds."
+    },
+    {
+      "name": "Inspect the Secondary Matte & Refine Sliders",
+      "text": "Click Matte to inspect the grayscale selection mask, then fine-tune Target Hue, Hue Shift, Sat Shift, and Feather for clean transitions."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Turn Matte preview off and export your secondary-graded video locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a circular HSL qualifier handle red hues around 0° and 360°?",
+      "answer": "ClipSafe measures shortest-arc circular hue distance across the 0°/360° wrap boundary, so crimson and red accents qualify symmetrically without clipping at 0°."
+    },
+    {
+      "question": "What does the Matte preview toggle show?",
+      "answer": "Matte mode renders each pixel's qualifier weight as grayscale—pure white (255) for fully selected pixels, black (0) for excluded background, and smooth gray along feathered edges."
+    },
+    {
+      "question": "Does Selective HSL Qualifier upload my video to a server?",
+      "answer": "Never. All HSL qualification, matte generation, and rendering happen 100% locally in your browser."
+    },
+    {
+      "question": "How do I instantly compare my graded video to the original?",
+      "answer": "Click the Bypass button in the Selective HSL Qualifier header to trigger a bit-identical zero-modification bypass."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/hue-shift",
+    "/app/color-balance",
+    "/app/curves"
+  ]
+}
