@@ -4486,5 +4486,49 @@
     "subtitle": "Fix dull microphones, restore crisp consonants, or soften piercing highs using ClipSafe's standalone Treble Boost tool (/app/treble-boost) with lossless video stream copy—100% offline.",
     "sourceFormat": "Muffled Course Recordings, Zoom/Meet Exports, Smartphone Vlogs, Podcasts, or Harsh Cymbal/Vocal Clips (MP4, MOV, MKV, WebM, MP3, WAV)",
     "targetFormat": "Crisp, Clear Video Audio With Lossless Video Stream Copy & Studio Bitrate (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/temporal-frame-blend-video-denoise-low-light-iso-offline-browser",
+    "routeType": "guides",
+    "slug": "temporal-frame-blend-video-denoise-low-light-iso-offline-browser",
+    "title": "Temporal Frame-Blend Video Denoise for Low-Light ISO Offline | ClipSafe",
+    "description": "Clean high-ISO night footage and noisy webcam clips with motion-guarded temporal frame blending and edge-preserving spatial denoising locally in your browser—zero uploads.",
+    "h1": "Clean High-ISO Low-Light Video With Motion-Guarded Temporal Frame Blending Privately in Your Browser",
+    "subtitle": "Reduce flickering sensor grain without ghosting moving subjects using ClipSafe's Temporal Denoise & Chroma NR engine inside /editor—100% offline.",
+    "sourceFormat": "High-ISO Night Footage, Dim Webcams, Smartphone Low-Light Clips, or Event Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Clean, Ghost-Free Temporal-Blended Video With Preserved Edge Detail (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/low-light-chroma-color-speckle-noise-reduction-video-offline-browser",
+    "routeType": "guides",
+    "slug": "low-light-chroma-color-speckle-noise-reduction-video-offline-browser",
+    "title": "Low-Light Chroma Color-Speckle Noise Reduction Offline | ClipSafe",
+    "description": "Eliminate magenta, green, and purple low-light color blotches in shadows and skin tones with YCbCr chroma noise reduction while keeping luma crisp—100% offline in your browser.",
+    "h1": "Remove Low-Light Chroma Color Speckle Without Softening Video Detail Privately in Your Browser",
+    "subtitle": "Target blotchy Cb/Cr color noise independently from luminance sharpness using ClipSafe's Interview Chroma Smooth and Cinema Grain Preserve presets inside /editor—100% offline.",
+    "sourceFormat": "Low-Light Interviews, Mirrorless/DSLR High-ISO Clips, Night Street Footage, or Dim Indoor Vlogs (MP4, MOV, WebM)",
+    "targetFormat": "Clean, Blotch-Free Chroma Video With Natural Organic Luma Sharpness (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/hqdn3d-nlmeans-video-denoiser-remove-sensor-grain-offline-browser",
+    "routeType": "guides",
+    "slug": "hqdn3d-nlmeans-video-denoiser-remove-sensor-grain-offline-browser",
+    "title": "FFmpeg hqdn3d & NL-Means Video Denoiser Offline in Browser | ClipSafe",
+    "description": "Remove low-light sensor grain and compression noise from MP4, MOV, or WebM videos using FFmpeg hqdn3d 3D spatial-temporal denoising or Non-Local Means (nlmeans) with 4 studio presets—100% offline.",
+    "h1": "Denoise Grainy Video With FFmpeg hqdn3d and Non-Local Means Privately in Your Browser",
+    "subtitle": "Pick from 4 studio presets (Light Clean, Balanced 3D, Heavy Low-Light, Studio NL-Means) in ClipSafe's standalone Denoise Video tool (/app/denoise) with live CRF telemetry—100% offline.",
+    "sourceFormat": "Grainy Night Clips, Action-Cam Footage, Old Camcorder Transfers, or Compressed Social Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Clean, Denoised MP4/WebM Export With Even-Dimension Safety & Tunable CRF Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser",
+    "routeType": "guides",
+    "slug": "edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser",
+    "title": "Unsharp Mask Video Sharpen & Edge Clarity Offline | ClipSafe",
+    "description": "Restore crisp edges and fine detail in soft or denoised footage using FFmpeg unsharp mask with 3x3, 5x5, and 7x7 kernels and 4 studio presets—100% offline in your browser.",
+    "h1": "Sharpen Soft or Denoised Video With Unsharp Mask Kernels Privately in Your Browser",
+    "subtitle": "Enhance fine textures, screen recordings, and post-denoise footage using 4 studio presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) in /app/sharpen—100% offline.",
+    "sourceFormat": "Slightly Soft Camera Clips, Post-Denoise Footage, Screen Recordings, Tutorials, or Downscaled Social Videos (MP4, MOV, WebM)",
+    "targetFormat": "Crisp, Halo-Free Sharpened Video With Tunable Unsharp Kernel & CRF Quality (100% Offline, Zero Uploads)"
   }
 ]

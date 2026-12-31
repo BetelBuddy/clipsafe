@@ -1,0 +1,82 @@
+{
+  "path": "/guides/edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser",
+  "routeType": "guides",
+  "slug": "edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sharpen",
+  "ctaLabel": "Open Sharpen Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Unsharp Mask Video Sharpen & Edge Clarity Offline | ClipSafe",
+  "description": "Restore crisp edges and fine detail in soft or denoised footage using FFmpeg unsharp mask with 3x3, 5x5, and 7x7 kernels and 4 studio presets—100% offline in your browser.",
+  "h1": "Sharpen Soft or Denoised Video With Unsharp Mask Kernels Privately in Your Browser",
+  "subtitle": "Enhance fine textures, screen recordings, and post-denoise footage using 4 studio presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) in /app/sharpen—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Sharpen Video tool (/app/sharpen), drop your soft or freshly denoised video locally, pick one of 4 studio presets (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), and fine-tune Sharpen Amount (0.2–3.5) and Kernel Size (3×3, 5×5, or 7×7). ClipSafe applies FFmpeg's luma-only unsharp mask locally in your browser with zero uploads and no color haloing.",
+  "sourceFormat": "Slightly Soft Camera Clips, Post-Denoise Footage, Screen Recordings, Tutorials, or Downscaled Social Videos (MP4, MOV, WebM)",
+  "targetFormat": "Crisp, Halo-Free Sharpened Video With Tunable Unsharp Kernel & CRF Quality (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Luma-Only Unsharp Mask vs. Naive RGB Sharpening",
+      "from": "RGB sharpening that amplifies chroma noise and creates colored fringes around high-contrast edges",
+      "to": "FFmpeg luma-targeted unsharp mask (`unsharp=r:r:amount:r:r:0`) that sharpens brightness edges without boosting color noise"
+    },
+    {
+      "aspect": "Selectable 3×3, 5×5 & 7×7 Kernels",
+      "from": "Fixed sharpening radius that either misses broad lens softness or causes thick halos on fine text",
+      "to": "3×3 Fine Detail for crisp web/UI text, 5×5 Standard for camera footage, and 7×7 Broad Clarity for punchy local contrast"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Workflow",
+      "from": "Uploading private product demos or client footage to cloud enhancement sites",
+      "to": "Private client-side FFmpeg.wasm processing with live status telemetry and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Always denoise grainy footage (/app/denoise) BEFORE sharpening—sharpening noisy video amplifies sensor grain.",
+    "Use the 3×3 kernel (Subtle Clarity or Crisp Web) for screen recordings, code tutorials, and fine text to avoid ringing halos.",
+    "Keep Sharpen Amount below 2.0 on talking-head portraits so skin texture stays natural instead of harsh.",
+    "Export at CRF 18–22 so fine sharpened edges survive H.264/WebM compression cleanly."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Sharpen Video (/app/sharpen)",
+      "text": "Launch /app/sharpen and load your soft or denoised video clip locally from disk."
+    },
+    {
+      "name": "Choose a Studio Sharpen Preset",
+      "text": "Select Subtle Clarity, Crisp Web, Punchy, or Ultra Detail depending on your subject and resolution."
+    },
+    {
+      "name": "Adjust Sharpen Amount & Kernel Size",
+      "text": "Tune Amount (0.2–3.5), Kernel Size (3×3, 5×5, or 7×7), and Quality CRF while checking the live readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Process locally via FFmpeg.wasm and download your crisp video immediately with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which kernel size should I choose: 3×3, 5×5, or 7×7?",
+      "answer": "Use 3×3 for fine textures, UI text, and 1080p web clips; 5×5 for general camera footage; and 7×7 for broader midtone clarity on soft lenses."
+    },
+    {
+      "question": "Does Sharpen Video add color noise?",
+      "answer": "No. ClipSafe sets the chroma sharpening weight to 0 in FFmpeg's unsharp filter, sharpening only luminance edges so chroma noise stays untouched."
+    },
+    {
+      "question": "Should I denoise before or after sharpening?",
+      "answer": "Always denoise first (/app/denoise or /editor Temporal Denoise) and apply subtle sharpening second so you sharpen real edges instead of sensor noise."
+    },
+    {
+      "question": "Is my video uploaded anywhere when sharpening?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% inside your browser with zero uploads, no sign-up, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sharpen",
+    "/app/denoise",
+    "/editor",
+    "/app/auto-enhance"
+  ]
+}

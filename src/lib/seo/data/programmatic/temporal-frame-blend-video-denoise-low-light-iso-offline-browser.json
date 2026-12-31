@@ -1,0 +1,82 @@
+{
+  "path": "/guides/temporal-frame-blend-video-denoise-low-light-iso-offline-browser",
+  "routeType": "guides",
+  "slug": "temporal-frame-blend-video-denoise-low-light-iso-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Temporal Denoise in Editor",
+  "secondaryCtaPath": "/app/denoise",
+  "secondaryCtaLabel": "Launch Standalone Video Denoiser",
+  "title": "Temporal Frame-Blend Video Denoise for Low-Light ISO Offline | ClipSafe",
+  "description": "Clean high-ISO night footage and noisy webcam clips with motion-guarded temporal frame blending and edge-preserving spatial denoising locally in your browser—zero uploads.",
+  "h1": "Clean High-ISO Low-Light Video With Motion-Guarded Temporal Frame Blending Privately in Your Browser",
+  "subtitle": "Reduce flickering sensor grain without ghosting moving subjects using ClipSafe's Temporal Denoise & Chroma NR engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your noisy low-light clip locally, open the Video Scopes panel, and select one of 4 studio presets (Night ISO Cleanup, Webcam Low-Light, Interview Chroma Smooth, or Cinema Grain Preserve) in the Temporal Denoise & Chroma NR panel. Dial in Luma NR (%), Chroma NR (%), Temporal Blend (%), and Motion Guard (%) with zero uploads.",
+  "sourceFormat": "High-ISO Night Footage, Dim Webcams, Smartphone Low-Light Clips, or Event Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Clean, Ghost-Free Temporal-Blended Video With Preserved Edge Detail (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Motion-Guarded Temporal Blending vs. Plain Spatial Blur",
+      "from": "Spatial-only blur filters that smear fine textures and leave flickering frame-to-frame ISO grain behind",
+      "to": "Motion-adaptive temporal blending across consecutive frames that averages static noise while rejecting moving pixels via Motion Guard (%)"
+    },
+    {
+      "aspect": "Edge-Preserving Detail Retention",
+      "from": "Aggressive denoising that turns skin, foliage, and fabrics into flat plastic surfaces",
+      "to": "Rec.709 YCbCr bilateral denoising paired with micro-texture retention to keep crisp edges intact"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading multi-gigabyte private camera originals to cloud AI denoiser queues",
+      "to": "Deterministic client-side processing running entirely inside your browser with instant A/B Bypass and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Raise Motion Guard (%) above 70% on fast handheld or talking-head footage so moving hands and eyes stay sharp with zero temporal ghosting.",
+    "Start with Night ISO Cleanup or Webcam Low-Light, then trim Luma NR (%) before Chroma NR (%)—human vision tolerates fine luma grain far better than blotchy color noise.",
+    "Toggle Bypass frequently while inspecting shadows on the Luma Waveform to verify you are removing noise without crushing dark detail.",
+    "Need to batch-denoise a standalone clip directly with FFmpeg hqdn3d or nlmeans? Use ClipSafe's standalone Denoise Video tool (/app/denoise)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Low-Light Footage",
+      "text": "Open /editor and drop your grainy MP4, MOV, or WebM clip from local disk. Your video stays 100% on your device."
+    },
+    {
+      "name": "Open Video Scopes & Temporal Denoise Panel",
+      "text": "Expand the Temporal Denoise & Chroma NR panel inside Video Scopes to access studio presets and motion-guard sliders."
+    },
+    {
+      "name": "Choose a Studio Denoise Preset",
+      "text": "Select Night ISO Cleanup, Webcam Low-Light, Interview Chroma Smooth, or Cinema Grain Preserve as your baseline."
+    },
+    {
+      "name": "Tune Luma NR, Chroma NR, Temporal Blend & Motion Guard",
+      "text": "Adjust Luma NR (%), Chroma NR (%), Temporal Blend (%), and Motion Guard (%) while checking the live readout and A/B Bypass."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Motion Guard prevent ghosting during temporal denoising?",
+      "answer": "Motion Guard measures per-pixel RGB and luma deltas between the current and previous frames. Static noisy pixels blend smoothly across frames, while moving pixels above the threshold automatically disable temporal blending."
+    },
+    {
+      "question": "Does temporal denoising preserve transparency or alpha channels?",
+      "answer": "Yes. The engine operates on Rec.709 YCbCr color planes and preserves the RGBA alpha channel verbatim without mutating source buffers."
+    },
+    {
+      "question": "When should I use /editor Temporal Denoise vs. standalone /app/denoise?",
+      "answer": "Use /editor for interactive timeline grading with scopes and instant A/B bypass, and use /app/denoise when you want a fast standalone FFmpeg hqdn3d or Non-Local Means (nlmeans) export."
+    },
+    {
+      "question": "Are my low-light videos uploaded to external servers?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero uploads, no account required, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/denoise",
+    "/app/sharpen",
+    "/app/auto-enhance"
+  ]
+}

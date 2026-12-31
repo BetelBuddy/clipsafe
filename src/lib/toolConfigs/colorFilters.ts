@@ -45,6 +45,36 @@ const CHROMA_KEY_EDGE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['soft', 'Soft Hair Feather'],
 ]);
 
+const SHARPEN_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Clarity'],
+  ['crisp', 'Crisp Web'],
+  ['punchy', 'Punchy'],
+  ['ultra', 'Ultra Detail'],
+]);
+
+const SHARPEN_KERNEL_LABELS: ReadonlyMap<string, string> = new Map([
+  ['3', '3×3'],
+  ['5', '5×5'],
+  ['7', '7×7'],
+]);
+
+const DENOISE_METHOD_LABELS: ReadonlyMap<string, string> = new Map([
+  ['hqdn3d', '3D Spatial-Temporal (hqdn3d)'],
+  ['nlmeans', 'Non-Local Means (nlmeans)'],
+]);
+
+const DENOISE_HQDN3D_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['light', 'Light Clean'],
+  ['balanced', 'Balanced 3D'],
+  ['heavy', 'Heavy Low-Light'],
+]);
+
+const DENOISE_NLMEANS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gentle', 'Gentle NL-Means'],
+  ['studio', 'Studio NL-Means'],
+  ['strong', 'Strong NL-Means'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -117,24 +147,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Clarity', values: { intensity: 0.5, radius: '3' } },
       { label: 'Crisp Web', values: { intensity: 0.9, radius: '3' } },
       { label: 'Punchy', values: { intensity: 1.8, radius: '5' } },
       { label: 'Ultra Detail', values: { intensity: 2.8, radius: '7' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
-      const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
+      const radiusKey = sanitizeOption(p.radius, ['3', '5', '7'] as const, '5');
+      const kernelLabel = SHARPEN_KERNEL_LABELS.get(radiusKey) ?? '5×5';
       const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
-      const tier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const tierKey =
         amount <= 0.65
-          ? 'Subtle Clarity'
+          ? 'subtle'
           : amount <= 1.35
-            ? 'Crisp Web'
+            ? 'crisp'
             : amount <= 2.3
-              ? 'Punchy'
-              : 'Ultra Detail';
-      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${r}×${r} (${tier})`;
+              ? 'punchy'
+              : 'ultra';
+      const tier = SHARPEN_TIER_LABELS.get(tierKey) ?? 'Crisp Web';
+      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${kernelLabel} (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
@@ -159,29 +192,28 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Light Clean', values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 } },
       { label: 'Balanced 3D', values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 } },
       { label: 'Heavy Low-Light', values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
       { label: 'Studio NL-Means', values: { method: 'nlmeans', lumaSpatial: 5 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
+      const methodLabel = DENOISE_METHOD_LABELS.get(method) ?? '3D Spatial-Temporal (hqdn3d)';
       const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 1);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       if (method === 'nlmeans') {
         const strength = clampNum(ls * 1.2, 4.8, 1, 20, 1);
-        const tier = strength <= 4 ? 'Gentle NL-Means' : strength <= 8 ? 'Studio NL-Means' : 'Strong NL-Means';
-        return `Non-Local Means (nlmeans) · Strength: ${strength.toFixed(1)} (${tier})`;
+        const tierKey = strength <= 4 ? 'gentle' : strength <= 8 ? 'studio' : 'strong';
+        const tier = DENOISE_NLMEANS_TIER_LABELS.get(tierKey) ?? 'Studio NL-Means';
+        return `${methodLabel} · Strength: ${strength.toFixed(1)} (${tier}) · CRF ${crf}`;
       }
       const cs = clampNum(p.chromaSpatial, 3, 0, 16, 1);
       const lt = clampNum(p.lumaTemporal, 6, 0, 20, 1);
-      const tier =
-        ls <= 2.5
-          ? 'Light Clean'
-          : ls <= 6
-            ? 'Balanced 3D'
-            : 'Heavy Low-Light';
-      return `3D Spatial-Temporal (hqdn3d) · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier})`;
+      const tierKey = ls <= 2.5 ? 'light' : ls <= 6 ? 'balanced' : 'heavy';
+      const tier = DENOISE_HQDN3D_TIER_LABELS.get(tierKey) ?? 'Balanced 3D';
+      return `${methodLabel} · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');

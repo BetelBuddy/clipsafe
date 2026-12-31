@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 620 static SEO/AEO routes (203 tools across 15 categories + 408 local workflow guides)
+Prerendered Coverage: 624 static SEO/AEO routes (203 tools across 15 categories + 412 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1766,6 +1766,22 @@ Open ClipSafe's Studio Editor (/editor), load your noisy outdoor or studio video
 ### Boost Vocal Presence and Treble Clarity in Video Audio Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/treble-boost-vocal-presence-clarity-eq-video-offline-browser
 Open ClipSafe's standalone Treble Boost tool (/app/treble-boost), drop your video or audio file locally, and pick one of 4 studio presets: Vocal Presence (+5 dB @ 3.5 kHz), Podcast Clarity (+4 dB @ 4.5 kHz), Sparkle & Air (+8 dB @ 6 kHz), or Tame Harshness (-5 dB @ 5 kHz). ClipSafe applies FFmpeg shelf EQ and copies the video stream losslessly with zero uploads.
+
+### Clean High-ISO Low-Light Video With Motion-Guarded Temporal Frame Blending Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/temporal-frame-blend-video-denoise-low-light-iso-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your noisy low-light clip locally, open the Video Scopes panel, and select one of 4 studio presets (Night ISO Cleanup, Webcam Low-Light, Interview Chroma Smooth, or Cinema Grain Preserve) in the Temporal Denoise & Chroma NR panel. Dial in Luma NR (%), Chroma NR (%), Temporal Blend (%), and Motion Guard (%) with zero uploads.
+
+### Remove Low-Light Chroma Color Speckle Without Softening Video Detail Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/low-light-chroma-color-speckle-noise-reduction-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your low-light video locally, open Video Scopes, and click Interview Chroma Smooth or Cinema Grain Preserve in the Temporal Denoise & Chroma NR panel. Push Chroma NR (%) to 60–85% while keeping Luma NR (%) modest (20–30%) so purple/green shadow blotches vanish while eyelashes, text, and fabric textures stay razor-sharp.
+
+### Denoise Grainy Video With FFmpeg hqdn3d and Non-Local Means Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/hqdn3d-nlmeans-video-denoiser-remove-sensor-grain-offline-browser
+Open ClipSafe's standalone Denoise Video tool (/app/denoise), drop your grainy video locally, choose one of 4 deeply frozen studio presets (Light Clean, Balanced 3D, Heavy Low-Light, or Studio NL-Means), and export with FFmpeg.wasm directly in your browser. Use hqdn3d for fast 3D spatial-temporal cleanup or nlmeans for high-precision patch-based noise reduction with zero uploads.
+
+### Sharpen Soft or Denoised Video With Unsharp Mask Kernels Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser
+Open ClipSafe's standalone Sharpen Video tool (/app/sharpen), drop your soft or freshly denoised video locally, pick one of 4 studio presets (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), and fine-tune Sharpen Amount (0.2–3.5) and Kernel Size (3×3, 5×5, or 7×7). ClipSafe applies FFmpeg's luma-only unsharp mask locally in your browser with zero uploads and no color haloing.
 
 ## Complete Tool Catalog (203 Tools)
 

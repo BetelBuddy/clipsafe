@@ -235,6 +235,16 @@ import {
   type VideoChromaKeySpillConfig,
   type VideoChromaKeySpillPresetId,
 } from '@/lib/videoChromaKeySpillEngine';
+import {
+  VIDEO_TEMPORAL_DENOISE_PRESETS,
+  analyzeVideoTemporalDenoiseFrame,
+  createBypassVideoTemporalDenoiseConfig,
+  getVideoTemporalDenoisePresetById,
+  normalizeVideoTemporalDenoiseConfig,
+  summarizeVideoTemporalDenoiseConfig,
+  type VideoTemporalDenoiseConfig,
+  type VideoTemporalDenoisePresetId,
+} from '@/lib/videoTemporalDenoiseEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -314,6 +324,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Chromatic Keyer, Green-Screen Spill Suppressor & Edge Matte Refiner settings change. */
   onVideoChromaKeySpillChange?: (
     config: VideoChromaKeySpillConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Temporal Frame-Blend Denoise & Low-Light Chroma NR settings change. */
+  onVideoTemporalDenoiseChange?: (
+    config: VideoTemporalDenoiseConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -432,6 +447,7 @@ export function VideoScopesPanel({
   onVideoDehazeClarityChange,
   onVideoSkinToneRetouchChange,
   onVideoChromaKeySpillChange,
+  onVideoTemporalDenoiseChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -559,6 +575,11 @@ export function VideoScopesPanel({
     useState<VideoChromaKeySpillPresetId | null>(null);
   const [videoChromaKeySpillConfig, setVideoChromaKeySpillConfig] =
     useState<VideoChromaKeySpillConfig>(() => createBypassVideoChromaKeySpillConfig());
+  const [videoTemporalDenoiseExpanded, setVideoTemporalDenoiseExpanded] = useState(true);
+  const [activeVideoTemporalDenoisePresetId, setActiveVideoTemporalDenoisePresetId] =
+    useState<VideoTemporalDenoisePresetId | null>(null);
+  const [videoTemporalDenoiseConfig, setVideoTemporalDenoiseConfig] =
+    useState<VideoTemporalDenoiseConfig>(() => createBypassVideoTemporalDenoiseConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -660,6 +681,20 @@ export function VideoScopesPanel({
   const videoChromaKeySpillSummary = useMemo(
     () => summarizeVideoChromaKeySpillConfig(videoChromaKeySpillConfig, chromaKeySpillTelemetry),
     [videoChromaKeySpillConfig, chromaKeySpillTelemetry],
+  );
+  const temporalDenoiseTelemetry = useMemo(() => {
+    if (!rgba || !width || !height) return null;
+    return analyzeVideoTemporalDenoiseFrame(
+      rgba,
+      null,
+      width,
+      height,
+      videoTemporalDenoiseConfig,
+    );
+  }, [rgba, width, height, videoTemporalDenoiseConfig]);
+  const videoTemporalDenoiseSummary = useMemo(
+    () => summarizeVideoTemporalDenoiseConfig(videoTemporalDenoiseConfig, temporalDenoiseTelemetry),
+    [videoTemporalDenoiseConfig, temporalDenoiseTelemetry],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1123,6 +1158,33 @@ export function VideoScopesPanel({
 
   const handleResetVideoChromaKeySpill = () => {
     commitVideoChromaKeySpillConfig(createBypassVideoChromaKeySpillConfig(), null);
+  };
+
+  const commitVideoTemporalDenoiseConfig = (
+    nextConfig: Partial<VideoTemporalDenoiseConfig>,
+    presetId: VideoTemporalDenoisePresetId | null,
+  ) => {
+    const normalized = normalizeVideoTemporalDenoiseConfig({
+      ...nextConfig,
+      presetId,
+    });
+    setVideoTemporalDenoiseConfig(normalized);
+    setActiveVideoTemporalDenoisePresetId(presetId);
+    onVideoTemporalDenoiseChange?.(
+      normalized,
+      summarizeVideoTemporalDenoiseConfig(normalized, temporalDenoiseTelemetry),
+    );
+  };
+
+  const handleSelectVideoTemporalDenoisePreset = (
+    presetId: VideoTemporalDenoisePresetId,
+  ) => {
+    const preset = getVideoTemporalDenoisePresetById(presetId);
+    commitVideoTemporalDenoiseConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoTemporalDenoise = () => {
+    commitVideoTemporalDenoiseConfig(createBypassVideoTemporalDenoiseConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -6079,6 +6141,235 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoChromaKeySpillSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack data-testid="video-temporal-denoise-panel" gap={1.5}>
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-temporal-denoise-toggle"
+            aria-expanded={videoTemporalDenoiseExpanded}
+            onClick={() => setVideoTemporalDenoiseExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoTemporalDenoiseExpanded ? '▾' : '▸'} Temporal Denoise &amp; Chroma NR
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-temporal-denoise-reset"
+            aria-label="Bypass Video Temporal Denoise and Chroma NR"
+            onClick={handleResetVideoTemporalDenoise}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoTemporalDenoiseExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Video Temporal Denoise and Chroma NR presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_TEMPORAL_DENOISE_PRESETS.map((preset) => {
+                const active = activeVideoTemporalDenoisePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-temporal-denoise-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoTemporalDenoisePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Luma NR (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoTemporalDenoiseConfig.lumaDenoise}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Luma NR (%)"
+                  data-testid="video-temporal-denoise-luma-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoTemporalDenoiseConfig.lumaDenoise}
+                  onChange={(e) => {
+                    const nextLuma = Number(e.target.value);
+                    const hasStrength =
+                      nextLuma > 0 ||
+                      videoTemporalDenoiseConfig.chromaDenoise > 0 ||
+                      videoTemporalDenoiseConfig.temporalBlend > 0;
+                    commitVideoTemporalDenoiseConfig(
+                      {
+                        ...videoTemporalDenoiseConfig,
+                        enabled: hasStrength,
+                        mix: hasStrength
+                          ? Math.max(100, videoTemporalDenoiseConfig.mix)
+                          : 0,
+                        lumaDenoise: nextLuma,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Chroma NR (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoTemporalDenoiseConfig.chromaDenoise}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chroma NR (%)"
+                  data-testid="video-temporal-denoise-chroma-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoTemporalDenoiseConfig.chromaDenoise}
+                  onChange={(e) => {
+                    const nextChroma = Number(e.target.value);
+                    const hasStrength =
+                      videoTemporalDenoiseConfig.lumaDenoise > 0 ||
+                      nextChroma > 0 ||
+                      videoTemporalDenoiseConfig.temporalBlend > 0;
+                    commitVideoTemporalDenoiseConfig(
+                      {
+                        ...videoTemporalDenoiseConfig,
+                        enabled: hasStrength,
+                        mix: hasStrength
+                          ? Math.max(100, videoTemporalDenoiseConfig.mix)
+                          : 0,
+                        chromaDenoise: nextChroma,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Temporal Blend (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoTemporalDenoiseConfig.temporalBlend}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Temporal Blend (%)"
+                  data-testid="video-temporal-denoise-temporal-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoTemporalDenoiseConfig.temporalBlend}
+                  onChange={(e) => {
+                    const nextTemporal = Number(e.target.value);
+                    const hasStrength =
+                      videoTemporalDenoiseConfig.lumaDenoise > 0 ||
+                      videoTemporalDenoiseConfig.chromaDenoise > 0 ||
+                      nextTemporal > 0;
+                    commitVideoTemporalDenoiseConfig(
+                      {
+                        ...videoTemporalDenoiseConfig,
+                        enabled: hasStrength,
+                        mix: hasStrength
+                          ? Math.max(100, videoTemporalDenoiseConfig.mix)
+                          : 0,
+                        temporalBlend: nextTemporal,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Motion Guard (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoTemporalDenoiseConfig.motionThreshold}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Motion Guard (%)"
+                  data-testid="video-temporal-denoise-motion-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoTemporalDenoiseConfig.motionThreshold}
+                  onChange={(e) => {
+                    const nextMotion = Number(e.target.value);
+                    const hasStrength =
+                      videoTemporalDenoiseConfig.lumaDenoise > 0 ||
+                      videoTemporalDenoiseConfig.chromaDenoise > 0 ||
+                      videoTemporalDenoiseConfig.temporalBlend > 0;
+                    commitVideoTemporalDenoiseConfig(
+                      {
+                        ...videoTemporalDenoiseConfig,
+                        enabled: true,
+                        temporalBlend: hasStrength
+                          ? videoTemporalDenoiseConfig.temporalBlend
+                          : 45,
+                        mix: Math.max(100, videoTemporalDenoiseConfig.mix),
+                        motionThreshold: nextMotion,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-temporal-denoise-status"
+              className="text-3xs font-mono"
+            >
+              {videoTemporalDenoiseSummary}
             </Text>
           </VStack>
         )}

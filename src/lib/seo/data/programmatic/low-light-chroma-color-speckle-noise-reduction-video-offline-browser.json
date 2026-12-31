@@ -1,0 +1,82 @@
+{
+  "path": "/guides/low-light-chroma-color-speckle-noise-reduction-video-offline-browser",
+  "routeType": "guides",
+  "slug": "low-light-chroma-color-speckle-noise-reduction-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Chroma Noise Reduction in Editor",
+  "secondaryCtaPath": "/app/denoise",
+  "secondaryCtaLabel": "Launch Standalone Video Denoiser",
+  "title": "Low-Light Chroma Color-Speckle Noise Reduction Offline | ClipSafe",
+  "description": "Eliminate magenta, green, and purple low-light color blotches in shadows and skin tones with YCbCr chroma noise reduction while keeping luma crisp—100% offline in your browser.",
+  "h1": "Remove Low-Light Chroma Color Speckle Without Softening Video Detail Privately in Your Browser",
+  "subtitle": "Target blotchy Cb/Cr color noise independently from luminance sharpness using ClipSafe's Interview Chroma Smooth and Cinema Grain Preserve presets inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your low-light video locally, open Video Scopes, and click Interview Chroma Smooth or Cinema Grain Preserve in the Temporal Denoise & Chroma NR panel. Push Chroma NR (%) to 60–85% while keeping Luma NR (%) modest (20–30%) so purple/green shadow blotches vanish while eyelashes, text, and fabric textures stay razor-sharp.",
+  "sourceFormat": "Low-Light Interviews, Mirrorless/DSLR High-ISO Clips, Night Street Footage, or Dim Indoor Vlogs (MP4, MOV, WebM)",
+  "targetFormat": "Clean, Blotch-Free Chroma Video With Natural Organic Luma Sharpness (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Independent YCbCr Chroma NR vs. RGB Blur",
+      "from": "RGB denoising that softens both brightness detail and color noise together, making faces look waxy",
+      "to": "Rec.709 YCbCr separation that aggressively smooths Cb/Cr color speckle while protecting luma edge contrast"
+    },
+    {
+      "aspect": "Luma-Edge-Gated Color Protection",
+      "from": "Heavy chroma smoothing that bleeds background colors across clothing and hair edges",
+      "to": "Edge-gated chroma bilateral weights that stop color smoothing at sharp luminance boundaries"
+    },
+    {
+      "aspect": "100% Browser-Side Privacy",
+      "from": "Uploading unreleased client interviews or personal night videos to third-party servers",
+      "to": "Zero-upload in-browser processing with deterministic presets and instant Bypass comparison"
+    }
+  ],
+  "pitfalls": [
+    "Avoid cranking Luma NR (%) above 60% when only color blotches are distracting—heavy chroma NR with light luma NR looks far more cinematic.",
+    "Use the Cinema Grain Preserve preset on narrative footage when you want to remove digital magenta/green chroma noise while keeping film-like luma texture.",
+    "Pair Chroma NR with subtle Color Balance (/app/color-balance) if shadows still have a global green or magenta sensor tint after speckle cleanup.",
+    "Always inspect skin tones on the Vectorscope after chroma denoising to confirm natural saturation without color bleeding."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Into ClipSafe Studio Editor",
+      "text": "Visit /editor and drop your noisy low-light interview or night clip from local storage."
+    },
+    {
+      "name": "Open the Temporal Denoise & Chroma NR Panel",
+      "text": "In the Video Scopes panel, expand Temporal Denoise & Chroma NR."
+    },
+    {
+      "name": "Apply Interview Chroma Smooth or Cinema Grain Preserve",
+      "text": "Click Interview Chroma Smooth for strong Cb/Cr speckle removal or Cinema Grain Preserve to retain subtle organic luma grain."
+    },
+    {
+      "name": "Balance Chroma NR (%) Against Luma NR (%)",
+      "text": "Fine-tune Chroma NR (%) and Luma NR (%) while toggling Bypass to verify clean shadows and crisp edges."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does low-light video have purple and green color blotches?",
+      "answer": "High sensor ISO amplifies random photon and readout noise differently across RGB channels, which shows up in YCbCr video as distracting magenta and green chroma blotches in dark shadows."
+    },
+    {
+      "question": "Does strong Chroma NR blur fine details like hair or text?",
+      "answer": "No. Because ClipSafe separates Rec.709 luminance (Y) from chrominance (Cb/Cr) and gates chroma weights along luma edges, high Chroma NR cleans color noise while preserving luminance sharpness."
+    },
+    {
+      "question": "Can I combine Chroma NR with temporal blending?",
+      "answer": "Yes. Adding 30–50% Temporal Blend with Motion Guard above 75% further stabilizes shadow noise between frames without introducing motion ghosting."
+    },
+    {
+      "question": "Is ClipSafe free and private for commercial client footage?",
+      "answer": "Yes. Everything runs locally in your browser with zero file uploads, no account required, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/denoise",
+    "/app/color-balance",
+    "/app/sharpen"
+  ]
+}
