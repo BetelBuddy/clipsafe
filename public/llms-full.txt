@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 628 static SEO/AEO routes (203 tools across 15 categories + 416 local workflow guides)
+Prerendered Coverage: 632 static SEO/AEO routes (203 tools across 15 categories + 420 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1798,6 +1798,22 @@ Open ClipSafe's Studio Editor (/editor), load your video locally, open the Audio
 ### Silence Background Room Noise Between Speech With an Offline Audio Noise Gate
 URL: https://clipsafe-edit.vercel.app/guides/audio-noise-gate-silence-background-room-hum-offline-browser
 Open ClipSafe's standalone Noise Gate tool (/app/noise-gate), drop your video or audio file locally, and pick one of 4 studio presets (Light Room Hum at -45 dB, Podcast Voice at -35 dB, Heavy Background Noise at -26 dB, or Aggressive Clean at -18 dB). Fine-tune Gate Threshold, Attack, and Release with instant lossless video stream copy—zero uploads.
+
+### Match Video Shots Color-to-Color Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-shot-to-shot-color-match-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video clips locally, open Video Scopes, and expand the Shot Color Match & WB Auto-Align panel. Choose Multi-Cam Interview (Reinhard Lab transfer) or Cinema Ref Grade (RGB moment match) and dial in Color Match (%), Luma Match (%), WB Align (%), and Skin Protect (%) to match shots seamlessly—100% offline with zero uploads.
+
+### Auto-Align Multi-Camera White Balance Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/multi-camera-white-balance-auto-align-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your multi-camera footage locally, open Video Scopes, and expand Shot Color Match & WB Auto-Align. Select Daylight → Tungsten WB to engage von Kries chromatic white-balance alignment with tunable WB Align (%), Color Match (%), Luma Match (%), and Skin Protect (%)—100% offline with zero uploads.
+
+### Transfer Reference Frame Colors and Histograms to Video Clips Offline
+URL: https://clipsafe-edit.vercel.app/guides/reference-histogram-color-transfer-video-clips-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and expand Shot Color Match & WB Auto-Align. Pick Cinema Ref Grade to run RGB mean and standard-deviation histogram transfer, or Luma Exposure Eq to align luminance contrast curves—all 100% offline in your browser with zero uploads.
+
+### Balance Video Exposure With Offline Auto Levels Histogram Equalization
+URL: https://clipsafe-edit.vercel.app/guides/auto-levels-histogram-equalize-video-exposure-offline-browser
+Open ClipSafe's standalone Auto Levels tool (/app/auto-levels), drop your video locally, and pick one of 4 studio presets—Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%). Fine-tune Equalization Strength, Blend Intensity, and Quality CRF with live telemetry, then export privately with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

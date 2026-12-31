@@ -75,6 +75,29 @@ const DENOISE_NLMEANS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['strong', 'Strong NL-Means'],
 ]);
 
+const CURVES_PRESET_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vintage', 'Vintage Film'],
+  ['strong_contrast', 'Strong Contrast'],
+  ['medium_contrast', 'Medium Contrast'],
+  ['cross_process', 'Cross Process'],
+  ['lighter', 'Lighter Lift'],
+  ['darker', 'Darker Mood'],
+  ['linear_contrast', 'Linear Contrast'],
+]);
+
+const CURVES_SATURATION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['muted', 'Muted Film'],
+  ['balanced', 'Balanced Color'],
+  ['vivid', 'Vivid Grade'],
+]);
+
+const AUTO_LEVELS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Balance'],
+  ['natural', 'Natural Pop'],
+  ['punchy', 'Punchy Contrast'],
+  ['rescue', 'High-Contrast Rescue'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -872,12 +895,12 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Vintage Film Look', values: { preset: 'vintage', saturation: 0.9 } },
       { label: 'Cinematic Punch', values: { preset: 'strong_contrast', saturation: 1.15 } },
       { label: 'Cross-Process Pop', values: { preset: 'cross_process', saturation: 1.25 } },
       { label: 'Bright Airy Lift', values: { preset: 'lighter', saturation: 1.05 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(
         p.preset,
@@ -885,17 +908,11 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
         'vintage',
       );
       const sat = clampNum(p.saturation, 1.0, 0.2, 2, 2);
-      const presetLabels = new Map<string, string>([
-        ['vintage', 'Vintage Film'],
-        ['strong_contrast', 'Strong Contrast'],
-        ['medium_contrast', 'Medium Contrast'],
-        ['cross_process', 'Cross Process'],
-        ['lighter', 'Lighter Lift'],
-        ['darker', 'Darker Mood'],
-        ['linear_contrast', 'Linear Contrast'],
-      ]);
-      const presetLabel = presetLabels.get(preset) ?? 'Vintage Film';
-      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}×`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const presetLabel = CURVES_PRESET_LABELS.get(preset) ?? 'Vintage Film';
+      const satTierKey = sat < 0.95 ? 'muted' : sat >= 1.2 ? 'vivid' : 'balanced';
+      const satTier = CURVES_SATURATION_TIER_LABELS.get(satTierKey) ?? 'Balanced Color';
+      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}× (${satTier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(
@@ -1530,16 +1547,26 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Balance (20%)', values: { strength: 0.2, intensity: 0.2 } },
       { label: 'Natural Pop (35%)', values: { strength: 0.35, intensity: 0.3 } },
       { label: 'Punchy Contrast (60%)', values: { strength: 0.6, intensity: 0.45 } },
       { label: 'High-Contrast Rescue (85%)', values: { strength: 0.85, intensity: 0.65 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
       const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
-      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const tierKey =
+        strength <= 0.25
+          ? 'subtle'
+          : strength <= 0.45
+            ? 'natural'
+            : strength <= 0.72
+              ? 'punchy'
+              : 'rescue';
+      const tier = AUTO_LEVELS_TIER_LABELS.get(tierKey) ?? 'Natural Pop';
+      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);

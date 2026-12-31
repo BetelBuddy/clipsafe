@@ -4574,5 +4574,49 @@
     "subtitle": "Pick from 4 studio presets (Light Room Hum, Podcast Voice, Heavy Background Noise, Aggressive Clean) in ClipSafe's standalone Noise Gate tool (/app/noise-gate) with live telemetry—100% offline.",
     "sourceFormat": "Tutorials, Screencasts, Podcasts, Gameplay Commentary, or Voiceovers With Noise Between Sentences (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "Clean Gated Audio With Lossless Video Stream Copy & Tunable Bitrate (128k / 192k / 320k, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-shot-to-shot-color-match-offline-browser",
+    "routeType": "guides",
+    "slug": "video-shot-to-shot-color-match-offline-browser",
+    "title": "Video Shot-to-Shot Color Match Offline in Browser | ClipSafe",
+    "description": "Match color temperature, exposure, and contrast between A-cam and B-cam video shots using Reinhard Lab transfer and skin-tone protection locally in your browser—zero uploads.",
+    "h1": "Match Video Shots Color-to-Color Offline in Your Browser",
+    "subtitle": "Align multi-camera interviews, cutaways, and B-roll to a consistent look using ClipSafe's Shot Color Match & WB Auto-Align engine inside /editor—100% offline.",
+    "sourceFormat": "Multi-Camera Interviews, A-Cam / B-Cam YouTube Shoots, Drone & Mirrorless Cutaways, or Mixed-Light B-Roll (MP4, MOV, WebM)",
+    "targetFormat": "Cohesive, Shot-Matched Video Timeline With Protected Rec.709 Skin Tones & Consistent Luminance (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/multi-camera-white-balance-auto-align-video-offline-browser",
+    "routeType": "guides",
+    "slug": "multi-camera-white-balance-auto-align-video-offline-browser",
+    "title": "Multi-Camera White Balance Auto-Align for Video Offline | ClipSafe",
+    "description": "Auto-align white balance and Kelvin color temperature between daylight, tungsten, and LED multi-camera video clips using von Kries chromatic adaptation locally in your browser—zero uploads.",
+    "h1": "Auto-Align Multi-Camera White Balance Privately in Your Browser",
+    "subtitle": "Eliminate jarring warm-to-cool color jumps between A-cam, B-cam, and webcam angles with ClipSafe's Daylight → Tungsten WB preset inside /editor—100% offline.",
+    "sourceFormat": "Multi-Cam Podcasts, Mixed Daylight & Tungsten Interviews, Smartphone + Mirrorless Shoots, or Fluorescent Office Video (MP4, MOV, WebM)",
+    "targetFormat": "Neutral, White-Balance-Aligned Multi-Camera Footage With Consistent Kelvin Warmth Across Cuts (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/reference-histogram-color-transfer-video-clips-offline-browser",
+    "routeType": "guides",
+    "slug": "reference-histogram-color-transfer-video-clips-offline-browser",
+    "title": "Reference Histogram Color Transfer for Video Clips Offline | ClipSafe",
+    "description": "Transfer the color palette, contrast spread, and tonal histogram from a hero reference frame onto your video clips using RGB moment matching and Tone Curves offline in your browser.",
+    "h1": "Transfer Reference Frame Colors and Histograms to Video Clips Offline",
+    "subtitle": "Match any clip's tonal spread and color mood to a graded hero frame using ClipSafe's Cinema Ref Grade preset in /editor or Tone Curves (/app/curves)—100% offline.",
+    "sourceFormat": "Flat Log/Rec.709 Clips, Unmatched B-Roll, Travel Vlogs, Music Videos, or Commercial Shots (MP4, MOV, WebM)",
+    "targetFormat": "Reference-Matched Graded Video With Aligned RGB Mean/Std Spread & Protected Skin Tones (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-levels-histogram-equalize-video-exposure-offline-browser",
+    "routeType": "guides",
+    "slug": "auto-levels-histogram-equalize-video-exposure-offline-browser",
+    "title": "Auto Levels Histogram Equalization for Video Offline | ClipSafe",
+    "description": "Automatically balance dark shadows, washed-out midtones, and flat contrast using FFmpeg histeq with 4 studio presets and live telemetry—100% offline in your browser.",
+    "h1": "Balance Video Exposure With Offline Auto Levels Histogram Equalization",
+    "subtitle": "Pick from 4 studio presets (Subtle Balance, Natural Pop, Punchy Contrast, High-Contrast Rescue) in ClipSafe's standalone Auto Levels tool (/app/auto-levels)—100% offline.",
+    "sourceFormat": "Underexposed Webcam Clips, Washed-Out Daylight Footage, Flat Screen Captures, or Hazy Action-Cam Videos (MP4, MOV, WebM)",
+    "targetFormat": "Contrast-Balanced, Histogram-Equalized Video With Tunable Blend Intensity & CRF Quality (100% Offline, Zero Uploads)"
   }
 ]

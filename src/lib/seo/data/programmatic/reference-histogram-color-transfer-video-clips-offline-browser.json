@@ -1,0 +1,82 @@
+{
+  "path": "/guides/reference-histogram-color-transfer-video-clips-offline-browser",
+  "routeType": "guides",
+  "slug": "reference-histogram-color-transfer-video-clips-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Reference Histogram Color Transfer",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch Standalone Tone Curves Tool",
+  "title": "Reference Histogram Color Transfer for Video Clips Offline | ClipSafe",
+  "description": "Transfer the color palette, contrast spread, and tonal histogram from a hero reference frame onto your video clips using RGB moment matching and Tone Curves offline in your browser.",
+  "h1": "Transfer Reference Frame Colors and Histograms to Video Clips Offline",
+  "subtitle": "Match any clip's tonal spread and color mood to a graded hero frame using ClipSafe's Cinema Ref Grade preset in /editor or Tone Curves (/app/curves)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and expand Shot Color Match & WB Auto-Align. Pick Cinema Ref Grade to run RGB mean and standard-deviation histogram transfer, or Luma Exposure Eq to align luminance contrast curves—all 100% offline in your browser with zero uploads.",
+  "sourceFormat": "Flat Log/Rec.709 Clips, Unmatched B-Roll, Travel Vlogs, Music Videos, or Commercial Shots (MP4, MOV, WebM)",
+  "targetFormat": "Reference-Matched Graded Video With Aligned RGB Mean/Std Spread & Protected Skin Tones (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Statistical Histogram Transfer vs. Static One-Size LUTs",
+      "from": "Applying a rigid LUT that crushes dark shots or washes out bright clips because every scene has different exposure",
+      "to": "Adaptive RGB mean/std and perceptual Lab histogram transfer that scales dynamically to each source frame"
+    },
+    {
+      "aspect": "Independent Color, Luma & WB Controls",
+      "from": "All-or-nothing color-match buttons that ruin exposure when you only want the reference color mood",
+      "to": "Separate Color Match (%), Luma Match (%), WB Align (%), and Skin Protect (%) sliders with instant Bypass"
+    },
+    {
+      "aspect": "Private On-Device Grading",
+      "from": "Uploading unreleased films or client commercials to AI cloud color-transfer websites",
+      "to": "Pure client-side TypeScript RGBA engine running locally with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "If your source clip is already properly exposed, dial Luma Match down to 20–40% so only the reference color palette transfers.",
+    "Use Cinema Ref Grade (RGB Moment Match) for bold stylized looks and Multi-Cam Interview (Reinhard Lab) for natural documentary continuity.",
+    "Check the Histogram scope in Video Scopes to make sure blacks and highlights stay comfortably within 0–100 IRE.",
+    "Want fast standalone S-curve film presets for a single file? Pair with ClipSafe's standalone Tone Curves tool (/app/curves)."
+  ],
+  "howTo": [
+    {
+      "name": "Open /editor and Load Your Video Clip",
+      "text": "Launch ClipSafe Studio Editor (/editor) and load your local video file with zero cloud upload."
+    },
+    {
+      "name": "Open Video Scopes & Expand Shot Color Match",
+      "text": "Open the Video Scopes panel and expand the Shot Color Match & WB Auto-Align section."
+    },
+    {
+      "name": "Choose Cinema Ref Grade or Luma Exposure Eq",
+      "text": "Click Cinema Ref Grade for full RGB mean/std transfer or Luma Exposure Eq to align luminance contrast curves first."
+    },
+    {
+      "name": "Dial In Strength & Verify Against Scopes",
+      "text": "Adjust Color Match (%), Luma Match (%), WB Align (%), and Skin Protect (%) while checking the Histogram and Bypass toggle."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Reinhard Lab transfer and RGB mean/std match?",
+      "answer": "Reinhard Lab transfers luminance and opponent chroma moments independently for natural multi-cam matching, while RGB mean/std match transfers per-channel red, green, and blue spread for richer stylized grading."
+    },
+    {
+      "question": "Can I match only the contrast and exposure without shifting colors?",
+      "answer": "Yes. Choose the Luma Exposure Eq preset (luma-contrast-curve mode) and lower Color Match (%) and WB Align (%) to keep original colors intact."
+    },
+    {
+      "question": "Does ClipSafe store or upload my reference frames?",
+      "answer": "No. Frame statistics and pixel transfers are computed entirely in browser memory and never leave your device."
+    },
+    {
+      "question": "Can I also apply standalone Tone Curves to a quick clip?",
+      "answer": "Yes. ClipSafe's standalone Tone Curves tool (/app/curves) offers 4 studio presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) with live CRF telemetry."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/app/auto-levels",
+    "/app/color-balance"
+  ]
+}

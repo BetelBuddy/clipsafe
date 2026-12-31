@@ -1,0 +1,82 @@
+{
+  "path": "/guides/auto-levels-histogram-equalize-video-exposure-offline-browser",
+  "routeType": "guides",
+  "slug": "auto-levels-histogram-equalize-video-exposure-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-levels",
+  "ctaLabel": "Open Standalone Auto Levels Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Shot Color Match in Editor",
+  "title": "Auto Levels Histogram Equalization for Video Offline | ClipSafe",
+  "description": "Automatically balance dark shadows, washed-out midtones, and flat contrast using FFmpeg histeq with 4 studio presets and live telemetry—100% offline in your browser.",
+  "h1": "Balance Video Exposure With Offline Auto Levels Histogram Equalization",
+  "subtitle": "Pick from 4 studio presets (Subtle Balance, Natural Pop, Punchy Contrast, High-Contrast Rescue) in ClipSafe's standalone Auto Levels tool (/app/auto-levels)—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Auto Levels tool (/app/auto-levels), drop your video locally, and pick one of 4 studio presets—Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%). Fine-tune Equalization Strength, Blend Intensity, and Quality CRF with live telemetry, then export privately with zero uploads.",
+  "sourceFormat": "Underexposed Webcam Clips, Washed-Out Daylight Footage, Flat Screen Captures, or Hazy Action-Cam Videos (MP4, MOV, WebM)",
+  "targetFormat": "Contrast-Balanced, Histogram-Equalized Video With Tunable Blend Intensity & CRF Quality (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Adaptive Histogram Equalization vs. Flat Brightness Sliders",
+      "from": "Boosting global brightness, which turns black shadows gray and clips bright skies",
+      "to": "FFmpeg histeq equalization that expands tonal range across shadows, midtones, and highlights proportionally"
+    },
+    {
+      "aspect": "4 Curated Studio Presets With Live Telemetry",
+      "from": "Guessing raw histeq strength and intensity decimal values from command-line flags",
+      "to": "One-click Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), and High-Contrast Rescue (85%) presets"
+    },
+    {
+      "aspect": "100% Client-Side Browser Privacy",
+      "from": "Uploading personal or confidential recordings to online auto-enhance sites with watermarks",
+      "to": "Local FFmpeg.wasm processing in your browser with zero uploads, zero sign-up, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Natural Pop (35%) for general footage; High-Contrast Rescue (85%) is best reserved for severely flat or hazy clips.",
+    "Keep Blend Intensity lower than Equalization Strength to preserve natural skin tones and avoid harsh banding.",
+    "Export at CRF 18–20 for master quality or CRF 22–24 for lightweight web sharing.",
+    "Need to match exposure and white balance across multiple camera angles? Open ClipSafe Studio Editor (/editor) and use Shot Color Match & WB Auto-Align."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Auto Levels (/app/auto-levels)",
+      "text": "Navigate to /app/auto-levels and select your video clip from local storage. Your file stays completely on your device."
+    },
+    {
+      "name": "Pick One of 4 Studio Equalization Presets",
+      "text": "Click Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%) to set calibrated histeq levels."
+    },
+    {
+      "name": "Fine-Tune Equalization Strength, Blend & CRF",
+      "text": "Adjust Equalization Strength and Blend Intensity while checking the live status telemetry readout for tier and CRF settings."
+    },
+    {
+      "name": "Export Your Balanced Video Privately",
+      "text": "Run the local FFmpeg.wasm export and download your balanced MP4, WebM, or MOV with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Auto Levels histogram equalization improve flat video?",
+      "answer": "It analyzes the frame's luminance histogram and redistributes tonal values across the available dynamic range so muddy shadows deepen and dull highlights gain clarity."
+    },
+    {
+      "question": "Which preset should I choose for slightly flat smartphone or webcam footage?",
+      "answer": "Natural Pop (35% equalization, 30% blend) gives a clean, balanced contrast lift without over-sharpening noise or shifting skin tones."
+    },
+    {
+      "question": "Does Auto Levels upload my video to any server?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm 100% locally in your browser so your video never leaves your computer."
+    },
+    {
+      "question": "When should I use Auto Levels vs. Shot Color Match in /editor?",
+      "answer": "Use /app/auto-levels for fast one-clip exposure and contrast rescue; use /editor's Shot Color Match & WB Auto-Align when matching multiple camera angles or aligning white balance."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-levels",
+    "/editor",
+    "/app/curves",
+    "/app/color-balance"
+  ]
+}

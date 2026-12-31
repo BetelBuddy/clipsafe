@@ -1,0 +1,82 @@
+{
+  "path": "/guides/multi-camera-white-balance-auto-align-video-offline-browser",
+  "routeType": "guides",
+  "slug": "multi-camera-white-balance-auto-align-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open White-Balance Auto-Align in Editor",
+  "secondaryCtaPath": "/app/auto-levels",
+  "secondaryCtaLabel": "Launch Standalone Auto Levels Tool",
+  "title": "Multi-Camera White Balance Auto-Align for Video Offline | ClipSafe",
+  "description": "Auto-align white balance and Kelvin color temperature between daylight, tungsten, and LED multi-camera video clips using von Kries chromatic adaptation locally in your browser—zero uploads.",
+  "h1": "Auto-Align Multi-Camera White Balance Privately in Your Browser",
+  "subtitle": "Eliminate jarring warm-to-cool color jumps between A-cam, B-cam, and webcam angles with ClipSafe's Daylight → Tungsten WB preset inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your multi-camera footage locally, open Video Scopes, and expand Shot Color Match & WB Auto-Align. Select Daylight → Tungsten WB to engage von Kries chromatic white-balance alignment with tunable WB Align (%), Color Match (%), Luma Match (%), and Skin Protect (%)—100% offline with zero uploads.",
+  "sourceFormat": "Multi-Cam Podcasts, Mixed Daylight & Tungsten Interviews, Smartphone + Mirrorless Shoots, or Fluorescent Office Video (MP4, MOV, WebM)",
+  "targetFormat": "Neutral, White-Balance-Aligned Multi-Camera Footage With Consistent Kelvin Warmth Across Cuts (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Chromatic White-Balance Auto-Align vs. Manual Tint Tweaks",
+      "from": "Fighting opposing blue/orange casts across mixed LED, window daylight, and tungsten lamps on every clip",
+      "to": "Automatic luma-normalized RGB channel gain alignment with live ΔK Kelvin offset telemetry"
+    },
+    {
+      "aspect": "Exposure-Safe Chromatic Adaptation",
+      "from": "Crude RGB gain boosts that blow out white shirts or crush shadows while fixing color temperature",
+      "to": "Luma-normalized von Kries adaptation that neutralizes color cast while keeping exposure controlled"
+    },
+    {
+      "aspect": "Zero-Upload Offline Execution",
+      "from": "Uploading multi-gigabyte multi-cam raw recordings to cloud editors just to align white balance",
+      "to": "Instant client-side browser processing with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Mixed-lighting rooms (cool window light on one side, warm lamp on the other) respond best to WB Align at 70–90% with Skin Protect at 65%.",
+    "Check the RGB Parade scope after alignment: neutral white walls and gray cards should show aligned R, G, and B trace heights.",
+    "Avoid pushing Luma Match too high if your secondary angle is intentionally lit for darker moody fill.",
+    "For quick single-clip exposure and contrast balancing without a timeline, use ClipSafe's standalone Auto Levels tool (/app/auto-levels)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Multi-Camera Video in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and import your video clips locally. Everything stays on your device."
+    },
+    {
+      "name": "Open Video Scopes & Locate Shot Color Match",
+      "text": "Enable Video Scopes and expand the Shot Color Match & WB Auto-Align collapsible section."
+    },
+    {
+      "name": "Apply the Daylight → Tungsten WB Preset",
+      "text": "Click Daylight → Tungsten WB to activate white-balance-align mode and align RGB chromatic ratios automatically."
+    },
+    {
+      "name": "Tune WB Align & Skin Protect With Bypass A/B",
+      "text": "Adjust WB Align (%) and Skin Protect (%) while checking RGB Parade alignment and toggling Bypass for instant A/B verification."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do two cameras set to Auto White Balance look different in the same room?",
+      "answer": "Different camera sensors and AWB metering algorithms weight backgrounds and clothing differently, causing 500K–1500K warmth drift between cuts. ClipSafe's WB Auto-Align normalizes RGB channel ratios to match."
+    },
+    {
+      "question": "Does white-balance auto-alignment change my video's alpha channel?",
+      "answer": "No. The engine processes RGB channels non-mutatingly and preserves the alpha channel verbatim on every pixel."
+    },
+    {
+      "question": "Is there any file size limit or cloud upload?",
+      "answer": "No cloud upload occurs at all. All frame analysis and white-balance correction run locally in your browser."
+    },
+    {
+      "question": "What if my clip also has LED flicker or high-ISO noise?",
+      "answer": "Inside /editor's Video Scopes panel, you can combine Shot Color Match & WB Auto-Align with Temporal Denoise & Chroma NR and Deinterlace & Deflicker."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/auto-levels",
+    "/app/color-balance",
+    "/app/curves"
+  ]
+}

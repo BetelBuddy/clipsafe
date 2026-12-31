@@ -245,6 +245,18 @@ import {
   type VideoTemporalDenoiseConfig,
   type VideoTemporalDenoisePresetId,
 } from '@/lib/videoTemporalDenoiseEngine';
+import {
+  VIDEO_SHOT_COLOR_MATCH_PRESETS,
+  applyVideoShotColorMatchToRgba,
+  computeShotColorDeltaMetrics,
+  createBypassVideoShotColorMatchConfig,
+  extractFrameColorStats,
+  getVideoShotColorMatchPresetById,
+  normalizeVideoShotColorMatchConfig,
+  summarizeVideoShotColorMatchConfig,
+  type VideoShotColorMatchConfig,
+  type VideoShotColorMatchPresetId,
+} from '@/lib/videoShotColorMatchEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -329,6 +341,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Temporal Frame-Blend Denoise & Low-Light Chroma NR settings change. */
   onVideoTemporalDenoiseChange?: (
     config: VideoTemporalDenoiseConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Shot-to-Shot Color Match & White-Balance Auto-Align settings change. */
+  onVideoShotColorMatchChange?: (
+    config: VideoShotColorMatchConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -448,6 +465,7 @@ export function VideoScopesPanel({
   onVideoSkinToneRetouchChange,
   onVideoChromaKeySpillChange,
   onVideoTemporalDenoiseChange,
+  onVideoShotColorMatchChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -580,6 +598,11 @@ export function VideoScopesPanel({
     useState<VideoTemporalDenoisePresetId | null>(null);
   const [videoTemporalDenoiseConfig, setVideoTemporalDenoiseConfig] =
     useState<VideoTemporalDenoiseConfig>(() => createBypassVideoTemporalDenoiseConfig());
+  const [videoShotColorMatchExpanded, setVideoShotColorMatchExpanded] = useState(true);
+  const [activeVideoShotColorMatchPresetId, setActiveVideoShotColorMatchPresetId] =
+    useState<VideoShotColorMatchPresetId | null>(null);
+  const [videoShotColorMatchConfig, setVideoShotColorMatchConfig] =
+    useState<VideoShotColorMatchConfig>(() => createBypassVideoShotColorMatchConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -695,6 +718,22 @@ export function VideoScopesPanel({
   const videoTemporalDenoiseSummary = useMemo(
     () => summarizeVideoTemporalDenoiseConfig(videoTemporalDenoiseConfig, temporalDenoiseTelemetry),
     [videoTemporalDenoiseConfig, temporalDenoiseTelemetry],
+  );
+  const shotColorMatchDelta = useMemo(() => {
+    if (!rgba || !width || !height || !videoShotColorMatchConfig.enabled) return null;
+    const srcStats = extractFrameColorStats(rgba, width, height);
+    const matched = applyVideoShotColorMatchToRgba(
+      rgba,
+      width,
+      height,
+      videoShotColorMatchConfig,
+    );
+    const matchedStats = extractFrameColorStats(matched, width, height);
+    return computeShotColorDeltaMetrics(srcStats, matchedStats);
+  }, [rgba, width, height, videoShotColorMatchConfig]);
+  const videoShotColorMatchSummary = useMemo(
+    () => summarizeVideoShotColorMatchConfig(videoShotColorMatchConfig, shotColorMatchDelta),
+    [videoShotColorMatchConfig, shotColorMatchDelta],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1185,6 +1224,33 @@ export function VideoScopesPanel({
 
   const handleResetVideoTemporalDenoise = () => {
     commitVideoTemporalDenoiseConfig(createBypassVideoTemporalDenoiseConfig(), null);
+  };
+
+  const commitVideoShotColorMatchConfig = (
+    nextConfig: Partial<VideoShotColorMatchConfig>,
+    presetId: VideoShotColorMatchPresetId | null,
+  ) => {
+    const normalized = normalizeVideoShotColorMatchConfig({
+      ...nextConfig,
+      presetId,
+    });
+    setVideoShotColorMatchConfig(normalized);
+    setActiveVideoShotColorMatchPresetId(presetId);
+    onVideoShotColorMatchChange?.(
+      normalized,
+      summarizeVideoShotColorMatchConfig(normalized, shotColorMatchDelta),
+    );
+  };
+
+  const handleSelectVideoShotColorMatchPreset = (
+    presetId: VideoShotColorMatchPresetId,
+  ) => {
+    const preset = getVideoShotColorMatchPresetById(presetId);
+    commitVideoShotColorMatchConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoShotColorMatch = () => {
+    commitVideoShotColorMatchConfig(createBypassVideoShotColorMatchConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -6370,6 +6436,239 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoTemporalDenoiseSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack data-testid="video-shot-color-match-panel" gap={1.5}>
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-shot-color-match-toggle"
+            aria-expanded={videoShotColorMatchExpanded}
+            onClick={() => setVideoShotColorMatchExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoShotColorMatchExpanded ? '▾' : '▸'} Shot Color Match &amp; WB Auto-Align
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-shot-color-match-reset"
+            aria-label="Bypass Video Shot Color Match and White-Balance Auto-Align"
+            onClick={handleResetVideoShotColorMatch}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoShotColorMatchExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Video Shot Color Match presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SHOT_COLOR_MATCH_PRESETS.map((preset) => {
+                const active = activeVideoShotColorMatchPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-shot-color-match-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoShotColorMatchPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Color Match (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShotColorMatchConfig.colorStrength}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Color Match (%)"
+                    data-testid="video-shot-color-match-color-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoShotColorMatchConfig.colorStrength}
+                    onChange={(e) => {
+                      const nextColor = Number(e.target.value);
+                      const hasStrength =
+                        nextColor > 0 ||
+                        videoShotColorMatchConfig.lumaMatch > 0 ||
+                        videoShotColorMatchConfig.whiteBalanceAlign > 0;
+                      commitVideoShotColorMatchConfig(
+                        {
+                          ...videoShotColorMatchConfig,
+                          enabled: hasStrength,
+                          mix: hasStrength
+                            ? Math.max(100, videoShotColorMatchConfig.mix)
+                            : 0,
+                          colorStrength: nextColor,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Luma Match (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShotColorMatchConfig.lumaMatch}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Luma Match (%)"
+                    data-testid="video-shot-color-match-luma-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoShotColorMatchConfig.lumaMatch}
+                    onChange={(e) => {
+                      const nextLuma = Number(e.target.value);
+                      const hasStrength =
+                        videoShotColorMatchConfig.colorStrength > 0 ||
+                        nextLuma > 0 ||
+                        videoShotColorMatchConfig.whiteBalanceAlign > 0;
+                      commitVideoShotColorMatchConfig(
+                        {
+                          ...videoShotColorMatchConfig,
+                          enabled: hasStrength,
+                          mix: hasStrength
+                            ? Math.max(100, videoShotColorMatchConfig.mix)
+                            : 0,
+                          lumaMatch: nextLuma,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      WB Align (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShotColorMatchConfig.whiteBalanceAlign}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="WB Align (%)"
+                    data-testid="video-shot-color-match-wb-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoShotColorMatchConfig.whiteBalanceAlign}
+                    onChange={(e) => {
+                      const nextWb = Number(e.target.value);
+                      const hasStrength =
+                        videoShotColorMatchConfig.colorStrength > 0 ||
+                        videoShotColorMatchConfig.lumaMatch > 0 ||
+                        nextWb > 0;
+                      commitVideoShotColorMatchConfig(
+                        {
+                          ...videoShotColorMatchConfig,
+                          enabled: hasStrength,
+                          mix: hasStrength
+                            ? Math.max(100, videoShotColorMatchConfig.mix)
+                            : 0,
+                          whiteBalanceAlign: nextWb,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Skin Protect (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShotColorMatchConfig.skinProtect}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Skin Protect (%)"
+                    data-testid="video-shot-color-match-skin-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoShotColorMatchConfig.skinProtect}
+                    onChange={(e) => {
+                      const nextSkin = Number(e.target.value);
+                      const hasStrength =
+                        videoShotColorMatchConfig.colorStrength > 0 ||
+                        videoShotColorMatchConfig.lumaMatch > 0 ||
+                        videoShotColorMatchConfig.whiteBalanceAlign > 0;
+                      commitVideoShotColorMatchConfig(
+                        {
+                          ...videoShotColorMatchConfig,
+                          enabled: true,
+                          colorStrength: hasStrength
+                            ? videoShotColorMatchConfig.colorStrength
+                            : 65,
+                          mix: Math.max(100, videoShotColorMatchConfig.mix),
+                          skinProtect: nextSkin,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-shot-color-match-status"
+              className="text-3xs font-mono"
+            >
+              {videoShotColorMatchSummary}
             </Text>
           </VStack>
         )}
