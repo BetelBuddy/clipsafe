@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 612 static SEO/AEO routes (203 tools across 15 categories + 400 local workflow guides)
+Prerendered Coverage: 616 static SEO/AEO routes (203 tools across 15 categories + 404 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1734,6 +1734,22 @@ Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop your vi
 ### Compress Dynamic Range on Podcast and Video Audio Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/dynamic-range-audio-compressor-podcast-video-offline-browser
 Open ClipSafe's Audio Compressor tool (/app/compressor), load your video or audio locally, and select Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter. ClipSafe applies FFmpeg's acompressor filter with customizable threshold, ratio, attack, release, and makeup gain while copying your video stream losslessly—100% locally in your browser with zero uploads.
+
+### Refine Green-Screen Hair Edges and Suppress Color Spill Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/edge-matte-refiner-green-screen-hair-despill-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your green-screen clip locally, open Video Scopes, and select Hair Edge Despill or Studio Green Screen in the Chromatic Keyer & Spill Suppressor panel. Toggle Matte preview to inspect transparent, edge, and foreground alpha regions, dial in Similarity, Smoothness, Spill Suppress, and Edge Choke (-100 to +100), and export watermark-free with zero uploads.
+
+### Key Broadcast Blue-Screen Video and Remove Blue Spill Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/broadcast-blue-screen-chroma-key-spill-suppressor-offline-browser
+Open ClipSafe's Studio Editor (/editor), import your blue-screen footage locally, open Video Scopes, and click Broadcast Blue Screen in the Chromatic Keyer & Spill Suppressor panel. ClipSafe computes Rec.709 YCbCr chroma distance against studio blue, feathers edges smoothly, and applies luminance-preserving blue spill suppression—100% offline with zero uploads.
+
+### Create High-Contrast Luma Key Alpha Mattes for Video Overlays Privately
+URL: https://clipsafe-edit.vercel.app/guides/luma-key-high-contrast-alpha-matte-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your black-background graphic or VFX overlay locally, open Video Scopes, and click High-Contrast Luma in the Chromatic Keyer & Spill Suppressor panel. ClipSafe computes Rec.709 luminance per pixel, feathers bright-to-dark transitions smoothly, and lets you inspect the black/white alpha matte—100% offline with zero uploads.
+
+### Match Shadow and Midtone RGB Color Balance for Seamless Video Compositing
+URL: https://clipsafe-edit.vercel.app/guides/shadow-midtone-rgb-color-balance-compositing-video-offline-browser
+Open ClipSafe's standalone Color Balance tool (/app/color-balance), drop your video locally, and pick Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange—or dial in Shadow R/G/B and Midtone R/G/B sliders independently. ClipSafe displays live cast classification and CRF telemetry and renders via local FFmpeg.wasm with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -19,6 +19,32 @@ function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   ) as unknown as ToolPreset[];
 }
 
+const COLOR_BALANCE_CAST_LABELS: ReadonlyMap<string, string> = new Map([
+  ['neutral', 'Neutral'],
+  ['teal-orange', 'Teal & Orange'],
+  ['warm', 'Warm Cast'],
+  ['cool', 'Cool Cast'],
+  ['green', 'Green Tint'],
+  ['custom', 'Custom Balance'],
+]);
+
+const CHROMA_KEY_ENGINE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['chromakey', 'YUV Chroma Key'],
+  ['colorkey', 'RGB Color Key'],
+]);
+
+const CHROMA_KEY_DESPILL_LABELS: ReadonlyMap<string, string> = new Map([
+  ['green', 'Green Despill'],
+  ['blue', 'Blue Despill'],
+  ['off', 'Despill Off'],
+]);
+
+const CHROMA_KEY_EDGE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['crisp', 'Crisp Matte'],
+  ['balanced', 'Balanced Feather'],
+  ['soft', 'Soft Hair Feather'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -711,12 +737,12 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Warm Sunset', values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 } },
       { label: 'Cool Moonlight', values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 } },
       { label: 'Matrix Green', values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 } },
       { label: 'Teal & Orange', values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
       const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
@@ -724,20 +750,22 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       const rm = clampNum(p.rm, 0, -0.5, 0.5, 2);
       const gm = clampNum(p.gm, 0, -0.5, 0.5, 2);
       const bm = clampNum(p.bm, 0, -0.5, 0.5, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const fmt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
       const isNeutral = [rs, gs, bs, rm, gm, bm].every((v) => Math.abs(v) < 0.005);
-      const cast = isNeutral
-        ? 'Neutral'
+      const castKey = isNeutral
+        ? 'neutral'
         : rm - bm > 0.15 && bs - rs > 0.15
-          ? 'Teal & Orange'
+          ? 'teal-orange'
           : rs + rm > bs + bm + 0.12
-            ? 'Warm Cast'
+            ? 'warm'
             : bs + bm > rs + rm + 0.12
-              ? 'Cool Cast'
+              ? 'cool'
               : gs + gm > 0.12
-                ? 'Green Tint'
-                : 'Custom Balance';
-      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast})`;
+                ? 'green'
+                : 'custom';
+      const cast = COLOR_BALANCE_CAST_LABELS.get(castKey) ?? 'Custom Balance';
+      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
@@ -1509,27 +1537,25 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Green Screen → Dark', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' } },
       { label: 'Blue Screen → White', values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' } },
       { label: 'Studio Soft Key', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' } },
       { label: 'Flat Graphic RGB Key', values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
       const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
       const sim = clampNum(p.similarity, 0.22, 0.02, 0.6, 2);
       const blend = clampNum(p.blend, 0.08, 0, 0.4, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const keyHex = `#${sanitizeColor(String(p.keyColor), '0x00ff00').slice(2).toUpperCase()}`;
       const bgHex = `#${sanitizeColor(String(p.bgColor), '0x111827').slice(2).toUpperCase()}`;
-      const engineLabel = keyMode === 'colorkey' ? 'RGB Color Key' : 'YUV Chroma Key';
-      const despillLabels = new Map<string, string>([
-        ['green', 'Green Despill'],
-        ['blue', 'Blue Despill'],
-        ['off', 'Despill Off'],
-      ]);
-      const despillLabel = despillLabels.get(despill) ?? 'Despill Off';
-      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} · ${despillLabel}`;
+      const engineLabel = CHROMA_KEY_ENGINE_LABELS.get(keyMode) ?? 'YUV Chroma Key';
+      const despillLabel = CHROMA_KEY_DESPILL_LABELS.get(despill) ?? 'Despill Off';
+      const edgeTierKey = blend <= 0.06 ? 'crisp' : blend >= 0.12 ? 'soft' : 'balanced';
+      const edgeTierLabel = CHROMA_KEY_EDGE_TIER_LABELS.get(edgeTierKey) ?? 'Balanced Feather';
+      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} (${edgeTierLabel}) · ${despillLabel} · CRF ${crf}`;
     },
     buildArgs: (p, ext, ctx) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');

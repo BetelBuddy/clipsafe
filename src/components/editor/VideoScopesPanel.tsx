@@ -225,6 +225,16 @@ import {
   type VideoSkinToneRetouchConfig,
   type VideoSkinToneRetouchPresetId,
 } from '@/lib/videoSkinToneRetouchEngine';
+import {
+  VIDEO_CHROMA_KEY_SPILL_PRESETS,
+  analyzeVideoChromaKeySpillFrame,
+  createBypassVideoChromaKeySpillConfig,
+  getVideoChromaKeySpillPresetById,
+  normalizeVideoChromaKeySpillConfig,
+  summarizeVideoChromaKeySpillConfig,
+  type VideoChromaKeySpillConfig,
+  type VideoChromaKeySpillPresetId,
+} from '@/lib/videoChromaKeySpillEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -299,6 +309,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Skin Tone Qualifier, Portrait Smoothing & Beauty Retouch settings change. */
   onVideoSkinToneRetouchChange?: (
     config: VideoSkinToneRetouchConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Chromatic Keyer, Green-Screen Spill Suppressor & Edge Matte Refiner settings change. */
+  onVideoChromaKeySpillChange?: (
+    config: VideoChromaKeySpillConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -416,6 +431,7 @@ export function VideoScopesPanel({
   onVideoAnamorphicFlareChange,
   onVideoDehazeClarityChange,
   onVideoSkinToneRetouchChange,
+  onVideoChromaKeySpillChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -538,6 +554,11 @@ export function VideoScopesPanel({
     useState<VideoSkinToneRetouchPresetId | null>(null);
   const [videoSkinToneRetouchConfig, setVideoSkinToneRetouchConfig] =
     useState<VideoSkinToneRetouchConfig>(() => createBypassVideoSkinToneRetouchConfig());
+  const [videoChromaKeySpillExpanded, setVideoChromaKeySpillExpanded] = useState(true);
+  const [activeVideoChromaKeySpillPresetId, setActiveVideoChromaKeySpillPresetId] =
+    useState<VideoChromaKeySpillPresetId | null>(null);
+  const [videoChromaKeySpillConfig, setVideoChromaKeySpillConfig] =
+    useState<VideoChromaKeySpillConfig>(() => createBypassVideoChromaKeySpillConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -631,6 +652,14 @@ export function VideoScopesPanel({
   const videoSkinToneRetouchSummary = useMemo(
     () => summarizeVideoSkinToneRetouchConfig(videoSkinToneRetouchConfig, skinToneCoveragePct),
     [videoSkinToneRetouchConfig, skinToneCoveragePct],
+  );
+  const chromaKeySpillTelemetry = useMemo(() => {
+    if (!rgba || !width || !height) return null;
+    return analyzeVideoChromaKeySpillFrame(rgba, width, height, videoChromaKeySpillConfig);
+  }, [rgba, width, height, videoChromaKeySpillConfig]);
+  const videoChromaKeySpillSummary = useMemo(
+    () => summarizeVideoChromaKeySpillConfig(videoChromaKeySpillConfig, chromaKeySpillTelemetry),
+    [videoChromaKeySpillConfig, chromaKeySpillTelemetry],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1067,6 +1096,33 @@ export function VideoScopesPanel({
 
   const handleResetVideoSkinToneRetouch = () => {
     commitVideoSkinToneRetouchConfig(createBypassVideoSkinToneRetouchConfig(), null);
+  };
+
+  const commitVideoChromaKeySpillConfig = (
+    nextConfig: Partial<VideoChromaKeySpillConfig>,
+    presetId: VideoChromaKeySpillPresetId | null,
+  ) => {
+    const normalized = normalizeVideoChromaKeySpillConfig({
+      ...nextConfig,
+      presetId,
+    });
+    setVideoChromaKeySpillConfig(normalized);
+    setActiveVideoChromaKeySpillPresetId(presetId);
+    onVideoChromaKeySpillChange?.(
+      normalized,
+      summarizeVideoChromaKeySpillConfig(normalized, chromaKeySpillTelemetry),
+    );
+  };
+
+  const handleSelectVideoChromaKeySpillPreset = (
+    presetId: VideoChromaKeySpillPresetId,
+  ) => {
+    const preset = getVideoChromaKeySpillPresetById(presetId);
+    commitVideoChromaKeySpillConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoChromaKeySpill = () => {
+    commitVideoChromaKeySpillConfig(createBypassVideoChromaKeySpillConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -5781,6 +5837,248 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoSkinToneRetouchSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-chroma-key-spill-panel">
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-chroma-key-spill-toggle"
+            aria-expanded={videoChromaKeySpillExpanded}
+            onClick={() => setVideoChromaKeySpillExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoChromaKeySpillExpanded ? '▾' : '▸'} Chromatic Keyer &amp; Spill Suppressor
+          </Button>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant={videoChromaKeySpillConfig.showMatte ? 'default' : 'outline'}
+              size="sm"
+              data-testid="video-chroma-key-spill-matte-toggle"
+              aria-pressed={videoChromaKeySpillConfig.showMatte}
+              onClick={() => {
+                const nextShowMatte = !videoChromaKeySpillConfig.showMatte;
+                commitVideoChromaKeySpillConfig(
+                  {
+                    ...videoChromaKeySpillConfig,
+                    enabled: nextShowMatte ? true : videoChromaKeySpillConfig.enabled,
+                    similarity:
+                      nextShowMatte &&
+                      videoChromaKeySpillConfig.similarity <= 0 &&
+                      videoChromaKeySpillConfig.spillSuppression <= 0
+                        ? 35
+                        : videoChromaKeySpillConfig.similarity,
+                    showMatte: nextShowMatte,
+                  },
+                  activeVideoChromaKeySpillPresetId,
+                );
+              }}
+              className="h-6 px-2 text-3xs"
+            >
+              Matte
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-chroma-key-spill-reset"
+              aria-label="Bypass Video Chromatic Keyer and Spill Suppressor"
+              onClick={handleResetVideoChromaKeySpill}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {videoChromaKeySpillExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Video Chromatic Keyer and Spill Suppressor presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_CHROMA_KEY_SPILL_PRESETS.map((preset) => {
+                const active = activeVideoChromaKeySpillPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-chroma-key-spill-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoChromaKeySpillPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Similarity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoChromaKeySpillConfig.similarity}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Similarity (%)"
+                  data-testid="video-chroma-key-spill-similarity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoChromaKeySpillConfig.similarity}
+                  onChange={(e) => {
+                    const nextSimilarity = Number(e.target.value);
+                    commitVideoChromaKeySpillConfig(
+                      {
+                        ...videoChromaKeySpillConfig,
+                        enabled:
+                          nextSimilarity > 0 || videoChromaKeySpillConfig.spillSuppression > 0,
+                        similarity: nextSimilarity,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Smoothness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoChromaKeySpillConfig.smoothness}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Smoothness (%)"
+                  data-testid="video-chroma-key-spill-smoothness-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoChromaKeySpillConfig.smoothness}
+                  onChange={(e) => {
+                    const nextSmoothness = Number(e.target.value);
+                    commitVideoChromaKeySpillConfig(
+                      {
+                        ...videoChromaKeySpillConfig,
+                        enabled: true,
+                        similarity:
+                          videoChromaKeySpillConfig.similarity > 0 ||
+                          videoChromaKeySpillConfig.spillSuppression > 0
+                            ? videoChromaKeySpillConfig.similarity
+                            : 35,
+                        smoothness: nextSmoothness,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Spill Suppress (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoChromaKeySpillConfig.spillSuppression}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spill Suppress (%)"
+                  data-testid="video-chroma-key-spill-despill-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoChromaKeySpillConfig.spillSuppression}
+                  onChange={(e) => {
+                    const nextSpill = Number(e.target.value);
+                    commitVideoChromaKeySpillConfig(
+                      {
+                        ...videoChromaKeySpillConfig,
+                        enabled: nextSpill > 0 || videoChromaKeySpillConfig.similarity > 0,
+                        spillSuppression: nextSpill,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Edge Choke
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoChromaKeySpillConfig.edgeChoke > 0
+                      ? `+${videoChromaKeySpillConfig.edgeChoke}`
+                      : `${videoChromaKeySpillConfig.edgeChoke}`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Edge Choke"
+                  data-testid="video-chroma-key-spill-choke-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={videoChromaKeySpillConfig.edgeChoke}
+                  onChange={(e) => {
+                    const nextChoke = Number(e.target.value);
+                    commitVideoChromaKeySpillConfig(
+                      {
+                        ...videoChromaKeySpillConfig,
+                        enabled: true,
+                        similarity:
+                          videoChromaKeySpillConfig.similarity > 0 ||
+                          videoChromaKeySpillConfig.spillSuppression > 0
+                            ? videoChromaKeySpillConfig.similarity
+                            : 35,
+                        edgeChoke: nextChoke,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-chroma-key-spill-status"
+              className="text-3xs font-mono"
+            >
+              {videoChromaKeySpillSummary}
             </Text>
           </VStack>
         )}

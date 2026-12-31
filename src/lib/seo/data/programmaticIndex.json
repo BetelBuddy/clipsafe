@@ -4398,5 +4398,49 @@
     "subtitle": "Balance uneven speaker volumes and add studio radio presence to interviews, tutorials, and video podcasts using ClipSafe's Audio Compressor (/app/compressor)—100% offline.",
     "sourceFormat": "Multi-Speaker Interviews, Video Podcasts, Tutorials, Gameplay Commentary, or Dynamic Music Clips (MP4, MOV, MKV, WebM)",
     "targetFormat": "Consistent, Broadcast-Balanced Video Audio With Lossless Video Stream Copy (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/edge-matte-refiner-green-screen-hair-despill-video-offline-browser",
+    "routeType": "guides",
+    "slug": "edge-matte-refiner-green-screen-hair-despill-video-offline-browser",
+    "title": "Green-Screen Hair Edge Despill & Matte Refiner Offline | ClipSafe",
+    "description": "Clean up green-screen hair frizz, shoulder spill, and jagged matte edges with luminance-preserving despill, edge choke/expand, and Matte preview locally in your browser—zero uploads.",
+    "h1": "Refine Green-Screen Hair Edges and Suppress Color Spill Privately in Your Browser",
+    "subtitle": "Eliminate green bounce light on hair strands, glasses, and clothing edges using ClipSafe's Chromatic Keyer & Spill Suppressor inside /editor—100% offline.",
+    "sourceFormat": "Green-Screen Talking-Head Videos, Creator Streams, Studio Interviews, or Product Shots (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Clean Alpha Matte With Luminance-Preserving Green Despill & Natural Hair Detail (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/broadcast-blue-screen-chroma-key-spill-suppressor-offline-browser",
+    "routeType": "guides",
+    "slug": "broadcast-blue-screen-chroma-key-spill-suppressor-offline-browser",
+    "title": "Broadcast Blue-Screen Chroma Key & Blue Despill Offline | ClipSafe",
+    "description": "Key out blue-screen studio backdrops cleanly with Rec.709 YCbCr chroma-distance keying, blue spill suppression, and edge matte refinement locally in your browser—zero uploads.",
+    "h1": "Key Broadcast Blue-Screen Video and Remove Blue Spill Privately in Your Browser",
+    "subtitle": "Isolate subjects filmed against cobalt blue cycloramas—even when wearing green wardrobe—using ClipSafe's Broadcast Blue Screen preset inside /editor, 100% offline.",
+    "sourceFormat": "Blue-Screen Studio Interviews, Product Shoots With Green Props, VFX Plates, or Broadcast Segments (MP4, MOV, WebM)",
+    "targetFormat": "Broadcast-Clean Blue-Screen Alpha Matte With Natural Skin Tones & Zero Blue Fringe (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/luma-key-high-contrast-alpha-matte-video-offline-browser",
+    "routeType": "guides",
+    "slug": "luma-key-high-contrast-alpha-matte-video-offline-browser",
+    "title": "Luma Key High-Contrast Alpha Matte for Video Offline | ClipSafe",
+    "description": "Key out black backgrounds from motion graphics, light leaks, smoke overlays, and title cards using Rec.709 luminance keying and edge matte refinement locally in your browser—zero uploads.",
+    "h1": "Create High-Contrast Luma Key Alpha Mattes for Video Overlays Privately",
+    "subtitle": "Strip solid black backgrounds from animated titles, particles, smoke, and HUD graphics using ClipSafe's High-Contrast Luma keyer inside /editor—100% offline.",
+    "sourceFormat": "Black-Background Title Cards, Particle Overlays, Fire/Smoke VFX Plates, or UI Motion Graphics (MP4, MOV, WebM)",
+    "targetFormat": "Clean Luma-Keyed Alpha Matte With Smooth Feathering & Crisp Edge Control (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/shadow-midtone-rgb-color-balance-compositing-video-offline-browser",
+    "routeType": "guides",
+    "slug": "shadow-midtone-rgb-color-balance-compositing-video-offline-browser",
+    "title": "Match Shadow & Midtone RGB Color Balance for Video Compositing | ClipSafe",
+    "description": "Blend chroma-keyed foregrounds into new backgrounds by balancing Shadow and Midtone RGB channels with 4 studio presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) locally in your browser—zero uploads.",
+    "h1": "Match Shadow and Midtone RGB Color Balance for Seamless Video Compositing",
+    "subtitle": "Integrate green-screen subjects into warm sunsets, cool night plates, or cinematic teal-and-orange scenes using ClipSafe's Color Balance tool (/app/color-balance)—100% offline.",
+    "sourceFormat": "Chroma-Keyed Clips, Talking-Head Interviews, Multi-Camera Footage, or Color-Mismatched B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Color-Matched Video With Balanced Shadow & Midtone RGB Casts (100% Offline, Zero Uploads)"
   }
 ]
