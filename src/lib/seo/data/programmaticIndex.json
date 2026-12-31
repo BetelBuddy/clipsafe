@@ -4838,5 +4838,49 @@
     "subtitle": "Transpose dialogue or music with Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st) presets in /app/pitch-shift—100% offline with zero uploads.",
     "sourceFormat": "Voiceovers, Character Dialogue, Singing Covers, Interviews, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "Pitch-Shifted Video/Audio With Preserved Original Duration & Lip-Sync Timing (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-false-color-ire-exposure-monitor-offline-browser",
+    "routeType": "guides",
+    "slug": "video-false-color-ire-exposure-monitor-offline-browser",
+    "title": "Video False-Color IRE Exposure Monitor & Skin-Tone Band Offline | ClipSafe",
+    "description": "Inspect Rec.709 video exposure with a broadcast 10-zone Atomos false-color IRE palette and 52–72 IRE skin-tone isolation band locally in your browser—zero uploads.",
+    "h1": "Video False-Color IRE Exposure Monitor & Skin-Tone Band Offline",
+    "subtitle": "Verify crushed blacks, middle gray, skin-tone exposure (52–72 IRE), and clipped highlights inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Cinema Camera Footage, Interviews, Documentary B-Roll, Vlogs, or Color-Graded Clips (MP4, MOV, WebM)",
+    "targetFormat": "Exposure-Verified Rec.709 Video With Balanced Skin Tones & Zero Unintended Clipping (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-focus-peaking-zebra-clipping-overlay-offline-browser",
+    "routeType": "guides",
+    "slug": "video-focus-peaking-zebra-clipping-overlay-offline-browser",
+    "title": "Video Focus Peaking & Zebra Highlight Clipping Overlay Offline | ClipSafe",
+    "description": "Detect razor-sharp focus planes with Sobel edge focus peaking and spot overexposed highlights or crushed shadows with diagonal zebra stripes locally in your browser—zero uploads.",
+    "h1": "Video Focus Peaking & Zebra Highlight Clipping Overlay Offline",
+    "subtitle": "Audit critical focus sharpness with Sobel edge peaking and catch clipped highlights (70–100 IRE) or shadow crush (0–15 IRE) inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "4K/1080p Camera Clips, Product Macro Shots, Interviews, Sports Action, or Cinema Dailies (MP4, MOV, WebM)",
+    "targetFormat": "Focus-Verified & Clip-Safe Video Dailies Audited Locally in Your Browser (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-thermal-infrared-heat-map-palettes-offline-browser",
+    "routeType": "guides",
+    "slug": "video-thermal-infrared-heat-map-palettes-offline-browser",
+    "title": "Thermal Infrared Heat Map Video Palettes (Inferno, Magma, Plasma, Viridis) Offline | ClipSafe",
+    "description": "Transform video luminance into Inferno, Magma, Plasma, Viridis, or Turbo thermal heat-map palettes with 4 studio presets, contrast control, and live CRF telemetry—100% offline.",
+    "h1": "Thermal Infrared Heat Map Video Palettes Offline in Your Browser",
+    "subtitle": "Apply Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis false-color heat maps with live contrast & CRF telemetry in /app/thermal—100% offline.",
+    "sourceFormat": "Music Videos, Sci-Fi Shorts, Security/Action Edits, Sports Highlights, or Creative Reels (MP4, MOV, WebM)",
+    "targetFormat": "False-Color Thermal Infrared Heat-Map Video Export With Tuned Contrast & CRF Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-edge-detect-wireframe-canny-outline-offline-browser",
+    "routeType": "guides",
+    "slug": "video-edge-detect-wireframe-canny-outline-offline-browser",
+    "title": "Video Edge Detect: Wireframe, Neon Color Mix & Canny Outlines Offline | ClipSafe",
+    "description": "Extract crisp wireframe, neon color-mix, or Canny edge outlines from video with 4 studio presets, dual low/high hysteresis thresholds, and live CRF telemetry—100% offline.",
+    "h1": "Video Edge Detect: Wireframe, Neon Glow & Canny Outlines Offline",
+    "subtitle": "Create Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline videos with live threshold & CRF telemetry in /app/edge-detect—100% offline.",
+    "sourceFormat": "Dance Videos, Music Visualizers, Technical Demos, Animation References, or Stylized Reels (MP4, MOV, WebM)",
+    "targetFormat": "High-Contrast Wireframe, Neon Color-Mix, or Canny Edge-Detected Video (100% Offline, Zero Uploads)"
   }
 ]

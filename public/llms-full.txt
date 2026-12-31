@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 652 static SEO/AEO routes (203 tools across 15 categories + 440 local workflow guides)
+Prerendered Coverage: 656 static SEO/AEO routes (203 tools across 15 categories + 444 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1894,6 +1894,22 @@ Open ClipSafe's standalone Echo & Reverb tool (/app/echo), drop your MP4, MOV, W
 ### Shift Video & Audio Pitch by Semitones Without Changing Duration Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-pitch-shift-semitones-duration-preserved-offline-browser
 Open ClipSafe's standalone Pitch Shift tool (/app/pitch-shift), drop your MP4, MOV, WebM, WAV, or MP3 file locally, pick Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), select 44.1 kHz or 48 kHz base sample rate, and export with preserved playback duration and untouched video quality—100% offline with zero uploads.
+
+### Video False-Color IRE Exposure Monitor & Skin-Tone Band Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-false-color-ire-exposure-monitor-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand False-Color IRE & Focus Peaking. Choose Atomos IRE False-Color or Portrait Skin IRE Check to map Rec.709 luminance (0–100 IRE) across 10 broadcast color zones—from purple crushed blacks (0–5 IRE) and green middle gray (38–48 IRE) to pink skin tones (58–72 IRE) and crimson clipped whites (>= 95 IRE)—100% offline with zero uploads.
+
+### Video Focus Peaking & Zebra Highlight Clipping Overlay Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-focus-peaking-zebra-clipping-overlay-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your clip locally, open Video Scopes, and expand False-Color IRE & Focus Peaking. Click Broadcast Zebra 95% for deterministic diagonal zebra warning stripes above your chosen Zebra IRE (70–100%) and shadow crush stripes below Shadow Clip IRE (0–15%), or click Cinema Focus Peaking to highlight sharp Sobel edges above your Peaking Threshold (5–95%)—100% offline with zero uploads.
+
+### Thermal Infrared Heat Map Video Palettes Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-thermal-infrared-heat-map-palettes-offline-browser
+Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video locally, and pick one of 4 studio-calibrated presets—Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—or switch to Turbo rainbow thermal. Adjust Thermal Contrast (0.6×–2.0×) and Quality CRF while monitoring live status telemetry, then export locally with zero uploads.
+
+### Video Edge Detect: Wireframe, Neon Glow & Canny Outlines Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-edge-detect-wireframe-canny-outline-offline-browser
+Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video locally, and choose from 4 studio presets: Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline. Fine-tune Low Threshold (0.02–0.40), High Threshold (0.10–0.90), and Quality CRF with live sensitivity telemetry, then export locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

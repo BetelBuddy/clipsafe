@@ -275,6 +275,16 @@ import {
   type VideoSelectiveHslConfig,
   type VideoSelectiveHslPresetId,
 } from '@/lib/videoSelectiveHslQualifierEngine';
+import {
+  VIDEO_FALSE_COLOR_ZEBRA_PRESETS,
+  analyzeVideoExposureZones,
+  createBypassVideoFalseColorZebraConfig,
+  getVideoFalseColorZebraPresetById,
+  normalizeVideoFalseColorZebraConfig,
+  summarizeVideoFalseColorZebraConfig,
+  type VideoFalseColorZebraConfig,
+  type VideoFalseColorZebraPresetId,
+} from '@/lib/videoFalseColorZebraEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -374,6 +384,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Selective HSL Color Qualifier & Hue-vs-Hue Recolor settings change. */
   onVideoSelectiveHslChange?: (
     config: VideoSelectiveHslConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video False-Color IRE Exposure, Focus Peaking & Zebra Clipping settings change. */
+  onVideoFalseColorZebraChange?: (
+    config: VideoFalseColorZebraConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -496,6 +511,7 @@ export function VideoScopesPanel({
   onVideoShotColorMatchChange,
   onVideoHdrToneMapChange,
   onVideoSelectiveHslChange,
+  onVideoFalseColorZebraChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -643,6 +659,11 @@ export function VideoScopesPanel({
     useState<VideoSelectiveHslPresetId | null>(null);
   const [videoSelectiveHslConfig, setVideoSelectiveHslConfig] =
     useState<VideoSelectiveHslConfig>(() => createBypassVideoSelectiveHslConfig());
+  const [videoFalseColorZebraExpanded, setVideoFalseColorZebraExpanded] = useState(true);
+  const [activeVideoFalseColorZebraPresetId, setActiveVideoFalseColorZebraPresetId] =
+    useState<VideoFalseColorZebraPresetId | null>(null);
+  const [videoFalseColorZebraConfig, setVideoFalseColorZebraConfig] =
+    useState<VideoFalseColorZebraConfig>(() => createBypassVideoFalseColorZebraConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -782,6 +803,14 @@ export function VideoScopesPanel({
   const videoSelectiveHslSummary = useMemo(
     () => summarizeVideoSelectiveHslConfig(videoSelectiveHslConfig),
     [videoSelectiveHslConfig],
+  );
+  const videoFalseColorZebraZones = useMemo(() => {
+    if (!rgba || !width || !height || !videoFalseColorZebraConfig.enabled) return null;
+    return analyzeVideoExposureZones(rgba, width, height, videoFalseColorZebraConfig);
+  }, [rgba, width, height, videoFalseColorZebraConfig]);
+  const videoFalseColorZebraSummary = useMemo(
+    () => summarizeVideoFalseColorZebraConfig(videoFalseColorZebraConfig, videoFalseColorZebraZones),
+    [videoFalseColorZebraConfig, videoFalseColorZebraZones],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1350,6 +1379,32 @@ export function VideoScopesPanel({
 
   const handleResetVideoSelectiveHsl = () => {
     commitVideoSelectiveHslConfig(createBypassVideoSelectiveHslConfig(), null);
+  };
+
+  const commitVideoFalseColorZebraConfig = (
+    nextConfig: Partial<VideoFalseColorZebraConfig>,
+    presetId: VideoFalseColorZebraPresetId | null,
+  ) => {
+    const normalized = normalizeVideoFalseColorZebraConfig(nextConfig);
+    setVideoFalseColorZebraConfig(normalized);
+    setActiveVideoFalseColorZebraPresetId(presetId);
+    const zones =
+      rgba && width && height && normalized.enabled
+        ? analyzeVideoExposureZones(rgba, width, height, normalized)
+        : null;
+    onVideoFalseColorZebraChange?.(
+      normalized,
+      summarizeVideoFalseColorZebraConfig(normalized, zones),
+    );
+  };
+
+  const handleSelectVideoFalseColorZebraPreset = (presetId: VideoFalseColorZebraPresetId) => {
+    const preset = getVideoFalseColorZebraPresetById(presetId);
+    commitVideoFalseColorZebraConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoFalseColorZebra = () => {
+    commitVideoFalseColorZebraConfig(createBypassVideoFalseColorZebraConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -7202,6 +7257,216 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoSelectiveHslSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack data-testid="video-false-color-zebra-panel" gap={1.5}>
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-false-color-zebra-toggle"
+            aria-expanded={videoFalseColorZebraExpanded}
+            onClick={() => setVideoFalseColorZebraExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoFalseColorZebraExpanded ? '▾' : '▸'} False-Color IRE & Focus Peaking
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-false-color-zebra-reset"
+            aria-label="Bypass False-Color IRE & Focus Peaking"
+            onClick={handleResetVideoFalseColorZebra}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoFalseColorZebraExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="False-Color IRE & Focus Peaking presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_FALSE_COLOR_ZEBRA_PRESETS.map((preset) => {
+                const active = activeVideoFalseColorZebraPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-false-color-zebra-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoFalseColorZebraPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Zebra IRE (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoFalseColorZebraConfig.zebraIre)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Zebra IRE (%)"
+                    data-testid="video-false-color-zebra-ire-slider"
+                    min={70}
+                    max={100}
+                    step={1}
+                    value={videoFalseColorZebraConfig.zebraIre}
+                    onChange={(e) => {
+                      const nextZebraIre = Number(e.target.value);
+                      commitVideoFalseColorZebraConfig(
+                        {
+                          ...videoFalseColorZebraConfig,
+                          enabled: true,
+                          mode: 'zebra-highlight-clip',
+                          overlayOpacity: Math.max(85, videoFalseColorZebraConfig.overlayOpacity),
+                          zebraIre: nextZebraIre,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Shadow Clip IRE (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoFalseColorZebraConfig.shadowClipIre)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Shadow Clip IRE (%)"
+                    data-testid="video-false-color-shadow-clip-slider"
+                    min={0}
+                    max={15}
+                    step={1}
+                    value={videoFalseColorZebraConfig.shadowClipIre}
+                    onChange={(e) => {
+                      const nextShadowClip = Number(e.target.value);
+                      commitVideoFalseColorZebraConfig(
+                        {
+                          ...videoFalseColorZebraConfig,
+                          enabled: true,
+                          mode: 'zebra-highlight-clip',
+                          overlayOpacity: Math.max(85, videoFalseColorZebraConfig.overlayOpacity),
+                          shadowClipIre: nextShadowClip,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Peaking Threshold (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoFalseColorZebraConfig.peakingThreshold)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Peaking Threshold (%)"
+                    data-testid="video-false-color-peaking-threshold-slider"
+                    min={5}
+                    max={95}
+                    step={1}
+                    value={videoFalseColorZebraConfig.peakingThreshold}
+                    onChange={(e) => {
+                      const nextThreshold = Number(e.target.value);
+                      commitVideoFalseColorZebraConfig(
+                        {
+                          ...videoFalseColorZebraConfig,
+                          enabled: true,
+                          mode: 'focus-peaking-edge',
+                          overlayOpacity: Math.max(90, videoFalseColorZebraConfig.overlayOpacity),
+                          peakingThreshold: nextThreshold,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Overlay Opacity (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoFalseColorZebraConfig.overlayOpacity)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Overlay Opacity (%)"
+                    data-testid="video-false-color-overlay-opacity-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoFalseColorZebraConfig.overlayOpacity}
+                    onChange={(e) => {
+                      const nextOpacity = Number(e.target.value);
+                      commitVideoFalseColorZebraConfig(
+                        {
+                          ...videoFalseColorZebraConfig,
+                          enabled: nextOpacity > 0,
+                          overlayOpacity: nextOpacity,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-false-color-zebra-status"
+              className="text-3xs font-mono"
+            >
+              {videoFalseColorZebraSummary}
             </Text>
           </VStack>
         )}

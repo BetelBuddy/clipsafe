@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-false-color-ire-exposure-monitor-offline-browser",
+  "routeType": "guides",
+  "slug": "video-false-color-ire-exposure-monitor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open False-Color IRE Monitor in Editor",
+  "secondaryCtaPath": "/app/thermal",
+  "secondaryCtaLabel": "Launch Standalone Thermal Heat Map Tool",
+  "title": "Video False-Color IRE Exposure Monitor & Skin-Tone Band Offline | ClipSafe",
+  "description": "Inspect Rec.709 video exposure with a broadcast 10-zone Atomos false-color IRE palette and 52–72 IRE skin-tone isolation band locally in your browser—zero uploads.",
+  "h1": "Video False-Color IRE Exposure Monitor & Skin-Tone Band Offline",
+  "subtitle": "Verify crushed blacks, middle gray, skin-tone exposure (52–72 IRE), and clipped highlights inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand False-Color IRE & Focus Peaking. Choose Atomos IRE False-Color or Portrait Skin IRE Check to map Rec.709 luminance (0–100 IRE) across 10 broadcast color zones—from purple crushed blacks (0–5 IRE) and green middle gray (38–48 IRE) to pink skin tones (58–72 IRE) and crimson clipped whites (>= 95 IRE)—100% offline with zero uploads.",
+  "sourceFormat": "Cinema Camera Footage, Interviews, Documentary B-Roll, Vlogs, or Color-Graded Clips (MP4, MOV, WebM)",
+  "targetFormat": "Exposure-Verified Rec.709 Video With Balanced Skin Tones & Zero Unintended Clipping (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "10-Zone Atomos IRE False-Color vs. Eyeballing Brightness",
+      "from": "Judging exposure on uncalibrated laptop screens that hide crushed shadows and blown highlights",
+      "to": "Deterministic Rec.709 10-zone IRE mapping (purple, blue, cyan, green, gray, pink, yellow, orange, crimson) for instant exposure precision"
+    },
+    {
+      "aspect": "Dedicated 52–72 IRE Portrait Skin-Tone Isolation",
+      "from": "Guessing whether faces sit at proper broadcast luminance while grading interviews",
+      "to": "One-click Portrait Skin IRE Check highlighting 52–72 IRE pixels in warm pink/amber against clean Rec.709 monochrome"
+    },
+    {
+      "aspect": "100% Local Browser Scope Analysis",
+      "from": "Uploading unreleased client footage to cloud review platforms for QC checks",
+      "to": "Zero-dependency client-side RGBA exposure analysis with verbatim alpha preservation and instant Bypass"
+    }
+  ],
+  "pitfalls": [
+    "Aim for middle gray subjects to fall in the 38–48 IRE green band and properly exposed faces to sit cleanly inside the 52–72 IRE skin-tone window.",
+    "Watch for crimson red (>= 95 IRE) in skies or specular highlights—pull down highlights or apply tone-mapping before exporting.",
+    "Use the Overlay Opacity slider (0–100%) to blend false-color zones softly over your original image while dialing in exposure.",
+    "Want to render a creative infrared heat-map export directly onto a clip? Use ClipSafe's standalone Thermal / Heat Map tool (/app/thermal)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video clip from local storage. Your footage never leaves your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand False-Color IRE & Focus Peaking",
+      "text": "Open the Video Scopes panel and expand the False-Color IRE & Focus Peaking overlay controls."
+    },
+    {
+      "name": "Select Atomos IRE False-Color or Portrait Skin IRE Check",
+      "text": "Click Atomos IRE False-Color for full 10-zone Rec.709 exposure mapping or Portrait Skin IRE Check to isolate 52–72 IRE skin tones."
+    },
+    {
+      "name": "Review Exposure Readout & Toggle Bypass",
+      "text": "Check the live status readout for mean IRE and highlight clip percentage, adjust Overlay Opacity, and click Bypass for instant A/B comparison."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What IRE range represents properly exposed skin tones in Rec.709?",
+      "answer": "Broadcast and cinema workflows typically place properly exposed skin tones between 52 IRE and 72 IRE, depending on complexion and lighting key. ClipSafe's Portrait Skin IRE Check highlights this exact band."
+    },
+    {
+      "question": "Does False-Color IRE monitoring alter my exported video pixels?",
+      "answer": "No. The False-Color IRE monitor is a non-destructive QC overlay with one-click bit-identical Bypass, letting you verify exposure before exporting."
+    },
+    {
+      "question": "How is luminance calculated for the 10-zone IRE scale?",
+      "answer": "ClipSafe computes standard Rec.709 luminance (Y = 0.2126R + 0.7152G + 0.0722B) normalized to 0–100 IRE with finite clamping."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to any server during scope analysis?",
+      "answer": "Never. All Rec.709 false-color mapping and exposure zone analytics run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/thermal",
+    "/app/curves",
+    "/app/auto-levels"
+  ]
+}

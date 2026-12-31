@@ -139,6 +139,32 @@ const DUOTONE_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['bold', 'High-Contrast Print'],
 ]);
 
+const EDGE_DETECT_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['wires', 'Wireframe (White on Black)'],
+  ['colormix', 'Color Mix (Neon Glow)'],
+  ['canny', 'Canny Clean'],
+]);
+
+const EDGE_DETECT_SENSITIVITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine', 'Fine Detail'],
+  ['balanced', 'Balanced Outline'],
+  ['bold', 'Bold Sketch'],
+]);
+
+const THERMAL_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['inferno', 'Inferno'],
+  ['magma', 'Magma'],
+  ['plasma', 'Plasma'],
+  ['viridis', 'Viridis'],
+  ['turbo', 'Turbo'],
+]);
+
+const THERMAL_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Heat'],
+  ['balanced', 'Balanced Heat'],
+  ['high', 'High Contrast'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -565,24 +591,23 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Wireframe Clean', values: { mode: 'wires', low: 0.1, high: 0.3 } },
       { label: 'Neon Color Glow', values: { mode: 'colormix', low: 0.08, high: 0.25 } },
       { label: 'Fine Detail Canny', values: { mode: 'canny', low: 0.06, high: 0.2 } },
       { label: 'Bold Sketch Outline', values: { mode: 'wires', low: 0.18, high: 0.5 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
       const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);
       const rawLow = clampNum(p.low, 0.1, 0.01, 0.4, 2);
       const low = Math.max(0.01, Math.min(rawLow, Number((high - 0.02).toFixed(2))));
-      const modeLabels = new Map<string, string>([
-        ['wires', 'Wireframe (White on Black)'],
-        ['colormix', 'Color Mix (Neon Glow)'],
-        ['canny', 'Canny Clean'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Wireframe (White on Black)';
-      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)}`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = EDGE_DETECT_MODE_LABELS.get(mode) ?? 'Wireframe (White on Black)';
+      const sensitivityKey = high <= 0.22 ? 'fine' : high >= 0.45 ? 'bold' : 'balanced';
+      const sensitivityLabel =
+        EDGE_DETECT_SENSITIVITY_LABELS.get(sensitivityKey) ?? 'Balanced Outline';
+      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)} (${sensitivityLabel}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
@@ -1121,26 +1146,20 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Classic Inferno', values: { preset: 'inferno', contrast: 1.15 } },
       { label: 'Infrared Magma', values: { preset: 'magma', contrast: 1.35 } },
       { label: 'High-Contrast Plasma', values: { preset: 'plasma', contrast: 1.55 } },
       { label: 'Scientific Viridis', values: { preset: 'viridis', contrast: 1.05 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const palette = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
       const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);
-      const paletteLabels = new Map<string, string>([
-        ['inferno', 'Inferno'],
-        ['magma', 'Magma'],
-        ['plasma', 'Plasma'],
-        ['viridis', 'Viridis'],
-        ['turbo', 'Turbo'],
-      ]);
-      const paletteName = paletteLabels.get(palette) ?? 'Inferno';
-      const intensity =
-        contrast >= 1.5 ? 'High Contrast' : contrast <= 0.9 ? 'Soft Heat' : 'Balanced Heat';
-      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity})`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const paletteName = THERMAL_PALETTE_LABELS.get(palette) ?? 'Inferno';
+      const tierKey = contrast >= 1.5 ? 'high' : contrast <= 0.9 ? 'soft' : 'balanced';
+      const intensity = THERMAL_CONTRAST_TIER_LABELS.get(tierKey) ?? 'Balanced Heat';
+      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
