@@ -5366,5 +5366,49 @@
     "subtitle": "Turn hours of sky, cooking, art, or driving footage into silky 24/30/60 fps timelapses with multi-stage audio tempo in /app/timelapse—100% offline.",
     "sourceFormat": "Long Screen Recordings, Cooking/Art Demos, Dashcam Drives, or Sunset/Cloud Footage (MP4, MOV, WebM)",
     "targetFormat": "Crisp 4×–32× Timelapse or 60fps Hyperlapse Video With Optional Multi-Stage Audio Tempo (100% Offline)"
+  },
+  {
+    "path": "/guides/video-split-tone-dual-curve-color-balance-offline-browser",
+    "routeType": "guides",
+    "slug": "video-split-tone-dual-curve-color-balance-offline-browser",
+    "title": "Video Split-Tone & Dual-Curve Color Balance Offline in Browser | ClipSafe",
+    "description": "Grade video shadows and highlights independently in your browser using smooth Hermite Rec.709 split masks, HSL tint injection, split balance pivot, and FFmpeg colorbalance/hue/eq export—zero uploads.",
+    "h1": "Video Split-Tone & Dual-Curve Color Balance Offline in Browser",
+    "subtitle": "Push shadows toward cool teal or cyan-emerald and highlights toward warm amber inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Flat Rec.709 Clips, Narrative Shorts, Music Videos, Documentary B-Roll, or Travel Vlogs (MP4, MOV, WebM)",
+    "targetFormat": "Cinema Split-Toned Video With Smooth Rec.709 Shadow/Highlight Separation & Preserved Midtones (100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-bleach-bypass-silver-retention-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-bleach-bypass-silver-retention-offline-browser",
+    "title": "Film Bleach-Bypass & Silver Retention Video Effect Offline | ClipSafe",
+    "description": "Create authentic silver-retention film bleach-bypass and high-contrast noir video grades locally in your browser with overlay/soft-light luminance contrast and FFmpeg export—zero uploads.",
+    "h1": "Film Bleach-Bypass & Silver Retention Video Effect Offline in Browser",
+    "subtitle": "Replicate photochemical silver-retention lab processing with gritty desaturated chroma and metallic contrast inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Action Scenes, Sci-Fi Shorts, Crime Thrillers, Music Videos, or Noir Reels (MP4, MOV, WebM)",
+    "targetFormat": "Silver-Retention Bleach-Bypass Video With Muted Chroma & Crisp Metallic Contrast (100% Offline)"
+  },
+  {
+    "path": "/guides/video-35mm-film-print-2383-grain-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-35mm-film-print-2383-grain-presets-offline-browser",
+    "title": "35mm Film Print (2383) Video Emulation & Grain Presets Offline | ClipSafe",
+    "description": "Emulate authentic 2383 35mm cinema film print contrast, dye saturation, and organic grain locally in your browser with 4 frozen studio presets and live print telemetry—zero uploads.",
+    "h1": "35mm Film Print (2383) Video Emulation & Grain Presets Offline",
+    "subtitle": "Transform digital video into rich 2383 cinema stock, clean Kodak print, gritty indie 35mm, or faded archival film inside /app/film-print—100% offline.",
+    "sourceFormat": "Digital Mirrorless/Phone Video, Indie Shorts, Music Videos, or Travel Reels (MP4, MOV, WebM)",
+    "targetFormat": "2383-Inspired 35mm Film Print Video With S-Curve Contrast, Color Balance & Organic Grain (100% Offline)"
+  },
+  {
+    "path": "/guides/video-kodak-portra-400-warm-skin-tones-offline-browser",
+    "routeType": "guides",
+    "slug": "video-kodak-portra-400-warm-skin-tones-offline-browser",
+    "title": "Kodak Portra 400 Warm Film Look & Skin Tone Video Filter Offline | ClipSafe",
+    "description": "Give portrait, wedding, and daylight videos soft golden highlights, flattering skin tones, and pastel Portra 400 film grain locally in your browser with 4 frozen studio presets—zero uploads.",
+    "h1": "Kodak Portra 400 Warm Film Look & Skin Tone Video Filter Offline",
+    "subtitle": "Grade portraits, vlogs, and golden-hour footage with Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow in /app/kodak-portra—100% offline.",
+    "sourceFormat": "Wedding Films, Portrait Reels, Lifestyle Vlogs, Daylight Interviews, or Travel Clips (MP4, MOV, WebM)",
+    "targetFormat": "Portra-Inspired Warm Editorial Video With Soft Pastel Contrast & Flattering Skin Tones (100% Offline)"
   }
 ]

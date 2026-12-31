@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-film-bleach-bypass-silver-retention-offline-browser",
+  "routeType": "guides",
+  "slug": "video-film-bleach-bypass-silver-retention-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Bleach-Bypass in Editor",
+  "secondaryCtaPath": "/app/film-print",
+  "secondaryCtaLabel": "Launch Standalone 35mm Film Print Tool",
+  "title": "Film Bleach-Bypass & Silver Retention Video Effect Offline | ClipSafe",
+  "description": "Create authentic silver-retention film bleach-bypass and high-contrast noir video grades locally in your browser with overlay/soft-light luminance contrast and FFmpeg export—zero uploads.",
+  "h1": "Film Bleach-Bypass & Silver Retention Video Effect Offline in Browser",
+  "subtitle": "Replicate photochemical silver-retention lab processing with gritty desaturated chroma and metallic contrast inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and expand Split-Tone & Film Bleach-Bypass. Select Saving Silver Bleach or High-Contrast Noir to combine Rec.709 silver desaturation with overlay/soft-light luminance contrast, then dial Bleach Bypass (0–100%), Silver Contrast (0–100%), and Mix (%) with deterministic FFmpeg colorbalance/hue/eq export—100% offline with zero uploads.",
+  "sourceFormat": "Action Scenes, Sci-Fi Shorts, Crime Thrillers, Music Videos, or Noir Reels (MP4, MOV, WebM)",
+  "targetFormat": "Silver-Retention Bleach-Bypass Video With Muted Chroma & Crisp Metallic Contrast (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Photochemical Silver-Retention Blend vs. Simple Desaturation + Contrast",
+      "from": "Cranking basic contrast and lowering saturation crushes midtone detail and leaves flat gray highlights",
+      "to": "Overlay and Pegtop soft-light silver luminance blending retains specular metallic punch while preserving shadow-tint depth"
+    },
+    {
+      "aspect": "4 Calibrated Modes & Live Clipping Guard vs. Destructive Filters",
+      "from": "Heavy contrast filters silently clip bright highlights and crush darks beyond Rec.709 broadcast limits",
+      "to": "Real-time Rec.709 waveform scopes and deterministic clipping-guard telemetry keep high-contrast noir grades controlled"
+    },
+    {
+      "aspect": "100% Offline Local Browser Engine vs. Paid Desktop Plugins",
+      "from": "Installing heavy proprietary grading plugins or uploading raw dailies to cloud editors",
+      "to": "Zero-dependency browser RGBA silver-retention engine and local FFmpeg.wasm export with zero sign-up or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing both Bleach Bypass and Silver Contrast to 100% on already high-contrast footage; 65–75% Bleach with 55–65% Silver Contrast delivers authentic 35mm lab density without crushing shadows.",
+    "Pair Saving Silver Bleach with a cool steel-blue shadow tint (210–225°) at 18–25% saturation for classic cinema war-drama atmosphere.",
+    "Use Mix at 70–85% on portrait close-ups so skin texture stays natural while clothing and backgrounds take on metallic silver depth.",
+    "Need classic 35mm 2383 dye contrast and organic grain without heavy desaturation? Try ClipSafe's standalone 35mm Film Print tool (/app/film-print)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Locally in ClipSafe Editor",
+      "text": "Open /editor and drop your MP4, MOV, or WebM clip. All decoding and grading run locally in your browser."
+    },
+    {
+      "name": "Expand Split-Tone & Film Bleach-Bypass in Video Scopes",
+      "text": "Open Video Scopes to track blacks and highlights while expanding the Split-Tone & Film Bleach-Bypass controls."
+    },
+    {
+      "name": "Select Saving Silver Bleach or High-Contrast Noir",
+      "text": "Apply a frozen studio preset to immediately preview authentic silver-retention desaturation and overlay/soft-light contrast."
+    },
+    {
+      "name": "Refine Bleach, Silver Contrast & Mix, Then Export",
+      "text": "Tune Bleach Bypass (%), Silver Contrast (%), and Mix (%), verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is a film bleach-bypass (silver retention) effect?",
+      "answer": "In photochemical film labs, skipping the bleaching step leaves metallic silver alongside color dyes on the print, producing desaturated colors, deeper blacks, and crisp high-contrast highlights."
+    },
+    {
+      "question": "How does High-Contrast Noir differ from Saving Silver Bleach?",
+      "answer": "Saving Silver Bleach retains ~28–45% muted color with steel-blue shadow undertones, while High-Contrast Noir pushes silver retention to 90% bleach and 82% silver contrast for near-monochrome noir drama."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply bleach-bypass grading?",
+      "answer": "No. Every pixel calculation and FFmpeg colorbalance/hue/eq export runs 100% locally in your browser with zero cloud uploads."
+    },
+    {
+      "question": "Can I A/B compare the bleach-bypass look against my original clip?",
+      "answer": "Yes. Click the Bypass button at the top of the Split-Tone & Film Bleach-Bypass panel or drag Mix to 0% for an exact bit-identical dry bypass."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-print",
+    "/app/cinematic-orange-teal",
+    "/guides/video-split-tone-dual-curve-color-balance-offline-browser"
+  ]
+}

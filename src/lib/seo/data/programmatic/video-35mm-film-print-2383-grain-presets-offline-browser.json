@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-35mm-film-print-2383-grain-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-35mm-film-print-2383-grain-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/film-print",
+  "ctaLabel": "Open 35mm Film Print Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "35mm Film Print (2383) Video Emulation & Grain Presets Offline | ClipSafe",
+  "description": "Emulate authentic 2383 35mm cinema film print contrast, dye saturation, and organic grain locally in your browser with 4 frozen studio presets and live print telemetry—zero uploads.",
+  "h1": "35mm Film Print (2383) Video Emulation & Grain Presets Offline",
+  "subtitle": "Transform digital video into rich 2383 cinema stock, clean Kodak print, gritty indie 35mm, or faded archival film inside /app/film-print—100% offline.",
+  "directAnswer": "Open ClipSafe's 35mm Film Print tool (/app/film-print), drop your MP4, MOV, or WebM video locally, and pick one of 4 frozen studio presets: 2383 Cinema Print, Clean Kodak Stock, Gritty Indie 35mm, or Faded Archival Print. Fine-tune Print Contrast (0.85–1.6), Dye Saturation (0.6–1.6), 35mm Grain (0–35), and CRF quality with live print-tier telemetry—100% offline with zero uploads.",
+  "sourceFormat": "Digital Mirrorless/Phone Video, Indie Shorts, Music Videos, or Travel Reels (MP4, MOV, WebM)",
+  "targetFormat": "2383-Inspired 35mm Film Print Video With S-Curve Contrast, Color Balance & Organic Grain (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen 35mm Studio Presets vs. Manual Filter Chaining",
+      "from": "Stacking separate curves, saturation, split-tone, and noise filters manually for every clip",
+      "to": "One-click 2383 Cinema Print, Clean Kodak Stock, Gritty Indie 35mm, and Faded Archival Print presets with live grain & tone telemetry"
+    },
+    {
+      "aspect": "Combined S-Curve + Dye Color Balance + Temporal Grain vs. Flat Overlays",
+      "from": "Looping static grain videos that smear across motion and ignore print shadow/highlight color shifts",
+      "to": "Deterministic FFmpeg medium-contrast curves, eq contrast/saturation, warm-highlight/cool-shadow colorbalance, and temporal/uniform 35mm grain"
+    },
+    {
+      "aspect": "100% Offline Browser FFmpeg.wasm vs. Cloud Film Filters",
+      "from": "Uploading high-bitrate footage to subscription apps that stamp watermarks on exports",
+      "to": "Private on-device FFmpeg.wasm processing with custom CRF control, remembered settings, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep 35mm Grain between 4 and 12 for 1080p YouTube or social uploads; higher grain (20–35) looks great for Gritty Indie 35mm but benefits from a lower CRF (18–20) to avoid macroblocking.",
+    "Use Clean Kodak Stock (Contrast 1.08, Grain 4) on interviews and commercial footage where crisp skin detail matters.",
+    "Select Faded Archival Print (Contrast 0.96, Sat 0.85) for nostalgic flashback sequences without clipping bright skies.",
+    "Want independent shadow/highlight split-tone hues and silver bleach-bypass on a multi-track timeline? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe 35mm Film Print & Drop Your Video",
+      "text": "Visit /app/film-print and select or drag your local video clip. Processing runs completely inside your browser."
+    },
+    {
+      "name": "Pick a Frozen 35mm Studio Preset",
+      "text": "Choose 2383 Cinema Print, Clean Kodak Stock, Gritty Indie 35mm, or Faded Archival Print to load calibrated parameters."
+    },
+    {
+      "name": "Dial Contrast, Dye Saturation, Grain & Quality CRF",
+      "text": "Adjust Print Contrast, Dye Saturation, and 35mm Grain while watching the live tone and grain-tier telemetry readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Click process to render locally via FFmpeg.wasm and save your graded 35mm print video with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes the 2383 Cinema Print preset look like real 35mm film?",
+      "answer": "It combines a medium-contrast S-curve, subtle cool-blue shadows and warm highlights via FFmpeg colorbalance, balanced dye saturation (1.1), and fine temporal-uniform 35mm grain."
+    },
+    {
+      "question": "Can I disable film grain while keeping the 2383 contrast and color look?",
+      "answer": "Yes. Drag the 35mm Grain slider to 0—the live telemetry switches to Grain-Free and omits the FFmpeg noise stage automatically."
+    },
+    {
+      "question": "Does ClipSafe upload my video to apply 35mm film emulation?",
+      "answer": "Never. All video decoding, FFmpeg filter rendering, and MP4/WebM encoding run 100% locally in your browser."
+    },
+    {
+      "question": "What CRF quality setting works best with film grain?",
+      "answer": "CRF 18–20 preserves fine 35mm grain structure cleanly without excessive file bloat; use CRF 18 on Clean Kodak Stock or Gritty Indie 35mm for master exports."
+    }
+  ],
+  "relatedPaths": [
+    "/app/film-print",
+    "/app/kodak-portra",
+    "/editor",
+    "/guides/video-split-tone-dual-curve-color-balance-offline-browser"
+  ]
+}

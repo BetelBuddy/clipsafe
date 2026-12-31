@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 700 static SEO/AEO routes (203 tools across 15 categories + 488 local workflow guides)
+Prerendered Coverage: 704 static SEO/AEO routes (203 tools across 15 categories + 492 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2086,6 +2086,22 @@ Open ClipSafe's standalone Slow Motion tool (/app/slow-motion), drop your video 
 ### Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-timelapse-hyperlapse-fps-audio-tempo-offline-browser
 Open ClipSafe's standalone Timelapse tool (/app/timelapse), drop your video locally, and pick one of 4 frozen studio presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. Check the live speedup-tier and estimated output duration readout, then export via FFmpeg.wasm with setpts, exact target FPS, and optional multi-stage atempo audio—100% offline with zero uploads.
+
+### Video Split-Tone & Dual-Curve Color Balance Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-split-tone-dual-curve-color-balance-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand Split-Tone & Film Bleach-Bypass. Select Teal & Amber Cinema, Saving Silver Bleach, Retro Cross-Process, or High-Contrast Noir, then fine-tune Shadow Tint, Highlight Tint, Split Balance (-100..+100), Bleach Bypass, Silver Contrast, and Mix (%) with deterministic FFmpeg colorbalance/hue/eq export—100% offline with zero uploads.
+
+### Film Bleach-Bypass & Silver Retention Video Effect Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-film-bleach-bypass-silver-retention-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and expand Split-Tone & Film Bleach-Bypass. Select Saving Silver Bleach or High-Contrast Noir to combine Rec.709 silver desaturation with overlay/soft-light luminance contrast, then dial Bleach Bypass (0–100%), Silver Contrast (0–100%), and Mix (%) with deterministic FFmpeg colorbalance/hue/eq export—100% offline with zero uploads.
+
+### 35mm Film Print (2383) Video Emulation & Grain Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-35mm-film-print-2383-grain-presets-offline-browser
+Open ClipSafe's 35mm Film Print tool (/app/film-print), drop your MP4, MOV, or WebM video locally, and pick one of 4 frozen studio presets: 2383 Cinema Print, Clean Kodak Stock, Gritty Indie 35mm, or Faded Archival Print. Fine-tune Print Contrast (0.85–1.6), Dye Saturation (0.6–1.6), 35mm Grain (0–35), and CRF quality with live print-tier telemetry—100% offline with zero uploads.
+
+### Kodak Portra 400 Warm Film Look & Skin Tone Video Filter Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-kodak-portra-400-warm-skin-tones-offline-browser
+Open ClipSafe's Kodak Portra 400 tool (/app/kodak-portra), load your video locally, and choose from 4 frozen studio presets: Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow. Adjust Golden Warmth (0–0.35), Color Richness (0.7–1.5), Fine Grain (0–25), and CRF quality with live warmth-tier and grain-tier telemetry—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

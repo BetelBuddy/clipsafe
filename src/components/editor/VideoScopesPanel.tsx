@@ -332,6 +332,15 @@ import {
   type VideoGraduatedNdConfig,
   type VideoGraduatedNdPresetId,
 } from '@/lib/videoGraduatedNdEngine';
+import {
+  VIDEO_SPLIT_TONE_BLEACH_PRESETS,
+  createBypassVideoSplitToneBleachConfig,
+  getVideoSplitToneBleachPresetById,
+  sanitizeVideoSplitToneBleachConfig,
+  summarizeVideoSplitToneBleachConfig,
+  type VideoSplitToneBleachConfig,
+  type VideoSplitToneBleachPresetId,
+} from '@/lib/videoSplitToneBleachEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -460,6 +469,8 @@ export interface VideoScopesPanelProps {
   ) => void;
   /** Optional callback fired when Video Graduated ND Filter, Radial Spot-Exposure & Horizon Sky-Darkener settings change. */
   onVideoGraduatedNdChange?: (config: VideoGraduatedNdConfig, summary: string) => void;
+  /** Optional callback fired when Video Split-Tone, Dual-Curve Color Balance & Film Bleach-Bypass settings change. */
+  onVideoSplitToneBleachChange?: (config: VideoSplitToneBleachConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -586,6 +597,7 @@ export function VideoScopesPanel({
   onVideoChromaticAberrationChange,
   onVideoShadowHighlightRecoveryChange,
   onVideoGraduatedNdChange,
+  onVideoSplitToneBleachChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -769,6 +781,11 @@ export function VideoScopesPanel({
   const [videoGraduatedNdConfig, setVideoGraduatedNdConfig] = useState<VideoGraduatedNdConfig>(() =>
     createBypassVideoGraduatedNdConfig(),
   );
+  const [videoSplitToneBleachExpanded, setVideoSplitToneBleachExpanded] = useState(true);
+  const [activeVideoSplitToneBleachPresetId, setActiveVideoSplitToneBleachPresetId] =
+    useState<VideoSplitToneBleachPresetId | null>(null);
+  const [videoSplitToneBleachConfig, setVideoSplitToneBleachConfig] =
+    useState<VideoSplitToneBleachConfig>(() => createBypassVideoSplitToneBleachConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -936,6 +953,10 @@ export function VideoScopesPanel({
   const videoGraduatedNdSummary = useMemo(
     () => summarizeVideoGraduatedNdConfig(videoGraduatedNdConfig),
     [videoGraduatedNdConfig],
+  );
+  const videoSplitToneBleachSummary = useMemo(
+    () => summarizeVideoSplitToneBleachConfig(videoSplitToneBleachConfig),
+    [videoSplitToneBleachConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1652,6 +1673,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoGraduatedNd = () => {
     commitVideoGraduatedNdConfig(createBypassVideoGraduatedNdConfig(), null);
+  };
+
+  const commitVideoSplitToneBleachConfig = (
+    nextConfig: Partial<VideoSplitToneBleachConfig>,
+    presetId: VideoSplitToneBleachPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoSplitToneBleachConfig(nextConfig);
+    setVideoSplitToneBleachConfig(sanitized);
+    setActiveVideoSplitToneBleachPresetId(presetId);
+    onVideoSplitToneBleachChange?.(sanitized, summarizeVideoSplitToneBleachConfig(sanitized));
+  };
+
+  const handleSelectVideoSplitToneBleachPreset = (presetId: VideoSplitToneBleachPresetId) => {
+    const preset = getVideoSplitToneBleachPresetById(presetId);
+    if (!preset) return;
+    commitVideoSplitToneBleachConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoSplitToneBleach = () => {
+    commitVideoSplitToneBleachConfig(createBypassVideoSplitToneBleachConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -8829,6 +8870,277 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoGraduatedNdSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-split-tone-bleach-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-split-tone-bleach-toggle"
+              aria-expanded={videoSplitToneBleachExpanded}
+              onClick={() => setVideoSplitToneBleachExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoSplitToneBleachExpanded ? '▾' : '▸'} Split-Tone &amp; Film Bleach-Bypass
+            </Button>
+            <Badge
+              variant={
+                videoSplitToneBleachConfig.enabled && videoSplitToneBleachConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoSplitToneBleachConfig.enabled && videoSplitToneBleachConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-split-tone-bleach-reset"
+            onClick={handleResetVideoSplitToneBleach}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoSplitToneBleachExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Split-Tone and Bleach-Bypass presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SPLIT_TONE_BLEACH_PRESETS.map((preset) => {
+                const active = activeVideoSplitToneBleachPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-split-tone-bleach-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoSplitToneBleachPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Tint ({Math.round(videoSplitToneBleachConfig.shadowHueDeg)}°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitToneBleachConfig.shadowSaturation)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split-Tone Shadow Saturation (%)"
+                  data-testid="video-split-tone-bleach-shadow-sat-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.shadowSaturation]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoSplitToneBleachConfig.mix),
+                        shadowSaturation: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Tint ({Math.round(videoSplitToneBleachConfig.highlightHueDeg)}°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitToneBleachConfig.highlightSaturation)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split-Tone Highlight Saturation (%)"
+                  data-testid="video-split-tone-bleach-highlight-sat-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.highlightSaturation]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoSplitToneBleachConfig.mix),
+                        highlightSaturation: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bleach Bypass (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitToneBleachConfig.bleachAmount)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Bleach-Bypass Amount (%)"
+                  data-testid="video-split-tone-bleach-amount-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.bleachAmount]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoSplitToneBleachConfig.mix),
+                        bleachAmount: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Silver Contrast (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitToneBleachConfig.silverContrast)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Silver Retention Contrast (%)"
+                  data-testid="video-split-tone-bleach-contrast-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.silverContrast]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoSplitToneBleachConfig.mix),
+                        silverContrast: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Split Balance
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoSplitToneBleachConfig.balance > 0 ? '+' : ''}
+                    {Math.round(videoSplitToneBleachConfig.balance)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split-Tone Balance (-100 to +100)"
+                  data-testid="video-split-tone-bleach-balance-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.balance]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoSplitToneBleachConfig.mix),
+                        balance: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitToneBleachConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split-Tone and Bleach-Bypass Mix (%)"
+                  data-testid="video-split-tone-bleach-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitToneBleachConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitToneBleachConfig(
+                      {
+                        ...videoSplitToneBleachConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-split-tone-bleach-status"
+              className="text-3xs font-mono"
+            >
+              {videoSplitToneBleachSummary}
             </Text>
           </VStack>
         )}

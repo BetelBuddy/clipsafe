@@ -49,6 +49,31 @@ const EXPOSURE_FIX_GAMMA_LABELS: ReadonlyMap<string, string> = new Map([
   ['lifted', 'Shadow Lift'],
 ]);
 
+const FILM_PRINT_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['none', 'Grain-Free'],
+  ['fine', 'Fine Grain'],
+  ['classic', '35mm Classic'],
+  ['gritty', 'Heavy Indie Grain'],
+]);
+
+const FILM_PRINT_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['faded', 'Soft Archival'],
+  ['balanced', '2383 Balanced'],
+  ['punchy', 'High-Contrast Print'],
+]);
+
+const KODAK_PORTRA_WARMTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['pastel', 'Soft Pastel'],
+  ['editorial', 'Editorial Warmth'],
+  ['golden', 'Golden Sunset'],
+]);
+
+const KODAK_PORTRA_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['clean', 'Clean Digital'],
+  ['fine', 'Portra 400 Fine'],
+  ['textured', 'Textured Analog'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -185,32 +210,21 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: '2383 Cinema Print', values: { contrast: 1.12, saturation: 1.1, grain: 10, crf: 20 } },
       { label: 'Clean Kodak Stock', values: { contrast: 1.08, saturation: 1.05, grain: 4, crf: 18 } },
       { label: 'Gritty Indie 35mm', values: { contrast: 1.24, saturation: 1.15, grain: 22, crf: 20 } },
       { label: 'Faded Archival Print', values: { contrast: 0.96, saturation: 0.85, grain: 16, crf: 21 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.12, 0.85, 1.6, 2);
       const sat = clampNum(p.saturation, 1.1, 0.6, 1.6, 2);
       const grain = Math.round(clampNum(p.grain, 10, 0, 35, 0));
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const grainKey = grain === 0 ? 'none' : grain <= 8 ? 'fine' : grain <= 16 ? 'classic' : 'gritty';
-      const grainLabels = new Map<string, string>([
-        ['none', 'Grain-Free'],
-        ['fine', 'Fine Grain'],
-        ['classic', '35mm Classic'],
-        ['gritty', 'Heavy Indie Grain'],
-      ]);
-      const grainLabel = grainLabels.get(grainKey) ?? '35mm Classic';
+      const grainLabel = FILM_PRINT_GRAIN_LABELS.get(grainKey) ?? '35mm Classic';
       const toneKey = contrast < 1 ? 'faded' : contrast >= 1.2 ? 'punchy' : 'balanced';
-      const toneLabels = new Map<string, string>([
-        ['faded', 'Soft Archival'],
-        ['balanced', '2383 Balanced'],
-        ['punchy', 'High-Contrast Print'],
-      ]);
-      const toneLabel = toneLabels.get(toneKey) ?? '2383 Balanced';
+      const toneLabel = FILM_PRINT_TONE_LABELS.get(toneKey) ?? '2383 Balanced';
       return `35mm Film Print · ${toneLabel} (Contrast ${contrast}, Sat ${sat}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -238,31 +252,21 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Warm Editorial 400', values: { warmth: 0.12, saturation: 1.06, grain: 8, crf: 20 } },
       { label: 'Soft Pastel Daylight', values: { warmth: 0.08, saturation: 0.98, grain: 6, crf: 19 } },
       { label: 'Golden Hour Portrait', values: { warmth: 0.18, saturation: 1.1, grain: 8, crf: 20 } },
       { label: 'Rich Sunset Glow', values: { warmth: 0.26, saturation: 1.18, grain: 12, crf: 20 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.warmth, 0.12, 0, 0.35, 2);
       const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
       const grain = Math.round(clampNum(p.grain, 8, 0, 25, 0));
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const warmthKey = warmth <= 0.08 ? 'pastel' : warmth <= 0.16 ? 'editorial' : 'golden';
-      const warmthLabels = new Map<string, string>([
-        ['pastel', 'Soft Pastel'],
-        ['editorial', 'Editorial Warmth'],
-        ['golden', 'Golden Sunset'],
-      ]);
-      const warmthLabel = warmthLabels.get(warmthKey) ?? 'Editorial Warmth';
+      const warmthLabel = KODAK_PORTRA_WARMTH_LABELS.get(warmthKey) ?? 'Editorial Warmth';
       const grainKey = grain === 0 ? 'clean' : grain <= 8 ? 'fine' : 'textured';
-      const grainLabels = new Map<string, string>([
-        ['clean', 'Clean Digital'],
-        ['fine', 'Portra 400 Fine'],
-        ['textured', 'Textured Analog'],
-      ]);
-      const grainLabel = grainLabels.get(grainKey) ?? 'Portra 400 Fine';
+      const grainLabel = KODAK_PORTRA_GRAIN_LABELS.get(grainKey) ?? 'Portra 400 Fine';
       return `Kodak Portra 400 · ${warmthLabel} (Warmth ${warmth}, Sat ${sat}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
