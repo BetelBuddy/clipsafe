@@ -177,6 +177,15 @@ import {
   type AudioDeEsserPlosiveConfig,
   type AudioDeEsserPlosivePresetId,
 } from '@/lib/audioDeEsserPlosiveEngine';
+import {
+  AUDIO_SUB_BASS_ENHANCER_PRESETS,
+  createBypassAudioSubBassEnhancerConfig,
+  getAudioSubBassEnhancerPresetById,
+  normalizeAudioSubBassEnhancerConfig,
+  summarizeAudioSubBassEnhancerConfig,
+  type AudioSubBassEnhancerConfig,
+  type AudioSubBassEnhancerPresetId,
+} from '@/lib/audioSubBassEnhancerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -215,6 +224,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDeEsserPlosiveConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Sub-Bass Harmonics, Bass Enhancer & Low-End Tightener config updates. */
+  onAudioSubBassEnhancerChange?: (
+    config: Readonly<AudioSubBassEnhancerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -232,6 +246,7 @@ export function AudioMixerPanel({
   onAudioTapeSaturationChange,
   onAudioMultibandCompChange,
   onAudioDeEsserPlosiveChange,
+  onAudioSubBassEnhancerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -910,6 +925,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioDeEsserPlosiveConfig = () => {
     commitAudioDeEsserPlosiveConfig(createBypassAudioDeEsserPlosiveConfig(), null);
+  };
+
+  const [audioSubBassExpanded, setAudioSubBassExpanded] = useState<boolean>(true);
+  const [audioSubBassPresetId, setAudioSubBassPresetId] =
+    useState<AudioSubBassEnhancerPresetId | null>(null);
+  const [audioSubBassConfig, setAudioSubBassConfig] = useState<
+    Readonly<AudioSubBassEnhancerConfig>
+  >(() => createBypassAudioSubBassEnhancerConfig());
+
+  const audioSubBassSummary = useMemo(
+    () => summarizeAudioSubBassEnhancerConfig(audioSubBassConfig),
+    [audioSubBassConfig],
+  );
+
+  const commitAudioSubBassConfig = (
+    nextConfig: Partial<AudioSubBassEnhancerConfig>,
+    nextPresetId: AudioSubBassEnhancerPresetId | null,
+  ) => {
+    const normalized = normalizeAudioSubBassEnhancerConfig(nextConfig);
+    setAudioSubBassPresetId(nextPresetId);
+    setAudioSubBassConfig(normalized);
+    onAudioSubBassEnhancerChange?.(normalized, summarizeAudioSubBassEnhancerConfig(normalized));
+  };
+
+  const handleSelectAudioSubBassPreset = (presetId: AudioSubBassEnhancerPresetId) => {
+    const preset = getAudioSubBassEnhancerPresetById(presetId);
+    commitAudioSubBassConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioSubBassConfig = (patch: Partial<AudioSubBassEnhancerConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioSubBassConfig.mix <= 0
+          ? 85
+          : audioSubBassConfig.mix;
+    commitAudioSubBassConfig(
+      {
+        ...audioSubBassConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioSubBassConfig = () => {
+    commitAudioSubBassConfig(createBypassAudioSubBassEnhancerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -4160,6 +4224,189 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDeEsserPlosiveSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Audio Sub-Bass Harmonics, Bass Enhancer & Low-End Tightener (Phase 65, 100% Astryx UI) */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-sub-bass-enhancer-panel"
+        className="rounded border border-border/50 bg-background/40 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-sub-bass-enhancer-toggle"
+            aria-expanded={audioSubBassExpanded}
+            onClick={() => setAudioSubBassExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {audioSubBassExpanded ? '▾' : '▸'} Sub-Bass Harmonics &amp; Low-End Tightener
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="audio-sub-bass-enhancer-reset"
+            aria-label="Bypass Audio Sub-Bass Harmonics and Low-End Tightener"
+            onClick={handleResetAudioSubBassConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioSubBassExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Sub-Bass Enhancer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SUB_BASS_ENHANCER_PRESETS.map((preset) => {
+                const active = audioSubBassPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-sub-bass-enhancer-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioSubBassPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioSubBassConfig.cutoffHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sub-Bass Crossover Cutoff (Hz)"
+                  data-testid="audio-sub-bass-enhancer-cutoff-slider"
+                  min={40}
+                  max={220}
+                  step={5}
+                  value={Math.round(audioSubBassConfig.cutoffHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioSubBassConfig({
+                      cutoffHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Harmonics (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioSubBassConfig.harmonics)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sub-Bass Harmonics Drive (%)"
+                  data-testid="audio-sub-bass-enhancer-harmonics-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioSubBassConfig.harmonics)}
+                  onChange={(e) =>
+                    handleUpdateAudioSubBassConfig({
+                      harmonics: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Bass Gain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSubBassConfig.bassGainDb > 0 ? '+' : ''}
+                    {audioSubBassConfig.bassGainDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sub-Bass Punch Gain (dB)"
+                  data-testid="audio-sub-bass-enhancer-gain-slider"
+                  min={-6}
+                  max={12}
+                  step={0.5}
+                  value={audioSubBassConfig.bassGainDb}
+                  onChange={(e) =>
+                    handleUpdateAudioSubBassConfig({
+                      bassGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mono Low (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioSubBassConfig.monoLowPercent)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mono Below Cutoff (%)"
+                  data-testid="audio-sub-bass-enhancer-monolow-slider"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={Math.round(audioSubBassConfig.monoLowPercent)}
+                  onChange={(e) =>
+                    handleUpdateAudioSubBassConfig({
+                      monoLowPercent: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-sub-bass-enhancer-status"
+              className="text-3xs font-mono"
+            >
+              {audioSubBassSummary}
             </Text>
           </VStack>
         )}

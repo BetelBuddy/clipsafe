@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 592 static SEO/AEO routes (203 tools across 15 categories + 380 local workflow guides)
+Prerendered Coverage: 596 static SEO/AEO routes (203 tools across 15 categories + 384 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1654,6 +1654,22 @@ Open ClipSafe's Video Stabilize tool (/app/video-stabilize), drop your shaky MP4
 ### Fix Audio & Video Lip-Sync Delay Privately in Your Browser (No Upload)
 URL: https://clipsafe-edit.vercel.app/guides/fix-audio-video-lip-sync-delay-offset-offline-browser
 Open ClipSafe's Sync Audio & Video tool (/app/sync-audio-video), drop your out-of-sync MP4, MOV, WebM, or MKV file, and pick a preset—Delay Audio +150ms, Delay Audio +350ms, Advance Audio -150ms, or Studio 320k (+200ms)—or drag the Audio Offset slider (-2500ms to +2500ms). ClipSafe shifts the audio track locally via FFmpeg.wasm while copying the video stream losslessly with zero uploads.
+
+### Boost Sub-Bass Harmonics for Laptop & Phone Speakers Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/boost-sub-bass-harmonics-laptop-speakers-audio-browser-private
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer, and enable Sub-Bass Harmonics & Low-End Tightener. Choose the Laptop Speaker Bass preset (psychoacoustic 2nd & 3rd upper harmonics above 120 Hz, +3.5 dB punch, 32 Hz sub-sonic rumble guard) so thin laptop and phone speakers perceive rich, full low-end without distorting—100% locally in your browser with zero uploads.
+
+### Tighten Muddy Low-End & Mono Sub-Bass for Podcast and Video Mixing Offline
+URL: https://clipsafe-edit.vercel.app/guides/tighten-muddy-low-end-mono-sub-bass-podcast-mixing-offline
+Open ClipSafe's Studio Editor (/editor), open the Audio Mixer, and enable Sub-Bass Harmonics & Low-End Tightener. Select Podcast Chest Warmth (140 Hz crossover, 90% mono-low folding, 45 Hz rumble high-pass) or Tight Club Sub (95 Hz crossover, 100% mono-low folding) to collapse phasey stereo bass into a focused, punchy center—100% offline with zero uploads.
+
+### Fix Sideways & Upside-Down Phone Video Orientation Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/fix-sideways-upside-down-phone-video-orientation-browser-private
+Open ClipSafe's Orientation Fix tool (/app/auto-rotate-fix), drop your sideways or upside-down MP4, MOV, WebM, or MKV clip, and click one of 4 one-click presets—Rotate 90° CW, Rotate 90° CCW, Flip 180° Upright, or High-Quality 90° CW (CRF 18). ClipSafe transposes and re-encodes the video upright 100% locally via FFmpeg.wasm with zero uploads and no watermarks.
+
+### Auto Enhance Video Clarity, Contrast & Denoise Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/auto-enhance-video-clarity-contrast-denoise-offline-browser
+Open ClipSafe's Auto Enhance tool (/app/auto-enhance), drop your local MP4, MOV, WebM, or MKV clip, and choose one of 4 studio presets—Natural Polish (0.4), Balanced Clarity (0.6), Vivid Social Pop (0.9), or High Impact Crisp (1.3). ClipSafe combines FFmpeg hqdn3d noise cleanup, dynamic eq contrast/vibrance, and unsharp micro-detail 100% locally in WebAssembly with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

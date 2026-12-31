@@ -30,6 +30,19 @@ const AV_SYNC_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['zero', 'Zero Offset'],
 ]);
 
+const AUTO_ROTATE_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['cw90', '90° Clockwise'],
+  ['ccw90', '90° Counter-Clockwise'],
+  ['180', '180° Upright'],
+]);
+
+const AUTO_ENHANCE_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Natural Polish'],
+  ['balanced', 'Balanced Clarity'],
+  ['vivid', 'Vivid Social Pop'],
+  ['high', 'High Impact'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -210,6 +223,34 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Rotate 90° CW',
+        description: 'Turns sideways left-tilted smartphone video 90 degrees clockwise to upright',
+        values: { mode: 'cw90', crf: 20 },
+      },
+      {
+        label: 'Rotate 90° CCW',
+        description: 'Turns sideways right-tilted smartphone video 90 degrees counter-clockwise to upright',
+        values: { mode: 'ccw90', crf: 20 },
+      },
+      {
+        label: 'Flip 180° Upright',
+        description: 'Corrects upside-down handheld or mounted camera footage cleanly',
+        values: { mode: '180', crf: 20 },
+      },
+      {
+        label: 'High-Quality 90° CW',
+        description: '90° clockwise upright correction at high-fidelity CRF 18 encoding',
+        values: { mode: 'cw90', crf: 18 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const mode = sanitizeOption(p.mode, ['cw90', 'ccw90', '180'] as const, 'cw90');
+      const modeLabel = AUTO_ROTATE_MODE_LABELS.get(mode) ?? '90° Clockwise';
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      return `Orientation Fix · ${modeLabel} · Quality CRF ${crf}`;
+    },
     getPreviewStyle: (p) => ({
       transform: p.mode === 'cw90' ? 'rotate(90deg)' : p.mode === 'ccw90' ? 'rotate(-90deg)' : 'rotate(180deg)',
     }),
@@ -436,11 +477,36 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Natural Polish', values: { strength: 0.4, denoise: true, sharpen: true } },
-      { label: 'Vivid Social Pop', values: { strength: 0.9, denoise: true, sharpen: true } },
-      { label: 'High Impact', values: { strength: 1.3, denoise: false, sharpen: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Natural Polish (0.4)',
+        description: 'Subtle clarity, light contrast lift, sensor denoise, and gentle unsharp detail',
+        values: { strength: 0.4, denoise: true, sharpen: true },
+      },
+      {
+        label: 'Balanced Clarity (0.6)',
+        description: 'All-around contrast, natural vibrance, hqdn3d cleanup, and crisp micro-detail',
+        values: { strength: 0.6, denoise: true, sharpen: true },
+      },
+      {
+        label: 'Vivid Social Pop (0.9)',
+        description: 'Punchy color saturation and contrast tailored for YouTube Shorts, Reels, and TikTok',
+        values: { strength: 0.9, denoise: true, sharpen: true },
+      },
+      {
+        label: 'High Impact Crisp (1.3)',
+        description: 'Bold dynamic contrast and strong unsharp micro-detail without smoothing texture',
+        values: { strength: 1.3, denoise: false, sharpen: true },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const s = clampNum(p.strength, 0.6, 0.1, 1.5, 1);
+      const tierKey = s <= 0.45 ? 'subtle' : s <= 0.75 ? 'balanced' : s <= 1.1 ? 'vivid' : 'high';
+      const tierLabel = AUTO_ENHANCE_TIER_LABELS.get(tierKey) ?? 'Balanced Clarity';
+      const denoiseLabel = p.denoise ? 'Denoise On' : 'Denoise Off';
+      const sharpenLabel = p.sharpen ? 'Sharpen On' : 'Sharpen Off';
+      return `Auto Enhance · ${s.toFixed(1)}× (${tierLabel}) · ${denoiseLabel} · ${sharpenLabel}`;
+    },
     getPreviewStyle: (p) => {
       const s = clampNum(p.strength, 0.6, 0.1, 1.5, 2);
       return { filter: `contrast(${(1 + s * 0.14).toFixed(2)}) saturate(${(1 + s * 0.2).toFixed(2)}) brightness(${(1 + s * 0.04).toFixed(2)})` };

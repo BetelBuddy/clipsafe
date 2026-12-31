@@ -4178,5 +4178,49 @@
     "subtitle": "Repair Bluetooth mic lag, capture-card audio drift, and screen-recording lip-sync offsets in 25ms increments using ClipSafe (/app/sync-audio-video) with 4 one-click presets and lossless video stream copy—100% offline.",
     "sourceFormat": "Any Out-of-Sync Screen Recording, Bluetooth Mic Vlog, Capture-Card Clip, or Interview (MP4, MOV, WebM, MKV)",
     "targetFormat": "Frame-Accurate Lip-Synced Video With Lossless Original Video Stream (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/boost-sub-bass-harmonics-laptop-speakers-audio-browser-private",
+    "routeType": "guides",
+    "slug": "boost-sub-bass-harmonics-laptop-speakers-audio-browser-private",
+    "title": "Boost Sub-Bass Harmonics for Laptop & Phone Speakers Offline (No Upload) | ClipSafe",
+    "description": "Add psychoacoustic 2nd and 3rd sub-bass harmonics, resonant sub-octave punch, and cinema LFE warmth locally in your browser with ClipSafe's Studio Editor Audio Mixer—100% private with zero uploads.",
+    "h1": "Boost Sub-Bass Harmonics for Laptop & Phone Speakers Privately in Your Browser",
+    "subtitle": "Make deep bass translate clearly on small laptop, phone, and earbud speakers using ClipSafe's Studio Editor Audio Mixer Sub-Bass Harmonics & Bass Enhancer (40–220 Hz crossover, 0–100% harmonic drive, Float32-safe ceiling)—zero uploads.",
+    "sourceFormat": "Thin Video Audio, Music Stems, Trailers, Podcasts, or Voiceovers Played on Laptop & Mobile Speakers (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Full, Psychoacoustically Enhanced Low-End Audio With Safe Headroom <= 0.99 (100% Browser-Local, Zero Uploads)"
+  },
+  {
+    "path": "/guides/tighten-muddy-low-end-mono-sub-bass-podcast-mixing-offline",
+    "routeType": "guides",
+    "slug": "tighten-muddy-low-end-mono-sub-bass-podcast-mixing-offline",
+    "title": "Tighten Muddy Low-End & Mono Sub-Bass for Podcast & Video Mixing Offline | ClipSafe",
+    "description": "Eliminate muddy stereo low-end, phase-canceling sub-bass, and boominess in podcasts and video mixes by folding frequencies below 90–140 Hz to mono locally in your browser—zero uploads.",
+    "h1": "Tighten Muddy Low-End & Mono Sub-Bass for Podcast and Video Mixing Offline",
+    "subtitle": "Center stereo low-end below your crossover cutoff (40–220 Hz) with ClipSafe's Mono-Low Tightener, 45 Hz sub-sonic rumble guard, and Podcast Chest Warmth preset—100% locally in your browser with zero uploads.",
+    "sourceFormat": "Muddy Stereo Podcast Recordings, Wide Music Beds, Room-Boomy Interviews, or Video Mixes (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Tight, Phase-Coherent Mono-Low Mastered Audio Ready for Headphones, Car Stereos & Mono Phones (Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-sideways-upside-down-phone-video-orientation-browser-private",
+    "routeType": "guides",
+    "slug": "fix-sideways-upside-down-phone-video-orientation-browser-private",
+    "title": "Fix Sideways & Upside-Down Phone Video Orientation Offline (No Upload) | ClipSafe",
+    "description": "Correct sideways 90° and upside-down 180° smartphone or action-camera videos permanently in your browser using ClipSafe's Orientation Fix presets—100% private with zero uploads.",
+    "h1": "Fix Sideways & Upside-Down Phone Video Orientation Privately in Your Browser",
+    "subtitle": "Permanently rotate sideways or inverted phone recordings upright using ClipSafe's standalone Orientation Fix (/app/auto-rotate-fix) with 4 one-click presets, live CSS preview, and live status readout—100% offline.",
+    "sourceFormat": "Sideways 90° or Upside-Down 180° Smartphone, GoPro, or Screen-Recording Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Permanently Upright Re-Encoded Video Compatible With Every Player & Social App (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-enhance-video-clarity-contrast-denoise-offline-browser",
+    "routeType": "guides",
+    "slug": "auto-enhance-video-clarity-contrast-denoise-offline-browser",
+    "title": "Auto Enhance Video Clarity, Contrast & Denoise Offline (No Upload) | ClipSafe",
+    "description": "Automatically boost dull video clarity, dynamic contrast, color vibrance, sensor denoise, and crisp micro-detail in one click locally in your browser with ClipSafe—zero uploads.",
+    "h1": "Auto Enhance Video Clarity, Contrast & Denoise Privately in Your Browser",
+    "subtitle": "Transform flat, noisy, or hazy clips in one click using ClipSafe's standalone Auto Enhance (/app/auto-enhance) with 4 studio presets (Natural Polish, Balanced Clarity, Vivid Social Pop, High Impact Crisp)—100% offline.",
+    "sourceFormat": "Flat, Hazy, Low-Contrast, or Noisy Webcam, Smartphone, Vlog, or Archive Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Crisp, Balanced, Noise-Cleaned & Vibrant Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
   }
 ]
