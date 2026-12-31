@@ -5190,5 +5190,49 @@
     "subtitle": "Create frame-accurate All-Intra HQ, Fast Proxy 720p, Near-Lossless CRF 12, or Compact HQ MOV files with PCM 16-bit audio in /app/prores-export—100% offline.",
     "sourceFormat": "Long-GOP Camera Footage, Variable-Frame-Rate Screen Captures, or Drone Clips (MP4, MOV, MKV, WebM)",
     "targetFormat": "Frame-Accurate All-Intra Mezzanine or 720p Proxy MOV With Uncompressed PCM 16-bit WAV Audio (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-shadow-highlight-recovery-backlit-rescue-offline-browser",
+    "routeType": "guides",
+    "slug": "video-shadow-highlight-recovery-backlit-rescue-offline-browser",
+    "title": "Video Shadow & Highlight Recovery for Backlit Clips Offline | ClipSafe",
+    "description": "Rescue underexposed backlit interviews and recover blown window highlights locally in your browser with smooth Hermite luma masks and Rec.709 color preservation—zero uploads.",
+    "h1": "Video Shadow & Highlight Recovery for Backlit Clips Offline in Browser",
+    "subtitle": "Lift dark silhouettes and tame bright backgrounds simultaneously using smooth Hermite shadow/highlight pivots inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Backlit Interviews, Window-Lit Podcasts, Outdoor Vlogs, or High-Contrast Clips (MP4, MOV, WebM)",
+    "targetFormat": "Balanced Shadow-Lifted & Highlight-Protected Video With Preserved Skin Chroma (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-local-tone-compression-midtone-contrast-offline-browser",
+    "routeType": "guides",
+    "slug": "video-local-tone-compression-midtone-contrast-offline-browser",
+    "title": "Video Local Tone Compression & Midtone Contrast Offline | ClipSafe",
+    "description": "Compress wide dynamic range into punchy cinematic SDR with S-curve midtone contrast, configurable shadow/highlight pivots, and zero-upload FFmpeg curves export.",
+    "h1": "Video Local Tone Compression & Midtone Contrast Offline in Browser",
+    "subtitle": "Shape HDR-like local dynamic range and crisp midtone punch on flat log or high-contrast clips inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Log Camera Footage, Drone Landscapes, Action Cam Clips, or Flat Webcams (MP4, MOV, WebM)",
+    "targetFormat": "Locally Tone-Compressed Video With Crisp Midtone S-Curve Contrast (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/hdr-to-sdr-rec709-highlight-rolloff-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "hdr-to-sdr-rec709-highlight-rolloff-presets-offline-browser",
+    "title": "HDR to SDR Rec.709 Highlight Rolloff Presets Offline | ClipSafe",
+    "description": "Convert washed-out HDR10 and HLG videos into rich Rec.709 SDR locally in your browser with 4 frozen studio presets, adjustable highlight knee, and live CRF telemetry—zero uploads.",
+    "h1": "HDR to SDR Rec.709 Highlight Rolloff Presets Offline in Browser",
+    "subtitle": "Compress blown HDR highlights and restore natural Rec.709 contrast with Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, and Vivid Social SDR presets in /app/hdr-to-sdr—100% offline.",
+    "sourceFormat": "iPhone Dolby Vision / HLG, Android HDR10, Action Cam HDR, or Log-Like High-Dynamic-Range Video (MOV, MP4, MKV)",
+    "targetFormat": "Broadcast-Safe Rec.709 SDR Video With Smooth Highlight Knee & Restored Color Saturation (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-exposure-fix-ev-gamma-low-light-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-exposure-fix-ev-gamma-low-light-presets-offline-browser",
+    "title": "Video Exposure Fix (EV Stops & Shadow Gamma) Offline | ClipSafe",
+    "description": "Rescue dark low-light clips or tame overexposed daylight footage locally in your browser with 4 frozen EV/gamma presets, instant CSS preview, and live CRF telemetry—zero uploads.",
+    "h1": "Video Exposure Fix (EV Stops & Shadow Gamma) Offline in Browser",
+    "subtitle": "Balance underexposed or overexposed videos in seconds with Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), and Balanced Daylight (+0.3 EV) in /app/exposure-fix—100% offline.",
+    "sourceFormat": "Underexposed Night Clips, Dark Indoor Interviews, Overexposed Outdoor Videos, or Webcam Recordings (MP4, MOV, WebM)",
+    "targetFormat": "Exposure-Corrected Video With Calibrated EV Stops, Shadow Gamma & Clean Contrast (100% Offline, Zero Uploads)"
   }
 ]

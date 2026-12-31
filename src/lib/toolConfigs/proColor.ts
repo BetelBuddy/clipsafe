@@ -25,6 +25,30 @@ const LOG_PROFILE_CURVES: Record<'slog3' | 'clog' | 'vlog' | 'dlog', string> = {
   dlog: '0/0 0.18/0.07 0.5/0.51 0.85/0.93 1/1',
 };
 
+const HDR_TO_SDR_KNEE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['strong', 'Strong Highlight Recovery'],
+  ['broadcast', 'Broadcast Rec.709 Knee'],
+  ['open', 'Open SDR Highlights'],
+]);
+
+const HDR_TO_SDR_SAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['natural', 'Natural Color'],
+  ['balanced', 'Balanced Recovery'],
+  ['vivid', 'Vivid Gamut'],
+]);
+
+const EXPOSURE_FIX_EV_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tame', 'Highlight Tame'],
+  ['balanced', 'Balanced Exposure'],
+  ['rescue', 'Low-Light Rescue'],
+]);
+
+const EXPOSURE_FIX_GAMMA_LABELS: ReadonlyMap<string, string> = new Map([
+  ['deep', 'Deep Shadows'],
+  ['natural', 'Natural Gamma'],
+  ['lifted', 'Shadow Lift'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -462,31 +486,21 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Broadcast SDR Rec.709', values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 } },
       { label: 'Soft Highlight Recovery', values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 } },
       { label: 'Punchy Web SDR', values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 } },
       { label: 'Vivid Social SDR', values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
       const contrast = clampNum(p.contrast, 1.22, 0.9, 1.7, 2);
       const sat = clampNum(p.saturation, 1.28, 0.8, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const hcKey = hc <= 0.8 ? 'strong' : hc <= 0.92 ? 'broadcast' : 'open';
-      const hcLabels = new Map<string, string>([
-        ['strong', 'Strong Highlight Recovery'],
-        ['broadcast', 'Broadcast Rec.709 Knee'],
-        ['open', 'Open SDR Highlights'],
-      ]);
-      const hcLabel = hcLabels.get(hcKey) ?? 'Broadcast Rec.709 Knee';
+      const hcLabel = HDR_TO_SDR_KNEE_LABELS.get(hcKey) ?? 'Broadcast Rec.709 Knee';
       const satKey = sat <= 1.18 ? 'natural' : sat <= 1.38 ? 'balanced' : 'vivid';
-      const satLabels = new Map<string, string>([
-        ['natural', 'Natural Color'],
-        ['balanced', 'Balanced Recovery'],
-        ['vivid', 'Vivid Gamut'],
-      ]);
-      const satLabel = satLabels.get(satKey) ?? 'Balanced Recovery';
+      const satLabel = HDR_TO_SDR_SAT_LABELS.get(satKey) ?? 'Balanced Recovery';
       return `HDR to SDR Tone Map · ${hcLabel} (Knee ${hc}) · ${satLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -964,31 +978,21 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Shadow Lift (+0.7 EV)', values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 } },
       { label: 'Low-Light Rescue (+1.5 EV)', values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 } },
       { label: 'Highlight Tame (-0.8 EV)', values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 } },
       { label: 'Balanced Daylight (+0.3 EV)', values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const ev = clampNum(p.ev, 0.5, -2.5, 2.5, 1);
       const gamma = clampNum(p.gamma, 1.05, 0.5, 2.0, 2);
       const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const evKey = ev < -0.2 ? 'tame' : ev <= 0.8 ? 'balanced' : 'rescue';
-      const evLabels: ReadonlyMap<string, string> = new Map([
-        ['tame', 'Highlight Tame'],
-        ['balanced', 'Balanced Exposure'],
-        ['rescue', 'Low-Light Rescue'],
-      ]);
       const gammaKey = gamma < 0.98 ? 'deep' : gamma <= 1.18 ? 'natural' : 'lifted';
-      const gammaLabels: ReadonlyMap<string, string> = new Map([
-        ['deep', 'Deep Shadows'],
-        ['natural', 'Natural Gamma'],
-        ['lifted', 'Shadow Lift'],
-      ]);
-      const evLabel = evLabels.get(evKey) ?? 'Balanced Exposure';
-      const gammaLabel = gammaLabels.get(gammaKey) ?? 'Natural Gamma';
+      const evLabel = EXPOSURE_FIX_EV_LABELS.get(evKey) ?? 'Balanced Exposure';
+      const gammaLabel = EXPOSURE_FIX_GAMMA_LABELS.get(gammaKey) ?? 'Natural Gamma';
       const evStr = ev >= 0 ? `+${ev.toFixed(1)}` : ev.toFixed(1);
       return `Exposure Fix · ${evLabel} (${evStr} EV) · ${gammaLabel} (Gamma ${gamma}, Contrast ${contrast}) · Quality CRF ${crf}`;
     },

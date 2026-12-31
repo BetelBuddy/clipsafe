@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 684 static SEO/AEO routes (203 tools across 15 categories + 472 local workflow guides)
+Prerendered Coverage: 688 static SEO/AEO routes (203 tools across 15 categories + 476 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2022,6 +2022,22 @@ Open ClipSafe's Audio Only Export tool (/app/audio-only-export), drop any local 
 ### All-Intra Editing Master & Proxy MOV Presets Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/prores-all-intra-editing-master-presets-offline-browser
 Open ClipSafe's Editing Master Export tool (/app/prores-export), drop your local camera or screen recording, and choose one of 4 calibrated presets—All-Intra HQ + PCM, Fast Proxy 720p + PCM, Near-Lossless CRF 12 + PCM, or Compact HQ + AAC 320k—to generate frame-accurate All-Intra MOV files for Premiere Pro, DaVinci Resolve, and Final Cut Pro 100% offline with zero uploads.
+
+### Video Shadow & Highlight Recovery for Backlit Clips Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-shadow-highlight-recovery-backlit-rescue-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your backlit video locally, open Video Scopes, and expand Shadow/Highlight Recovery & Local Tone. Click Backlit Interview Rescue, Bright Sky Highlight Save, Cinematic Local Dynamic Range, or Subtle Midtone Punch, then fine-tune Shadows (-100..+100), Highlights (-100..+100), Midtone Contrast (-50..+50), and Mix (%) with Rec.709 chroma preservation and deterministic FFmpeg curves/eq export—100% offline with zero uploads.
+
+### Video Local Tone Compression & Midtone Contrast Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-local-tone-compression-midtone-contrast-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your flat log or high-dynamic-range clip locally, open Video Scopes, and expand Shadow/Highlight Recovery & Local Tone. Choose Cinematic Local Dynamic Range or Subtle Midtone Punch to combine shadow opening, smooth highlight roll-off, and an S-curve midtone contrast boost (-50..+50) around 50% luminance—100% offline with zero uploads.
+
+### HDR to SDR Rec.709 Highlight Rolloff Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/hdr-to-sdr-rec709-highlight-rolloff-presets-offline-browser
+Open ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr), drop your washed-out iPhone HDR/HLG or HDR10 clip, and select one of 4 frozen studio presets—Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, or Vivid Social SDR. Fine-tune Highlight Compression (0.65–1.10), SDR Contrast, SDR Color Recovery, and CRF quality with live status telemetry and 100% offline FFmpeg.wasm export.
+
+### Video Exposure Fix (EV Stops & Shadow Gamma) Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-exposure-fix-ev-gamma-low-light-presets-offline-browser
+Open ClipSafe's Exposure Fix tool (/app/exposure-fix), drop your dark or overexposed video locally, and click one of 4 frozen presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Fine-tune Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery (Gamma 0.5–2.0), and Contrast with live preview and 100% offline FFmpeg.wasm export.
 
 ## Complete Tool Catalog (203 Tools)
 

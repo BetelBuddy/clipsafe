@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-exposure-fix-ev-gamma-low-light-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-exposure-fix-ev-gamma-low-light-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/exposure-fix",
+  "ctaLabel": "Open Exposure Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Video Exposure Fix (EV Stops & Shadow Gamma) Offline | ClipSafe",
+  "description": "Rescue dark low-light clips or tame overexposed daylight footage locally in your browser with 4 frozen EV/gamma presets, instant CSS preview, and live CRF telemetry—zero uploads.",
+  "h1": "Video Exposure Fix (EV Stops & Shadow Gamma) Offline in Browser",
+  "subtitle": "Balance underexposed or overexposed videos in seconds with Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), and Balanced Daylight (+0.3 EV) in /app/exposure-fix—100% offline.",
+  "directAnswer": "Open ClipSafe's Exposure Fix tool (/app/exposure-fix), drop your dark or overexposed video locally, and click one of 4 frozen presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Fine-tune Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery (Gamma 0.5–2.0), and Contrast with live preview and 100% offline FFmpeg.wasm export.",
+  "sourceFormat": "Underexposed Night Clips, Dark Indoor Interviews, Overexposed Outdoor Videos, or Webcam Recordings (MP4, MOV, WebM)",
+  "targetFormat": "Exposure-Corrected Video With Calibrated EV Stops, Shadow Gamma & Clean Contrast (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Calibrated EV Stops + Shadow Gamma vs. Crude Brightness Sliders",
+      "from": "Simple brightness offsets lift pure black into washed-out milky gray across the entire frame",
+      "to": "Combined EV compensation (-2.5..+2.5 EV) and Shadow Recovery Gamma (0.50..2.00) open midtone/shadow detail while keeping black depth anchored"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets + Live Status Telemetry vs. Guesswork",
+      "from": "Manually tweaking obscure FFmpeg eq flags without knowing how much lift or highlight taming is applied",
+      "to": "One-click Shadow Lift, Low-Light Rescue, Highlight Tame, and Balanced Daylight presets with real-time EV, Gamma, Contrast, and CRF telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Execution vs. Cloud Video Brighteners",
+      "from": "Uploading private home videos, security clips, or client interviews to online video brightening websites",
+      "to": "Instant local preview and FFmpeg.wasm eq=brightness:gamma:contrast export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Start with Shadow Lift (+0.7 EV, Gamma 1.15) for slightly dark indoor clips before jumping to Low-Light Rescue (+1.5 EV), which is tuned for very dark night scenes.",
+    "When using Highlight Tame (-0.8 EV, Gamma 0.92) on bright outdoor clips, keep Contrast near 1.05 so faces stay crisp and lively.",
+    "Use CRF 18–19 when lifting dark shadows so H.264/WebM encoding doesn't add blocky compression artifacts to newly visible shadow detail.",
+    "Need independent Hermite shadow and highlight zone pivots with live Rec.709 waveform scopes? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Exposure Fix & Load Your Video",
+      "text": "Navigate to /app/exposure-fix and drop your local video clip. Zero files are ever uploaded to any server."
+    },
+    {
+      "name": "Select One of 4 Frozen EV & Gamma Presets",
+      "text": "Choose Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV)."
+    },
+    {
+      "name": "Adjust EV Stops, Shadow Gamma & Contrast Live",
+      "text": "Use the sliders while watching the live video preview and status readout to dial in natural exposure balance."
+    },
+    {
+      "name": "Export Your Exposure-Fixed Video Locally",
+      "text": "Click Process to render via FFmpeg.wasm directly in your browser and save your clean MP4 or WebM file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Exposure Compensation (EV) and Shadow Recovery (Gamma)?",
+      "answer": "Exposure Compensation shifts overall brightness across the frame, while Gamma bends the midtone and shadow curve so dark areas brighten without clipping bright highlights."
+    },
+    {
+      "question": "Can Exposure Fix rescue overexposed bright outdoor footage?",
+      "answer": "Yes. Click the Highlight Tame (-0.8 EV) preset or drag Exposure Compensation negative with Gamma around 0.90–0.95 to bring down harsh daylight glare."
+    },
+    {
+      "question": "Are my videos uploaded when fixing exposure in ClipSafe?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser so your footage stays completely private."
+    },
+    {
+      "question": "When should I use Exposure Fix vs. the Studio Editor's Shadow/Highlight Recovery?",
+      "answer": "Use /app/exposure-fix for fast single-clip EV and gamma rescue; open /editor when you want independent Hermite shadow/highlight pivots, midtone S-curve contrast, and multi-track editing."
+    }
+  ],
+  "relatedPaths": [
+    "/app/exposure-fix",
+    "/editor",
+    "/app/hdr-to-sdr",
+    "/app/false-color"
+  ]
+}

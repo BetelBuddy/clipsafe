@@ -312,6 +312,15 @@ import {
   type VideoChromaticAberrationConfig,
   type VideoChromaticAberrationPresetId,
 } from '@/lib/videoChromaticAberrationEngine';
+import {
+  VIDEO_SHADOW_HIGHLIGHT_RECOVERY_PRESETS,
+  createBypassVideoShadowHighlightRecoveryConfig,
+  getVideoShadowHighlightRecoveryPresetById,
+  sanitizeVideoShadowHighlightRecoveryConfig,
+  summarizeVideoShadowHighlightRecoveryConfig,
+  type VideoShadowHighlightRecoveryConfig,
+  type VideoShadowHighlightRecoveryPresetId,
+} from '@/lib/videoShadowHighlightRecoveryEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -431,6 +440,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Chromatic Aberration, RGB Channel Shift & Lens Dispersion settings change. */
   onVideoChromaticAberrationChange?: (
     config: VideoChromaticAberrationConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Shadow/Highlight Recovery, Local Tone Compression & Midtone Contrast settings change. */
+  onVideoShadowHighlightRecoveryChange?: (
+    config: VideoShadowHighlightRecoveryConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -557,6 +571,7 @@ export function VideoScopesPanel({
   onVideoColorWheelsPivotChange,
   onVideoParametricCurvesChange,
   onVideoChromaticAberrationChange,
+  onVideoShadowHighlightRecoveryChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -724,6 +739,16 @@ export function VideoScopesPanel({
     useState<VideoChromaticAberrationPresetId | null>(null);
   const [videoChromaticAberrationConfig, setVideoChromaticAberrationConfig] =
     useState<VideoChromaticAberrationConfig>(() => createBypassVideoChromaticAberrationConfig());
+  const [videoShadowHighlightRecoveryExpanded, setVideoShadowHighlightRecoveryExpanded] =
+    useState(true);
+  const [
+    activeVideoShadowHighlightRecoveryPresetId,
+    setActiveVideoShadowHighlightRecoveryPresetId,
+  ] = useState<VideoShadowHighlightRecoveryPresetId | null>(null);
+  const [videoShadowHighlightRecoveryConfig, setVideoShadowHighlightRecoveryConfig] =
+    useState<VideoShadowHighlightRecoveryConfig>(() =>
+      createBypassVideoShadowHighlightRecoveryConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -883,6 +908,10 @@ export function VideoScopesPanel({
   const videoChromaticAberrationSummary = useMemo(
     () => summarizeVideoChromaticAberrationConfig(videoChromaticAberrationConfig),
     [videoChromaticAberrationConfig],
+  );
+  const videoShadowHighlightRecoverySummary = useMemo(
+    () => summarizeVideoShadowHighlightRecoveryConfig(videoShadowHighlightRecoveryConfig),
+    [videoShadowHighlightRecoveryConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1551,6 +1580,34 @@ export function VideoScopesPanel({
 
   const handleResetVideoChromaticAberration = () => {
     commitVideoChromaticAberrationConfig(createBypassVideoChromaticAberrationConfig(), null);
+  };
+
+  const commitVideoShadowHighlightRecoveryConfig = (
+    nextConfig: Partial<VideoShadowHighlightRecoveryConfig>,
+    presetId: VideoShadowHighlightRecoveryPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoShadowHighlightRecoveryConfig(nextConfig);
+    setVideoShadowHighlightRecoveryConfig(sanitized);
+    setActiveVideoShadowHighlightRecoveryPresetId(presetId);
+    onVideoShadowHighlightRecoveryChange?.(
+      sanitized,
+      summarizeVideoShadowHighlightRecoveryConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoShadowHighlightRecoveryPreset = (
+    presetId: VideoShadowHighlightRecoveryPresetId,
+  ) => {
+    const preset = getVideoShadowHighlightRecoveryPresetById(presetId);
+    if (!preset) return;
+    commitVideoShadowHighlightRecoveryConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoShadowHighlightRecovery = () => {
+    commitVideoShadowHighlightRecoveryConfig(
+      createBypassVideoShadowHighlightRecoveryConfig(),
+      null,
+    );
   };
 
   const commitWheelGrade = (
@@ -8252,6 +8309,222 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoChromaticAberrationSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack
+        gap={1.5}
+        data-testid="video-shadow-highlight-recovery-panel"
+        aria-label="Shadow/Highlight Recovery & Local Tone Compression"
+      >
+        <HStack align="center" justify="between" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-shadow-highlight-recovery-toggle"
+            aria-expanded={videoShadowHighlightRecoveryExpanded}
+            onClick={() => setVideoShadowHighlightRecoveryExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-medium"
+          >
+            {videoShadowHighlightRecoveryExpanded ? '▾' : '▸'} Shadow/Highlight Recovery &amp; Local Tone
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="video-shadow-highlight-recovery-reset"
+            onClick={handleResetVideoShadowHighlightRecovery}
+            className="h-6 px-2 text-3xs"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoShadowHighlightRecoveryExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Shadow/Highlight Recovery presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SHADOW_HIGHLIGHT_RECOVERY_PRESETS.map((preset) => {
+                const active = activeVideoShadowHighlightRecoveryPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-shadow-highlight-recovery-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoShadowHighlightRecoveryPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Shadows
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShadowHighlightRecoveryConfig.shadows > 0
+                        ? `+${Math.round(videoShadowHighlightRecoveryConfig.shadows)}`
+                        : Math.round(videoShadowHighlightRecoveryConfig.shadows)}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Shadows"
+                    data-testid="video-shadow-highlight-recovery-shadows-slider"
+                    min={-100}
+                    max={100}
+                    step={1}
+                    value={videoShadowHighlightRecoveryConfig.shadows}
+                    onChange={(e) => {
+                      const nextShadows = Number(e.target.value);
+                      commitVideoShadowHighlightRecoveryConfig(
+                        {
+                          ...videoShadowHighlightRecoveryConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoShadowHighlightRecoveryConfig.mix),
+                          shadows: nextShadows,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Highlights
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShadowHighlightRecoveryConfig.highlights > 0
+                        ? `+${Math.round(videoShadowHighlightRecoveryConfig.highlights)}`
+                        : Math.round(videoShadowHighlightRecoveryConfig.highlights)}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Highlights"
+                    data-testid="video-shadow-highlight-recovery-highlights-slider"
+                    min={-100}
+                    max={100}
+                    step={1}
+                    value={videoShadowHighlightRecoveryConfig.highlights}
+                    onChange={(e) => {
+                      const nextHighlights = Number(e.target.value);
+                      commitVideoShadowHighlightRecoveryConfig(
+                        {
+                          ...videoShadowHighlightRecoveryConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoShadowHighlightRecoveryConfig.mix),
+                          highlights: nextHighlights,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Midtone Contrast
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoShadowHighlightRecoveryConfig.midtoneContrast > 0
+                        ? `+${Math.round(videoShadowHighlightRecoveryConfig.midtoneContrast)}`
+                        : Math.round(videoShadowHighlightRecoveryConfig.midtoneContrast)}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Midtone Contrast"
+                    data-testid="video-shadow-highlight-recovery-midtone-slider"
+                    min={-50}
+                    max={50}
+                    step={1}
+                    value={videoShadowHighlightRecoveryConfig.midtoneContrast}
+                    onChange={(e) => {
+                      const nextMidtone = Number(e.target.value);
+                      commitVideoShadowHighlightRecoveryConfig(
+                        {
+                          ...videoShadowHighlightRecoveryConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoShadowHighlightRecoveryConfig.mix),
+                          midtoneContrast: nextMidtone,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Mix (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoShadowHighlightRecoveryConfig.mix)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Mix (%)"
+                    data-testid="video-shadow-highlight-recovery-mix-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoShadowHighlightRecoveryConfig.mix}
+                    onChange={(e) => {
+                      const nextMix = Number(e.target.value);
+                      commitVideoShadowHighlightRecoveryConfig(
+                        {
+                          ...videoShadowHighlightRecoveryConfig,
+                          enabled: nextMix > 0,
+                          mix: nextMix,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-shadow-highlight-recovery-status"
+              className="text-3xs font-mono"
+            >
+              {videoShadowHighlightRecoverySummary}
             </Text>
           </VStack>
         )}
