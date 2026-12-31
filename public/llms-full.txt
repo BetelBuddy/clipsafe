@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 656 static SEO/AEO routes (203 tools across 15 categories + 444 local workflow guides)
+Prerendered Coverage: 660 static SEO/AEO routes (203 tools across 15 categories + 448 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1910,6 +1910,22 @@ Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video locally,
 ### Video Edge Detect: Wireframe, Neon Glow & Canny Outlines Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-edge-detect-wireframe-canny-outline-offline-browser
 Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video locally, and choose from 4 studio presets: Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline. Fine-tune Low Threshold (0.02–0.40), High Threshold (0.10–0.90), and Quality CRF with live sensitivity telemetry, then export locally with zero uploads.
+
+### Audio Dynamic Chorus & Vocal Ensemble Doubler Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-dynamic-chorus-ensemble-doubler-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Dynamic Chorus, Doubler & Haas Delay. Pick Subtle Vocal Doubler, Lush 80s BBD Chorus, Cinematic String Ensemble, or Tight Haas Widen, then adjust Rate (Hz), Depth (ms), Base Delay (ms), and Wet Mix (%) with mono-safe LP/HP feedback damping and <= 0.99 soft ceiling limiting—100% offline with zero uploads.
+
+### Audio Haas Micro-Delay Stereo Widening Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-haas-micro-delay-stereo-widening-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your audio or video clip locally, open the Audio Mixer, and expand Dynamic Chorus, Doubler & Haas Delay. Click Tight Haas Widen (11 ms precedence micro-delay, 220 Hz mono-safe high-pass damping), then fine-tune Base Delay (ms), Depth (ms), and Wet Mix (%) with <= 0.99 soft ceiling limiting and bit-identical Bypass—100% offline with zero uploads.
+
+### Change Audio Speed & Tempo Without Shifting Pitch Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-audio-speed-tempo-pitch-preserved-offline-browser
+Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your video or audio file locally, and click a studio preset (0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double) or dial in any multiplier from 0.25× to 4×. ClipSafe automatically chains FFmpeg atempo filters to preserve natural vocal pitch, shows live projected output duration and bitrate quality telemetry, and copies the video stream untouched—100% offline.
+
+### Fix Video Audio Lip-Sync Delay & Bluetooth Drift Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-audio-sync-delay-lip-sync-drift-offline-browser
+Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your out-of-sync video locally, and select a studio preset (Bluetooth Sync -200 ms, Subtle Advance -100 ms, Slight Delay +100 ms, or Heavy Drift +300 ms) or dial in an exact offset from -2000 ms to +2000 ms. ClipSafe uses all-channel FFmpeg adelay for positive delays and atrim+asetpts for negative advances while copying your video stream untouched—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

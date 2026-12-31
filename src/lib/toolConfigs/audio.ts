@@ -105,6 +105,27 @@ const PITCH_SHIFT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['chipmunk', 'Chipmunk / High'],
 ]);
 
+const AUDIO_SPEED_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['original', 'Original Tempo'],
+  ['slow', 'Half Speed / Slow'],
+  ['podcast-fast', 'Podcast Fast'],
+  ['study-lecture', 'Study / Lecture'],
+  ['double-fast', 'Double / Fast'],
+]);
+
+const AUDIO_DELAY_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['none', 'No Offset'],
+  ['advance', 'Advance Audio'],
+  ['delay', 'Delay Audio'],
+]);
+
+const AUDIO_DELAY_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['original', 'Original Sync'],
+  ['fine', 'Fine Lip-Sync'],
+  ['bluetooth', 'Bluetooth / Wireless Sync'],
+  ['heavy', 'Heavy Drift Correction'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -453,31 +474,33 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'tempo', label: 'Tempo Multiplier', type: 'slider', defaultValue: 1.25, min: 0.25, max: 4, step: 0.05, unit: '×' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: '0.5× Half Speed', values: { tempo: 0.5 } },
       { label: '1.25× Podcast Fast', values: { tempo: 1.25 } },
       { label: '1.5× Study / Lecture', values: { tempo: 1.5 } },
       { label: '2× Double', values: { tempo: 2 } },
-    ],
+    ]),
     getLiveStatus: (p, ctx) => {
       const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);
       const bitrate = safeBitrate(p.bitrate);
       const tempoLabel = `${Number(tempo.toFixed(2))}×`;
-      const profile =
+      const profileKey =
         Math.abs(tempo - 1) < 0.01
-          ? 'Original Tempo'
+          ? 'original'
           : tempo < 1
-            ? 'Half Speed / Slow'
+            ? 'slow'
             : tempo <= 1.35
-              ? 'Podcast Fast'
+              ? 'podcast-fast'
               : tempo <= 1.75
-                ? 'Study / Lecture'
-                : 'Double / Fast';
+                ? 'study-lecture'
+                : 'double-fast';
+      const profile = AUDIO_SPEED_PROFILE_LABELS.get(profileKey) ?? 'Podcast Fast';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
       const durationNote =
         ctx?.duration && ctx.duration > 0
           ? ` · Output: ~${(ctx.duration / tempo).toFixed(1)}s (from ${ctx.duration.toFixed(1)}s)`
           : '';
-      return `Tempo: ${tempoLabel} (${profile}) · Pitch Preserved${durationNote} · Audio: ${bitrate} (video stream copied)`;
+      return `Tempo: ${tempoLabel} (${profile}) · Pitch Preserved${durationNote} · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);
@@ -821,32 +844,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'delayMs', label: 'Audio Offset (+ delays, - advances)', type: 'slider', defaultValue: 250, min: -2000, max: 2000, step: 25, unit: 'ms' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Bluetooth Sync (-200 ms)', values: { delayMs: -200 } },
       { label: 'Subtle Advance (-100 ms)', values: { delayMs: -100 } },
       { label: 'Slight Delay (+100 ms)', values: { delayMs: 100 } },
       { label: 'Heavy Drift (+300 ms)', values: { delayMs: 300 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));
       const bitrate = safeBitrate(p.bitrate);
       const sign = d > 0 ? `+${d}` : `${d}`;
-      const direction =
-        d === 0
-          ? 'No Offset'
-          : d < 0
-            ? 'Advance Audio'
-            : 'Delay Audio';
+      const directionKey = d === 0 ? 'none' : d < 0 ? 'advance' : 'delay';
+      const direction = AUDIO_DELAY_DIRECTION_LABELS.get(directionKey) ?? 'Delay Audio';
       const absMs = Math.abs(d);
-      const profile =
+      const profileKey =
         absMs === 0
-          ? 'Original Sync'
+          ? 'original'
           : absMs <= 125
-            ? 'Fine Lip-Sync'
+            ? 'fine'
             : absMs <= 250
-              ? 'Bluetooth / Wireless Sync'
-              : 'Heavy Drift Correction';
-      return `Audio Offset: ${sign} ms (${direction} · ${profile}) · Audio: ${bitrate} (video stream copied)`;
+              ? 'bluetooth'
+              : 'heavy';
+      const profile = AUDIO_DELAY_PROFILE_LABELS.get(profileKey) ?? 'Bluetooth / Wireless Sync';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Audio Offset: ${sign} ms (${direction} · ${profile}) · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));

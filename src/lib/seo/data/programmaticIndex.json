@@ -4882,5 +4882,49 @@
     "subtitle": "Create Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline videos with live threshold & CRF telemetry in /app/edge-detect—100% offline.",
     "sourceFormat": "Dance Videos, Music Visualizers, Technical Demos, Animation References, or Stylized Reels (MP4, MOV, WebM)",
     "targetFormat": "High-Contrast Wireframe, Neon Color-Mix, or Canny Edge-Detected Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-dynamic-chorus-ensemble-doubler-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dynamic-chorus-ensemble-doubler-offline-browser",
+    "title": "Audio Dynamic Chorus & Vocal Ensemble Doubler Offline in Browser | ClipSafe",
+    "description": "Thicken vocals, synths, and guitars with a multi-tap LFO-modulated fractional delay chorus and 4-voice ensemble doubler locally in your browser—zero uploads.",
+    "h1": "Audio Dynamic Chorus & Vocal Ensemble Doubler Offline in Your Browser",
+    "subtitle": "Add studio vocal doubling, lush 80s analog BBD chorus, or 4-voice cinematic string ensemble width inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Lead Vocals, Narration, Synths, Acoustic Guitars, or Video Tracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Thickened Stereo Vocal Double, Analog BBD Chorus, or 4-Voice Ensemble Audio (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-haas-micro-delay-stereo-widening-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-haas-micro-delay-stereo-widening-offline-browser",
+    "title": "Audio Haas Micro-Delay Stereo Widening Offline in Browser | ClipSafe",
+    "description": "Widen mono guitars, synths, and backing vocals with psychoacoustic Haas precedence micro-delay (1–35 ms) and mono-safe high-pass damping locally in your browser—zero uploads.",
+    "h1": "Audio Haas Micro-Delay Stereo Widening Offline in Your Browser",
+    "subtitle": "Create instant psychoacoustic stereo width without audible echo using Tight Haas Widen inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Mono Guitars, Backing Vocals, Synth Leads, Percussion, or Video Dialogue (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Wide Stereo Audio Using Psychoacoustic Haas Precedence Delay With Mono-Safe Low-End (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-audio-speed-tempo-pitch-preserved-offline-browser",
+    "routeType": "guides",
+    "slug": "video-audio-speed-tempo-pitch-preserved-offline-browser",
+    "title": "Change Audio Speed & Tempo (0.25×–4×) Without Changing Pitch Offline | ClipSafe",
+    "description": "Speed up podcasts and lectures or slow down music (0.25× to 4×) without shifting vocal pitch using chained FFmpeg atempo filters, 4 studio presets, and live duration telemetry—100% offline.",
+    "h1": "Change Audio Speed & Tempo Without Shifting Pitch Offline in Your Browser",
+    "subtitle": "Pick 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double with live output-duration telemetry in /app/audio-speed—100% offline with zero uploads.",
+    "sourceFormat": "Podcasts, Recorded Lectures, Voice Memos, Music Practice Tracks, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Time-Stretched Audio/Video (0.25×–4×) With Original Pitch Preserved & Stream-Copied Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-audio-sync-delay-lip-sync-drift-offline-browser",
+    "routeType": "guides",
+    "slug": "video-audio-sync-delay-lip-sync-drift-offline-browser",
+    "title": "Fix Video Audio Lip-Sync Delay & Bluetooth Drift Offline in Browser | ClipSafe",
+    "description": "Shift video audio forward or backward (-2000 ms to +2000 ms) with 4 studio presets and live offset telemetry to fix Bluetooth mic delay and lip-sync drift locally—zero uploads.",
+    "h1": "Fix Video Audio Lip-Sync Delay & Bluetooth Drift Offline in Your Browser",
+    "subtitle": "Nudge audio earlier or later with Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms) in /app/audio-delay—100% offline.",
+    "sourceFormat": "Screen Recordings, Bluetooth Mic Videos, Webcam Interviews, Gameplay Captures, or Camera Clips (MP4, MOV, WebM)",
+    "targetFormat": "Lip-Synced Video With Exact Millisecond Audio Alignment & Lossless Video Stream Copy (100% Offline, Zero Uploads)"
   }
 ]

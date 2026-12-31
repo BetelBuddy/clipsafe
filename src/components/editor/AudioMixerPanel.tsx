@@ -249,6 +249,15 @@ import {
   type AudioMidSideMatrixConfig,
   type AudioMidSideMatrixPresetId,
 } from '@/lib/audioMidSideMatrixEngine';
+import {
+  AUDIO_CHORUS_DOUBLER_PRESETS,
+  createBypassAudioChorusDoublerConfig,
+  getAudioChorusDoublerPresetById,
+  normalizeAudioChorusDoublerConfig,
+  summarizeAudioChorusDoublerConfig,
+  type AudioChorusDoublerConfig,
+  type AudioChorusDoublerPresetId,
+} from '@/lib/audioChorusDoublerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -327,6 +336,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioMidSideMatrixConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Dynamic Chorus, Ensemble Doubler & Haas Micro-Delay config updates. */
+  onAudioChorusDoublerChange?: (
+    config: Readonly<AudioChorusDoublerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -352,6 +366,7 @@ export function AudioMixerPanel({
   onAudioDialogueDuckingChange,
   onAudioVoiceClarityExciterChange,
   onAudioMidSideMatrixChange,
+  onAudioChorusDoublerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1445,6 +1460,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioMidSideMatrixConfig = () => {
     commitAudioMidSideMatrixConfig(createBypassAudioMidSideMatrixConfig(), null);
+  };
+
+  const [audioChorusDoublerExpanded, setAudioChorusDoublerExpanded] = useState<boolean>(true);
+  const [audioChorusDoublerPresetId, setAudioChorusDoublerPresetId] =
+    useState<AudioChorusDoublerPresetId | null>(null);
+  const [audioChorusDoublerConfig, setAudioChorusDoublerConfig] = useState<
+    Readonly<AudioChorusDoublerConfig>
+  >(() => createBypassAudioChorusDoublerConfig());
+
+  const audioChorusDoublerSummary = useMemo(
+    () => summarizeAudioChorusDoublerConfig(audioChorusDoublerConfig),
+    [audioChorusDoublerConfig],
+  );
+
+  const commitAudioChorusDoublerConfig = (
+    nextConfig: Partial<AudioChorusDoublerConfig>,
+    nextPresetId: AudioChorusDoublerPresetId | null,
+  ) => {
+    const normalized = normalizeAudioChorusDoublerConfig(nextConfig);
+    setAudioChorusDoublerPresetId(nextPresetId);
+    setAudioChorusDoublerConfig(normalized);
+    onAudioChorusDoublerChange?.(normalized, summarizeAudioChorusDoublerConfig(normalized));
+  };
+
+  const handleSelectAudioChorusDoublerPreset = (presetId: AudioChorusDoublerPresetId) => {
+    const preset = getAudioChorusDoublerPresetById(presetId);
+    commitAudioChorusDoublerConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioChorusDoublerConfig = (patch: Partial<AudioChorusDoublerConfig>) => {
+    const nextWetMix =
+      patch.wetMix !== undefined
+        ? patch.wetMix
+        : audioChorusDoublerConfig.wetMix <= 0
+          ? 0.35
+          : audioChorusDoublerConfig.wetMix;
+    commitAudioChorusDoublerConfig(
+      {
+        ...audioChorusDoublerConfig,
+        ...patch,
+        enabled: nextWetMix > 0,
+        wetMix: nextWetMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioChorusDoublerConfig = () => {
+    commitAudioChorusDoublerConfig(createBypassAudioChorusDoublerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -6159,6 +6223,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioMidSideMatrixSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 81: Audio Dynamic Chorus, Ensemble Doubler & Haas Micro-Delay Engine */}
+      <VStack
+        data-testid="audio-chorus-doubler-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-chorus-doubler-toggle"
+            aria-expanded={audioChorusDoublerExpanded}
+            onClick={() => setAudioChorusDoublerExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioChorusDoublerExpanded ? '▾' : '▸'} Dynamic Chorus, Doubler &amp; Haas Delay
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-chorus-doubler-reset"
+            onClick={handleResetAudioChorusDoublerConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioChorusDoublerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Dynamic Chorus & Doubler presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_CHORUS_DOUBLER_PRESETS.map((preset) => {
+                const active = audioChorusDoublerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-chorus-doubler-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioChorusDoublerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Rate (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioChorusDoublerConfig.rateHz.toFixed(2)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chorus LFO Rate (Hz)"
+                  data-testid="audio-chorus-doubler-rate-slider"
+                  min={0.05}
+                  max={6}
+                  step={0.05}
+                  value={audioChorusDoublerConfig.rateHz}
+                  onChange={(e) =>
+                    handleUpdateAudioChorusDoublerConfig({
+                      rateHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Depth (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioChorusDoublerConfig.depthMs.toFixed(1)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chorus Modulation Depth (ms)"
+                  data-testid="audio-chorus-doubler-depth-slider"
+                  min={0}
+                  max={12}
+                  step={0.1}
+                  value={audioChorusDoublerConfig.depthMs}
+                  onChange={(e) =>
+                    handleUpdateAudioChorusDoublerConfig({
+                      depthMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Base Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioChorusDoublerConfig.baseDelayMs)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chorus Base Delay (ms)"
+                  data-testid="audio-chorus-doubler-delay-slider"
+                  min={1}
+                  max={40}
+                  step={1}
+                  value={Math.round(audioChorusDoublerConfig.baseDelayMs)}
+                  onChange={(e) =>
+                    handleUpdateAudioChorusDoublerConfig({
+                      baseDelayMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioChorusDoublerConfig.wetMix * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Chorus Wet Mix (%)"
+                  data-testid="audio-chorus-doubler-wet-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioChorusDoublerConfig.wetMix * 100)}
+                  onChange={(e) =>
+                    handleUpdateAudioChorusDoublerConfig({
+                      wetMix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-chorus-doubler-status"
+              className="text-3xs font-mono"
+            >
+              {audioChorusDoublerSummary}
             </Text>
           </VStack>
         )}
