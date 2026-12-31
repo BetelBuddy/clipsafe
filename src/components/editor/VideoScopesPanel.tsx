@@ -285,6 +285,15 @@ import {
   type VideoFalseColorZebraConfig,
   type VideoFalseColorZebraPresetId,
 } from '@/lib/videoFalseColorZebraEngine';
+import {
+  VIDEO_COLOR_WHEELS_PIVOT_PRESETS,
+  createBypassVideoColorWheelsPivotConfig,
+  getVideoColorWheelsPivotPresetById,
+  normalizeVideoColorWheelsPivotConfig,
+  summarizeVideoColorWheelsPivotConfig,
+  type VideoColorWheelsPivotConfig,
+  type VideoColorWheelsPivotPresetId,
+} from '@/lib/videoColorWheelsPivotEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -389,6 +398,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video False-Color IRE Exposure, Focus Peaking & Zebra Clipping settings change. */
   onVideoFalseColorZebraChange?: (
     config: VideoFalseColorZebraConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video 3-Way Lift/Gamma/Gain Color Wheels & Contrast Pivot settings change. */
+  onVideoColorWheelsPivotChange?: (
+    config: VideoColorWheelsPivotConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -512,6 +526,7 @@ export function VideoScopesPanel({
   onVideoHdrToneMapChange,
   onVideoSelectiveHslChange,
   onVideoFalseColorZebraChange,
+  onVideoColorWheelsPivotChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -664,6 +679,11 @@ export function VideoScopesPanel({
     useState<VideoFalseColorZebraPresetId | null>(null);
   const [videoFalseColorZebraConfig, setVideoFalseColorZebraConfig] =
     useState<VideoFalseColorZebraConfig>(() => createBypassVideoFalseColorZebraConfig());
+  const [videoColorWheelsPivotExpanded, setVideoColorWheelsPivotExpanded] = useState(true);
+  const [activeVideoColorWheelsPivotPresetId, setActiveVideoColorWheelsPivotPresetId] =
+    useState<VideoColorWheelsPivotPresetId | null>(null);
+  const [videoColorWheelsPivotConfig, setVideoColorWheelsPivotConfig] =
+    useState<VideoColorWheelsPivotConfig>(() => createBypassVideoColorWheelsPivotConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -811,6 +831,10 @@ export function VideoScopesPanel({
   const videoFalseColorZebraSummary = useMemo(
     () => summarizeVideoFalseColorZebraConfig(videoFalseColorZebraConfig, videoFalseColorZebraZones),
     [videoFalseColorZebraConfig, videoFalseColorZebraZones],
+  );
+  const videoColorWheelsPivotSummary = useMemo(
+    () => summarizeVideoColorWheelsPivotConfig(videoColorWheelsPivotConfig),
+    [videoColorWheelsPivotConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1405,6 +1429,30 @@ export function VideoScopesPanel({
 
   const handleResetVideoFalseColorZebra = () => {
     commitVideoFalseColorZebraConfig(createBypassVideoFalseColorZebraConfig(), null);
+  };
+
+  const commitVideoColorWheelsPivotConfig = (
+    nextConfig: Partial<VideoColorWheelsPivotConfig>,
+    presetId: VideoColorWheelsPivotPresetId | null,
+  ) => {
+    const normalized = normalizeVideoColorWheelsPivotConfig(nextConfig);
+    setVideoColorWheelsPivotConfig(normalized);
+    setActiveVideoColorWheelsPivotPresetId(presetId);
+    onVideoColorWheelsPivotChange?.(
+      normalized,
+      summarizeVideoColorWheelsPivotConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoColorWheelsPivotPreset = (
+    presetId: VideoColorWheelsPivotPresetId,
+  ) => {
+    const preset = getVideoColorWheelsPivotPresetById(presetId);
+    commitVideoColorWheelsPivotConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoColorWheelsPivot = () => {
+    commitVideoColorWheelsPivotConfig(createBypassVideoColorWheelsPivotConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -7467,6 +7515,217 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoFalseColorZebraSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack
+        data-testid="video-color-wheels-pivot-panel"
+        gap={1.5}
+        className="w-full"
+      >
+        <HStack align="center" justify="between" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-color-wheels-pivot-toggle"
+            aria-expanded={videoColorWheelsPivotExpanded}
+            onClick={() => setVideoColorWheelsPivotExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoColorWheelsPivotExpanded ? '▾' : '▸'} 3-Way Color Wheels &amp; Contrast Pivot
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-color-wheels-pivot-reset"
+            aria-label="Bypass 3-Way Color Wheels & Contrast Pivot"
+            onClick={handleResetVideoColorWheelsPivot}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoColorWheelsPivotExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="3-Way Color Wheels & Contrast Pivot presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_COLOR_WHEELS_PIVOT_PRESETS.map((preset) => {
+                const active = activeVideoColorWheelsPivotPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-color-wheels-pivot-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoColorWheelsPivotPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Contrast (×)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoColorWheelsPivotConfig.contrast.toFixed(2)}×
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Contrast (×)"
+                    data-testid="video-color-wheels-pivot-contrast-slider"
+                    min={0.5}
+                    max={2.0}
+                    step={0.02}
+                    value={videoColorWheelsPivotConfig.contrast}
+                    onChange={(e) => {
+                      const nextContrast = Number(e.target.value);
+                      commitVideoColorWheelsPivotConfig(
+                        {
+                          ...videoColorWheelsPivotConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoColorWheelsPivotConfig.mix),
+                          contrast: nextContrast,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Pivot
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoColorWheelsPivotConfig.pivot.toFixed(2)}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Pivot"
+                    data-testid="video-color-wheels-pivot-point-slider"
+                    min={0.15}
+                    max={0.85}
+                    step={0.01}
+                    value={videoColorWheelsPivotConfig.pivot}
+                    onChange={(e) => {
+                      const nextPivot = Number(e.target.value);
+                      commitVideoColorWheelsPivotConfig(
+                        {
+                          ...videoColorWheelsPivotConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoColorWheelsPivotConfig.mix),
+                          pivot: nextPivot,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Saturation (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoColorWheelsPivotConfig.saturation * 100)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Saturation (%)"
+                    data-testid="video-color-wheels-pivot-saturation-slider"
+                    min={0}
+                    max={2.0}
+                    step={0.02}
+                    value={videoColorWheelsPivotConfig.saturation}
+                    onChange={(e) => {
+                      const nextSat = Number(e.target.value);
+                      commitVideoColorWheelsPivotConfig(
+                        {
+                          ...videoColorWheelsPivotConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoColorWheelsPivotConfig.mix),
+                          saturation: nextSat,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Mix (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoColorWheelsPivotConfig.mix)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Mix (%)"
+                    data-testid="video-color-wheels-pivot-mix-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoColorWheelsPivotConfig.mix}
+                    onChange={(e) => {
+                      const nextMix = Number(e.target.value);
+                      commitVideoColorWheelsPivotConfig(
+                        {
+                          ...videoColorWheelsPivotConfig,
+                          enabled: nextMix > 0,
+                          mix: nextMix,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-color-wheels-pivot-status"
+              className="text-3xs font-mono"
+            >
+              {videoColorWheelsPivotSummary}
             </Text>
           </VStack>
         )}

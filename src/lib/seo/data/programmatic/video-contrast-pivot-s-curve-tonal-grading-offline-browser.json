@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-contrast-pivot-s-curve-tonal-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-contrast-pivot-s-curve-tonal-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Contrast Pivot Engine in Editor",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch Standalone Tone Curves Tool",
+  "title": "Video Contrast Pivot & Filmic S-Curve Tonal Grading Offline | ClipSafe",
+  "description": "Dial cinematic video contrast around a custom 0.15–0.85 luminance pivot with soft-knee S-curve roll-off and Rec.709 saturation locally in your browser—zero uploads.",
+  "h1": "Video Contrast Pivot & Filmic S-Curve Tonal Grading Offline",
+  "subtitle": "Shape dynamic range around an adjustable tonal pivot (0.15–0.85) without crushing shadows or clipping highlights inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your clip locally, open Video Scopes, and expand 3-Way Color Wheels & Contrast Pivot. Set Contrast (0.50×–2.00×) and move the Pivot point (0.15–0.85) to anchor exposure right where your subject sits—preserving shadow toe and highlight shoulder roll-off—100% offline with zero uploads.",
+  "sourceFormat": "Flat Log, Rec.709 Interviews, Commercial Product Shots, or Moody Narrative Clips (MP4, MOV, WebM)",
+  "targetFormat": "Balanced Filmic S-Curve Video With Controlled Shadow Toe & Highlight Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Adjustable Contrast Pivot (0.15–0.85) vs. Fixed 50% Contrast",
+      "from": "Standard contrast sliders that crush dark scenes or blow out bright scenes around a rigid midpoint",
+      "to": "Precision pivot anchoring (0.36 for moody low-key scenes, 0.44–0.50 for cinema/commercial) so exposure stays locked while contrast expands"
+    },
+    {
+      "aspect": "Filmic S-Curve Roll-Off vs. Harsh Linear Clipping",
+      "from": "Hard linear contrast that clips specular highlights and flattens shadow texture",
+      "to": "Cinematic Pivot mode with smooth power S-curve compression across shadow toe and highlight shoulder"
+    },
+    {
+      "aspect": "100% Client-Side Real-Time Preview & Export",
+      "from": "Cloud grading suites requiring account sign-up and slow upload queues",
+      "to": "Instant offline RGBA tonal grading with live Contrast/Pivot/Saturation/Mix telemetry and deterministic FFmpeg export"
+    }
+  ],
+  "pitfalls": [
+    "Lower the Pivot toward 0.35–0.40 on dark or moody shots to keep midtones rich while letting highlights breathe.",
+    "Raise the Pivot toward 0.48–0.55 on bright commercial or daylight shots to add punch without darkening faces.",
+    "Pair Contrast increases with modest Saturation tuning (0.90–1.15×) so skin tones never oversaturate as midtone slope steepens.",
+    "Need quick single-file film tone curve presets? Launch ClipSafe's standalone Tone Curves tool (/app/curves)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your MP4, MOV, or WebM footage from local disk—zero files are ever uploaded."
+    },
+    {
+      "name": "Expand 3-Way Color Wheels & Contrast Pivot in Video Scopes",
+      "text": "Open the Video Scopes panel and expand the 3-Way Color Wheels & Contrast Pivot section."
+    },
+    {
+      "name": "Select Crisp Commercial Pivot or Dial Contrast & Pivot",
+      "text": "Start from Crisp Commercial Pivot or Hollywood Teal & Orange, then slide Contrast (×) and Pivot (0.15–0.85) while watching the Waveform scope."
+    },
+    {
+      "name": "Blend Mix & Export Offline",
+      "text": "Fine-tune Saturation (%) and Dry/Wet Mix (%), verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does the Pivot slider do when adjusting video contrast?",
+      "answer": "Pivot sets the exact luminance level (0.15–0.85) that stays anchored while contrast expands or compresses tones above and below it—preventing unwanted brightening or darkening of your subject."
+    },
+    {
+      "question": "What is a good default Contrast Pivot for cinema footage?",
+      "answer": "A pivot around 0.435–0.45 matches 18% middle gray in Rec.709/cinema workflows, while 0.36 suits moody low-key scenes and 0.48–0.50 suits bright commercial footage."
+    },
+    {
+      "question": "Does adjusting Contrast & Pivot preserve alpha transparency?",
+      "answer": "Yes. ClipSafe's RGBA color wheels & pivot engine preserves the alpha channel verbatim on every pixel."
+    },
+    {
+      "question": "Can I use Contrast Pivot completely offline without an account?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with no accounts, no uploads, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/app/auto-levels",
+    "/guides/video-color-wheels-lift-gamma-gain-grading-offline-browser"
+  ]
+}

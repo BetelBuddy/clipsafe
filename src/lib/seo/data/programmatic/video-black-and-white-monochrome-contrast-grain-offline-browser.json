@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-black-and-white-monochrome-contrast-grain-offline-browser",
+  "routeType": "guides",
+  "slug": "video-black-and-white-monochrome-contrast-grain-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/bw",
+  "ctaLabel": "Open Black & White Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Grade Monochrome in Studio Editor",
+  "title": "Black & White Video Monochrome, Noir Contrast & Silver Halide Grain | ClipSafe",
+  "description": "Convert video to crisp black and white with 4 studio monochrome presets (Clean Classic, Noir High Contrast, Silver Halide, Soft Documentary), live telemetry, and local FFmpeg export.",
+  "h1": "Black & White Video Monochrome, Noir Contrast & Silver Halide Grain",
+  "subtitle": "Turn color footage into timeless noir, silver-halide, or documentary monochrome with ClipSafe's /app/bw tool—100% offline in your browser.",
+  "directAnswer": "Open ClipSafe's Black & White tool (/app/bw), load your video locally, and pick one of 4 studio presets—Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary. Fine-tune Contrast (0.50×–2.20×), Brightness (-0.30 to +0.30), Monochrome Grain, and CRF quality with real-time live status telemetry, then export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Color MP4, MOV, WebM, or MKV Video Footage",
+  "targetFormat": "Crisp Monochrome Black & White Video With Custom Contrast & Film Grain (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Curated Monochrome Presets vs. Flat Grayscale Desaturation",
+      "from": "Dull gray video with flat midtones from simple saturation=0 conversion",
+      "to": "Studio-tuned Clean Classic, Noir High Contrast (1.55×), Silver Halide (grain 18), and Soft Documentary presets"
+    },
+    {
+      "aspect": "Live Telemetry & Instant CSS Preview",
+      "from": "Guessing contrast and brightness levels until after a slow cloud render finishes",
+      "to": "Real-time monochrome preview plus live status telemetry showing profile, contrast, brightness, grain, and CRF"
+    },
+    {
+      "aspect": "100% Private In-Browser FFmpeg Export",
+      "from": "Uploading personal or client videos to third-party web converters with watermarks",
+      "to": "Zero-upload FFmpeg.wasm processing directly on your device with selectable MP4/WebM output and CRF quality"
+    }
+  ],
+  "pitfalls": [
+    "Boost Contrast to 1.30×–1.55× when converting flat smartphone clips so black-and-white shadows feel rich instead of muddy gray.",
+    "Add subtle Monochrome Grain (6–18) with Silver Halide or Noir presets to hide 8-bit banding in smooth skies and gradients.",
+    "Keep Brightness adjustments gentle (-0.06 to +0.06) so highlights retain clean skin and fabric detail.",
+    "Want multi-track editing with 3-way Lift/Gamma/Gain color wheels and scopes? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Black & White Tool & Drop Your Video",
+      "text": "Navigate to /app/bw and select your MP4, MOV, WebM, or MKV clip from local storage."
+    },
+    {
+      "name": "Choose a Monochrome Preset",
+      "text": "Click Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary for an instant studio look."
+    },
+    {
+      "name": "Dial Contrast, Brightness & Monochrome Grain",
+      "text": "Fine-tune the sliders while checking the real-time video preview and live status telemetry readout."
+    },
+    {
+      "name": "Export Privately in Your Browser",
+      "text": "Choose your CRF quality and output format, then render locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which preset gives the strongest film noir look?",
+      "answer": "Noir High Contrast sets Contrast to 1.55×, Brightness to -0.04, and Monochrome Grain to 12 for dramatic shadows and crisp highlights."
+    },
+    {
+      "question": "Does adding monochrome grain help prevent video banding?",
+      "answer": "Yes. Subtle temporal film grain (6–18) dithers 8-bit luminance gradients in skies and dark walls, reducing compression banding."
+    },
+    {
+      "question": "Can I preview the black-and-white grade before exporting?",
+      "answer": "Yes. ClipSafe renders a real-time browser preview and updates live status telemetry as you switch presets or move sliders."
+    },
+    {
+      "question": "Does ClipSafe upload my footage or add watermarks?",
+      "answer": "Never. All monochrome processing runs 100% locally in your browser via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/bw",
+    "/editor",
+    "/app/invert",
+    "/app/film-grain"
+  ]
+}

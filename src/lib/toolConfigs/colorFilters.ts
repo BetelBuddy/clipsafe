@@ -165,6 +165,25 @@ const THERMAL_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['high', 'High Contrast'],
 ]);
 
+const BLACK_WHITE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['noir', 'Noir High Contrast'],
+  ['silver', 'Silver Halide'],
+  ['documentary', 'Soft Documentary'],
+  ['classic', 'Clean Classic'],
+]);
+
+const INVERT_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all', 'Full Color Negative'],
+  ['gray', 'Grayscale Negative'],
+]);
+
+const INVERT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['xray', 'X-Ray Monochrome'],
+  ['high-contrast', 'High-Contrast Negative'],
+  ['soft', 'Soft Film Negative'],
+  ['classic', 'Classic Negative'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -499,27 +518,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Clean Classic', values: { contrast: 1.1, brightness: 0, grain: 0 } },
       { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
       { label: 'Silver Halide', values: { contrast: 1.3, brightness: 0.02, grain: 18 } },
       { label: 'Soft Documentary', values: { contrast: 0.95, brightness: 0.04, grain: 6 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
       const brightness = clampNum(p.brightness, 0, -0.3, 0.3, 2);
       const grain = Math.round(clampNum(p.grain, 0, 0, 30, 0));
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const sign = brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2);
-      const profile =
+      const profileKey =
         contrast >= 1.45
-          ? 'Noir High Contrast'
+          ? 'noir'
           : grain >= 14
-            ? 'Silver Halide'
+            ? 'silver'
             : contrast <= 1.0
-              ? 'Soft Documentary'
-              : 'Clean Classic';
+              ? 'documentary'
+              : 'classic';
+      const profile = BLACK_WHITE_PROFILE_LABELS.get(profileKey) ?? 'Clean Classic';
       const grainLabel = grain > 0 ? `Grain: ${grain}` : 'Grain: Off';
-      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel}`;
+      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel} · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `grayscale(1) contrast(${clampNum(p.contrast, 1.15, 0.5, 2.2, 2)}) brightness(${(1 + clampNum(p.brightness, 0, -0.3, 0.3, 2)).toFixed(2)})`,
@@ -815,25 +836,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Classic Negative', values: { mode: 'all', contrast: 1.0 } },
       { label: 'High-Contrast Negative', values: { mode: 'all', contrast: 1.4 } },
       { label: 'X-Ray Monochrome', values: { mode: 'gray', contrast: 1.25 } },
       { label: 'Soft Film Negative', values: { mode: 'all', contrast: 0.85 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');
       const contrast = clampNum(p.contrast, 1.0, 0.6, 1.8, 2);
-      const modeLabel = mode === 'gray' ? 'Grayscale Negative' : 'Full Color Negative';
-      const profile =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = INVERT_MODE_LABELS.get(mode) ?? 'Full Color Negative';
+      const profileKey =
         mode === 'gray'
-          ? 'X-Ray Monochrome'
+          ? 'xray'
           : contrast >= 1.3
-            ? 'High-Contrast Negative'
+            ? 'high-contrast'
             : contrast <= 0.9
-              ? 'Soft Film Negative'
-              : 'Classic Negative';
-      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}×`;
+              ? 'soft'
+              : 'classic';
+      const profile = INVERT_PROFILE_LABELS.get(profileKey) ?? 'Classic Negative';
+      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}× · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `${p.mode === 'gray' ? 'grayscale(1) ' : ''}invert(1) contrast(${clampNum(p.contrast, 1.0, 0.6, 1.8, 2)})`,

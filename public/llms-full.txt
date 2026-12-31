@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 660 static SEO/AEO routes (203 tools across 15 categories + 448 local workflow guides)
+Prerendered Coverage: 664 static SEO/AEO routes (203 tools across 15 categories + 452 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1926,6 +1926,22 @@ Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), drop your video or 
 ### Fix Video Audio Lip-Sync Delay & Bluetooth Drift Offline in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-audio-sync-delay-lip-sync-drift-offline-browser
 Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), drop your out-of-sync video locally, and select a studio preset (Bluetooth Sync -200 ms, Subtle Advance -100 ms, Slight Delay +100 ms, or Heavy Drift +300 ms) or dial in an exact offset from -2000 ms to +2000 ms. ClipSafe uses all-channel FFmpeg adelay for positive delays and atrim+asetpts for negative advances while copying your video stream untouched—100% offline with zero uploads.
+
+### Video 3-Way Lift/Gamma/Gain Color Wheels Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-color-wheels-lift-gamma-gain-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand 3-Way Color Wheels & Contrast Pivot. Choose a studio preset such as Hollywood Teal & Orange, Warm Golden Midtones, Crisp Commercial Pivot, or Moody Cool Shadows—or dial Contrast, Pivot, Saturation, and Dry/Wet Mix—with instant bit-identical Bypass and zero server uploads.
+
+### Video Contrast Pivot & Filmic S-Curve Tonal Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-contrast-pivot-s-curve-tonal-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your clip locally, open Video Scopes, and expand 3-Way Color Wheels & Contrast Pivot. Set Contrast (0.50×–2.00×) and move the Pivot point (0.15–0.85) to anchor exposure right where your subject sits—preserving shadow toe and highlight shoulder roll-off—100% offline with zero uploads.
+
+### Black & White Video Monochrome, Noir Contrast & Silver Halide Grain
+URL: https://clipsafe-edit.vercel.app/guides/video-black-and-white-monochrome-contrast-grain-offline-browser
+Open ClipSafe's Black & White tool (/app/bw), load your video locally, and pick one of 4 studio presets—Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary. Fine-tune Contrast (0.50×–2.20×), Brightness (-0.30 to +0.30), Monochrome Grain, and CRF quality with real-time live status telemetry, then export locally via FFmpeg.wasm with zero uploads.
+
+### Invert Video Colors, Film Negative & X-Ray Monochrome Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-invert-negative-xray-monochrome-filter-offline-browser
+Open ClipSafe's Invert / Negative tool (/app/invert), load your video locally, and select one of 4 studio presets—Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative. Adjust Invert Mode (Full Color Negative or Grayscale Negative), Contrast (0.60×–1.80×), and CRF quality with real-time preview and live telemetry, then export privately via FFmpeg.wasm.
 
 ## Complete Tool Catalog (203 Tools)
 

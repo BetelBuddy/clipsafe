@@ -4926,5 +4926,49 @@
     "subtitle": "Nudge audio earlier or later with Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms) in /app/audio-delay—100% offline.",
     "sourceFormat": "Screen Recordings, Bluetooth Mic Videos, Webcam Interviews, Gameplay Captures, or Camera Clips (MP4, MOV, WebM)",
     "targetFormat": "Lip-Synced Video With Exact Millisecond Audio Alignment & Lossless Video Stream Copy (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-color-wheels-lift-gamma-gain-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-color-wheels-lift-gamma-gain-grading-offline-browser",
+    "title": "Video 3-Way Lift/Gamma/Gain Color Wheels Grading Offline | ClipSafe",
+    "description": "Grade shadows (Lift), midtones (Gamma), and highlights (Gain) independently with Hollywood Teal & Orange and Warm Golden Midtones presets locally in your browser—zero uploads.",
+    "h1": "Video 3-Way Lift/Gamma/Gain Color Wheels Grading Offline",
+    "subtitle": "Balance shadows, midtones, and highlights with primary and zone-isolated log color wheels inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Rec.709, Log, DSLR, Mirrorless, Drone, or Smartphone Video (MP4, MOV, WebM)",
+    "targetFormat": "Cinema-Graded 3-Way Lift/Gamma/Gain Balanced Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-contrast-pivot-s-curve-tonal-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-contrast-pivot-s-curve-tonal-grading-offline-browser",
+    "title": "Video Contrast Pivot & Filmic S-Curve Tonal Grading Offline | ClipSafe",
+    "description": "Dial cinematic video contrast around a custom 0.15–0.85 luminance pivot with soft-knee S-curve roll-off and Rec.709 saturation locally in your browser—zero uploads.",
+    "h1": "Video Contrast Pivot & Filmic S-Curve Tonal Grading Offline",
+    "subtitle": "Shape dynamic range around an adjustable tonal pivot (0.15–0.85) without crushing shadows or clipping highlights inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Flat Log, Rec.709 Interviews, Commercial Product Shots, or Moody Narrative Clips (MP4, MOV, WebM)",
+    "targetFormat": "Balanced Filmic S-Curve Video With Controlled Shadow Toe & Highlight Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-black-and-white-monochrome-contrast-grain-offline-browser",
+    "routeType": "guides",
+    "slug": "video-black-and-white-monochrome-contrast-grain-offline-browser",
+    "title": "Black & White Video Monochrome, Noir Contrast & Silver Halide Grain | ClipSafe",
+    "description": "Convert video to crisp black and white with 4 studio monochrome presets (Clean Classic, Noir High Contrast, Silver Halide, Soft Documentary), live telemetry, and local FFmpeg export.",
+    "h1": "Black & White Video Monochrome, Noir Contrast & Silver Halide Grain",
+    "subtitle": "Turn color footage into timeless noir, silver-halide, or documentary monochrome with ClipSafe's /app/bw tool—100% offline in your browser.",
+    "sourceFormat": "Color MP4, MOV, WebM, or MKV Video Footage",
+    "targetFormat": "Crisp Monochrome Black & White Video With Custom Contrast & Film Grain (100% Offline)"
+  },
+  {
+    "path": "/guides/video-invert-negative-xray-monochrome-filter-offline-browser",
+    "routeType": "guides",
+    "slug": "video-invert-negative-xray-monochrome-filter-offline-browser",
+    "title": "Invert Video Colors, Film Negative & X-Ray Monochrome Offline | ClipSafe",
+    "description": "Invert RGB color channels or create X-Ray grayscale film-negative video with 4 studio presets, contrast control, live telemetry, and offline FFmpeg export—zero uploads.",
+    "h1": "Invert Video Colors, Film Negative & X-Ray Monochrome Offline",
+    "subtitle": "Create classic color film negatives, high-contrast inversions, or X-Ray monochrome looks with ClipSafe's /app/invert tool—100% locally in your browser.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video Footage",
+    "targetFormat": "Inverted Full-Color Film Negative or X-Ray Grayscale Negative Video (100% Offline)"
   }
 ]
