@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vocal-breath-mouth-click-de-crackle-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocal-breath-mouth-click-de-crackle-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Vocal Breath & De-Click Guard in Editor",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Launch Standalone Vocal De-Esser Tool",
+  "title": "Vocal Breath Gate & Mouth Click De-Crackle Reducer Offline in Browser | ClipSafe",
+  "description": "Reduce loud vocal breaths, lip smacks, and mouth clicks in podcasts, audiobooks, and tutorials with an adaptive median impulse guard locally in your browser—zero uploads.",
+  "h1": "Vocal Breath Gate & Mouth Click De-Crackle Reducer Offline in Your Browser",
+  "subtitle": "Suppress sharp mouth clicks, lip smacks, and heavy inhales between sentences without dulling vocal clarity inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your narration or interview clip locally, open the Audio Mixer, and expand Dynamic Gate, Expander & De-Click. Click Mouth Click & De-Crackle or Podcast Breath Control, then tune De-Click (%), Threshold (dB), Ratio (:1), and Range (dB) to suppress isolated impulse clicks and tame between-phrase breaths with a Float32-safe <= 0.99 soft ceiling—100% offline.",
+  "sourceFormat": "Close-Mic Podcasts, Audiobooks, Voiceovers, Tutorials, or Dialogue Tracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean, Click-Free Spoken Audio With Controlled Breaths & Crisp Consonants (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Adaptive Median Impulse De-Click Guard vs. Broad High-Cut EQ",
+      "from": "Rolling off treble across the entire recording, which makes speech sound muffled while leaving sharp clicks audible",
+      "to": "Sample-level median/neighbor impulse spike detection that targets isolated mouth clicks and crackles while leaving harmonic speech brightness intact"
+    },
+    {
+      "aspect": "Vocal Breath Gate vs. Manual Waveform Silence Editing",
+      "from": "Manually cutting and fading dozens of breath inhales on the timeline for every five minutes of dialogue",
+      "to": "Automatic breath-level gating with 4 dB hysteresis, 45 ms hold, and natural -22 dB range attenuation in one click"
+    },
+    {
+      "aspect": "100% Private Local Browser Audio Repair",
+      "from": "Sending confidential client voiceovers or unedited podcast recordings to cloud AI audio repair subscriptions",
+      "to": "Zero-dependency browser Float32 DSP and FFmpeg adeclick/agate export running completely offline on your machine"
+    }
+  ],
+  "pitfalls": [
+    "Start with De-Click at 35% (Podcast Breath Control) for general narration and push to 80%–85% (Mouth Click & De-Crackle) for close-mic dry-mouth recordings.",
+    "Avoid pushing Threshold above -26 dB on quiet speakers, or soft whispered consonants could trigger breath gating.",
+    "Pair De-Click with ClipSafe's standalone Vocal De-Esser (/app/de-esser) if harsh 6–8 kHz sibilance remains after removing mouth clicks.",
+    "Always toggle Bypass on a spoken phrase to confirm natural vocal air and consonant transients remain untouched."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Narration or Podcast Clip in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and drop your local video or audio recording—no upload required."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Dynamic Gate, Expander & De-Click",
+      "text": "Locate the Dynamic Gate, Expander & De-Click panel inside the lazy Audio Mixer workspace."
+    },
+    {
+      "name": "Select Mouth Click & De-Crackle or Podcast Breath Control",
+      "text": "Click Mouth Click & De-Crackle for targeted impulse repair or Podcast Breath Control for combined breath attenuation and light de-clicking."
+    },
+    {
+      "name": "Adjust De-Click (%) & Breath Gate Threshold",
+      "text": "Dial De-Click (%) and Threshold (dB) to taste, A/B test with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's De-Click Transient Guard remove mouth clicks without dulling speech?",
+      "answer": "It compares each sample against its local 3-sample median and adaptive RMS envelope to detect isolated sharp impulse spikes, blending only flagged click samples toward neighbor interpolation."
+    },
+    {
+      "question": "Will the Vocal Breath Gate cut off natural breath pauses completely?",
+      "answer": "No. The Podcast Breath Control preset uses a -22 dB maximum range and 45 ms hold so loud inhales are softened into the background without sounding like abrupt digital silence."
+    },
+    {
+      "question": "Are my voiceover recordings uploaded to any external server?",
+      "answer": "Never. All de-click, breath gating, and FFmpeg exports run 100% inside your browser."
+    },
+    {
+      "question": "Can I also reduce harsh 'S' sibilance after removing mouth clicks?",
+      "answer": "Yes. Use the De-Esser & Plosive Guard inside /editor or ClipSafe's standalone Vocal De-Esser tool at /app/de-esser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/noise-gate",
+    "/app/compressor"
+  ]
+}

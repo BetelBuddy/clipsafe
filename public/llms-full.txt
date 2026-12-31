@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 664 static SEO/AEO routes (203 tools across 15 categories + 452 local workflow guides)
+Prerendered Coverage: 668 static SEO/AEO routes (203 tools across 15 categories + 456 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1942,6 +1942,22 @@ Open ClipSafe's Black & White tool (/app/bw), load your video locally, and pick 
 ### Invert Video Colors, Film Negative & X-Ray Monochrome Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-invert-negative-xray-monochrome-filter-offline-browser
 Open ClipSafe's Invert / Negative tool (/app/invert), load your video locally, and select one of 4 studio presets—Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative. Adjust Invert Mode (Full Color Negative or Grayscale Negative), Contrast (0.60×–1.80×), and CRF quality with real-time preview and live telemetry, then export privately via FFmpeg.wasm.
+
+### Audio Dynamic Sidechain Gate & Downward Expander Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-dynamic-sidechain-gate-downward-expander-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Dynamic Gate, Expander & De-Click. Choose Podcast Breath Control, Voiceover Room Expander, Broadcast Hard Gate, or Mouth Click & De-Crackle, then dial Threshold (dB), Ratio (:1), Range (dB), and De-Click (%) with sidechain high-pass detection, hysteresis hold, and <= 0.99 soft ceiling—100% offline with zero uploads.
+
+### Vocal Breath Gate & Mouth Click De-Crackle Reducer Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocal-breath-mouth-click-de-crackle-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your narration or interview clip locally, open the Audio Mixer, and expand Dynamic Gate, Expander & De-Click. Click Mouth Click & De-Crackle or Podcast Breath Control, then tune De-Click (%), Threshold (dB), Ratio (:1), and Range (dB) to suppress isolated impulse clicks and tame between-phrase breaths with a Float32-safe <= 0.99 soft ceiling—100% offline.
+
+### Audio Visualizer Waveform & Frequency Spectrum Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-visualizer-waveform-spectrum-video-presets-offline-browser
+Open ClipSafe's standalone Audio Visualizer (/app/audio-visualizer), load your MP3, WAV, M4A, or video file locally, and choose one of 4 studio presets—Podcast Waveform (16:9), Music Spectrum (1080p), Square Social Wave, or Static Waveform PNG. Customize width, height, and wave hex color with live aspect-ratio telemetry, then render MP4 or PNG directly in your browser using FFmpeg.wasm with zero uploads.
+
+### Reverse Audio Track or Export Reversed MP3 With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-reverse-track-mp3-areverse-studio-presets-offline-browser
+Open ClipSafe's standalone Audio Reverse tool (/app/audio-reverse), drop your local video or audio file, and pick one of 4 studio presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe applies FFmpeg's areverse filter locally while copying the video stream untouched or exporting a clean reversed MP3—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

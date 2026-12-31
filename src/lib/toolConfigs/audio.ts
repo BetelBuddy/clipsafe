@@ -126,6 +126,23 @@ const AUDIO_DELAY_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['heavy', 'Heavy Drift Correction'],
 ]);
 
+const AUDIO_VISUALIZER_STYLE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['showwaves', 'Animated Waveform (MP4)'],
+  ['showfreqs', 'Frequency Spectrum (MP4)'],
+  ['showwavespic', 'Static Waveform (PNG)'],
+]);
+
+const AUDIO_VISUALIZER_ASPECT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['square', 'Square 1:1'],
+  ['widescreen', 'Widescreen Bar'],
+  ['banner', 'Ultra-Wide Banner'],
+]);
+
+const AUDIO_REVERSE_OUTPUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['audio-only', 'Audio Only (MP3)'],
+  ['video-audio', 'Video + Reversed Audio'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -423,12 +440,12 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'color', label: 'Wave Color', type: 'color', defaultValue: '#3b82f6' },
       QUALITY_CRF_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Podcast Waveform (16:9)', values: { mode: 'showwaves', width: 1280, height: 400, color: '#3b82f6' } },
       { label: 'Music Spectrum (1080p)', values: { mode: 'showfreqs', width: 1920, height: 600, color: '#ec4899' } },
       { label: 'Square Social Wave', values: { mode: 'showwaves', width: 1080, height: 1080, color: '#10b981' } },
       { label: 'Static Waveform PNG', values: { mode: 'showwavespic', width: 1600, height: 320, color: '#f59e0b' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = p.mode === 'showfreqs' || p.mode === 'showwavespic' ? p.mode : 'showwaves';
       const w = ensureEven(sanitizeNumber(p.width, 1280, 320, 1920), 320);
@@ -436,12 +453,16 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       const rawColor = String(p.color ?? '#3b82f6').trim();
       const colorLabel = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor.toLowerCase() : '#3b82f6';
       const styleLabel =
-        mode === 'showfreqs'
-          ? 'Frequency Spectrum (MP4)'
-          : mode === 'showwavespic'
-            ? 'Static Waveform (PNG)'
-            : 'Animated Waveform (MP4)';
-      return `Style: ${styleLabel} · ${w}×${h}px · Color: ${colorLabel}`;
+        AUDIO_VISUALIZER_STYLE_LABELS.get(mode) ?? 'Animated Waveform (MP4)';
+      const aspectRatio = w / Math.max(1, h);
+      const aspectKey =
+        Math.abs(aspectRatio - 1) <= 0.15
+          ? 'square'
+          : aspectRatio >= 3.5
+            ? 'banner'
+            : 'widescreen';
+      const aspectLabel = AUDIO_VISUALIZER_ASPECT_LABELS.get(aspectKey) ?? 'Widescreen Bar';
+      return `Style: ${styleLabel} · ${w}×${h}px (${aspectLabel}) · Color: ${colorLabel}`;
     },
     buildArgs: (p, ext) => {
       const w = ensureEven(sanitizeNumber(p.width, 1280, 320, 1920), 320);
@@ -615,25 +636,19 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'exportAudioOnly', label: 'Export Audio Only (MP3)', type: 'toggle', defaultValue: false },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Video + Reversed (192k)', values: { exportAudioOnly: false, bitrate: '192k' } },
       { label: 'Video + Studio (320k)', values: { exportAudioOnly: false, bitrate: '320k' } },
       { label: 'Reversed MP3 (128k)', values: { exportAudioOnly: true, bitrate: '128k' } },
       { label: 'Reversed MP3 (320k)', values: { exportAudioOnly: true, bitrate: '320k' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const audioOnly = Boolean(p.exportAudioOnly);
       const bitrate = safeBitrate(p.bitrate);
-      const modeLabel = audioOnly ? 'Audio Only (MP3)' : 'Video + Reversed Audio';
-      const quality =
-        bitrate === '320k'
-          ? 'Studio'
-          : bitrate === '256k'
-            ? 'High'
-            : bitrate === '192k'
-              ? 'Standard'
-              : 'Compact';
-      return `Output: ${modeLabel} · Filter: areverse · Audio: ${bitrate} (${quality})`;
+      const modeKey = audioOnly ? 'audio-only' : 'video-audio';
+      const modeLabel = AUDIO_REVERSE_OUTPUT_LABELS.get(modeKey) ?? 'Video + Reversed Audio';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Output: ${modeLabel} · Filter: areverse · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       if (p.exportAudioOnly) {

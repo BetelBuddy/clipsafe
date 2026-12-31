@@ -258,6 +258,15 @@ import {
   type AudioChorusDoublerConfig,
   type AudioChorusDoublerPresetId,
 } from '@/lib/audioChorusDoublerEngine';
+import {
+  AUDIO_DYNAMIC_EXPANDER_GATE_PRESETS,
+  createBypassAudioDynamicExpanderGateConfig,
+  getAudioDynamicExpanderGatePresetById,
+  normalizeAudioDynamicExpanderGateConfig,
+  summarizeAudioDynamicExpanderGateConfig,
+  type AudioDynamicExpanderGateConfig,
+  type AudioDynamicExpanderGatePresetId,
+} from '@/lib/audioDynamicExpanderGateEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -341,6 +350,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioChorusDoublerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Dynamic Sidechain Gate, Expander & Breath/Click Reducer config updates. */
+  onAudioDynamicExpanderGateChange?: (
+    config: Readonly<AudioDynamicExpanderGateConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -367,6 +381,7 @@ export function AudioMixerPanel({
   onAudioVoiceClarityExciterChange,
   onAudioMidSideMatrixChange,
   onAudioChorusDoublerChange,
+  onAudioDynamicExpanderGateChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1509,6 +1524,63 @@ export function AudioMixerPanel({
 
   const handleResetAudioChorusDoublerConfig = () => {
     commitAudioChorusDoublerConfig(createBypassAudioChorusDoublerConfig(), null);
+  };
+
+  const [audioDynamicExpanderGateExpanded, setAudioDynamicExpanderGateExpanded] =
+    useState<boolean>(true);
+  const [audioDynamicExpanderGatePresetId, setAudioDynamicExpanderGatePresetId] =
+    useState<AudioDynamicExpanderGatePresetId | null>(null);
+  const [audioDynamicExpanderGateConfig, setAudioDynamicExpanderGateConfig] = useState<
+    Readonly<AudioDynamicExpanderGateConfig>
+  >(() => createBypassAudioDynamicExpanderGateConfig());
+
+  const audioDynamicExpanderGateSummary = useMemo(
+    () => summarizeAudioDynamicExpanderGateConfig(audioDynamicExpanderGateConfig),
+    [audioDynamicExpanderGateConfig],
+  );
+
+  const commitAudioDynamicExpanderGateConfig = (
+    nextConfig: Partial<AudioDynamicExpanderGateConfig>,
+    nextPresetId: AudioDynamicExpanderGatePresetId | null,
+  ) => {
+    const normalized = normalizeAudioDynamicExpanderGateConfig(nextConfig);
+    setAudioDynamicExpanderGatePresetId(nextPresetId);
+    setAudioDynamicExpanderGateConfig(normalized);
+    onAudioDynamicExpanderGateChange?.(
+      normalized,
+      summarizeAudioDynamicExpanderGateConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioDynamicExpanderGatePreset = (
+    presetId: AudioDynamicExpanderGatePresetId,
+  ) => {
+    const preset = getAudioDynamicExpanderGatePresetById(presetId);
+    commitAudioDynamicExpanderGateConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioDynamicExpanderGateConfig = (
+    patch: Partial<AudioDynamicExpanderGateConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioDynamicExpanderGateConfig.mix <= 0
+          ? 0.9
+          : audioDynamicExpanderGateConfig.mix;
+    commitAudioDynamicExpanderGateConfig(
+      {
+        ...audioDynamicExpanderGateConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDynamicExpanderGateConfig = () => {
+    commitAudioDynamicExpanderGateConfig(createBypassAudioDynamicExpanderGateConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -6403,6 +6475,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioChorusDoublerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 83: Audio Dynamic Sidechain Gate, Expander & Breath/Click Reducer */}
+      <VStack
+        data-testid="audio-dynamic-expander-gate-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dynamic-expander-gate-toggle"
+            aria-expanded={audioDynamicExpanderGateExpanded}
+            onClick={() => setAudioDynamicExpanderGateExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioDynamicExpanderGateExpanded ? '▾' : '▸'} Dynamic Gate, Expander &amp; De-Click
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dynamic-expander-gate-reset"
+            onClick={handleResetAudioDynamicExpanderGateConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDynamicExpanderGateExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Dynamic Gate & Expander presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DYNAMIC_EXPANDER_GATE_PRESETS.map((preset) => {
+                const active = audioDynamicExpanderGatePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-dynamic-expander-gate-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioDynamicExpanderGatePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDynamicExpanderGateConfig.openThresholdDb)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Gate Open Threshold (dB)"
+                  data-testid="audio-dynamic-expander-gate-threshold-slider"
+                  min={-72}
+                  max={-6}
+                  step={1}
+                  value={Math.round(audioDynamicExpanderGateConfig.openThresholdDb)}
+                  onChange={(e) =>
+                    handleUpdateAudioDynamicExpanderGateConfig({
+                      openThresholdDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Ratio (:1)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioDynamicExpanderGateConfig.ratio.toFixed(1)}:1
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Expander Ratio (:1)"
+                  data-testid="audio-dynamic-expander-gate-ratio-slider"
+                  min={1}
+                  max={10}
+                  step={0.1}
+                  value={audioDynamicExpanderGateConfig.ratio}
+                  onChange={(e) =>
+                    handleUpdateAudioDynamicExpanderGateConfig({
+                      ratio: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Range (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDynamicExpanderGateConfig.rangeDb)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Max Attenuation Range (dB)"
+                  data-testid="audio-dynamic-expander-gate-range-slider"
+                  min={-60}
+                  max={0}
+                  step={1}
+                  value={Math.round(audioDynamicExpanderGateConfig.rangeDb)}
+                  onChange={(e) =>
+                    handleUpdateAudioDynamicExpanderGateConfig({
+                      rangeDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    De-Click (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioDynamicExpanderGateConfig.deClickStrength * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mouth De-Click Strength (%)"
+                  data-testid="audio-dynamic-expander-gate-declick-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioDynamicExpanderGateConfig.deClickStrength * 100)}
+                  onChange={(e) =>
+                    handleUpdateAudioDynamicExpanderGateConfig({
+                      deClickStrength: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-dynamic-expander-gate-status"
+              className="text-3xs font-mono"
+            >
+              {audioDynamicExpanderGateSummary}
             </Text>
           </VStack>
         )}

@@ -4970,5 +4970,49 @@
     "subtitle": "Create classic color film negatives, high-contrast inversions, or X-Ray monochrome looks with ClipSafe's /app/invert tool—100% locally in your browser.",
     "sourceFormat": "MP4, MOV, WebM, or MKV Video Footage",
     "targetFormat": "Inverted Full-Color Film Negative or X-Ray Grayscale Negative Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-dynamic-sidechain-gate-downward-expander-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dynamic-sidechain-gate-downward-expander-offline-browser",
+    "title": "Audio Dynamic Sidechain Gate & Downward Expander Offline in Browser | ClipSafe",
+    "description": "Clean up podcast, voiceover, and dialogue tracks with a hysteresis sidechain noise gate and smooth downward expander locally in your browser—zero uploads.",
+    "h1": "Audio Dynamic Sidechain Gate & Downward Expander Offline in Your Browser",
+    "subtitle": "Eliminate room hum, AC rumble, and background floor noise between spoken phrases with smooth downward expansion and hysteresis inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Podcast Interviews, Voiceovers, YouTube Narration, or Noisy Room Video Tracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean, Studio-Gated Dialogue With Lowered Noise Floor & Smooth Word Tails (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-vocal-breath-mouth-click-de-crackle-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocal-breath-mouth-click-de-crackle-offline-browser",
+    "title": "Vocal Breath Gate & Mouth Click De-Crackle Reducer Offline in Browser | ClipSafe",
+    "description": "Reduce loud vocal breaths, lip smacks, and mouth clicks in podcasts, audiobooks, and tutorials with an adaptive median impulse guard locally in your browser—zero uploads.",
+    "h1": "Vocal Breath Gate & Mouth Click De-Crackle Reducer Offline in Your Browser",
+    "subtitle": "Suppress sharp mouth clicks, lip smacks, and heavy inhales between sentences without dulling vocal clarity inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Close-Mic Podcasts, Audiobooks, Voiceovers, Tutorials, or Dialogue Tracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean, Click-Free Spoken Audio With Controlled Breaths & Crisp Consonants (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-visualizer-waveform-spectrum-video-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-visualizer-waveform-spectrum-video-presets-offline-browser",
+    "title": "Audio Visualizer Waveform & Frequency Spectrum Presets Offline | ClipSafe",
+    "description": "Turn podcasts, beats, and voice notes into animated MP4 waveforms, 1080p logarithmic frequency spectrums, or static PNG waveform banners with 4 frozen studio presets—100% offline.",
+    "h1": "Audio Visualizer Waveform & Frequency Spectrum Presets Offline",
+    "subtitle": "Generate 16:9 podcast waveforms, 1080p music spectrums, square social waves, or static PNG waveforms with live telemetry in ClipSafe (/app/audio-visualizer)—zero uploads.",
+    "sourceFormat": "Podcast Episodes, Music Tracks, Voice Memos, or Video Audio (MP3, WAV, M4A, MP4, MOV)",
+    "targetFormat": "Animated Waveform MP4, Logarithmic Spectrum MP4, or High-Res Static Waveform PNG (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-reverse-track-mp3-areverse-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-reverse-track-mp3-areverse-studio-presets-offline-browser",
+    "title": "Reverse Audio Track or Export Reversed MP3 With Studio Presets Offline | ClipSafe",
+    "description": "Play video audio backwards without re-encoding video or export a 128k–320k reversed MP3 using FFmpeg areverse and 4 studio presets locally in your browser—zero uploads.",
+    "h1": "Reverse Audio Track or Export Reversed MP3 With Studio Presets Offline",
+    "subtitle": "Create backwards sound effects, reverse risers, or reversed MP3 tracks with 4 studio presets and live bitrate telemetry in ClipSafe (/app/audio-reverse)—100% offline.",
+    "sourceFormat": "MP4, MOV, WebM, WAV, or MP3 Video and Audio Clips",
+    "targetFormat": "Video With Reversed Audio Track (Video Stream Copied) or Standalone Reversed MP3 (128k–320k, 100% Offline)"
   }
 ]
