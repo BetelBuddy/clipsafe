@@ -4266,5 +4266,49 @@
     "subtitle": "Cleanly replace green screen, blue screen, or flat graphic backdrops using ClipSafe's Chroma Key Removal (/app/background-remove) with 4 studio presets (Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, Soft Edge Green Key)—100% offline.",
     "sourceFormat": "Green Screen Webcam Video, Blue Screen Studio Footage, or Flat Motion Graphics Overlays (MP4, MOV, WebM, MKV)",
     "targetFormat": "Cleanly Keyed, Spill-Suppressed Video Over Your Custom Solid Backdrop Color (100% Offline FFmpeg.wasm, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-studio-room-reverb-vocal-plate-video-audio-offline-browser",
+    "routeType": "guides",
+    "slug": "add-studio-room-reverb-vocal-plate-video-audio-offline-browser",
+    "title": "Add Studio Room Reverb & Vocal Plate to Video Audio Offline | ClipSafe",
+    "description": "Add lush studio plate reverb, orchestral concert hall ambience, and calibrated pre-delay to video vocals and music locally in your browser using ClipSafe's Audio Studio Room Reverb engine—zero uploads.",
+    "h1": "Add Studio Room Reverb and Vocal Plate to Video Audio Privately in Your Browser",
+    "subtitle": "Shape dry studio voiceovers, singing clips, and cinematic soundscapes using ClipSafe's Audio Studio Room Reverb & Ambience Space panel inside /editor with Warm Vocal Plate and Cinematic Hall presets—100% offline.",
+    "sourceFormat": "Dry Studio Voiceovers, Vocal Performance Videos, Indie Film Music Stems, or Podcast Clips (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Spacious, Polished Video Audio With Calibrated Vocal Plate or Concert Hall Tail (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/match-adr-dialogue-room-tone-ambience-video-offline-browser",
+    "routeType": "guides",
+    "slug": "match-adr-dialogue-room-tone-ambience-video-offline-browser",
+    "title": "Match ADR Dialogue Room Tone & Foley Ambience Offline | ClipSafe",
+    "description": "Blend dry ADR overdubs, studio podcast punch-ins, and foley sound effects naturally into on-location video scenes locally in your browser using ClipSafe's Dialogue Room Match & Tight Foley Booth presets—zero uploads.",
+    "h1": "Match ADR Dialogue Room Tone and Foley Ambience Privately in Your Browser",
+    "subtitle": "Eliminate jarring dry-booth jumps on podcast corrections, voiceover pickups, and foley cuts using ClipSafe's Podcast Room Match and Tight Foley Booth presets inside /editor—100% offline.",
+    "sourceFormat": "Dry ADR Dialogue Pickups, Studio Podcast Punch-Ins, Close-Mic Foley Effects, or Narration Cuts (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Naturally Blended Dialogue & Foley Matching On-Location Room Acoustics (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-caption-banner-bar-gradient-lower-third-video-offline-browser",
+    "routeType": "guides",
+    "slug": "add-caption-banner-bar-gradient-lower-third-video-offline-browser",
+    "title": "Add Full-Width Caption Banner Bar to Video Offline | ClipSafe",
+    "description": "Burn crisp headlines, breaking-news tickers, and accessible lower-banner captions over a full-width semi-transparent bar locally in your browser with 4 studio presets—zero uploads.",
+    "h1": "Add a Full-Width Caption Banner Bar to Video Privately in Your Browser",
+    "subtitle": "Overlay clean, readable lower-frame caption banners on interviews, tutorials, and social clips using ClipSafe's Caption Banner Bar (/app/caption-gradient-bg) with 4 studio presets (Broadcast Lower Bar, Breaking News Ticker, Cinema Subtle Strip, Bold Social Banner)—100% offline.",
+    "sourceFormat": "Interviews, Product Demos, News Clips, Tutorials, or Social Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Broadcast-Ready Video With Full-Width Semi-Transparent Caption Banner Bar (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/burn-srt-vtt-subtitles-into-video-offline-browser-private",
+    "routeType": "guides",
+    "slug": "burn-srt-vtt-subtitles-into-video-offline-browser-private",
+    "title": "Burn SRT & VTT Subtitles Into Video Offline (Hardcode) | ClipSafe",
+    "description": "Hardcode timed .srt or .vtt subtitle files directly into MP4, MOV, or WebM videos locally in your browser with 4 calibrated presets (YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast, Top Caption Safe Zone)—zero uploads.",
+    "h1": "Burn SRT and VTT Subtitles Into Video Privately in Your Browser",
+    "subtitle": "Permanently hardcode timed SubRip (.srt) and WebVTT (.vtt) captions onto any video using ClipSafe's SRT Burn-In tool (/app/srt-burn-in) with 4 studio presets and bundled TTF typography—100% offline.",
+    "sourceFormat": "Any Video (MP4, MOV, WebM, MKV) + Timed SubRip (.srt) or WebVTT (.vtt) Subtitle Track",
+    "targetFormat": "Universally Playable Video With Permanently Burned-In Timed Subtitles (100% Offline, Zero Uploads)"
   }
 ]

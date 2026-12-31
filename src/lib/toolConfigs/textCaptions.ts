@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import {
   buildDrawtextFilter,
   ensureEven,
@@ -39,6 +39,35 @@ function previewPos(pos: unknown): 'top' | 'center' | 'bottom' {
   if (s.startsWith('top')) return 'top';
   if (s === 'center') return 'center';
   return 'bottom';
+}
+
+const CAPTION_BANNER_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#ffffff', 'Clean White'],
+  ['#facc15', 'Breaking Yellow'],
+  ['#f8fafc', 'Cinema Ivory'],
+  ['#38bdf8', 'Social Cyan'],
+]);
+
+const SRT_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bottom', 'Bottom Safe'],
+  ['top', 'Top Safe'],
+]);
+
+const SRT_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#ffffff', 'Crisp White'],
+  ['#f8fafc', 'Cinema Ivory'],
+  ['#facc15', 'High-Contrast Yellow'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
 }
 
 export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
@@ -1352,6 +1381,21 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Broadcast Lower Bar', values: { size: 42, barHeight: 96, opacity: 0.78, color: '#ffffff', crf: 18 } },
+      { label: 'Breaking News Ticker', values: { size: 38, barHeight: 88, opacity: 0.88, color: '#facc15', crf: 20 } },
+      { label: 'Cinema Subtle Strip', values: { size: 32, barHeight: 72, opacity: 0.55, color: '#f8fafc', crf: 18 } },
+      { label: 'Bold Social Banner', values: { size: 54, barHeight: 128, opacity: 0.85, color: '#38bdf8', crf: 20 } },
+    ]),
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 42, 18, 100));
+      const bh = Math.round(sanitizeNumber(p.barHeight, 96, 48, 220));
+      const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.72, 0.2, 1) * 100);
+      const colorLabel =
+        CAPTION_BANNER_COLOR_LABELS.get(String(p.color ?? '#ffffff').toLowerCase()) ?? 'Custom Text';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `Caption Banner Bar · ${colorLabel} (${sz}px) · ${bh}px Bar · ${opacityPct}% Opacity · Quality CRF ${crf}`;
+    },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
     getPreviewOverlay: (p) => ({ text: String(p.text), color: hexToCss(String(p.color)), fontSize: Number(p.size) }),
     buildArgs: (p, ext) => {
@@ -1392,6 +1436,22 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'YouTube Bottom Box', values: { size: 36, color: '#ffffff', position: 'bottom', box: true, boxOpacity: 0.65, crf: 18 } },
+      { label: 'Cinema Clean Outline', values: { size: 34, color: '#f8fafc', position: 'bottom', box: false, boxOpacity: 0.5, crf: 18 } },
+      { label: 'Accessibility High Contrast', values: { size: 44, color: '#facc15', position: 'bottom', box: true, boxOpacity: 0.85, crf: 20 } },
+      { label: 'Top Caption Safe Zone', values: { size: 36, color: '#ffffff', position: 'top', box: true, boxOpacity: 0.7, crf: 20 } },
+    ]),
+    getLiveStatus: (p) => {
+      const sz = Math.round(sanitizeNumber(p.size, 36, 16, 100));
+      const posLabel = SRT_POSITION_LABELS.get(String(p.position ?? 'bottom')) ?? 'Bottom Safe';
+      const colorLabel =
+        SRT_COLOR_LABELS.get(String(p.color ?? '#ffffff').toLowerCase()) ?? 'Custom Color';
+      const boxPct = Math.round(sanitizeNumber(p.boxOpacity, 0.65, 0.2, 1) * 100);
+      const boxState = p.box ? `Box ${boxPct}%` : 'Outline Only';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `SRT Burn-In · ${posLabel} · ${colorLabel} (${sz}px) · ${boxState} · Quality CRF ${crf}`;
+    },
     validate: (_p, ctx) => {
       if (!ctx.hasExtraFile) return 'Please upload an .srt or .vtt subtitle file first.';
       const cues = parseSRT(ctx.extraFileText || '');

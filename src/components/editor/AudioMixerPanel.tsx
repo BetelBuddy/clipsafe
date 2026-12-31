@@ -186,6 +186,15 @@ import {
   type AudioSubBassEnhancerConfig,
   type AudioSubBassEnhancerPresetId,
 } from '@/lib/audioSubBassEnhancerEngine';
+import {
+  AUDIO_ROOM_REVERB_PRESETS,
+  createBypassAudioRoomReverbConfig,
+  getAudioRoomReverbPresetById,
+  normalizeAudioRoomReverbConfig,
+  summarizeAudioRoomReverbConfig,
+  type AudioRoomReverbConfig,
+  type AudioRoomReverbPresetId,
+} from '@/lib/audioRoomReverbEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -229,6 +238,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioSubBassEnhancerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Studio Room Reverb, Early Reflections & Ambience Space config updates. */
+  onAudioRoomReverbChange?: (
+    config: Readonly<AudioRoomReverbConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -247,6 +261,7 @@ export function AudioMixerPanel({
   onAudioMultibandCompChange,
   onAudioDeEsserPlosiveChange,
   onAudioSubBassEnhancerChange,
+  onAudioRoomReverbChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -974,6 +989,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioSubBassConfig = () => {
     commitAudioSubBassConfig(createBypassAudioSubBassEnhancerConfig(), null);
+  };
+
+  const [audioRoomReverbExpanded, setAudioRoomReverbExpanded] = useState<boolean>(true);
+  const [audioRoomReverbPresetId, setAudioRoomReverbPresetId] =
+    useState<AudioRoomReverbPresetId | null>(null);
+  const [audioRoomReverbConfig, setAudioRoomReverbConfig] = useState<
+    Readonly<AudioRoomReverbConfig>
+  >(() => createBypassAudioRoomReverbConfig());
+
+  const audioRoomReverbSummary = useMemo(
+    () => summarizeAudioRoomReverbConfig(audioRoomReverbConfig),
+    [audioRoomReverbConfig],
+  );
+
+  const commitAudioRoomReverbConfig = (
+    nextConfig: Partial<AudioRoomReverbConfig>,
+    nextPresetId: AudioRoomReverbPresetId | null,
+  ) => {
+    const normalized = normalizeAudioRoomReverbConfig(nextConfig);
+    setAudioRoomReverbPresetId(nextPresetId);
+    setAudioRoomReverbConfig(normalized);
+    onAudioRoomReverbChange?.(normalized, summarizeAudioRoomReverbConfig(normalized));
+  };
+
+  const handleSelectAudioRoomReverbPreset = (presetId: AudioRoomReverbPresetId) => {
+    const preset = getAudioRoomReverbPresetById(presetId);
+    commitAudioRoomReverbConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioRoomReverbConfig = (patch: Partial<AudioRoomReverbConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioRoomReverbConfig.mix <= 0
+          ? 24
+          : audioRoomReverbConfig.mix;
+    commitAudioRoomReverbConfig(
+      {
+        ...audioRoomReverbConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioRoomReverbConfig = () => {
+    commitAudioRoomReverbConfig(createBypassAudioRoomReverbConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -4407,6 +4471,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioSubBassSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 67: Audio Studio Room Reverb, Early Reflections & Ambience Space */}
+      <VStack
+        data-testid="audio-room-reverb-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-room-reverb-toggle"
+            aria-expanded={audioRoomReverbExpanded}
+            onClick={() => setAudioRoomReverbExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioRoomReverbExpanded ? '▾' : '▸'} Studio Room Reverb &amp; Ambience Space
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-room-reverb-reset"
+            onClick={handleResetAudioRoomReverbConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioRoomReverbExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Studio Room Reverb presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ROOM_REVERB_PRESETS.map((preset) => {
+                const active = audioRoomReverbPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-room-reverb-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioRoomReverbPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Decay (s)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioRoomReverbConfig.decaySeconds.toFixed(2)}s
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Room Reverb Decay (s)"
+                  data-testid="audio-room-reverb-decay-slider"
+                  min={0.15}
+                  max={6}
+                  step={0.05}
+                  value={audioRoomReverbConfig.decaySeconds}
+                  onChange={(e) =>
+                    handleUpdateAudioRoomReverbConfig({
+                      decaySeconds: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Pre-Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioRoomReverbConfig.preDelayMs)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Room Reverb Pre-Delay (ms)"
+                  data-testid="audio-room-reverb-predelay-slider"
+                  min={0}
+                  max={120}
+                  step={1}
+                  value={Math.round(audioRoomReverbConfig.preDelayMs)}
+                  onChange={(e) =>
+                    handleUpdateAudioRoomReverbConfig({
+                      preDelayMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Damping (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioRoomReverbConfig.dampingPercent)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Room Reverb HF Damping (%)"
+                  data-testid="audio-room-reverb-damping-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioRoomReverbConfig.dampingPercent)}
+                  onChange={(e) =>
+                    handleUpdateAudioRoomReverbConfig({
+                      dampingPercent: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioRoomReverbConfig.mix)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Room Reverb Mix (%)"
+                  data-testid="audio-room-reverb-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioRoomReverbConfig.mix)}
+                  onChange={(e) =>
+                    handleUpdateAudioRoomReverbConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-room-reverb-status"
+              className="text-3xs font-mono"
+            >
+              {audioRoomReverbSummary}
             </Text>
           </VStack>
         )}

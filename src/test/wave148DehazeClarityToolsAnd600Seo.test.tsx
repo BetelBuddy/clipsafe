@@ -362,14 +362,14 @@ describe('Wave 148 — 600-Route SEO/AEO/GEO Milestone Parity & Rendering', () =
       buildAllRoutes: (rootDir?: string) => { routes: Array<{ path: string }> };
     };
     const { routes: prerenderRoutes } = seoCore.buildAllRoutes(ROOT);
-    expect(prerenderRoutes.length).toBe(600);
+    expect(prerenderRoutes.length).toBeGreaterThanOrEqual(600);
     const prerenderPathSet = new Set(prerenderRoutes.map((r) => r.path));
-    expect(prerenderPathSet.size).toBe(600);
+    expect(prerenderPathSet.size).toBe(prerenderRoutes.length);
 
     const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     const locMatches = sitemap.match(/<loc>([^<]+)<\/loc>/g) ?? [];
-    expect(locMatches.length).toBe(600);
-    expect(new Set(locMatches).size).toBe(600);
+    expect(locMatches.length).toBe(prerenderRoutes.length);
+    expect(new Set(locMatches).size).toBe(prerenderRoutes.length);
 
     const validSitemapPaths = new Set(
       locMatches.map((tag) => {
@@ -431,8 +431,8 @@ describe('Wave 148 — 600-Route SEO/AEO/GEO Milestone Parity & Rendering', () =
     const llmsFullRouteMatch = llmsFullTxt.match(
       /Prerendered Coverage:\s+(\d+)\s+static/,
     );
-    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(600);
-    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(600);
+    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(600);
+    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(600);
 
     for (const slug of WAVE_148_GUIDE_SLUGS) {
       expect(llmsTxt).toContain(`/guides/${slug}`);

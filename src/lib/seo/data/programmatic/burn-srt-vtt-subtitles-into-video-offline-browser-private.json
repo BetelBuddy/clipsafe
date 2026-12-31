@@ -1,0 +1,82 @@
+{
+  "path": "/guides/burn-srt-vtt-subtitles-into-video-offline-browser-private",
+  "routeType": "guides",
+  "slug": "burn-srt-vtt-subtitles-into-video-offline-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/srt-burn-in",
+  "ctaLabel": "Launch SRT / VTT Subtitle Burn-In Tool",
+  "secondaryCtaPath": "/app/subtitles",
+  "secondaryCtaLabel": "Launch Full Subtitle Studio Tool",
+  "title": "Burn SRT & VTT Subtitles Into Video Offline (Hardcode) | ClipSafe",
+  "description": "Hardcode timed .srt or .vtt subtitle files directly into MP4, MOV, or WebM videos locally in your browser with 4 calibrated presets (YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast, Top Caption Safe Zone)—zero uploads.",
+  "h1": "Burn SRT and VTT Subtitles Into Video Privately in Your Browser",
+  "subtitle": "Permanently hardcode timed SubRip (.srt) and WebVTT (.vtt) captions onto any video using ClipSafe's SRT Burn-In tool (/app/srt-burn-in) with 4 studio presets and bundled TTF typography—100% offline.",
+  "directAnswer": "Open ClipSafe's SRT Burn-In tool (/app/srt-burn-in), load your video and .srt or .vtt subtitle file locally, and choose one of the 4 calibrated studio presets (YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast, or Top Caption Safe Zone). ClipSafe parses every timed cue and hardcodes crisp, outlined captions directly into your video via local FFmpeg.wasm—100% offline with zero uploads.",
+  "sourceFormat": "Any Video (MP4, MOV, WebM, MKV) + Timed SubRip (.srt) or WebVTT (.vtt) Subtitle Track",
+  "targetFormat": "Universally Playable Video With Permanently Burned-In Timed Subtitles (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Universal Playback Everywhere",
+      "from": "Soft sidecar .srt files that fail to load on social feeds, messaging apps, smart TVs, or embedded players",
+      "to": "Permanently burned-in timed captions that render identically on every phone, browser, and social platform"
+    },
+    {
+      "aspect": "4 Calibrated Readability Presets + Live Status",
+      "from": "Hard-to-read default subtitle styling with tiny fonts or colliding lower-third graphics",
+      "to": "One-click YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast (yellow 44px), and Top Caption Safe Zone presets"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading private training videos, legal depositions, or unreleased films along with transcripts to cloud subtitling sites",
+      "to": "Complete browser-side parsing and FFmpeg.wasm rendering with zero uploads, no accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Verify your .srt or .vtt timestamps match your trimmed video length before burning in so captions never drift out of sync.",
+    "Choose Accessibility High Contrast (44px yellow on 85% dark box) for mobile-first social videos and educational lectures.",
+    "Switch Position to Top Caption Safe Zone whenever your video already has lower-third speaker names or screen-recorded bottom toolbars.",
+    "Need to auto-generate timed subtitles on-device with Whisper AI before styling? Try ClipSafe's Auto Caption Style (/app/auto-caption-style) or Subtitles Studio (/app/subtitles)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe SRT Burn-In (/app/srt-burn-in)",
+      "text": "Navigate to /app/srt-burn-in and drop your video file into the local workspace."
+    },
+    {
+      "name": "Upload Your .SRT or .VTT Subtitle File",
+      "text": "Attach your SubRip (.srt) or WebVTT (.vtt) file—ClipSafe validates timed cues locally right inside your browser."
+    },
+    {
+      "name": "Pick a Studio Preset & Adjust Placement",
+      "text": "Choose YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast, or Top Caption Safe Zone, and fine-tune font size, opacity, or CRF."
+    },
+    {
+      "name": "Hardcode & Download Watermark-Free",
+      "text": "Run the local FFmpeg.wasm burn-in pass and save your finished subtitled video with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video or .srt transcript to burn in subtitles?",
+      "answer": "No. Both subtitle parsing and FFmpeg.wasm video encoding execute 100% locally in your browser. Neither your video nor your .srt/.vtt file ever leaves your device."
+    },
+    {
+      "question": "Does SRT Burn-In support WebVTT (.vtt) files as well as .srt?",
+      "answer": "Yes. ClipSafe's SRT Burn-In tool accepts both SubRip (.srt) and WebVTT (.vtt) timed subtitle files."
+    },
+    {
+      "question": "Can I place burned-in subtitles at the top of the video instead of the bottom?",
+      "answer": "Yes. Select Top in Position or click the Top Caption Safe Zone preset to avoid covering lower-third banners or HUD elements."
+    },
+    {
+      "question": "Is ClipSafe's SRT Burn-In tool free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, requires no account, and never adds watermarks to your subtitled videos."
+    }
+  ],
+  "relatedPaths": [
+    "/app/srt-burn-in",
+    "/app/subtitles",
+    "/app/auto-caption-style",
+    "/app/captions-pro"
+  ]
+}
