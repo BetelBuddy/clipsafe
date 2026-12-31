@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 648 static SEO/AEO routes (203 tools across 15 categories + 436 local workflow guides)
+Prerendered Coverage: 652 static SEO/AEO routes (203 tools across 15 categories + 440 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1878,6 +1878,22 @@ Open ClipSafe's standalone Duotone tool (/app/duotone), drop your video locally,
 ### Apply Warm Sepia Tone & Antique Film Grades to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-sepia-tone-antique-film-grade-offline-browser
 Open ClipSafe's standalone Sepia Tone tool (/app/sepia), drop your local video, and pick from 4 calibrated studio presets—Warm Nostalgia (45%), Classic Antique (85%), Deep Daguerreotype (100%, 1.30× contrast), or Soft Parchment (65%). Fine-tune Sepia Intensity (10–100%) and Contrast (0.7–1.6×) with instant live preview and CRF telemetry, then export 100% offline via FFmpeg.wasm with zero uploads.
+
+### Stereo Mid/Side Matrix & Mono Bass Tightener Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-mid-side-matrix-mono-bass-tightener-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your video or stereo audio clip locally, open the Audio Mixer, and expand Stereo Mid/Side Matrix & Mono Bass. Choose Club Mono Sub Tight, Wide Cinematic M/S, Podcast Center Focus, or Vinyl Phase Safe, then fine-tune Mid Gain (dB), Side Gain (dB), Width (%), and Mono Bass (Hz) with Float32 safety ceiling limiting—100% offline with zero uploads.
+
+### Audio Phase Correlation Repair & Broadcast Mono-Safe Mixing Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-phase-correlation-repair-broadcast-mono-safe-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your stereo clip locally, open the Audio Mixer, and expand Stereo Mid/Side Matrix & Mono Bass. Click Invert R-Phase to repair inverted-polarity recordings or choose Vinyl Phase Safe / Podcast Center Focus to tighten low-end side excursions and guarantee positive stereo phase correlation—100% offline with zero uploads.
+
+### Add Studio Echo, Slapback Delay & Hall Reverb to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-echo-reverb-slapback-room-delay-offline-browser
+Open ClipSafe's standalone Echo & Reverb tool (/app/echo), drop your MP4, MOV, WebM, WAV, or MP3 file locally, choose Slapback Studio (120 ms), Medium Room (250 ms), Large Hall (450 ms), or Canyon Repeat (900 ms), then refine Echo Delay (50–1500 ms), Decay (10–90%), and Output Mix with instant stream-copied video export—100% offline with zero uploads.
+
+### Shift Video & Audio Pitch by Semitones Without Changing Duration Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-pitch-shift-semitones-duration-preserved-offline-browser
+Open ClipSafe's standalone Pitch Shift tool (/app/pitch-shift), drop your MP4, MOV, WebM, WAV, or MP3 file locally, pick Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), select 44.1 kHz or 48 kHz base sample rate, and export with preserved playback duration and untouched video quality—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

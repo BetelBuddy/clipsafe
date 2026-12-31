@@ -4794,5 +4794,49 @@
     "subtitle": "Blend subtle Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment sepia looks in /app/sepia with real-time preview and zero cloud uploads.",
     "sourceFormat": "Documentaries, Wedding Films, Flashback Scenes, or Archival Vlogs (MP4, MOV, WebM)",
     "targetFormat": "Warm Sepia-Toned Video With Smooth Interpolated Color Matrix & Live Preview Fidelity (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-stereo-mid-side-matrix-mono-bass-tightener-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-mid-side-matrix-mono-bass-tightener-offline-browser",
+    "title": "Audio Stereo Mid/Side Matrix & Mono Bass Tightener Offline in Browser | ClipSafe",
+    "description": "Encode and balance stereo Mid/Side channels, tighten sub-bass below 40–300 Hz to dead-center mono, and scale stereo width (0–200%) locally in your browser—zero uploads.",
+    "h1": "Stereo Mid/Side Matrix & Mono Bass Tightener Offline in Your Browser",
+    "subtitle": "Keep low-end sub-bass rock-solid in mono while expanding upper stereo width and presence inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Music Videos, Concert Recordings, Podcasts, EDM Mixes, or Cinema B-Roll (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Phase-Tight Stereo Master With Centered Mono Sub-Bass & Balanced Mid/Side Width (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-phase-correlation-repair-broadcast-mono-safe-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-phase-correlation-repair-broadcast-mono-safe-offline-browser",
+    "title": "Audio Phase Correlation Repair & Broadcast Mono-Safe Mix Offline | ClipSafe",
+    "description": "Detect out-of-phase stereo cancellation (-1 to +1 correlation), invert right-channel polarity, and apply side high-pass repair for broadcast mono-safe audio locally in your browser.",
+    "h1": "Audio Phase Correlation Repair & Broadcast Mono-Safe Mixing Offline",
+    "subtitle": "Eliminate hollow, phase-inverted stereo recordings and guarantee rock-solid mono playback on phones, TVs, and podcasts inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Dual-Mic Interviews, Camera Stereo Audio, Field Recordings, Vinyl Rips, or Broadcast Stems (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Positive-Correlation, Broadcast Mono-Safe Stereo Audio Without Phase Cancellation (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-echo-reverb-slapback-room-delay-offline-browser",
+    "routeType": "guides",
+    "slug": "video-echo-reverb-slapback-room-delay-offline-browser",
+    "title": "Add Studio Echo, Slapback Delay & Hall Reverb to Video Offline | ClipSafe",
+    "description": "Add Slapback Studio, Medium Room, Large Hall, or Canyon Repeat echo and reverb to video audio with live bitrate telemetry and zero video re-encoding—100% offline in your browser.",
+    "h1": "Add Studio Echo, Slapback Delay & Hall Reverb to Video Offline",
+    "subtitle": "Shape spatial depth with 4 studio-calibrated presets (Slapback Studio, Medium Room, Large Hall, Canyon Repeat) and live telemetry in /app/echo—100% offline with zero uploads.",
+    "sourceFormat": "Dry Voiceovers, Music Performances, Comedy Skits, Gaming Clips, or Trailers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Spacious Echo & Reverb-Enhanced Video/Audio With Preserved Video Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-pitch-shift-semitones-duration-preserved-offline-browser",
+    "routeType": "guides",
+    "slug": "video-pitch-shift-semitones-duration-preserved-offline-browser",
+    "title": "Shift Video & Audio Pitch by Semitones Without Changing Duration Offline | ClipSafe",
+    "description": "Transpose vocal or music pitch from -12 to +12 semitones while preserving exact playback duration using 4 studio presets, 44.1/48 kHz sample-rate control, and live telemetry—100% offline.",
+    "h1": "Shift Video & Audio Pitch by Semitones Without Changing Duration Offline",
+    "subtitle": "Transpose dialogue or music with Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st) presets in /app/pitch-shift—100% offline with zero uploads.",
+    "sourceFormat": "Voiceovers, Character Dialogue, Singing Covers, Interviews, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Pitch-Shifted Video/Audio With Preserved Original Duration & Lip-Sync Timing (100% Offline, Zero Uploads)"
   }
 ]

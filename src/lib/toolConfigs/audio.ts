@@ -90,6 +90,21 @@ const STEREO_WIDEN_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['ultra-wide', 'Ultra Wide'],
 ]);
 
+const ECHO_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['slapback', 'Slapback Studio'],
+  ['medium-room', 'Medium Room'],
+  ['large-hall', 'Large Hall'],
+  ['canyon', 'Canyon Repeat'],
+]);
+
+const PITCH_SHIFT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['original', 'Original Pitch'],
+  ['deep-voice', 'Deep Voice'],
+  ['warm-baritone', 'Warm Baritone'],
+  ['subtle-bright', 'Subtle Bright'],
+  ['chipmunk', 'Chipmunk / High'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -341,26 +356,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'outGain', label: 'Output Mix', type: 'slider', defaultValue: 0.85, min: 0.3, max: 1, step: 0.05 },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Slapback Studio', values: { delay: 120, decay: 0.35, outGain: 0.85 } },
       { label: 'Medium Room', values: { delay: 250, decay: 0.45, outGain: 0.85 } },
       { label: 'Large Hall', values: { delay: 450, decay: 0.55, outGain: 0.85 } },
       { label: 'Canyon Repeat', values: { delay: 900, decay: 0.7, outGain: 0.9 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));
       const decay = sanitizeNumber(p.decay, 0.45, 0.1, 0.9);
       const outGain = sanitizeNumber(p.outGain, 0.85, 0.3, 1);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         delay <= 175
-          ? 'Slapback Studio'
+          ? 'slapback'
           : delay <= 325
-            ? 'Medium Room'
+            ? 'medium-room'
             : delay <= 650
-              ? 'Large Hall'
-              : 'Canyon Repeat';
-      return `Echo: ${delay} ms (${profile}) · Decay: ${Math.round(decay * 100)}% · Output Mix: ${Math.round(outGain * 100)}% · Audio: ${bitrate}`;
+              ? 'large-hall'
+              : 'canyon';
+      const profile = ECHO_PROFILE_LABELS.get(profileKey) ?? 'Large Hall';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Echo: ${delay} ms (${profile}) · Decay: ${Math.round(decay * 100)}% · Output Mix: ${Math.round(outGain * 100)}% · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));
@@ -480,29 +497,31 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Deep Voice (-5 st)', values: { semitones: -5 } },
       { label: 'Warm Baritone (-2 st)', values: { semitones: -2 } },
       { label: 'Subtle Bright (+2 st)', values: { semitones: 2 } },
       { label: 'Chipmunk (+7 st)', values: { semitones: 7 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const semi = Math.round(sanitizeNumber(p.semitones, 3, -12, 12));
       const sr = String(p.sampleRate) === '48000' ? 48000 : 44100;
       const bitrate = safeBitrate(p.bitrate);
       const sign = semi > 0 ? '+' : '';
       const srLabel = sr === 48000 ? '48 kHz' : '44.1 kHz';
-      const profile =
+      const profileKey =
         semi === 0
-          ? 'Original Pitch'
+          ? 'original'
           : semi <= -4
-            ? 'Deep Voice'
+            ? 'deep-voice'
             : semi < 0
-              ? 'Warm Baritone'
+              ? 'warm-baritone'
               : semi <= 3
-                ? 'Subtle Bright'
-                : 'Chipmunk / High';
-      return `Pitch: ${sign}${semi} semitones (${profile}) · Sample Rate: ${srLabel} · Audio: ${bitrate} (duration preserved)`;
+                ? 'subtle-bright'
+                : 'chipmunk';
+      const profile = PITCH_SHIFT_PROFILE_LABELS.get(profileKey) ?? 'Subtle Bright';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Pitch: ${sign}${semi} semitones (${profile}) · Sample Rate: ${srLabel} · Audio: ${bitrate} (${qualityLabel}, duration preserved)`;
     },
     buildArgs: (p, ext) => {
       const semi = sanitizeNumber(p.semitones, 3, -12, 12);

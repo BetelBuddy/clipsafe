@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-echo-reverb-slapback-room-delay-offline-browser",
+  "routeType": "guides",
+  "slug": "video-echo-reverb-slapback-room-delay-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/echo",
+  "ctaLabel": "Open Echo & Reverb Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Editor",
+  "title": "Add Studio Echo, Slapback Delay & Hall Reverb to Video Offline | ClipSafe",
+  "description": "Add Slapback Studio, Medium Room, Large Hall, or Canyon Repeat echo and reverb to video audio with live bitrate telemetry and zero video re-encoding—100% offline in your browser.",
+  "h1": "Add Studio Echo, Slapback Delay & Hall Reverb to Video Offline",
+  "subtitle": "Shape spatial depth with 4 studio-calibrated presets (Slapback Studio, Medium Room, Large Hall, Canyon Repeat) and live telemetry in /app/echo—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Echo & Reverb tool (/app/echo), drop your MP4, MOV, WebM, WAV, or MP3 file locally, choose Slapback Studio (120 ms), Medium Room (250 ms), Large Hall (450 ms), or Canyon Repeat (900 ms), then refine Echo Delay (50–1500 ms), Decay (10–90%), and Output Mix with instant stream-copied video export—100% offline with zero uploads.",
+  "sourceFormat": "Dry Voiceovers, Music Performances, Comedy Skits, Gaming Clips, or Trailers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Spacious Echo & Reverb-Enhanced Video/Audio With Preserved Video Quality (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Delay Presets + Live Telemetry vs. Trial-and-Error",
+      "from": "Manually guessing millisecond delay and decay ratios while accidentally clipping the output mix",
+      "to": "4 deeply frozen studio presets (Slapback Studio, Medium Room, Large Hall, Canyon Repeat) with real-time profile and bitrate telemetry"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy",
+      "from": "Re-encoding the entire video track just to add an audio echo effect, wasting time and degrading sharpness",
+      "to": "FFmpeg aecho filter applied strictly to audio while copying the original video stream bit-for-bit"
+    },
+    {
+      "aspect": "100% Private Local Browser Processing",
+      "from": "Uploading client footage or unreleased music videos to cloud audio effect websites",
+      "to": "Client-side FFmpeg.wasm processing on your device with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Slapback Studio (120 ms, 35% decay) for punchy vocal presence and retro warmth without washing out speech intelligibility.",
+    "Keep Echo Decay at or below 55% for dialogue tracks so repeating tails do not collide with the next spoken sentence.",
+    "Select 320 kbps Studio Master bitrate when exporting music performances with long Large Hall or Canyon Repeat reverb tails.",
+    "Need multi-track audio mixing with Mid/Side stereo control alongside reverb? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Echo & Reverb Tool",
+      "text": "Navigate to /app/echo and drop your video or audio clip from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Choose One of 4 Studio Presets",
+      "text": "Click Slapback Studio, Medium Room, Large Hall, or Canyon Repeat to dial in delay, decay, and output mix instantly."
+    },
+    {
+      "name": "Fine-Tune Delay, Decay & Audio Bitrate",
+      "text": "Adjust Echo Delay (50–1500 ms), Echo Decay, Output Mix, and Bitrate (128k / 192k / 320k) while monitoring the live status readout."
+    },
+    {
+      "name": "Export Offline With Original Video Preserved",
+      "text": "Click Process to apply the FFmpeg aecho filter locally and download your video with stream-copied visuals."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding echo re-encode or reduce my video quality?",
+      "answer": "No. ClipSafe copies the video stream directly without re-encoding and only processes the audio track through FFmpeg's aecho filter."
+    },
+    {
+      "question": "What is the difference between Slapback Studio and Large Hall?",
+      "answer": "Slapback Studio uses a tight 120 ms delay with 35% decay for subtle thickness on vocals and guitars, while Large Hall uses a 450 ms delay with 55% decay for dramatic cinematic ambience."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add echo?",
+      "answer": "Never. All audio DSP runs 100% locally in your browser via FFmpeg.wasm with zero network uploads."
+    },
+    {
+      "question": "Which audio bitrate should I choose?",
+      "answer": "192 kbps (High Quality) is ideal for most videos and podcasts; choose 320 kbps (Studio Master) for music tracks with long reverb tails."
+    }
+  ],
+  "relatedPaths": [
+    "/app/echo",
+    "/editor",
+    "/app/stereo-widen",
+    "/app/loudnorm"
+  ]
+}

@@ -240,6 +240,15 @@ import {
   type AudioVoiceClarityExciterConfig,
   type AudioVoiceClarityExciterPresetId,
 } from '@/lib/audioVoiceClarityExciterEngine';
+import {
+  AUDIO_MID_SIDE_MATRIX_PRESETS,
+  createBypassAudioMidSideMatrixConfig,
+  getAudioMidSideMatrixPresetById,
+  normalizeAudioMidSideMatrixConfig,
+  summarizeAudioMidSideMatrixConfig,
+  type AudioMidSideMatrixConfig,
+  type AudioMidSideMatrixPresetId,
+} from '@/lib/audioMidSideMatrixEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -313,6 +322,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioVoiceClarityExciterConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Mid/Side Matrix, Mono Bass Tightener & Phase Correlation config updates. */
+  onAudioMidSideMatrixChange?: (
+    config: Readonly<AudioMidSideMatrixConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -337,6 +351,7 @@ export function AudioMixerPanel({
   onAudioSpectralDenoiseHumChange,
   onAudioDialogueDuckingChange,
   onAudioVoiceClarityExciterChange,
+  onAudioMidSideMatrixChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1381,6 +1396,55 @@ export function AudioMixerPanel({
 
   const handleResetAudioVoiceClarityExciterConfig = () => {
     commitAudioVoiceClarityExciterConfig(createBypassAudioVoiceClarityExciterConfig(), null);
+  };
+
+  const [audioMidSideMatrixExpanded, setAudioMidSideMatrixExpanded] = useState<boolean>(true);
+  const [audioMidSideMatrixPresetId, setAudioMidSideMatrixPresetId] =
+    useState<AudioMidSideMatrixPresetId | null>(null);
+  const [audioMidSideMatrixConfig, setAudioMidSideMatrixConfig] = useState<
+    Readonly<AudioMidSideMatrixConfig>
+  >(() => createBypassAudioMidSideMatrixConfig());
+
+  const audioMidSideMatrixSummary = useMemo(
+    () => summarizeAudioMidSideMatrixConfig(audioMidSideMatrixConfig),
+    [audioMidSideMatrixConfig],
+  );
+
+  const commitAudioMidSideMatrixConfig = (
+    nextConfig: Partial<AudioMidSideMatrixConfig>,
+    nextPresetId: AudioMidSideMatrixPresetId | null,
+  ) => {
+    const normalized = normalizeAudioMidSideMatrixConfig(nextConfig);
+    setAudioMidSideMatrixPresetId(nextPresetId);
+    setAudioMidSideMatrixConfig(normalized);
+    onAudioMidSideMatrixChange?.(normalized, summarizeAudioMidSideMatrixConfig(normalized));
+  };
+
+  const handleSelectAudioMidSideMatrixPreset = (presetId: AudioMidSideMatrixPresetId) => {
+    const preset = getAudioMidSideMatrixPresetById(presetId);
+    commitAudioMidSideMatrixConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioMidSideMatrixConfig = (patch: Partial<AudioMidSideMatrixConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioMidSideMatrixConfig.mix <= 0
+          ? 1
+          : audioMidSideMatrixConfig.mix;
+    commitAudioMidSideMatrixConfig(
+      {
+        ...audioMidSideMatrixConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioMidSideMatrixConfig = () => {
+    commitAudioMidSideMatrixConfig(createBypassAudioMidSideMatrixConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -5895,6 +5959,206 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioVoiceClarityExciterSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 79: Audio Stereo Mid/Side Matrix, Mono Bass Tightener & Phase Correlation Engine */}
+      <VStack
+        data-testid="audio-mid-side-matrix-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-mid-side-matrix-toggle"
+            aria-expanded={audioMidSideMatrixExpanded}
+            onClick={() => setAudioMidSideMatrixExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioMidSideMatrixExpanded ? '▾' : '▸'} Stereo Mid/Side Matrix &amp; Mono Bass
+          </Button>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant={audioMidSideMatrixConfig.invertRightPhase ? 'default' : 'outline'}
+              size="sm"
+              data-testid="audio-mid-side-matrix-invert-phase"
+              aria-pressed={audioMidSideMatrixConfig.invertRightPhase}
+              onClick={() =>
+                handleUpdateAudioMidSideMatrixConfig({
+                  invertRightPhase: !audioMidSideMatrixConfig.invertRightPhase,
+                })
+              }
+              className="h-6 px-2 text-3xs"
+            >
+              Invert R-Phase
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-mid-side-matrix-reset"
+              onClick={handleResetAudioMidSideMatrixConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioMidSideMatrixExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Stereo Mid/Side Matrix presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_MID_SIDE_MATRIX_PRESETS.map((preset) => {
+                const active = audioMidSideMatrixPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-mid-side-matrix-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioMidSideMatrixPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mid Gain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioMidSideMatrixConfig.midGainDb >= 0 ? '+' : ''}
+                    {audioMidSideMatrixConfig.midGainDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Mid Channel Gain (dB)"
+                  data-testid="audio-mid-side-matrix-mid-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={audioMidSideMatrixConfig.midGainDb}
+                  onChange={(e) =>
+                    handleUpdateAudioMidSideMatrixConfig({
+                      midGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Side Gain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioMidSideMatrixConfig.sideGainDb >= 0 ? '+' : ''}
+                    {audioMidSideMatrixConfig.sideGainDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Side Channel Gain (dB)"
+                  data-testid="audio-mid-side-matrix-side-slider"
+                  min={-24}
+                  max={12}
+                  step={0.5}
+                  value={audioMidSideMatrixConfig.sideGainDb}
+                  onChange={(e) =>
+                    handleUpdateAudioMidSideMatrixConfig({
+                      sideGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Width (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioMidSideMatrixConfig.widthPct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Stereo Width (%)"
+                  data-testid="audio-mid-side-matrix-width-slider"
+                  min={0}
+                  max={200}
+                  step={5}
+                  value={Math.round(audioMidSideMatrixConfig.widthPct)}
+                  onChange={(e) =>
+                    handleUpdateAudioMidSideMatrixConfig({
+                      widthPct: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mono Bass (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioMidSideMatrixConfig.monoBassHz)} Hz
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mono Bass Crossover Frequency (Hz)"
+                  data-testid="audio-mid-side-matrix-monobass-slider"
+                  min={40}
+                  max={300}
+                  step={5}
+                  value={Math.round(audioMidSideMatrixConfig.monoBassHz)}
+                  onChange={(e) =>
+                    handleUpdateAudioMidSideMatrixConfig({
+                      monoBassEnabled: true,
+                      monoBassHz: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-mid-side-matrix-status"
+              className="text-3xs font-mono"
+            >
+              {audioMidSideMatrixSummary}
             </Text>
           </VStack>
         )}
