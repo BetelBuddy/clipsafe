@@ -5322,5 +5322,49 @@
     "subtitle": "Create artifact-free 24-bit animated PNG stickers, UI demos, and smooth 24 fps HD loops in /app/apng with live motion-tier telemetry—100% offline.",
     "sourceFormat": "UI Micro-Interactions, Pixel Art, App Icons, or Short Clips (MP4, MOV, WebM)",
     "targetFormat": "Lossless 24-Bit Animated PNG (APNG) With Lanczos Scaling & Configurable Play Count (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-bitcrusher-sample-rate-reducer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-bitcrusher-sample-rate-reducer-offline-browser",
+    "title": "Audio Bitcrusher & Sample-Rate Reducer Offline in Browser | ClipSafe",
+    "description": "Add authentic 4-bit to 16-bit retro sampler grit, sample-and-hold aliasing, and AM radio bandpass tone shaping to video audio locally in your browser—zero uploads.",
+    "h1": "Audio Bitcrusher & Sample-Rate Reducer Offline in Browser",
+    "subtitle": "Quantize bit depth (4–16 bit) and decimate sample rates (1×–16×) inside ClipSafe's Studio Editor (/editor) with soft ceiling safety and deterministic FFmpeg export—100% offline.",
+    "sourceFormat": "Drum Loops, Synth Stems, Dialogue Clips, Retro Game Audio, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Bit-Crushed & Sample-Rate Reduced Stereo Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-lofi-vinyl-crackle-tape-hiss-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-lofi-vinyl-crackle-tape-hiss-offline-browser",
+    "title": "Add Lo-Fi Vinyl Crackle & Analog Tape Hiss Offline in Browser | ClipSafe",
+    "description": "Layer deterministic vinyl dust crackle, warm cassette tape hiss, and smooth high-frequency roll-off onto video audio or chill beats locally in your browser—zero uploads.",
+    "h1": "Add Lo-Fi Vinyl Crackle & Analog Tape Hiss Offline in Browser",
+    "subtitle": "Blend warm 14-bit vinyl coloration, deterministic dust pops, and soft tape hiss inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Lo-Fi Beats, Study Vlogs, Documentary Voiceovers, Montage Music, or Podcast Intros (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Warm Lo-Fi Vinyl & Analog Tape-Textured Stereo Audio With Soft Ceiling Safety (100% Offline)"
+  },
+  {
+    "path": "/guides/video-slow-motion-frame-blending-pitch-audio-offline-browser",
+    "routeType": "guides",
+    "slug": "video-slow-motion-frame-blending-pitch-audio-offline-browser",
+    "title": "Slow Motion Video Maker With 60fps Frame Blending & Pitch-Preserved Audio Offline | ClipSafe",
+    "description": "Create silky 0.25×, 0.5×, and 0.75× slow motion videos locally in your browser with 4 frozen studio presets, optional 60 fps frame blending, and chained pitch-preserved audio—zero uploads.",
+    "h1": "Slow Motion Video Maker With 60fps Frame Blending & Pitch-Preserved Audio Offline",
+    "subtitle": "Slow down MP4, MOV, or WebM clips with optical-style tblend frame blending, chained FFmpeg atempo audio, and live speed-tier telemetry in /app/slow-motion—100% offline.",
+    "sourceFormat": "Sports Action Clips, Travel B-Roll, Product Shots, or Dialogue Clips (MP4, MOV, WebM)",
+    "targetFormat": "Smooth 0.25×–0.75× Slow-Motion Video With Optional 60fps Frame Blending & Pitch-Preserved Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-timelapse-hyperlapse-fps-audio-tempo-offline-browser",
+    "routeType": "guides",
+    "slug": "video-timelapse-hyperlapse-fps-audio-tempo-offline-browser",
+    "title": "Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser | ClipSafe",
+    "description": "Accelerate long videos 4×, 8×, 16×, or 32× into crisp 24/30/60 fps timelapses and hyperlapses locally in your browser with 4 frozen studio presets and live speed-tier telemetry—zero uploads.",
+    "h1": "Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser",
+    "subtitle": "Turn hours of sky, cooking, art, or driving footage into silky 24/30/60 fps timelapses with multi-stage audio tempo in /app/timelapse—100% offline.",
+    "sourceFormat": "Long Screen Recordings, Cooking/Art Demos, Dashcam Drives, or Sunset/Cloud Footage (MP4, MOV, WebM)",
+    "targetFormat": "Crisp 4×–32× Timelapse or 60fps Hyperlapse Video With Optional Multi-Stage Audio Tempo (100% Offline)"
   }
 ]

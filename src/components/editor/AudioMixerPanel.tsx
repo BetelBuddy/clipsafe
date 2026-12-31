@@ -296,6 +296,15 @@ import {
   type AudioPhaserFlangerConfig,
   type AudioPhaserFlangerPresetId,
 } from '@/lib/audioPhaserFlangerEngine';
+import {
+  AUDIO_LOFI_BITCRUSHER_PRESETS,
+  createBypassAudioLofiBitcrusherConfig,
+  getAudioLofiBitcrusherPresetById,
+  sanitizeAudioLofiBitcrusherConfig,
+  summarizeAudioLofiBitcrusherConfig,
+  type AudioLofiBitcrusherConfig,
+  type AudioLofiBitcrusherPresetId,
+} from '@/lib/audioLofiBitcrusherEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -399,6 +408,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioPhaserFlangerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Bitcrusher, Sample-Rate Reducer & Lo-Fi Vinyl Crackle config updates. */
+  onAudioLofiBitcrusherChange?: (
+    config: Readonly<AudioLofiBitcrusherConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -429,6 +443,7 @@ export function AudioMixerPanel({
   onAudioBaxandallTiltEqChange,
   onAudioStereoTapeDelayChange,
   onAudioPhaserFlangerChange,
+  onAudioLofiBitcrusherChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1797,6 +1812,56 @@ export function AudioMixerPanel({
 
   const handleResetAudioPhaserFlangerConfig = () => {
     commitAudioPhaserFlangerConfig(createBypassAudioPhaserFlangerConfig(), null);
+  };
+
+  const [audioLofiBitcrusherExpanded, setAudioLofiBitcrusherExpanded] = useState<boolean>(true);
+  const [audioLofiBitcrusherPresetId, setAudioLofiBitcrusherPresetId] =
+    useState<AudioLofiBitcrusherPresetId | null>(null);
+  const [audioLofiBitcrusherConfig, setAudioLofiBitcrusherConfig] = useState<
+    Readonly<AudioLofiBitcrusherConfig>
+  >(() => createBypassAudioLofiBitcrusherConfig());
+
+  const audioLofiBitcrusherSummary = useMemo(
+    () => summarizeAudioLofiBitcrusherConfig(audioLofiBitcrusherConfig),
+    [audioLofiBitcrusherConfig],
+  );
+
+  const commitAudioLofiBitcrusherConfig = (
+    nextConfig: Partial<AudioLofiBitcrusherConfig>,
+    nextPresetId: AudioLofiBitcrusherPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioLofiBitcrusherConfig(nextConfig);
+    setAudioLofiBitcrusherPresetId(nextPresetId);
+    setAudioLofiBitcrusherConfig(sanitized);
+    onAudioLofiBitcrusherChange?.(sanitized, summarizeAudioLofiBitcrusherConfig(sanitized));
+  };
+
+  const handleSelectAudioLofiBitcrusherPreset = (presetId: AudioLofiBitcrusherPresetId) => {
+    const preset = getAudioLofiBitcrusherPresetById(presetId);
+    if (!preset) return;
+    commitAudioLofiBitcrusherConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioLofiBitcrusherConfig = (patch: Partial<AudioLofiBitcrusherConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioLofiBitcrusherConfig.mix <= 0
+          ? 60
+          : audioLofiBitcrusherConfig.mix;
+    commitAudioLofiBitcrusherConfig(
+      {
+        ...audioLofiBitcrusherConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioLofiBitcrusherConfig = () => {
+    commitAudioLofiBitcrusherConfig(createBypassAudioLofiBitcrusherConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -7399,6 +7464,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioPhaserFlangerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 91: Audio Bitcrusher, Sample-Rate Reducer & Lo-Fi Vinyl Crackle Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-lofi-bitcrusher-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-lofi-bitcrusher-toggle"
+              aria-expanded={audioLofiBitcrusherExpanded}
+              onClick={() => setAudioLofiBitcrusherExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioLofiBitcrusherExpanded ? '▾' : '▸'} Bitcrusher &amp; Lo-Fi Vinyl
+            </Button>
+            <Badge
+              variant={
+                audioLofiBitcrusherConfig.enabled && audioLofiBitcrusherConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioLofiBitcrusherConfig.enabled && audioLofiBitcrusherConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-lofi-bitcrusher-reset"
+            onClick={handleResetAudioLofiBitcrusherConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioLofiBitcrusherExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Bitcrusher and Lo-Fi Vinyl presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_LOFI_BITCRUSHER_PRESETS.map((preset) => {
+                const active = audioLofiBitcrusherPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-lofi-bitcrusher-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioLofiBitcrusherPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bit Depth
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioLofiBitcrusherConfig.bitDepth}-bit
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Lo-Fi Bit Depth (bits)"
+                  data-testid="audio-lofi-bitcrusher-bitdepth-slider"
+                  min={4}
+                  max={16}
+                  step={1}
+                  value={[audioLofiBitcrusherConfig.bitDepth]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioLofiBitcrusherConfig({ bitDepth: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Downsample Factor
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioLofiBitcrusherConfig.downsampleFactor}×
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Lo-Fi Downsample Factor"
+                  data-testid="audio-lofi-bitcrusher-downsample-slider"
+                  min={1}
+                  max={16}
+                  step={1}
+                  value={[audioLofiBitcrusherConfig.downsampleFactor]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioLofiBitcrusherConfig({ downsampleFactor: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Vinyl Crackle (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioLofiBitcrusherConfig.crackleAmount}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Lo-Fi Vinyl Crackle (%)"
+                  data-testid="audio-lofi-bitcrusher-crackle-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioLofiBitcrusherConfig.crackleAmount]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioLofiBitcrusherConfig({ crackleAmount: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioLofiBitcrusherConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Lo-Fi Bitcrusher Mix (%)"
+                  data-testid="audio-lofi-bitcrusher-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioLofiBitcrusherConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioLofiBitcrusherConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-lofi-bitcrusher-status"
+              className="text-3xs font-mono"
+            >
+              {audioLofiBitcrusherSummary}
             </Text>
           </VStack>
         )}

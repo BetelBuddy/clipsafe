@@ -114,6 +114,29 @@ const STEP_PRINT_TIMING_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['fast', 'Condensed Fast-Cut'],
 ]);
 
+const SLOW_MOTION_SPEED_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['0.25', 'Dramatic 4× Slow'],
+  ['0.5', 'Cinematic 2× Slow'],
+  ['0.75', 'Gentle Slow'],
+]);
+
+const SLOW_MOTION_AUDIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['keep', 'pitch-preserved audio'],
+  ['mute', 'muted'],
+]);
+
+const TIMELAPSE_SPEED_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['4', 'Smooth Fast'],
+  ['8', 'Cinematic Lapse'],
+  ['16', 'Hyperlapse'],
+  ['32', 'Cloud / Sunset'],
+]);
+
+const TIMELAPSE_AUDIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['keep', 'sped-up audio'],
+  ['mute', 'muted'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -910,20 +933,38 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cinematic 0.5×', values: { speed: '0.5', smoothBlend: false, outFps: '30', keepAudio: true } },
-      { label: 'Silky 60fps 0.5×', values: { speed: '0.5', smoothBlend: true, outFps: '60', keepAudio: true } },
-      { label: 'Dramatic 0.25×', values: { speed: '0.25', smoothBlend: true, outFps: '60', keepAudio: false } },
-      { label: 'Gentle 0.75×', values: { speed: '0.75', smoothBlend: false, outFps: '30', keepAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cinematic 0.5×',
+        description: 'Classic 2× slow motion at native 30 fps with pitch-preserved audio',
+        values: { speed: '0.5', smoothBlend: false, outFps: '30', keepAudio: true },
+      },
+      {
+        label: 'Silky 60fps 0.5×',
+        description: 'Smooth 2× slow motion with 60 fps optical frame blending and synced audio',
+        values: { speed: '0.5', smoothBlend: true, outFps: '60', keepAudio: true },
+      },
+      {
+        label: 'Dramatic 0.25×',
+        description: 'Ultra-slow 4× motion with 60 fps frame blending (muted for crisp B-roll)',
+        values: { speed: '0.25', smoothBlend: true, outFps: '60', keepAudio: false },
+      },
+      {
+        label: 'Gentle 0.75×',
+        description: 'Subtle 0.75× cinematic pacing with natural pitch-preserved dialogue',
+        values: { speed: '0.75', smoothBlend: false, outFps: '30', keepAudio: true },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
-      const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
+      const speedKey = sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5');
+      const speed = Number(speedKey);
       const outFps = Number(sanitizeOption(p.outFps, ['30', '60'] as const, '30'));
+      const tierLabel = SLOW_MOTION_SPEED_TIER_LABELS.get(speedKey) ?? 'Cinematic 2× Slow';
       const blendLabel = p.smoothBlend ? `${outFps} fps frame blend` : 'native frames';
-      const audioLabel = p.keepAudio ? 'pitch-preserved audio' : 'muted';
+      const audioLabel = SLOW_MOTION_AUDIO_LABELS.get(p.keepAudio ? 'keep' : 'mute') ?? 'muted';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
-      return `Slow Motion: ${speed}× speed · ${blendLabel} · ${audioLabel}${estDuration}`;
+      return `Slow Motion: ${speed}× speed (${tierLabel}) · ${blendLabel} · ${audioLabel}${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
@@ -959,19 +1000,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '4× Smooth 30fps', values: { speed: '4', fps: '30', keepAudio: false } },
-      { label: '8× Cinematic 24fps', values: { speed: '8', fps: '24', keepAudio: false } },
-      { label: '16× Hyperlapse 60fps', values: { speed: '16', fps: '60', keepAudio: false } },
-      { label: '32× Cloud / Sunset', values: { speed: '32', fps: '30', keepAudio: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '4× Smooth 30fps',
+        description: 'Gentle 4× acceleration at 30 fps for cooking, art, and desk demos',
+        values: { speed: '4', fps: '30', keepAudio: false },
+      },
+      {
+        label: '8× Cinematic 24fps',
+        description: 'Filmic 8× timelapse at 24 fps for cityscapes and travel B-roll',
+        values: { speed: '8', fps: '24', keepAudio: false },
+      },
+      {
+        label: '16× Hyperlapse 60fps',
+        description: 'Silky 16× hyperlapse rendered at 60 fps for walking and driving shots',
+        values: { speed: '16', fps: '60', keepAudio: false },
+      },
+      {
+        label: '32× Cloud / Sunset',
+        description: 'Extreme 32× condensation at 30 fps for sunsets, clouds, and sky timelapses',
+        values: { speed: '32', fps: '30', keepAudio: false },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
-      const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));
+      const speedKey = sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8');
+      const speed = Number(speedKey);
       const fps = Number(sanitizeOption(p.fps, ['24', '30', '60'] as const, '30'));
-      const audioLabel = p.keepAudio ? 'sped-up audio' : 'muted';
+      const tierLabel = TIMELAPSE_SPEED_TIER_LABELS.get(speedKey) ?? 'Cinematic Lapse';
+      const audioLabel = TIMELAPSE_AUDIO_LABELS.get(p.keepAudio ? 'keep' : 'mute') ?? 'muted';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
-      return `Timelapse: ${speed}× speedup · ${fps} fps · ${audioLabel}${estDuration}`;
+      return `Timelapse: ${speed}× speedup (${tierLabel}) · ${fps} fps · ${audioLabel}${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-bitcrusher-sample-rate-reducer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-bitcrusher-sample-rate-reducer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Audio Bitcrusher in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Audio Bitcrusher & Sample-Rate Reducer Offline in Browser | ClipSafe",
+  "description": "Add authentic 4-bit to 16-bit retro sampler grit, sample-and-hold aliasing, and AM radio bandpass tone shaping to video audio locally in your browser—zero uploads.",
+  "h1": "Audio Bitcrusher & Sample-Rate Reducer Offline in Browser",
+  "subtitle": "Quantize bit depth (4–16 bit) and decimate sample rates (1×–16×) inside ClipSafe's Studio Editor (/editor) with soft ceiling safety and deterministic FFmpeg export—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Bitcrusher & Lo-Fi Vinyl. Select Classic 12-Bit Sampler or AM Radio Voice, dial Bit Depth (4–16 bit), Downsample Factor (1×–16×), and Mix (0–100%), then export locally via deterministic FFmpeg acrusher + lowpass/highpass + alimiter filtergraphs—100% offline with zero uploads.",
+  "sourceFormat": "Drum Loops, Synth Stems, Dialogue Clips, Retro Game Audio, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Bit-Crushed & Sample-Rate Reduced Stereo Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Uniform Bit Quantization + Sample-and-Hold Decimation vs. Harsh Clipping",
+      "from": "Simple distortion plugins clip waveforms unevenly without creating classic 12-bit sampler aliasing",
+      "to": "Independent 4–16 bit quantization, 1×–16× sample-and-hold decimation, and 1.2–18 kHz one-pole lowpass shaping recreate vintage hardware samplers cleanly"
+    },
+    {
+      "aspect": "Soft-Knee Ceiling (<= 0.99) & Parallel Mix vs. Runaway Digital Peaks",
+      "from": "Aggressive downsampling and resonant tone shaping easily push peaks past 0 dBFS",
+      "to": "Float32 soft-knee ceiling protection (<= 0.99) and 0–100% dry/wet parallel mix keep crushed transients punchy and clipping-free"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Effect Uploads",
+      "from": "Uploading unreleased beats, sound effects, or client video audio to third-party cloud converters",
+      "to": "Pure zero-dependency planar Float32 stereo DSP and deterministic FFmpeg acrusher export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mix between 45% and 75% when crushing vocals or full mixes so the dry signal preserves intelligibility alongside the 8-bit or 12-bit harmonic crunch.",
+    "Pair high Downsample Factor values (4×–12×) with a lower Tone Lowpass cutoff (3–8 kHz) to tame harsh ultrasonic aliasing artifacts.",
+    "Click Bypass in the Bitcrusher & Lo-Fi Vinyl panel to A/B compare bit-identical dry audio against your quantized stereo mix before exporting.",
+    "Need to extract just the crushed audio track as MP3, WAV, or FLAC afterward? Open ClipSafe's standalone Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video or audio file locally. Your media never leaves your browser."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Bitcrusher & Lo-Fi Vinyl",
+      "text": "Open the Audio Mixer panel and expand the Bitcrusher & Lo-Fi Vinyl section."
+    },
+    {
+      "name": "Select Classic 12-Bit Sampler or AM Radio Voice",
+      "text": "Click a studio preset to load calibrated bit depth, downsample factor, bandpass/lowpass tone shaping, and parallel mix."
+    },
+    {
+      "name": "Fine-Tune Bit Depth, Downsample & Mix and Export",
+      "text": "Adjust Bit Depth, Downsample Factor, Vinyl Crackle, and Mix, verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between bitcrushing and sample-rate reduction?",
+      "answer": "Bitcrushing reduces amplitude resolution (bit depth from 16-bit down to 4-bit) to add quantization noise and grit, while sample-rate reduction (sample-and-hold decimation) holds each sample for N frames to introduce metallic retro aliasing."
+    },
+    {
+      "question": "How do I create an AM radio or walkie-talkie voice effect?",
+      "answer": "Select the AM Radio Voice preset in the Bitcrusher & Lo-Fi Vinyl panel. It engages Telephone Bandpass mode (340 Hz highpass + 2.8 kHz lowpass), 8-bit quantization, 5× downsampling, and subtle static."
+    },
+    {
+      "question": "Does the bitcrusher produce repeatable audio on every render?",
+      "answer": "Yes. ClipSafe uses a deterministic integer Mulberry32 PRNG (zero Math.random()) and deterministic FFmpeg acrusher/lowpass/alimiter filtergraphs so previews and exports stay 100% repeatable."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to apply bitcrusher effects?",
+      "answer": "Never. Both the planar Float32 stereo DSP engine and FFmpeg.wasm export execute 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/slow-motion",
+    "/app/timelapse"
+  ]
+}

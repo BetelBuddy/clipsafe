@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 696 static SEO/AEO routes (203 tools across 15 categories + 484 local workflow guides)
+Prerendered Coverage: 700 static SEO/AEO routes (203 tools across 15 categories + 488 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2070,6 +2070,22 @@ Open ClipSafe's Animated WebP Maker (/app/webp), drop your video locally, and pi
 ### Lossless Animated PNG (APNG) Maker With FPS & Loop Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/lossless-apng-animated-png-fps-loop-presets-offline-browser
 Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video locally, and choose from 4 deeply frozen studio presets: Sticker Loop (12 fps), Standard Web (12 fps), Smooth HD (24 fps), or Play Once (15 fps). Adjust Frame Rate (4–30 fps), Output Width (160–1080px), and Loop Infinitely while live telemetry reports your motion tier and loop mode—exporting crisp lossless 24-bit APNG 100% offline with zero uploads.
+
+### Audio Bitcrusher & Sample-Rate Reducer Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-bitcrusher-sample-rate-reducer-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Bitcrusher & Lo-Fi Vinyl. Select Classic 12-Bit Sampler or AM Radio Voice, dial Bit Depth (4–16 bit), Downsample Factor (1×–16×), and Mix (0–100%), then export locally via deterministic FFmpeg acrusher + lowpass/highpass + alimiter filtergraphs—100% offline with zero uploads.
+
+### Add Lo-Fi Vinyl Crackle & Analog Tape Hiss Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-lofi-vinyl-crackle-tape-hiss-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Bitcrusher & Lo-Fi Vinyl. Choose Vinyl Dust & Crackle or Subtle Lo-Fi Hiss, adjust Vinyl Crackle (0–100%), Bit Depth, and Mix (0–100%), then export locally via FFmpeg.wasm with soft ceiling protection—100% offline with zero uploads.
+
+### Slow Motion Video Maker With 60fps Frame Blending & Pitch-Preserved Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-slow-motion-frame-blending-pitch-audio-offline-browser
+Open ClipSafe's standalone Slow Motion tool (/app/slow-motion), drop your video locally, and click one of 4 frozen studio presets—Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25×, or Gentle 0.75×. Review the live speed-tier and estimated output duration readout, then export via FFmpeg.wasm with setpts, optional fps+tblend frame blending, and chained pitch-preserved atempo audio—100% offline with zero uploads.
+
+### Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-timelapse-hyperlapse-fps-audio-tempo-offline-browser
+Open ClipSafe's standalone Timelapse tool (/app/timelapse), drop your video locally, and pick one of 4 frozen studio presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. Check the live speedup-tier and estimated output duration readout, then export via FFmpeg.wasm with setpts, exact target FPS, and optional multi-stage atempo audio—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
