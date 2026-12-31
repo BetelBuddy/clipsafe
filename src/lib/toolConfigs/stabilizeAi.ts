@@ -43,6 +43,30 @@ const AUTO_ENHANCE_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, st
   ['high', 'High Impact'],
 ]);
 
+const AUTO_REFRAME_PRESET_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['1080x1920', '9:16 Vertical (1080×1920)'],
+  ['1080x1080', '1:1 Square (1080×1080)'],
+  ['1080x1350', '4:5 Portrait (1080×1350)'],
+  ['1920x1080', '16:9 Landscape (1920×1080)'],
+]);
+
+const AUTO_REFRAME_ANCHOR_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['left', 'Left Third'],
+  ['center', 'Center Anchor'],
+  ['right', 'Right Third'],
+]);
+
+const BG_REMOVE_ENGINE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['chromakey', 'YUV Chroma Key'],
+  ['colorkey', 'RGB Color Key'],
+]);
+
+const BG_REMOVE_DESPILL_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['green', 'Green Despill'],
+  ['blue', 'Blue Despill'],
+  ['off', 'Despill Off'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -727,6 +751,41 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok / Reels 9:16',
+        description: 'Centers 16:9 footage into crisp 1080×1920 vertical video for TikTok, Reels, and YouTube Shorts',
+        values: { preset: '1080x1920', focusX: 50, crf: 20 },
+      },
+      {
+        label: 'Square Feed 1:1',
+        description: 'Reframes widescreen clips to 1080×1080 square with centered subject framing',
+        values: { preset: '1080x1080', focusX: 50, crf: 20 },
+      },
+      {
+        label: 'Instagram 4:5 Portrait',
+        description: 'High-clarity 1080×1350 feed portrait framing at CRF 19',
+        values: { preset: '1080x1350', focusX: 50, crf: 19 },
+      },
+      {
+        label: '9:16 Left-Third Pan',
+        description: 'Tracks an off-center left-third interview subject into 9:16 vertical framing',
+        values: { preset: '1080x1920', focusX: 30, crf: 19 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const preset = sanitizeOption(
+        p.preset,
+        ['1080x1920', '1080x1080', '1080x1350', '1920x1080'] as const,
+        '1080x1920',
+      );
+      const presetLabel = AUTO_REFRAME_PRESET_LABELS.get(preset) ?? '9:16 Vertical (1080×1920)';
+      const focusX = Math.round(clampNum(p.focusX, 50, 0, 100, 0));
+      const anchorKey = focusX <= 35 ? 'left' : focusX >= 65 ? 'right' : 'center';
+      const anchorLabel = AUTO_REFRAME_ANCHOR_LABELS.get(anchorKey) ?? 'Center Anchor';
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
+      return `Auto Reframe · ${presetLabel} · Pan ${focusX}% (${anchorLabel}) · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(p.preset, ['1080x1920', '1080x1080', '1080x1350', '1920x1080'] as const, '1080x1920');
       const [w, h] = preset.split('x').map((n) => ensureEven(Number(n), 320));
@@ -758,6 +817,37 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Green Screen Studio',
+        description: 'Balanced YUV green-screen key with green spill suppression and dark slate backdrop',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.1, despill: 'green', replaceColor: '#0f172a' },
+      },
+      {
+        label: 'Blue Screen Cinema',
+        description: 'Studio blue-screen YUV chroma key with blue spill suppression for green wardrobe shoots',
+        values: { keyMode: 'chromakey', keyColor: '#0047ff', similarity: 0.24, blend: 0.12, despill: 'blue', replaceColor: '#0f172a' },
+      },
+      {
+        label: 'Crisp Graphics Key',
+        description: 'Tight RGB colorkey tolerance for flat motion graphics, lower-thirds, and screen overlays',
+        values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.14, blend: 0.04, despill: 'green', replaceColor: '#000000' },
+      },
+      {
+        label: 'Soft Edge Green Key',
+        description: 'Wider tolerance and softer edge feathering for uneven home-office green screen lighting',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.3, blend: 0.18, despill: 'green', replaceColor: '#1e293b' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
+      const engineLabel = BG_REMOVE_ENGINE_LABELS.get(keyMode) ?? 'YUV Chroma Key';
+      const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'green');
+      const despillLabel = BG_REMOVE_DESPILL_LABELS.get(despill) ?? 'Green Despill';
+      const sim = clampNum(p.similarity, 0.22, 0.04, 0.55, 2);
+      const blend = clampNum(p.blend, 0.1, 0, 0.4, 2);
+      return `Chroma Key Removal · ${engineLabel} · Tol ${sim.toFixed(2)} · Feather ${blend.toFixed(2)} · ${despillLabel}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
       const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');

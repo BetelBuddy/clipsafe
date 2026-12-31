@@ -2359,6 +2359,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/dehaze-remove-fog-mist-aerial-drone-video-browser-private</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/clear-window-glare-atmospheric-haze-video-clarity-offline</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/auto-reframe-widescreen-video-social-pan-offset-offline-browser</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/remove-green-blue-screen-chroma-key-spill-suppression-offline</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://clipsafe-edit.vercel.app/app/trim</loc>
     <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>

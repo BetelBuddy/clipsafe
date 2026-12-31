@@ -4222,5 +4222,49 @@
     "subtitle": "Transform flat, noisy, or hazy clips in one click using ClipSafe's standalone Auto Enhance (/app/auto-enhance) with 4 studio presets (Natural Polish, Balanced Clarity, Vivid Social Pop, High Impact Crisp)—100% offline.",
     "sourceFormat": "Flat, Hazy, Low-Contrast, or Noisy Webcam, Smartphone, Vlog, or Archive Video (MP4, MOV, WebM, MKV)",
     "targetFormat": "Crisp, Balanced, Noise-Cleaned & Vibrant Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/dehaze-remove-fog-mist-aerial-drone-video-browser-private",
+    "routeType": "guides",
+    "slug": "dehaze-remove-fog-mist-aerial-drone-video-browser-private",
+    "title": "Dehaze & Remove Fog or Mist From Aerial Drone Video Offline | ClipSafe",
+    "description": "Cut morning fog, coastal mist, and distant horizon haze from aerial drone and travel videos locally in your browser using ClipSafe's Dark-Channel Dehaze & Sky Protection engine—zero uploads.",
+    "h1": "Dehaze and Remove Fog or Mist From Aerial Drone Video Privately in Your Browser",
+    "subtitle": "Pierce atmospheric haze on DJI, GoPro, and outdoor travel clips using ClipSafe's Dehaze & Atmospheric Clarity engine inside the Studio Editor (/editor) with Aerial Drone Crisp and Morning Fog Cut presets—100% offline.",
+    "sourceFormat": "Hazy Aerial Drone Clips, Foggy Mountain Landscapes, Coastal Mist, or Smoggy Travel Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Crisp, High-Clarity Dehazed Video With Protected Sky Gradients & Natural Black Points (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/clear-window-glare-atmospheric-haze-video-clarity-offline",
+    "routeType": "guides",
+    "slug": "clear-window-glare-atmospheric-haze-video-clarity-offline",
+    "title": "Clear Window Glare, Backlit Veil & Atmospheric Haze From Video Offline | ClipSafe",
+    "description": "Remove milky glass reflections, backlit veiling glare, and washed-out indoor haze from video locally in your browser using ClipSafe's Soft Mist Recovery & Clarity engine—zero uploads.",
+    "h1": "Clear Window Glare, Backlit Veil, and Atmospheric Haze From Video Offline",
+    "subtitle": "Restore deep midtone clarity and clean black points on footage shot through airplane windows, car windshields, or hazy stage lighting using ClipSafe's Window Glare Clear preset in /editor—100% private.",
+    "sourceFormat": "Milky Glass-Shot Video, Airplane Window Footage, Dashcam Windshield Glare, or Backlit Interview Clips (MP4, MOV, WebM)",
+    "targetFormat": "Clean, Punchy, Restored-Clarity Video With Natural Midtones & Zero Veiling Haze (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/auto-reframe-widescreen-video-social-pan-offset-offline-browser",
+    "routeType": "guides",
+    "slug": "auto-reframe-widescreen-video-social-pan-offset-offline-browser",
+    "title": "Auto Reframe Widescreen Video to 9:16, 1:1 & 4:5 With Pan Offset Offline | ClipSafe",
+    "description": "Convert 16:9 widescreen videos into 1080×1920 vertical, 1080×1080 square, or 1080×1350 portrait social clips with calibrated pan-offset presets locally in your browser—zero uploads.",
+    "h1": "Auto Reframe Widescreen Video for Socials With Precision Pan Offset Offline",
+    "subtitle": "Turn 16:9 YouTube, podcast, or interview footage into 9:16 TikTok/Reels, 1:1 Square, or 4:5 Instagram Portrait deliverables using ClipSafe's Auto Reframe (/app/auto-reframe) with 4 studio presets and Lanczos scaling—100% offline.",
+    "sourceFormat": "16:9 Widescreen YouTube Videos, Podcasts, Interviews, Webinars, or Screen Recordings (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Crisp 1080×1920 Vertical (9:16), 1080×1080 Square (1:1), or 1080×1350 Portrait (4:5) Social Video (Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-green-blue-screen-chroma-key-spill-suppression-offline",
+    "routeType": "guides",
+    "slug": "remove-green-blue-screen-chroma-key-spill-suppression-offline",
+    "title": "Remove Green & Blue Screen Backgrounds With Spill Suppression Offline | ClipSafe",
+    "description": "Key out green screen, blue screen, or solid studio backgrounds locally in your browser with YUV chromakey, RGB colorkey, edge feathering, and automatic spill suppression—zero uploads.",
+    "h1": "Remove Green and Blue Screen Backgrounds With Spill Suppression Offline",
+    "subtitle": "Cleanly replace green screen, blue screen, or flat graphic backdrops using ClipSafe's Chroma Key Removal (/app/background-remove) with 4 studio presets (Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, Soft Edge Green Key)—100% offline.",
+    "sourceFormat": "Green Screen Webcam Video, Blue Screen Studio Footage, or Flat Motion Graphics Overlays (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cleanly Keyed, Spill-Suppressed Video Over Your Custom Solid Backdrop Color (100% Offline FFmpeg.wasm, Zero Uploads)"
   }
 ]

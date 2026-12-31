@@ -1,0 +1,82 @@
+{
+  "path": "/guides/dehaze-remove-fog-mist-aerial-drone-video-browser-private",
+  "routeType": "guides",
+  "slug": "dehaze-remove-fog-mist-aerial-drone-video-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dehaze & Clarity in Studio Editor",
+  "secondaryCtaPath": "/app/auto-enhance",
+  "secondaryCtaLabel": "Launch Auto Enhance Video Tool",
+  "title": "Dehaze & Remove Fog or Mist From Aerial Drone Video Offline | ClipSafe",
+  "description": "Cut morning fog, coastal mist, and distant horizon haze from aerial drone and travel videos locally in your browser using ClipSafe's Dark-Channel Dehaze & Sky Protection engine—zero uploads.",
+  "h1": "Dehaze and Remove Fog or Mist From Aerial Drone Video Privately in Your Browser",
+  "subtitle": "Pierce atmospheric haze on DJI, GoPro, and outdoor travel clips using ClipSafe's Dehaze & Atmospheric Clarity engine inside the Studio Editor (/editor) with Aerial Drone Crisp and Morning Fog Cut presets—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your hazy aerial drone or outdoor video locally, open the Scopes & Color panel, and select Aerial Drone Crisp or Morning Fog Cut in the Dehaze & Atmospheric Clarity panel. ClipSafe estimates atmospheric airlight via dark-channel analysis, restores deep contrast and black points, and protects bright blue skies from banding—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Hazy Aerial Drone Clips, Foggy Mountain Landscapes, Coastal Mist, or Smoggy Travel Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Crisp, High-Clarity Dehazed Video With Protected Sky Gradients & Natural Black Points (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Dark-Channel Airlight Estimation & Sky Protection",
+      "from": "Global contrast sliders that crush foreground shadows while introducing ugly banding and noise into bright skies",
+      "to": "Automatic atmospheric airlight estimation with a dedicated Sky Protect (0–100%) slider that shields bright sky gradients"
+    },
+    {
+      "aspect": "4 Calibrated Atmospheric Modes",
+      "from": "One-size-fits-all clarity filters that oversaturate foliage or tint clouds unnaturally cyan",
+      "to": "4 studio presets (Aerial Drone Crisp, Morning Fog Cut, Window Glare Clear, Cinematic Soft Mist) plus Dehaze (-100% to +100%) and Mix controls"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading multi-gigabyte 4K drone footage to cloud dehazing services with queues and watermarks",
+      "to": "Pure client-side browser processing with instant scope feedback, zero uploads, no accounts, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Keep Sky Protect between 60% and 80% on bright coastal or midday drone footage so 8-bit blue skies stay smooth without macro-blocking.",
+    "Pair Morning Fog Cut (+78% Dehaze) with the live Rec.709 Luma Waveform to verify shadow black points sit cleanly near 0–5 IRE without crushing.",
+    "Avoid pushing Dehaze to +100% on heavily compressed H.264 clips—dial Mix back to 75–85% to keep distant mountains natural.",
+    "Need a quick one-click clarity and denoise pass on flat clips? Try ClipSafe's standalone Auto Enhance (/app/auto-enhance)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Your Drone Clip",
+      "text": "Navigate to /editor and drop your hazy aerial drone, action camera, or travel video onto the timeline. All processing remains 100% local."
+    },
+    {
+      "name": "Open the Dehaze & Atmospheric Clarity Panel",
+      "text": "Open Video Scopes & Color and locate the collapsible Dehaze & Atmospheric Clarity panel."
+    },
+    {
+      "name": "Select Aerial Drone Crisp or Morning Fog Cut",
+      "text": "Click Aerial Drone Crisp for balanced horizon haze removal with 72% sky protection, or Morning Fog Cut for dense valley fog."
+    },
+    {
+      "name": "Fine-Tune Dehaze, Sky Protect, Clarity & Mix",
+      "text": "Adjust the Dehaze (%), Sky Protect (%), Clarity (%), and Mix (%) sliders while checking the waveform and live status readout, then export watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my 4K drone footage to dehaze it?",
+      "answer": "No. ClipSafe's Dehaze & Atmospheric Clarity engine runs 100% locally inside your browser. Your aerial clips never leave your device."
+    },
+    {
+      "question": "How does Sky Protection prevent banding in dehazed drone videos?",
+      "answer": "Sky Protection detects high-luminance, low-saturation sky regions and gently attenuates dehaze transmission and contrast amplification there, keeping gradients clean while cutting haze on terrain."
+    },
+    {
+      "question": "Can I also add subtle atmospheric mist instead of removing haze?",
+      "answer": "Yes. Slide Dehaze (%) into negative values or click the Cinematic Soft Mist (-38% Dehaze) preset to add a gentle golden-hour atmospheric haze veil."
+    },
+    {
+      "question": "Is ClipSafe's video dehaze tool free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, requires no account, and adds zero watermarks to exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/auto-enhance",
+    "/app/sharpen",
+    "/app/auto-color-correct-ai"
+  ]
+}

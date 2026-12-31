@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 596 static SEO/AEO routes (203 tools across 15 categories + 384 local workflow guides)
+Prerendered Coverage: 600 static SEO/AEO routes (203 tools across 15 categories + 388 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1670,6 +1670,22 @@ Open ClipSafe's Orientation Fix tool (/app/auto-rotate-fix), drop your sideways 
 ### Auto Enhance Video Clarity, Contrast & Denoise Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/auto-enhance-video-clarity-contrast-denoise-offline-browser
 Open ClipSafe's Auto Enhance tool (/app/auto-enhance), drop your local MP4, MOV, WebM, or MKV clip, and choose one of 4 studio presets—Natural Polish (0.4), Balanced Clarity (0.6), Vivid Social Pop (0.9), or High Impact Crisp (1.3). ClipSafe combines FFmpeg hqdn3d noise cleanup, dynamic eq contrast/vibrance, and unsharp micro-detail 100% locally in WebAssembly with zero uploads.
+
+### Dehaze and Remove Fog or Mist From Aerial Drone Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/dehaze-remove-fog-mist-aerial-drone-video-browser-private
+Open ClipSafe's Studio Editor (/editor), load your hazy aerial drone or outdoor video locally, open the Scopes & Color panel, and select Aerial Drone Crisp or Morning Fog Cut in the Dehaze & Atmospheric Clarity panel. ClipSafe estimates atmospheric airlight via dark-channel analysis, restores deep contrast and black points, and protects bright blue skies from banding—100% locally in your browser with zero uploads.
+
+### Clear Window Glare, Backlit Veil, and Atmospheric Haze From Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/clear-window-glare-atmospheric-haze-video-clarity-offline
+Open ClipSafe's Studio Editor (/editor), drop your clip shot through glass or bright backlight, and click the Window Glare Clear preset inside the Dehaze & Atmospheric Clarity panel. ClipSafe's Soft Mist Recovery mode removes milky veiling glare while keeping skin tones neutral and highlights smooth—100% locally in your browser with zero uploads.
+
+### Auto Reframe Widescreen Video for Socials With Precision Pan Offset Offline
+URL: https://clipsafe-edit.vercel.app/guides/auto-reframe-widescreen-video-social-pan-offset-offline-browser
+Open ClipSafe's Auto Reframe for Socials tool (/app/auto-reframe), drop your 16:9 widescreen video locally, and pick one of 4 calibrated presets—TikTok / Reels 9:16 (1080×1920), Square Feed 1:1 (1080×1080), Instagram 4:5 Portrait (1080×1350), or 9:16 Left-Third Pan. ClipSafe scales with sharp Lanczos resampling and crops cleanly in FFmpeg.wasm with zero uploads.
+
+### Remove Green and Blue Screen Backgrounds With Spill Suppression Offline
+URL: https://clipsafe-edit.vercel.app/guides/remove-green-blue-screen-chroma-key-spill-suppression-offline
+Open ClipSafe's Chroma Key Removal tool (/app/background-remove), drop your green-screen or blue-screen clip locally, and select one of 4 studio presets—Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, or Soft Edge Green Key. ClipSafe runs FFmpeg YUV chromakey or RGB colorkey with automatic green/blue spill suppression and custom backdrop color replacement 100% in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

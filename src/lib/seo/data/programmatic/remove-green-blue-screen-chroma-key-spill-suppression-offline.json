@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-green-blue-screen-chroma-key-spill-suppression-offline",
+  "routeType": "guides",
+  "slug": "remove-green-blue-screen-chroma-key-spill-suppression-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/background-remove",
+  "ctaLabel": "Launch Chroma Key Removal Tool",
+  "secondaryCtaPath": "/app/chroma-key",
+  "secondaryCtaLabel": "Launch Green Screen Studio Tool",
+  "title": "Remove Green & Blue Screen Backgrounds With Spill Suppression Offline | ClipSafe",
+  "description": "Key out green screen, blue screen, or solid studio backgrounds locally in your browser with YUV chromakey, RGB colorkey, edge feathering, and automatic spill suppression—zero uploads.",
+  "h1": "Remove Green and Blue Screen Backgrounds With Spill Suppression Offline",
+  "subtitle": "Cleanly replace green screen, blue screen, or flat graphic backdrops using ClipSafe's Chroma Key Removal (/app/background-remove) with 4 studio presets (Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, Soft Edge Green Key)—100% offline.",
+  "directAnswer": "Open ClipSafe's Chroma Key Removal tool (/app/background-remove), drop your green-screen or blue-screen clip locally, and select one of 4 studio presets—Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, or Soft Edge Green Key. ClipSafe runs FFmpeg YUV chromakey or RGB colorkey with automatic green/blue spill suppression and custom backdrop color replacement 100% in your browser with zero uploads.",
+  "sourceFormat": "Green Screen Webcam Video, Blue Screen Studio Footage, or Flat Motion Graphics Overlays (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cleanly Keyed, Spill-Suppressed Video Over Your Custom Solid Backdrop Color (100% Offline FFmpeg.wasm, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Dual YUV Chroma Key & RGB Color Key Engines",
+      "from": "Basic online green-screen removers that leave harsh green halos around hair and shoulders",
+      "to": "Selectable YUV Chroma Key (for camera video) and RGB Color Key (for crisp graphics) with adjustable Color Tolerance and Edge Feathering"
+    },
+    {
+      "aspect": "Built-In Green & Blue Spill Suppression",
+      "from": "Keyed subjects glowing with neon green or blue bounce light on skin tones and clothing edges",
+      "to": "Integrated FFmpeg despill filter (Green Despill / Blue Despill / Off) plus 4 calibrated studio presets and live status readout"
+    },
+    {
+      "aspect": "100% Browser-Local Privacy",
+      "from": "Uploading corporate training, webcam presentations, or client studio takes to cloud background removers",
+      "to": "Zero-upload WebAssembly processing right on your machine—no accounts, no watermarks, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Use YUV Chroma Key (Green Screen Studio or Blue Screen Cinema) for real camera footage, and switch to Crisp Graphics Key (RGB colorkey) for screen recordings or flat motion graphics.",
+    "Enable Green Despill or Blue Despill whenever your subject stands close to the backdrop to neutralize colored edge bounce on hair and shoulders.",
+    "For uneven home-office green screens with shadows or wrinkles, start with Soft Edge Green Key (Tolerance 0.30, Feather 0.18) so edges blend smoothly.",
+    "If you want to composite your keyed subject over a custom image or second video layer, open ClipSafe's Chroma Key tool (/app/chroma-key) or multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Chroma Key Removal & Load Your Clip",
+      "text": "Navigate to /app/background-remove and drop your local green-screen, blue-screen, or solid-backdrop video. Nothing leaves your browser."
+    },
+    {
+      "name": "Pick a Studio Keying Preset",
+      "text": "Click Green Screen Studio, Blue Screen Cinema, Crisp Graphics Key, or Soft Edge Green Key to configure engine, tolerance, feathering, and despill."
+    },
+    {
+      "name": "Fine-Tune Tolerance, Feathering & Backdrop Color",
+      "text": "Adjust Color Tolerance (0.04–0.55), Edge Feathering (0–0.40), Spill Suppression, and pick your New Backdrop Color while reviewing the live status readout."
+    },
+    {
+      "name": "Export Your Keyed Video Locally",
+      "text": "Click Apply Chroma Key Removal to process locally in FFmpeg.wasm and download your clean, spill-free video with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between YUV Chroma Key and RGB Color Key?",
+      "answer": "YUV Chroma Key evaluates chroma similarity independent of lighting brightness, making it ideal for real camera green/blue screens with subtle shadows. RGB Color Key matches exact RGB values for ultra-crisp edges on computer graphics."
+    },
+    {
+      "question": "How does Spill Suppression improve green-screen results?",
+      "answer": "Spill Suppression (FFmpeg despill) neutralizes reflected green or blue light bleeding onto a subject's hair, glasses, or clothing edges so they look naturally lit against the new backdrop."
+    },
+    {
+      "question": "Does ClipSafe upload my studio or webcam video to remove the background?",
+      "answer": "No. All keying, edge feathering, spill suppression, and backdrop compositing run 100% locally in your browser via FFmpeg.wasm."
+    },
+    {
+      "question": "Can I use a custom brand hex color for the replacement background?",
+      "answer": "Yes. Use the New Backdrop Color picker to replace the keyed background with any solid hex color."
+    }
+  ],
+  "relatedPaths": [
+    "/app/background-remove",
+    "/app/chroma-key",
+    "/app/blur-background",
+    "/editor"
+  ]
+}

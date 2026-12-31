@@ -206,6 +206,15 @@ import {
   type VideoAnamorphicFlareConfig,
   type VideoAnamorphicFlarePresetId,
 } from '@/lib/videoAnamorphicFlareEngine';
+import {
+  VIDEO_DEHAZE_CLARITY_PRESETS,
+  createBypassVideoDehazeClarityConfig,
+  getVideoDehazeClarityPresetById,
+  normalizeVideoDehazeClarityConfig,
+  summarizeVideoDehazeClarityConfig,
+  type VideoDehazeClarityConfig,
+  type VideoDehazeClarityPresetId,
+} from '@/lib/videoDehazeClarityEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -270,6 +279,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Anamorphic Streak, Prism Flare & Optical Light Leak settings change. */
   onVideoAnamorphicFlareChange?: (
     config: VideoAnamorphicFlareConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Dehaze, Atmospheric Clarity & Mist/Fog Removal settings change. */
+  onVideoDehazeClarityChange?: (
+    config: VideoDehazeClarityConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -385,6 +399,7 @@ export function VideoScopesPanel({
   onVideoSharpenClarityChange,
   onVideoDeinterlaceDeflickerChange,
   onVideoAnamorphicFlareChange,
+  onVideoDehazeClarityChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -497,6 +512,11 @@ export function VideoScopesPanel({
     useState<VideoAnamorphicFlarePresetId | null>(null);
   const [videoAnamorphicFlareConfig, setVideoAnamorphicFlareConfig] =
     useState<VideoAnamorphicFlareConfig>(() => createBypassVideoAnamorphicFlareConfig());
+  const [videoDehazeClarityExpanded, setVideoDehazeClarityExpanded] = useState(true);
+  const [activeVideoDehazeClarityPresetId, setActiveVideoDehazeClarityPresetId] =
+    useState<VideoDehazeClarityPresetId | null>(null);
+  const [videoDehazeClarityConfig, setVideoDehazeClarityConfig] =
+    useState<VideoDehazeClarityConfig>(() => createBypassVideoDehazeClarityConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -578,6 +598,10 @@ export function VideoScopesPanel({
   const videoAnamorphicFlareSummary = useMemo(
     () => summarizeVideoAnamorphicFlareConfig(videoAnamorphicFlareConfig),
     [videoAnamorphicFlareConfig],
+  );
+  const videoDehazeClaritySummary = useMemo(
+    () => summarizeVideoDehazeClarityConfig(videoDehazeClarityConfig),
+    [videoDehazeClarityConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -963,6 +987,30 @@ export function VideoScopesPanel({
 
   const handleResetVideoAnamorphicFlare = () => {
     commitVideoAnamorphicFlareConfig(createBypassVideoAnamorphicFlareConfig(), null);
+  };
+
+  const commitVideoDehazeClarityConfig = (
+    nextConfig: Partial<VideoDehazeClarityConfig>,
+    presetId: VideoDehazeClarityPresetId | null,
+  ) => {
+    const normalized = normalizeVideoDehazeClarityConfig(nextConfig);
+    setVideoDehazeClarityConfig(normalized);
+    setActiveVideoDehazeClarityPresetId(presetId);
+    onVideoDehazeClarityChange?.(
+      normalized,
+      summarizeVideoDehazeClarityConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoDehazeClarityPreset = (
+    presetId: VideoDehazeClarityPresetId,
+  ) => {
+    const preset = getVideoDehazeClarityPresetById(presetId);
+    commitVideoDehazeClarityConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoDehazeClarity = () => {
+    commitVideoDehazeClarityConfig(createBypassVideoDehazeClarityConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -5224,6 +5272,217 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoAnamorphicFlareSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-dehaze-clarity-panel">
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-dehaze-clarity-toggle"
+            aria-expanded={videoDehazeClarityExpanded}
+            onClick={() => setVideoDehazeClarityExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoDehazeClarityExpanded ? '▾' : '▸'} Dehaze &amp; Atmospheric Clarity
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-dehaze-clarity-reset"
+            aria-label="Bypass Video Dehaze and Atmospheric Clarity"
+            onClick={handleResetVideoDehazeClarity}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoDehazeClarityExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Video Dehaze and Atmospheric Clarity presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DEHAZE_CLARITY_PRESETS.map((preset) => {
+                const active = activeVideoDehazeClarityPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-dehaze-clarity-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoDehazeClarityPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Dehaze (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDehazeClarityConfig.dehazeStrength > 0
+                      ? `+${videoDehazeClarityConfig.dehazeStrength}%`
+                      : `${videoDehazeClarityConfig.dehazeStrength}%`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Dehaze (%)"
+                  data-testid="video-dehaze-clarity-dehaze-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={videoDehazeClarityConfig.dehazeStrength}
+                  onChange={(e) => {
+                    const nextStrength = Number(e.target.value);
+                    const nextMix =
+                      videoDehazeClarityConfig.mix > 0 ? videoDehazeClarityConfig.mix : 100;
+                    commitVideoDehazeClarityConfig(
+                      {
+                        ...videoDehazeClarityConfig,
+                        enabled: nextStrength !== 0 || videoDehazeClarityConfig.contrastRecovery > 0,
+                        dehazeStrength: nextStrength,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Sky Protect (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDehazeClarityConfig.skyProtection}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Sky Protect (%)"
+                  data-testid="video-dehaze-clarity-sky-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDehazeClarityConfig.skyProtection}
+                  onChange={(e) => {
+                    const nextSky = Number(e.target.value);
+                    const nextMix =
+                      videoDehazeClarityConfig.mix > 0 ? videoDehazeClarityConfig.mix : 100;
+                    commitVideoDehazeClarityConfig(
+                      {
+                        ...videoDehazeClarityConfig,
+                        enabled: true,
+                        skyProtection: nextSky,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Clarity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDehazeClarityConfig.contrastRecovery}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Clarity (%)"
+                  data-testid="video-dehaze-clarity-clarity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDehazeClarityConfig.contrastRecovery}
+                  onChange={(e) => {
+                    const nextClarity = Number(e.target.value);
+                    const nextMix =
+                      videoDehazeClarityConfig.mix > 0 ? videoDehazeClarityConfig.mix : 100;
+                    commitVideoDehazeClarityConfig(
+                      {
+                        ...videoDehazeClarityConfig,
+                        enabled: true,
+                        contrastRecovery: nextClarity,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoDehazeClarityConfig.mix}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Mix (%)"
+                  data-testid="video-dehaze-clarity-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoDehazeClarityConfig.mix}
+                  onChange={(e) => {
+                    const nextMix = Number(e.target.value);
+                    commitVideoDehazeClarityConfig(
+                      {
+                        ...videoDehazeClarityConfig,
+                        enabled: nextMix > 0,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-dehaze-clarity-status"
+              className="text-3xs font-mono"
+            >
+              {videoDehazeClaritySummary}
             </Text>
           </VStack>
         )}
