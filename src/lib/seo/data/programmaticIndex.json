@@ -5234,5 +5234,49 @@
     "subtitle": "Balance underexposed or overexposed videos in seconds with Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), and Balanced Daylight (+0.3 EV) in /app/exposure-fix—100% offline.",
     "sourceFormat": "Underexposed Night Clips, Dark Indoor Interviews, Overexposed Outdoor Videos, or Webcam Recordings (MP4, MOV, WebM)",
     "targetFormat": "Exposure-Corrected Video With Calibrated EV Stops, Shadow Gamma & Clean Contrast (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-stereo-phaser-flanger-modulation-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-phaser-flanger-modulation-offline-browser",
+    "title": "Audio Stereo Phaser & Through-Zero Flanger Offline in Browser | ClipSafe",
+    "description": "Add lush 4-stage analog phaser sweeps and jet-plane through-zero flanging to video audio locally in your browser with stereo LFO phase offset and deterministic FFmpeg export—zero uploads.",
+    "h1": "Audio Stereo Phaser & Through-Zero Flanger Offline in Browser",
+    "subtitle": "Shape sweeping stereo all-pass notches and fractional-delay flanger motion inside ClipSafe's Studio Editor (/editor) with soft ceiling safety—100% offline.",
+    "sourceFormat": "Synth Stems, Guitar Tracks, Sound Design Risers, Podcast Stingers, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Stereo-Modulated Phaser or Through-Zero Flanged Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-comb-resonator-vocal-shimmer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-comb-resonator-vocal-shimmer-offline-browser",
+    "title": "Audio Stereo Comb Resonator & Vocal Shimmer Offline | ClipSafe",
+    "description": "Design metallic pitched comb resonances and silky 6-stage stereo vocal shimmer locally in your browser with deterministic Float32 DSP and FFmpeg export—zero uploads.",
+    "h1": "Audio Stereo Comb Resonator & Vocal Shimmer Offline in Browser",
+    "subtitle": "Transform flat sound design into metallic comb synths or add subtle stereo motion to vocals inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Lead Vocals, Backing Harmonies, Sci-Fi Foley, Percussion Loops, or Synth Pads (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Resonant Comb-Filtered or Shimmer-Widened Stereo Audio (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/extract-video-frames-zip-png-jpg-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "extract-video-frames-zip-png-jpg-presets-offline-browser",
+    "title": "Extract Video Frames to ZIP (PNG & JPG Presets) Offline | ClipSafe",
+    "description": "Batch-extract lossless PNG or compact JPEG image sequences from any video into a downloadable ZIP archive locally in your browser with 4 frozen studio presets—zero uploads.",
+    "h1": "Extract Video Frames to ZIP (PNG & JPG Presets) Offline in Browser",
+    "subtitle": "Export storyboards, ML training frames, or 4 fps action bursts into a ready-to-download ZIP archive using /app/extract-frames—100% offline.",
+    "sourceFormat": "MP4, MOV, WebM, MKV, or Screen Recordings Requiring Image Sequence Extraction",
+    "targetFormat": "Numbered Lossless PNG or High-Quality JPEG Image Sequence Packaged in a Single ZIP Archive (100% Offline)"
+  },
+  {
+    "path": "/guides/video-deinterlace-yadif-bob-broadcast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-deinterlace-yadif-bob-broadcast-presets-offline-browser",
+    "title": "Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline | ClipSafe",
+    "description": "Remove horizontal combing artifacts from 1080i broadcast, DVD, and MiniDV camcorder footage locally in your browser with 4 frozen YADIF presets and live field-order telemetry—zero uploads.",
+    "h1": "Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline in Browser",
+    "subtitle": "Convert interlaced TFF/BFF video into smooth progressive 1× or 2× FPS playback using Standard 1×, Smooth 2× Bob, Broadcast TFF, and DV Camcorder BFF presets in /app/deinterlace—100% offline.",
+    "sourceFormat": "Interlaced 1080i Broadcast Captures, DVD MPEG-2 Rips, MiniDV/HDV Camcorder Footage (MP4, MOV, MKV, MPG)",
+    "targetFormat": "Clean Progressive 1× or 2× FPS Video Free of Horizontal Combing Artifacts (100% Offline, Zero Uploads)"
   }
 ]

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 688 static SEO/AEO routes (203 tools across 15 categories + 476 local workflow guides)
+Prerendered Coverage: 692 static SEO/AEO routes (203 tools across 15 categories + 480 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2038,6 +2038,22 @@ Open ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr), drop your washed-out
 ### Video Exposure Fix (EV Stops & Shadow Gamma) Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-exposure-fix-ev-gamma-low-light-presets-offline-browser
 Open ClipSafe's Exposure Fix tool (/app/exposure-fix), drop your dark or overexposed video locally, and click one of 4 frozen presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Fine-tune Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery (Gamma 0.5–2.0), and Contrast with live preview and 100% offline FFmpeg.wasm export.
+
+### Audio Stereo Phaser & Through-Zero Flanger Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-phaser-flanger-modulation-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Stereo Phaser, Flanger & Comb. Choose Classic Analog Phaser or Jet Sweep Flanger, dial Rate (0.05–8.0 Hz), Depth (0–100%), bipolar Feedback (-85%..+85%), and Mix (0–100%), then export locally via deterministic FFmpeg aphaser/flanger + alimiter filtergraphs—100% offline with zero uploads.
+
+### Audio Stereo Comb Resonator & Vocal Shimmer Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-comb-resonator-vocal-shimmer-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your audio or video clip locally, open the Audio Mixer, and expand Stereo Phaser, Flanger & Comb. Click Metallic Comb Synth for tuned resonant comb harmonics (150–4000 Hz) or Subtle Stereo Shimmer for gentle 6-stage vocal width, then fine-tune Rate, Depth, Feedback, and Mix with zero uploads.
+
+### Extract Video Frames to ZIP (PNG & JPG Presets) Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/extract-video-frames-zip-png-jpg-presets-offline-browser
+Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video locally, and pick one of 4 deeply frozen studio presets: Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG). Fine-tune Extraction Rate (0.2–10 fps), Image Format (PNG/JPEG), and Max Width, then click Extract Frames to ZIP—100% offline with zero uploads.
+
+### Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-deinterlace-yadif-bob-broadcast-presets-offline-browser
+Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced 1080i, DVD, or DV camcorder clip locally, and click one of 4 frozen studio presets: Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×). Verify mode, field parity, and frame selection in the live status bar and export progressive MP4/MOV locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

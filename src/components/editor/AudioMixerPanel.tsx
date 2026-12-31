@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import { useShallow } from 'zustand/react/shallow';
 import {
   AUDIO_DSP_PRESETS,
@@ -285,6 +287,15 @@ import {
   type AudioStereoTapeDelayConfig,
   type AudioStereoTapeDelayPresetId,
 } from '@/lib/audioStereoTapeDelayEngine';
+import {
+  AUDIO_PHASER_FLANGER_PRESETS,
+  createBypassAudioPhaserFlangerConfig,
+  getAudioPhaserFlangerPresetById,
+  normalizeAudioPhaserFlangerConfig,
+  summarizeAudioPhaserFlangerConfig,
+  type AudioPhaserFlangerConfig,
+  type AudioPhaserFlangerPresetId,
+} from '@/lib/audioPhaserFlangerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -383,6 +394,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioStereoTapeDelayConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Phaser, Flanger & Comb Resonator config updates. */
+  onAudioPhaserFlangerChange?: (
+    config: Readonly<AudioPhaserFlangerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -412,6 +428,7 @@ export function AudioMixerPanel({
   onAudioDynamicExpanderGateChange,
   onAudioBaxandallTiltEqChange,
   onAudioStereoTapeDelayChange,
+  onAudioPhaserFlangerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1727,6 +1744,59 @@ export function AudioMixerPanel({
 
   const handleResetAudioStereoTapeDelayConfig = () => {
     commitAudioStereoTapeDelayConfig(createBypassAudioStereoTapeDelayConfig(), null);
+  };
+
+  const [audioPhaserFlangerExpanded, setAudioPhaserFlangerExpanded] = useState<boolean>(true);
+  const [audioPhaserFlangerPresetId, setAudioPhaserFlangerPresetId] =
+    useState<AudioPhaserFlangerPresetId | null>(null);
+  const [audioPhaserFlangerConfig, setAudioPhaserFlangerConfig] = useState<
+    Readonly<AudioPhaserFlangerConfig>
+  >(() => createBypassAudioPhaserFlangerConfig());
+
+  const audioPhaserFlangerSummary = useMemo(
+    () => summarizeAudioPhaserFlangerConfig(audioPhaserFlangerConfig),
+    [audioPhaserFlangerConfig],
+  );
+
+  const commitAudioPhaserFlangerConfig = (
+    nextConfig: Partial<AudioPhaserFlangerConfig>,
+    nextPresetId: AudioPhaserFlangerPresetId | null,
+  ) => {
+    const normalized = normalizeAudioPhaserFlangerConfig(nextConfig);
+    setAudioPhaserFlangerPresetId(nextPresetId);
+    setAudioPhaserFlangerConfig(normalized);
+    onAudioPhaserFlangerChange?.(
+      normalized,
+      summarizeAudioPhaserFlangerConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioPhaserFlangerPreset = (presetId: AudioPhaserFlangerPresetId) => {
+    const preset = getAudioPhaserFlangerPresetById(presetId);
+    if (!preset) return;
+    commitAudioPhaserFlangerConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioPhaserFlangerConfig = (patch: Partial<AudioPhaserFlangerConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioPhaserFlangerConfig.mix <= 0
+          ? 45
+          : audioPhaserFlangerConfig.mix;
+    commitAudioPhaserFlangerConfig(
+      {
+        ...audioPhaserFlangerConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioPhaserFlangerConfig = () => {
+    commitAudioPhaserFlangerConfig(createBypassAudioPhaserFlangerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -7159,6 +7229,176 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioStereoTapeDelaySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 89: Audio Stereo Phaser, Flanger & Comb Resonator Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-phaser-flanger-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-phaser-flanger-toggle"
+              aria-expanded={audioPhaserFlangerExpanded}
+              onClick={() => setAudioPhaserFlangerExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioPhaserFlangerExpanded ? '▾' : '▸'} Stereo Phaser, Flanger &amp; Comb
+            </Button>
+            <Badge
+              variant={audioPhaserFlangerConfig.enabled && audioPhaserFlangerConfig.mix > 0 ? 'success' : 'neutral'}
+              label={audioPhaserFlangerConfig.enabled && audioPhaserFlangerConfig.mix > 0 ? 'Active' : 'Bypass'}
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-phaser-flanger-reset"
+            onClick={handleResetAudioPhaserFlangerConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioPhaserFlangerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Stereo Phaser and Flanger presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PHASER_FLANGER_PRESETS.map((preset) => {
+                const active = audioPhaserFlangerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-phaser-flanger-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioPhaserFlangerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Rate (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaserFlangerConfig.rateHz.toFixed(2)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Phaser Flanger Rate (Hz)"
+                  data-testid="audio-phaser-flanger-rate-slider"
+                  min={0.05}
+                  max={8}
+                  step={0.05}
+                  value={[audioPhaserFlangerConfig.rateHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioPhaserFlangerConfig({ rateHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaserFlangerConfig.depth}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Phaser Flanger Depth (%)"
+                  data-testid="audio-phaser-flanger-depth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPhaserFlangerConfig.depth]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioPhaserFlangerConfig({ depth: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Feedback (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaserFlangerConfig.feedback > 0 ? '+' : ''}
+                    {audioPhaserFlangerConfig.feedback}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Phaser Flanger Feedback (%)"
+                  data-testid="audio-phaser-flanger-feedback-slider"
+                  min={-85}
+                  max={85}
+                  step={1}
+                  value={[audioPhaserFlangerConfig.feedback]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioPhaserFlangerConfig({ feedback: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaserFlangerConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Phaser Flanger Mix (%)"
+                  data-testid="audio-phaser-flanger-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPhaserFlangerConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioPhaserFlangerConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-phaser-flanger-status"
+              className="text-3xs font-mono"
+            >
+              {audioPhaserFlangerSummary}
             </Text>
           </VStack>
         )}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-stereo-phaser-flanger-modulation-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-phaser-flanger-modulation-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Phaser & Flanger in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Audio Stereo Phaser & Through-Zero Flanger Offline in Browser | ClipSafe",
+  "description": "Add lush 4-stage analog phaser sweeps and jet-plane through-zero flanging to video audio locally in your browser with stereo LFO phase offset and deterministic FFmpeg export—zero uploads.",
+  "h1": "Audio Stereo Phaser & Through-Zero Flanger Offline in Browser",
+  "subtitle": "Shape sweeping stereo all-pass notches and fractional-delay flanger motion inside ClipSafe's Studio Editor (/editor) with soft ceiling safety—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Stereo Phaser, Flanger & Comb. Choose Classic Analog Phaser or Jet Sweep Flanger, dial Rate (0.05–8.0 Hz), Depth (0–100%), bipolar Feedback (-85%..+85%), and Mix (0–100%), then export locally via deterministic FFmpeg aphaser/flanger + alimiter filtergraphs—100% offline with zero uploads.",
+  "sourceFormat": "Synth Stems, Guitar Tracks, Sound Design Risers, Podcast Stingers, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Stereo-Modulated Phaser or Through-Zero Flanged Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Multi-Stage All-Pass Phaser vs. Fractional Delay Flanger",
+      "from": "Flat single-filter modulation sounds thin and collapses to mono on headphones",
+      "to": "Cascaded 2–8 stage all-pass phasers and linearly interpolated fractional delay flangers with 0–180° stereo LFO phase offset create deep 3D motion"
+    },
+    {
+      "aspect": "Bipolar Feedback (-85%..+85%) With Soft Ceiling vs. Runaway Clipping",
+      "from": "Aggressive flanger regeneration easily clips past 0 dBFS or blows up into harsh digital distortion",
+      "to": "Soft-knee ceiling protection (<= 0.99) inside the feedback path and output stage keeps extreme jet sweeps clean and finite"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Effects Uploads",
+      "from": "Uploading unreleased music stems, voiceovers, or client soundtracks to third-party cloud effect sites",
+      "to": "Zero-dependency planar Float32 stereo DSP and deterministic FFmpeg aphaser/flanger export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting Mix above 60% on dialogue or lead vocals—classic phaser and flanger notches sound richest around 35–55% wet where dry and modulated signals interfere.",
+    "Use negative Feedback (-40% to -70%) in Jet Sweep Flanger mode for hollow, phase-inverted jet-plane sweeps, or positive feedback (+40% to +75%) for resonant peaks.",
+    "Click Bypass in the Stereo Phaser, Flanger & Comb panel to A/B compare bit-identical dry audio against your modulated stereo image before exporting.",
+    "Need to extract just the finished audio track as MP3, WAV, or FLAC afterward? Open ClipSafe's standalone Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video or audio file locally. Your media never leaves your browser."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Stereo Phaser, Flanger & Comb",
+      "text": "Open the Audio Mixer panel and expand the Stereo Phaser, Flanger & Comb section."
+    },
+    {
+      "name": "Select Classic Analog Phaser or Jet Sweep Flanger",
+      "text": "Click a studio preset to load calibrated LFO rate, sweep depth, bipolar feedback, center frequency, and stereo phase offset."
+    },
+    {
+      "name": "Fine-Tune Rate, Depth, Feedback & Mix and Export",
+      "text": "Adjust Rate (Hz), Depth (%), Feedback (%), and Mix (%), verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between a phaser and a flanger?",
+      "answer": "A phaser cascades all-pass filters to create unevenly spaced sweeping frequency notches, while a flanger modulates a very short delay line (typically under 5 ms) to produce harmonically spaced comb notches and jet-like sweeps."
+    },
+    {
+      "question": "How does Stereo Phase (0–180°) affect the modulation?",
+      "answer": "Offsetting the right channel's LFO phase relative to the left (such as 90° quadrature or 120°) makes the notches sweep asymmetrically across the stereo field, dramatically widening mono or narrow sources."
+    },
+    {
+      "question": "Can high feedback values cause clipping or distortion in the browser?",
+      "answer": "No. ClipSafe sanitizes all Float32 samples and applies soft-knee ceiling limiting (<= 0.99) inside both the feedback loop and final output stage, paired with FFmpeg alimiter=limit=0.99 on export."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to apply phaser or flanger effects?",
+      "answer": "Never. Both the real-time planar Float32 DSP engine and the FFmpeg.wasm export run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/extract-frames",
+    "/app/deinterlace"
+  ]
+}

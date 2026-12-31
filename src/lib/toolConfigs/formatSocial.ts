@@ -71,6 +71,27 @@ const AUDIO_ONLY_SAMPLE_RATE_LABELS: ReadonlyMap<string, string> = new Map([
   ['48000', '48 kHz'],
 ]);
 
+const EXTRACT_FRAMES_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['png', 'Lossless PNG'],
+  ['jpg', 'JPEG'],
+]);
+
+const DEINTERLACE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['0', 'Send Frame (1× FPS)'],
+  ['1', 'Send Field (2× Bob)'],
+]);
+
+const DEINTERLACE_PARITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['-1', 'Auto Field Order'],
+  ['0', 'Top Field First (TFF)'],
+  ['1', 'Bottom Field First (BFF)'],
+]);
+
+const DEINTERLACE_FRAME_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all', 'All Frames'],
+  ['interlaced', 'Interlaced Only'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -230,16 +251,17 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Storyboard (0.5 fps JPG)', values: { fps: 0.5, format: 'jpg', width: 1280 } },
       { label: '1 Frame / Sec (PNG)', values: { fps: 1, format: 'png', width: 0 } },
       { label: 'Action Burst (4 fps PNG)', values: { fps: 4, format: 'png', width: 1920 } },
       { label: 'Compact Web (2 fps JPG)', values: { fps: 2, format: 'jpg', width: 720 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
       const width = sanitizeNumber(p.width, 0, 0, 3840);
-      const fmt = p.format === 'jpg' ? 'JPEG' : 'Lossless PNG';
+      const fmtKey = p.format === 'jpg' ? 'jpg' : 'png';
+      const fmt = EXTRACT_FRAMES_FORMAT_LABELS.get(fmtKey) ?? 'Lossless PNG';
       const resLabel = width > 0 ? `${ensureEven(width, 64)}px max width` : 'Original resolution';
       return `Frame Export · ${fps.toFixed(1)} fps · ${fmt} · ${resLabel} · ZIP archive`;
     },
@@ -434,32 +456,19 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Standard 1× (Auto)', values: { mode: '0', parity: '-1', deint: 'all' } },
       { label: 'Smooth 2× Bob', values: { mode: '1', parity: '-1', deint: 'all' } },
       { label: 'Broadcast TFF (1×)', values: { mode: '0', parity: '0', deint: 'all' } },
       { label: 'DV Camcorder BFF (2×)', values: { mode: '1', parity: '1', deint: 'interlaced' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
       const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
       const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
-      const modeLabels = new Map<string, string>([
-        ['0', 'Send Frame (1× FPS)'],
-        ['1', 'Send Field (2× Bob)'],
-      ]);
-      const parityLabels = new Map<string, string>([
-        ['-1', 'Auto Field Order'],
-        ['0', 'Top Field First (TFF)'],
-        ['1', 'Bottom Field First (BFF)'],
-      ]);
-      const deintLabels = new Map<string, string>([
-        ['all', 'All Frames'],
-        ['interlaced', 'Interlaced Only'],
-      ]);
-      const modeName = modeLabels.get(mode) ?? 'Send Frame (1× FPS)';
-      const parityName = parityLabels.get(parity) ?? 'Auto Field Order';
-      const deintName = deintLabels.get(deint) ?? 'All Frames';
+      const modeName = DEINTERLACE_MODE_LABELS.get(mode) ?? 'Send Frame (1× FPS)';
+      const parityName = DEINTERLACE_PARITY_LABELS.get(parity) ?? 'Auto Field Order';
+      const deintName = DEINTERLACE_FRAME_LABELS.get(deint) ?? 'All Frames';
       return `YADIF · ${modeName} · ${parityName} · ${deintName}`;
     },
     buildArgs: (p, ext) => {
