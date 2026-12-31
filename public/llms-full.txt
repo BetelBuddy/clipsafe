@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 624 static SEO/AEO routes (203 tools across 15 categories + 412 local workflow guides)
+Prerendered Coverage: 628 static SEO/AEO routes (203 tools across 15 categories + 416 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1782,6 +1782,22 @@ Open ClipSafe's standalone Denoise Video tool (/app/denoise), drop your grainy v
 ### Sharpen Soft or Denoised Video With Unsharp Mask Kernels Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/edge-preserving-unsharp-mask-video-sharpen-clarity-offline-browser
 Open ClipSafe's standalone Sharpen Video tool (/app/sharpen), drop your soft or freshly denoised video locally, pick one of 4 studio presets (Subtle Clarity, Crisp Web, Punchy, or Ultra Detail), and fine-tune Sharpen Amount (0.2–3.5) and Kernel Size (3×3, 5×5, or 7×7). ClipSafe applies FFmpeg's luma-only unsharp mask locally in your browser with zero uploads and no color haloing.
+
+### Remove 60Hz and 50Hz Electrical Hum and Buzz Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-60hz-50hz-audio-hum-buzz-notch-filter-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your video or audio recording locally, open the Audio Mixer, and expand the Spectral Denoise & Hum Notch panel. Choose US 60 Hz Hum Killer (60/120/180 Hz) or EU 50 Hz Mains Notch (50/100/150 Hz) to cascade surgical RBJ biquad notch filters with tunable Notch Depth, Noise Floor, and Reduction—100% offline with zero uploads.
+
+### Clean Podcast and Interview Audio With Dynamic Spectral Noise Reduction Offline
+URL: https://clipsafe-edit.vercel.app/guides/dynamic-spectral-audio-noise-reduction-podcast-interview-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your podcast or interview recording locally, open the Audio Mixer, and select Podcast Voice Clean in the Dynamic Spectral Noise Reduction & Hum/Buzz Notch panel. Adjust Noise Floor (dB), Reduction (%), Hum Notch Depth (%), and Mix (%) to clean dialogue transparently with zero uploads.
+
+### Remove Microphone Hiss and Room Tone From Video Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-background-hiss-room-tone-video-audio-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, open the Audio Mixer, and select Studio Tape Hiss Scrub inside the Dynamic Spectral Noise Reduction & Hum/Buzz Notch panel. It combines high-frequency broadband hiss shelf attenuation above 4.2 kHz with smooth downward noise-floor expansion—100% offline with zero uploads.
+
+### Silence Background Room Noise Between Speech With an Offline Audio Noise Gate
+URL: https://clipsafe-edit.vercel.app/guides/audio-noise-gate-silence-background-room-hum-offline-browser
+Open ClipSafe's standalone Noise Gate tool (/app/noise-gate), drop your video or audio file locally, and pick one of 4 studio presets (Light Room Hum at -45 dB, Podcast Voice at -35 dB, Heavy Background Noise at -26 dB, or Aggressive Clean at -18 dB). Fine-tune Gate Threshold, Attack, and Release with instant lossless video stream copy—zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

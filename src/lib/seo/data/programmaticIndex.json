@@ -4530,5 +4530,49 @@
     "subtitle": "Enhance fine textures, screen recordings, and post-denoise footage using 4 studio presets (Subtle Clarity, Crisp Web, Punchy, Ultra Detail) in /app/sharpen—100% offline.",
     "sourceFormat": "Slightly Soft Camera Clips, Post-Denoise Footage, Screen Recordings, Tutorials, or Downscaled Social Videos (MP4, MOV, WebM)",
     "targetFormat": "Crisp, Halo-Free Sharpened Video With Tunable Unsharp Kernel & CRF Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-60hz-50hz-audio-hum-buzz-notch-filter-offline-browser",
+    "routeType": "guides",
+    "slug": "remove-60hz-50hz-audio-hum-buzz-notch-filter-offline-browser",
+    "title": "Remove 60Hz & 50Hz Audio Hum & Buzz Offline in Browser | ClipSafe",
+    "description": "Eliminate AC mains hum, ground-loop buzz, and harmonic overtones (60/120/180 Hz or 50/100/150 Hz) using cascaded RBJ biquad notch filters locally in your browser—zero uploads.",
+    "h1": "Remove 60Hz and 50Hz Electrical Hum and Buzz Privately in Your Browser",
+    "subtitle": "Target US 60 Hz or EU/UK 50 Hz mains hum plus 2nd and 3rd harmonics without hollowing out dialogue using ClipSafe's Spectral Denoise & Hum Notch engine inside /editor—100% offline.",
+    "sourceFormat": "Interviews, Podcasts, Camera Audio, USB Mic Recordings, or Screen Captures With AC Hum or Ground-Loop Buzz (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Clean, Hum-Free Dialogue & Audio With Cascaded Fundamental + Harmonic Notch Attenuation (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/dynamic-spectral-audio-noise-reduction-podcast-interview-offline-browser",
+    "routeType": "guides",
+    "slug": "dynamic-spectral-audio-noise-reduction-podcast-interview-offline-browser",
+    "title": "Dynamic Spectral Audio Noise Reduction for Podcasts Offline | ClipSafe",
+    "description": "Clean background fan noise, AC hum, and mic hiss from podcast episodes and remote interviews using adaptive noise-floor downward expansion locally in your browser—zero uploads.",
+    "h1": "Clean Podcast and Interview Audio With Dynamic Spectral Noise Reduction Offline",
+    "subtitle": "Suppress room tone, laptop fans, and preamp hiss between and behind speech using ClipSafe's Podcast Voice Clean preset inside /editor—100% offline.",
+    "sourceFormat": "Podcast Episodes, Zoom/Remote Interviews, Talking-Head YouTube Videos, Voiceovers, or Field Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Clean Broadcast-Ready Voice Track With Adaptive Noise-Floor Attenuation & Float32 Safety Ceiling (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-background-hiss-room-tone-video-audio-offline-browser",
+    "routeType": "guides",
+    "slug": "remove-background-hiss-room-tone-video-audio-offline-browser",
+    "title": "Remove Background Hiss & Room Tone From Video Audio Offline | ClipSafe",
+    "description": "Scrub high-frequency microphone hiss, noisy camera preamps, and continuous room tone from video audio using broadband hiss attenuation locally in your browser—zero uploads.",
+    "h1": "Remove Microphone Hiss and Room Tone From Video Audio Privately in Your Browser",
+    "subtitle": "Clean continuous white hiss and noisy camera preamps without dulling dialogue using ClipSafe's Studio Tape Hiss Scrub preset inside /editor or standalone De-Esser (/app/de-esser)—100% offline.",
+    "sourceFormat": "DSLR/Mirrorless Camera Audio, Lavalier Mics, Budget USB Microphones, Archival Tape Transfers, or Noisy Room Recordings (MP4, MOV, WebM, WAV)",
+    "targetFormat": "Clean, Low-Hiss Video Audio With Preserved Speech Intelligibility & Soft Safety Ceiling (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-noise-gate-silence-background-room-hum-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-noise-gate-silence-background-room-hum-offline-browser",
+    "title": "Audio Noise Gate to Silence Background Hum Offline | ClipSafe",
+    "description": "Automatically silence room hum, keyboard clicks, and fan noise between sentences using FFmpeg agate with 4 studio presets and lossless video stream copy—100% offline in your browser.",
+    "h1": "Silence Background Room Noise Between Speech With an Offline Audio Noise Gate",
+    "subtitle": "Pick from 4 studio presets (Light Room Hum, Podcast Voice, Heavy Background Noise, Aggressive Clean) in ClipSafe's standalone Noise Gate tool (/app/noise-gate) with live telemetry—100% offline.",
+    "sourceFormat": "Tutorials, Screencasts, Podcasts, Gameplay Commentary, or Voiceovers With Noise Between Sentences (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Clean Gated Audio With Lossless Video Stream Copy & Tunable Bitrate (128k / 192k / 320k, 100% Offline)"
   }
 ]

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-noise-gate-silence-background-room-hum-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-noise-gate-silence-background-room-hum-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/noise-gate",
+  "ctaLabel": "Open Standalone Audio Noise Gate Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Spectral Denoise in Editor",
+  "title": "Audio Noise Gate to Silence Background Hum Offline | ClipSafe",
+  "description": "Automatically silence room hum, keyboard clicks, and fan noise between sentences using FFmpeg agate with 4 studio presets and lossless video stream copy—100% offline in your browser.",
+  "h1": "Silence Background Room Noise Between Speech With an Offline Audio Noise Gate",
+  "subtitle": "Pick from 4 studio presets (Light Room Hum, Podcast Voice, Heavy Background Noise, Aggressive Clean) in ClipSafe's standalone Noise Gate tool (/app/noise-gate) with live telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Noise Gate tool (/app/noise-gate), drop your video or audio file locally, and pick one of 4 studio presets (Light Room Hum at -45 dB, Podcast Voice at -35 dB, Heavy Background Noise at -26 dB, or Aggressive Clean at -18 dB). Fine-tune Gate Threshold, Attack, and Release with instant lossless video stream copy—zero uploads.",
+  "sourceFormat": "Tutorials, Screencasts, Podcasts, Gameplay Commentary, or Voiceovers With Noise Between Sentences (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Clean Gated Audio With Lossless Video Stream Copy & Tunable Bitrate (128k / 192k / 320k, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen Studio Presets & Live Telemetry vs. Guesswork Thresholds",
+      "from": "Manually guessing linear FFmpeg agate thresholds and accidentally chopping off quiet words",
+      "to": "4 studio presets (Light Room Hum, Podcast Voice, Heavy Background Noise, Aggressive Clean) with real-time dB, attack/release, and bitrate quality telemetry"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy (-c:v copy)",
+      "from": "Re-encoding your entire 1080p/4K video just to clean pauses in the audio track",
+      "to": "Zero video quality loss and blazing-fast export by copying the video stream untouched while gating only audio"
+    },
+    {
+      "aspect": "Standalone Quick Tool + Full Multi-Track Editor",
+      "from": "Launching heavy desktop DAWs just to gate a single screen recording",
+      "to": "1-click browser gating in /app/noise-gate, plus full Spectral Denoise & 50/60 Hz Hum Notch inside /editor when you need deeper repair"
+    }
+  ],
+  "pitfalls": [
+    "Start with Podcast Voice (-35 dB) or Light Room Hum (-45 dB); setting Threshold too high (-18 dB) can cut off quiet breaths and soft sentence endings.",
+    "Keep Release Time at 150–250 ms so the gate closes smoothly after each phrase instead of chopping words abruptly.",
+    "Use 192 kbps (High Quality) or 320 kbps (Studio Master) audio bitrate for voice exports destined for YouTube or podcast platforms.",
+    "If loud 50/60 Hz electrical hum is still audible while you are speaking, use ClipSafe's Spectral Denoise & Hum Notch inside /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Standalone Noise Gate Tool",
+      "text": "Navigate to /app/noise-gate and drop your video or audio file from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Choose a Studio Noise Gate Preset",
+      "text": "Click Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB)."
+    },
+    {
+      "name": "Fine-Tune Attack, Release & Audio Bitrate",
+      "text": "Check the live status readout for Gate Threshold, Attack (ms), Release (ms), and Audio Bitrate (128k/192k/320k)."
+    },
+    {
+      "name": "Export Locally With Lossless Video Copy",
+      "text": "Click process to run FFmpeg.wasm agate locally in your browser and download the cleaned file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does an audio noise gate do to my video?",
+      "answer": "It lowers or silences audio whenever volume drops below your chosen dB threshold—cleaning room hum, fan noise, and mic hiss during pauses while keeping the video stream untouched."
+    },
+    {
+      "question": "Does Noise Gate re-encode my video?",
+      "answer": "No. ClipSafe copies the video stream losslessly and only processes the audio track via FFmpeg agate."
+    },
+    {
+      "question": "Which preset should I choose for YouTube tutorials or podcasts?",
+      "answer": "Podcast Voice (-35 dB threshold, 10 ms attack, 150 ms release) is the best starting point for most desk microphones."
+    },
+    {
+      "question": "Are my recordings uploaded anywhere?",
+      "answer": "Never. All processing executes 100% locally in your browser using WebAssembly with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/noise-gate",
+    "/editor",
+    "/app/de-esser",
+    "/app/compressor"
+  ]
+}

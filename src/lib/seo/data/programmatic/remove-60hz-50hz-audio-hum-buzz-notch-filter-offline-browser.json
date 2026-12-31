@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-60hz-50hz-audio-hum-buzz-notch-filter-offline-browser",
+  "routeType": "guides",
+  "slug": "remove-60hz-50hz-audio-hum-buzz-notch-filter-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 60Hz / 50Hz Hum Notch Filter in Editor",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Launch Standalone Noise Gate Tool",
+  "title": "Remove 60Hz & 50Hz Audio Hum & Buzz Offline in Browser | ClipSafe",
+  "description": "Eliminate AC mains hum, ground-loop buzz, and harmonic overtones (60/120/180 Hz or 50/100/150 Hz) using cascaded RBJ biquad notch filters locally in your browser—zero uploads.",
+  "h1": "Remove 60Hz and 50Hz Electrical Hum and Buzz Privately in Your Browser",
+  "subtitle": "Target US 60 Hz or EU/UK 50 Hz mains hum plus 2nd and 3rd harmonics without hollowing out dialogue using ClipSafe's Spectral Denoise & Hum Notch engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your video or audio recording locally, open the Audio Mixer, and expand the Spectral Denoise & Hum Notch panel. Choose US 60 Hz Hum Killer (60/120/180 Hz) or EU 50 Hz Mains Notch (50/100/150 Hz) to cascade surgical RBJ biquad notch filters with tunable Notch Depth, Noise Floor, and Reduction—100% offline with zero uploads.",
+  "sourceFormat": "Interviews, Podcasts, Camera Audio, USB Mic Recordings, or Screen Captures With AC Hum or Ground-Loop Buzz (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Clean, Hum-Free Dialogue & Audio With Cascaded Fundamental + Harmonic Notch Attenuation (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Cascaded Fundamental + 2nd & 3rd Harmonic Notches vs. Single EQ Dip",
+      "from": "Wide low-end EQ cuts that thin out voice warmth while leaving 120/180 Hz or 100/150 Hz buzz audible",
+      "to": "Surgical high-Q RBJ biquad notch filters targeting 60/120/180 Hz (US) or 50/100/150 Hz (EU/UK) simultaneously"
+    },
+    {
+      "aspect": "Exact Bit-Identical Bypass & Soft Safety Ceiling",
+      "from": "Destructive cloud denoisers that smear consonants or clip peaks without clean A/B comparison",
+      "to": "Instant Bypass toggle with bit-identical dry identity and Float32-safe soft ceiling bounded at <= 0.99"
+    },
+    {
+      "aspect": "100% Local Browser Privacy",
+      "from": "Uploading unreleased client interviews or confidential recordings to cloud audio-repair servers",
+      "to": "Zero-dependency client-side DSP running entirely on your device with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Pick US 60 Hz Hum Killer for North American/Japanese 60 Hz AC power (60/120/180 Hz) and EU 50 Hz Mains Notch for European/UK/Australian 50 Hz power (50/100/150 Hz).",
+    "Avoid pushing broadband Reduction to 100% when only electrical hum is present; let the cascaded notch bank remove the hum while keeping speech natural.",
+    "Always A/B check with the Bypass button on headphones to confirm the fundamental buzz and harmonic overtones disappeared without thinning male voices.",
+    "Need a quick standalone silence-between-phrases gate for single files? Pair with ClipSafe's standalone Noise Gate (/app/noise-gate)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Recording",
+      "text": "Open /editor and load your video or audio file directly from local storage. Your media never leaves your browser."
+    },
+    {
+      "name": "Expand the Spectral Denoise & Hum Notch Panel",
+      "text": "Open the Audio Mixer panel and locate the Dynamic Spectral Noise Reduction & Hum/Buzz Notch section."
+    },
+    {
+      "name": "Select US 60 Hz Hum Killer or EU 50 Hz Mains Notch",
+      "text": "Click the preset matching your region's AC mains frequency to engage cascaded fundamental, 2nd, and 3rd harmonic RBJ notch filters."
+    },
+    {
+      "name": "Fine-Tune Notch Depth, Noise Floor & Wet/Dry Mix",
+      "text": "Dial in Hum Notch Depth (%), Reduction (%), Noise Floor (dB), and Mix (%) while verifying clean dialogue with the Bypass button."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does removing 60 Hz alone still leave an audible electrical buzz?",
+      "answer": "Power supplies, dimmers, and ground loops generate strong 2nd and 3rd harmonics at 120 Hz and 180 Hz (or 100 Hz and 150 Hz on 50 Hz mains). ClipSafe cascades three RBJ biquad notches to attenuate the fundamental and harmonics together."
+    },
+    {
+      "question": "Will the hum notch filter ruin voice warmth?",
+      "answer": "No. High-Q surgical notch filters target only the narrow mains fundamental and harmonic bands while leaving surrounding vocal frequencies untouched."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to a server to remove hum?",
+      "answer": "Never. All RBJ notch filtering, downward expansion, and FFmpeg export run 100% locally in your browser with zero uploads."
+    },
+    {
+      "question": "Can I combine hum removal with EQ and loudness normalization?",
+      "answer": "Yes. Inside /editor, you can chain Spectral Denoise & Hum Notch with the Parametric 5-Band Mastering EQ, Multi-Band Compressor, and True-Peak Limiter."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/noise-gate",
+    "/app/equalizer",
+    "/app/loudnorm"
+  ]
+}

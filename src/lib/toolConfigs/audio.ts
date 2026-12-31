@@ -43,6 +43,20 @@ const TREBLE_BOOST_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['podcast-clarity', 'Podcast Clarity'],
 ]);
 
+const NOISE_GATE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['light-room', 'Light Room Hum'],
+  ['podcast-voice', 'Podcast Voice'],
+  ['heavy-noise', 'Heavy Background Noise'],
+  ['aggressive-clean', 'Aggressive Clean'],
+]);
+
+const DEESSER_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle-broadcast', 'Subtle Broadcast'],
+  ['male-voice', 'Male Voice'],
+  ['female-voice', 'Female Voice'],
+  ['heavy-sibilance', 'Heavy Sibilance'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -565,26 +579,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'release', label: 'Release Time', type: 'slider', defaultValue: 150, min: 20, max: 1000, step: 10, unit: 'ms' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Light Room Hum', values: { threshold: -45, attack: 15, release: 250 } },
       { label: 'Podcast Voice', values: { threshold: -35, attack: 10, release: 150 } },
       { label: 'Heavy Background Noise', values: { threshold: -26, attack: 6, release: 110 } },
       { label: 'Aggressive Clean', values: { threshold: -18, attack: 4, release: 80 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);
       const attack = sanitizeNumber(p.attack, 10, 1, 100);
       const release = sanitizeNumber(p.release, 150, 20, 1000);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         threshDb <= -42
-          ? 'Light Room Hum'
+          ? 'light-room'
           : threshDb <= -32
-            ? 'Podcast Voice'
+            ? 'podcast-voice'
             : threshDb <= -22
-              ? 'Heavy Background Noise'
-              : 'Aggressive Clean';
-      return `Gate Threshold: ${threshDb} dB (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Audio: ${bitrate}`;
+              ? 'heavy-noise'
+              : 'aggressive-clean';
+      const profile = NOISE_GATE_PROFILE_LABELS.get(profileKey) ?? 'Podcast Voice';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Gate Threshold: ${threshDb} dB (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);
@@ -711,26 +727,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'qWidth', label: 'Band Focus (Q)', type: 'slider', defaultValue: 2.0, min: 0.8, max: 5, step: 0.2 },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Broadcast (6.4 kHz)', values: { freq: 6400, reduction: -4, qWidth: 2.4 } },
       { label: 'Male Voice (5.8 kHz)', values: { freq: 5800, reduction: -6, qWidth: 2.0 } },
       { label: 'Female Voice (7.2 kHz)', values: { freq: 7200, reduction: -6, qWidth: 2.2 } },
       { label: 'Heavy Sibilance (6.5 kHz)', values: { freq: 6500, reduction: -11, qWidth: 1.6 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));
       const reduction = sanitizeNumber(p.reduction, -6, -15, -1);
       const qWidth = sanitizeNumber(p.qWidth, 2.0, 0.8, 5);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         reduction >= -4
-          ? 'Subtle Broadcast'
+          ? 'subtle-broadcast'
           : reduction <= -10
-            ? 'Heavy Sibilance'
+            ? 'heavy-sibilance'
             : freq <= 6200
-              ? 'Male Voice'
-              : 'Female Voice';
-      return `De-Esser: ${reduction} dB at ${(freq / 1000).toFixed(1)} kHz (Q ${qWidth.toFixed(1)} · ${profile}) · Audio: ${bitrate} (video stream copied)`;
+              ? 'male-voice'
+              : 'female-voice';
+      const profile = DEESSER_PROFILE_LABELS.get(profileKey) ?? 'Female Voice';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `De-Esser: ${reduction} dB at ${(freq / 1000).toFixed(1)} kHz (Q ${qWidth.toFixed(1)} · ${profile}) · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));

@@ -213,6 +213,15 @@ import {
   type AudioParametricEqConfig,
   type AudioParametricEqPresetId,
 } from '@/lib/audioParametricEqEngine';
+import {
+  AUDIO_SPECTRAL_DENOISE_HUM_PRESETS,
+  createBypassAudioSpectralDenoiseHumConfig,
+  getAudioSpectralDenoiseHumPresetById,
+  normalizeAudioSpectralDenoiseHumConfig,
+  summarizeAudioSpectralDenoiseHumConfig,
+  type AudioSpectralDenoiseHumConfig,
+  type AudioSpectralDenoiseHumPresetId,
+} from '@/lib/audioSpectralDenoiseHumEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -271,6 +280,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioParametricEqConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Dynamic Spectral Noise Reduction & Hum/Buzz Notch config updates. */
+  onAudioSpectralDenoiseHumChange?: (
+    config: Readonly<AudioSpectralDenoiseHumConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -292,6 +306,7 @@ export function AudioMixerPanel({
   onAudioRoomReverbChange,
   onAudioTruePeakLimiterChange,
   onAudioParametricEqChange,
+  onAudioSpectralDenoiseHumChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1164,6 +1179,64 @@ export function AudioMixerPanel({
 
   const handleResetAudioParametricEqConfig = () => {
     commitAudioParametricEqConfig(createBypassAudioParametricEqConfig(), null);
+  };
+
+  const [audioSpectralDenoiseHumExpanded, setAudioSpectralDenoiseHumExpanded] =
+    useState<boolean>(true);
+  const [audioSpectralDenoiseHumPresetId, setAudioSpectralDenoiseHumPresetId] =
+    useState<AudioSpectralDenoiseHumPresetId | null>(null);
+  const [audioSpectralDenoiseHumConfig, setAudioSpectralDenoiseHumConfig] = useState<
+    Readonly<AudioSpectralDenoiseHumConfig>
+  >(() => createBypassAudioSpectralDenoiseHumConfig());
+
+  const audioSpectralDenoiseHumSummary = useMemo(
+    () => summarizeAudioSpectralDenoiseHumConfig(audioSpectralDenoiseHumConfig),
+    [audioSpectralDenoiseHumConfig],
+  );
+
+  const commitAudioSpectralDenoiseHumConfig = (
+    nextConfig: Partial<AudioSpectralDenoiseHumConfig>,
+    nextPresetId: AudioSpectralDenoiseHumPresetId | null,
+  ) => {
+    const normalized = normalizeAudioSpectralDenoiseHumConfig(nextConfig);
+    setAudioSpectralDenoiseHumPresetId(nextPresetId);
+    setAudioSpectralDenoiseHumConfig(normalized);
+    onAudioSpectralDenoiseHumChange?.(
+      normalized,
+      summarizeAudioSpectralDenoiseHumConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioSpectralDenoiseHumPreset = (
+    presetId: AudioSpectralDenoiseHumPresetId,
+  ) => {
+    const preset = getAudioSpectralDenoiseHumPresetById(presetId);
+    if (!preset) return;
+    commitAudioSpectralDenoiseHumConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioSpectralDenoiseHumConfig = (
+    patch: Partial<AudioSpectralDenoiseHumConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioSpectralDenoiseHumConfig.mix <= 0
+          ? 100
+          : audioSpectralDenoiseHumConfig.mix;
+    commitAudioSpectralDenoiseHumConfig(
+      {
+        ...audioSpectralDenoiseHumConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioSpectralDenoiseHumConfig = () => {
+    commitAudioSpectralDenoiseHumConfig(createBypassAudioSpectralDenoiseHumConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -5137,6 +5210,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioParametricEqSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 73: Audio Dynamic Spectral Noise Reduction & Hum/Buzz Notch Filter Engine */}
+      <VStack
+        data-testid="audio-spectral-denoise-hum-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-spectral-denoise-hum-toggle"
+            aria-expanded={audioSpectralDenoiseHumExpanded}
+            onClick={() => setAudioSpectralDenoiseHumExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioSpectralDenoiseHumExpanded ? '▾' : '▸'} Spectral Denoise &amp; 50/60Hz Hum Notch
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-spectral-denoise-hum-reset"
+            onClick={handleResetAudioSpectralDenoiseHumConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioSpectralDenoiseHumExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Spectral Denoise & Hum Notch presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SPECTRAL_DENOISE_HUM_PRESETS.map((preset) => {
+                const active = audioSpectralDenoiseHumPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-spectral-denoise-hum-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioSpectralDenoiseHumPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Reduction (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpectralDenoiseHumConfig.reductionPct}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spectral Denoise Reduction (%)"
+                  data-testid="audio-spectral-denoise-hum-reduction-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={audioSpectralDenoiseHumConfig.reductionPct}
+                  onChange={(e) =>
+                    handleUpdateAudioSpectralDenoiseHumConfig({
+                      reductionPct: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Hum Notch Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpectralDenoiseHumConfig.notchDepth}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spectral Denoise Hum Notch Depth (%)"
+                  data-testid="audio-spectral-denoise-hum-notch-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={audioSpectralDenoiseHumConfig.notchDepth}
+                  onChange={(e) =>
+                    handleUpdateAudioSpectralDenoiseHumConfig({
+                      notchDepth: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Noise Floor (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpectralDenoiseHumConfig.noiseFloorDb} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spectral Denoise Noise Floor (dB)"
+                  data-testid="audio-spectral-denoise-hum-floor-slider"
+                  min={-80}
+                  max={-12}
+                  step={1}
+                  value={audioSpectralDenoiseHumConfig.noiseFloorDb}
+                  onChange={(e) =>
+                    handleUpdateAudioSpectralDenoiseHumConfig({
+                      noiseFloorDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Wet / Dry Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioSpectralDenoiseHumConfig.mix}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Spectral Denoise Wet / Dry Mix (%)"
+                  data-testid="audio-spectral-denoise-hum-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={audioSpectralDenoiseHumConfig.mix}
+                  onChange={(e) =>
+                    handleUpdateAudioSpectralDenoiseHumConfig({
+                      mix: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-spectral-denoise-hum-status"
+              className="text-3xs font-mono"
+            >
+              {audioSpectralDenoiseHumSummary}
             </Text>
           </VStack>
         )}

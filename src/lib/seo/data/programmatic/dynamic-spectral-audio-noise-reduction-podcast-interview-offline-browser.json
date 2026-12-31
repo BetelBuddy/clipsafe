@@ -1,0 +1,82 @@
+{
+  "path": "/guides/dynamic-spectral-audio-noise-reduction-podcast-interview-offline-browser",
+  "routeType": "guides",
+  "slug": "dynamic-spectral-audio-noise-reduction-podcast-interview-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dynamic Spectral Noise Reduction in Editor",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Launch Standalone Noise Gate Tool",
+  "title": "Dynamic Spectral Audio Noise Reduction for Podcasts Offline | ClipSafe",
+  "description": "Clean background fan noise, AC hum, and mic hiss from podcast episodes and remote interviews using adaptive noise-floor downward expansion locally in your browser—zero uploads.",
+  "h1": "Clean Podcast and Interview Audio With Dynamic Spectral Noise Reduction Offline",
+  "subtitle": "Suppress room tone, laptop fans, and preamp hiss between and behind speech using ClipSafe's Podcast Voice Clean preset inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your podcast or interview recording locally, open the Audio Mixer, and select Podcast Voice Clean in the Dynamic Spectral Noise Reduction & Hum/Buzz Notch panel. Adjust Noise Floor (dB), Reduction (%), Hum Notch Depth (%), and Mix (%) to clean dialogue transparently with zero uploads.",
+  "sourceFormat": "Podcast Episodes, Zoom/Remote Interviews, Talking-Head YouTube Videos, Voiceovers, or Field Recordings (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Clean Broadcast-Ready Voice Track With Adaptive Noise-Floor Attenuation & Float32 Safety Ceiling (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Adaptive Downward Expander + Harmonic Notch vs. Hard Mute Gate",
+      "from": "Abrupt noise gates that chop off soft word endings and create jarring silence-to-hiss pumping",
+      "to": "Smooth quadratic downward expansion below the noise floor paired with gentle 75 Hz rumble HPF and subtle harmonic hum notch"
+    },
+    {
+      "aspect": "Transparent Parallel Wet/Dry Mix Control",
+      "from": "Over-processed underwater artifacts from one-button AI denoisers with no blend control",
+      "to": "Continuous 0–100% Mix control and live telemetry readout so natural voice presence stays intact"
+    },
+    {
+      "aspect": "Zero-Upload Privacy for Unreleased Interviews",
+      "from": "Sending embargoed podcast guests or internal corporate recordings to third-party cloud enhancers",
+      "to": "100% local browser-side processing with zero account sign-up and zero file uploads"
+    }
+  ],
+  "pitfalls": [
+    "Set Noise Floor (dB) just above the quiet room-tone level between sentences (typically -44 to -34 dB) so soft consonant tails are never clipped.",
+    "Dial Mix (%) back to 70–85% if a very noisy room starts sounding overly dry or sterile.",
+    "Run Spectral Denoise before heavy compression or loudness normalization so you do not amplify background noise first.",
+    "For quick single-file gating with lossless video stream copy, try ClipSafe's standalone Noise Gate (/app/noise-gate)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Podcast or Interview in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and drop your local audio or video file onto the timeline."
+    },
+    {
+      "name": "Open Audio Mixer & Spectral Denoise Panel",
+      "text": "Open the Audio Mixer and expand the Dynamic Spectral Noise Reduction & Hum/Buzz Notch section."
+    },
+    {
+      "name": "Apply the Podcast Voice Clean Preset",
+      "text": "Click Podcast Voice Clean to engage adaptive voice noise-floor attenuation, gentle 75 Hz rumble filtering, and subtle 60 Hz notch cleanup."
+    },
+    {
+      "name": "Fine-Tune Noise Floor & Reduction Amount",
+      "text": "Adjust Noise Floor (dB) and Reduction (%) while toggling Bypass to confirm crisp, natural speech with clean pauses."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is dynamic spectral noise reduction different from a standard noise gate?",
+      "answer": "Instead of snapping audio abruptly to dead silence, ClipSafe combines a smooth quadratic downward expander, high-frequency hiss attenuation, a gentle rumble HPF, and optional 50/60 Hz harmonic notch filters."
+    },
+    {
+      "question": "Will it create robotic or underwater voice artifacts?",
+      "answer": "No. Because it uses deterministic time-domain RBJ filters and smooth envelope-guided downward expansion with parallel Mix control, voices keep their natural timbre."
+    },
+    {
+      "question": "Can I denoise multi-hour podcast files offline?",
+      "answer": "Yes. Everything runs locally in your browser without cloud upload caps or subscription minutes."
+    },
+    {
+      "question": "Should I denoise before or after EQ and compression?",
+      "answer": "Always reduce hum and background noise first so downstream EQ boosts and compression do not raise the noise floor."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/noise-gate",
+    "/app/compressor",
+    "/app/loudnorm"
+  ]
+}
