@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 692 static SEO/AEO routes (203 tools across 15 categories + 480 local workflow guides)
+Prerendered Coverage: 696 static SEO/AEO routes (203 tools across 15 categories + 484 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2054,6 +2054,22 @@ Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video
 ### Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-deinterlace-yadif-bob-broadcast-presets-offline-browser
 Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced 1080i, DVD, or DV camcorder clip locally, and click one of 4 frozen studio presets: Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×). Verify mode, field parity, and frame selection in the live status bar and export progressive MP4/MOV locally with zero uploads.
+
+### Video Graduated ND Filter & Horizon Sky Darkener Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-graduated-nd-filter-horizon-sky-darkener-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your landscape or outdoor video locally, open Video Scopes, and expand Graduated ND & Radial Spot-Exposure. Select Soft Sky ND (-2 EV), Sunset Warm Horizon, Portrait Radial Key, or Dramatic Split Cinema, toggle Mask Preview to align the horizon feather and rotation angle, and adjust Exposure (-4.0..+2.0 EV), Feather (5–100%), Angle (-180°..+180°), and Mix (%) with deterministic FFmpeg geq/eq export—100% offline with zero uploads.
+
+### Video Radial Spot-Exposure & Portrait Key Light Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-radial-spot-exposure-portrait-key-light-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your interview or portrait clip locally, open Video Scopes, and expand Graduated ND & Radial Spot-Exposure. Click Portrait Radial Key to apply a +0.9 EV soft radial spot with 60% Hermite feather and subtle warm skin glow, toggle Invert Mask to darken distracting backgrounds instead, or inspect coverage with Mask Preview before exporting locally—100% offline with zero uploads.
+
+### Animated WebP Maker With Sticker & Banner Quality Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/animated-webp-sticker-banner-quality-presets-offline-browser
+Open ClipSafe's Animated WebP Maker (/app/webp), drop your video locally, and pick one of 4 deeply frozen studio presets: Tiny Sticker (320px, 12fps), Web Banner (640px, 15fps), Smooth Social (720px, 24fps), or Single-Play Preview (480px, 10fps). Fine-tune Frame Rate (4–30 fps), Output Width (160–1280px), WebP Quality (20–100%), and Loop Infinitely while live telemetry reports your quality tier and loop mode—100% offline with zero uploads.
+
+### Lossless Animated PNG (APNG) Maker With FPS & Loop Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/lossless-apng-animated-png-fps-loop-presets-offline-browser
+Open ClipSafe's Animated PNG (APNG) Maker (/app/apng), drop your video locally, and choose from 4 deeply frozen studio presets: Sticker Loop (12 fps), Standard Web (12 fps), Smooth HD (24 fps), or Play Once (15 fps). Adjust Frame Rate (4–30 fps), Output Width (160–1080px), and Loop Infinitely while live telemetry reports your motion tier and loop mode—exporting crisp lossless 24-bit APNG 100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

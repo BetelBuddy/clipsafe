@@ -92,6 +92,28 @@ const DEINTERLACE_FRAME_LABELS: ReadonlyMap<string, string> = new Map([
   ['interlaced', 'Interlaced Only'],
 ]);
 
+const WEBP_LOOP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['infinite', 'Infinite loop'],
+  ['once', 'Play once'],
+]);
+
+const WEBP_QUALITY_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['high', 'High Fidelity'],
+  ['balanced', 'Balanced Web'],
+  ['compact', 'Compact Size'],
+]);
+
+const APNG_LOOP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['infinite', 'Infinite Loop'],
+  ['once', 'Play Once'],
+]);
+
+const APNG_MOTION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['smooth', 'Smooth Motion'],
+  ['standard', 'Standard Web'],
+  ['compact', 'Compact Loop'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -167,18 +189,21 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'quality', label: 'WebP Quality', type: 'slider', defaultValue: 75, min: 20, max: 100, step: 5, unit: '%' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Tiny Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
       { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
       { label: 'Smooth Social (720px, 24fps)', values: { width: 720, fps: 24, quality: 85, loop: true } },
       { label: 'Single-Play Preview (480px, 10fps)', values: { width: 480, fps: 10, quality: 75, loop: false } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
       const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
-      const loopLabel = p.loop ? 'Infinite loop' : 'Play once';
-      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality · ${loopLabel}`;
+      const loopKey = p.loop ? 'infinite' : 'once';
+      const loopLabel = WEBP_LOOP_LABELS.get(loopKey) ?? 'Infinite loop';
+      const tierKey = quality >= 85 ? 'high' : quality >= 65 ? 'balanced' : 'compact';
+      const tierLabel = WEBP_QUALITY_TIER_LABELS.get(tierKey) ?? 'Balanced Web';
+      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality (${tierLabel}) · ${loopLabel}`;
     },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
@@ -209,17 +234,20 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1080, step: 32, unit: 'px' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Sticker Loop (12 fps)', values: { fps: 12, width: 320, loop: true } },
       { label: 'Standard Web (12 fps)', values: { fps: 12, width: 480, loop: true } },
       { label: 'Smooth HD (24 fps)', values: { fps: 24, width: 720, loop: true } },
       { label: 'Play Once (15 fps)', values: { fps: 15, width: 480, loop: false } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
-      const loopLabel = p.loop ? 'Infinite Loop' : 'Play Once';
-      return `APNG · ${fps} fps · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
+      const loopKey = p.loop ? 'infinite' : 'once';
+      const loopLabel = APNG_LOOP_LABELS.get(loopKey) ?? 'Infinite Loop';
+      const motionKey = fps >= 20 ? 'smooth' : fps >= 12 ? 'standard' : 'compact';
+      const motionLabel = APNG_MOTION_TIER_LABELS.get(motionKey) ?? 'Standard Web';
+      return `APNG · ${fps} fps (${motionLabel}) · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
     },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));

@@ -5278,5 +5278,49 @@
     "subtitle": "Convert interlaced TFF/BFF video into smooth progressive 1× or 2× FPS playback using Standard 1×, Smooth 2× Bob, Broadcast TFF, and DV Camcorder BFF presets in /app/deinterlace—100% offline.",
     "sourceFormat": "Interlaced 1080i Broadcast Captures, DVD MPEG-2 Rips, MiniDV/HDV Camcorder Footage (MP4, MOV, MKV, MPG)",
     "targetFormat": "Clean Progressive 1× or 2× FPS Video Free of Horizontal Combing Artifacts (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-graduated-nd-filter-horizon-sky-darkener-offline-browser",
+    "routeType": "guides",
+    "slug": "video-graduated-nd-filter-horizon-sky-darkener-offline-browser",
+    "title": "Video Graduated ND Filter & Horizon Sky Darkener Offline | ClipSafe",
+    "description": "Darken blown outdoor skies and balance bright horizons in video locally in your browser with C1 Hermite graduated ND masks, angle/feather control, and FFmpeg geq export—zero uploads.",
+    "h1": "Video Graduated ND Filter & Horizon Sky Darkener Offline in Browser",
+    "subtitle": "Tame overexposed skies and add sunset warmth along any rotated horizon using ClipSafe's Graduated ND & Radial Spot-Exposure engine inside /editor—100% offline.",
+    "sourceFormat": "Bright Outdoor Landscapes, Drone Footage, Travel Vlogs, or Blown-Sky Clips (MP4, MOV, WebM)",
+    "targetFormat": "Balanced Horizon Video With Optical-Style Graduated ND Sky Darkening & Preserved Foreground (100% Offline)"
+  },
+  {
+    "path": "/guides/video-radial-spot-exposure-portrait-key-light-offline-browser",
+    "routeType": "guides",
+    "slug": "video-radial-spot-exposure-portrait-key-light-offline-browser",
+    "title": "Video Radial Spot-Exposure & Portrait Key Light Offline | ClipSafe",
+    "description": "Relight underexposed faces and create smooth radial spot-exposure key lights in video locally in your browser with Hermite radial falloff, mask inversion, and zero uploads.",
+    "h1": "Video Radial Spot-Exposure & Portrait Key Light Offline in Browser",
+    "subtitle": "Lift center-frame subjects with soft optical EV gain or invert the radial matte into a cinematic vignette inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Talking-Head Interviews, Podcasts, Product Shots, or Dim Portrait Clips (MP4, MOV, WebM)",
+    "targetFormat": "Subject-Focused Relit Video With Smooth Radial EV Falloff & Preserved Alpha (100% Offline)"
+  },
+  {
+    "path": "/guides/animated-webp-sticker-banner-quality-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "animated-webp-sticker-banner-quality-presets-offline-browser",
+    "title": "Animated WebP Maker With Sticker & Banner Quality Presets Offline | ClipSafe",
+    "description": "Convert MP4, MOV, or WebM clips into lightweight animated WebP stickers, web banners, and single-play previews locally in your browser with 4 frozen presets and live quality-tier telemetry—zero uploads.",
+    "h1": "Animated WebP Maker With Sticker & Banner Quality Presets Offline",
+    "subtitle": "Export crisp animated WebP loops with Lanczos scaling, quality-tier telemetry, and infinite or single-play loop control using /app/webp—100% offline.",
+    "sourceFormat": "Short Video Clips, Product Demos, UI Screen Recordings, or Memes (MP4, MOV, WebM)",
+    "targetFormat": "Lightweight Animated WebP Image With Lanczos Scaling & Configurable Loop Mode (100% Offline)"
+  },
+  {
+    "path": "/guides/lossless-apng-animated-png-fps-loop-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "lossless-apng-animated-png-fps-loop-presets-offline-browser",
+    "title": "Lossless Animated PNG (APNG) Maker With FPS & Loop Presets Offline | ClipSafe",
+    "description": "Convert videos into crisp lossless 24-bit Animated PNG (APNG) loops locally in your browser with 4 deeply frozen presets, motion-tier telemetry, and infinite or single-play controls—zero uploads.",
+    "h1": "Lossless Animated PNG (APNG) Maker With FPS & Loop Presets Offline",
+    "subtitle": "Create artifact-free 24-bit animated PNG stickers, UI demos, and smooth 24 fps HD loops in /app/apng with live motion-tier telemetry—100% offline.",
+    "sourceFormat": "UI Micro-Interactions, Pixel Art, App Icons, or Short Clips (MP4, MOV, WebM)",
+    "targetFormat": "Lossless 24-Bit Animated PNG (APNG) With Lanczos Scaling & Configurable Play Count (100% Offline)"
   }
 ]

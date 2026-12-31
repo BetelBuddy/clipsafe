@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import {
   computeHistogram,
   computeLumaWaveform,
@@ -321,6 +323,15 @@ import {
   type VideoShadowHighlightRecoveryConfig,
   type VideoShadowHighlightRecoveryPresetId,
 } from '@/lib/videoShadowHighlightRecoveryEngine';
+import {
+  VIDEO_GRADUATED_ND_PRESETS,
+  createBypassVideoGraduatedNdConfig,
+  getVideoGraduatedNdPresetById,
+  normalizeVideoGraduatedNdConfig,
+  summarizeVideoGraduatedNdConfig,
+  type VideoGraduatedNdConfig,
+  type VideoGraduatedNdPresetId,
+} from '@/lib/videoGraduatedNdEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -447,6 +458,8 @@ export interface VideoScopesPanelProps {
     config: VideoShadowHighlightRecoveryConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Graduated ND Filter, Radial Spot-Exposure & Horizon Sky-Darkener settings change. */
+  onVideoGraduatedNdChange?: (config: VideoGraduatedNdConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -572,6 +585,7 @@ export function VideoScopesPanel({
   onVideoParametricCurvesChange,
   onVideoChromaticAberrationChange,
   onVideoShadowHighlightRecoveryChange,
+  onVideoGraduatedNdChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -749,6 +763,12 @@ export function VideoScopesPanel({
     useState<VideoShadowHighlightRecoveryConfig>(() =>
       createBypassVideoShadowHighlightRecoveryConfig(),
     );
+  const [videoGraduatedNdExpanded, setVideoGraduatedNdExpanded] = useState(true);
+  const [activeVideoGraduatedNdPresetId, setActiveVideoGraduatedNdPresetId] =
+    useState<VideoGraduatedNdPresetId | null>(null);
+  const [videoGraduatedNdConfig, setVideoGraduatedNdConfig] = useState<VideoGraduatedNdConfig>(() =>
+    createBypassVideoGraduatedNdConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -912,6 +932,10 @@ export function VideoScopesPanel({
   const videoShadowHighlightRecoverySummary = useMemo(
     () => summarizeVideoShadowHighlightRecoveryConfig(videoShadowHighlightRecoveryConfig),
     [videoShadowHighlightRecoveryConfig],
+  );
+  const videoGraduatedNdSummary = useMemo(
+    () => summarizeVideoGraduatedNdConfig(videoGraduatedNdConfig),
+    [videoGraduatedNdConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1608,6 +1632,26 @@ export function VideoScopesPanel({
       createBypassVideoShadowHighlightRecoveryConfig(),
       null,
     );
+  };
+
+  const commitVideoGraduatedNdConfig = (
+    nextConfig: Partial<VideoGraduatedNdConfig>,
+    presetId: VideoGraduatedNdPresetId | null,
+  ) => {
+    const normalized = normalizeVideoGraduatedNdConfig(nextConfig);
+    setVideoGraduatedNdConfig(normalized);
+    setActiveVideoGraduatedNdPresetId(presetId);
+    onVideoGraduatedNdChange?.(normalized, summarizeVideoGraduatedNdConfig(normalized));
+  };
+
+  const handleSelectVideoGraduatedNdPreset = (presetId: VideoGraduatedNdPresetId) => {
+    const preset = getVideoGraduatedNdPresetById(presetId);
+    if (!preset) return;
+    commitVideoGraduatedNdConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoGraduatedNd = () => {
+    commitVideoGraduatedNdConfig(createBypassVideoGraduatedNdConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -8525,6 +8569,266 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoShadowHighlightRecoverySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-graduated-nd-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-graduated-nd-toggle"
+              aria-expanded={videoGraduatedNdExpanded}
+              onClick={() => setVideoGraduatedNdExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoGraduatedNdExpanded ? '▾' : '▸'} Graduated ND &amp; Radial Spot-Exposure
+            </Button>
+            <Badge
+              variant={
+                videoGraduatedNdConfig.enabled && videoGraduatedNdConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoGraduatedNdConfig.enabled && videoGraduatedNdConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-graduated-nd-reset"
+            onClick={handleResetVideoGraduatedNd}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoGraduatedNdExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Graduated ND Filter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_GRADUATED_ND_PRESETS.map((preset) => {
+                const active = activeVideoGraduatedNdPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-graduated-nd-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoGraduatedNdPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Graduated ND mask options"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              <Button
+                type="button"
+                variant={videoGraduatedNdConfig.invertMask ? 'default' : 'outline'}
+                size="sm"
+                data-testid="video-graduated-nd-invert-toggle"
+                aria-pressed={videoGraduatedNdConfig.invertMask}
+                onClick={() =>
+                  commitVideoGraduatedNdConfig(
+                    {
+                      ...videoGraduatedNdConfig,
+                      enabled: true,
+                      mix: Math.max(85, videoGraduatedNdConfig.mix),
+                      invertMask: !videoGraduatedNdConfig.invertMask,
+                    },
+                    null,
+                  )
+                }
+                className="h-6 px-2 text-3xs"
+              >
+                Invert Mask
+              </Button>
+              <Button
+                type="button"
+                variant={videoGraduatedNdConfig.showMask ? 'default' : 'outline'}
+                size="sm"
+                data-testid="video-graduated-nd-mask-preview-toggle"
+                aria-pressed={videoGraduatedNdConfig.showMask}
+                onClick={() =>
+                  commitVideoGraduatedNdConfig(
+                    {
+                      ...videoGraduatedNdConfig,
+                      enabled: true,
+                      mix: Math.max(85, videoGraduatedNdConfig.mix),
+                      showMask: !videoGraduatedNdConfig.showMask,
+                    },
+                    null,
+                  )
+                }
+                className="h-6 px-2 text-3xs"
+              >
+                Mask Preview
+              </Button>
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Exposure (EV)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoGraduatedNdConfig.exposureEv > 0 ? '+' : ''}
+                    {videoGraduatedNdConfig.exposureEv.toFixed(1)} EV
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Graduated ND Exposure (EV)"
+                  data-testid="video-graduated-nd-exposure-slider"
+                  min={-4}
+                  max={2}
+                  step={0.1}
+                  value={[videoGraduatedNdConfig.exposureEv]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoGraduatedNdConfig(
+                      {
+                        ...videoGraduatedNdConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoGraduatedNdConfig.mix),
+                        exposureEv: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Feather (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoGraduatedNdConfig.feather)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Graduated ND Feather (%)"
+                  data-testid="video-graduated-nd-feather-slider"
+                  min={5}
+                  max={100}
+                  step={1}
+                  value={[videoGraduatedNdConfig.feather]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoGraduatedNdConfig(
+                      {
+                        ...videoGraduatedNdConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoGraduatedNdConfig.mix),
+                        feather: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Angle (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoGraduatedNdConfig.angleDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Graduated ND Angle (degrees)"
+                  data-testid="video-graduated-nd-angle-slider"
+                  min={-180}
+                  max={180}
+                  step={1}
+                  value={[videoGraduatedNdConfig.angleDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoGraduatedNdConfig(
+                      {
+                        ...videoGraduatedNdConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoGraduatedNdConfig.mix),
+                        angleDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoGraduatedNdConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Graduated ND Mix (%)"
+                  data-testid="video-graduated-nd-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoGraduatedNdConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoGraduatedNdConfig(
+                      {
+                        ...videoGraduatedNdConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-graduated-nd-status"
+              className="text-3xs font-mono"
+            >
+              {videoGraduatedNdSummary}
             </Text>
           </VStack>
         )}

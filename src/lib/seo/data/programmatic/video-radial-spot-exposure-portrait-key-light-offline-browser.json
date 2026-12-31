@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-radial-spot-exposure-portrait-key-light-offline-browser",
+  "routeType": "guides",
+  "slug": "video-radial-spot-exposure-portrait-key-light-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Radial Spot-Exposure in Editor",
+  "secondaryCtaPath": "/app/hdr-to-sdr",
+  "secondaryCtaLabel": "Launch Standalone HDR to SDR Tool",
+  "title": "Video Radial Spot-Exposure & Portrait Key Light Offline | ClipSafe",
+  "description": "Relight underexposed faces and create smooth radial spot-exposure key lights in video locally in your browser with Hermite radial falloff, mask inversion, and zero uploads.",
+  "h1": "Video Radial Spot-Exposure & Portrait Key Light Offline in Browser",
+  "subtitle": "Lift center-frame subjects with soft optical EV gain or invert the radial matte into a cinematic vignette inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your interview or portrait clip locally, open Video Scopes, and expand Graduated ND & Radial Spot-Exposure. Click Portrait Radial Key to apply a +0.9 EV soft radial spot with 60% Hermite feather and subtle warm skin glow, toggle Invert Mask to darken distracting backgrounds instead, or inspect coverage with Mask Preview before exporting locally—100% offline with zero uploads.",
+  "sourceFormat": "Talking-Head Interviews, Podcasts, Product Shots, or Dim Portrait Clips (MP4, MOV, WebM)",
+  "targetFormat": "Subject-Focused Relit Video With Smooth Radial EV Falloff & Preserved Alpha (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial Spot-Exposure Key vs. Flat Brightness Lift",
+      "from": "Global brightness lifts brighten cluttered backgrounds just as much as the speaker's face, reducing visual depth",
+      "to": "C1 Hermite radial spot-exposure lifts the center subject by +0.5 to +1.2 EV while leaving background corners naturally grounded"
+    },
+    {
+      "aspect": "One-Click Invert Mask Vignette vs. Separate Vignette Pass",
+      "from": "Stacking multiple heavy filter passes to darken edges and warm up a subject",
+      "to": "Toggle Invert Mask inside the same Graduated ND panel to darken peripheral clutter with negative EV and smooth 60% feather"
+    },
+    {
+      "aspect": "Deterministic Local Browser Processing vs. Cloud AI Relighting",
+      "from": "Uploading private client interviews or webcam recordings to cloud relighting APIs with watermarks",
+      "to": "Zero-dependency local RGBA engine with exact bit-identical Bypass and deterministic FFmpeg geq/eq export"
+    }
+  ],
+  "pitfalls": [
+    "Keep radial positive Exposure between +0.4 EV and +1.2 EV for interviews so skin highlights stay well below Rec.709 100 IRE clipping.",
+    "Use Feather at 55–80% for portraits so the spotlight falloff looks like a soft diffused key light rather than a hard circular halo.",
+    "Check the Rec.709 Waveform in Video Scopes while toggling Bypass to confirm facial midtones sit cleanly in the 55–75 IRE zone.",
+    "Working with wide-gamut HDR phone footage that looks washed out? Run ClipSafe's standalone HDR to SDR tool (/app/hdr-to-sdr) first."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Portrait Video",
+      "text": "Visit /editor and load your talking-head or portrait video locally in your browser."
+    },
+    {
+      "name": "Expand Graduated ND & Radial Spot-Exposure in Video Scopes",
+      "text": "Open Video Scopes to watch luma levels and expand the Graduated ND & Radial Spot-Exposure panel."
+    },
+    {
+      "name": "Select Portrait Radial Key & Verify Matte Coverage",
+      "text": "Click Portrait Radial Key, toggle Mask Preview to inspect the radial falloff zone, and optionally toggle Invert Mask for edge darkening."
+    },
+    {
+      "name": "Dial Exposure EV, Feather & Mix, Then Export",
+      "text": "Fine-tune Exposure (EV), Feather (%), and Mix (%), compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Radial Spot-Exposure different from a standard vignette?",
+      "answer": "A standard vignette only darkens frame corners. Radial Spot-Exposure supports both positive EV key-light lifts (+0.1 to +2.0 EV) on the center subject and negative EV attenuation, plus Invert Mask and tint warmth."
+    },
+    {
+      "question": "Will Radial Spot-Exposure affect transparent alpha channels?",
+      "answer": "No. The RGBA processor preserves the alpha channel verbatim on every pixel while applying exposure and tint strictly to RGB."
+    },
+    {
+      "question": "How can I make sure I am not clipping highlights on the subject's face?",
+      "answer": "Monitor the Rec.709 Luma Waveform right above the panel in Video Scopes and keep Exposure EV under +1.2 EV with Mix around 80–90%."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my interview footage?",
+      "answer": "No account is needed and zero bytes are uploaded. Every pixel calculation and FFmpeg export runs privately in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/hdr-to-sdr",
+    "/app/exposure-fix",
+    "/guides/video-graduated-nd-filter-horizon-sky-darkener-offline-browser"
+  ]
+}
