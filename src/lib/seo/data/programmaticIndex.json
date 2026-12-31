@@ -5454,5 +5454,49 @@
     "subtitle": "Combine wobble stabilization (4–40px) and edge warp correction (0.02–0.40) inside /app/rolling-shutter-fix—100% offline with zero uploads.",
     "sourceFormat": "Fast Smartphone Pans, Action Camera Mounts, Drone Propeller Footage, or Mirrorless CMOS Clips (MP4, MOV, WebM)",
     "targetFormat": "Wobble-Damped & Edge-Warp Corrected Video With Clean Geometry (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-3d-cube-lut-tetrahedral-color-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-3d-cube-lut-tetrahedral-color-grading-offline-browser",
+    "title": "Video 3D .cube LUT Tetrahedral Color Grading Offline in Browser | ClipSafe",
+    "description": "Parse standard .cube 3D LUT lattices and grade footage with exact tetrahedral or trilinear interpolation, highlight roll-off, shadow lift, and saturation locally in your browser—zero uploads.",
+    "h1": "Video 3D .cube LUT Tetrahedral Color Grading Offline in Browser",
+    "subtitle": "Grade video with 6-tetrahedra barycentric 3D LUT interpolation, Kodak 2383 D65 & Fuji 3513 studio presets, and FFmpeg.wasm export—100% offline with zero uploads.",
+    "sourceFormat": "Rec.709, LogC, S-Log3, or Cinema Raw Proxy Footage (MP4, MOV, WebM) + Optional .cube 3D LUT",
+    "targetFormat": "Tetrahedrally Graded Broadcast-Safe Video With Calibrated Highlight Roll-Off & Verbatim Alpha (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-alexa-logc-to-rec709-3d-lut-transform-offline-browser",
+    "routeType": "guides",
+    "slug": "video-alexa-logc-to-rec709-3d-lut-transform-offline-browser",
+    "title": "Convert ARRI Alexa LogC to Rec.709 3D LUT Transform Offline in Browser | ClipSafe",
+    "description": "Normalize flat ARRI Alexa LogC3 camera footage to broadcast-accurate Rec.709 locally in your browser using tetrahedral 3D LUT color-space conversion and soft highlight roll-off—zero uploads.",
+    "h1": "Convert ARRI Alexa LogC to Rec.709 3D LUT Transform Offline in Browser",
+    "subtitle": "Transform flat LogC cinema dailies into balanced Rec.709 with soft highlight knee compression and live IRE waveform scopes—100% offline with zero uploads.",
+    "sourceFormat": "ARRI Alexa LogC3 / Wide-Gamut Flat Cinema Camera Footage (MP4, MOV, ProRes Proxy, WebM)",
+    "targetFormat": "Broadcast-Accurate Rec.709 Color-Space Master With Soft Highlight Shoulder (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-fuji-velvia-50-slide-film-emulation-offline-browser",
+    "routeType": "guides",
+    "slug": "video-fuji-velvia-50-slide-film-emulation-offline-browser",
+    "title": "Fuji Velvia 50 Slide Film Video Color Grade Offline in Browser | ClipSafe",
+    "description": "Emulate iconic Fuji Velvia 50 landscape slide film on video locally in your browser with 4 deeply frozen studio presets, emerald foliage boost, and live telemetry—zero uploads.",
+    "h1": "Fuji Velvia 50 Slide Film Video Color Grade Offline in Browser",
+    "subtitle": "Deliver vivid Velvia 50 greens, crisp slide contrast, and golden-hour punch in /app/fuji-velvia with 4 frozen studio presets—100% offline with zero uploads.",
+    "sourceFormat": "Landscape, Travel, Drone, Forest, or Nature Video Clips (MP4, MOV, WebM)",
+    "targetFormat": "Vivid Fuji Velvia 50 Slide-Film Graded Video With Even Dimensions (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-kodachrome-64-archival-film-grade-offline-browser",
+    "routeType": "guides",
+    "slug": "video-kodachrome-64-archival-film-grade-offline-browser",
+    "title": "Kodachrome 64 Archival Slide Film Video Grade Offline in Browser | ClipSafe",
+    "description": "Recreate iconic Kodachrome 64 archival slide-film reds, rich contrast, and fine organic grain on video locally in your browser with 4 frozen studio presets—zero uploads.",
+    "h1": "Kodachrome 64 Archival Slide Film Video Grade Offline in Browser",
+    "subtitle": "Grade documentary and street footage with deep Kodachrome reds, timeless midtone warmth, and slide grain in /app/kodachrome—100% offline with zero uploads.",
+    "sourceFormat": "Street Documentary, Travel, Archival, or Music Video Clips (MP4, MOV, WebM)",
+    "targetFormat": "Kodachrome 64 Archival Slide-Film Graded Video With Organic Grain & Even Dimensions (100% Offline, Zero Uploads)"
   }
 ]

@@ -341,6 +341,15 @@ import {
   type VideoSplitToneBleachConfig,
   type VideoSplitToneBleachPresetId,
 } from '@/lib/videoSplitToneBleachEngine';
+import {
+  VIDEO_CUBE_LUT_TRANSFORM_PRESETS,
+  createBypassVideoCubeLutTransformConfig,
+  getVideoCubeLutTransformPresetById,
+  sanitizeVideoCubeLutTransformConfig,
+  summarizeVideoCubeLutTransformConfig,
+  type VideoCubeLutTransformConfig,
+  type VideoCubeLutTransformPresetId,
+} from '@/lib/videoCubeLutTransformEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -471,6 +480,8 @@ export interface VideoScopesPanelProps {
   onVideoGraduatedNdChange?: (config: VideoGraduatedNdConfig, summary: string) => void;
   /** Optional callback fired when Video Split-Tone, Dual-Curve Color Balance & Film Bleach-Bypass settings change. */
   onVideoSplitToneBleachChange?: (config: VideoSplitToneBleachConfig, summary: string) => void;
+  /** Optional callback fired when Video 3D LUT Cube & Tetrahedral Color-Space Transform settings change. */
+  onVideoCubeLutTransformChange?: (config: VideoCubeLutTransformConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -598,6 +609,7 @@ export function VideoScopesPanel({
   onVideoShadowHighlightRecoveryChange,
   onVideoGraduatedNdChange,
   onVideoSplitToneBleachChange,
+  onVideoCubeLutTransformChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -786,6 +798,11 @@ export function VideoScopesPanel({
     useState<VideoSplitToneBleachPresetId | null>(null);
   const [videoSplitToneBleachConfig, setVideoSplitToneBleachConfig] =
     useState<VideoSplitToneBleachConfig>(() => createBypassVideoSplitToneBleachConfig());
+  const [videoCubeLutTransformExpanded, setVideoCubeLutTransformExpanded] = useState(true);
+  const [activeVideoCubeLutTransformPresetId, setActiveVideoCubeLutTransformPresetId] =
+    useState<VideoCubeLutTransformPresetId | null>(null);
+  const [videoCubeLutTransformConfig, setVideoCubeLutTransformConfig] =
+    useState<VideoCubeLutTransformConfig>(() => createBypassVideoCubeLutTransformConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -957,6 +974,10 @@ export function VideoScopesPanel({
   const videoSplitToneBleachSummary = useMemo(
     () => summarizeVideoSplitToneBleachConfig(videoSplitToneBleachConfig),
     [videoSplitToneBleachConfig],
+  );
+  const videoCubeLutTransformSummary = useMemo(
+    () => summarizeVideoCubeLutTransformConfig(videoCubeLutTransformConfig),
+    [videoCubeLutTransformConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1693,6 +1714,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoSplitToneBleach = () => {
     commitVideoSplitToneBleachConfig(createBypassVideoSplitToneBleachConfig(), null);
+  };
+
+  const commitVideoCubeLutTransformConfig = (
+    nextConfig: Partial<VideoCubeLutTransformConfig>,
+    presetId: VideoCubeLutTransformPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoCubeLutTransformConfig(nextConfig);
+    setVideoCubeLutTransformConfig(sanitized);
+    setActiveVideoCubeLutTransformPresetId(presetId);
+    onVideoCubeLutTransformChange?.(sanitized, summarizeVideoCubeLutTransformConfig(sanitized));
+  };
+
+  const handleSelectVideoCubeLutTransformPreset = (presetId: VideoCubeLutTransformPresetId) => {
+    const preset = getVideoCubeLutTransformPresetById(presetId);
+    if (!preset) return;
+    commitVideoCubeLutTransformConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoCubeLutTransform = () => {
+    commitVideoCubeLutTransformConfig(createBypassVideoCubeLutTransformConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -9141,6 +9182,309 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoSplitToneBleachSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-cube-lut-transform-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-cube-lut-transform-toggle"
+              aria-expanded={videoCubeLutTransformExpanded}
+              onClick={() => setVideoCubeLutTransformExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoCubeLutTransformExpanded ? '▾' : '▸'} 3D LUT Cube Transform
+            </Button>
+            <Badge
+              variant={
+                videoCubeLutTransformConfig.enabled &&
+                videoCubeLutTransformConfig.intensity > 0 &&
+                videoCubeLutTransformConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoCubeLutTransformConfig.enabled &&
+                videoCubeLutTransformConfig.intensity > 0 &&
+                videoCubeLutTransformConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-cube-lut-transform-reset"
+            onClick={handleResetVideoCubeLutTransform}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoCubeLutTransformExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="3D LUT Cube Transform presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_CUBE_LUT_TRANSFORM_PRESETS.map((preset) => {
+                const active = activeVideoCubeLutTransformPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-cube-lut-transform-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoCubeLutTransformPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="3D LUT interpolation method"
+              align="center"
+              gap={1}
+            >
+              <Button
+                type="button"
+                variant={
+                  videoCubeLutTransformConfig.interpolation === 'tetrahedral'
+                    ? 'default'
+                    : 'outline'
+                }
+                size="sm"
+                data-testid="video-cube-lut-transform-interp-tetrahedral"
+                aria-pressed={videoCubeLutTransformConfig.interpolation === 'tetrahedral'}
+                onClick={() =>
+                  commitVideoCubeLutTransformConfig(
+                    {
+                      ...videoCubeLutTransformConfig,
+                      interpolation: 'tetrahedral',
+                    },
+                    null,
+                  )
+                }
+                className="h-6 px-2 text-3xs"
+              >
+                Tetrahedral
+              </Button>
+              <Button
+                type="button"
+                variant={
+                  videoCubeLutTransformConfig.interpolation === 'trilinear' ? 'default' : 'outline'
+                }
+                size="sm"
+                data-testid="video-cube-lut-transform-interp-trilinear"
+                aria-pressed={videoCubeLutTransformConfig.interpolation === 'trilinear'}
+                onClick={() =>
+                  commitVideoCubeLutTransformConfig(
+                    {
+                      ...videoCubeLutTransformConfig,
+                      interpolation: 'trilinear',
+                    },
+                    null,
+                  )
+                }
+                className="h-6 px-2 text-3xs"
+              >
+                Trilinear
+              </Button>
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    LUT Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCubeLutTransformConfig.intensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D LUT Intensity (%)"
+                  data-testid="video-cube-lut-transform-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCubeLutTransformConfig.intensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCubeLutTransformConfig(
+                      {
+                        ...videoCubeLutTransformConfig,
+                        enabled: value > 0,
+                        mix: Math.max(85, videoCubeLutTransformConfig.mix),
+                        intensity: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Roll-Off (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCubeLutTransformConfig.highlightRolloff)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D LUT Highlight Roll-Off (%)"
+                  data-testid="video-cube-lut-transform-rolloff-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCubeLutTransformConfig.highlightRolloff]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCubeLutTransformConfig(
+                      {
+                        ...videoCubeLutTransformConfig,
+                        enabled: true,
+                        intensity: Math.max(80, videoCubeLutTransformConfig.intensity),
+                        mix: Math.max(85, videoCubeLutTransformConfig.mix),
+                        highlightRolloff: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Lift
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoCubeLutTransformConfig.shadowLift > 0 ? '+' : ''}
+                    {Math.round(videoCubeLutTransformConfig.shadowLift)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D LUT Shadow Lift (-50 to +50)"
+                  data-testid="video-cube-lut-transform-lift-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={[videoCubeLutTransformConfig.shadowLift]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCubeLutTransformConfig(
+                      {
+                        ...videoCubeLutTransformConfig,
+                        enabled: true,
+                        intensity: Math.max(80, videoCubeLutTransformConfig.intensity),
+                        mix: Math.max(85, videoCubeLutTransformConfig.mix),
+                        shadowLift: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Saturation (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCubeLutTransformConfig.saturation)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D LUT Saturation (%)"
+                  data-testid="video-cube-lut-transform-saturation-slider"
+                  min={0}
+                  max={200}
+                  step={1}
+                  value={[videoCubeLutTransformConfig.saturation]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCubeLutTransformConfig(
+                      {
+                        ...videoCubeLutTransformConfig,
+                        enabled: true,
+                        intensity: Math.max(80, videoCubeLutTransformConfig.intensity),
+                        mix: Math.max(85, videoCubeLutTransformConfig.mix),
+                        saturation: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCubeLutTransformConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D LUT Transform Mix (%)"
+                  data-testid="video-cube-lut-transform-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCubeLutTransformConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCubeLutTransformConfig(
+                      {
+                        ...videoCubeLutTransformConfig,
+                        enabled: value > 0,
+                        intensity:
+                          value > 0
+                            ? Math.max(80, videoCubeLutTransformConfig.intensity)
+                            : videoCubeLutTransformConfig.intensity,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-cube-lut-transform-status"
+              className="text-3xs font-mono"
+            >
+              {videoCubeLutTransformSummary}
             </Text>
           </VStack>
         )}

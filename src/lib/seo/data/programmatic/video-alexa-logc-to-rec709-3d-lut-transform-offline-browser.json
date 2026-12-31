@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-alexa-logc-to-rec709-3d-lut-transform-offline-browser",
+  "routeType": "guides",
+  "slug": "video-alexa-logc-to-rec709-3d-lut-transform-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Studio Editor",
+  "secondaryCtaPath": "/app/aces-convert",
+  "secondaryCtaLabel": "Open ACES Filmic Tone Map Tool",
+  "title": "Convert ARRI Alexa LogC to Rec.709 3D LUT Transform Offline in Browser | ClipSafe",
+  "description": "Normalize flat ARRI Alexa LogC3 camera footage to broadcast-accurate Rec.709 locally in your browser using tetrahedral 3D LUT color-space conversion and soft highlight roll-off—zero uploads.",
+  "h1": "Convert ARRI Alexa LogC to Rec.709 3D LUT Transform Offline in Browser",
+  "subtitle": "Transform flat LogC cinema dailies into balanced Rec.709 with soft highlight knee compression and live IRE waveform scopes—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your flat LogC clip locally, open Video Scopes → 3D LUT Cube Color-Space Transform, click the LogC Neutral Rec.709 preset (100% Intensity, 40% Highlight Roll-Off, Tetrahedral interpolation), verify black and white points on the Rec.709 Waveform, and export locally via FFmpeg.wasm—100% offline with zero uploads.",
+  "sourceFormat": "ARRI Alexa LogC3 / Wide-Gamut Flat Cinema Camera Footage (MP4, MOV, ProRes Proxy, WebM)",
+  "targetFormat": "Broadcast-Accurate Rec.709 Color-Space Master With Soft Highlight Shoulder (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "LogC-to-Rec.709 3D LUT Color-Space Transform vs. Manual Contrast & Saturation Sliders",
+      "from": "Pushing basic contrast sliders on flat LogC footage crushes shadows unevenly and clips bright sky highlights into harsh white",
+      "to": "Dedicated LogC-to-Rec.709 analytical 3D LUT decodes logarithmic toe and shoulder curves smoothly before applying a soft highlight knee"
+    },
+    {
+      "aspect": "Real-Time Waveform & Vectorscope Verification vs. Grading Blind",
+      "from": "Guessing exposure and skin-tone saturation on uncalibrated laptop screens",
+      "to": "Live 0–100 IRE Luma Waveform, RGB Parade, and Vectorscope sit right above the 3D LUT controls to confirm broadcast-safe black/white levels"
+    },
+    {
+      "aspect": "Zero-Upload Local Cinema Dailies Workflow vs. Cloud Proxy Transcoders",
+      "from": "Uploading unreleased client cinema dailies to cloud grading services",
+      "to": "Everything processes locally in browser memory with zero network transfers, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Highlight Roll-Off between 30% and 50% on bright outdoor LogC exteriors so sunlit clouds and specular reflections roll off organically into Rec.709 white.",
+    "Use Shadow Lift (-10 to +10) instead of heavy global brightness shifts when matching shadow floor density across different lenses or exposure stops.",
+    "Verify that Saturation stays near 100%–108% after LogC-to-Rec.709 normalization to prevent neon reds or oversaturated skin tones.",
+    "For quick single-clip filmic S-curve tone mapping without opening the full timeline, try ClipSafe's ACES Filmic Tone Map tool (/app/aces-convert)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Flat LogC Clip in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your LogC MP4 or MOV footage locally—no files leave your computer."
+    },
+    {
+      "name": "Activate the LogC Neutral Rec.709 3D LUT Preset",
+      "text": "Inside Video Scopes → 3D LUT Cube Transform, click LogC Neutral Rec.709 for immediate tetrahedral Log-to-Rec.709 decoding."
+    },
+    {
+      "name": "Fine-Tune Highlight Roll-Off & Shadow Lift on Scopes",
+      "text": "Adjust Highlight Roll-Off (0–100%), Shadow Lift (-50..+50), and Saturation (0–200%) while monitoring the 0–100 IRE Waveform."
+    },
+    {
+      "name": "Export Your Rec.709 Master Locally",
+      "text": "Export to MP4 or WebM via FFmpeg.wasm directly in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does LogC footage look washed out before applying a Rec.709 transform?",
+      "answer": "Logarithmic camera profiles like ARRI LogC encode wide dynamic range into a flat, low-contrast curve to preserve highlight and shadow detail. A LogC-to-Rec.709 3D LUT expands midtone contrast and restores display gamma."
+    },
+    {
+      "question": "Can I adjust highlight compression after applying the LogC Neutral Rec.709 preset?",
+      "answer": "Yes. The Highlight Roll-Off slider (0–100%) applies a smooth soft-knee shoulder above 65% luminance so bright skies and practical lights never clip harshly."
+    },
+    {
+      "question": "Should I use Tetrahedral or Trilinear interpolation for Log-to-Rec.709 conversion?",
+      "answer": "Tetrahedral interpolation is recommended for Log-to-Rec.709 transforms because it preserves smooth tonal gradients across skin tones and color primaries."
+    },
+    {
+      "question": "Does ClipSafe upload my LogC cinema dailies to any server?",
+      "answer": "No. ClipSafe executes 100% client-side in your browser using WebAssembly and local Canvas/RGBA processing."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/aces-convert",
+    "/app/lut-import",
+    "/app/hdr-to-sdr"
+  ]
+}

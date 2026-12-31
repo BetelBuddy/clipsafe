@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 708 static SEO/AEO routes (203 tools across 15 categories + 496 local workflow guides)
+Prerendered Coverage: 712 static SEO/AEO routes (203 tools across 15 categories + 500 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2118,6 +2118,22 @@ Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your shaky video l
 ### Rolling Shutter & Jello CMOS Skew Fix Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-rolling-shutter-jello-cmos-fix-offline-browser
 Open ClipSafe's Rolling Shutter & Jello Fix (/app/rolling-shutter-fix), drop your wobbly CMOS footage locally, select one of 4 frozen studio presets (Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew), inspect the live warp & damping telemetry, and export locally via FFmpeg.wasm deshake + lenscorrection—100% offline with zero uploads.
+
+### Video 3D .cube LUT Tetrahedral Color Grading Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-3d-cube-lut-tetrahedral-color-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the 3D LUT Cube Color-Space Transform panel in Video Scopes, pick one of 4 frozen studio presets (Cinema 2383 Print, Fuji Emerald Film, LogC Neutral Rec.709, or Silver Noir Contrast) or load a custom .cube LUT in /app/lut-import, toggle Tetrahedral vs. Trilinear interpolation, dial Intensity, Highlight Roll-Off, Shadow Lift, Saturation, and Mix, and export locally via FFmpeg.wasm—100% offline with zero uploads.
+
+### Convert ARRI Alexa LogC to Rec.709 3D LUT Transform Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-alexa-logc-to-rec709-3d-lut-transform-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your flat LogC clip locally, open Video Scopes → 3D LUT Cube Color-Space Transform, click the LogC Neutral Rec.709 preset (100% Intensity, 40% Highlight Roll-Off, Tetrahedral interpolation), verify black and white points on the Rec.709 Waveform, and export locally via FFmpeg.wasm—100% offline with zero uploads.
+
+### Fuji Velvia 50 Slide Film Video Color Grade Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-fuji-velvia-50-slide-film-emulation-offline-browser
+Open ClipSafe's Fuji Velvia 50 tool (/app/fuji-velvia), drop your landscape or travel video locally, choose one of 4 frozen studio presets (Vivid Landscape 50, Emerald Forest, Alpine Golden Hour, or Ultra-Punchy Slide), verify the live saturation and foliage telemetry readout, and render locally via FFmpeg.wasm—100% offline with zero uploads.
+
+### Kodachrome 64 Archival Slide Film Video Grade Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-kodachrome-64-archival-film-grade-offline-browser
+Open ClipSafe's Kodachrome 64 tool (/app/kodachrome), drop your video locally, pick one of 4 deeply frozen studio presets (Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide), verify the live red-depth and grain telemetry readout, and render locally via FFmpeg.wasm—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
