@@ -305,6 +305,15 @@ import {
   type AudioLofiBitcrusherConfig,
   type AudioLofiBitcrusherPresetId,
 } from '@/lib/audioLofiBitcrusherEngine';
+import {
+  AUDIO_TREMOLO_AUTO_PAN_PRESETS,
+  createBypassAudioTremoloAutoPanConfig,
+  getAudioTremoloAutoPanPresetById,
+  sanitizeAudioTremoloAutoPanConfig,
+  summarizeAudioTremoloAutoPanConfig,
+  type AudioTremoloAutoPanConfig,
+  type AudioTremoloAutoPanPresetId,
+} from '@/lib/audioTremoloAutoPanEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -413,6 +422,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioLofiBitcrusherConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Dynamic Tremolo, Auto-Pan & Rhythmic Stereo Gate config updates. */
+  onAudioTremoloAutoPanChange?: (
+    config: Readonly<AudioTremoloAutoPanConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -444,6 +458,7 @@ export function AudioMixerPanel({
   onAudioStereoTapeDelayChange,
   onAudioPhaserFlangerChange,
   onAudioLofiBitcrusherChange,
+  onAudioTremoloAutoPanChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1862,6 +1877,56 @@ export function AudioMixerPanel({
 
   const handleResetAudioLofiBitcrusherConfig = () => {
     commitAudioLofiBitcrusherConfig(createBypassAudioLofiBitcrusherConfig(), null);
+  };
+
+  const [audioTremoloAutoPanExpanded, setAudioTremoloAutoPanExpanded] = useState<boolean>(true);
+  const [audioTremoloAutoPanPresetId, setAudioTremoloAutoPanPresetId] =
+    useState<AudioTremoloAutoPanPresetId | null>(null);
+  const [audioTremoloAutoPanConfig, setAudioTremoloAutoPanConfig] = useState<
+    Readonly<AudioTremoloAutoPanConfig>
+  >(() => createBypassAudioTremoloAutoPanConfig());
+
+  const audioTremoloAutoPanSummary = useMemo(
+    () => summarizeAudioTremoloAutoPanConfig(audioTremoloAutoPanConfig),
+    [audioTremoloAutoPanConfig],
+  );
+
+  const commitAudioTremoloAutoPanConfig = (
+    nextConfig: Partial<AudioTremoloAutoPanConfig>,
+    nextPresetId: AudioTremoloAutoPanPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioTremoloAutoPanConfig(nextConfig);
+    setAudioTremoloAutoPanPresetId(nextPresetId);
+    setAudioTremoloAutoPanConfig(sanitized);
+    onAudioTremoloAutoPanChange?.(sanitized, summarizeAudioTremoloAutoPanConfig(sanitized));
+  };
+
+  const handleSelectAudioTremoloAutoPanPreset = (presetId: AudioTremoloAutoPanPresetId) => {
+    const preset = getAudioTremoloAutoPanPresetById(presetId);
+    if (!preset) return;
+    commitAudioTremoloAutoPanConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioTremoloAutoPanConfig = (patch: Partial<AudioTremoloAutoPanConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioTremoloAutoPanConfig.mix <= 0
+          ? 75
+          : audioTremoloAutoPanConfig.mix;
+    commitAudioTremoloAutoPanConfig(
+      {
+        ...audioTremoloAutoPanConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioTremoloAutoPanConfig = () => {
+    commitAudioTremoloAutoPanConfig(createBypassAudioTremoloAutoPanConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -7644,6 +7709,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioLofiBitcrusherSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 93: Audio Dynamic Tremolo, Auto-Pan & Rhythmic Stereo Gate Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-tremolo-auto-pan-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-tremolo-auto-pan-toggle"
+              aria-expanded={audioTremoloAutoPanExpanded}
+              onClick={() => setAudioTremoloAutoPanExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioTremoloAutoPanExpanded ? '▾' : '▸'} Tremolo &amp; Auto-Pan Gate
+            </Button>
+            <Badge
+              variant={
+                audioTremoloAutoPanConfig.enabled && audioTremoloAutoPanConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioTremoloAutoPanConfig.enabled && audioTremoloAutoPanConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-tremolo-auto-pan-reset"
+            onClick={handleResetAudioTremoloAutoPanConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioTremoloAutoPanExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Tremolo and Auto-Pan presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TREMOLO_AUTO_PAN_PRESETS.map((preset) => {
+                const active = audioTremoloAutoPanPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-tremolo-auto-pan-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioTremoloAutoPanPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Rate (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTremoloAutoPanConfig.rateHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tremolo Auto-Pan Rate (Hz)"
+                  data-testid="audio-tremolo-auto-pan-rate-slider"
+                  min={0.2}
+                  max={20}
+                  step={0.2}
+                  value={[audioTremoloAutoPanConfig.rateHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTremoloAutoPanConfig({ rateHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTremoloAutoPanConfig.depth}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tremolo Auto-Pan Depth (%)"
+                  data-testid="audio-tremolo-auto-pan-depth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTremoloAutoPanConfig.depth]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTremoloAutoPanConfig({ depth: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Phase (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTremoloAutoPanConfig.stereoPhaseDeg}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tremolo Auto-Pan Stereo Phase (degrees)"
+                  data-testid="audio-tremolo-auto-pan-phase-slider"
+                  min={0}
+                  max={180}
+                  step={1}
+                  value={[audioTremoloAutoPanConfig.stereoPhaseDeg]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTremoloAutoPanConfig({ stereoPhaseDeg: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTremoloAutoPanConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tremolo Auto-Pan Mix (%)"
+                  data-testid="audio-tremolo-auto-pan-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTremoloAutoPanConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined) handleUpdateAudioTremoloAutoPanConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-tremolo-auto-pan-status"
+              className="text-3xs font-mono"
+            >
+              {audioTremoloAutoPanSummary}
             </Text>
           </VStack>
         )}

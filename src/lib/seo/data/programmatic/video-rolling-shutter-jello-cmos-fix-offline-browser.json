@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-rolling-shutter-jello-cmos-fix-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rolling-shutter-jello-cmos-fix-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/rolling-shutter-fix",
+  "ctaLabel": "Open Rolling Shutter Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open ClipSafe Studio Editor",
+  "title": "Rolling Shutter & Jello CMOS Skew Fix Offline in Browser | ClipSafe",
+  "description": "Reduce smartphone panning wobble, action-cam jello, and drone CMOS rolling-shutter skew locally in your browser with 4 frozen studio presets—zero uploads.",
+  "h1": "Rolling Shutter & Jello CMOS Skew Fix Offline in Browser",
+  "subtitle": "Combine wobble stabilization (4–40px) and edge warp correction (0.02–0.40) inside /app/rolling-shutter-fix—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Rolling Shutter & Jello Fix (/app/rolling-shutter-fix), drop your wobbly CMOS footage locally, select one of 4 frozen studio presets (Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew), inspect the live warp & damping telemetry, and export locally via FFmpeg.wasm deshake + lenscorrection—100% offline with zero uploads.",
+  "sourceFormat": "Fast Smartphone Pans, Action Camera Mounts, Drone Propeller Footage, or Mirrorless CMOS Clips (MP4, MOV, WebM)",
+  "targetFormat": "Wobble-Damped & Edge-Warp Corrected Video With Clean Geometry (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Chained Deshake + Lens Edge-Warp Correction vs. Single-Pass Stabilization",
+      "from": "Stabilizing rolling-shutter footage without edge-warp compensation often exaggerates corner breathing and jello wobble",
+      "to": "Chaining mirror-edge wobble deshake (4–40px) with calibrated quadratic/quartic lenscorrection (k1/k2) tames both translational jitter and wide-angle CMOS skew"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Tier Readout vs. Manual k1/k2 Math",
+      "from": "Manually computing inverse k1/k2 distortion coefficients in FFmpeg CLI",
+      "to": "One-click frozen presets for Phone Panning, Action Cam Jello, Drone Prop Wobble, and Heavy CMOS Skew with instant live telemetry"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Rolling-Shutter Tools",
+      "from": "Uploading raw camera cards or client aerial shots to paid cloud render queues",
+      "to": "Runs 100% locally via FFmpeg.wasm in your browser with zero uploads, zero signups, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Phone Panning (0.08, 12px) for standard 24–28mm smartphone lenses, and reserve Drone Prop Wobble (0.22, 24px) or Heavy CMOS Skew (0.32, 32px) for ultra-wide action cameras.",
+    "Avoid pushing Edge Warp Correction above 0.30 on tight architectural interiors unless the original lens already shows strong barrel curvature.",
+    "If your footage mainly suffers from high-frequency tripod or dashboard buzz rather than CMOS skew, try ClipSafe's Micro-Shake Reducer (/app/shake-reduce).",
+    "Need to trim, color-grade, and add stereo audio polish after fixing rolling shutter? Open your clip in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Rolling Shutter & Jello Fix & Load Your Clip",
+      "text": "Visit /app/rolling-shutter-fix and drop your MP4, MOV, or WebM video locally into your browser."
+    },
+    {
+      "name": "Choose a Calibrated CMOS Correction Preset",
+      "text": "Click Phone Panning (0.08, 12px), Action Cam Jello (0.14, 16px), Drone Prop Wobble (0.22, 24px), or Heavy CMOS Skew (0.32, 32px)."
+    },
+    {
+      "name": "Fine-Tune Edge Warp & Wobble Stabilization",
+      "text": "Adjust Edge Warp Correction (0.02–0.40) and Wobble Stabilization (4–40px) while checking the live telemetry readout."
+    },
+    {
+      "name": "Export Fixed Video Locally via FFmpeg.wasm",
+      "text": "Select your output CRF quality and container format, then render directly on your device with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes the rolling-shutter jello effect in phone and drone videos?",
+      "answer": "Most consumer CMOS sensors scan frames row by row from top to bottom instead of capturing the entire frame simultaneously, causing vertical lines to lean or wobble during fast pans and rotor vibrations."
+    },
+    {
+      "question": "How does ClipSafe's Rolling Shutter & Jello Fix process my video?",
+      "answer": "It runs a two-stage local FFmpeg.wasm pipeline: mirror-edge deshake wobble stabilization followed by quadratic/quartic lenscorrection (k1/k2) to counteract wide-lens edge skew."
+    },
+    {
+      "question": "Does fixing rolling shutter preserve my original audio track?",
+      "answer": "Yes. Video frames are stabilized and corrected while your audio track is preserved cleanly in the exported MP4 or WebM file."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to fix rolling-shutter wobble?",
+      "answer": "Never. All video processing happens 100% offline inside your browser using local WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/rolling-shutter-fix",
+    "/app/shake-reduce",
+    "/app/video-stabilize",
+    "/editor"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 704 static SEO/AEO routes (203 tools across 15 categories + 492 local workflow guides)
+Prerendered Coverage: 708 static SEO/AEO routes (203 tools across 15 categories + 496 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2102,6 +2102,22 @@ Open ClipSafe's 35mm Film Print tool (/app/film-print), drop your MP4, MOV, or W
 ### Kodak Portra 400 Warm Film Look & Skin Tone Video Filter Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-kodak-portra-400-warm-skin-tones-offline-browser
 Open ClipSafe's Kodak Portra 400 tool (/app/kodak-portra), load your video locally, and choose from 4 frozen studio presets: Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow. Adjust Golden Warmth (0–0.35), Color Richness (0.7–1.5), Fine Grain (0–25), and CRF quality with live warmth-tier and grain-tier telemetry—100% offline with zero uploads.
+
+### Audio Dynamic Tremolo & Stereo Auto-Pan Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-dynamic-tremolo-auto-pan-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your video or audio locally, open the Audio Mixer, and expand Tremolo & Auto-Pan Gate. Choose Vintage Amp Tremolo, Wide Stereo Auto-Pan, or Warm Harmonic Pulse, dial Rate (0.2–20 Hz), Depth (0–100%), Stereo Phase (0–180°), and Mix (0–100%), then export locally via deterministic FFmpeg tremolo/apulsator + alimiter filtergraphs—100% offline with zero uploads.
+
+### Audio Rhythmic Stereo Gate & Trance Chopper Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-rhythmic-stereo-gate-chopper-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Tremolo & Auto-Pan Gate. Select Synced 16th Chopper (Trance Rhythmic Gate mode), fine-tune Rate (0.2–20 Hz), Depth (0–100%), Stereo Phase (0–180°), and Mix (0–100%), then export locally via deterministic FFmpeg apulsator + alimiter filtergraphs—100% offline with zero uploads.
+
+### Video Micro-Shake Reducer & Vibration Damping Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-micro-shake-reducer-vibration-damping-offline-browser
+Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your shaky video locally, choose one of 4 frozen studio presets (Tripod Wind, Phone Mount, Drone Vibration, or Heavy Jitter), verify the live damping & edge-crop readout, and export locally via FFmpeg.wasm deshake + even-dimension crop—100% offline with zero uploads.
+
+### Rolling Shutter & Jello CMOS Skew Fix Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-rolling-shutter-jello-cmos-fix-offline-browser
+Open ClipSafe's Rolling Shutter & Jello Fix (/app/rolling-shutter-fix), drop your wobbly CMOS footage locally, select one of 4 frozen studio presets (Phone Panning, Action Cam Jello, Drone Prop Wobble, or Heavy CMOS Skew), inspect the live warp & damping telemetry, and export locally via FFmpeg.wasm deshake + lenscorrection—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

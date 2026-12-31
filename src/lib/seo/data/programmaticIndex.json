@@ -5410,5 +5410,49 @@
     "subtitle": "Grade portraits, vlogs, and golden-hour footage with Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow in /app/kodak-portra—100% offline.",
     "sourceFormat": "Wedding Films, Portrait Reels, Lifestyle Vlogs, Daylight Interviews, or Travel Clips (MP4, MOV, WebM)",
     "targetFormat": "Portra-Inspired Warm Editorial Video With Soft Pastel Contrast & Flattering Skin Tones (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-dynamic-tremolo-auto-pan-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dynamic-tremolo-auto-pan-offline-browser",
+    "title": "Audio Dynamic Tremolo & Stereo Auto-Pan Offline in Browser | ClipSafe",
+    "description": "Apply vintage tube-amp sine tremolo, 180° stereo auto-pan sweeps, and harmonic dual-band pulse modulation to video audio locally in your browser—zero uploads.",
+    "h1": "Audio Dynamic Tremolo & Stereo Auto-Pan Offline in Browser",
+    "subtitle": "Modulate amplitude and stereo panorama (0.2–20 Hz, 0–180° L/R phase offset, sine-to-square wave shaping) inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Electric Guitar Stems, Rhodes/Synth Pads, Lo-Fi Beats, Podcast Transitions, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Stereo Tremolo & Auto-Panned Audio With Anti-Click Envelope Smoothing & Soft Ceiling Safety (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-rhythmic-stereo-gate-chopper-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-rhythmic-stereo-gate-chopper-offline-browser",
+    "title": "Audio Rhythmic Stereo Gate & Trance Chopper Offline in Browser | ClipSafe",
+    "description": "Slice sustained synth pads, vocals, and ambient video beds into punchy 16th-note trance chopper rhythms with click-free envelope smoothing locally in your browser—zero uploads.",
+    "h1": "Audio Rhythmic Stereo Gate & Trance Chopper Offline in Browser",
+    "subtitle": "Create tight 8 Hz–20 Hz rhythmic stereo chopper patterns with variable sine-to-square wave shaping and anti-click smoothing inside ClipSafe (/editor)—100% offline.",
+    "sourceFormat": "Sustained Synth Pads, Vocal Chops, Electronic Drops, Trailer Risers, or Video Music Beds (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Rhythmically Gated Stereo Audio With Anti-Click Envelope Smoothing & Soft Ceiling Protection (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-micro-shake-reducer-vibration-damping-offline-browser",
+    "routeType": "guides",
+    "slug": "video-micro-shake-reducer-vibration-damping-offline-browser",
+    "title": "Video Micro-Shake Reducer & Vibration Damping Offline in Browser | ClipSafe",
+    "description": "Eliminate high-frequency tripod wind jitter, car phone-mount buzz, and drone rotor vibrations locally in your browser with 4 frozen damping presets and edge trim zoom—zero uploads.",
+    "h1": "Video Micro-Shake Reducer & Vibration Damping Offline in Browser",
+    "subtitle": "Dampen 4px–48px micro-vibrations with calibrated 1.00×–1.20× edge crop zoom in /app/shake-reduce—100% offline with zero uploads.",
+    "sourceFormat": "Windy Tripod Footage, Car Dashboard Phone Clips, Drone Rotor Captures, or Handheld B-Roll (MP4, MOV, WebM)",
+    "targetFormat": "Stabilized, Vibration-Damped Video With Clean Edge-Trim Crop & Even Dimensions (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-rolling-shutter-jello-cmos-fix-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rolling-shutter-jello-cmos-fix-offline-browser",
+    "title": "Rolling Shutter & Jello CMOS Skew Fix Offline in Browser | ClipSafe",
+    "description": "Reduce smartphone panning wobble, action-cam jello, and drone CMOS rolling-shutter skew locally in your browser with 4 frozen studio presets—zero uploads.",
+    "h1": "Rolling Shutter & Jello CMOS Skew Fix Offline in Browser",
+    "subtitle": "Combine wobble stabilization (4–40px) and edge warp correction (0.02–0.40) inside /app/rolling-shutter-fix—100% offline with zero uploads.",
+    "sourceFormat": "Fast Smartphone Pans, Action Camera Mounts, Drone Propeller Footage, or Mirrorless CMOS Clips (MP4, MOV, WebM)",
+    "targetFormat": "Wobble-Damped & Edge-Warp Corrected Video With Clean Geometry (100% Offline, Zero Uploads)"
   }
 ]

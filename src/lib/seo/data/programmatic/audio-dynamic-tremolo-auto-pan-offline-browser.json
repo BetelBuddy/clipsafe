@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dynamic-tremolo-auto-pan-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dynamic-tremolo-auto-pan-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Tremolo & Auto-Pan in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Audio Dynamic Tremolo & Stereo Auto-Pan Offline in Browser | ClipSafe",
+  "description": "Apply vintage tube-amp sine tremolo, 180° stereo auto-pan sweeps, and harmonic dual-band pulse modulation to video audio locally in your browser—zero uploads.",
+  "h1": "Audio Dynamic Tremolo & Stereo Auto-Pan Offline in Browser",
+  "subtitle": "Modulate amplitude and stereo panorama (0.2–20 Hz, 0–180° L/R phase offset, sine-to-square wave shaping) inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your video or audio locally, open the Audio Mixer, and expand Tremolo & Auto-Pan Gate. Choose Vintage Amp Tremolo, Wide Stereo Auto-Pan, or Warm Harmonic Pulse, dial Rate (0.2–20 Hz), Depth (0–100%), Stereo Phase (0–180°), and Mix (0–100%), then export locally via deterministic FFmpeg tremolo/apulsator + alimiter filtergraphs—100% offline with zero uploads.",
+  "sourceFormat": "Electric Guitar Stems, Rhodes/Synth Pads, Lo-Fi Beats, Podcast Transitions, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Stereo Tremolo & Auto-Panned Audio With Anti-Click Envelope Smoothing & Soft Ceiling Safety (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Variable L/R Stereo Phase (0°–180°) & Harmonic Dual-Band vs. Mono Volume LFO",
+      "from": "Basic mono tremolo plugins only pump volume identically on left and right channels",
+      "to": "Independent 0°–180° L/R phase offset, equal-power stereo auto-panning, and 650 Hz dual-band brownface harmonic tremolo create wide, organic stereo motion"
+    },
+    {
+      "aspect": "Click-Free Envelope Smoothing (1–50 ms) & Soft Ceiling (<= 0.99) vs. Zipper Artifacts",
+      "from": "Unfiltered square-wave LFOs introduce harsh clicks and digital overs on steep transitions",
+      "to": "One-pole envelope smoothing (1–50 ms), deterministic phase accumulation (zero Math.random()), and Float32 soft ceiling protection keep modulation silky"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Modulation Tools",
+      "from": "Uploading unreleased music stems or client video soundtracks to online effect servers",
+      "to": "Pure zero-dependency planar Float32 stereo DSP and deterministic FFmpeg tremolo/apulsator export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Set Stereo Phase to 180° in Wide Stereo Auto-Pan mode for smooth left-to-right ping-pong motion, or 0°–30° for classic centered vintage amp tremolo.",
+    "Use Warm Harmonic Pulse mode on guitars, electric pianos, and warm pads when you want lows and highs to pulse out of phase without losing overall perceived loudness.",
+    "Click Bypass in the Tremolo & Auto-Pan Gate panel to A/B compare bit-identical dry audio against your modulated stereo mix before exporting.",
+    "Need to extract just the modulated stereo audio track as MP3, WAV, or FLAC afterward? Open ClipSafe's standalone Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and load your video or audio clip locally. Your media never leaves your browser."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Tremolo & Auto-Pan Gate",
+      "text": "Open the Audio Mixer panel and expand the Tremolo & Auto-Pan Gate section."
+    },
+    {
+      "name": "Select Vintage Amp Tremolo, Wide Stereo Auto-Pan, or Warm Harmonic Pulse",
+      "text": "Click a studio preset to load calibrated LFO rate, depth, stereo L/R phase offset, wave shape, and parallel mix."
+    },
+    {
+      "name": "Fine-Tune Rate, Depth, Stereo Phase & Mix and Export",
+      "text": "Adjust Rate (Hz), Depth (%), Stereo Phase (°), and Mix (%), verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between tremolo and stereo auto-pan?",
+      "answer": "Tremolo modulates amplitude symmetrically (or with a small phase offset) across both channels, whereas stereo auto-pan uses a 180° L/R phase offset so the audio smoothly sweeps back and forth between left and right speakers."
+    },
+    {
+      "question": "What does Harmonic Dual Tremolo mode do?",
+      "answer": "Inspired by vintage brownface guitar amplifiers, Harmonic Dual Tremolo splits the signal around a 650 Hz crossover and modulates the low band and high band 180° out of phase for a rich, phaser-like tonal pulse."
+    },
+    {
+      "question": "Are the tremolo and auto-pan renders 100% deterministic?",
+      "answer": "Yes. ClipSafe uses a deterministic phase accumulator (zero Math.random()) and deterministic FFmpeg tremolo/apulsator + alimiter filtergraphs so previews and exports match every time."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to apply tremolo or auto-pan?",
+      "answer": "Never. Both the planar Float32 stereo DSP engine and FFmpeg.wasm export execute 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/shake-reduce",
+    "/app/rolling-shutter-fix"
+  ]
+}

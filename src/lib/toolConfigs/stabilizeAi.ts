@@ -83,6 +83,20 @@ const AUDIO_CLICK_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, str
   ['gentle', 'Gentle'],
 ]);
 
+const SHAKE_REDUCE_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['light', 'Light Tripod'],
+  ['mount', 'Phone / Mount'],
+  ['drone', 'Drone Vibration'],
+  ['heavy', 'Heavy Jitter'],
+]);
+
+const ROLLING_SHUTTER_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['panning', 'Phone Panning'],
+  ['action', 'Action Jello'],
+  ['drone', 'Drone Prop Wobble'],
+  ['heavy', 'Heavy CMOS Skew'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -161,17 +175,36 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Tripod Wind (8px, 1.02×)', values: { strength: 8, cropZoom: 1.02 } },
-      { label: 'Phone Mount (16px, 1.05×)', values: { strength: 16, cropZoom: 1.05 } },
-      { label: 'Drone Vibration (28px, 1.08×)', values: { strength: 28, cropZoom: 1.08 } },
-      { label: 'Heavy Jitter (40px, 1.12×)', values: { strength: 40, cropZoom: 1.12 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Tripod Wind (8px, 1.02×)',
+        description: 'Subtle 8px micro-vibration damping with 1.02× edge trim for windy tripod shots',
+        values: { strength: 8, cropZoom: 1.02 },
+      },
+      {
+        label: 'Phone Mount (16px, 1.05×)',
+        description: 'Balanced 16px damping and 1.05× edge zoom for car dashboards and phone mounts',
+        values: { strength: 16, cropZoom: 1.05 },
+      },
+      {
+        label: 'Drone Vibration (28px, 1.08×)',
+        description: 'Strong 28px rotor vibration damping with 1.08× edge crop for aerial footage',
+        values: { strength: 28, cropZoom: 1.08 },
+      },
+      {
+        label: 'Heavy Jitter (40px, 1.12×)',
+        description: 'Maximum 40px high-frequency stabilization and 1.12× crop for rough handheld motion',
+        values: { strength: 40, cropZoom: 1.12 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
       const z = clampNum(p.cropZoom, 1.05, 1.0, 1.2, 2);
+      const tierKey =
+        strength <= 12 ? 'light' : strength <= 20 ? 'mount' : strength <= 32 ? 'drone' : 'heavy';
+      const tierLabel = SHAKE_REDUCE_TIER_LABELS.get(tierKey) ?? 'Phone / Mount';
       const cropLabel = z > 1 ? `${z.toFixed(2)}× edge crop` : 'No edge crop';
-      return `Micro-Shake Reduce · ${strength}px damping · ${cropLabel}`;
+      return `Micro-Shake Reduce · ${strength}px damping (${tierLabel}) · ${cropLabel}`;
     },
     buildArgs: (p, ext) => {
       const strength = Math.round(clampNum(p.strength, 16, 4, 48, 0));
@@ -192,16 +225,34 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Phone Panning (0.08, 12px)', values: { warp: 0.08, deshake: 12 } },
-      { label: 'Action Cam Jello (0.14, 16px)', values: { warp: 0.14, deshake: 16 } },
-      { label: 'Drone Prop Wobble (0.22, 24px)', values: { warp: 0.22, deshake: 24 } },
-      { label: 'Heavy CMOS Skew (0.32, 32px)', values: { warp: 0.32, deshake: 32 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Phone Panning (0.08, 12px)',
+        description: 'Gentle 0.08 edge warp and 12px wobble damping for handheld smartphone pans',
+        values: { warp: 0.08, deshake: 12 },
+      },
+      {
+        label: 'Action Cam Jello (0.14, 16px)',
+        description: 'Calibrated 0.14 CMOS skew fix and 16px deshake for action cameras',
+        values: { warp: 0.14, deshake: 16 },
+      },
+      {
+        label: 'Drone Prop Wobble (0.22, 24px)',
+        description: 'Targeted 0.22 edge warp correction and 24px damping for drone propeller jello',
+        values: { warp: 0.22, deshake: 24 },
+      },
+      {
+        label: 'Heavy CMOS Skew (0.32, 32px)',
+        description: 'Aggressive 0.32 rolling-shutter correction and 32px stabilization for severe skew',
+        values: { warp: 0.32, deshake: 32 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const w = clampNum(p.warp, 0.12, 0.02, 0.4, 2);
       const ds = Math.round(clampNum(p.deshake, 16, 4, 40, 0));
-      return `Rolling Shutter Fix: ${w.toFixed(2)} edge warp correction · ${ds}px wobble damping`;
+      const tierKey = w <= 0.1 ? 'panning' : w <= 0.18 ? 'action' : w <= 0.26 ? 'drone' : 'heavy';
+      const tierLabel = ROLLING_SHUTTER_TIER_LABELS.get(tierKey) ?? 'Action Jello';
+      return `Rolling Shutter Fix: ${w.toFixed(2)} edge warp correction (${tierLabel}) · ${ds}px wobble damping`;
     },
     buildArgs: (p, ext) => {
       const w = clampNum(p.warp, 0.12, 0.02, 0.4, 3);
