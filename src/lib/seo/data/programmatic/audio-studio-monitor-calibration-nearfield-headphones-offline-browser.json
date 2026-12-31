@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-studio-monitor-calibration-nearfield-headphones-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-studio-monitor-calibration-nearfield-headphones-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Monitor Calibration in Editor",
+  "secondaryCtaPath": "/app/audio-hum-remove",
+  "secondaryCtaLabel": "Launch Audio Hum Remover Tool",
+  "title": "Nearfield Studio Monitor Simulation for Headphones Offline | ClipSafe",
+  "description": "Simulate a 30° equilateral nearfield studio monitor setup on headphones with spherical-head ITD delay, pinna shelf compensation, and stereo correlation telemetry locally in your browser.",
+  "h1": "Nearfield Studio Monitor Simulation for Headphones Offline",
+  "subtitle": "Translate mixes between headphones and 30° nearfield studio monitors inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your timeline clip locally, open the Audio Mixer, and expand Binaural Headphone Crossfeed. Select Nearfield 30° Speakers to engage equilateral 30° speaker azimuth ITD delay, 850 Hz acoustic head-shadow crossfeed, and +1.5 dB pinna presence compensation, then fine-tune Cutoff, Feed Level, Speaker Angle, and Mix before exporting locally via FFmpeg.wasm—zero uploads.",
+  "sourceFormat": "Broadcast Dialogue, Film Soundtracks, Music Mixes, or YouTube Video Audio (MP4, MOV, WebM, WAV, FLAC)",
+  "targetFormat": "Nearfield-Calibrated Stereo Audio With Deterministic FFmpeg Crossfeed & True-Peak Ceiling Safety (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "30° Nearfield Speaker Geometry & Pinna Shelf vs. Flat Stereo Headphone Playback",
+      "from": "Mixing strictly on raw headphones often leads to overly narrow panning or misjudged center vocal levels on speakers",
+      "to": "Equilateral 30° ITD delay, head-shadowed low-pass bleed, and +1.5 dB 4 kHz pinna compensation recreate a natural nearfield phantom center"
+    },
+    {
+      "aspect": "Deterministic Telemetry & Clip-Safe Ceiling vs. Uncalibrated Room Emulators",
+      "from": "Heavy convolution room plugins add artificial reverb tails that mask dialogue clarity and clip transients",
+      "to": "Pure zero-latency-style deterministic DSP with stereo correlation metrics, ITD microsecond telemetry, and <= 0.99 soft ceiling keeps mixes transparent"
+    },
+    {
+      "aspect": "100% Browser-Local Calibration vs. Cloud Audio Suites",
+      "from": "Uploading client broadcasts or unreleased scores to cloud monitoring platforms",
+      "to": "Zero-dependency planar Float32 DSP and FFmpeg.wasm crossfeed processing executing completely offline in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Use Nearfield 30° Speakers to audit phantom-center dialogue and stereo reverb balance, then click Bypass before printing a standard speaker-targeted master if you only want crossfeed for monitoring.",
+    "Adjust Speaker Angle between 25° and 35° to match compact desk monitors, or widen toward 45°–60° when checking wide theatrical stereo spreads.",
+    "Avoid pushing Mix to 100% with very low Feed Level dB on dense EDM mixes; 75%–90% wet blend retains crisp stereo edge while relieving ear fatigue.",
+    "Need to clean up 50/60 Hz AC mains electrical hum before calibrating your nearfield monitoring? Open ClipSafe's standalone Audio Hum Remover tool (/app/audio-hum-remove)."
+  ],
+  "howTo": [
+    {
+      "name": "Launch ClipSafe Studio Editor & Import Media",
+      "text": "Open /editor and drop your video or audio file into the timeline locally with zero server uploads."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Binaural Headphone Crossfeed",
+      "text": "Open the Audio Mixer drawer and expand the Binaural Headphone Crossfeed panel."
+    },
+    {
+      "name": "Activate the Nearfield 30° Speakers Studio Preset",
+      "text": "Click Nearfield 30° Speakers to apply 850 Hz head-shadow cutoff, 5.5 dB feed attenuation, 30° virtual speaker angle, and +1.5 dB pinna shelf."
+    },
+    {
+      "name": "Tune Angle, Cutoff & Mix and Export Locally",
+      "text": "Fine-tune Speaker Angle (°), Cutoff (Hz), Feed Level (dB), and Mix (%), compare via Bypass, and export locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is 30° the standard nearfield studio monitor angle?",
+      "answer": "ITU-R BS.775 and studio control rooms place left and right nearfield monitors at ±30° from center (forming an equilateral triangle with the engineer) for optimal phantom-center accuracy and stereo imaging."
+    },
+    {
+      "question": "What is pinna high-shelf compensation?",
+      "answer": "Because contralateral crossfeed adds low-frequency energy below the cutoff, a subtle high-shelf boost around 4 kHz restores natural outer-ear (pinna) brightness so mixes do not sound overly warm."
+    },
+    {
+      "question": "How does ClipSafe export the nearfield crossfeed in FFmpeg?",
+      "answer": "In Nearfield Speaker Sim mode, ClipSafe builds a deterministic FFmpeg crossfeed + treble shelf + alimiter=limit=0.99 filtergraph so exported files match your calibrated tonal balance without clipping."
+    },
+    {
+      "question": "Are my audio tracks uploaded for nearfield monitor calibration?",
+      "answer": "Never. Everything runs 100% locally in your browser using pure TypeScript Float32 DSP and FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-hum-remove",
+    "/app/audio-only-export",
+    "/app/flicker-remove"
+  ]
+}

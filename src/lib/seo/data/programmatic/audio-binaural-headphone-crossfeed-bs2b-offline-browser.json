@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-binaural-headphone-crossfeed-bs2b-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-binaural-headphone-crossfeed-bs2b-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Binaural Crossfeed in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Binaural Headphone Crossfeed (BS2B) Offline in Browser | ClipSafe",
+  "description": "Reduce headphone listening fatigue and translate hard-panned stereo mixes accurately with Bauer BS2B, Chu Moy, and Jan Meier binaural crossfeed locally in your browser—zero uploads.",
+  "h1": "Binaural Headphone Crossfeed (BS2B) Offline in Browser",
+  "subtitle": "Apply deterministic BS2B 700 Hz crossfeed, spherical-head ITD delay, and pinna shelf calibration inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Binaural Headphone Crossfeed. Pick Mastering Reference BS2B, Late Night Natural, Nearfield 30° Speakers, or Subtle Fatigue Relief, dial Cutoff (300–1500 Hz), Feed Level (1–15 dB), Speaker Angle (15–60°), and Mix (0–100%), then export via deterministic FFmpeg bs2b/crossfeed + alimiter filtergraphs—100% offline with zero uploads.",
+  "sourceFormat": "Stereo Video Soundtracks, Podcast Masters, Music Mixes, or Hard-Panned Dialogue Stems (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Binaural Crossfeed-Calibrated Headphone Stereo Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Bauer BS2B & Spherical-Head ITD Delay vs. Raw Hard-Panned Headphone Monitoring",
+      "from": "Unprocessed headphones isolate left and right channels completely, exaggerating stereo width and causing ear fatigue",
+      "to": "Deterministic 1-pole low-pass contralateral bleed plus sample-accurate Woodworth ITD delay replicates natural speaker-to-ear acoustic shadowing"
+    },
+    {
+      "aspect": "Pinna High-Shelf Compensation & Soft Ceiling (<= 0.99) vs. Muffled Crossfeed Plugins",
+      "from": "Naive crossfeed summers darken treble balance and can clip mono peaks on hot masters",
+      "to": "Normalized direct+crossfeed summing, ±6 dB pinna shelf compensation, and Float32 soft-knee ceiling protection preserve crisp tonal neutrality"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Mastering Services",
+      "from": "Uploading unreleased mixes or confidential client edits to third-party web servers",
+      "to": "Pure zero-dependency planar Float32 stereo DSP and deterministic FFmpeg bs2b/crossfeed export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Start with Mastering Reference BS2B (700 Hz cutoff, 4.5 dB feed, 30° azimuth) when checking stereo balance and reverb depth on closed-back or planar headphones.",
+    "Remember that higher Feed Level dB values produce subtler crossfeed attenuation; lower dB values increase contralateral bleed for stronger speaker-like imaging.",
+    "Click Bypass in the Binaural Headphone Crossfeed panel to A/B compare bit-identical dry headphone output against your calibrated binaural stereo image.",
+    "Need to deliver the calibrated stereo audio track standalone as WAV, FLAC, or MP3? Chain directly into ClipSafe's Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and load your video or stereo audio file locally. Your media never leaves your browser."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Binaural Headphone Crossfeed",
+      "text": "Open the Audio Mixer panel and expand the Binaural Headphone Crossfeed section."
+    },
+    {
+      "name": "Choose Mastering Reference BS2B, Late Night Natural, or Subtle Fatigue Relief",
+      "text": "Click a studio preset to load calibrated crossfeed cutoff frequency, attenuation level, virtual speaker azimuth, and high-shelf compensation."
+    },
+    {
+      "name": "Fine-Tune Cutoff, Feed Level, Speaker Angle & Mix and Export",
+      "text": "Dial Cutoff (Hz), Feed Level (dB), Speaker Angle (°), and Mix (%), A/B with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Bauer BS2B headphone crossfeed do?",
+      "answer": "BS2B (Bauer stereophonic-to-binaural DSP) feeds a low-pass filtered, time-delayed fraction of the left channel into the right ear and vice versa, mimicking how sound from studio monitors wraps around your head."
+    },
+    {
+      "question": "How does Speaker Angle affect the binaural crossfeed?",
+      "answer": "Speaker Angle (15°–60°) calculates the spherical-head interaural time delay (ITD) in microseconds using the Woodworth acoustic model, shifting the perceived width and depth of the virtual monitor stage."
+    },
+    {
+      "question": "Does Bypass guarantee bit-identical audio?",
+      "answer": "Yes. When disabled or when Mix is set to 0%, the engine copies the planar Float32 input buffers verbatim and emits an 'anull' FFmpeg filtergraph."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to apply headphone crossfeed?",
+      "answer": "Never. Both the planar Float32 binaural crossfeed DSP engine and FFmpeg.wasm export run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/audio-hum-remove",
+    "/app/horizon-level"
+  ]
+}

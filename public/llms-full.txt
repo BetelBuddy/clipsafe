@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 712 static SEO/AEO routes (203 tools across 15 categories + 500 local workflow guides)
+Prerendered Coverage: 716 static SEO/AEO routes (203 tools across 15 categories + 504 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2134,6 +2134,22 @@ Open ClipSafe's Fuji Velvia 50 tool (/app/fuji-velvia), drop your landscape or t
 ### Kodachrome 64 Archival Slide Film Video Grade Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-kodachrome-64-archival-film-grade-offline-browser
 Open ClipSafe's Kodachrome 64 tool (/app/kodachrome), drop your video locally, pick one of 4 deeply frozen studio presets (Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide), verify the live red-depth and grain telemetry readout, and render locally via FFmpeg.wasm—100% offline with zero uploads.
+
+### Binaural Headphone Crossfeed (BS2B) Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-binaural-headphone-crossfeed-bs2b-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Binaural Headphone Crossfeed. Pick Mastering Reference BS2B, Late Night Natural, Nearfield 30° Speakers, or Subtle Fatigue Relief, dial Cutoff (300–1500 Hz), Feed Level (1–15 dB), Speaker Angle (15–60°), and Mix (0–100%), then export via deterministic FFmpeg bs2b/crossfeed + alimiter filtergraphs—100% offline with zero uploads.
+
+### Nearfield Studio Monitor Simulation for Headphones Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-studio-monitor-calibration-nearfield-headphones-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your timeline clip locally, open the Audio Mixer, and expand Binaural Headphone Crossfeed. Select Nearfield 30° Speakers to engage equilateral 30° speaker azimuth ITD delay, 850 Hz acoustic head-shadow crossfeed, and +1.5 dB pinna presence compensation, then fine-tune Cutoff, Feed Level, Speaker Angle, and Mix before exporting locally via FFmpeg.wasm—zero uploads.
+
+### Straighten Tilted Video Horizon With Auto-Zoom Crop Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-horizon-leveler-tilt-auto-crop-offline-browser
+Open ClipSafe's Horizon Leveler tool (/app/horizon-level), drop your tilted video locally, choose Subtle Tilt (+1.5°), Level Right (+3°), Level Left (-3°), or Dutch Angle (+8°, No Crop), or fine-tune the Tilt Correction Angle slider in 0.5° increments with Auto-Zoom enabled to hide rotated black corners. Export clean, even-dimension H.264/MP4 video locally via FFmpeg.wasm—zero uploads.
+
+### Video Deflicker for LED, Fluorescent & Timelapse Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-deflicker-led-fluorescent-timelapse-offline-browser
+Open ClipSafe's Flicker Remover tool (/app/flicker-remove), drop your flickering video locally, choose LED / Indoor (5f Mean), Fluorescent 60Hz (7f Smooth), Timelapse Smooth (15f Smooth), or Heavy Spike Guard (11f Median), and adjust Temporal Averaging Window (2–30 frames) and Averaging Mode. ClipSafe runs FFmpeg's temporal deflicker filter locally via FFmpeg.wasm—100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

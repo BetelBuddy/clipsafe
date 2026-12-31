@@ -314,6 +314,15 @@ import {
   type AudioTremoloAutoPanConfig,
   type AudioTremoloAutoPanPresetId,
 } from '@/lib/audioTremoloAutoPanEngine';
+import {
+  AUDIO_BINAURAL_CROSSFEED_PRESETS,
+  createBypassAudioBinauralCrossfeedConfig,
+  getAudioBinauralCrossfeedPresetById,
+  normalizeAudioBinauralCrossfeedConfig,
+  summarizeAudioBinauralCrossfeedConfig,
+  type AudioBinauralCrossfeedConfig,
+  type AudioBinauralCrossfeedPresetId,
+} from '@/lib/audioBinauralCrossfeedEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -427,6 +436,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTremoloAutoPanConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Binaural Headphone Crossfeed & Studio Monitor Calibration config updates. */
+  onAudioBinauralCrossfeedChange?: (
+    config: Readonly<AudioBinauralCrossfeedConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -459,6 +473,7 @@ export function AudioMixerPanel({
   onAudioPhaserFlangerChange,
   onAudioLofiBitcrusherChange,
   onAudioTremoloAutoPanChange,
+  onAudioBinauralCrossfeedChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1927,6 +1942,62 @@ export function AudioMixerPanel({
 
   const handleResetAudioTremoloAutoPanConfig = () => {
     commitAudioTremoloAutoPanConfig(createBypassAudioTremoloAutoPanConfig(), null);
+  };
+
+  const [audioBinauralCrossfeedExpanded, setAudioBinauralCrossfeedExpanded] =
+    useState<boolean>(true);
+  const [audioBinauralCrossfeedPresetId, setAudioBinauralCrossfeedPresetId] =
+    useState<AudioBinauralCrossfeedPresetId | null>(null);
+  const [audioBinauralCrossfeedConfig, setAudioBinauralCrossfeedConfig] = useState<
+    Readonly<AudioBinauralCrossfeedConfig>
+  >(() => createBypassAudioBinauralCrossfeedConfig());
+
+  const audioBinauralCrossfeedSummary = useMemo(
+    () => summarizeAudioBinauralCrossfeedConfig(audioBinauralCrossfeedConfig),
+    [audioBinauralCrossfeedConfig],
+  );
+
+  const commitAudioBinauralCrossfeedConfig = (
+    nextConfig: Partial<AudioBinauralCrossfeedConfig>,
+    nextPresetId: AudioBinauralCrossfeedPresetId | null,
+  ) => {
+    const normalized = normalizeAudioBinauralCrossfeedConfig(nextConfig);
+    setAudioBinauralCrossfeedPresetId(nextPresetId);
+    setAudioBinauralCrossfeedConfig(normalized);
+    onAudioBinauralCrossfeedChange?.(
+      normalized,
+      summarizeAudioBinauralCrossfeedConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioBinauralCrossfeedPreset = (presetId: AudioBinauralCrossfeedPresetId) => {
+    const preset = getAudioBinauralCrossfeedPresetById(presetId);
+    if (!preset) return;
+    commitAudioBinauralCrossfeedConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioBinauralCrossfeedConfig = (
+    patch: Partial<AudioBinauralCrossfeedConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioBinauralCrossfeedConfig.mix <= 0
+          ? 80
+          : audioBinauralCrossfeedConfig.mix;
+    commitAudioBinauralCrossfeedConfig(
+      {
+        ...audioBinauralCrossfeedConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioBinauralCrossfeedConfig = () => {
+    commitAudioBinauralCrossfeedConfig(createBypassAudioBinauralCrossfeedConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -7889,6 +7960,187 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioTremoloAutoPanSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 95: Audio Binaural Headphone Crossfeed & Studio Monitor Calibration Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-binaural-crossfeed-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-binaural-crossfeed-toggle"
+              aria-expanded={audioBinauralCrossfeedExpanded}
+              onClick={() => setAudioBinauralCrossfeedExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioBinauralCrossfeedExpanded ? '▾' : '▸'} Binaural Headphone Crossfeed
+            </Button>
+            <Badge
+              variant={
+                audioBinauralCrossfeedConfig.enabled && audioBinauralCrossfeedConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioBinauralCrossfeedConfig.enabled && audioBinauralCrossfeedConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-binaural-crossfeed-reset"
+            onClick={handleResetAudioBinauralCrossfeedConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioBinauralCrossfeedExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Binaural Crossfeed presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_BINAURAL_CROSSFEED_PRESETS.map((preset) => {
+                const active = audioBinauralCrossfeedPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-binaural-crossfeed-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioBinauralCrossfeedPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioBinauralCrossfeedConfig.cutoffHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Binaural Crossfeed Cutoff (Hz)"
+                  data-testid="audio-binaural-crossfeed-cutoff-slider"
+                  min={300}
+                  max={1500}
+                  step={10}
+                  value={[audioBinauralCrossfeedConfig.cutoffHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioBinauralCrossfeedConfig({ cutoffHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Feed Level (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioBinauralCrossfeedConfig.feedDb} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Binaural Crossfeed Feed Level (dB)"
+                  data-testid="audio-binaural-crossfeed-feed-slider"
+                  min={1}
+                  max={15}
+                  step={0.5}
+                  value={[audioBinauralCrossfeedConfig.feedDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioBinauralCrossfeedConfig({ feedDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Speaker Angle (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioBinauralCrossfeedConfig.speakerAngleDeg}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Binaural Crossfeed Speaker Angle (degrees)"
+                  data-testid="audio-binaural-crossfeed-angle-slider"
+                  min={15}
+                  max={60}
+                  step={1}
+                  value={[audioBinauralCrossfeedConfig.speakerAngleDeg]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioBinauralCrossfeedConfig({ speakerAngleDeg: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioBinauralCrossfeedConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Binaural Crossfeed Mix (%)"
+                  data-testid="audio-binaural-crossfeed-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioBinauralCrossfeedConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioBinauralCrossfeedConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-binaural-crossfeed-status"
+              className="text-3xs font-mono"
+            >
+              {audioBinauralCrossfeedSummary}
             </Text>
           </VStack>
         )}

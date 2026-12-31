@@ -5498,5 +5498,49 @@
     "subtitle": "Grade documentary and street footage with deep Kodachrome reds, timeless midtone warmth, and slide grain in /app/kodachrome—100% offline with zero uploads.",
     "sourceFormat": "Street Documentary, Travel, Archival, or Music Video Clips (MP4, MOV, WebM)",
     "targetFormat": "Kodachrome 64 Archival Slide-Film Graded Video With Organic Grain & Even Dimensions (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-binaural-headphone-crossfeed-bs2b-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-binaural-headphone-crossfeed-bs2b-offline-browser",
+    "title": "Binaural Headphone Crossfeed (BS2B) Offline in Browser | ClipSafe",
+    "description": "Reduce headphone listening fatigue and translate hard-panned stereo mixes accurately with Bauer BS2B, Chu Moy, and Jan Meier binaural crossfeed locally in your browser—zero uploads.",
+    "h1": "Binaural Headphone Crossfeed (BS2B) Offline in Browser",
+    "subtitle": "Apply deterministic BS2B 700 Hz crossfeed, spherical-head ITD delay, and pinna shelf calibration inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Stereo Video Soundtracks, Podcast Masters, Music Mixes, or Hard-Panned Dialogue Stems (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Binaural Crossfeed-Calibrated Headphone Stereo Audio With Soft Ceiling Protection (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-studio-monitor-calibration-nearfield-headphones-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-studio-monitor-calibration-nearfield-headphones-offline-browser",
+    "title": "Nearfield Studio Monitor Simulation for Headphones Offline | ClipSafe",
+    "description": "Simulate a 30° equilateral nearfield studio monitor setup on headphones with spherical-head ITD delay, pinna shelf compensation, and stereo correlation telemetry locally in your browser.",
+    "h1": "Nearfield Studio Monitor Simulation for Headphones Offline",
+    "subtitle": "Translate mixes between headphones and 30° nearfield studio monitors inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+    "sourceFormat": "Broadcast Dialogue, Film Soundtracks, Music Mixes, or YouTube Video Audio (MP4, MOV, WebM, WAV, FLAC)",
+    "targetFormat": "Nearfield-Calibrated Stereo Audio With Deterministic FFmpeg Crossfeed & True-Peak Ceiling Safety (100% Offline)"
+  },
+  {
+    "path": "/guides/video-horizon-leveler-tilt-auto-crop-offline-browser",
+    "routeType": "guides",
+    "slug": "video-horizon-leveler-tilt-auto-crop-offline-browser",
+    "title": "Straighten Tilted Video Horizon With Auto-Zoom Crop Offline | ClipSafe",
+    "description": "Level crooked handheld, drone, or tripod video horizons by fine 0.5° increments with automatic corner-hiding zoom crop and 4 frozen studio presets locally in your browser—zero uploads.",
+    "h1": "Straighten Tilted Video Horizon With Auto-Zoom Crop Offline",
+    "subtitle": "Fix tilted horizons in /app/horizon-level with ±25° fine rotation, automatic black-corner zoom crop, and 4 deeply frozen studio presets—100% offline.",
+    "sourceFormat": "Crooked Drone Shots, Handheld Travel Clips, Tripod Landscapes, or Smartphone Videos (MP4, MOV, WebM)",
+    "targetFormat": "Straightened Even-Dimension Video With Automatic Black-Corner Zoom Crop (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-deflicker-led-fluorescent-timelapse-offline-browser",
+    "routeType": "guides",
+    "slug": "video-deflicker-led-fluorescent-timelapse-offline-browser",
+    "title": "Video Deflicker for LED, Fluorescent & Timelapse Offline | ClipSafe",
+    "description": "Eliminate indoor LED PWM flicker, 50/60 Hz fluorescent banding, and timelapse exposure pulsing using temporal arithmetic, geometric, and median deflicker locally in your browser—zero uploads.",
+    "h1": "Video Deflicker for LED, Fluorescent & Timelapse Offline",
+    "subtitle": "Remove harsh lighting flicker and timelapse brightness jumps in /app/flicker-remove with 4 deeply frozen studio presets and live telemetry—100% offline.",
+    "sourceFormat": "Indoor LED Slow-Motion Clips, 50/60 Hz Fluorescent Interviews, Sunrise/Sunset Timelapses, or Drone Footage (MP4, MOV, WebM)",
+    "targetFormat": "Smooth Deflickered Even-Dimension Video With Consistent Frame Luminance (100% Offline, Zero Uploads)"
   }
 ]

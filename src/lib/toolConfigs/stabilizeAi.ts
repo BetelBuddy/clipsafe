@@ -97,6 +97,29 @@ const ROLLING_SHUTTER_TIER_LABELS: ReadonlyMap<string, string> = new Map<string,
   ['heavy', 'Heavy CMOS Skew'],
 ]);
 
+const HORIZON_TILT_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Subtle Tilt'],
+  ['level', 'Standard Level'],
+  ['dutch', 'Dutch Angle'],
+]);
+
+const HORIZON_CROP_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['auto', 'Auto-zoom'],
+  ['none', 'No auto-crop (black corners)'],
+]);
+
+const FLICKER_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['am', 'Arithmetic Mean'],
+  ['gm', 'Geometric Mean (Smooth)'],
+  ['median', 'Median (Spike Resistant)'],
+]);
+
+const FLICKER_WINDOW_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['fast', 'LED / Indoor'],
+  ['standard', 'Fluorescent 60Hz'],
+  ['wide', 'Timelapse Smooth'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -272,18 +295,39 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Tilt (+1.5°)', values: { angle: 1.5, autoZoom: true } },
-      { label: 'Level Right (+3°)', values: { angle: 3, autoZoom: true } },
-      { label: 'Level Left (-3°)', values: { angle: -3, autoZoom: true } },
-      { label: 'Dutch Angle (+8°, No Crop)', values: { angle: 8, autoZoom: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Tilt (+1.5°)',
+        description: 'Gently corrects minor tripod or gimbal horizon drift with clean auto-zoom crop',
+        values: { angle: 1.5, autoZoom: true },
+      },
+      {
+        label: 'Level Right (+3°)',
+        description: 'Straightens rightward handheld tilt by +3° while automatically hiding black corners',
+        values: { angle: 3, autoZoom: true },
+      },
+      {
+        label: 'Level Left (-3°)',
+        description: 'Straightens leftward handheld tilt by -3° with automatic edge-fill zoom',
+        values: { angle: -3, autoZoom: true },
+      },
+      {
+        label: 'Dutch Angle (+8°, No Crop)',
+        description: 'Applies a bold +8° stylized Dutch tilt preserving the full uncropped frame',
+        values: { angle: 8, autoZoom: false },
+      },
+    ]),
     getLiveStatus: (p) => {
       const deg = clampNum(p.angle, 2.0, -25, 25, 1);
       const sign = deg > 0 ? '+' : '';
-      const zoomPct = p.autoZoom ? Math.round((1 + Math.abs(deg) * 0.022) * 100) : 100;
-      const cropLabel = p.autoZoom ? `Auto-zoom ${zoomPct}%` : 'No auto-crop (black corners)';
-      return `Horizon Level · ${sign}${deg.toFixed(1)}° · ${cropLabel}`;
+      const absDeg = Math.abs(deg);
+      const tierKey = absDeg <= 2 ? 'subtle' : absDeg <= 5 ? 'level' : 'dutch';
+      const tierLabel = HORIZON_TILT_TIER_LABELS.get(tierKey) ?? 'Standard Level';
+      const zoomPct = p.autoZoom ? Math.round((1 + absDeg * 0.022) * 100) : 100;
+      const cropKey = p.autoZoom ? 'auto' : 'none';
+      const baseCropLabel = HORIZON_CROP_MODE_LABELS.get(cropKey) ?? 'Auto-zoom';
+      const cropLabel = p.autoZoom ? `${baseCropLabel} ${zoomPct}%` : baseCropLabel;
+      return `Horizon Level · ${sign}${deg.toFixed(1)}° (${tierLabel}) · ${cropLabel}`;
     },
     getPreviewStyle: (p) => {
       const deg = clampNum(p.angle, 2.0, -25, 25, 1);
@@ -366,22 +410,35 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'LED / Indoor (5f Mean)', values: { size: 5, mode: 'am' } },
-      { label: 'Fluorescent 60Hz (7f Smooth)', values: { size: 7, mode: 'gm' } },
-      { label: 'Timelapse Smooth (15f Smooth)', values: { size: 15, mode: 'gm' } },
-      { label: 'Heavy Spike Guard (11f Median)', values: { size: 11, mode: 'median' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'LED / Indoor (5f Mean)',
+        description: 'Fast 5-frame arithmetic mean averaging to eliminate indoor LED PWM flicker',
+        values: { size: 5, mode: 'am' },
+      },
+      {
+        label: 'Fluorescent 60Hz (7f Smooth)',
+        description: 'Smooth 7-frame geometric mean deflicker tuned for 50/60 Hz fluorescent banding',
+        values: { size: 7, mode: 'gm' },
+      },
+      {
+        label: 'Timelapse Smooth (15f Smooth)',
+        description: 'Wide 15-frame geometric averaging to smooth sunrise and sunset timelapse exposure steps',
+        values: { size: 15, mode: 'gm' },
+      },
+      {
+        label: 'Heavy Spike Guard (11f Median)',
+        description: '11-frame spike-resistant median deflicker that rejects sudden strobe or flash pulses',
+        values: { size: 11, mode: 'median' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
       const mode = sanitizeOption(p.mode, ['am', 'gm', 'median'] as const, 'am');
-      const modeLabels = new Map<string, string>([
-        ['am', 'Arithmetic Mean'],
-        ['gm', 'Geometric Mean (Smooth)'],
-        ['median', 'Median (Spike Resistant)'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Arithmetic Mean';
-      return `Deflicker · ${size}-frame window · ${modeLabel}`;
+      const modeLabel = FLICKER_MODE_LABELS.get(mode) ?? 'Arithmetic Mean';
+      const windowKey = size <= 5 ? 'fast' : size <= 11 ? 'standard' : 'wide';
+      const windowLabel = FLICKER_WINDOW_TIER_LABELS.get(windowKey) ?? 'Fluorescent 60Hz';
+      return `Deflicker · ${size}-frame window (${windowLabel}) · ${modeLabel}`;
     },
     buildArgs: (p, ext) => {
       const size = Math.round(clampNum(p.size, 7, 2, 30, 0));
