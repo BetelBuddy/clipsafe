@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-hdr-tone-mapping-highlight-rolloff-offline-browser",
+  "routeType": "guides",
+  "slug": "video-hdr-tone-mapping-highlight-rolloff-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open HDR Tone-Map & Highlight Roll-Off in Editor",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch Standalone Tone Curves Tool",
+  "title": "Video HDR Tone-Mapping & Highlight Roll-Off Offline in Browser | ClipSafe",
+  "description": "Apply ACES Filmic highlight roll-off and Reinhard Broadcast HDR-to-SDR tone mapping locally in your browser with Rec.709 luma-preserving saturation and zero uploads.",
+  "h1": "HDR Tone-Mapping & Highlight Roll-Off Offline in Your Browser",
+  "subtitle": "Compress blown-out HDR highlights into smooth, cinema-grade SDR Rec.709 footage using ClipSafe's HDR Tone-Map & Log LUT engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your HDR or high-contrast video clip locally, open Video Scopes, and expand the HDR Tone-Map & Log LUT panel. Select ACES Filmic Roll-Off or Reinhard Broadcast HDR and dial in Exposure (EV), Highlight Roll-Off (%), Saturation (%), and Mix (%) to preserve highlight detail smoothly without clipping—100% offline with zero uploads.",
+  "sourceFormat": "HDR10 / HLG / PQ Broadcast Video, High-Contrast Mirrorless Clips, or Overexposed Highlights (MP4, MOV, WebM)",
+  "targetFormat": "Balanced SDR Rec.709 Video With Smooth Filmic Highlight Roll-Off & Zero Clipping (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "ACES Filmic & Extended Reinhard vs. Hard Highlight Clipping",
+      "from": "Simple brightness reductions that turn bright skies and windows into flat, muddy gray slabs",
+      "to": "Narkowicz ACES Filmic S-curve and peak-nit-scaled Reinhard tone mapping that preserve natural highlight gradients"
+    },
+    {
+      "aspect": "Rec.709 Luma-Preserving Saturation",
+      "from": "Naive RGB gain multipliers that shift skin tones and clip neon colors during tone compression",
+      "to": "Rec.709 luma-weighted saturation control (0–200%) with continuous dry/wet Mix (%) and instant Bypass A/B"
+    },
+    {
+      "aspect": "100% Local Browser Privacy",
+      "from": "Uploading multi-gigabyte HDR masters or unreleased client dailies to cloud grading services",
+      "to": "Zero-dependency client-side RGBA tone mapping running directly on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Check the Rec.709 Luma Waveform in Video Scopes before increasing Exposure (EV) so specular peaks roll off cleanly below 100 IRE.",
+    "Use ACES Filmic Roll-Off (75% roll-off) for cinema contrast and Reinhard Broadcast HDR (2000-nit white point) when converting bright PQ/HLG footage to web SDR.",
+    "Dial Mix (%) back to 70–85% if your source clip already has a mild creative look baked in and only needs shoulder protection.",
+    "Need quick single-clip contrast curves without the full timeline? Pair with ClipSafe's standalone Tone Curves tool (/app/curves)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Open /editor and drop your HDR or high-dynamic-range video file from local storage. Your footage stays 100% on your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand HDR Tone-Map & Log LUT",
+      "text": "Toggle the Video Scopes panel and expand the HDR Tone-Map & Log LUT section."
+    },
+    {
+      "name": "Choose ACES Filmic Roll-Off or Reinhard Broadcast HDR",
+      "text": "Click ACES Filmic Roll-Off for cinema shoulder compression or Reinhard Broadcast HDR for smooth 2000-nit broadcast headroom."
+    },
+    {
+      "name": "Fine-Tune Exposure, Highlight Roll-Off, Saturation & Mix",
+      "text": "Adjust the four accessible sliders while watching the live status readout and toggling Bypass for bit-identical A/B verification."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between ACES Filmic Roll-Off and Reinhard Broadcast HDR?",
+      "answer": "ACES Filmic applies a cinematic S-curve with rich toe contrast and smooth highlight compression, while Extended Reinhard scales against a 2000-nit mastering white point to preserve bright HDR skies and speculars for SDR web/broadcast."
+    },
+    {
+      "question": "Does HDR tone mapping preserve alpha transparency?",
+      "answer": "Yes. ClipSafe's RGBA tone-mapping engine processes RGB channels non-destructively and preserves the alpha channel verbatim."
+    },
+    {
+      "question": "Are my HDR video files uploaded to a server?",
+      "answer": "Never. All tone-mapping curves, waveform scopes, and FFmpeg exports run 100% locally in your browser with zero uploads."
+    },
+    {
+      "question": "Can I combine HDR Tone-Mapping with Tone Curves or Auto Levels?",
+      "answer": "Yes. You can chain HDR Tone-Map & Log LUT with Video Scopes Color Wheels, RGB Curves, or standalone tools like /app/curves and /app/auto-levels."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/app/color-balance",
+    "/app/auto-levels"
+  ]
+}

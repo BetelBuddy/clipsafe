@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-vignette-darken-edges-bright-halo-offline-browser",
+  "routeType": "guides",
+  "slug": "video-vignette-darken-edges-bright-halo-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/vignette",
+  "ctaLabel": "Open Standalone Vignette Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Video Editor",
+  "title": "Add Video Vignette (Darken Edges & Bright Halo) Offline in Browser | ClipSafe",
+  "description": "Add cinematic darkened edges or dreamy bright-halo reverse vignette to any video locally in your browser with 4 studio presets and live CRF telemetry—zero uploads.",
+  "h1": "Add Cinematic Video Vignette or Bright Halo Offline in Your Browser",
+  "subtitle": "Frame interviews, travel reels, and product shots with calibrated Subtle Film, Cinema Focus, Dramatic, or Bright Halo vignette presets in /app/vignette—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Vignette tool (/app/vignette), drop your video locally, and pick one of 4 studio presets—Subtle Film (0.35 rad), Cinema Focus (0.60 rad), Dramatic (0.85 rad), or Bright Halo (reverse mode). Fine-tune Vignette Strength (0.1–1.4 rad) and Quality CRF while monitoring the live status readout, then export 100% offline with zero uploads.",
+  "sourceFormat": "Talking-Head Interviews, Travel Vlogs, Product Demos, or Cinema B-Roll (MP4, MOV, WebM)",
+  "targetFormat": "Center-Focused Video With Smooth Darkened Edges or Reverse Bright Halo (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Forward Darken vs. Reverse Bright Halo Mode",
+      "from": "Basic filter apps that only slap a harsh black oval over the frame",
+      "to": "Smooth optical cosine falloff via FFmpeg vignette with both Darken Edges and Brighten Edges (Bright Halo) modes"
+    },
+    {
+      "aspect": "4 Studio Presets & Live Telemetry",
+      "from": "Guessing radian angles and re-rendering repeatedly to avoid heavy corner banding",
+      "to": "One-click Subtle Film, Cinema Focus, Dramatic, and Bright Halo presets with live radian and CRF readout"
+    },
+    {
+      "aspect": "100% Private Local FFmpeg Export",
+      "from": "Uploading client interviews or personal clips to ad-heavy online video filter sites",
+      "to": "Client-side FFmpeg.wasm processing inside your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Vignette Strength between 0.35 and 0.60 rad for documentary and interview footage so the eye is drawn inward without obvious dark corners.",
+    "Use a lower CRF value (18–20) when exporting strong dark vignettes so smooth shadow gradients do not exhibit H.264 banding.",
+    "Try Bright Halo (backward mode at 0.45–0.55 rad) for dreamy flashback sequences or airy lifestyle promos.",
+    "Want to combine vignette with HDR tone-mapping, scopes, or multi-track cuts? Open the full ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Vignette Tool (/app/vignette)",
+      "text": "Navigate to /app/vignette and drop your video clip directly from your device."
+    },
+    {
+      "name": "Pick a Calibrated Vignette Preset",
+      "text": "Click Subtle Film, Cinema Focus, Dramatic, or Bright Halo to load studio-tested angle and mode settings."
+    },
+    {
+      "name": "Refine Strength, Mode & Output Quality",
+      "text": "Adjust Vignette Strength (rad) and Quality CRF while checking the live status telemetry readout."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Click Render to process your video locally via FFmpeg.wasm and save the watermark-free result."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does the Vignette Strength radian slider control?",
+      "answer": "It controls the optical falloff angle of FFmpeg's vignette filter (0.10 to 1.40 rad). Lower angles like 0.35 rad apply a gentle film roll-off, while 0.85 rad creates a bold spotlight look."
+    },
+    {
+      "question": "What is Bright Halo (Reverse Vignette) mode?",
+      "answer": "Bright Halo uses FFmpeg's backward vignette mode to softly brighten the outer edges of the frame instead of darkening them, creating an airy, high-key glow."
+    },
+    {
+      "question": "Does ClipSafe add a watermark or upload my video?",
+      "answer": "No. ClipSafe runs 100% locally in your browser with zero uploads, zero accounts, and zero watermarks."
+    },
+    {
+      "question": "Can I preserve original audio when adding a vignette?",
+      "answer": "Yes. ClipSafe copies or cleanly encodes your audio track alongside the filtered video stream."
+    }
+  ],
+  "relatedPaths": [
+    "/app/vignette",
+    "/editor",
+    "/app/curves",
+    "/app/color-balance"
+  ]
+}

@@ -4662,5 +4662,49 @@
     "subtitle": "Eliminate abrupt audio pops and harsh endings with 4 studio presets (Quick 0.5s, Smooth 1.5s, Cinematic 3s, Fade Out Only) in ClipSafe's Audio Fade tool (/app/audio-fade).",
     "sourceFormat": "Abruptly Trimmed Clips, Music Intros/Outros, Social Reels, or Lecture Recordings (MP4, MOV, WebM, MP3)",
     "targetFormat": "Polished Video With Smooth Linear, Exponential, or Logarithmic Audio Fades & Untouched Video Stream (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-hdr-tone-mapping-highlight-rolloff-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hdr-tone-mapping-highlight-rolloff-offline-browser",
+    "title": "Video HDR Tone-Mapping & Highlight Roll-Off Offline in Browser | ClipSafe",
+    "description": "Apply ACES Filmic highlight roll-off and Reinhard Broadcast HDR-to-SDR tone mapping locally in your browser with Rec.709 luma-preserving saturation and zero uploads.",
+    "h1": "HDR Tone-Mapping & Highlight Roll-Off Offline in Your Browser",
+    "subtitle": "Compress blown-out HDR highlights into smooth, cinema-grade SDR Rec.709 footage using ClipSafe's HDR Tone-Map & Log LUT engine inside /editor—100% offline.",
+    "sourceFormat": "HDR10 / HLG / PQ Broadcast Video, High-Contrast Mirrorless Clips, or Overexposed Highlights (MP4, MOV, WebM)",
+    "targetFormat": "Balanced SDR Rec.709 Video With Smooth Filmic Highlight Roll-Off & Zero Clipping (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/convert-sony-slog3-apple-log-to-rec709-lut-offline-browser",
+    "routeType": "guides",
+    "slug": "convert-sony-slog3-apple-log-to-rec709-lut-offline-browser",
+    "title": "Convert Sony S-Log3 & Apple Log to Rec.709 LUT Offline in Browser | ClipSafe",
+    "description": "Transform flat Sony S-Log3 and iPhone Pro Apple Log footage into punchy Rec.709 video locally in your browser with Exposure EV, highlight roll-off, and zero uploads.",
+    "h1": "Convert Sony S-Log3 & Apple Log to Rec.709 Offline in Your Browser",
+    "subtitle": "Expand flat log camera profiles into vivid, broadcast-ready Rec.709 contrast and natural chroma using ClipSafe's HDR Tone-Map & Log LUT engine inside /editor—100% offline.",
+    "sourceFormat": "Sony S-Log3 / S-Gamut3.Cine (FX3, A7S III, A7 IV) or iPhone Pro Apple Log Footage (MOV, MP4)",
+    "targetFormat": "Calibrated Rec.709 Video With Restored Contrast, Shadow Depth & Chroma (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-vignette-darken-edges-bright-halo-offline-browser",
+    "routeType": "guides",
+    "slug": "video-vignette-darken-edges-bright-halo-offline-browser",
+    "title": "Add Video Vignette (Darken Edges & Bright Halo) Offline in Browser | ClipSafe",
+    "description": "Add cinematic darkened edges or dreamy bright-halo reverse vignette to any video locally in your browser with 4 studio presets and live CRF telemetry—zero uploads.",
+    "h1": "Add Cinematic Video Vignette or Bright Halo Offline in Your Browser",
+    "subtitle": "Frame interviews, travel reels, and product shots with calibrated Subtle Film, Cinema Focus, Dramatic, or Bright Halo vignette presets in /app/vignette—100% offline.",
+    "sourceFormat": "Talking-Head Interviews, Travel Vlogs, Product Demos, or Cinema B-Roll (MP4, MOV, WebM)",
+    "targetFormat": "Center-Focused Video With Smooth Darkened Edges or Reverse Bright Halo (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-hue-shift-color-wheel-rotation-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hue-shift-color-wheel-rotation-offline-browser",
+    "title": "Video Hue Shift & Color Wheel Rotation Offline in Browser | ClipSafe",
+    "description": "Rotate video hue angles (-180° to +180°) and tune saturation with real-time preview, 4 studio presets, and live CRF telemetry locally in your browser—zero uploads.",
+    "h1": "Rotate Video Hue & Shift Colors Offline in Your Browser",
+    "subtitle": "Create warm golden shifts, cool teal grades, cyber neon music-video looks, or full 180° color inversions in /app/hue-shift with real-time preview—100% offline.",
+    "sourceFormat": "Music Videos, Stylized Social Edits, Color-Cast Clips, or Motion Graphics (MP4, MOV, WebM)",
+    "targetFormat": "Hue-Rotated, Saturation-Tuned Video Export With Exact FFmpeg Color Fidelity (100% Offline, Zero Uploads)"
   }
 ]

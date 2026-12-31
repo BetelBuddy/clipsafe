@@ -98,6 +98,26 @@ const AUTO_LEVELS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['rescue', 'High-Contrast Rescue'],
 ]);
 
+const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['forward', 'Darken Edges'],
+  ['backward', 'Brighten Edges'],
+]);
+
+const VIGNETTE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bright-halo', 'Bright Halo'],
+  ['subtle', 'Subtle Film'],
+  ['cinema', 'Cinema Focus'],
+  ['dramatic', 'Dramatic'],
+]);
+
+const HUE_SHIFT_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['original', 'Original Colors'],
+  ['invert', 'Color Invert'],
+  ['warm', 'Warm Shift'],
+  ['cool', 'Cool Teal'],
+  ['creative', 'Creative Shift'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -266,25 +286,27 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Film', values: { angle: 0.35, mode: 'forward' } },
       { label: 'Cinema Focus', values: { angle: 0.6, mode: 'forward' } },
       { label: 'Dramatic', values: { angle: 0.85, mode: 'forward' } },
       { label: 'Bright Halo', values: { angle: 0.5, mode: 'backward' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 2);
       const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');
-      const modeLabel = mode === 'backward' ? 'Brighten Edges' : 'Darken Edges';
-      const tier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = VIGNETTE_MODE_LABELS.get(mode) ?? 'Darken Edges';
+      const tierKey =
         mode === 'backward'
-          ? 'Bright Halo'
+          ? 'bright-halo'
           : angle <= 0.45
-            ? 'Subtle Film'
+            ? 'subtle'
             : angle <= 0.72
-              ? 'Cinema Focus'
-              : 'Dramatic';
-      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier})`;
+              ? 'cinema'
+              : 'dramatic';
+      const tier = VIGNETTE_TIER_LABELS.get(tierKey) ?? 'Cinema Focus';
+      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 3);
@@ -844,28 +866,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Warm Shift', values: { angle: 20, saturation: 1.15 } },
       { label: 'Cool Teal', values: { angle: -35, saturation: 1.1 } },
       { label: 'Cyber Neon', values: { angle: 120, saturation: 1.6 } },
       { label: 'Color Invert', values: { angle: 180, saturation: 1.0 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 45, -180, 180, 0);
       const sat = clampNum(p.saturation, 1.0, 0, 2.5, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const sign = angle > 0 ? '+' : '';
       const satPct = Math.round(sat * 100);
-      const look =
+      const lookKey =
         angle === 0 && Math.abs(sat - 1) < 0.02
-          ? 'Original Colors'
+          ? 'original'
           : Math.abs(angle) >= 150
-            ? 'Color Invert'
+            ? 'invert'
             : angle > 0 && angle <= 45
-              ? 'Warm Shift'
+              ? 'warm'
               : angle < 0 && angle >= -60
-                ? 'Cool Teal'
-                : 'Creative Shift';
-      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look})`;
+                ? 'cool'
+                : 'creative';
+      const look = HUE_SHIFT_LOOK_LABELS.get(lookKey) ?? 'Creative Shift';
+      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look}) · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `hue-rotate(${clampNum(p.angle, 45, -180, 180, 0)}deg) saturate(${clampNum(p.saturation, 1.0, 0, 2.5, 2)})`,

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 636 static SEO/AEO routes (203 tools across 15 categories + 424 local workflow guides)
+Prerendered Coverage: 640 static SEO/AEO routes (203 tools across 15 categories + 428 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1830,6 +1830,22 @@ Open ClipSafe's Volume Normalize tool (/app/volume-normalize), drop your video f
 ### Add Smooth Audio Fade In & Fade Out Curves to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/smooth-audio-fade-in-out-curves-video-offline-browser
 Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video locally, and pick Quick 0.5s (Linear), Smooth 1.5s (Exponential), Cinematic 3s (Exponential), or Fade Out Only (Logarithmic). ClipSafe calculates the exact fade-out timestamp from your clip duration and exports locally with zero video re-encoding and zero uploads.
+
+### HDR Tone-Mapping & Highlight Roll-Off Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-hdr-tone-mapping-highlight-rolloff-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your HDR or high-contrast video clip locally, open Video Scopes, and expand the HDR Tone-Map & Log LUT panel. Select ACES Filmic Roll-Off or Reinhard Broadcast HDR and dial in Exposure (EV), Highlight Roll-Off (%), Saturation (%), and Mix (%) to preserve highlight detail smoothly without clipping—100% offline with zero uploads.
+
+### Convert Sony S-Log3 & Apple Log to Rec.709 Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/convert-sony-slog3-apple-log-to-rec709-lut-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your Sony S-Log3 or iPhone Pro Apple Log clip locally, open Video Scopes, and expand HDR Tone-Map & Log LUT. Click Sony S-Log3 → Rec.709 or Apple Log → Rec.709 to expand flat toe/shoulder curves into balanced Rec.709 contrast, then fine-tune Exposure (EV), Highlight Roll-Off (%), Saturation (%), and Mix (%)—100% offline with zero uploads.
+
+### Add Cinematic Video Vignette or Bright Halo Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-vignette-darken-edges-bright-halo-offline-browser
+Open ClipSafe's standalone Vignette tool (/app/vignette), drop your video locally, and pick one of 4 studio presets—Subtle Film (0.35 rad), Cinema Focus (0.60 rad), Dramatic (0.85 rad), or Bright Halo (reverse mode). Fine-tune Vignette Strength (0.1–1.4 rad) and Quality CRF while monitoring the live status readout, then export 100% offline with zero uploads.
+
+### Rotate Video Hue & Shift Colors Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-hue-shift-color-wheel-rotation-offline-browser
+Open ClipSafe's standalone Hue Shift tool (/app/hue-shift), load your video locally, and choose from 4 calibrated presets—Warm Shift (+20°), Cool Teal (-35°), Cyber Neon (+120°), or Color Invert (+180°). Fine-tune Hue Rotation (-180° to +180°) and Saturation (0–2.5×) with instant CSS live preview and live telemetry, then export 100% offline with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

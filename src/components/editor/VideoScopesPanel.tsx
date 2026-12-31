@@ -257,6 +257,15 @@ import {
   type VideoShotColorMatchConfig,
   type VideoShotColorMatchPresetId,
 } from '@/lib/videoShotColorMatchEngine';
+import {
+  VIDEO_HDR_TONE_MAP_PRESETS,
+  createBypassVideoHdrToneMapConfig,
+  getVideoHdrToneMapPresetById,
+  normalizeVideoHdrToneMapConfig,
+  summarizeVideoHdrToneMapConfig,
+  type VideoHdrToneMapConfig,
+  type VideoHdrToneMapPresetId,
+} from '@/lib/videoHdrToneMapLutEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -346,6 +355,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Shot-to-Shot Color Match & White-Balance Auto-Align settings change. */
   onVideoShotColorMatchChange?: (
     config: VideoShotColorMatchConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video HDR Tone-Mapping, Highlight Roll-Off & Log-to-Rec.709 LUT settings change. */
+  onVideoHdrToneMapChange?: (
+    config: VideoHdrToneMapConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -466,6 +480,7 @@ export function VideoScopesPanel({
   onVideoChromaKeySpillChange,
   onVideoTemporalDenoiseChange,
   onVideoShotColorMatchChange,
+  onVideoHdrToneMapChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -603,6 +618,11 @@ export function VideoScopesPanel({
     useState<VideoShotColorMatchPresetId | null>(null);
   const [videoShotColorMatchConfig, setVideoShotColorMatchConfig] =
     useState<VideoShotColorMatchConfig>(() => createBypassVideoShotColorMatchConfig());
+  const [videoHdrToneMapExpanded, setVideoHdrToneMapExpanded] = useState(true);
+  const [activeVideoHdrToneMapPresetId, setActiveVideoHdrToneMapPresetId] =
+    useState<VideoHdrToneMapPresetId | null>(null);
+  const [videoHdrToneMapConfig, setVideoHdrToneMapConfig] =
+    useState<VideoHdrToneMapConfig>(() => createBypassVideoHdrToneMapConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -734,6 +754,10 @@ export function VideoScopesPanel({
   const videoShotColorMatchSummary = useMemo(
     () => summarizeVideoShotColorMatchConfig(videoShotColorMatchConfig, shotColorMatchDelta),
     [videoShotColorMatchConfig, shotColorMatchDelta],
+  );
+  const videoHdrToneMapSummary = useMemo(
+    () => summarizeVideoHdrToneMapConfig(videoHdrToneMapConfig),
+    [videoHdrToneMapConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1251,6 +1275,25 @@ export function VideoScopesPanel({
 
   const handleResetVideoShotColorMatch = () => {
     commitVideoShotColorMatchConfig(createBypassVideoShotColorMatchConfig(), null);
+  };
+
+  const commitVideoHdrToneMapConfig = (
+    nextConfig: Partial<VideoHdrToneMapConfig>,
+    presetId: VideoHdrToneMapPresetId | null,
+  ) => {
+    const normalized = normalizeVideoHdrToneMapConfig(nextConfig);
+    setVideoHdrToneMapConfig(normalized);
+    setActiveVideoHdrToneMapPresetId(presetId);
+    onVideoHdrToneMapChange?.(normalized, summarizeVideoHdrToneMapConfig(normalized));
+  };
+
+  const handleSelectVideoHdrToneMapPreset = (presetId: VideoHdrToneMapPresetId) => {
+    const preset = getVideoHdrToneMapPresetById(presetId);
+    commitVideoHdrToneMapConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoHdrToneMap = () => {
+    commitVideoHdrToneMapConfig(createBypassVideoHdrToneMapConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -6669,6 +6712,217 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoShotColorMatchSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack data-testid="video-hdr-tone-map-panel" gap={1.5}>
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-hdr-tone-map-toggle"
+            aria-expanded={videoHdrToneMapExpanded}
+            onClick={() => setVideoHdrToneMapExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoHdrToneMapExpanded ? '▾' : '▸'} HDR Tone-Map &amp; Log LUT
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-hdr-tone-map-reset"
+            aria-label="Bypass HDR Tone-Map and Log LUT"
+            onClick={handleResetVideoHdrToneMap}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoHdrToneMapExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="HDR Tone-Map and Log LUT presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_HDR_TONE_MAP_PRESETS.map((preset) => {
+                const active = activeVideoHdrToneMapPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-hdr-tone-map-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoHdrToneMapPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Exposure (EV)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoHdrToneMapConfig.exposureEv >= 0 ? '+' : ''}
+                      {videoHdrToneMapConfig.exposureEv.toFixed(1)} EV
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Exposure (EV)"
+                    data-testid="video-hdr-tone-map-exposure-slider"
+                    min={-3}
+                    max={3}
+                    step={0.05}
+                    value={videoHdrToneMapConfig.exposureEv}
+                    onChange={(e) => {
+                      const nextEv = Number(e.target.value);
+                      commitVideoHdrToneMapConfig(
+                        {
+                          ...videoHdrToneMapConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoHdrToneMapConfig.mix),
+                          exposureEv: nextEv,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Highlight Roll-Off (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoHdrToneMapConfig.highlightRolloff)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Highlight Roll-Off (%)"
+                    data-testid="video-hdr-tone-map-rolloff-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoHdrToneMapConfig.highlightRolloff}
+                    onChange={(e) => {
+                      const nextRolloff = Number(e.target.value);
+                      commitVideoHdrToneMapConfig(
+                        {
+                          ...videoHdrToneMapConfig,
+                          enabled: nextRolloff > 0 || videoHdrToneMapConfig.mix > 0,
+                          mix:
+                            nextRolloff > 0
+                              ? Math.max(100, videoHdrToneMapConfig.mix)
+                              : videoHdrToneMapConfig.mix,
+                          highlightRolloff: nextRolloff,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Saturation (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoHdrToneMapConfig.saturation)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Saturation (%)"
+                    data-testid="video-hdr-tone-map-saturation-slider"
+                    min={0}
+                    max={200}
+                    step={1}
+                    value={videoHdrToneMapConfig.saturation}
+                    onChange={(e) => {
+                      const nextSat = Number(e.target.value);
+                      commitVideoHdrToneMapConfig(
+                        {
+                          ...videoHdrToneMapConfig,
+                          enabled: true,
+                          mix: Math.max(100, videoHdrToneMapConfig.mix),
+                          saturation: nextSat,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Mix (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoHdrToneMapConfig.mix)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Mix (%)"
+                    data-testid="video-hdr-tone-map-mix-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoHdrToneMapConfig.mix}
+                    onChange={(e) => {
+                      const nextMix = Number(e.target.value);
+                      commitVideoHdrToneMapConfig(
+                        {
+                          ...videoHdrToneMapConfig,
+                          enabled: nextMix > 0,
+                          mix: nextMix,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-hdr-tone-map-status"
+              className="text-3xs font-mono"
+            >
+              {videoHdrToneMapSummary}
             </Text>
           </VStack>
         )}
