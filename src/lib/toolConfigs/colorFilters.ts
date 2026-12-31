@@ -211,6 +211,24 @@ const FILM_GRAIN_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['gritty', 'Heavy Gritty'],
 ]);
 
+const GLITCH_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vhs', 'VHS Subtle'],
+  ['arcade', 'Arcade CRT'],
+  ['cyberpunk', 'Cyberpunk'],
+  ['corrupted', 'Corrupted Signal'],
+]);
+
+const GLITCH_SCANLINES_LABELS: ReadonlyMap<string, string> = new Map([
+  ['on', 'On'],
+  ['off', 'Off'],
+]);
+
+const SOLARIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['deep', 'Deep Inversion'],
+  ['classic', 'Classic Sabattier'],
+  ['subtle', 'Highlight Accent'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -758,26 +776,29 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true } },
       { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true } },
       { label: 'Arcade CRT', values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true } },
       { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const offset = Math.round(clampNum(p.offset, 10, 2, 40, 0));
       const noise = Math.round(clampNum(p.noise, 12, 0, 50, 0));
       const contrast = clampNum(p.contrast, 1.15, 0.8, 1.8, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const scanlines = Boolean(p.scanlines);
-      const profile =
+      const profileKey =
         offset >= 22 || noise >= 28
-          ? 'Corrupted Signal'
+          ? 'corrupted'
           : offset >= 12
-            ? 'Cyberpunk'
+            ? 'cyberpunk'
             : noise <= 8 && scanlines
-              ? 'Arcade CRT'
-              : 'VHS Subtle';
-      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlines ? 'On' : 'Off'}`;
+              ? 'arcade'
+              : 'vhs';
+      const profile = GLITCH_PROFILE_LABELS.get(profileKey) ?? 'VHS Subtle';
+      const scanlinesLabel = GLITCH_SCANLINES_LABELS.get(scanlines ? 'on' : 'off') ?? 'Off';
+      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlinesLabel} · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const o = Math.round(clampNum(p.offset, 10, 2, 40, 0));
@@ -1220,23 +1241,18 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Highlight Invert', values: { threshold: 176, saturation: 1.0, crf: 20 } },
       { label: 'Classic Sabattier', values: { threshold: 128, saturation: 1.2, crf: 20 } },
       { label: 'Neon Acid Pop', values: { threshold: 112, saturation: 1.8, crf: 19 } },
       { label: 'Deep Shadow Flip', values: { threshold: 64, saturation: 1.5, crf: 18 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const threshold = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
       const saturation = clampNum(p.saturation, 1.2, 0.5, 2, 1);
-      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const tierKey = threshold <= 80 ? 'deep' : threshold >= 160 ? 'subtle' : 'classic';
-      const tierLabels = new Map<string, string>([
-        ['deep', 'Deep Inversion'],
-        ['classic', 'Classic Sabattier'],
-        ['subtle', 'Highlight Accent'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Sabattier';
+      const tierLabel = SOLARIZE_TIER_LABELS.get(tierKey) ?? 'Classic Sabattier';
       return `Solarize · Threshold ${threshold} (${tierLabel}) · Saturation ${saturation.toFixed(1)}× · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

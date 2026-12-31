@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 676 static SEO/AEO routes (203 tools across 15 categories + 464 local workflow guides)
+Prerendered Coverage: 680 static SEO/AEO routes (203 tools across 15 categories + 468 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1990,6 +1990,22 @@ Open ClipSafe's Audio Hum Remover (/app/audio-hum-remove), drop your video or au
 ### Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser
 URL: https://clipsafe-edit.vercel.app/guides/audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser
 Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), drop your local video or audio clip, and select one of 4 calibrated presets: Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k. Fine-tune Click Detection Sensitivity (1–10) and Analysis Window (20–100 ms) with live Aggressive/Balanced/Gentle status feedback—100% offline via FFmpeg adeclick with zero uploads.
+
+### Add Video Chromatic Aberration & Lens Dispersion Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-chromatic-aberration-lens-dispersion-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, toggle Video Scopes, and expand Chromatic Aberration & Lens Dispersion. Pick a calibrated studio preset—Subtle Vintage Lens, Anamorphic Cinema Fringe, Prism Music Video, or Cyber RGB Split—or refine Red Shift (px), Blue Shift (px), Radial Falloff (%), and Mix (%) with Green anchored for sharpness and bit-identical Bypass.
+
+### Anamorphic Cyan-Red Fringe & RGB Channel Shift Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-rgb-channel-shift-anamorphic-fringe-offline-browser
+Load your footage in ClipSafe's Studio Editor (/editor), open Video Scopes, and expand Chromatic Aberration & Lens Dispersion. Click Anamorphic Cinema Fringe for classic horizontal cyan-red edge separation, Prism Music Video for angled lateral prism shifts, or Cyber RGB Split for high-contrast channel offsets—all computed locally with deterministic FFmpeg rgbashift export.
+
+### RGB Glitch & CRT Scanline Presets Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-rgb-glitch-crt-scanlines-presets-offline-browser
+Open ClipSafe's standalone RGB Glitch & CRT tool (/app/glitch), drop your video locally, and click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal. ClipSafe combines FFmpeg rgbashift, temporal static noise, contrast shaping, and CRT scanlines with live profile and CRF telemetry—100% in your browser with zero uploads.
+
+### Video Solarize & Sabattier Darkroom Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-solarize-sabattier-darkroom-presets-offline-browser
+Open ClipSafe's standalone Solarize tool (/app/solarize), load your video locally, and pick Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip. ClipSafe runs an exact FFmpeg lutrgb threshold inversion plus saturation shaping with live tier and CRF telemetry—100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

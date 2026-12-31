@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-rgb-glitch-crt-scanlines-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rgb-glitch-crt-scanlines-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/glitch",
+  "ctaLabel": "Open RGB Glitch & CRT Presets Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "RGB Glitch & CRT Scanline Presets Offline in Browser | ClipSafe",
+  "description": "Apply VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal RGB glitch presets with live CRF telemetry and FFmpeg rgbashift locally—zero uploads.",
+  "h1": "RGB Glitch & CRT Scanline Presets Offline in Your Browser",
+  "subtitle": "Style music videos, gaming intros, and retro edits with 4 frozen RGB Glitch & CRT presets in /app/glitch—100% offline with live parameter telemetry.",
+  "directAnswer": "Open ClipSafe's standalone RGB Glitch & CRT tool (/app/glitch), drop your video locally, and click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal. ClipSafe combines FFmpeg rgbashift, temporal static noise, contrast shaping, and CRT scanlines with live profile and CRF telemetry—100% in your browser with zero uploads.",
+  "sourceFormat": "Gaming Clips, Music Videos, Reels, or Screen Recordings (MP4, MOV, WebM)",
+  "targetFormat": "Stylized RGB Glitch & CRT Scanline Video With Live CRF Control (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Deeply Frozen Studio Glitch Presets vs. Manual Trial-and-Error",
+      "from": "Guessing RGB offset, static noise, contrast, and scanline settings from scratch",
+      "to": "One-click VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal presets with instant live status readout"
+    },
+    {
+      "aspect": "Real FFmpeg rgbashift + Scanlines vs. Static Overlay Stickers",
+      "from": "Generic transparent PNG scanline overlays that fail to separate actual RGB channels",
+      "to": "True FFmpeg rgbashift channel displacement, temporal noise, contrast boost, and crisp drawgrid CRT scanlines"
+    },
+    {
+      "aspect": "100% Offline Privacy & Configurable CRF Export",
+      "from": "Uploading unreleased music videos or client promos to watermarked online glitch apps",
+      "to": "Private client-side WebAssembly rendering with full CRF quality control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Arcade CRT (8px shift, low noise, scanlines on) for crisp retro monitor looks that keep UI text readable.",
+    "Use Cyberpunk (14px shift, 1.25× contrast, scanlines on) for high-energy neon transitions and gaming montages.",
+    "Lower CRF (for example 18–20) when adding heavy static noise so high-frequency glitch detail stays sharp without macroblocking.",
+    "Want optical lens dispersion with center sharpness protection? Open ClipSafe's Studio Editor (/editor) and use Chromatic Aberration & Lens Dispersion."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe RGB Glitch & CRT Tool",
+      "text": "Navigate to /app/glitch and drop your local video file into the browser workspace."
+    },
+    {
+      "name": "Pick One of 4 Calibrated Glitch Presets",
+      "text": "Click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal to load balanced RGB shift, noise, contrast, and CRT scanline values."
+    },
+    {
+      "name": "Inspect Live Telemetry & Fine-Tune Controls",
+      "text": "Review the live status readout showing profile tier, shift in pixels, static noise, contrast, CRT scanline state, and CRF quality."
+    },
+    {
+      "name": "Render & Download Locally",
+      "text": "Click export to render locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which presets are included in ClipSafe's RGB Glitch & CRT tool?",
+      "answer": "ClipSafe includes four frozen presets: VHS Subtle (5px shift, CRT on), Arcade CRT (8px shift, clean low noise, CRT on), Cyberpunk (14px shift, 1.25× contrast, CRT on), and Corrupted Signal (28px shift, heavy static noise)."
+    },
+    {
+      "question": "Can I toggle CRT scanlines off while keeping the RGB channel shift?",
+      "answer": "Yes. You can start from any preset and toggle CRT Scanlines on or off independently while keeping your RGB shift, noise, and contrast settings."
+    },
+    {
+      "question": "Does the tool preserve even video dimensions for H.264 compatibility?",
+      "answer": "Yes. ClipSafe automatically ensures even output dimensions so exported MP4 and WebM glitch clips play reliably across browsers and social platforms."
+    },
+    {
+      "question": "Is my video uploaded anywhere when using /app/glitch?",
+      "answer": "Never. All FFmpeg processing executes 100% locally on your device inside WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/glitch",
+    "/editor",
+    "/guides/add-rgb-glitch-and-crt-scanlines-to-video-online-privately",
+    "/guides/video-rgb-channel-shift-anamorphic-fringe-offline-browser"
+  ]
+}

@@ -303,6 +303,15 @@ import {
   type VideoParametricCurvesConfig,
   type VideoParametricCurvesPresetId,
 } from '@/lib/videoParametricCurvesEngine';
+import {
+  VIDEO_CHROMATIC_ABERRATION_PRESETS,
+  createBypassVideoChromaticAberrationConfig,
+  getVideoChromaticAberrationPresetById,
+  normalizeVideoChromaticAberrationConfig,
+  summarizeVideoChromaticAberrationConfig,
+  type VideoChromaticAberrationConfig,
+  type VideoChromaticAberrationPresetId,
+} from '@/lib/videoChromaticAberrationEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -417,6 +426,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Parametric RGB & Luma Spline Curves settings change. */
   onVideoParametricCurvesChange?: (
     config: VideoParametricCurvesConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Chromatic Aberration, RGB Channel Shift & Lens Dispersion settings change. */
+  onVideoChromaticAberrationChange?: (
+    config: VideoChromaticAberrationConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -542,6 +556,7 @@ export function VideoScopesPanel({
   onVideoFalseColorZebraChange,
   onVideoColorWheelsPivotChange,
   onVideoParametricCurvesChange,
+  onVideoChromaticAberrationChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -704,6 +719,11 @@ export function VideoScopesPanel({
     useState<VideoParametricCurvesPresetId | null>(null);
   const [videoParametricCurvesConfig, setVideoParametricCurvesConfig] =
     useState<VideoParametricCurvesConfig>(() => createBypassVideoParametricCurvesConfig());
+  const [videoChromaticAberrationExpanded, setVideoChromaticAberrationExpanded] = useState(true);
+  const [activeVideoChromaticAberrationPresetId, setActiveVideoChromaticAberrationPresetId] =
+    useState<VideoChromaticAberrationPresetId | null>(null);
+  const [videoChromaticAberrationConfig, setVideoChromaticAberrationConfig] =
+    useState<VideoChromaticAberrationConfig>(() => createBypassVideoChromaticAberrationConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -859,6 +879,10 @@ export function VideoScopesPanel({
   const videoParametricCurvesSummary = useMemo(
     () => summarizeVideoParametricCurvesConfig(videoParametricCurvesConfig),
     [videoParametricCurvesConfig],
+  );
+  const videoChromaticAberrationSummary = useMemo(
+    () => summarizeVideoChromaticAberrationConfig(videoChromaticAberrationConfig),
+    [videoChromaticAberrationConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1502,6 +1526,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoParametricCurves = () => {
     commitVideoParametricCurvesConfig(createBypassVideoParametricCurvesConfig(), null);
+  };
+
+  const commitVideoChromaticAberrationConfig = (
+    nextConfig: Partial<VideoChromaticAberrationConfig>,
+    presetId: VideoChromaticAberrationPresetId | null,
+  ) => {
+    const normalized = normalizeVideoChromaticAberrationConfig(nextConfig);
+    setVideoChromaticAberrationConfig(normalized);
+    setActiveVideoChromaticAberrationPresetId(presetId);
+    onVideoChromaticAberrationChange?.(
+      normalized,
+      summarizeVideoChromaticAberrationConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoChromaticAberrationPreset = (
+    presetId: VideoChromaticAberrationPresetId,
+  ) => {
+    const preset = getVideoChromaticAberrationPresetById(presetId);
+    if (!preset) return;
+    commitVideoChromaticAberrationConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoChromaticAberration = () => {
+    commitVideoChromaticAberrationConfig(createBypassVideoChromaticAberrationConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -7989,6 +8038,220 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoParametricCurvesSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack
+        data-testid="video-chromatic-aberration-panel"
+        gap={1.5}
+        className="rounded-md border border-border/60 bg-background/40 p-2"
+      >
+        <HStack align="center" justify="between" gap={1.5}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-chromatic-aberration-toggle"
+            aria-expanded={videoChromaticAberrationExpanded}
+            onClick={() => setVideoChromaticAberrationExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-2xs font-medium text-foreground"
+          >
+            {videoChromaticAberrationExpanded ? '▾' : '▸'} Chromatic Aberration &amp; Lens Dispersion
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="video-chromatic-aberration-reset"
+            onClick={handleResetVideoChromaticAberration}
+            className="h-6 px-2 text-3xs"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoChromaticAberrationExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Chromatic Aberration & Lens Dispersion presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_CHROMATIC_ABERRATION_PRESETS.map((preset) => {
+                const active = activeVideoChromaticAberrationPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-chromatic-aberration-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoChromaticAberrationPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5} className="text-3xs">
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Red Shift (px)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoChromaticAberrationConfig.redShiftPx > 0
+                        ? `+${videoChromaticAberrationConfig.redShiftPx}`
+                        : videoChromaticAberrationConfig.redShiftPx}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Red Shift (px)"
+                    data-testid="video-chromatic-aberration-red-shift-slider"
+                    min={-24}
+                    max={24}
+                    step={0.5}
+                    value={videoChromaticAberrationConfig.redShiftPx}
+                    onChange={(e) => {
+                      const nextRed = Number(e.target.value);
+                      commitVideoChromaticAberrationConfig(
+                        {
+                          ...videoChromaticAberrationConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoChromaticAberrationConfig.mix),
+                          redShiftPx: nextRed,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Blue Shift (px)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {videoChromaticAberrationConfig.blueShiftPx > 0
+                        ? `+${videoChromaticAberrationConfig.blueShiftPx}`
+                        : videoChromaticAberrationConfig.blueShiftPx}
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Blue Shift (px)"
+                    data-testid="video-chromatic-aberration-blue-shift-slider"
+                    min={-24}
+                    max={24}
+                    step={0.5}
+                    value={videoChromaticAberrationConfig.blueShiftPx}
+                    onChange={(e) => {
+                      const nextBlue = Number(e.target.value);
+                      commitVideoChromaticAberrationConfig(
+                        {
+                          ...videoChromaticAberrationConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoChromaticAberrationConfig.mix),
+                          blueShiftPx: nextBlue,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+
+              <HStack align="stretch" gap={1.5}>
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Radial Falloff (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoChromaticAberrationConfig.radialFalloff)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Radial Falloff (%)"
+                    data-testid="video-chromatic-aberration-falloff-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoChromaticAberrationConfig.radialFalloff}
+                    onChange={(e) => {
+                      const nextFalloff = Number(e.target.value);
+                      commitVideoChromaticAberrationConfig(
+                        {
+                          ...videoChromaticAberrationConfig,
+                          enabled: true,
+                          mix: Math.max(80, videoChromaticAberrationConfig.mix),
+                          radialFalloff: nextFalloff,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+
+                <label className="flex flex-1 flex-col gap-0.5 text-muted-foreground">
+                  <HStack align="center" justify="between" gap={1}>
+                    <Text as="span" className="text-3xs">
+                      Mix (%)
+                    </Text>
+                    <Text as="span" className="text-3xs font-mono">
+                      {Math.round(videoChromaticAberrationConfig.mix)}%
+                    </Text>
+                  </HStack>
+                  <input
+                    type="range"
+                    aria-label="Mix (%)"
+                    data-testid="video-chromatic-aberration-mix-slider"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={videoChromaticAberrationConfig.mix}
+                    onChange={(e) => {
+                      const nextMix = Number(e.target.value);
+                      commitVideoChromaticAberrationConfig(
+                        {
+                          ...videoChromaticAberrationConfig,
+                          enabled: nextMix > 0,
+                          mix: nextMix,
+                        },
+                        null,
+                      );
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </label>
+              </HStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-chromatic-aberration-status"
+              className="text-3xs font-mono"
+            >
+              {videoChromaticAberrationSummary}
             </Text>
           </VStack>
         )}

@@ -5102,5 +5102,49 @@
     "subtitle": "Clean sharp impulse spikes, voiceover mouth ticks, and static pops with ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove)—100% offline.",
     "sourceFormat": "Voiceovers With Mouth Clicks, Vinyl Transfers, Podcast Interviews, or Glitchy Camera Audio (MP4, MOV, WAV, MP3)",
     "targetFormat": "Smooth, Click-Free Audio With Repaired Impulse Transients (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-chromatic-aberration-lens-dispersion-offline-browser",
+    "routeType": "guides",
+    "slug": "video-chromatic-aberration-lens-dispersion-offline-browser",
+    "title": "Add Video Chromatic Aberration & Lens Dispersion Offline | ClipSafe",
+    "description": "Simulate vintage glass radial lens dispersion, lateral RGB prism shifts, and center-protected edge fringing locally in your browser—zero uploads.",
+    "h1": "Add Video Chromatic Aberration & Lens Dispersion Offline in Browser",
+    "subtitle": "Dial subtle vintage lens fringing, radial corner dispersion, and bilinear R/B channel shifts inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+    "sourceFormat": "Digital Cinema, Mirrorless, Drone, Action Cam, or Smartphone Video (MP4, MOV, WebM)",
+    "targetFormat": "Optically Dispersed Video With Center-Protected Radial Chromatic Aberration (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-rgb-channel-shift-anamorphic-fringe-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rgb-channel-shift-anamorphic-fringe-offline-browser",
+    "title": "Anamorphic Cyan-Red Fringe & RGB Channel Shift Offline | ClipSafe",
+    "description": "Create horizontal anamorphic cyan-red lens fringing, angled RGB prism splits, and cyber channel offsets offline in your browser—zero uploads.",
+    "h1": "Anamorphic Cyan-Red Fringe & RGB Channel Shift Offline in Browser",
+    "subtitle": "Replicate vintage anamorphic cinema glass edge fringing and bold music-video RGB channel splits inside ClipSafe (/editor)—100% private and offline.",
+    "sourceFormat": "Widescreen 2.39:1, 16:9 Cinema, Music Video, or Social Clips (MP4, MOV, WebM)",
+    "targetFormat": "Anamorphic Cyan-Red Fringed & RGB-Split Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-rgb-glitch-crt-scanlines-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rgb-glitch-crt-scanlines-presets-offline-browser",
+    "title": "RGB Glitch & CRT Scanline Presets Offline in Browser | ClipSafe",
+    "description": "Apply VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal RGB glitch presets with live CRF telemetry and FFmpeg rgbashift locally—zero uploads.",
+    "h1": "RGB Glitch & CRT Scanline Presets Offline in Your Browser",
+    "subtitle": "Style music videos, gaming intros, and retro edits with 4 frozen RGB Glitch & CRT presets in /app/glitch—100% offline with live parameter telemetry.",
+    "sourceFormat": "Gaming Clips, Music Videos, Reels, or Screen Recordings (MP4, MOV, WebM)",
+    "targetFormat": "Stylized RGB Glitch & CRT Scanline Video With Live CRF Control (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-solarize-sabattier-darkroom-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-solarize-sabattier-darkroom-presets-offline-browser",
+    "title": "Video Solarize & Sabattier Darkroom Presets Offline | ClipSafe",
+    "description": "Create authentic Sabattier darkroom tone inversions with 4 frozen Solarize presets, adjustable luminance threshold, saturation, and live CRF telemetry—zero uploads.",
+    "h1": "Video Solarize & Sabattier Darkroom Presets Offline in Browser",
+    "subtitle": "Invert highlights or deep shadows with Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, and Deep Shadow Flip presets in /app/solarize—100% offline.",
+    "sourceFormat": "Music Videos, Experimental Shorts, Art Films, or Portrait Clips (MP4, MOV, WebM)",
+    "targetFormat": "Sabattier Solarized Video With Calibrated Threshold & Saturation (100% Offline, Zero Uploads)"
   }
 ]
