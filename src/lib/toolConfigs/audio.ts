@@ -76,6 +76,20 @@ const AUDIO_FADE_CURVE_LABELS: ReadonlyMap<string, string> = new Map([
   ['log', 'Logarithmic'],
 ]);
 
+const BASS_BOOST_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['low-cut', 'Low-End Cut'],
+  ['warm-podcast', 'Warm Podcast'],
+  ['club-punch', 'Club Punch'],
+  ['sub-bass', 'Heavy Sub Bass'],
+]);
+
+const STEREO_WIDEN_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['focused-narrow', 'Focused Narrow'],
+  ['subtle-room', 'Subtle Room'],
+  ['wide-cinema', 'Wide Cinema'],
+  ['ultra-wide', 'Ultra Wide'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -246,26 +260,28 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'freq', label: 'Center Frequency', type: 'slider', defaultValue: 100, min: 40, max: 250, step: 10, unit: 'Hz' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Warm Podcast (+4 dB)', values: { gain: 4, freq: 110 } },
       { label: 'Punchy Music (+8 dB)', values: { gain: 8, freq: 100 } },
       { label: 'Club Punch (+10 dB)', values: { gain: 10, freq: 90 } },
       { label: 'Sub Bass (+14 dB)', values: { gain: 14, freq: 65 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const gain = sanitizeNumber(p.gain, 8, -12, 20);
       const freq = sanitizeNumber(p.freq, 100, 40, 250);
       const bitrate = safeBitrate(p.bitrate);
       const sign = gain > 0 ? `+${gain}` : `${gain}`;
-      const profile =
+      const profileKey =
         gain <= 0
-          ? 'Low-End Cut'
+          ? 'low-cut'
           : gain <= 5
-            ? 'Warm Podcast'
+            ? 'warm-podcast'
             : gain <= 11
-              ? 'Club Punch'
-              : 'Heavy Sub Bass';
-      return `Bass: ${sign} dB at ${freq} Hz (${profile}) · Audio: ${bitrate} (video stream copied)`;
+              ? 'club-punch'
+              : 'sub-bass';
+      const profile = BASS_BOOST_PROFILE_LABELS.get(profileKey) ?? 'Club Punch';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Bass: ${sign} dB at ${freq} Hz (${profile}) · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const gain = sanitizeNumber(p.gain, 8, -12, 20);
@@ -508,31 +524,33 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'balance', label: 'Left/Right Balance', type: 'slider', defaultValue: 0, min: -0.5, max: 0.5, step: 0.05 },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Subtle Room (1.3×)', values: { width: 1.3, balance: 0 } },
       { label: 'Wide Cinema (1.8×)', values: { width: 1.8, balance: 0 } },
       { label: 'Ultra Wide (2.4×)', values: { width: 2.4, balance: 0 } },
       { label: 'Focused Narrow (0.5×)', values: { width: 0.5, balance: 0 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const width = sanitizeNumber(p.width, 1.6, 0.2, 3);
       const balance = sanitizeNumber(p.balance, 0, -0.5, 0.5);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         width <= 0.7
-          ? 'Focused Narrow'
+          ? 'focused-narrow'
           : width <= 1.45
-            ? 'Subtle Room'
+            ? 'subtle-room'
             : width <= 2.1
-              ? 'Wide Cinema'
-              : 'Ultra Wide';
+              ? 'wide-cinema'
+              : 'ultra-wide';
+      const profile = STEREO_WIDEN_PROFILE_LABELS.get(profileKey) ?? 'Wide Cinema';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
       const balanceLabel =
         Math.abs(balance) < 0.01
           ? 'Center'
           : balance < 0
             ? `Left ${Math.round(Math.abs(balance) * 100)}%`
             : `Right ${Math.round(balance * 100)}%`;
-      return `Stereo Width: ${width.toFixed(1)}× (${profile}) · Balance: ${balanceLabel} · Audio: ${bitrate} (video stream copied)`;
+      return `Stereo Width: ${width.toFixed(1)}× (${profile}) · Balance: ${balanceLabel} · Audio: ${bitrate} (${qualityLabel}, video stream copied)`;
     },
     buildArgs: (p, ext) => {
       const width = sanitizeNumber(p.width, 1.6, 0.2, 3);

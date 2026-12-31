@@ -231,6 +231,15 @@ import {
   type AudioDialogueDuckingConfig,
   type AudioDialogueDuckingPresetId,
 } from '@/lib/audioDialogueDuckingEngine';
+import {
+  AUDIO_VOICE_CLARITY_EXCITER_PRESETS,
+  createBypassAudioVoiceClarityExciterConfig,
+  getAudioVoiceClarityExciterPresetById,
+  normalizeAudioVoiceClarityExciterConfig,
+  summarizeAudioVoiceClarityExciterConfig,
+  type AudioVoiceClarityExciterConfig,
+  type AudioVoiceClarityExciterPresetId,
+} from '@/lib/audioVoiceClarityExciterEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -299,6 +308,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDialogueDuckingConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Voice Clarity, Broadcast Exciter & Dynamic Presence EQ config updates. */
+  onAudioVoiceClarityExciterChange?: (
+    config: Readonly<AudioVoiceClarityExciterConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -322,6 +336,7 @@ export function AudioMixerPanel({
   onAudioParametricEqChange,
   onAudioSpectralDenoiseHumChange,
   onAudioDialogueDuckingChange,
+  onAudioVoiceClarityExciterChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1309,6 +1324,63 @@ export function AudioMixerPanel({
 
   const handleResetAudioDialogueDuckingConfig = () => {
     commitAudioDialogueDuckingConfig(createBypassAudioDialogueDuckingConfig(), null);
+  };
+
+  const [audioVoiceClarityExciterExpanded, setAudioVoiceClarityExciterExpanded] =
+    useState<boolean>(true);
+  const [audioVoiceClarityExciterPresetId, setAudioVoiceClarityExciterPresetId] =
+    useState<AudioVoiceClarityExciterPresetId | null>(null);
+  const [audioVoiceClarityExciterConfig, setAudioVoiceClarityExciterConfig] = useState<
+    Readonly<AudioVoiceClarityExciterConfig>
+  >(() => createBypassAudioVoiceClarityExciterConfig());
+
+  const audioVoiceClarityExciterSummary = useMemo(
+    () => summarizeAudioVoiceClarityExciterConfig(audioVoiceClarityExciterConfig),
+    [audioVoiceClarityExciterConfig],
+  );
+
+  const commitAudioVoiceClarityExciterConfig = (
+    nextConfig: Partial<AudioVoiceClarityExciterConfig>,
+    nextPresetId: AudioVoiceClarityExciterPresetId | null,
+  ) => {
+    const normalized = normalizeAudioVoiceClarityExciterConfig(nextConfig);
+    setAudioVoiceClarityExciterPresetId(nextPresetId);
+    setAudioVoiceClarityExciterConfig(normalized);
+    onAudioVoiceClarityExciterChange?.(
+      normalized,
+      summarizeAudioVoiceClarityExciterConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioVoiceClarityExciterPreset = (
+    presetId: AudioVoiceClarityExciterPresetId,
+  ) => {
+    const preset = getAudioVoiceClarityExciterPresetById(presetId);
+    commitAudioVoiceClarityExciterConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioVoiceClarityExciterConfig = (
+    patch: Partial<AudioVoiceClarityExciterConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioVoiceClarityExciterConfig.mix <= 0
+          ? 1
+          : audioVoiceClarityExciterConfig.mix;
+    commitAudioVoiceClarityExciterConfig(
+      {
+        ...audioVoiceClarityExciterConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioVoiceClarityExciterConfig = () => {
+    commitAudioVoiceClarityExciterConfig(createBypassAudioVoiceClarityExciterConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -5642,6 +5714,187 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDialogueDuckingSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 77: Audio Voice Clarity, Broadcast Exciter & Dynamic Presence EQ Engine */}
+      <VStack
+        data-testid="audio-voice-clarity-exciter-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-voice-clarity-exciter-toggle"
+            aria-expanded={audioVoiceClarityExciterExpanded}
+            onClick={() => setAudioVoiceClarityExciterExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioVoiceClarityExciterExpanded ? '▾' : '▸'} Voice Clarity &amp; Broadcast Exciter
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-voice-clarity-exciter-reset"
+            onClick={handleResetAudioVoiceClarityExciterConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioVoiceClarityExciterExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Voice Clarity & Broadcast Exciter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_VOICE_CLARITY_EXCITER_PRESETS.map((preset) => {
+                const active = audioVoiceClarityExciterPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-voice-clarity-exciter-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioVoiceClarityExciterPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Presence (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioVoiceClarityExciterConfig.presenceGainDb >= 0 ? '+' : ''}
+                    {audioVoiceClarityExciterConfig.presenceGainDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Voice Clarity Presence Lift (dB)"
+                  data-testid="audio-voice-clarity-exciter-presence-slider"
+                  min={-3}
+                  max={9}
+                  step={0.5}
+                  value={audioVoiceClarityExciterConfig.presenceGainDb}
+                  onChange={(e) =>
+                    handleUpdateAudioVoiceClarityExciterConfig({
+                      presenceGainDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mud Cut (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioVoiceClarityExciterConfig.mudCutDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Voice Clarity Mud Cut (dB)"
+                  data-testid="audio-voice-clarity-exciter-mud-slider"
+                  min={-12}
+                  max={0}
+                  step={0.5}
+                  value={audioVoiceClarityExciterConfig.mudCutDb}
+                  onChange={(e) =>
+                    handleUpdateAudioVoiceClarityExciterConfig({
+                      mudCutDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Air Exciter (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioVoiceClarityExciterConfig.airExciterPct)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Voice Clarity Air Exciter (%)"
+                  data-testid="audio-voice-clarity-exciter-air-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioVoiceClarityExciterConfig.airExciterPct)}
+                  onChange={(e) =>
+                    handleUpdateAudioVoiceClarityExciterConfig({
+                      airExciterPct: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioVoiceClarityExciterConfig.mix * 100)}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Voice Clarity Exciter Mix (%)"
+                  data-testid="audio-voice-clarity-exciter-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(audioVoiceClarityExciterConfig.mix * 100)}
+                  onChange={(e) =>
+                    handleUpdateAudioVoiceClarityExciterConfig({
+                      mix: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-voice-clarity-exciter-status"
+              className="text-3xs font-mono"
+            >
+              {audioVoiceClarityExciterSummary}
             </Text>
           </VStack>
         )}

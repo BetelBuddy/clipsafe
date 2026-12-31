@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 640 static SEO/AEO routes (203 tools across 15 categories + 428 local workflow guides)
+Prerendered Coverage: 644 static SEO/AEO routes (203 tools across 15 categories + 432 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1846,6 +1846,22 @@ Open ClipSafe's standalone Vignette tool (/app/vignette), drop your video locall
 ### Rotate Video Hue & Shift Colors Offline in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/video-hue-shift-color-wheel-rotation-offline-browser
 Open ClipSafe's standalone Hue Shift tool (/app/hue-shift), load your video locally, and choose from 4 calibrated presets—Warm Shift (+20°), Cool Teal (-35°), Cyber Neon (+120°), or Color Invert (+180°). Fine-tune Hue Rotation (-180° to +180°) and Saturation (0–2.5×) with instant CSS live preview and live telemetry, then export 100% offline with zero uploads.
+
+### Voice Clarity, Broadcast Exciter & Dynamic Presence EQ Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-voice-clarity-broadcast-exciter-presence-eq-offline-browser
+Open ClipSafe's Studio Editor (/editor), drop your podcast, interview, or video clip locally, open the Audio Mixer, and expand Voice Clarity & Broadcast Exciter. Pick Podcast Broadcast Presence, Interview Room De-Mud, Cinematic Whisper Air, or Live Stream Vocal Cut-Through, then fine-tune Presence (dB), Mud Cut (dB), Air Exciter (%), and Mix (%) with built-in sibilance guard—100% offline with zero uploads.
+
+### Remove Room Mud & Boost Podcast Interview Vocal Clarity Offline
+URL: https://clipsafe-edit.vercel.app/guides/podcast-interview-de-mud-vocal-intelligibility-eq-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your interview or podcast recording locally, open the Audio Mixer, and select Interview Room De-Mud or Live Stream Vocal Cut-Through inside Voice Clarity & Broadcast Exciter. It automatically rolls off sub-110 Hz rumble, carves out boxy 280–300 Hz room resonance, lifts 3.2–3.8 kHz speech consonants, and guards 6.8 kHz sibilance—100% offline with zero uploads.
+
+### Boost Video & Audio Bass Offline in Your Browser (Zero Uploads)
+URL: https://clipsafe-edit.vercel.app/guides/video-bass-boost-warm-podcast-sub-bass-offline-browser
+Open ClipSafe's Bass Boost tool (/app/bass-boost), drop your local video or audio file, choose one of the 4 studio presets (Warm Podcast +4 dB at 110 Hz, Punchy Music +8 dB at 100 Hz, Club Punch +10 dB at 90 Hz, or Sub Bass +14 dB at 65 Hz), verify the live bitrate and profile telemetry, and export—100% offline with lossless video stream copy and zero uploads.
+
+### Widen Video Stereo Soundstage & Fix L/R Balance Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-stereo-widener-soundstage-balance-offline-browser
+Open ClipSafe's Stereo Widener tool (/app/stereo-widen), drop your local video or audio clip, pick Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×), optionally correct Left/Right Balance (-0.5 to +0.5), and export—100% offline with lossless video stream copy and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

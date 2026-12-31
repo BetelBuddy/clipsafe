@@ -4706,5 +4706,49 @@
     "subtitle": "Create warm golden shifts, cool teal grades, cyber neon music-video looks, or full 180° color inversions in /app/hue-shift with real-time preview—100% offline.",
     "sourceFormat": "Music Videos, Stylized Social Edits, Color-Cast Clips, or Motion Graphics (MP4, MOV, WebM)",
     "targetFormat": "Hue-Rotated, Saturation-Tuned Video Export With Exact FFmpeg Color Fidelity (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/audio-voice-clarity-broadcast-exciter-presence-eq-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-voice-clarity-broadcast-exciter-presence-eq-offline-browser",
+    "title": "Audio Voice Clarity, Broadcast Exciter & Dynamic Presence EQ Offline in Browser | ClipSafe",
+    "description": "Boost vocal intelligibility with high-pass rumble removal, 250–400 Hz mud cuts, 2.5–5 kHz presence EQ, and 8–12 kHz harmonic air exciter locally in your browser—zero uploads.",
+    "h1": "Voice Clarity, Broadcast Exciter & Dynamic Presence EQ Offline in Your Browser",
+    "subtitle": "Turn dull, boxy podcast and dialogue recordings into crisp, broadcast-ready vocals using ClipSafe's Voice Clarity & Broadcast Exciter inside /editor—100% offline.",
+    "sourceFormat": "Podcast Episodes, Talking-Head Video, Live Streams, or Narration Clips (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Broadcast-Clear Vocals With Clean Low-End, Crisp 3.5 kHz Presence & Silky Air Harmonics (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/podcast-interview-de-mud-vocal-intelligibility-eq-offline-browser",
+    "routeType": "guides",
+    "slug": "podcast-interview-de-mud-vocal-intelligibility-eq-offline-browser",
+    "title": "Podcast & Interview Room De-Mud Vocal Intelligibility EQ Offline in Browser | ClipSafe",
+    "description": "Remove boxy 250–400 Hz room mud and low-end rumble from podcast interviews and live streams locally in your browser with dynamic presence EQ and zero uploads.",
+    "h1": "Remove Room Mud & Boost Podcast Interview Vocal Clarity Offline",
+    "subtitle": "Clean up boomy laptop mics, echoey conference rooms, and dense live streams using ClipSafe's Interview Room De-Mud & Vocal Cut-Through presets inside /editor—100% offline.",
+    "sourceFormat": "Remote Zoom/Podcast Interviews, Untreated Room Dialogue, or Live Stream VODs (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean, De-Muddied Spoken Dialogue With Studio Speech Intelligibility (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-bass-boost-warm-podcast-sub-bass-offline-browser",
+    "routeType": "guides",
+    "slug": "video-bass-boost-warm-podcast-sub-bass-offline-browser",
+    "title": "Video Bass Boost (Warm Podcast, Club Punch & Sub-Bass) Offline in Browser | ClipSafe",
+    "description": "Boost low-end warmth, club punch, or deep 65 Hz sub-bass on any video or audio file locally in your browser with 4 studio presets, lossless video copy, and zero uploads.",
+    "h1": "Boost Video & Audio Bass Offline in Your Browser (Zero Uploads)",
+    "subtitle": "Add calibrated Warm Podcast (+4 dB), Punchy Music (+8 dB), Club Punch (+10 dB), or Sub Bass (+14 dB) low-end weight in /app/bass-boost without re-encoding video.",
+    "sourceFormat": "Music Videos, Podcasts, Reels, Concert Clips, or DJ Sets (MP4, MOV, MKV, WebM, MP3, WAV)",
+    "targetFormat": "Low-End Enhanced Video/Audio With Preserved Original Video Stream Quality (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-stereo-widener-soundstage-balance-offline-browser",
+    "routeType": "guides",
+    "slug": "video-stereo-widener-soundstage-balance-offline-browser",
+    "title": "Video Stereo Widener & Left/Right Soundstage Balance Offline in Browser | ClipSafe",
+    "description": "Expand or narrow video stereo width (0.2× to 3×) and fix off-center left/right audio balance locally in your browser with 4 studio presets, lossless video copy, and zero uploads.",
+    "h1": "Widen Video Stereo Soundstage & Fix L/R Balance Offline in Browser",
+    "subtitle": "Shape immersive Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×) stereo imaging in /app/stereo-widen—100% offline.",
+    "sourceFormat": "Music Videos, Travel Vlogs, Concert Recordings, Podcasts, or Off-Center Stereo Clips (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Balanced, Wide-Soundstage Stereo Video/Audio With Preserved Video Quality (100% Offline, Zero Uploads)"
   }
 ]
