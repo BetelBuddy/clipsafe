@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
 import { buildAudioFilterArgs, buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
 import {
@@ -6,6 +6,40 @@ import {
   sanitizeOption,
   withEvenDimensions,
 } from './videoFilterHelpers';
+
+const DESHAKE_EDGE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['mirror', 'Mirror Edges'],
+  ['clamp', 'Clamp Original'],
+  ['blank', 'Black Border'],
+]);
+
+const DESHAKE_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['gentle', 'Gentle Gimbal'],
+  ['handheld', 'Walking Handheld'],
+  ['heavy', 'Heavy Action'],
+]);
+
+const AV_SYNC_BITRATE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['192k', '192 kbps'],
+  ['320k', '320 kbps'],
+]);
+
+const AV_SYNC_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['delay', 'Delay Audio'],
+  ['advance', 'Advance Audio'],
+  ['zero', 'Zero Offset'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== STABILIZE & FIX ====================
@@ -24,11 +58,38 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Gentle Gimbal', values: { rx: 16, ry: 16, edge: 'mirror' } },
-      { label: 'Walking Handheld', values: { rx: 32, ry: 32, edge: 'mirror' } },
-      { label: 'Heavy Action Shake', values: { rx: 56, ry: 56, edge: 'mirror' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Gentle Gimbal (16px)',
+        description: 'Light 16px horizontal and vertical motion smoothing with seamless mirrored edges',
+        values: { rx: 16, ry: 16, edge: 'mirror' },
+      },
+      {
+        label: 'Walking Handheld (32px)',
+        description: 'Balanced 32px handheld step stabilization for vlogs and walk-and-talk clips',
+        values: { rx: 32, ry: 32, edge: 'mirror' },
+      },
+      {
+        label: 'Heavy Action Shake (56px)',
+        description: 'Maximum 56px motion-vector search range for intense sports or vehicle vibration',
+        values: { rx: 56, ry: 56, edge: 'mirror' },
+      },
+      {
+        label: 'Clamp Edge Lock (24px)',
+        description: '24px deshake with clamped original border pixels to avoid mirror reflections',
+        values: { rx: 24, ry: 24, edge: 'clamp' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const rx = Math.round(clampNum(p.rx, 24, 8, 64, 0));
+      const ry = Math.round(clampNum(p.ry, 24, 8, 64, 0));
+      const edge = sanitizeOption(p.edge, ['mirror', 'clamp', 'blank'] as const, 'mirror');
+      const edgeLabel = DESHAKE_EDGE_LABELS.get(edge) ?? 'Mirror Edges';
+      const maxSearch = Math.max(rx, ry);
+      const tierKey = maxSearch <= 20 ? 'gentle' : maxSearch >= 44 ? 'heavy' : 'handheld';
+      const tierLabel = DESHAKE_TIER_LABELS.get(tierKey) ?? 'Walking Handheld';
+      return `Video Stabilize · ${rx}×${ry}px search (${tierLabel}) · ${edgeLabel}`;
+    },
     buildArgs: (p, ext) => {
       const rx = Math.round(clampNum(p.rx, 24, 8, 64, 0));
       const ry = Math.round(clampNum(p.ry, 24, 8, 64, 0));
@@ -325,6 +386,37 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '320 kbps', value: '320k' },
       ] },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Delay Audio +150ms',
+        description: 'Shifts early Bluetooth or capture-card audio later by 150ms to match lip movement',
+        values: { delay: 150, bitrate: '192k' },
+      },
+      {
+        label: 'Delay Audio +350ms',
+        description: 'Corrects heavier 350ms early-audio drift from wireless mics or screen recorders',
+        values: { delay: 350, bitrate: '192k' },
+      },
+      {
+        label: 'Advance Audio -150ms',
+        description: 'Pulls lagging audio 150ms earlier by trimming the leading audio offset cleanly',
+        values: { delay: -150, bitrate: '192k' },
+      },
+      {
+        label: 'Studio 320k (+200ms)',
+        description: '200ms lip-sync delay with high-fidelity 320 kbps audio re-encoding',
+        values: { delay: 200, bitrate: '320k' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const delayMs = Math.round(clampNum(p.delay, 200, -2500, 2500, 0));
+      const dirKey = delayMs > 0 ? 'delay' : delayMs < 0 ? 'advance' : 'zero';
+      const dirLabel = AV_SYNC_DIRECTION_LABELS.get(dirKey) ?? 'Zero Offset';
+      const bitrate = sanitizeOption(p.bitrate, ['192k', '320k'] as const, '192k');
+      const bitrateLabel = AV_SYNC_BITRATE_LABELS.get(bitrate) ?? '192 kbps';
+      const signed = delayMs > 0 ? `+${delayMs} ms` : `${delayMs} ms`;
+      return `Sync Audio & Video · ${dirLabel} (${signed}) · ${bitrateLabel} · Lossless Video`;
+    },
     buildArgs: (p, ext) => {
       const d = Math.round(Number(p.delay) || 0);
       if (d >= 0) return buildAudioFilterArgs(`adelay=${d}|${d}`, p, ext, 'av_synced');

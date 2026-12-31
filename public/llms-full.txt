@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 588 static SEO/AEO routes (203 tools across 15 categories + 376 local workflow guides)
+Prerendered Coverage: 592 static SEO/AEO routes (203 tools across 15 categories + 380 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1638,6 +1638,22 @@ Open ClipSafe's Aspect Ratio tool (/app/aspect-ratio), drop your local video, an
 ### Add Step-Print Stop-Motion & Posterize-Time Strobe Effect in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/add-step-print-stop-motion-strobe-video-no-upload
 Open ClipSafe's Step Printing / Strobe tool (/app/step-print), drop your local video, and pick one of 4 studio presets—Subtle Cinema (3f), Stop Motion (6f), Heavy Strobe (10f), or Hyper Cut (4f Fast)—to apply authentic FFmpeg framestep & posterize-time stutter 100% locally in your browser with zero uploads.
+
+### Add Anamorphic Lens Flare & Streak Effects to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-anamorphic-lens-flare-streak-video-browser-private
+Open your video in ClipSafe's Studio Editor (/editor), open the lazy Video Scopes panel, and expand Anamorphic Flare & Light Leaks. Choose Cyan Anamorphic (horizontal 2x cinema cyan streak at 196° hue, 0.72 highlight threshold) or Starlight 4-Pt (4-point cross-screen diffraction glint at 15° angle), then dial Intensity, Threshold, Streak Length, and Tint Hue locally in your browser with zero uploads or watermarks.
+
+### Add Vintage Optical Film Light Leaks & Prism Overlays Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-vintage-optical-film-light-leak-prism-offline
+Open your clip in ClipSafe's Studio Editor (/editor), expand Anamorphic Flare & Light Leaks inside the Video Scopes panel, and select Super 8 Warm Burn (organic amber-crimson celluloid edge light burn) or Prism Edge Leak (spectral RGB glass refraction around frame borders). Fine-tune Intensity, Streak Length, and Tint Hue locally in your browser with zero uploads or stock overlay watermarks.
+
+### Stabilize Shaky Handheld Video Privately in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/stabilize-shaky-handheld-video-deshake-browser-private
+Open ClipSafe's Video Stabilize tool (/app/video-stabilize), drop your shaky MP4, MOV, WebM, or MKV clip, and pick one of 4 built-in presets—Gentle Gimbal (16px), Walking Handheld (32px), Heavy Action Shake (56px), or Clamp Edge Lock (24px). ClipSafe runs FFmpeg motion-vector deshake stabilization 100% locally in WebAssembly with zero file uploads and no watermarks.
+
+### Fix Audio & Video Lip-Sync Delay Privately in Your Browser (No Upload)
+URL: https://clipsafe-edit.vercel.app/guides/fix-audio-video-lip-sync-delay-offset-offline-browser
+Open ClipSafe's Sync Audio & Video tool (/app/sync-audio-video), drop your out-of-sync MP4, MOV, WebM, or MKV file, and pick a preset—Delay Audio +150ms, Delay Audio +350ms, Advance Audio -150ms, or Studio 320k (+200ms)—or drag the Audio Offset slider (-2500ms to +2500ms). ClipSafe shifts the audio track locally via FFmpeg.wasm while copying the video stream losslessly with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

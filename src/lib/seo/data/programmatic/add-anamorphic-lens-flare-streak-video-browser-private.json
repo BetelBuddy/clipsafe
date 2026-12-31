@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-anamorphic-lens-flare-streak-video-browser-private",
+  "routeType": "guides",
+  "slug": "add-anamorphic-lens-flare-streak-video-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Anamorphic Flare Engine in Studio Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Launch Standalone Vignette Tool",
+  "title": "Add Anamorphic Lens Flare & Streak Effect to Video Offline (No Upload) | ClipSafe",
+  "description": "Add cinema 2x cyan anamorphic lens streaks and 4-point starlight glints to local video highlights in your browser with ClipSafe's Studio Editor—100% private with zero uploads.",
+  "h1": "Add Anamorphic Lens Flare & Streak Effects to Video Privately in Your Browser",
+  "subtitle": "Create authentic widescreen cyan anamorphic flares and 4-point cross-screen starlight glints on bright specular highlights using ClipSafe's Studio Editor (/editor) with configurable Intensity, Threshold, Streak Length, and Tint Hue—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Studio Editor (/editor), open the lazy Video Scopes panel, and expand Anamorphic Flare & Light Leaks. Choose Cyan Anamorphic (horizontal 2x cinema cyan streak at 196° hue, 0.72 highlight threshold) or Starlight 4-Pt (4-point cross-screen diffraction glint at 15° angle), then dial Intensity, Threshold, Streak Length, and Tint Hue locally in your browser with zero uploads or watermarks.",
+  "sourceFormat": "Any Local Video With Bright Highlights, Headlights, Stage Lights, or Sun Reflections (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinematic Video With Directional Anamorphic Lens Streaks or 4-Point Starlight Diffraction Glints (100% Local, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Highlight-Driven Anamorphic Streak Extraction",
+      "from": "Stamping a static stock flare PNG on top of footage where it floats unnaturally over dark shadows",
+      "to": "Luminance threshold extraction (0.40–0.98) that fires directional streaks exclusively from real specular highlights along your chosen angle (-90° to +90°)"
+    },
+    {
+      "aspect": "Screen-Blended Optical Realism & Hue Control",
+      "from": "Harsh additive overlays that clip highlights to pure white and shift skin tones",
+      "to": "Non-destructive screen-blend compositing with full 0°–360° Tint Hue control (196° sci-fi cyan, 46° warm gold starlight) and verbatim alpha preservation"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Confidentiality",
+      "from": "Uploading unreleased commercials, music videos, or indie film dailies to cloud VFX editors",
+      "to": "100% client-side RGBA pixel processing and local FFmpeg.wasm export—zero file uploads, no account required, and full offline PWA operation"
+    }
+  ],
+  "pitfalls": [
+    "Keep Threshold between 0.70 and 0.85 for night cityscapes or stage performances so only true headlights and practical bulbs streak without fogging midtones.",
+    "Use Intensity around 45%–65% for subtle cinema glass character; reserve 80%+ for stylized sci-fi title sequences or music video transitions.",
+    "Pair Cyan Anamorphic streaks in /editor with subtle edge framing from /app/vignette to replicate authentic vintage 2x anamorphic prime lenses.",
+    "Toggle Bypass frequently to confirm faces and skin tones remain clean and natural beneath the optical streaks."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Footage Locally in Studio Editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, or WebM clip onto the timeline. Nothing is uploaded to any server."
+    },
+    {
+      "name": "Open Video Scopes & Expand Anamorphic Flare & Light Leaks",
+      "text": "Toggle the lazy Video Scopes panel and expand the Anamorphic Flare & Light Leaks section."
+    },
+    {
+      "name": "Choose Cyan Anamorphic or Starlight 4-Pt Preset",
+      "text": "Click Cyan Anamorphic for classic horizontal blue-cyan cinema streaks or Starlight 4-Pt for cross-screen glints, then fine-tune Intensity (%), Threshold, Streak Length (%), and Tint Hue (°)."
+    },
+    {
+      "name": "Compare With Bypass & Export Privately",
+      "text": "Click Bypass to A/B check your highlight flares against the original frame, then export locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my footage to add anamorphic lens flares?",
+      "answer": "No. ClipSafe's Anamorphic Streak, Prism Flare & Optical Light Leak engine runs 100% client-side in your browser using deterministic RGBA processing. Your videos never leave your device."
+    },
+    {
+      "question": "What is the difference between Cyan Anamorphic and Starlight 4-Pt?",
+      "answer": "Cyan Anamorphic smears bright highlights along a single directional axis (default 0° horizontal) tinted with a customizable cinema hue, while Starlight 4-Pt creates two orthogonal cross-screen diffraction rays for classic 4-point star glints."
+    },
+    {
+      "question": "How do I prevent anamorphic flares from washing out bright skies?",
+      "answer": "Raise the Threshold slider toward 0.82–0.92 and reduce Intensity to 40%–55% so only the brightest specular peaks trigger streaks."
+    },
+    {
+      "question": "Can I use the Anamorphic Flare engine offline?",
+      "answer": "Yes. Once loaded, ClipSafe operates as an offline-capable PWA with zero server calls, so you can grade and add optical flares anywhere."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/film-grain",
+    "/guides/add-vintage-optical-film-light-leak-prism-offline"
+  ]
+}

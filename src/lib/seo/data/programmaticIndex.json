@@ -4134,5 +4134,49 @@
     "subtitle": "Drop intermediate frames and hold remaining frames for authentic cinema step-printing, stop-motion stutter, or condensed fast-cut strobe using 4 studio presets (Subtle Cinema 3f, Stop Motion 6f, Heavy Strobe 10f, Hyper Cut 4f Fast) in ClipSafe (/app/step-print)—100% offline with zero uploads.",
     "sourceFormat": "Standard 24fps, 30fps, or 60fps Video Clip, Music Video Footage, B-Roll, or Animation (MP4, MOV, WebM, or MKV)",
     "targetFormat": "Stylized Step-Printed Cinema, Stop-Motion, or Posterize-Time Strobe Video (100% Offline FFmpeg.wasm, Zero Uploads, Watermark-Free)"
+  },
+  {
+    "path": "/guides/add-anamorphic-lens-flare-streak-video-browser-private",
+    "routeType": "guides",
+    "slug": "add-anamorphic-lens-flare-streak-video-browser-private",
+    "title": "Add Anamorphic Lens Flare & Streak Effect to Video Offline (No Upload) | ClipSafe",
+    "description": "Add cinema 2x cyan anamorphic lens streaks and 4-point starlight glints to local video highlights in your browser with ClipSafe's Studio Editor—100% private with zero uploads.",
+    "h1": "Add Anamorphic Lens Flare & Streak Effects to Video Privately in Your Browser",
+    "subtitle": "Create authentic widescreen cyan anamorphic flares and 4-point cross-screen starlight glints on bright specular highlights using ClipSafe's Studio Editor (/editor) with configurable Intensity, Threshold, Streak Length, and Tint Hue—zero uploads.",
+    "sourceFormat": "Any Local Video With Bright Highlights, Headlights, Stage Lights, or Sun Reflections (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinematic Video With Directional Anamorphic Lens Streaks or 4-Point Starlight Diffraction Glints (100% Local, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-vintage-optical-film-light-leak-prism-offline",
+    "routeType": "guides",
+    "slug": "add-vintage-optical-film-light-leak-prism-offline",
+    "title": "Add Vintage Optical Film Light Leak & Prism Overlay Offline (No Upload) | ClipSafe",
+    "description": "Add Super 8 warm amber film light leaks and spectral RGB glass prism edge refractions to video offline in your browser with ClipSafe—100% private with zero uploads.",
+    "h1": "Add Vintage Optical Film Light Leaks & Prism Overlays Offline in Your Browser",
+    "subtitle": "Give clean digital footage tactile analog character using ClipSafe's Studio Editor (/editor) Prism Edge Leak and Super 8 Warm Burn presets—plus standalone Film Grain (/app/film-grain)—100% locally with zero uploads.",
+    "sourceFormat": "Clean Digital Camera, Smartphone, or Mirrorless Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Analog-Styled Video With Organic Super 8 Warm Light Leaks or Spectral Prism Edge Refractions (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/stabilize-shaky-handheld-video-deshake-browser-private",
+    "routeType": "guides",
+    "slug": "stabilize-shaky-handheld-video-deshake-browser-private",
+    "title": "Stabilize Shaky Handheld Video Online Privately (No Upload) | ClipSafe",
+    "description": "Smooth shaky handheld phone, vlog, and action-camera footage locally in your browser using ClipSafe's FFmpeg deshake presets (Gentle Gimbal, Walking Handheld, Heavy Action Shake, Clamp Edge Lock)—zero uploads.",
+    "h1": "Stabilize Shaky Handheld Video Privately in Your Browser (No Upload)",
+    "subtitle": "Eliminate walking bounce and handheld camera jitter using ClipSafe's standalone Video Stabilize (/app/video-stabilize) with 4 one-click presets, mirrored or clamped edge fill, and live status readout—100% offline.",
+    "sourceFormat": "Shaky Handheld Smartphone, Vlog, Travel, or Action-Camera Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Smooth Stabilized Video With Mirrored or Clamped Edges (100% Browser-Local, Zero Uploads)"
+  },
+  {
+    "path": "/guides/fix-audio-video-lip-sync-delay-offset-offline-browser",
+    "routeType": "guides",
+    "slug": "fix-audio-video-lip-sync-delay-offset-offline-browser",
+    "title": "Fix Audio & Video Lip-Sync Delay Offline in Browser (No Upload) | ClipSafe",
+    "description": "Shift out-of-sync audio earlier or later in exact millisecond increments (-2500ms to +2500ms) while keeping video lossless using ClipSafe's browser Sync Audio & Video tool—zero uploads.",
+    "h1": "Fix Audio & Video Lip-Sync Delay Privately in Your Browser (No Upload)",
+    "subtitle": "Repair Bluetooth mic lag, capture-card audio drift, and screen-recording lip-sync offsets in 25ms increments using ClipSafe (/app/sync-audio-video) with 4 one-click presets and lossless video stream copy—100% offline.",
+    "sourceFormat": "Any Out-of-Sync Screen Recording, Bluetooth Mic Vlog, Capture-Card Clip, or Interview (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Frame-Accurate Lip-Synced Video With Lossless Original Video Stream (100% Offline, Zero Uploads)"
   }
 ]

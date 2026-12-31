@@ -197,6 +197,15 @@ import {
   type VideoDeinterlaceDeflickerConfig,
   type VideoDeinterlaceDeflickerPresetId,
 } from '@/lib/videoDeinterlaceDeflickerEngine';
+import {
+  VIDEO_ANAMORPHIC_FLARE_PRESETS,
+  createBypassVideoAnamorphicFlareConfig,
+  getVideoAnamorphicFlarePresetById,
+  normalizeVideoAnamorphicFlareConfig,
+  summarizeVideoAnamorphicFlareConfig,
+  type VideoAnamorphicFlareConfig,
+  type VideoAnamorphicFlarePresetId,
+} from '@/lib/videoAnamorphicFlareEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -256,6 +265,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video De-Interlace, Deflicker & Rolling-Shutter Stabilizer settings change. */
   onVideoDeinterlaceDeflickerChange?: (
     config: VideoDeinterlaceDeflickerConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Anamorphic Streak, Prism Flare & Optical Light Leak settings change. */
+  onVideoAnamorphicFlareChange?: (
+    config: VideoAnamorphicFlareConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -370,6 +384,7 @@ export function VideoScopesPanel({
   onColorTempSplitToneChange,
   onVideoSharpenClarityChange,
   onVideoDeinterlaceDeflickerChange,
+  onVideoAnamorphicFlareChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -477,6 +492,11 @@ export function VideoScopesPanel({
     useState<VideoDeinterlaceDeflickerPresetId | null>(null);
   const [videoDeinterlaceDeflickerConfig, setVideoDeinterlaceDeflickerConfig] =
     useState<VideoDeinterlaceDeflickerConfig>(() => createBypassVideoDeinterlaceDeflickerConfig());
+  const [videoAnamorphicFlareExpanded, setVideoAnamorphicFlareExpanded] = useState(true);
+  const [activeVideoAnamorphicFlarePresetId, setActiveVideoAnamorphicFlarePresetId] =
+    useState<VideoAnamorphicFlarePresetId | null>(null);
+  const [videoAnamorphicFlareConfig, setVideoAnamorphicFlareConfig] =
+    useState<VideoAnamorphicFlareConfig>(() => createBypassVideoAnamorphicFlareConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -554,6 +574,10 @@ export function VideoScopesPanel({
   const videoDeinterlaceDeflickerSummary = useMemo(
     () => summarizeVideoDeinterlaceDeflickerConfig(videoDeinterlaceDeflickerConfig),
     [videoDeinterlaceDeflickerConfig],
+  );
+  const videoAnamorphicFlareSummary = useMemo(
+    () => summarizeVideoAnamorphicFlareConfig(videoAnamorphicFlareConfig),
+    [videoAnamorphicFlareConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -915,6 +939,30 @@ export function VideoScopesPanel({
 
   const handleResetVideoDeinterlaceDeflicker = () => {
     commitVideoDeinterlaceDeflickerConfig(createBypassVideoDeinterlaceDeflickerConfig(), null);
+  };
+
+  const commitVideoAnamorphicFlareConfig = (
+    nextConfig: Partial<VideoAnamorphicFlareConfig>,
+    presetId: VideoAnamorphicFlarePresetId | null,
+  ) => {
+    const normalized = normalizeVideoAnamorphicFlareConfig(nextConfig);
+    setVideoAnamorphicFlareConfig(normalized);
+    setActiveVideoAnamorphicFlarePresetId(presetId);
+    onVideoAnamorphicFlareChange?.(
+      normalized,
+      summarizeVideoAnamorphicFlareConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoAnamorphicFlarePreset = (
+    presetId: VideoAnamorphicFlarePresetId,
+  ) => {
+    const preset = getVideoAnamorphicFlarePresetById(presetId);
+    commitVideoAnamorphicFlareConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoAnamorphicFlare = () => {
+    commitVideoAnamorphicFlareConfig(createBypassVideoAnamorphicFlareConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -4956,6 +5004,226 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoDeinterlaceDeflickerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack
+        as="section"
+        aria-label="Anamorphic Streak, Prism Flare and Optical Light Leak"
+        data-testid="video-anamorphic-flare-panel"
+        gap={1.5}
+      >
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-anamorphic-flare-toggle"
+            aria-expanded={videoAnamorphicFlareExpanded}
+            onClick={() => setVideoAnamorphicFlareExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoAnamorphicFlareExpanded ? '▾' : '▸'} Anamorphic Flare &amp; Light Leaks
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-anamorphic-flare-reset"
+            aria-label="Bypass Anamorphic Flare and Optical Light Leaks"
+            onClick={handleResetVideoAnamorphicFlare}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoAnamorphicFlareExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Anamorphic Flare and Light Leak presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_ANAMORPHIC_FLARE_PRESETS.map((preset) => {
+                const active = activeVideoAnamorphicFlarePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-anamorphic-flare-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoAnamorphicFlarePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoAnamorphicFlareConfig.intensity}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Flare Intensity (%)"
+                  data-testid="video-anamorphic-flare-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoAnamorphicFlareConfig.intensity}
+                  onChange={(e) => {
+                    const nextIntensity = Number(e.target.value);
+                    commitVideoAnamorphicFlareConfig(
+                      {
+                        ...videoAnamorphicFlareConfig,
+                        enabled: nextIntensity > 0,
+                        intensity: nextIntensity,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Threshold
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoAnamorphicFlareConfig.threshold.toFixed(2)}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Flare Threshold"
+                  data-testid="video-anamorphic-flare-threshold-slider"
+                  min={0.4}
+                  max={0.98}
+                  step={0.02}
+                  value={videoAnamorphicFlareConfig.threshold}
+                  onChange={(e) => {
+                    const nextThreshold = Number(e.target.value);
+                    const nextIntensity =
+                      videoAnamorphicFlareConfig.intensity > 0
+                        ? videoAnamorphicFlareConfig.intensity
+                        : 60;
+                    commitVideoAnamorphicFlareConfig(
+                      {
+                        ...videoAnamorphicFlareConfig,
+                        enabled: true,
+                        intensity: nextIntensity,
+                        threshold: nextThreshold,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Streak Length (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoAnamorphicFlareConfig.streakLength}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Streak Length (%)"
+                  data-testid="video-anamorphic-flare-length-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoAnamorphicFlareConfig.streakLength}
+                  onChange={(e) => {
+                    const nextLength = Number(e.target.value);
+                    const nextIntensity =
+                      videoAnamorphicFlareConfig.intensity > 0
+                        ? videoAnamorphicFlareConfig.intensity
+                        : 60;
+                    commitVideoAnamorphicFlareConfig(
+                      {
+                        ...videoAnamorphicFlareConfig,
+                        enabled: true,
+                        intensity: nextIntensity,
+                        streakLength: nextLength,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Tint Hue (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoAnamorphicFlareConfig.tintHueDeg}°
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Tint Hue (°)"
+                  data-testid="video-anamorphic-flare-hue-slider"
+                  min={0}
+                  max={360}
+                  step={1}
+                  value={videoAnamorphicFlareConfig.tintHueDeg}
+                  onChange={(e) => {
+                    const nextHue = Number(e.target.value);
+                    const nextIntensity =
+                      videoAnamorphicFlareConfig.intensity > 0
+                        ? videoAnamorphicFlareConfig.intensity
+                        : 60;
+                    commitVideoAnamorphicFlareConfig(
+                      {
+                        ...videoAnamorphicFlareConfig,
+                        enabled: true,
+                        intensity: nextIntensity,
+                        tintHueDeg: nextHue,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-anamorphic-flare-status"
+              className="text-3xs font-mono"
+            >
+              {videoAnamorphicFlareSummary}
             </Text>
           </VStack>
         )}

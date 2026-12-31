@@ -1,0 +1,82 @@
+{
+  "path": "/guides/stabilize-shaky-handheld-video-deshake-browser-private",
+  "routeType": "guides",
+  "slug": "stabilize-shaky-handheld-video-deshake-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/video-stabilize",
+  "ctaLabel": "Launch Video Stabilize (Deshake) Tool",
+  "secondaryCtaPath": "/app/shake-reduce",
+  "secondaryCtaLabel": "Launch Micro-Shake Reducer Tool",
+  "title": "Stabilize Shaky Handheld Video Online Privately (No Upload) | ClipSafe",
+  "description": "Smooth shaky handheld phone, vlog, and action-camera footage locally in your browser using ClipSafe's FFmpeg deshake presets (Gentle Gimbal, Walking Handheld, Heavy Action Shake, Clamp Edge Lock)—zero uploads.",
+  "h1": "Stabilize Shaky Handheld Video Privately in Your Browser (No Upload)",
+  "subtitle": "Eliminate walking bounce and handheld camera jitter using ClipSafe's standalone Video Stabilize (/app/video-stabilize) with 4 one-click presets, mirrored or clamped edge fill, and live status readout—100% offline.",
+  "directAnswer": "Open ClipSafe's Video Stabilize tool (/app/video-stabilize), drop your shaky MP4, MOV, WebM, or MKV clip, and pick one of 4 built-in presets—Gentle Gimbal (16px), Walking Handheld (32px), Heavy Action Shake (56px), or Clamp Edge Lock (24px). ClipSafe runs FFmpeg motion-vector deshake stabilization 100% locally in WebAssembly with zero file uploads and no watermarks.",
+  "sourceFormat": "Shaky Handheld Smartphone, Vlog, Travel, or Action-Camera Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Smooth Stabilized Video With Mirrored or Clamped Edges (100% Browser-Local, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Preset-Driven Motion-Vector Deshake",
+      "from": "Guessing FFmpeg deshake rx/ry pixel search windows and edge flags from a command line",
+      "to": "4 one-click studio presets (Gentle Gimbal 16px, Walking Handheld 32px, Heavy Action Shake 56px, Clamp Edge Lock 24px) with live search-range readout"
+    },
+    {
+      "aspect": "Clean Edge Handling Without Distracting Black Bars",
+      "from": "Stabilizers that leave bouncing black borders around every compensated frame",
+      "to": "Configurable Mirror Edges, Clamp Original, or Black Border fill modes—plus optional /app/shake-reduce micro-crop damping"
+    },
+    {
+      "aspect": "100% Offline Private Processing",
+      "from": "Uploading personal family videos, dashcam clips, or confidential site inspections to cloud stabilizers",
+      "to": "100% local FFmpeg.wasm stabilization inside your browser tab—zero uploads, no file-size paywalls, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Start with Gentle Gimbal (16px) for subtle handheld panning; oversized 56px search windows on calm shots can slow processing without extra smoothness.",
+    "Use Walking Handheld (32px) with Mirror Edges for vlogs and walk-and-talk clips so compensated borders blend naturally.",
+    "Switch to Clamp Edge Lock (24px) if bright signage or high-contrast objects sit right at the frame border where mirror reflections would look noticeable.",
+    "For high-frequency tripod wind or drone motor buzz, try Micro-Shake Reducer (/app/shake-reduce) which pairs light deshake with subtle edge-trim zoom."
+  ],
+  "howTo": [
+    {
+      "name": "Open Video Stabilize & Drop Your Shaky Clip",
+      "text": "Navigate to /app/video-stabilize and drop your local MP4, MOV, WebM, or MKV video. Nothing is uploaded."
+    },
+    {
+      "name": "Select a Stabilization Preset",
+      "text": "Click Gentle Gimbal (16px), Walking Handheld (32px), Heavy Action Shake (56px), or Clamp Edge Lock (24px) based on how strong the camera motion is."
+    },
+    {
+      "name": "Fine-Tune Search Range & Edge Fill",
+      "text": "Adjust Horizontal/Vertical Search Range (8–64 px) and Edge Fill Mode while checking the live status bar readout."
+    },
+    {
+      "name": "Apply Deshake & Download Locally",
+      "text": "Click Apply Video Stabilize (Deshake) to stabilize locally via FFmpeg.wasm and save your clean, watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my shaky video to stabilize it?",
+      "answer": "No. Video Stabilize runs FFmpeg's motion-vector deshake filter completely inside your browser via WebAssembly. Your footage never leaves your device."
+    },
+    {
+      "question": "Which preset should I choose for walking smartphone footage?",
+      "answer": "Walking Handheld (32px) with Mirror Edges is calibrated for typical walking bounce and handheld vlogs. Use Heavy Action Shake (56px) for running, biking, or vehicle footage."
+    },
+    {
+      "question": "What is the difference between Mirror Edges and Clamp Original?",
+      "answer": "Mirror Edges reflects boundary pixels smoothly into the compensated border area (cleanest for natural backgrounds), while Clamp Original repeats the outermost pixel row/column to avoid mirror artifacts near text or straight lines."
+    },
+    {
+      "question": "Does stabilizing video keep my original audio?",
+      "answer": "Yes. ClipSafe preserves your clip's audio stream cleanly while stabilizing the video frames."
+    }
+  ],
+  "relatedPaths": [
+    "/app/video-stabilize",
+    "/app/shake-reduce",
+    "/app/rolling-shutter-fix",
+    "/editor"
+  ]
+}

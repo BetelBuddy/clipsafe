@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fix-audio-video-lip-sync-delay-offset-offline-browser",
+  "routeType": "guides",
+  "slug": "fix-audio-video-lip-sync-delay-offset-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sync-audio-video",
+  "ctaLabel": "Launch Sync Audio & Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Fix Audio & Video Lip-Sync Delay Offline in Browser (No Upload) | ClipSafe",
+  "description": "Shift out-of-sync audio earlier or later in exact millisecond increments (-2500ms to +2500ms) while keeping video lossless using ClipSafe's browser Sync Audio & Video tool—zero uploads.",
+  "h1": "Fix Audio & Video Lip-Sync Delay Privately in Your Browser (No Upload)",
+  "subtitle": "Repair Bluetooth mic lag, capture-card audio drift, and screen-recording lip-sync offsets in 25ms increments using ClipSafe (/app/sync-audio-video) with 4 one-click presets and lossless video stream copy—100% offline.",
+  "directAnswer": "Open ClipSafe's Sync Audio & Video tool (/app/sync-audio-video), drop your out-of-sync MP4, MOV, WebM, or MKV file, and pick a preset—Delay Audio +150ms, Delay Audio +350ms, Advance Audio -150ms, or Studio 320k (+200ms)—or drag the Audio Offset slider (-2500ms to +2500ms). ClipSafe shifts the audio track locally via FFmpeg.wasm while copying the video stream losslessly with zero uploads.",
+  "sourceFormat": "Any Out-of-Sync Screen Recording, Bluetooth Mic Vlog, Capture-Card Clip, or Interview (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Frame-Accurate Lip-Synced Video With Lossless Original Video Stream (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Millisecond Precision Without Video Re-Encoding",
+      "from": "Re-encoding an entire 4K video in a heavy desktop NLE just to nudge audio by 150ms",
+      "to": "Exact 25ms audio delay (adelay) or advance (atrim) adjustment while keeping the original video track untouched and lossless"
+    },
+    {
+      "aspect": "Ready-Made Drift Presets & Live Status Readout",
+      "from": "Confusing whether positive or negative numbers move audio earlier or later",
+      "to": "Clear presets (Delay Audio +150ms, +350ms, Advance Audio -150ms, Studio 320k +200ms) plus a live status readout confirming direction and bitrate"
+    },
+    {
+      "aspect": "100% Browser-Local Privacy",
+      "from": "Uploading private meetings, Zoom calls, or unreleased creator videos to cloud A/V sync websites",
+      "to": "100% local WebAssembly processing inside your browser—zero uploads, no watermarks, and full offline PWA operation"
+    }
+  ],
+  "pitfalls": [
+    "If you hear speech BEFORE the speaker's lips move, choose a positive offset (+150ms or +350ms) to delay the audio.",
+    "If you see lips move BEFORE hearing the voice, choose a negative offset (-150ms) to advance the audio earlier.",
+    "Listen to sharp transient sounds like hand claps, finger snaps, or hard consonants (P, T, K) to dial lip-sync within 25–50ms accuracy.",
+    "For clips whose audio gradually drifts further out of sync from start to finish (variable frame-rate drift), open /editor to fine-tune clip timing on the multi-track timeline."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Out-of-Sync Video Locally",
+      "text": "Open /app/sync-audio-video and drop your local MP4, MOV, WebM, or MKV file. Zero bytes are uploaded."
+    },
+    {
+      "name": "Pick a Lip-Sync Offset Preset",
+      "text": "Click Delay Audio +150ms, Delay Audio +350ms, Advance Audio -150ms, or Studio 320k (+200ms), or drag the Audio Offset slider in 25ms steps."
+    },
+    {
+      "name": "Verify Direction & Bitrate in Live Status",
+      "text": "Confirm the live status bar shows your intended Delay or Advance offset in milliseconds and 192 kbps or 320 kbps audio output."
+    },
+    {
+      "name": "Apply & Download Losslessly Synced Video",
+      "text": "Click Apply Sync Audio & Video to shift the audio locally in WebAssembly while keeping your video stream lossless and crisp."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does fixing audio/video sync reduce my video quality?",
+      "answer": "No. ClipSafe's Sync Audio & Video tool shifts only the audio track and copies the original video stream losslessly without re-encoding video frames."
+    },
+    {
+      "question": "Should I use a positive or negative offset when audio is behind the video?",
+      "answer": "Use a negative offset (e.g., -150ms) to advance lagging audio earlier so it catches up with the video. Use a positive offset (+150ms) when audio plays too early."
+    },
+    {
+      "question": "Does ClipSafe upload my video to fix lip-sync?",
+      "answer": "No. All FFmpeg.wasm audio shifting happens 100% locally in your browser with zero uploads and no account required."
+    },
+    {
+      "question": "How much audio offset can I apply?",
+      "answer": "You can shift audio anywhere from -2500ms (2.5 seconds earlier) to +2500ms (2.5 seconds later) in crisp 25ms increments."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sync-audio-video",
+    "/editor",
+    "/app/loudnorm",
+    "/app/video-stabilize"
+  ]
+}

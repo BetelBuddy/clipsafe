@@ -308,6 +308,7 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
   const extraVideoInputRef = useRef<HTMLInputElement>(null);
   const extraFileInputRef = useRef<HTMLInputElement>(null);
   const replaceVideoInputRef = useRef<HTMLInputElement>(null);
+  const presetGroupRef = useRef<HTMLDivElement>(null);
 
   const isSubtitleExtraFile = Boolean(
     config.extraFile?.accept &&
@@ -449,6 +450,19 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
     clearToolPreset(toolMemoryId);
     setHasSavedPreset(false);
     setErrorMsg(null);
+    const groupEl = presetGroupRef.current;
+    if (groupEl) {
+      if (
+        typeof document !== 'undefined' &&
+        document.activeElement instanceof HTMLElement &&
+        groupEl.contains(document.activeElement)
+      ) {
+        document.activeElement.blur();
+      }
+      for (const btn of groupEl.querySelectorAll<HTMLElement>('[data-astryx-press]')) {
+        btn.removeAttribute('data-astryx-press');
+      }
+    }
   }, [config.params, toolMemoryId]);
 
   const previewStyle = useMemo<React.CSSProperties>(() => {
@@ -632,7 +646,7 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
               </Button>
             )}
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tool presets">
+          <div ref={presetGroupRef} className="flex flex-wrap gap-1.5" role="group" aria-label="Tool presets">
             {config.presets.map((preset) => {
               const isActive = activePreset?.label === preset.label;
               return (
@@ -642,8 +656,14 @@ function GenericFilterToolInner({ config }: { config: FilterToolConfig }) {
                   variant={isActive ? 'default' : 'outline'}
                   size="sm"
                   aria-pressed={isActive}
+                  data-active={isActive ? 'true' : 'false'}
                   title={preset.description}
-                  className="h-7 min-h-[24px] min-w-[24px] text-xs px-2.5"
+                  className={cn(
+                    'h-7 min-h-[24px] min-w-[24px] text-xs px-2.5',
+                    isActive
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background text-foreground border-control-border',
+                  )}
                   onClick={() => applyPreset(preset)}
                 >
                   {preset.label}
