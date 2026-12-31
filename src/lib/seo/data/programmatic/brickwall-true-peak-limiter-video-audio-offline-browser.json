@@ -1,0 +1,82 @@
+{
+  "path": "/guides/brickwall-true-peak-limiter-video-audio-offline-browser",
+  "routeType": "guides",
+  "slug": "brickwall-true-peak-limiter-video-audio-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open True-Peak Limiter in Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch EBU R128 Loudness Normalize Tool",
+  "title": "Brickwall True-Peak Audio Limiter for Video Offline in Browser | ClipSafe",
+  "description": "Prevent inter-sample clipping and DAC distortion with a lookahead brickwall true-peak limiter (-1.0 dBTP ceiling, 4x oversampled detection, stereo-linked gain reduction) locally in your browser—zero uploads.",
+  "h1": "Apply a Brickwall True-Peak Audio Limiter to Video Privately in Your Browser",
+  "subtitle": "Lock peaks strictly below -1.0 dBTP and prevent streaming codec clipping on YouTube, Spotify, and broadcast exports using ClipSafe's Mastering True-Peak Limiter inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer panel, and select Broadcast EBU R128, YouTube / Spotify -14, Podcast Voice Punch, or Mastering Gentle Glue inside Mastering True-Peak Limiter & LUFS Maximizer. ClipSafe uses 4x cubic-interpolated inter-sample peak detection, configurable lookahead (0.5–10 ms), program-dependent release, and stereo-linked gain reduction to enforce a strict brickwall ceiling without harsh clipping—100% locally with zero uploads.",
+  "sourceFormat": "Unmastered Video Mixes, Interviews, Music Videos, Podcasts, or Hot Stereo Exports (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Broadcast & Streaming-Compliant Master Audio Strictly Below -1.0 dBTP With Preserved Stereo Image (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4x Interpolated True-Peak Detection vs. Simple Sample Clipping",
+      "from": "Hard sample clippers that let inter-sample peaks exceed 0 dBTP and distort during AAC, Opus, or MP3 transcoding",
+      "to": "4x cubic-interpolated true-peak detection with a lookahead brickwall envelope that keeps inter-sample peaks strictly below your ceiling (-6 to -0.1 dBTP)"
+    },
+    {
+      "aspect": "Stereo-Linked Gain Reduction & Program-Dependent Release",
+      "from": "Unlinked limiters that shift stereo center images during loud L/R transients and pump audibly on sustained speech",
+      "to": "100% stereo-linked gain reduction paired with adaptive release scaling (10–500 ms) to preserve center vocal focus and natural dynamics"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Mastering Privacy",
+      "from": "Uploading unreleased music videos, client commercials, or confidential podcasts to cloud mastering services",
+      "to": "Pure client-side Float32 PCM mastering with 4 studio presets, instant telemetry, zero uploads, and watermark-free export"
+    }
+  ],
+  "pitfalls": [
+    "Set Ceiling to -1.0 dBTP (or -1.5 dBTP for heavy speech) before uploading to YouTube, TikTok, or Spotify so lossy AAC/Opus encoders never introduce inter-sample clipping.",
+    "Avoid pushing Drive above +10 dB on already-compressed mixes; use Mastering Gentle Glue (+1.5 dB) to catch stray peaks without squashing punch.",
+    "Use 3–5 ms Lookahead for drums and plosive vocals so the limiter smoothly anticipates fast transients instead of clipping the attack edge.",
+    "Need a quick single-clip EBU R128 loudness pass with True-Peak guard? Launch ClipSafe's standalone Loudness Normalize tool (/app/loudnorm)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Your Clip",
+      "text": "Navigate to /editor and drop your video or audio file onto the timeline. Every DSP pass stays 100% local on your machine."
+    },
+    {
+      "name": "Open the Audio Mixer & Mastering True-Peak Limiter Panel",
+      "text": "Open the Audio Mixer dock and scroll to the collapsible Mastering True-Peak Limiter & LUFS Maximizer section."
+    },
+    {
+      "name": "Choose a Studio Mastering Preset",
+      "text": "Select Broadcast EBU R128 (-1.0 dBTP), YouTube / Spotify -14, Podcast Voice Punch (-1.5 dBTP), or Mastering Gentle Glue (-0.3 dBTP)."
+    },
+    {
+      "name": "Fine-Tune Drive, Ceiling, Release & Lookahead",
+      "text": "Adjust Drive (dB), Ceiling (dBTP), Release (ms), and Lookahead (ms) while monitoring the live status readout, then export watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does true-peak limiting (-1.0 dBTP) matter for YouTube and Spotify?",
+      "answer": "Even when sample peaks sit at 0.0 dBFS, reconstructed analog waveforms and lossy encoders (AAC/Opus/MP3) can overshoot above 0 dBTP and cause audible clipping. Setting a -1.0 dBTP brickwall ceiling eliminates inter-sample distortion."
+    },
+    {
+      "question": "Does ClipSafe upload my audio or video to apply brickwall limiting?",
+      "answer": "No. ClipSafe's Mastering True-Peak Limiter runs 100% locally in your browser using deterministic Float32 PCM DSP. Your media never leaves your device."
+    },
+    {
+      "question": "Will stereo-linked limiting collapse my stereo mix to mono?",
+      "answer": "No. Stereo linking applies the exact same gain-reduction envelope to both left and right channels simultaneously, preserving your original stereo panorama and vocal center image."
+    },
+    {
+      "question": "Is ClipSafe's true-peak limiter free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, requires no account or sign-up, and exports clean watermark-free video and audio."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/compressor",
+    "/app/volume-normalize"
+  ]
+}

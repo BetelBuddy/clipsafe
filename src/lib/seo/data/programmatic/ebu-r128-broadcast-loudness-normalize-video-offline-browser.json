@@ -1,0 +1,82 @@
+{
+  "path": "/guides/ebu-r128-broadcast-loudness-normalize-video-offline-browser",
+  "routeType": "guides",
+  "slug": "ebu-r128-broadcast-loudness-normalize-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/loudnorm",
+  "ctaLabel": "Open EBU R128 Loudnorm Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Audio Mixer in Editor",
+  "title": "EBU R128 Broadcast Loudness Normalization (-23 LUFS) Offline | ClipSafe",
+  "description": "Normalize video and audio files to EBU R128 (-23 LUFS), Podcast (-16 LUFS), or YouTube/Spotify (-14 LUFS) with -1 dBTP True-Peak guard and video stream copy locally in your browser—zero uploads.",
+  "h1": "Normalize Video Audio to EBU R128 Broadcast Loudness Privately in Your Browser",
+  "subtitle": "Hit exact EBU R128 (-23 LUFS), Podcast (-16 LUFS), or Streaming (-14 LUFS) targets with True-Peak protection using ClipSafe's Loudness Normalize tool (/app/loudnorm)—100% offline.",
+  "directAnswer": "Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop your video or audio file locally, and choose one of 4 calibrated presets: YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP). ClipSafe applies FFmpeg's EBU R128 loudnorm filter locally while copying your original video stream untouched—zero uploads and zero quality loss.",
+  "sourceFormat": "Broadcast Deliverables, Podcasts, YouTube Videos, Interviews, or Camera Clips (MP4, MOV, MKV, WebM)",
+  "targetFormat": "EBU R128-Compliant Video With Exact LUFS, True-Peak Guard & Lossless Video Stream Copy (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "True EBU R128 Loudnorm vs. Simple Peak Normalization",
+      "from": "Peak-only normalizers that leave quiet dialogue inaudible whenever a single cough or mic bump hits 0 dBFS",
+      "to": "FFmpeg EBU R128 integrated loudness normalization with configurable LUFS target, Max True Peak (dBTP), and Loudness Range (LRA)"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy (-c:v copy)",
+      "from": "Re-encoding your entire 4K video just to fix audio loudness, wasting time and degrading sharpness",
+      "to": "Audio-only loudnorm processing with instant lossless video stream copy and live compliance status readout"
+    },
+    {
+      "aspect": "Zero-Upload Broadcast Confidentiality",
+      "from": "Uploading unreleased commercials, news packages, or client deliverables to cloud loudness converters",
+      "to": "100% browser-side FFmpeg.wasm processing with 4 studio presets, zero uploads, and watermark-free downloads"
+    }
+  ],
+  "pitfalls": [
+    "European and international broadcast specs require -23 LUFS integrated with a -1.0 dBTP true-peak ceiling—select the Broadcast EBU R128 (-23 LUFS) preset.",
+    "Keep Loudness Range (LRA) around 9–11 LU for natural speech and music; lowering LRA too far on dynamic acoustic tracks can sound overly compressed.",
+    "Choose 192 kbps (High Quality) or 320 kbps (Studio Master) audio bitrate when normalizing final client deliverables.",
+    "Need multi-track ducking plus real-time brickwall true-peak limiting across several clips? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe EBU R128 Loudness Normalize Tool",
+      "text": "Navigate to /app/loudnorm and drop your video or audio clip into the local workspace—nothing is uploaded."
+    },
+    {
+      "name": "Select Your Delivery Standard Preset",
+      "text": "Click Broadcast EBU R128 (-23 LUFS), Podcast (-16 LUFS), YouTube / Spotify (-14 LUFS), or Loud Social (-11 LUFS · -1 dBTP)."
+    },
+    {
+      "name": "Verify Live Compliance Telemetry",
+      "text": "Check the live status banner confirming your integrated LUFS target, True-Peak Safe ceiling, LRA, and output bitrate."
+    },
+    {
+      "name": "Process & Download Locally",
+      "text": "Run the local FFmpeg loudnorm pass (preserving video via stream copy) and download your compliant file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Loudness Normalize re-encode or reduce my video quality?",
+      "answer": "No. ClipSafe copies the original video stream directly (-c:v copy) and only processes the audio track through FFmpeg's EBU R128 loudnorm filter."
+    },
+    {
+      "question": "What is the difference between -23 LUFS, -16 LUFS, and -14 LUFS?",
+      "answer": "-23 LUFS is the EBU R128 broadcast television standard, -16 LUFS is the Apple Podcasts and spoken-word standard, and -14 LUFS is the YouTube and Spotify streaming target."
+    },
+    {
+      "question": "Is my broadcast or client video uploaded to any cloud server?",
+      "answer": "No. All FFmpeg.wasm audio normalization executes 100% locally inside your web browser."
+    },
+    {
+      "question": "Can I customize True Peak (dBTP) and Loudness Range (LRA)?",
+      "answer": "Yes. Beyond the 4 studio presets, you can fine-tune Integrated Loudness (-28 to -9 LUFS), Max True Peak (-4 to -0.5 dBTP), LRA (4 to 20 LU), and audio bitrate (128k–320k)."
+    }
+  ],
+  "relatedPaths": [
+    "/app/loudnorm",
+    "/editor",
+    "/app/volume-normalize",
+    "/app/compressor"
+  ]
+}

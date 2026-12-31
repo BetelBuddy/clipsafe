@@ -4354,5 +4354,49 @@
     "subtitle": "Frame social reels, portfolio showcases, and editorial clips with clean even-pixel borders using ClipSafe's Border / Picture Frame tool (/app/border-frame) with 4 studio presets—100% offline.",
     "sourceFormat": "Social Clips, Design Portfolio Demos, Product Showcases, or Editorial Reels (MP4, MOV, WebM, MKV)",
     "targetFormat": "Cleanly Framed Video With Uniform Even-Pixel Solid Border & Watermark-Free Export (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/brickwall-true-peak-limiter-video-audio-offline-browser",
+    "routeType": "guides",
+    "slug": "brickwall-true-peak-limiter-video-audio-offline-browser",
+    "title": "Brickwall True-Peak Audio Limiter for Video Offline in Browser | ClipSafe",
+    "description": "Prevent inter-sample clipping and DAC distortion with a lookahead brickwall true-peak limiter (-1.0 dBTP ceiling, 4x oversampled detection, stereo-linked gain reduction) locally in your browser—zero uploads.",
+    "h1": "Apply a Brickwall True-Peak Audio Limiter to Video Privately in Your Browser",
+    "subtitle": "Lock peaks strictly below -1.0 dBTP and prevent streaming codec clipping on YouTube, Spotify, and broadcast exports using ClipSafe's Mastering True-Peak Limiter inside /editor—100% offline.",
+    "sourceFormat": "Unmastered Video Mixes, Interviews, Music Videos, Podcasts, or Hot Stereo Exports (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Broadcast & Streaming-Compliant Master Audio Strictly Below -1.0 dBTP With Preserved Stereo Image (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/master-lufs-loudness-youtube-spotify-video-offline-browser",
+    "routeType": "guides",
+    "slug": "master-lufs-loudness-youtube-spotify-video-offline-browser",
+    "title": "Master Video Audio to -14 LUFS for YouTube & Spotify Offline | ClipSafe",
+    "description": "Maximize quiet video audio to -14 LUFS for YouTube, Spotify, and Reels with ITU-R BS.1770-4 K-weighted loudness telemetry and -1.0 dBTP true-peak protection locally in your browser—zero uploads.",
+    "h1": "Master Video Audio Loudness to -14 LUFS for YouTube and Spotify Privately",
+    "subtitle": "Boost quiet talking-head videos, music reels, and documentaries to competitive streaming loudness without triggering platform volume penalties using ClipSafe's LUFS Maximizer—100% offline.",
+    "sourceFormat": "Quiet Camera Audio, Raw Interviews, Music Visuals, or Unmastered Video Exports (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Loud, Punchy -14 LUFS Streaming-Ready Video Audio With -1.0 dBTP True-Peak Headroom (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/ebu-r128-broadcast-loudness-normalize-video-offline-browser",
+    "routeType": "guides",
+    "slug": "ebu-r128-broadcast-loudness-normalize-video-offline-browser",
+    "title": "EBU R128 Broadcast Loudness Normalization (-23 LUFS) Offline | ClipSafe",
+    "description": "Normalize video and audio files to EBU R128 (-23 LUFS), Podcast (-16 LUFS), or YouTube/Spotify (-14 LUFS) with -1 dBTP True-Peak guard and video stream copy locally in your browser—zero uploads.",
+    "h1": "Normalize Video Audio to EBU R128 Broadcast Loudness Privately in Your Browser",
+    "subtitle": "Hit exact EBU R128 (-23 LUFS), Podcast (-16 LUFS), or Streaming (-14 LUFS) targets with True-Peak protection using ClipSafe's Loudness Normalize tool (/app/loudnorm)—100% offline.",
+    "sourceFormat": "Broadcast Deliverables, Podcasts, YouTube Videos, Interviews, or Camera Clips (MP4, MOV, MKV, WebM)",
+    "targetFormat": "EBU R128-Compliant Video With Exact LUFS, True-Peak Guard & Lossless Video Stream Copy (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/dynamic-range-audio-compressor-podcast-video-offline-browser",
+    "routeType": "guides",
+    "slug": "dynamic-range-audio-compressor-podcast-video-offline-browser",
+    "title": "Dynamic Range Audio Compressor for Podcast & Video Offline | ClipSafe",
+    "description": "Even out loud laughs and quiet whispers in podcast and interview videos using FFmpeg dynamic range compression with 4 studio presets (Vocal Leveler, Podcast Broadcast, Gentle Master, Punchy Limiter) locally in your browser—zero uploads.",
+    "h1": "Compress Dynamic Range on Podcast and Video Audio Privately in Your Browser",
+    "subtitle": "Balance uneven speaker volumes and add studio radio presence to interviews, tutorials, and video podcasts using ClipSafe's Audio Compressor (/app/compressor)—100% offline.",
+    "sourceFormat": "Multi-Speaker Interviews, Video Podcasts, Tutorials, Gameplay Commentary, or Dynamic Music Clips (MP4, MOV, MKV, WebM)",
+    "targetFormat": "Consistent, Broadcast-Balanced Video Audio With Lossless Video Stream Copy (100% Offline, Zero Uploads)"
   }
 ]

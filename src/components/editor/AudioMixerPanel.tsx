@@ -195,6 +195,15 @@ import {
   type AudioRoomReverbConfig,
   type AudioRoomReverbPresetId,
 } from '@/lib/audioRoomReverbEngine';
+import {
+  AUDIO_TRUE_PEAK_LIMITER_PRESETS,
+  createBypassAudioTruePeakLimiterConfig,
+  getAudioTruePeakLimiterPresetById,
+  normalizeAudioTruePeakLimiterConfig,
+  summarizeAudioTruePeakLimiterConfig,
+  type AudioTruePeakLimiterConfig,
+  type AudioTruePeakLimiterPresetId,
+} from '@/lib/audioTruePeakLimiterEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -243,6 +252,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioRoomReverbConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Mastering Brickwall True-Peak Limiter & LUFS Maximizer config updates. */
+  onAudioTruePeakLimiterChange?: (
+    config: Readonly<AudioTruePeakLimiterConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -262,6 +276,7 @@ export function AudioMixerPanel({
   onAudioDeEsserPlosiveChange,
   onAudioSubBassEnhancerChange,
   onAudioRoomReverbChange,
+  onAudioTruePeakLimiterChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1038,6 +1053,53 @@ export function AudioMixerPanel({
 
   const handleResetAudioRoomReverbConfig = () => {
     commitAudioRoomReverbConfig(createBypassAudioRoomReverbConfig(), null);
+  };
+
+  const [audioTruePeakLimiterExpanded, setAudioTruePeakLimiterExpanded] = useState<boolean>(true);
+  const [audioTruePeakLimiterPresetId, setAudioTruePeakLimiterPresetId] =
+    useState<AudioTruePeakLimiterPresetId | null>(null);
+  const [audioTruePeakLimiterConfig, setAudioTruePeakLimiterConfig] = useState<
+    Readonly<AudioTruePeakLimiterConfig>
+  >(() => createBypassAudioTruePeakLimiterConfig());
+
+  const audioTruePeakLimiterSummary = useMemo(
+    () => summarizeAudioTruePeakLimiterConfig(audioTruePeakLimiterConfig),
+    [audioTruePeakLimiterConfig],
+  );
+
+  const commitAudioTruePeakLimiterConfig = (
+    nextConfig: Partial<AudioTruePeakLimiterConfig>,
+    nextPresetId: AudioTruePeakLimiterPresetId | null,
+  ) => {
+    const normalized = normalizeAudioTruePeakLimiterConfig(nextConfig);
+    setAudioTruePeakLimiterPresetId(nextPresetId);
+    setAudioTruePeakLimiterConfig(normalized);
+    onAudioTruePeakLimiterChange?.(
+      normalized,
+      summarizeAudioTruePeakLimiterConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioTruePeakLimiterPreset = (presetId: AudioTruePeakLimiterPresetId) => {
+    const preset = getAudioTruePeakLimiterPresetById(presetId);
+    commitAudioTruePeakLimiterConfig(preset.config, preset.id);
+  };
+
+  const handleUpdateAudioTruePeakLimiterConfig = (
+    patch: Partial<AudioTruePeakLimiterConfig>,
+  ) => {
+    commitAudioTruePeakLimiterConfig(
+      {
+        ...audioTruePeakLimiterConfig,
+        ...patch,
+        enabled: true,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioTruePeakLimiterConfig = () => {
+    commitAudioTruePeakLimiterConfig(createBypassAudioTruePeakLimiterConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -4651,6 +4713,186 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioRoomReverbSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 69: Audio Mastering Brickwall True-Peak Limiter & LUFS Loudness Maximizer */}
+      <VStack
+        data-testid="audio-true-peak-limiter-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-true-peak-limiter-toggle"
+            aria-expanded={audioTruePeakLimiterExpanded}
+            onClick={() => setAudioTruePeakLimiterExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            {audioTruePeakLimiterExpanded ? '▾' : '▸'} Mastering True-Peak Limiter &amp; LUFS Maximizer
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-true-peak-limiter-reset"
+            onClick={handleResetAudioTruePeakLimiterConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioTruePeakLimiterExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Mastering True-Peak Limiter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TRUE_PEAK_LIMITER_PRESETS.map((preset) => {
+                const active = audioTruePeakLimiterPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`audio-true-peak-limiter-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectAudioTruePeakLimiterPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Drive (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    +{audioTruePeakLimiterConfig.driveDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="True-Peak Limiter Drive (dB)"
+                  data-testid="audio-true-peak-limiter-drive-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={audioTruePeakLimiterConfig.driveDb}
+                  onChange={(e) =>
+                    handleUpdateAudioTruePeakLimiterConfig({
+                      driveDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Ceiling (dBTP)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioTruePeakLimiterConfig.ceilingDb.toFixed(1)} dBTP
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="True-Peak Limiter Ceiling (dBTP)"
+                  data-testid="audio-true-peak-limiter-ceiling-slider"
+                  min={-6}
+                  max={-0.1}
+                  step={0.1}
+                  value={audioTruePeakLimiterConfig.ceilingDb}
+                  onChange={(e) =>
+                    handleUpdateAudioTruePeakLimiterConfig({
+                      ceilingDb: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Release (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {Math.round(audioTruePeakLimiterConfig.releaseMs)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="True-Peak Limiter Release (ms)"
+                  data-testid="audio-true-peak-limiter-release-slider"
+                  min={10}
+                  max={500}
+                  step={5}
+                  value={Math.round(audioTruePeakLimiterConfig.releaseMs)}
+                  onChange={(e) =>
+                    handleUpdateAudioTruePeakLimiterConfig({
+                      releaseMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Lookahead (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {audioTruePeakLimiterConfig.lookaheadMs.toFixed(1)} ms
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="True-Peak Limiter Lookahead (ms)"
+                  data-testid="audio-true-peak-limiter-lookahead-slider"
+                  min={0.5}
+                  max={10}
+                  step={0.5}
+                  value={audioTruePeakLimiterConfig.lookaheadMs}
+                  onChange={(e) =>
+                    handleUpdateAudioTruePeakLimiterConfig({
+                      lookaheadMs: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-true-peak-limiter-status"
+              className="text-3xs font-mono"
+            >
+              {audioTruePeakLimiterSummary}
             </Text>
           </VStack>
         )}

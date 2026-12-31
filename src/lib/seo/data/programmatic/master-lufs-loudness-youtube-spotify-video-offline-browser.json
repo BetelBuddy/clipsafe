@@ -1,0 +1,82 @@
+{
+  "path": "/guides/master-lufs-loudness-youtube-spotify-video-offline-browser",
+  "routeType": "guides",
+  "slug": "master-lufs-loudness-youtube-spotify-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open LUFS Loudness Maximizer in Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch Standalone Loudnorm Tool",
+  "title": "Master Video Audio to -14 LUFS for YouTube & Spotify Offline | ClipSafe",
+  "description": "Maximize quiet video audio to -14 LUFS for YouTube, Spotify, and Reels with ITU-R BS.1770-4 K-weighted loudness telemetry and -1.0 dBTP true-peak protection locally in your browser—zero uploads.",
+  "h1": "Master Video Audio Loudness to -14 LUFS for YouTube and Spotify Privately",
+  "subtitle": "Boost quiet talking-head videos, music reels, and documentaries to competitive streaming loudness without triggering platform volume penalties using ClipSafe's LUFS Maximizer—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, open the Audio Mixer panel, and click YouTube / Spotify -14 inside Mastering True-Peak Limiter & LUFS Maximizer. ClipSafe applies +4.5 dB transparent maximizer drive against a -1.0 dBTP brickwall ceiling with 4x inter-sample peak detection and ITU-R BS.1770-4 K-weighted loudness telemetry—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Quiet Camera Audio, Raw Interviews, Music Visuals, or Unmastered Video Exports (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Loud, Punchy -14 LUFS Streaming-Ready Video Audio With -1.0 dBTP True-Peak Headroom (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Target -14 LUFS Streaming Calibration vs. Guesswork Volume Boost",
+      "from": "Cranking raw track volume until peaks clip or platforms turn down overly crushed audio",
+      "to": "Purpose-built YouTube / Spotify -14 and Podcast Voice Punch presets that raise integrated loudness while protecting transient punch"
+    },
+    {
+      "aspect": "Lookahead Brickwall Ceiling (-1.0 dBTP)",
+      "from": "Sudden digital overshoots on claps, laughter, or kick drums causing harsh crackle on mobile speakers",
+      "to": "Configurable 0.5–10 ms lookahead brickwall limiting that smoothly catches spikes before they hit the ceiling"
+    },
+    {
+      "aspect": "100% Private Browser-Side Mastering",
+      "from": "Paying monthly fees or uploading unreleased creator videos to online audio mastering portals",
+      "to": "Free, instant, zero-upload local mastering inside /editor or standalone /app/loudnorm with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Streaming platforms turn down masters louder than -14 LUFS; aim for -14 LUFS with -1.0 dBTP ceiling so your mix sounds fuller without losing dynamic life.",
+    "Always clean low-end rumble or apply gentle compression before heavy limiter drive so sub-bass energy does not trigger excessive gain reduction.",
+    "For solo spoken-word podcasts and tutorials, switch to Podcast Voice Punch (-16 LUFS, -1.5 dBTP) for effortless phone-speaker clarity.",
+    "Want one-pass FFmpeg EBU R128 normalization on a single file without opening the full timeline? Use ClipSafe's Loudness Normalize tool (/app/loudnorm)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Into ClipSafe Studio Editor",
+      "text": "Open /editor and add your video clip to the timeline. All audio analysis and limiting happen strictly in local browser memory."
+    },
+    {
+      "name": "Open Audio Mixer & Select YouTube / Spotify -14",
+      "text": "Open the Audio Mixer dock and click the YouTube / Spotify -14 preset inside Mastering True-Peak Limiter & LUFS Maximizer."
+    },
+    {
+      "name": "Dial In Drive & Program-Dependent Release",
+      "text": "Adjust Drive (0–18 dB) for desired loudness density and Release (10–500 ms) to match your track's tempo or speech cadence."
+    },
+    {
+      "name": "Verify Ceiling & Export Watermark-Free",
+      "text": "Confirm your -1.0 dBTP ceiling in the live status readout and export a streaming-ready MP4 or WAV locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What LUFS target should I use for YouTube, Spotify, and TikTok?",
+      "answer": "YouTube and Spotify normalize around -14 LUFS integrated with a -1.0 dBTP true-peak ceiling. Podcasts generally target -16 LUFS (stereo) and broadcast television requires -23 LUFS (EBU R128)."
+    },
+    {
+      "question": "How is LUFS loudness different from peak dBFS?",
+      "answer": "Peak dBFS only measures the single tallest instantaneous sample, whereas ITU-R BS.1770-4 LUFS applies perceptual K-weighting over time to measure how loud the track actually sounds to human ears."
+    },
+    {
+      "question": "Does ClipSafe send my audio to a server for LUFS analysis?",
+      "answer": "Never. Both the K-weighted LUFS engine and the brickwall true-peak limiter run 100% locally in your browser with zero uploads."
+    },
+    {
+      "question": "Can I bypass the limiter to A/B compare my mix?",
+      "answer": "Yes. Click the Bypass button in the True-Peak Limiter header for an instant bit-exact dry comparison without losing your timeline edits."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/volume-normalize",
+    "/app/compressor"
+  ]
+}

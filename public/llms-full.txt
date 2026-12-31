@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 608 static SEO/AEO routes (203 tools across 15 categories + 396 local workflow guides)
+Prerendered Coverage: 612 static SEO/AEO routes (203 tools across 15 categories + 400 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1718,6 +1718,22 @@ Open ClipSafe's High-Efficiency Encode tool (/app/av1-encode), drop your video l
 ### Add a Solid Border or Picture Frame Around Video Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/add-solid-border-picture-frame-video-offline-browser
 Open ClipSafe's Border / Picture Frame tool (/app/border-frame), load your video locally, pick one of 4 calibrated presets (Polaroid White 32px, Cinema Matte 40px, Accent Gold 16px, or Gallery Charcoal 24px), and click Process. ClipSafe automatically enforces even-pixel dimensions and pads all four edges cleanly via FFmpeg.wasm—100% locally in your browser with zero uploads.
+
+### Apply a Brickwall True-Peak Audio Limiter to Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/brickwall-true-peak-limiter-video-audio-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer panel, and select Broadcast EBU R128, YouTube / Spotify -14, Podcast Voice Punch, or Mastering Gentle Glue inside Mastering True-Peak Limiter & LUFS Maximizer. ClipSafe uses 4x cubic-interpolated inter-sample peak detection, configurable lookahead (0.5–10 ms), program-dependent release, and stereo-linked gain reduction to enforce a strict brickwall ceiling without harsh clipping—100% locally with zero uploads.
+
+### Master Video Audio Loudness to -14 LUFS for YouTube and Spotify Privately
+URL: https://clipsafe-edit.vercel.app/guides/master-lufs-loudness-youtube-spotify-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video locally, open the Audio Mixer panel, and click YouTube / Spotify -14 inside Mastering True-Peak Limiter & LUFS Maximizer. ClipSafe applies +4.5 dB transparent maximizer drive against a -1.0 dBTP brickwall ceiling with 4x inter-sample peak detection and ITU-R BS.1770-4 K-weighted loudness telemetry—100% locally in your browser with zero uploads.
+
+### Normalize Video Audio to EBU R128 Broadcast Loudness Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/ebu-r128-broadcast-loudness-normalize-video-offline-browser
+Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop your video or audio file locally, and choose one of 4 calibrated presets: YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP). ClipSafe applies FFmpeg's EBU R128 loudnorm filter locally while copying your original video stream untouched—zero uploads and zero quality loss.
+
+### Compress Dynamic Range on Podcast and Video Audio Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/dynamic-range-audio-compressor-podcast-video-offline-browser
+Open ClipSafe's Audio Compressor tool (/app/compressor), load your video or audio locally, and select Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter. ClipSafe applies FFmpeg's acompressor filter with customizable threshold, ratio, attack, release, and makeup gain while copying your video stream losslessly—100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

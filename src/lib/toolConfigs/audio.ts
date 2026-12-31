@@ -1,4 +1,4 @@
-import type { FilterToolConfig, ParamRecord } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ParamRecord, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { buildAtempoChain, ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
 import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import { buildAudioFilterArgs, buildVideoFilterArgs, QUALITY_CRF_PARAM } from './shared';
@@ -6,6 +6,37 @@ import { buildAudioFilterArgs, buildVideoFilterArgs, QUALITY_CRF_PARAM } from '.
 const ALLOWED_BITRATES = new Set(['128k', '192k', '320k']);
 const ALLOWED_FADE_TYPES = new Set(['in', 'out', 'both']);
 const ALLOWED_FADE_CURVES = new Set(['tri', 'exp', 'log']);
+
+const AUDIO_BITRATE_QUALITY_MAP: ReadonlyMap<string, string> = new Map([
+  ['128k', 'Standard'],
+  ['192k', 'High Quality'],
+  ['320k', 'Studio Master'],
+]);
+
+const LOUDNORM_STANDARD_LABELS: ReadonlyMap<string, string> = new Map([
+  ['broadcast', 'Broadcast EBU R128'],
+  ['podcast', 'Podcast & Spoken Word'],
+  ['streaming', 'YouTube / Spotify Streaming'],
+  ['social', 'Loud Social Master'],
+]);
+
+const COMPRESSOR_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gentle', 'Gentle Master'],
+  ['vocal', 'Vocal Leveler'],
+  ['podcast', 'Podcast Broadcast'],
+  ['limiter', 'Punchy Limiter'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 function safeBitrate(val: unknown): string {
   const s = String(val ?? '192k');
@@ -75,18 +106,29 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'lra', label: 'Loudness Range (LRA)', type: 'slider', defaultValue: 11, min: 4, max: 20, step: 1, unit: 'LU' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
-      { label: 'YouTube (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
+    presets: freezeToolPresets([
+      { label: 'YouTube / Spotify (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
       { label: 'Podcast (-16 LUFS)', values: { target: -16, tp: -1.5, lra: 11 } },
-      { label: 'Broadcast (-23 LUFS)', values: { target: -23, tp: -2, lra: 11 } },
-      { label: 'Loud Social (-11 LUFS)', values: { target: -11, tp: -1, lra: 8 } },
-    ],
+      { label: 'Broadcast EBU R128 (-23 LUFS)', values: { target: -23, tp: -1, lra: 11 } },
+      { label: 'Loud Social (-11 LUFS · -1 dBTP)', values: { target: -11, tp: -1, lra: 8 } },
+    ]),
     getLiveStatus: (p) => {
       const target = sanitizeNumber(p.target, -16, -28, -9);
       const tp = sanitizeNumber(p.tp, -1.5, -4, -0.5);
       const lra = sanitizeNumber(p.lra, 11, 4, 20);
       const bitrate = safeBitrate(p.bitrate);
-      return `EBU R128 Target: ${target} LUFS · True Peak: ${tp} dBTP · LRA: ${lra} LU · Audio: ${bitrate}`;
+      const standardKey =
+        target <= -22
+          ? 'broadcast'
+          : target <= -16
+            ? 'podcast'
+            : target <= -13
+              ? 'streaming'
+              : 'social';
+      const standardLabel = LOUDNORM_STANDARD_LABELS.get(standardKey) ?? 'Broadcast EBU R128';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      const tpGuard = tp <= -1 ? 'True-Peak Safe' : 'Hot Ceiling';
+      return `EBU R128 Target: ${target} LUFS (${standardLabel}) · True Peak: ${tp} dBTP (${tpGuard}) · LRA: ${lra} LU · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       const target = sanitizeNumber(p.target, -16, -28, -9);
@@ -547,12 +589,12 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'makeup', label: 'Makeup Gain', type: 'slider', defaultValue: 2, min: 1, max: 8, step: 0.5, unit: '×' },
       AUDIO_BITRATE_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Vocal Leveler', values: { threshold: -18, ratio: 3.5, attack: 10, release: 150, makeup: 2 } },
       { label: 'Podcast Broadcast', values: { threshold: -22, ratio: 5, attack: 8, release: 200, makeup: 2.5 } },
       { label: 'Gentle Master', values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.5 } },
       { label: 'Punchy Limiter', values: { threshold: -24, ratio: 8, attack: 5, release: 120, makeup: 3 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
       const ratio = sanitizeNumber(p.ratio, 4, 1.5, 16);
@@ -560,15 +602,17 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       const release = sanitizeNumber(p.release, 200, 30, 1000);
       const makeup = sanitizeNumber(p.makeup, 2, 1, 8);
       const bitrate = safeBitrate(p.bitrate);
-      const profile =
+      const profileKey =
         ratio <= 2.5
-          ? 'Gentle Master'
+          ? 'gentle'
           : ratio <= 4
-            ? 'Vocal Leveler'
+            ? 'vocal'
             : ratio <= 6.5
-              ? 'Podcast Broadcast'
-              : 'Punchy Limiter';
-      return `Threshold: ${threshDb} dB · Ratio: ${ratio}:1 (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Makeup: ${makeup}× · Audio: ${bitrate}`;
+              ? 'podcast'
+              : 'limiter';
+      const profile = COMPRESSOR_PROFILE_LABELS.get(profileKey) ?? 'Vocal Leveler';
+      const qualityLabel = AUDIO_BITRATE_QUALITY_MAP.get(bitrate) ?? 'High Quality';
+      return `Threshold: ${threshDb} dB · Ratio: ${ratio}:1 (${profile}) · Attack: ${attack} ms · Release: ${release} ms · Makeup: ${makeup}× · Audio: ${bitrate} (${qualityLabel})`;
     },
     buildArgs: (p, ext) => {
       const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
