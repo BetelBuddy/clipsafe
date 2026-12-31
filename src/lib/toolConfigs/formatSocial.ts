@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
 import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
@@ -27,6 +27,28 @@ const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
 const ALLOWED_SPEED_PRESETS = new Set(['fast', 'medium', 'slow']);
 const ALLOWED_AUDIO_BITRATES = new Set(['96k', '128k', '192k', '256k', '320k']);
 const ALLOWED_AUDIO_SAMPLE_RATES = new Set(['44100', '48000']);
+
+const HIGH_EFFICIENCY_ENCODER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['h264-max', 'H.264 High-Compression (MP4)'],
+  ['vp8', 'VP8 WebM (Open Web)'],
+]);
+
+const HIGH_EFFICIENCY_SPEED_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fast', 'Fast'],
+  ['medium', 'Balanced'],
+  ['slow', 'Smaller File'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 function makeSocialPreset(spec: {
   id: string;
@@ -222,11 +244,21 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Smaller File (Slower)', value: 'slow' },
       ] },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Smallest MP4 (CRF 30)', values: { encoder: 'h264-max', crf: 30, speed: 'slow' } },
       { label: 'Balanced MP4 (CRF 25)', values: { encoder: 'h264-max', crf: 25, speed: 'medium' } },
-      { label: 'WebM VP8', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
-    ],
+      { label: 'High-Quality MP4 (CRF 21)', values: { encoder: 'h264-max', crf: 21, speed: 'slow' } },
+      { label: 'WebM VP8 (CRF 28)', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
+    ]),
+    getLiveStatus: (p) => {
+      const encoder = p.encoder === 'vp8' ? 'vp8' : 'h264-max';
+      const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
+      const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';
+      const encoderLabel = HIGH_EFFICIENCY_ENCODER_LABELS.get(encoder) ?? 'H.264 High-Compression (MP4)';
+      const speedLabel = HIGH_EFFICIENCY_SPEED_LABELS.get(speed) ?? 'Balanced';
+      const containerLabel = encoder === 'vp8' ? 'WebM (Vorbis)' : 'MP4 (AAC 128k)';
+      return `High-Efficiency Encode · ${encoderLabel} · CRF ${crf} · ${speedLabel} · ${containerLabel}`;
+    },
     buildArgs: (p) => {
       const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
       const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';

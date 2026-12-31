@@ -4310,5 +4310,49 @@
     "subtitle": "Permanently hardcode timed SubRip (.srt) and WebVTT (.vtt) captions onto any video using ClipSafe's SRT Burn-In tool (/app/srt-burn-in) with 4 studio presets and bundled TTF typography—100% offline.",
     "sourceFormat": "Any Video (MP4, MOV, WebM, MKV) + Timed SubRip (.srt) or WebVTT (.vtt) Subtitle Track",
     "targetFormat": "Universally Playable Video With Permanently Burned-In Timed Subtitles (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/smooth-skin-tones-portrait-retouch-video-offline-browser",
+    "routeType": "guides",
+    "slug": "smooth-skin-tones-portrait-retouch-video-offline-browser",
+    "title": "Smooth Skin Tones & Portrait Beauty Retouch in Video Offline | ClipSafe",
+    "description": "Isolate facial skin with a YCbCr/HSV skin-tone qualifier mask and apply edge-preserving bilateral portrait smoothing with natural pore detail retention locally in your browser—zero uploads.",
+    "h1": "Smooth Skin Tones and Retouch Video Portraits Privately in Your Browser",
+    "subtitle": "Soften blemishes and uneven complexion on talking-head videos, interviews, and beauty reels using ClipSafe's Skin Tone Qualifier & Portrait Retouch panel inside /editor—100% offline.",
+    "sourceFormat": "Talking-Head Interviews, Beauty & Creator Reels, Studio Portraits, or Webcam Recordings (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Natural, Edge-Sharp Portrait Video With Softened Skin & Preserved Eye/Hair Detail (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/remove-face-shine-redness-interview-video-offline-browser",
+    "routeType": "guides",
+    "slug": "remove-face-shine-redness-interview-video-offline-browser",
+    "title": "Remove Face Shine, Oil Glare & Redness From Video Offline | ClipSafe",
+    "description": "Tame forehead specular shine and neutralize harsh LED or sunburn redness on interview and podcast videos locally in your browser using ClipSafe's Skin Tone Qualifier engine—zero uploads.",
+    "h1": "Remove Face Shine and Redness From Interview Video Privately in Your Browser",
+    "subtitle": "Attenuate hot forehead/cheek highlights and neutralize magenta LED skin casts on talking-head videos using ClipSafe's Broadcast Portrait preset inside /editor—100% offline.",
+    "sourceFormat": "Studio Interviews, Video Podcasts, Keynote Talks, or Outdoor Talking-Head Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Balanced Broadcast-Ready Portrait Video With Tamed Specular Shine & Neutralized Skin Redness (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/compress-high-efficiency-mp4-vp8-webm-video-offline-browser",
+    "routeType": "guides",
+    "slug": "compress-high-efficiency-mp4-vp8-webm-video-offline-browser",
+    "title": "High-Efficiency Video Compression (H.264 MP4 & VP8 WebM) Offline | ClipSafe",
+    "description": "Shrink large videos to tiny, web-ready H.264 High-Compression MP4 or royalty-free VP8 WebM files locally in your browser with 4 studio presets and live CRF telemetry—zero uploads.",
+    "h1": "Compress Videos With High-Efficiency H.264 MP4 and VP8 WebM Privately in Your Browser",
+    "subtitle": "Encode compact, fast-start MP4 or open VP8 WebM files using ClipSafe's High-Efficiency Encode tool (/app/av1-encode) with 4 calibrated presets (Smallest MP4, Balanced MP4, High-Quality MP4, WebM VP8)—100% offline.",
+    "sourceFormat": "Large Camera Captures, Screen Recordings, ProRes/MOV Exports, or Uncompressed Clips (MP4, MOV, MKV, WebM, AVI)",
+    "targetFormat": "Compact, Fast-Start H.264 MP4 (AAC 128k) or Open Royalty-Free VP8 WebM (Vorbis) (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/add-solid-border-picture-frame-video-offline-browser",
+    "routeType": "guides",
+    "slug": "add-solid-border-picture-frame-video-offline-browser",
+    "title": "Add Solid Border or Picture Frame Around Video Offline | ClipSafe",
+    "description": "Wrap any video in a crisp Polaroid white, cinema matte black, accent gold, or gallery charcoal border frame with even-pixel padding locally in your browser—zero uploads.",
+    "h1": "Add a Solid Border or Picture Frame Around Video Privately in Your Browser",
+    "subtitle": "Frame social reels, portfolio showcases, and editorial clips with clean even-pixel borders using ClipSafe's Border / Picture Frame tool (/app/border-frame) with 4 studio presets—100% offline.",
+    "sourceFormat": "Social Clips, Design Portfolio Demos, Product Showcases, or Editorial Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cleanly Framed Video With Uniform Even-Pixel Solid Border & Watermark-Free Export (100% Offline, Zero Uploads)"
   }
 ]

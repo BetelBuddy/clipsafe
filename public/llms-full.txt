@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 604 static SEO/AEO routes (203 tools across 15 categories + 392 local workflow guides)
+Prerendered Coverage: 608 static SEO/AEO routes (203 tools across 15 categories + 396 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -1702,6 +1702,22 @@ Open ClipSafe's Caption Banner Bar tool (/app/caption-gradient-bg), drop your vi
 ### Burn SRT and VTT Subtitles Into Video Privately in Your Browser
 URL: https://clipsafe-edit.vercel.app/guides/burn-srt-vtt-subtitles-into-video-offline-browser-private
 Open ClipSafe's SRT Burn-In tool (/app/srt-burn-in), load your video and .srt or .vtt subtitle file locally, and choose one of the 4 calibrated studio presets (YouTube Bottom Box, Cinema Clean Outline, Accessibility High Contrast, or Top Caption Safe Zone). ClipSafe parses every timed cue and hardcodes crisp, outlined captions directly into your video via local FFmpeg.wasm—100% offline with zero uploads.
+
+### Smooth Skin Tones and Retouch Video Portraits Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/smooth-skin-tones-portrait-retouch-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your portrait video locally, open the Video Scopes & Color panel, and select Natural Interview, Broadcast Portrait, Studio Glamour, or Warm Documentary inside Skin Tone Qualifier & Portrait Retouch. ClipSafe isolates skin pixels via an elliptical YCbCr/HSV chroma qualifier with optional Mask Preview and applies edge-preserving bilateral smoothing plus micro-texture detail recovery—100% locally in your browser with zero uploads.
+
+### Remove Face Shine and Redness From Interview Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/remove-face-shine-redness-interview-video-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your interview clip locally, open Video Scopes & Color, and activate Broadcast Portrait in the Skin Tone Qualifier & Portrait Retouch panel. Adjust Redness (%) to neutralize harsh LED magenta or sunburn casts and Shine Control (%) to roll off specular forehead and cheek glare—targeting qualified skin pixels only with 100% local zero-upload privacy.
+
+### Compress Videos With High-Efficiency H.264 MP4 and VP8 WebM Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/compress-high-efficiency-mp4-vp8-webm-video-offline-browser
+Open ClipSafe's High-Efficiency Encode tool (/app/av1-encode), drop your video locally, pick one of the 4 calibrated presets (Smallest MP4 CRF 30, Balanced MP4 CRF 25, High-Quality MP4 CRF 21, or WebM VP8 CRF 28), and click Process. ClipSafe encodes locally via FFmpeg.wasm with +faststart MP4 streaming flags or royalty-free VP8/Vorbis WebM—100% offline with zero uploads.
+
+### Add a Solid Border or Picture Frame Around Video Privately in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/add-solid-border-picture-frame-video-offline-browser
+Open ClipSafe's Border / Picture Frame tool (/app/border-frame), load your video locally, pick one of 4 calibrated presets (Polaroid White 32px, Cinema Matte 40px, Accent Gold 16px, or Gallery Charcoal 24px), and click Process. ClipSafe automatically enforces even-pixel dimensions and pads all four edges cleanly via FFmpeg.wasm—100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

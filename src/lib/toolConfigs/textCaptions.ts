@@ -59,6 +59,13 @@ const SRT_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
   ['#facc15', 'High-Contrast Yellow'],
 ]);
 
+const BORDER_FRAME_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#ffffff', 'Polaroid White'],
+  ['#000000', 'Cinema Matte Black'],
+  ['#f59e0b', 'Accent Gold'],
+  ['#18181b', 'Gallery Charcoal'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -376,11 +383,19 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Polaroid White (32px)', values: { size: 32, color: '#ffffff' } },
-      { label: 'Cinema Matte (40px)', values: { size: 40, color: '#000000' } },
-      { label: 'Accent Gold (16px)', values: { size: 16, color: '#f59e0b' } },
-    ],
+    presets: freezeToolPresets([
+      { label: 'Polaroid White (32px)', values: { size: 32, color: '#ffffff', crf: 19 } },
+      { label: 'Cinema Matte (40px)', values: { size: 40, color: '#000000', crf: 18 } },
+      { label: 'Accent Gold (16px)', values: { size: 16, color: '#f59e0b', crf: 20 } },
+      { label: 'Gallery Charcoal (24px)', values: { size: 24, color: '#18181b', crf: 19 } },
+    ]),
+    getLiveStatus: (p) => {
+      const s = ensureEven(sanitizeNumber(p.size, 24, 4, 160), 4);
+      const rawColor = String(p.color ?? '#ffffff').trim().toLowerCase();
+      const colorLabel = BORDER_FRAME_COLOR_LABELS.get(rawColor) ?? rawColor.toUpperCase();
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `Border Frame · ${s}px Padding · ${colorLabel} · Even-Pixel Safe · Quality CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const s = ensureEven(sanitizeNumber(p.size, 24, 4, 160), 4);
       const col = sanitizeColor(String(p.color), 'white');

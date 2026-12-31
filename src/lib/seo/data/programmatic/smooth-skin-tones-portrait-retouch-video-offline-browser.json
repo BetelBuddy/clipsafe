@@ -1,0 +1,82 @@
+{
+  "path": "/guides/smooth-skin-tones-portrait-retouch-video-offline-browser",
+  "routeType": "guides",
+  "slug": "smooth-skin-tones-portrait-retouch-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Skin Tone Retouch in Editor",
+  "secondaryCtaPath": "/app/skin-tone-fix",
+  "secondaryCtaLabel": "Launch Standalone Skin Tone Fix Tool",
+  "title": "Smooth Skin Tones & Portrait Beauty Retouch in Video Offline | ClipSafe",
+  "description": "Isolate facial skin with a YCbCr/HSV skin-tone qualifier mask and apply edge-preserving bilateral portrait smoothing with natural pore detail retention locally in your browser—zero uploads.",
+  "h1": "Smooth Skin Tones and Retouch Video Portraits Privately in Your Browser",
+  "subtitle": "Soften blemishes and uneven complexion on talking-head videos, interviews, and beauty reels using ClipSafe's Skin Tone Qualifier & Portrait Retouch panel inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your portrait video locally, open the Video Scopes & Color panel, and select Natural Interview, Broadcast Portrait, Studio Glamour, or Warm Documentary inside Skin Tone Qualifier & Portrait Retouch. ClipSafe isolates skin pixels via an elliptical YCbCr/HSV chroma qualifier with optional Mask Preview and applies edge-preserving bilateral smoothing plus micro-texture detail recovery—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Talking-Head Interviews, Beauty & Creator Reels, Studio Portraits, or Webcam Recordings (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Natural, Edge-Sharp Portrait Video With Softened Skin & Preserved Eye/Hair Detail (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Skin-Only Qualifier Mask vs. Full-Frame Blur",
+      "from": "Global blur filters that make eyes, eyelashes, hair strands, and clothing look soft and out of focus",
+      "to": "YCbCr/HSV elliptical skin-tone probability matte with luminance guards and a live Mask Preview toggle so only skin is smoothed"
+    },
+    {
+      "aspect": "Edge-Preserving Bilateral Filter & Pore Detail Recovery",
+      "from": "Waxy, plastic beauty filters that erase natural skin texture and trigger uncanny valley artifacts",
+      "to": "Bilateral edge-preserving smoothing paired with micro-texture detail recovery (0–100%) to soften blemishes while retaining natural pores"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading personal face footage, client interviews, or unreleased creator shoots to cloud AI retouch apps",
+      "to": "Pure client-side browser processing with 4 studio presets, instant scope feedback, zero uploads, and watermark-free export"
+    }
+  ],
+  "pitfalls": [
+    "Toggle the Mask Preview button first to confirm that only facial skin—not hair, eyes, or warm backgrounds—is isolated by the qualifier.",
+    "For documentary and executive interviews, keep Smoothing between 20% and 45% with high Detail Preservation so the retouch stays invisible.",
+    "Avoid pushing Studio Glamour on low-bitrate 720p footage where compression blocks already reduce micro-texture; use Natural Interview instead.",
+    "Need a quick single-clip skin warmth and subtle softening pass? Try ClipSafe's standalone Skin Tone Fix tool (/app/skin-tone-fix)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Portrait Clip",
+      "text": "Navigate to /editor and drop your talking-head or portrait video onto the timeline. All processing runs locally on your device."
+    },
+    {
+      "name": "Open Video Scopes & Skin Tone Qualifier Panel",
+      "text": "Open the Video Scopes panel and locate the collapsible Skin Tone Qualifier & Portrait Retouch section."
+    },
+    {
+      "name": "Verify Isolation With Mask Preview & Choose a Preset",
+      "text": "Click Mask to inspect skin-tone isolation, then choose Natural Interview, Broadcast Portrait, Studio Glamour, or Warm Documentary."
+    },
+    {
+      "name": "Fine-Tune Smoothing, Redness, Shine & Warmth",
+      "text": "Dial in Smoothing (%), Redness (%), Shine Control (%), and Warmth while checking the live telemetry readout, then export watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my face or interview footage to retouch skin?",
+      "answer": "No. ClipSafe's Skin Tone Qualifier & Portrait Retouch engine runs 100% locally in your browser using deterministic pixel processing. Your footage never leaves your device."
+    },
+    {
+      "question": "Will portrait smoothing blur eyes, eyebrows, or hair?",
+      "answer": "No. The engine combines a YCbCr/HSV skin-tone qualifier mask (with luminance guards) and an edge-preserving bilateral filter so high-contrast features like eyes, lashes, lips, and hair stay sharp."
+    },
+    {
+      "question": "What does the Mask Preview button do?",
+      "answer": "Mask Preview temporarily highlights qualified skin pixels in a ruby matte over a dimmed grayscale background so you can verify exact facial skin isolation before exporting."
+    },
+    {
+      "question": "Is ClipSafe's video portrait retouching free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, requires no account or login, and exports clean watermark-free videos."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/skin-tone-fix",
+    "/app/kodak-portra",
+    "/app/denoise"
+  ]
+}

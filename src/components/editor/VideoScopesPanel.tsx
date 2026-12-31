@@ -215,6 +215,16 @@ import {
   type VideoDehazeClarityConfig,
   type VideoDehazeClarityPresetId,
 } from '@/lib/videoDehazeClarityEngine';
+import {
+  VIDEO_SKIN_TONE_RETOUCH_PRESETS,
+  buildSkinToneQualifierMask,
+  createBypassVideoSkinToneRetouchConfig,
+  getVideoSkinToneRetouchPresetById,
+  normalizeVideoSkinToneRetouchConfig,
+  summarizeVideoSkinToneRetouchConfig,
+  type VideoSkinToneRetouchConfig,
+  type VideoSkinToneRetouchPresetId,
+} from '@/lib/videoSkinToneRetouchEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -284,6 +294,11 @@ export interface VideoScopesPanelProps {
   /** Optional callback fired when Video Dehaze, Atmospheric Clarity & Mist/Fog Removal settings change. */
   onVideoDehazeClarityChange?: (
     config: VideoDehazeClarityConfig,
+    summary: string,
+  ) => void;
+  /** Optional callback fired when Video Skin Tone Qualifier, Portrait Smoothing & Beauty Retouch settings change. */
+  onVideoSkinToneRetouchChange?: (
+    config: VideoSkinToneRetouchConfig,
     summary: string,
   ) => void;
   /** Optional close handler for docked/overlay views. */
@@ -400,6 +415,7 @@ export function VideoScopesPanel({
   onVideoDeinterlaceDeflickerChange,
   onVideoAnamorphicFlareChange,
   onVideoDehazeClarityChange,
+  onVideoSkinToneRetouchChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -517,6 +533,11 @@ export function VideoScopesPanel({
     useState<VideoDehazeClarityPresetId | null>(null);
   const [videoDehazeClarityConfig, setVideoDehazeClarityConfig] =
     useState<VideoDehazeClarityConfig>(() => createBypassVideoDehazeClarityConfig());
+  const [videoSkinToneRetouchExpanded, setVideoSkinToneRetouchExpanded] = useState(true);
+  const [activeVideoSkinToneRetouchPresetId, setActiveVideoSkinToneRetouchPresetId] =
+    useState<VideoSkinToneRetouchPresetId | null>(null);
+  const [videoSkinToneRetouchConfig, setVideoSkinToneRetouchConfig] =
+    useState<VideoSkinToneRetouchConfig>(() => createBypassVideoSkinToneRetouchConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -602,6 +623,14 @@ export function VideoScopesPanel({
   const videoDehazeClaritySummary = useMemo(
     () => summarizeVideoDehazeClarityConfig(videoDehazeClarityConfig),
     [videoDehazeClarityConfig],
+  );
+  const skinToneCoveragePct = useMemo(() => {
+    if (!rgba || !width || !height) return undefined;
+    return buildSkinToneQualifierMask(rgba, width, height, videoSkinToneRetouchConfig).skinCoveragePct;
+  }, [rgba, width, height, videoSkinToneRetouchConfig]);
+  const videoSkinToneRetouchSummary = useMemo(
+    () => summarizeVideoSkinToneRetouchConfig(videoSkinToneRetouchConfig, skinToneCoveragePct),
+    [videoSkinToneRetouchConfig, skinToneCoveragePct],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1011,6 +1040,33 @@ export function VideoScopesPanel({
 
   const handleResetVideoDehazeClarity = () => {
     commitVideoDehazeClarityConfig(createBypassVideoDehazeClarityConfig(), null);
+  };
+
+  const commitVideoSkinToneRetouchConfig = (
+    nextConfig: Partial<VideoSkinToneRetouchConfig>,
+    presetId: VideoSkinToneRetouchPresetId | null,
+  ) => {
+    const normalized = normalizeVideoSkinToneRetouchConfig({
+      ...nextConfig,
+      presetId,
+    });
+    setVideoSkinToneRetouchConfig(normalized);
+    setActiveVideoSkinToneRetouchPresetId(presetId);
+    onVideoSkinToneRetouchChange?.(
+      normalized,
+      summarizeVideoSkinToneRetouchConfig(normalized, skinToneCoveragePct),
+    );
+  };
+
+  const handleSelectVideoSkinToneRetouchPreset = (
+    presetId: VideoSkinToneRetouchPresetId,
+  ) => {
+    const preset = getVideoSkinToneRetouchPresetById(presetId);
+    commitVideoSkinToneRetouchConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoSkinToneRetouch = () => {
+    commitVideoSkinToneRetouchConfig(createBypassVideoSkinToneRetouchConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -5483,6 +5539,248 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoDehazeClaritySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-skin-tone-retouch-panel">
+        <HStack align="center" justify="between" gap={1}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-skin-tone-retouch-toggle"
+            aria-expanded={videoSkinToneRetouchExpanded}
+            onClick={() => setVideoSkinToneRetouchExpanded((prev) => !prev)}
+            className="h-6 px-1.5 text-3xs font-semibold text-foreground"
+          >
+            {videoSkinToneRetouchExpanded ? '▾' : '▸'} Skin Tone Qualifier &amp; Portrait Retouch
+          </Button>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant={videoSkinToneRetouchConfig.showMask ? 'default' : 'outline'}
+              size="sm"
+              data-testid="video-skin-tone-retouch-mask-toggle"
+              aria-pressed={videoSkinToneRetouchConfig.showMask}
+              onClick={() => {
+                const nextShowMask = !videoSkinToneRetouchConfig.showMask;
+                commitVideoSkinToneRetouchConfig(
+                  {
+                    ...videoSkinToneRetouchConfig,
+                    enabled: nextShowMask ? true : videoSkinToneRetouchConfig.enabled,
+                    showMask: nextShowMask,
+                  },
+                  activeVideoSkinToneRetouchPresetId,
+                );
+              }}
+              className="h-6 px-2 text-3xs"
+            >
+              Mask
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-skin-tone-retouch-reset"
+              aria-label="Bypass Video Skin Tone Qualifier and Portrait Retouch"
+              onClick={handleResetVideoSkinToneRetouch}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {videoSkinToneRetouchExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Video Skin Tone Qualifier and Portrait Retouch presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SKIN_TONE_RETOUCH_PRESETS.map((preset) => {
+                const active = activeVideoSkinToneRetouchPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-skin-tone-retouch-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoSkinToneRetouchPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <div className="grid grid-cols-2 gap-1.5 text-3xs">
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Smoothing (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSkinToneRetouchConfig.smoothing}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Smoothing (%)"
+                  data-testid="video-skin-tone-retouch-smoothing-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoSkinToneRetouchConfig.smoothing}
+                  onChange={(e) => {
+                    const nextSmooth = Number(e.target.value);
+                    const nextMix =
+                      videoSkinToneRetouchConfig.mix > 0 ? videoSkinToneRetouchConfig.mix : 100;
+                    commitVideoSkinToneRetouchConfig(
+                      {
+                        ...videoSkinToneRetouchConfig,
+                        enabled:
+                          nextSmooth > 0 ||
+                          videoSkinToneRetouchConfig.rednessBalance > 0 ||
+                          videoSkinToneRetouchConfig.shineControl > 0 ||
+                          videoSkinToneRetouchConfig.warmth !== 0 ||
+                          videoSkinToneRetouchConfig.showMask,
+                        smoothing: nextSmooth,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Redness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSkinToneRetouchConfig.rednessBalance}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Redness (%)"
+                  data-testid="video-skin-tone-retouch-redness-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoSkinToneRetouchConfig.rednessBalance}
+                  onChange={(e) => {
+                    const nextRedness = Number(e.target.value);
+                    const nextMix =
+                      videoSkinToneRetouchConfig.mix > 0 ? videoSkinToneRetouchConfig.mix : 100;
+                    commitVideoSkinToneRetouchConfig(
+                      {
+                        ...videoSkinToneRetouchConfig,
+                        enabled: true,
+                        rednessBalance: nextRedness,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Shine Control (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSkinToneRetouchConfig.shineControl}%
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Shine Control (%)"
+                  data-testid="video-skin-tone-retouch-shine-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={videoSkinToneRetouchConfig.shineControl}
+                  onChange={(e) => {
+                    const nextShine = Number(e.target.value);
+                    const nextMix =
+                      videoSkinToneRetouchConfig.mix > 0 ? videoSkinToneRetouchConfig.mix : 100;
+                    commitVideoSkinToneRetouchConfig(
+                      {
+                        ...videoSkinToneRetouchConfig,
+                        enabled: true,
+                        shineControl: nextShine,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5 text-muted-foreground">
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs">
+                    Warmth
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono">
+                    {videoSkinToneRetouchConfig.warmth > 0
+                      ? `+${videoSkinToneRetouchConfig.warmth}`
+                      : `${videoSkinToneRetouchConfig.warmth}`}
+                  </Text>
+                </HStack>
+                <input
+                  type="range"
+                  aria-label="Skin Warmth"
+                  data-testid="video-skin-tone-retouch-warmth-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={videoSkinToneRetouchConfig.warmth}
+                  onChange={(e) => {
+                    const nextWarmth = Number(e.target.value);
+                    const nextMix =
+                      videoSkinToneRetouchConfig.mix > 0 ? videoSkinToneRetouchConfig.mix : 100;
+                    commitVideoSkinToneRetouchConfig(
+                      {
+                        ...videoSkinToneRetouchConfig,
+                        enabled: true,
+                        warmth: nextWarmth,
+                        mix: nextMix,
+                      },
+                      null,
+                    );
+                  }}
+                  className="w-full accent-primary"
+                />
+              </label>
+            </div>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-skin-tone-retouch-status"
+              className="text-3xs font-mono"
+            >
+              {videoSkinToneRetouchSummary}
             </Text>
           </VStack>
         )}

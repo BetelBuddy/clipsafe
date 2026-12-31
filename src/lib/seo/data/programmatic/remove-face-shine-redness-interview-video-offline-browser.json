@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-face-shine-redness-interview-video-offline-browser",
+  "routeType": "guides",
+  "slug": "remove-face-shine-redness-interview-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Shine & Redness Control in Editor",
+  "secondaryCtaPath": "/app/skin-tone-fix",
+  "secondaryCtaLabel": "Launch Standalone Skin Tone Fix Tool",
+  "title": "Remove Face Shine, Oil Glare & Redness From Video Offline | ClipSafe",
+  "description": "Tame forehead specular shine and neutralize harsh LED or sunburn redness on interview and podcast videos locally in your browser using ClipSafe's Skin Tone Qualifier engine—zero uploads.",
+  "h1": "Remove Face Shine and Redness From Interview Video Privately in Your Browser",
+  "subtitle": "Attenuate hot forehead/cheek highlights and neutralize magenta LED skin casts on talking-head videos using ClipSafe's Broadcast Portrait preset inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your interview clip locally, open Video Scopes & Color, and activate Broadcast Portrait in the Skin Tone Qualifier & Portrait Retouch panel. Adjust Redness (%) to neutralize harsh LED magenta or sunburn casts and Shine Control (%) to roll off specular forehead and cheek glare—targeting qualified skin pixels only with 100% local zero-upload privacy.",
+  "sourceFormat": "Studio Interviews, Video Podcasts, Keynote Talks, or Outdoor Talking-Head Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Balanced Broadcast-Ready Portrait Video With Tamed Specular Shine & Neutralized Skin Redness (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Skin-Targeted Redness Neutralization",
+      "from": "Global hue or white-balance shifts that turn neutral shirts, walls, and graphics greenish when fixing flushed skin",
+      "to": "Qualifier-gated Redness Balance (0–100%) that reduces excess R/magenta cast exclusively on skin pixels while leaving backgrounds untouched"
+    },
+    {
+      "aspect": "Specular Shine Attenuation Knee",
+      "from": "Crushing global highlights across the entire frame, dulling whiteboards, windows, and studio catchlights",
+      "to": "Skin-only Shine Control (0–100%) that smoothly rolls off oily forehead and cheek glare above the highlight knee while restoring warm skin tone"
+    },
+    {
+      "aspect": "Zero-Upload Confidential Interview Privacy",
+      "from": "Uploading executive communications, medical interviews, or NDA client videos to cloud beauty tools",
+      "to": "100% offline browser execution with instant vectorscope skin-line verification and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Check the built-in Vectorscope skin-tone line in Video Scopes while dialing Warmth and Redness (%) so complexions stay natural across all lighting setups.",
+    "Use 35–60% Shine Control for glossy studio key lights; pushing to 100% on heavily clipped forehead hotspots may look flat unless paired with slight Warmth.",
+    "If the subject has a warm studio backdrop, toggle Mask Preview to verify the qualifier stays focused on facial skin tones.",
+    "For fast single-file skin warmth and redness cooling without opening the full timeline, try ClipSafe's standalone Skin Tone Fix tool (/app/skin-tone-fix)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Interview Clip Into ClipSafe Editor",
+      "text": "Open /editor and drop your interview or podcast video onto the timeline—your footage stays 100% on your device."
+    },
+    {
+      "name": "Open Video Scopes & Skin Tone Qualifier",
+      "text": "Switch to the Video Scopes panel and expand the Skin Tone Qualifier & Portrait Retouch controls."
+    },
+    {
+      "name": "Apply Broadcast Portrait & Dial In Redness and Shine",
+      "text": "Click Broadcast Portrait, then fine-tune Redness (%) to neutralize LED/sunburn flush and Shine Control (%) to tame forehead oil glare."
+    },
+    {
+      "name": "Verify on Vectorscope & Export Watermark-Free",
+      "text": "Confirm balanced skin alignment on the live Vectorscope and telemetry readout, then export your finished video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Shine Control remove forehead glare without darkening the whole video?",
+      "answer": "Shine Control only attenuates pixels that both pass the YCbCr/HSV skin-tone qualifier mask and exceed the specular highlight knee, leaving white shirts, backgrounds, and eye catchlights untouched."
+    },
+    {
+      "question": "Can I fix sunburn or cheap LED magenta skin cast without shifting background colors?",
+      "answer": "Yes. Because Redness Balance is multiplied by the soft skin-tone qualifier matte, excess red and magenta casts are neutralized strictly on skin tones."
+    },
+    {
+      "question": "Does ClipSafe upload confidential interviews to fix skin shine or redness?",
+      "answer": "Never. Everything runs locally in your browser with zero uploads and full offline PWA support."
+    },
+    {
+      "question": "Is there a watermark or paywall for portrait retouching?",
+      "answer": "No. ClipSafe is 100% free, requires no account, and exports watermark-free videos."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/skin-tone-fix",
+    "/app/color-balance",
+    "/app/vectorscope"
+  ]
+}
