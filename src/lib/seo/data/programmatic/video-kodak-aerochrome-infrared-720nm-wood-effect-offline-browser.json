@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-kodak-aerochrome-infrared-720nm-wood-effect-offline-browser",
+  "routeType": "guides",
+  "slug": "video-kodak-aerochrome-infrared-720nm-wood-effect-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/hue-shift",
+  "secondaryCtaLabel": "Open Hue Shift Tool",
+  "title": "Kodak Aerochrome Infrared & 720nm Wood Effect Video Grading Offline | ClipSafe",
+  "description": "Transform green foliage into crimson Aerochrome infrared or luminous 720nm snow-white monochrome Wood effect with darkened skies—100% locally in your browser.",
+  "h1": "Kodak Aerochrome Infrared & 720nm Wood Effect Video Grading Offline",
+  "subtitle": "Grade false-color Kodak Aerochrome crimson foliage or classic 720nm B&W infrared Wood effect with darkened cobalt skies inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Infrared Wood & Emulsion Halation panel inside Video Scopes, and select Kodak Aerochrome IR for crimson-magenta foliage with deep cobalt skies—or 720nm Silver Foliage for classic snow-white monochrome Wood effect foliage and near-black skies. Fine-tune Foliage IR Boost, Sky Darken, Halation Intensity, Warmth Shift, and Mix 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Outdoor Landscapes, Drone Footage, Forest B-Roll, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "False-Color Aerochrome Infrared or 720nm Monochrome Wood Effect Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Selective Foliage IR & Sky Darkening vs. Flat Hue Rotation",
+      "from": "Global hue shifts that ruin skin tones and turn blue skies neon green or cyan",
+      "to": "Green-dominant foliage weighting (G > R & G > B) paired with independent blue-sky optical darkening"
+    },
+    {
+      "aspect": "Authentic 720nm Wood Effect vs. Generic Black & White Filters",
+      "from": "Standard grayscale conversions that leave trees muddy mid-gray and skies washed out",
+      "to": "Luminous snow-white infrared foliage lift combined with dramatic near-black blue-channel sky suppression"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Color-Grading Apps",
+      "from": "Uploading raw camera or drone footage to remote servers with paywalled LUT packs",
+      "to": "Zero-upload, deterministic client-side RGBA processing and FFmpeg.wasm filtergraph export"
+    }
+  ],
+  "pitfalls": [
+    "Shoot or choose clips with strong natural foliage greens and clear blue skies so the Aerochrome crimson and 720nm Wood effect separation pops cleanly.",
+    "Avoid pushing Foliage IR Boost to 100% on heavily compressed 8-bit footage; 75%–88% preserves leaf texture without clipping red channels.",
+    "Dial Sky Darken between 60% and 85% to deepen skies dramatically while keeping cloud highlights natural and banding-free.",
+    "Use the Mix slider (80%–95%) or Bypass toggle to compare your infrared grade against the natural emulsion baseline."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your landscape, drone, or music-video clip into ClipSafe's browser Studio Editor. All frames stay 100% on your device."
+    },
+    {
+      "name": "Open Infrared Wood & Emulsion Halation in Video Scopes",
+      "text": "Open the Video Scopes drawer and locate the Infrared Wood & Emulsion Halation panel."
+    },
+    {
+      "name": "Select Kodak Aerochrome IR or 720nm Silver Foliage",
+      "text": "Click Kodak Aerochrome IR for crimson-magenta false-color film stock or 720nm Silver Foliage for monochrome snow-white Wood effect."
+    },
+    {
+      "name": "Refine Foliage IR Boost, Sky Darken & Export Locally",
+      "text": "Fine-tune Foliage IR Boost, Sky Darken, Halation Intensity, and Mix, then export your graded clip offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Kodak Aerochrome IR and 720nm B&W Wood modes?",
+      "answer": "Kodak Aerochrome IR remaps green foliage into vibrant crimson-magenta while deepening blue skies in false color. 720nm B&W Wood produces a classic monochrome infrared look with bright snow-white foliage and dramatic near-black skies."
+    },
+    {
+      "question": "Does the infrared engine preserve my video's alpha channel?",
+      "answer": "Yes. The RGBA processor preserves the alpha channel verbatim on every pixel and performs an exact bit-identical bypass when disabled or when Mix is 0%."
+    },
+    {
+      "question": "Can I combine infrared foliage grading with subtle film halation?",
+      "answer": "Yes. Both infrared modes include an integrated Halation Intensity and Halation Radius control so bright sunlit leaves and highlights carry organic analog glow."
+    },
+    {
+      "question": "Are my videos uploaded to a server during infrared grading?",
+      "answer": "Never. ClipSafe executes all RGBA processing and FFmpeg.wasm filtergraph exports 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/hue-shift",
+    "/app/duotone",
+    "/app/film-grain"
+  ]
+}

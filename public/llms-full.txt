@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 772 static SEO/AEO routes (203 tools across 15 categories + 560 local workflow guides)
+Prerendered Coverage: 776 static SEO/AEO routes (203 tools across 15 categories + 564 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2374,6 +2374,22 @@ Open ClipSafe's Rotate Video tool (/app/rotate), drop your MP4, MOV, or WebM cli
 ### Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-blurred-background-fill-vertical-to-landscape-offline-browser
 Open ClipSafe's Blurred Background Fill tool (/app/blur-background), drop your vertical or landscape video, and click one of 4 studio presets—YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad. Adjust Backdrop Blur Strength (5–45 px) and Dim Backdrop (-40% to 0%) while live telemetry confirms your exact target canvas and CRF quality—all rendered 100% locally via FFmpeg.wasm with zero uploads.
+
+### Kodak Aerochrome Infrared & 720nm Wood Effect Video Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-kodak-aerochrome-infrared-720nm-wood-effect-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Infrared Wood & Emulsion Halation panel inside Video Scopes, and select Kodak Aerochrome IR for crimson-magenta foliage with deep cobalt skies—or 720nm Silver Foliage for classic snow-white monochrome Wood effect foliage and near-black skies. Fine-tune Foliage IR Boost, Sky Darken, Halation Intensity, Warmth Shift, and Mix 100% locally in your browser with zero uploads.
+
+### 35mm Red Emulsion Halation & Golden Dream Bloom Video Glow Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-red-emulsion-halation-golden-dream-bloom-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Infrared Wood & Emulsion Halation panel in Video Scopes, and choose Cinema Red Halation for separable O(W·H) diffused red-orange silver-halide fringes around bright edges—or Ethereal Emulsion Glow for golden-hour highlight bloom with smooth Rec.709 shoulder roll-off. Dial Highlight Threshold, Halation Radius (1–16px), Warmth Shift, and Mix completely offline.
+
+### Add Logo or PNG Watermark Overlay to Video Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-image-logo-watermark-overlay-presets-offline-browser
+Open ClipSafe's Image Overlay tool (/app/image-overlay), load your video and PNG/JPG/WebP logo, and select one of 4 deeply frozen studio presets—Top-Right Brand Bug, Bottom-Right Subtle, Center Proof Mark, or Top-Left Channel Badge. Live telemetry displays exact placement, even-pixel logo width, opacity percentage, edge margin, and CRF before FFmpeg.wasm composites your watermarked video 100% locally.
+
+### Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-countdown-timer-overlay-stream-workout-offline-browser
+Open ClipSafe's Countdown Timer tool (/app/countdown-timer), load your video, and click one of 4 deeply frozen studio presets—10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, or 5s Rapid Cue—or set any custom start duration from 1 to 3,600 seconds. Live telemetry confirms duration, placement, font size, dark box opacity, and CRF before FFmpeg.wasm burns the timer 100% locally.
 
 ## Complete Tool Catalog (203 Tools)
 

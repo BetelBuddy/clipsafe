@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-image-logo-watermark-overlay-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-image-logo-watermark-overlay-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/image-overlay",
+  "ctaLabel": "Open Image Overlay Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Logo or PNG Watermark Overlay to Video Offline in Browser | ClipSafe",
+  "description": "Overlay transparent PNG, JPG, or WebP logos onto video with 4 studio presets (Brand Bug, Subtle Corner, Center Proof Mark, Channel Badge) and live telemetry—zero uploads.",
+  "h1": "Add Logo or PNG Watermark Overlay to Video Offline in Browser",
+  "subtitle": "Stamp crisp PNG, JPG, or WebP brand logos and client proof marks onto any video with 4 studio placement presets inside /app/image-overlay—100% offline.",
+  "directAnswer": "Open ClipSafe's Image Overlay tool (/app/image-overlay), load your video and PNG/JPG/WebP logo, and select one of 4 deeply frozen studio presets—Top-Right Brand Bug, Bottom-Right Subtle, Center Proof Mark, or Top-Left Channel Badge. Live telemetry displays exact placement, even-pixel logo width, opacity percentage, edge margin, and CRF before FFmpeg.wasm composites your watermarked video 100% locally.",
+  "sourceFormat": "MP4, MOV, WebM, or MKV Video + Transparent PNG, JPG, or WebP Logo/Watermark",
+  "targetFormat": "Branded or Proof-Watermarked Video With Alpha-Blended Logo (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Placement Presets & Live Telemetry vs. Trial-and-Error Coordinates",
+      "from": "Manually guessing pixel X/Y offsets and re-encoding repeatedly when logos clip off-screen",
+      "to": "One-click Brand Bug, Subtle Corner, Center Proof Mark, and Channel Badge presets with live margin & opacity readouts"
+    },
+    {
+      "aspect": "Alpha-Preserving RGBA Compositing vs. Opaque White-Box Stamps",
+      "from": "Basic watermark tools that flatten transparent PNG logos onto ugly solid backgrounds",
+      "to": "True FFmpeg.wasm RGBA alpha-channel scaling and colorchannelmixer opacity blending for razor-sharp edges"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Watermark Services",
+      "from": "Uploading unreleased client cuts and brand assets to third-party servers",
+      "to": "Zero-upload, client-side WebAssembly compositing that protects confidential drafts completely offline"
+    }
+  ],
+  "pitfalls": [
+    "Use a transparent PNG or WebP logo at least 2× wider than your target Logo Width so downscaling looks crisp on 1080p and 4K footage.",
+    "For client review drafts, pick the Center Proof Mark preset (420px, 35% opacity) so the footage stays readable while preventing unauthorized reuse.",
+    "Keep Edge Margin at 20px–32px for corner bugs so platform UI overlays (YouTube, TikTok, Vimeo) do not cover your logo.",
+    "Choose Quality CRF 18–20 for final brand deliverables to preserve sharp vector logo edges without compression halos."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Image Overlay Tool (/app/image-overlay)",
+      "text": "Visit /app/image-overlay and drop your main video file. Everything stays 100% inside your browser."
+    },
+    {
+      "name": "Attach Your PNG, JPG, or WebP Logo",
+      "text": "Select your brand logo or watermark image in the Overlay Image picker."
+    },
+    {
+      "name": "Click a Studio Watermark Preset",
+      "text": "Choose Top-Right Brand Bug, Bottom-Right Subtle, Center Proof Mark, or Top-Left Channel Badge—or fine-tune width, opacity, and edge margin."
+    },
+    {
+      "name": "Export Your Branded Video Locally",
+      "text": "Verify the live status readout and export via FFmpeg.wasm locally with zero uploads and zero ClipSafe watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What logo image formats are supported by ClipSafe's Image Overlay tool?",
+      "answer": "ClipSafe supports transparent PNG, JPG, and WebP images. Transparent PNG and WebP files preserve full alpha transparency when composited onto your video."
+    },
+    {
+      "question": "What presets are included in Image Overlay?",
+      "answer": "There are 4 deeply frozen studio presets: Top-Right Brand Bug (160px, 85%), Bottom-Right Subtle (120px, 55%), Center Proof Mark (420px, 35%), and Top-Left Channel Badge (200px, 95%)."
+    },
+    {
+      "question": "Does Image Overlay keep my original audio intact?",
+      "answer": "Yes. Your original audio stream is preserved automatically while FFmpeg.wasm composites the logo overlay onto the video frames."
+    },
+    {
+      "question": "Are my unreleased videos or brand logos uploaded to any server?",
+      "answer": "Never. Both your video and logo remain 100% local in your browser memory using client-side FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/image-overlay",
+    "/app/text-overlay",
+    "/app/border-frame",
+    "/editor"
+  ]
+}

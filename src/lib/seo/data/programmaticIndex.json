@@ -6158,5 +6158,49 @@
     "subtitle": "Convert vertical phone clips to widescreen 1920×1080—or landscape shots to 1080×1920 Reels—with 4 studio blur-fill presets inside /app/blur-background, 100% offline.",
     "sourceFormat": "Vertical 9:16 Phone Footage, Landscape 16:9 Clips, or 4:3 Archive Videos (MP4, MOV, WebM, MKV)",
     "targetFormat": "1920×1080, 1280×720, 1080×1920, or 1080×1080 Blurred-Backdrop Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-kodak-aerochrome-infrared-720nm-wood-effect-offline-browser",
+    "routeType": "guides",
+    "slug": "video-kodak-aerochrome-infrared-720nm-wood-effect-offline-browser",
+    "title": "Kodak Aerochrome Infrared & 720nm Wood Effect Video Grading Offline | ClipSafe",
+    "description": "Transform green foliage into crimson Aerochrome infrared or luminous 720nm snow-white monochrome Wood effect with darkened skies—100% locally in your browser.",
+    "h1": "Kodak Aerochrome Infrared & 720nm Wood Effect Video Grading Offline",
+    "subtitle": "Grade false-color Kodak Aerochrome crimson foliage or classic 720nm B&W infrared Wood effect with darkened cobalt skies inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Outdoor Landscapes, Drone Footage, Forest B-Roll, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "False-Color Aerochrome Infrared or 720nm Monochrome Wood Effect Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-red-emulsion-halation-golden-dream-bloom-offline-browser",
+    "routeType": "guides",
+    "slug": "video-red-emulsion-halation-golden-dream-bloom-offline-browser",
+    "title": "35mm Red Emulsion Halation & Golden Dream Bloom Video Glow Offline | ClipSafe",
+    "description": "Add authentic silver-halide red-orange film halation or soft golden-hour highlight bloom with smooth Rec.709 roll-off—100% locally in your browser with zero uploads.",
+    "h1": "35mm Red Emulsion Halation & Golden Dream Bloom Video Glow Offline",
+    "subtitle": "Simulate 35mm red-orange silver-halide halation around bright edges or creamy golden dream highlight diffusion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Digital Cinema Footage, Night Neon Clips, Backlit Portraits, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "35mm Red-Orange Halation or Golden Dream Bloom Video (100% Offline, Alpha-Safe)"
+  },
+  {
+    "path": "/guides/video-image-logo-watermark-overlay-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-image-logo-watermark-overlay-presets-offline-browser",
+    "title": "Add Logo or PNG Watermark Overlay to Video Offline in Browser | ClipSafe",
+    "description": "Overlay transparent PNG, JPG, or WebP logos onto video with 4 studio presets (Brand Bug, Subtle Corner, Center Proof Mark, Channel Badge) and live telemetry—zero uploads.",
+    "h1": "Add Logo or PNG Watermark Overlay to Video Offline in Browser",
+    "subtitle": "Stamp crisp PNG, JPG, or WebP brand logos and client proof marks onto any video with 4 studio placement presets inside /app/image-overlay—100% offline.",
+    "sourceFormat": "MP4, MOV, WebM, or MKV Video + Transparent PNG, JPG, or WebP Logo/Watermark",
+    "targetFormat": "Branded or Proof-Watermarked Video With Alpha-Blended Logo (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-countdown-timer-overlay-stream-workout-offline-browser",
+    "routeType": "guides",
+    "slug": "video-countdown-timer-overlay-stream-workout-offline-browser",
+    "title": "Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline | ClipSafe",
+    "description": "Burn a live ticking countdown clock onto MP4, MOV, or WebM videos with 4 studio presets (10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, 5s Rapid Cue)—100% offline.",
+    "h1": "Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline",
+    "subtitle": "Burn crisp ticking countdown timers onto livestreams, HIIT workout videos, and quiz reels with 4 studio presets inside /app/countdown-timer—zero uploads.",
+    "sourceFormat": "Livestream Intros, HIIT Workout Clips, Trivia Reels, or Product Reveal Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Crisp Burned-In Ticking Countdown Overlay (MP4 or WebM, 100% Offline)"
   }
 ]

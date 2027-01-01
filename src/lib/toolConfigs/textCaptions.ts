@@ -79,6 +79,24 @@ const BORDER_FRAME_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
   ['#18181b', 'Gallery Charcoal'],
 ]);
 
+const IMAGE_OVERLAY_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-right', 'Top-Right'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-right', 'Bottom-Right'],
+  ['center', 'Center'],
+]);
+
+const COUNTDOWN_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -232,25 +250,38 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Top-Right Brand Bug', values: { position: 'top-right', width: 160, opacity: 0.85, margin: 24, crf: 20 } },
-      { label: 'Bottom-Right Subtle', values: { position: 'bottom-right', width: 120, opacity: 0.55, margin: 20, crf: 20 } },
-      { label: 'Center Proof Mark', values: { position: 'center', width: 420, opacity: 0.35, margin: 0, crf: 22 } },
-      { label: 'Top-Left Channel Badge', values: { position: 'top-left', width: 200, opacity: 0.95, margin: 28, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Top-Right Brand Bug',
+        description:
+          'Classic 160px broadcast channel bug anchored in the top-right corner at 85% opacity with a 24px safe margin.',
+        values: { position: 'top-right', width: 160, opacity: 0.85, margin: 24, crf: 20 },
+      },
+      {
+        label: 'Bottom-Right Subtle',
+        description:
+          'Discreet 120px lower-right watermark at 55% opacity so viewers stay focused on your main footage.',
+        values: { position: 'bottom-right', width: 120, opacity: 0.55, margin: 20, crf: 20 },
+      },
+      {
+        label: 'Center Proof Mark',
+        description:
+          'Large 420px semi-transparent 35% centered client-review proof watermark protecting rough cuts before approval.',
+        values: { position: 'center', width: 420, opacity: 0.35, margin: 0, crf: 22 },
+      },
+      {
+        label: 'Top-Left Channel Badge',
+        description:
+          'Crisp 200px high-visibility top-left logo badge at 95% opacity and CRF 18 for tutorials and livestreams.',
+        values: { position: 'top-left', width: 200, opacity: 0.95, margin: 28, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const w = ensureEven(sanitizeNumber(p.width, 180, 40, 800), 40);
       const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.9, 0.1, 1) * 100);
       const margin = Math.round(sanitizeNumber(p.margin, 24, 0, 120));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-right', 'Top-Right'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-right', 'Bottom-Right'],
-        ['center', 'Center'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Right';
+      const posLabel = IMAGE_OVERLAY_POSITION_LABELS.get(String(p.position)) ?? 'Top-Right';
       return `${posLabel} · ${w}px wide · ${opacityPct}% opacity · ${margin}px margin · CRF ${crf}`;
     },
     buildArgs: (p, ext, ctx) => {
@@ -289,27 +320,38 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '10s Stream Intro', values: { start: 10, fontSize: 84, position: 'center', borderW: 4, boxOpacity: 0.55, crf: 18 } },
-      { label: '30s Workout Interval', values: { start: 30, fontSize: 72, position: 'top-right', borderW: 3, boxOpacity: 0.65, crf: 20 } },
-      { label: '60s Quiz Timer', values: { start: 60, fontSize: 64, position: 'top-center', borderW: 3, boxOpacity: 0.7, crf: 20 } },
-      { label: '5s Rapid Cue', values: { start: 5, fontSize: 96, position: 'center', borderW: 5, boxOpacity: 0.5, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '10s Stream Intro',
+        description:
+          'Bold 84px centered 10-second livestream starting-soon countdown with crisp 4px outline and 55% dark box.',
+        values: { start: 10, fontSize: 84, position: 'center', borderW: 4, boxOpacity: 0.55, crf: 18 },
+      },
+      {
+        label: '30s Workout Interval',
+        description:
+          'High-legibility 72px top-right 30-second HIIT exercise interval timer with 65% dark backing box.',
+        values: { start: 30, fontSize: 72, position: 'top-right', borderW: 3, boxOpacity: 0.65, crf: 20 },
+      },
+      {
+        label: '60s Quiz Timer',
+        description:
+          'Clean 64px top-center 60-second trivia or classroom challenge clock with 70% dark contrast pill.',
+        values: { start: 60, fontSize: 64, position: 'top-center', borderW: 3, boxOpacity: 0.7, crf: 20 },
+      },
+      {
+        label: '5s Rapid Cue',
+        description:
+          'Oversized 96px centered 5-second rapid reveal or launch cue with heavy 5px stroke at high-quality CRF 18.',
+        values: { start: 5, fontSize: 96, position: 'center', borderW: 5, boxOpacity: 0.5, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const start = Math.round(sanitizeNumber(p.start, 10, 1, 3600));
       const sz = Math.round(sanitizeNumber(p.fontSize, 72, 20, 160));
       const boxPct = Math.round(sanitizeNumber(p.boxOpacity, 0.45, 0.1, 1) * 100);
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Center';
+      const posLabel = COUNTDOWN_POSITION_LABELS.get(String(p.position)) ?? 'Center';
       return `${start}s countdown · ${posLabel} · ${sz}px · Box ${boxPct}% · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

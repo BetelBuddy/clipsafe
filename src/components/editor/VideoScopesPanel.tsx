@@ -427,6 +427,17 @@ import {
   type VideoLensBreathingBokehMode,
   type VideoLensBreathingBokehPresetId,
 } from '@/lib/videoLensBreathingBokehEngine';
+import {
+  VIDEO_INFRARED_EMULSION_GLOW_PRESETS,
+  createBypassVideoInfraredEmulsionGlowConfig,
+  getVideoInfraredEmulsionGlowModeLabel,
+  getVideoInfraredEmulsionGlowPresetById,
+  sanitizeVideoInfraredEmulsionGlowConfig,
+  summarizeVideoInfraredEmulsionGlowConfig,
+  type VideoInfraredEmulsionGlowConfig,
+  type VideoInfraredEmulsionGlowMode,
+  type VideoInfraredEmulsionGlowPresetId,
+} from '@/lib/videoInfraredEmulsionGlowEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -588,6 +599,11 @@ export interface VideoScopesPanelProps {
     config: VideoLensBreathingBokehConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Film Halation, Infrared Wood Effect & Emulsion Glow settings change. */
+  onVideoInfraredEmulsionGlowChange?: (
+    config: VideoInfraredEmulsionGlowConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -723,6 +739,7 @@ export function VideoScopesPanel({
   onVideoOpticalVignetteSpotlightChange,
   onVideoFilmGateWeaveFlickerChange,
   onVideoLensBreathingBokehChange,
+  onVideoInfraredEmulsionGlowChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -961,6 +978,11 @@ export function VideoScopesPanel({
     useState<VideoLensBreathingBokehPresetId | null>(null);
   const [videoLensBreathingBokehConfig, setVideoLensBreathingBokehConfig] =
     useState<VideoLensBreathingBokehConfig>(() => createBypassVideoLensBreathingBokehConfig());
+  const [videoInfraredEmulsionGlowExpanded, setVideoInfraredEmulsionGlowExpanded] = useState(true);
+  const [activeVideoInfraredEmulsionGlowPresetId, setActiveVideoInfraredEmulsionGlowPresetId] =
+    useState<VideoInfraredEmulsionGlowPresetId | null>(null);
+  const [videoInfraredEmulsionGlowConfig, setVideoInfraredEmulsionGlowConfig] =
+    useState<VideoInfraredEmulsionGlowConfig>(() => createBypassVideoInfraredEmulsionGlowConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1164,6 +1186,10 @@ export function VideoScopesPanel({
   const videoLensBreathingBokehSummary = useMemo(
     () => summarizeVideoLensBreathingBokehConfig(videoLensBreathingBokehConfig),
     [videoLensBreathingBokehConfig],
+  );
+  const videoInfraredEmulsionGlowSummary = useMemo(
+    () => summarizeVideoInfraredEmulsionGlowConfig(videoInfraredEmulsionGlowConfig),
+    [videoInfraredEmulsionGlowConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2086,6 +2112,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoLensBreathingBokeh = () => {
     commitVideoLensBreathingBokehConfig(createBypassVideoLensBreathingBokehConfig(), null);
+  };
+
+  const commitVideoInfraredEmulsionGlowConfig = (
+    nextConfig: Partial<VideoInfraredEmulsionGlowConfig>,
+    presetId: VideoInfraredEmulsionGlowPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoInfraredEmulsionGlowConfig(nextConfig);
+    setVideoInfraredEmulsionGlowConfig(sanitized);
+    setActiveVideoInfraredEmulsionGlowPresetId(presetId);
+    onVideoInfraredEmulsionGlowChange?.(
+      sanitized,
+      summarizeVideoInfraredEmulsionGlowConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoInfraredEmulsionGlowPreset = (
+    presetId: VideoInfraredEmulsionGlowPresetId,
+  ) => {
+    const preset = getVideoInfraredEmulsionGlowPresetById(presetId);
+    if (!preset) return;
+    commitVideoInfraredEmulsionGlowConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoInfraredEmulsionGlow = () => {
+    commitVideoInfraredEmulsionGlowConfig(createBypassVideoInfraredEmulsionGlowConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -12186,6 +12237,351 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoLensBreathingBokehSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-infrared-emulsion-glow-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-infrared-emulsion-glow-toggle"
+              aria-expanded={videoInfraredEmulsionGlowExpanded}
+              onClick={() => setVideoInfraredEmulsionGlowExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoInfraredEmulsionGlowExpanded ? '▾' : '▸'} Infrared Wood &amp; Emulsion Halation
+            </Button>
+            <Badge
+              variant={
+                videoInfraredEmulsionGlowConfig.enabled && videoInfraredEmulsionGlowConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoInfraredEmulsionGlowConfig.enabled && videoInfraredEmulsionGlowConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-infrared-emulsion-glow-reset"
+            onClick={handleResetVideoInfraredEmulsionGlow}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoInfraredEmulsionGlowExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Infrared Wood & Emulsion Halation presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_INFRARED_EMULSION_GLOW_PRESETS.map((preset) => {
+                const isActive = activeVideoInfraredEmulsionGlowPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-infrared-emulsion-glow-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoInfraredEmulsionGlowPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Infrared Wood & Emulsion Halation modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'aerochrome-infrared',
+                  'bw-ir-720nm-wood',
+                  'red-emulsion-halation',
+                  'golden-dream-bloom',
+                ] as ReadonlyArray<VideoInfraredEmulsionGlowMode>
+              ).map((emulsionMode) => {
+                const isActive = videoInfraredEmulsionGlowConfig.mode === emulsionMode;
+                return (
+                  <Button
+                    key={emulsionMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-infrared-emulsion-glow-mode-${emulsionMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoInfraredEmulsionGlowConfig(
+                        {
+                          ...videoInfraredEmulsionGlowConfig,
+                          enabled: true,
+                          mode: emulsionMode,
+                          mix: Math.max(80, videoInfraredEmulsionGlowConfig.mix),
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoInfraredEmulsionGlowModeLabel(emulsionMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Foliage IR Boost (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.foliageIrBoost)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Infrared Foliage Boost (%)"
+                  data-testid="video-infrared-emulsion-glow-foliage-ir-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.foliageIrBoost]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        foliageIrBoost: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sky Darken (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.skyDarken)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Infrared Sky Darken (%)"
+                  data-testid="video-infrared-emulsion-glow-sky-darken-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.skyDarken]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        skyDarken: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Halation Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.halationIntensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Emulsion Halation Intensity (%)"
+                  data-testid="video-infrared-emulsion-glow-halation-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.halationIntensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        halationIntensity: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Halation Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.halationRadiusPx)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Emulsion Halation Radius (px)"
+                  data-testid="video-infrared-emulsion-glow-halation-radius-slider"
+                  min={1}
+                  max={16}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.halationRadiusPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        halationRadiusPx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Threshold (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.highlightThreshold)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Emulsion Highlight Threshold (%)"
+                  data-testid="video-infrared-emulsion-glow-highlight-threshold-slider"
+                  min={50}
+                  max={98}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.highlightThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        highlightThreshold: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Warmth Shift
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoInfraredEmulsionGlowConfig.warmthShift > 0 ? '+' : ''}
+                    {Math.round(videoInfraredEmulsionGlowConfig.warmthShift)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Emulsion Warmth Shift"
+                  data-testid="video-infrared-emulsion-glow-warmth-shift-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.warmthShift]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoInfraredEmulsionGlowConfig.mix),
+                        warmthShift: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoInfraredEmulsionGlowConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Infrared Wood & Emulsion Halation Mix (%)"
+                  data-testid="video-infrared-emulsion-glow-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoInfraredEmulsionGlowConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoInfraredEmulsionGlowConfig(
+                      {
+                        ...videoInfraredEmulsionGlowConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-infrared-emulsion-glow-status"
+              className="text-3xs font-mono"
+            >
+              {videoInfraredEmulsionGlowSummary}
             </Text>
           </VStack>
         )}
