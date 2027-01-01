@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-wipe-right-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-wipe-right-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/wipe-right-transition",
+  "ctaLabel": "Open Wipe Right Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Wipe Right Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create clean FFmpeg xfade=wiperight horizontal wipe transitions between two clips or single-clip wipe reveals with 4 studio presets (Snappy Rewind 0.4s, Studio Showcase 0.9s, Reverse Wipe 1.8s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Wipe Right Video Transitions With Studio Presets Offline",
+  "subtitle": "Sweep a razor-sharp horizontal wipe-right edge between two clips—or animate a single-clip wipe-right reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Wipe Right Transition tool (/app/wipe-right-transition), load one video clip (for a single-clip wipe-right intro) or two clips (for a true 2-clip FFmpeg xfade=wiperight transition), and choose from 4 studio presets: Snappy Rewind Wipe (0.4s), Studio Showcase Wipe (0.9s), Cinematic Reverse Wipe (1.8s), or Vertical Reels Wipe Right (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Clean FFmpeg xfade=wiperight Horizontal Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Clean FFmpeg xfade=wiperight vs. Abrupt Hard Cuts",
+      "from": "Abrupt scene jumps in before/after replays, flashbacks, and tutorial chapters",
+      "to": "Crisp rightward horizontal wipe transitions with automatic aspect-ratio scaling, letterbox padding, 30 fps sync, and yuv420p output"
+    },
+    {
+      "aspect": "4 Calibrated Presets vs. Manual Parameter Tuning",
+      "from": "Re-entering transition duration, resolution, background canvas color, and CRF on every clip",
+      "to": "One-click Snappy Rewind (0.4s), Studio Showcase (0.9s), Reverse Wipe (1.8s), and Vertical Reels (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Uploading private clips to third-party servers with slow queues and forced watermarks",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Transition Start Time (Offset) at least 0.5 seconds before Clip 1 ends so the rightward wipe finishes smoothly.",
+    "Use Snappy Rewind Wipe (0.4s) for high-energy before/after comparisons, sports replays, and rapid product demos.",
+    "Pick Vertical Reels Wipe Right (0.5s) for native 9:16 TikTok, Instagram Reels, and YouTube Shorts reveals.",
+    "Check the live status readout to confirm Single-Clip Intro vs. 2-Clip xfade mode, duration pace, resolution, and CRF before rendering."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Wipe Right Transition (/app/wipe-right-transition)",
+      "text": "Drop your first video clip locally in your browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=wiperight transition."
+    },
+    {
+      "name": "Pick One of the 4 Studio Presets",
+      "text": "Select Snappy Rewind Wipe (0.4s), Studio Showcase Wipe (0.9s), Cinematic Reverse Wipe (1.8s), or Vertical Reels Wipe Right (0.5s)."
+    },
+    {
+      "name": "Verify Offset, Resolution & Live Status",
+      "text": "Review the live status bar showing clip mode, pace label, output resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Execute the FFmpeg xfade=wiperight filtergraph locally in WebAssembly and save your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Wipe Right Transition work with a single video clip?",
+      "answer": "Yes. When one clip is loaded, ClipSafe renders an animated rightward wipe reveal from your chosen canvas color while keeping the original audio track."
+    },
+    {
+      "question": "What happens if my two clips have different dimensions or frame rates?",
+      "answer": "ClipSafe automatically scales, pads to preserve aspect ratio, and normalizes both clips to 30 fps at your selected output resolution (720p, 1080p, or 9:16 Vertical) before running xfade=wiperight."
+    },
+    {
+      "question": "When should I choose Wipe Right instead of Wipe Left?",
+      "answer": "Wipe Right sweeps from left to right—ideal for natural left-to-right reading reveals, rewind/flashback cues, and before/after comparisons."
+    },
+    {
+      "question": "Are my videos uploaded to a server during export?",
+      "answer": "No. Every Wipe Right transition renders 100% locally inside your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/wipe-right-transition",
+    "/app/wipe-left-transition",
+    "/app/push-transition",
+    "/editor"
+  ]
+}

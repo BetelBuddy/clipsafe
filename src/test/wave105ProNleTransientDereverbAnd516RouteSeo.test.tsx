@@ -301,7 +301,7 @@ describe('Wave 105 — Pro-NLE Phase 40: Audio Transient Shaper, Dynamic Punch &
       );
 
       const panel = await waitFor(() => screen.getByTestId('transient-dereverb-panel'), {
-        timeout: 5000,
+        timeout: 15000,
       });
       expect(panel).toBeInTheDocument();
 

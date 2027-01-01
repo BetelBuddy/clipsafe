@@ -6818,5 +6818,49 @@
     "subtitle": "Sweep a crisp horizontal wipe-left edge between two clips—or animate a single-clip wipe-left reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Clean FFmpeg xfade=wipeleft Horizontal Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-acoustic-worldizer-car-radio-stadium-pa-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-acoustic-worldizer-car-radio-stadium-pa-offline-browser",
+    "title": "Acoustic Worldizer: Car Radio, Stadium PA & Vintage TV Audio Offline | ClipSafe",
+    "description": "Transform dry dialogue or music into realistic diegetic Car Cabin Stereo, Stadium PA Horn, or Vintage TV Speaker audio with enclosure bandpass, cabinet resonance, cone breakup, and slapback locally in your browser—100% offline.",
+    "h1": "Acoustic Worldizer: Car Radio, Stadium PA & Vintage TV Audio Offline",
+    "subtitle": "Place dialogue, music, and voiceovers physically inside a car cabin, stadium PA horn, or vintage CRT television speaker inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Dialogue, Music Stems, Voiceovers, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Diegetic Worldized Stereo Audio Placed Inside Physical Speakers & Venues (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-next-room-muffled-wall-occlusion-distance-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-next-room-muffled-wall-occlusion-distance-offline-browser",
+    "title": "Next-Room Muffled Audio & Wall Occlusion Distance Effect Offline | ClipSafe",
+    "description": "Simulate music or dialogue heard through a closed door, drywall partition, or distant hallway with progressive wall occlusion, distance air absorption, structural low resonance, and diffuse scatter locally in your browser—100% offline.",
+    "h1": "Next-Room Muffled Audio & Wall Occlusion Distance Effect Offline",
+    "subtitle": "Create realistic club-bathroom, next-room party, or behind-closed-doors muffled audio using physical wall occlusion and distance air-absorption modeling inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Music Tracks, Party Ambience, Dialogue, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Muffled Next-Room / Through-the-Wall Occluded Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-wipe-right-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-wipe-right-transition-xfade-presets-offline-browser",
+    "title": "Add Wipe Right Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create clean FFmpeg xfade=wiperight horizontal wipe transitions between two clips or single-clip wipe reveals with 4 studio presets (Snappy Rewind 0.4s, Studio Showcase 0.9s, Reverse Wipe 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Wipe Right Video Transitions With Studio Presets Offline",
+    "subtitle": "Sweep a razor-sharp horizontal wipe-right edge between two clips—or animate a single-clip wipe-right reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Clean FFmpeg xfade=wiperight Horizontal Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-circle-wipe-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-circle-wipe-transition-xfade-presets-offline-browser",
+    "title": "Add Circle Wipe Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create smooth FFmpeg xfade=circleopen circular iris wipe transitions between two clips or single-clip iris reveals with 4 studio presets (Snappy Spotlight 0.4s, Classic Cinema 1.0s, Slow Aperture 2.0s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Circle Wipe Video Transitions With Studio Presets Offline",
+    "subtitle": "Reveal your next scene with an expanding circular iris wipe between two clips—or animate a single-clip spotlight intro—using calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=circleopen Circular Iris Transition (100% Offline)"
   }
 ]

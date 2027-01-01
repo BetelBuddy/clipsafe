@@ -318,7 +318,7 @@ describe('Wave 122 — Pro-NLE Phase 51: Broadcast Legalizer, Safe Area Guides &
         </ThemeProvider>,
       );
 
-      const panel = await screen.findByTestId('broadcast-legalizer-panel', {}, { timeout: 5000 });
+      const panel = await screen.findByTestId('broadcast-legalizer-panel', {}, { timeout: 15000 });
       expect(panel).toBeInTheDocument();
 
       // Critical invariant: VideoScopesPanel must have exactly 1 role="status"

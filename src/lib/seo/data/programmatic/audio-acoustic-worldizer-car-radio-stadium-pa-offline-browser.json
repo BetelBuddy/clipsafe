@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-acoustic-worldizer-car-radio-stadium-pa-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-acoustic-worldizer-car-radio-stadium-pa-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Open Echo & Reverb Tool",
+  "title": "Acoustic Worldizer: Car Radio, Stadium PA & Vintage TV Audio Offline | ClipSafe",
+  "description": "Transform dry dialogue or music into realistic diegetic Car Cabin Stereo, Stadium PA Horn, or Vintage TV Speaker audio with enclosure bandpass, cabinet resonance, cone breakup, and slapback locally in your browser—100% offline.",
+  "h1": "Acoustic Worldizer: Car Radio, Stadium PA & Vintage TV Audio Offline",
+  "subtitle": "Place dialogue, music, and voiceovers physically inside a car cabin, stadium PA horn, or vintage CRT television speaker inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Acoustic Worldizer & Speaker Distance panel in the Audio Mixer, and select Car Cabin Stereo, Stadium PA Horn, or Vintage TV Speaker. Tune Speaker Low/High Cutoffs (40–18000 Hz), Enclosure Resonance (0–15 dB), Listener Distance (0.2–80 m), Early Reflections & Slapback (5–140 ms), Cone Breakup Drive, and Parallel Dry/Wet Mix with clip-safe <= 0.99 ceiling protection—100% offline.",
+  "sourceFormat": "Dialogue, Music Stems, Voiceovers, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Diegetic Worldized Stereo Audio Placed Inside Physical Speakers & Venues (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Physical Acoustic Worldizing vs. Simple Telephone Bandpass EQ",
+      "from": "Flat bandpass EQ that still sounds dry and disconnected from the on-screen scene",
+      "to": "Coupled enclosure bandpass, cabinet/horn resonance peaking, asymmetric cone breakup, distance air absorption, and stereo slapback scatter"
+    },
+    {
+      "aspect": "4 Film-Ready Diegetic Presets vs. Complex Multi-Plugin Chains",
+      "from": "Stacking separate EQ, distortion, convolution reverb, and delay plugins for every diegetic cue",
+      "to": "One-click Car Cabin Stereo, Stadium PA Horn, Vintage TV Speaker, and Next-Room Muffled presets with deterministic telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Audio Effects & Paid Post Suites",
+      "from": "Uploading unreleased film dialogue to remote web processors or paying for desktop post-production suites",
+      "to": "Deterministic, zero-upload planar Float32 browser DSP and FFmpeg.wasm export right on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Parallel Dry/Wet Mix at 88–96% rather than 100% if you want a subtle hint of dry speech intelligibility in noisy film scenes.",
+    "Match Slapback Delay (ms) to the visual space: 10–18 ms for car cabins and TVs, and 70–120 ms for arena or stadium PA horns.",
+    "Avoid pushing Enclosure Resonance above +10 dB alongside heavy Cone Breakup Drive unless you want an aggressively distorted megaphone aesthetic.",
+    "Toggle Bypass frequently to verify that your diegetic speaker effect sits naturally in the mix without losing dialogue clarity."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your video or audio clips into the multi-track timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Select a Diegetic Speaker Studio Preset",
+      "text": "Click Car Cabin Stereo, Stadium PA Horn, or Vintage TV Speaker to load calibrated bandpass, resonance, distance, and slapback settings."
+    },
+    {
+      "name": "Sculpt Enclosure, Distance, Slapback & Cone Breakup",
+      "text": "Fine-tune Speaker Low/High Cutoffs, Enclosure Resonance dB, Listener Distance m, Early Reflections %, Slapback ms, Cone Drive %, and Dry/Wet Mix."
+    },
+    {
+      "name": "A/B Bypass & Render 100% Offline",
+      "text": "Compare against exact bit-identical Bypass and export locally via FFmpeg.wasm with soft-knee <= 0.99 ceiling protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is audio worldizing in film post-production?",
+      "answer": "Worldizing makes dry studio dialogue or music sound as though it is physically playing from an in-scene source—such as a car stereo, stadium PA horn, or vintage TV—inside a real acoustic environment."
+    },
+    {
+      "question": "Does Cone Breakup Drive introduce DC offset or harsh digital clipping?",
+      "answer": "No. ClipSafe passes cone saturation through a 15 Hz DC blocker and protects the final output with a deterministic Float32 soft-knee ceiling strictly <= 0.99."
+    },
+    {
+      "question": "Can I switch speaker environment modes without losing my custom mix level?",
+      "answer": "Yes. Clicking any of the four operating modes switches the enclosure resonance frequency, stereo spread, and scatter profile while keeping your active Dry/Wet Mix."
+    },
+    {
+      "question": "Are my film dialogue or music tracks uploaded to a server?",
+      "answer": "Never. All acoustic worldizing DSP and FFmpeg filtergraph rendering execute 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/equalizer",
+    "/app/bass-boost"
+  ]
+}

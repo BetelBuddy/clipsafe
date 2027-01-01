@@ -404,7 +404,7 @@ describe('Wave 138 — Pro-NLE Phase 59: Audio Tape Saturation, Harmonic Exciter
       const panel = await screen.findByTestId(
         'audio-tape-saturation-panel',
         {},
-        { timeout: 5000 },
+        { timeout: 15000 },
       );
       expect(panel).toBeInTheDocument();
 

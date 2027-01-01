@@ -494,6 +494,18 @@ import {
   type AudioTransientEnvelopeShaperMode,
   type AudioTransientEnvelopeShaperPresetId,
 } from '@/lib/audioTransientEnvelopeShaperEngine';
+import {
+  AUDIO_ACOUSTIC_WORLDIZER_MODES,
+  AUDIO_ACOUSTIC_WORLDIZER_PRESETS,
+  createBypassAudioAcousticWorldizerConfig,
+  getAudioAcousticWorldizerModeLabel,
+  getAudioAcousticWorldizerPresetById,
+  sanitizeAudioAcousticWorldizerConfig,
+  summarizeAudioAcousticWorldizerConfig,
+  type AudioAcousticWorldizerConfig,
+  type AudioAcousticWorldizerMode,
+  type AudioAcousticWorldizerPresetId,
+} from '@/lib/audioAcousticWorldizerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -682,6 +694,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTransientEnvelopeShaperConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Acoustic Worldizer, Speaker Impulse & Environmental Distance Simulator config updates. */
+  onAudioAcousticWorldizerChange?: (
+    config: Readonly<AudioAcousticWorldizerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -729,6 +746,7 @@ export function AudioMixerPanel({
   onAudioDynamicResonanceChange,
   onAudioAnalogConsoleGlueChange,
   onAudioTransientEnvelopeShaperChange,
+  onAudioAcousticWorldizerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -3309,6 +3327,80 @@ export function AudioMixerPanel({
       createBypassAudioTransientEnvelopeShaperConfig(),
       null,
     );
+  };
+
+  const [audioAcousticWorldizerExpanded, setAudioAcousticWorldizerExpanded] =
+    useState<boolean>(true);
+  const [audioAcousticWorldizerPresetId, setAudioAcousticWorldizerPresetId] =
+    useState<AudioAcousticWorldizerPresetId | null>(null);
+  const [audioAcousticWorldizerConfig, setAudioAcousticWorldizerConfig] = useState<
+    Readonly<AudioAcousticWorldizerConfig>
+  >(() => createBypassAudioAcousticWorldizerConfig());
+
+  const audioAcousticWorldizerSummary = useMemo(
+    () => summarizeAudioAcousticWorldizerConfig(audioAcousticWorldizerConfig),
+    [audioAcousticWorldizerConfig],
+  );
+
+  const commitAudioAcousticWorldizerConfig = (
+    nextConfig: Partial<AudioAcousticWorldizerConfig>,
+    nextPresetId: AudioAcousticWorldizerPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioAcousticWorldizerConfig(nextConfig);
+    setAudioAcousticWorldizerPresetId(nextPresetId);
+    setAudioAcousticWorldizerConfig(sanitized);
+    onAudioAcousticWorldizerChange?.(
+      sanitized,
+      summarizeAudioAcousticWorldizerConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioAcousticWorldizerPreset = (
+    presetId: AudioAcousticWorldizerPresetId,
+  ) => {
+    const preset = getAudioAcousticWorldizerPresetById(presetId);
+    if (!preset) return;
+    commitAudioAcousticWorldizerConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioAcousticWorldizerMode = (mode: AudioAcousticWorldizerMode) => {
+    const nextMix =
+      audioAcousticWorldizerConfig.dryWetMix <= 0
+        ? 100
+        : audioAcousticWorldizerConfig.dryWetMix;
+    commitAudioAcousticWorldizerConfig(
+      {
+        ...audioAcousticWorldizerConfig,
+        mode,
+        enabled: true,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioAcousticWorldizerConfig = (
+    patch: Partial<AudioAcousticWorldizerConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioAcousticWorldizerConfig.dryWetMix <= 0
+          ? 100
+          : audioAcousticWorldizerConfig.dryWetMix;
+    commitAudioAcousticWorldizerConfig(
+      {
+        ...audioAcousticWorldizerConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioAcousticWorldizerConfig = () => {
+    commitAudioAcousticWorldizerConfig(createBypassAudioAcousticWorldizerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -13469,6 +13561,334 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioTransientEnvelopeShaperSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 125: Audio Acoustic Worldizer, Speaker Impulse & Environmental Distance Simulator */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-acoustic-worldizer-panel"
+        aria-label="Audio Acoustic Worldizer & Speaker Distance Simulator"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={audioAcousticWorldizerExpanded}
+              data-testid="audio-acoustic-worldizer-toggle"
+              onClick={() => setAudioAcousticWorldizerExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioAcousticWorldizerExpanded ? '▾' : '▸'} Acoustic Worldizer &amp; Speaker Distance
+            </Button>
+            <Badge
+              variant={
+                audioAcousticWorldizerConfig.enabled &&
+                audioAcousticWorldizerConfig.dryWetMix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioAcousticWorldizerConfig.enabled &&
+                audioAcousticWorldizerConfig.dryWetMix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-acoustic-worldizer-reset"
+              onClick={handleResetAudioAcousticWorldizerConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioAcousticWorldizerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Acoustic Worldizer studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ACOUSTIC_WORLDIZER_PRESETS.map((preset) => {
+                const active = audioAcousticWorldizerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-acoustic-worldizer-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioAcousticWorldizerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Acoustic Worldizer speaker environment mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ACOUSTIC_WORLDIZER_MODES.map((mode) => {
+                const active =
+                  audioAcousticWorldizerConfig.enabled &&
+                  audioAcousticWorldizerConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-acoustic-worldizer-mode-${mode}`}
+                    onClick={() => handleSelectAudioAcousticWorldizerMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioAcousticWorldizerModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Speaker Low Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioAcousticWorldizerConfig.speakerCutoffLowHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Speaker Low Cutoff (Hz)"
+                  data-testid="audio-acoustic-worldizer-low-cutoff-slider"
+                  min={40}
+                  max={1200}
+                  step={5}
+                  value={[audioAcousticWorldizerConfig.speakerCutoffLowHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ speakerCutoffLowHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Speaker High Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioAcousticWorldizerConfig.speakerCutoffHighHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Speaker High Cutoff (Hz)"
+                  data-testid="audio-acoustic-worldizer-high-cutoff-slider"
+                  min={800}
+                  max={18000}
+                  step={50}
+                  value={[audioAcousticWorldizerConfig.speakerCutoffHighHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ speakerCutoffHighHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Enclosure Resonance (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioAcousticWorldizerConfig.enclosureResonanceDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Enclosure Resonance (dB)"
+                  data-testid="audio-acoustic-worldizer-resonance-slider"
+                  min={0}
+                  max={15}
+                  step={0.5}
+                  value={[audioAcousticWorldizerConfig.enclosureResonanceDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ enclosureResonanceDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Listener Distance (m)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioAcousticWorldizerConfig.distanceMeters.toFixed(1)} m
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Listener Distance (m)"
+                  data-testid="audio-acoustic-worldizer-distance-slider"
+                  min={0.2}
+                  max={80}
+                  step={0.2}
+                  value={[audioAcousticWorldizerConfig.distanceMeters]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ distanceMeters: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Wall Occlusion (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAcousticWorldizerConfig.wallOcclusionPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Wall Occlusion (%)"
+                  data-testid="audio-acoustic-worldizer-wall-occlusion-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAcousticWorldizerConfig.wallOcclusionPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ wallOcclusionPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Early Reflections (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAcousticWorldizerConfig.earlyReflectionMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Early Reflections (%)"
+                  data-testid="audio-acoustic-worldizer-reflection-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAcousticWorldizerConfig.earlyReflectionMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ earlyReflectionMix: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Slapback Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAcousticWorldizerConfig.slapbackMs)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Slapback Delay (ms)"
+                  data-testid="audio-acoustic-worldizer-slapback-slider"
+                  min={5}
+                  max={140}
+                  step={1}
+                  value={[audioAcousticWorldizerConfig.slapbackMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ slapbackMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cone Breakup Drive (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAcousticWorldizerConfig.coneDrivePct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Cone Breakup Drive (%)"
+                  data-testid="audio-acoustic-worldizer-cone-drive-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAcousticWorldizerConfig.coneDrivePct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ coneDrivePct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAcousticWorldizerConfig.dryWetMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Acoustic Worldizer Parallel Dry/Wet Mix (%)"
+                  data-testid="audio-acoustic-worldizer-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAcousticWorldizerConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAcousticWorldizerConfig({ dryWetMix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-acoustic-worldizer-status"
+              className="text-3xs font-mono"
+            >
+              {audioAcousticWorldizerSummary}
             </Text>
           </VStack>
         )}

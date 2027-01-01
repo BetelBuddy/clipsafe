@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-next-room-muffled-wall-occlusion-distance-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-next-room-muffled-wall-occlusion-distance-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer Tool",
+  "title": "Next-Room Muffled Audio & Wall Occlusion Distance Effect Offline | ClipSafe",
+  "description": "Simulate music or dialogue heard through a closed door, drywall partition, or distant hallway with progressive wall occlusion, distance air absorption, structural low resonance, and diffuse scatter locally in your browser—100% offline.",
+  "h1": "Next-Room Muffled Audio & Wall Occlusion Distance Effect Offline",
+  "subtitle": "Create realistic club-bathroom, next-room party, or behind-closed-doors muffled audio using physical wall occlusion and distance air-absorption modeling inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Acoustic Worldizer & Speaker Distance panel in the Audio Mixer, and click Next-Room Muffled. Adjust Wall Occlusion (0–100%), Listener Distance (0.2–80 m), Speaker High Cutoff, Enclosure Resonance (145 Hz structural thump), Early Reflections, and Parallel Dry/Wet Mix to dial in exact behind-the-wall muffling locally in your browser—100% offline.",
+  "sourceFormat": "Music Tracks, Party Ambience, Dialogue, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Muffled Next-Room / Through-the-Wall Occluded Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Coupled Wall Occlusion & Distance Air Absorption vs. Basic Low-Pass Filter",
+      "from": "A single low-pass filter that leaves stereo width unnaturally wide and lacks room scatter",
+      "to": "Dual-stage wall occlusion roll-off, distance air damping, narrowed stereo image, 145 Hz structural thump, and diffuse hallway reflections"
+    },
+    {
+      "aspect": "One-Click Next-Room Muffled Preset vs. Manual Automation",
+      "from": "Guessing cutoff frequencies, stereo narrowing, and reverb decay from scratch",
+      "to": "Calibrated Next-Room Muffled preset (82% wall occlusion, 9.5 m distance, 34 ms scatter) ready for instant fine-tuning"
+    },
+    {
+      "aspect": "100% Private Local Processing vs. Online Muffled-Audio Generators",
+      "from": "Uploading personal videos or unreleased songs to ad-filled cloud muffled-audio websites",
+      "to": "Zero-upload deterministic Float32 DSP and FFmpeg.wasm export completely inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Wall Occlusion between 65% and 85% for recognizable song lyrics heard through a door, or push above 90% for deep bass-only club-bathroom thump.",
+    "Increase Listener Distance (10–30 m) alongside Early Reflections (40–60%) to place the muffled source further down a hallway.",
+    "Set Speaker Low Cutoff around 60–80 Hz so sub-bass energy transmits through the simulated wall without causing muddy rumble.",
+    "Use exact bit-identical Bypass to check overall loudness balance before exporting your final video."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your video or audio clip into the timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Apply the Next-Room Muffled Preset",
+      "text": "Click Next-Room Muffled inside the Acoustic Worldizer & Speaker Distance panel to engage 82% wall occlusion and 145 Hz structural resonance."
+    },
+    {
+      "name": "Dial Wall Occlusion, Distance & Hallway Scatter",
+      "text": "Fine-tune Wall Occlusion %, Listener Distance m, Speaker High Cutoff Hz, Early Reflections %, and Slapback ms to match the scene."
+    },
+    {
+      "name": "Verify & Export 100% Offline",
+      "text": "A/B compare with Bypass and export locally via FFmpeg.wasm with clip-safe <= 0.99 ceiling limiting."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I make a song sound like it is playing in another room?",
+      "answer": "Select the Next-Room Muffled preset in ClipSafe's Acoustic Worldizer panel. It combines steep wall-occlusion low-pass filtering, distance air absorption, narrowed stereo imaging, 145 Hz structural resonance, and diffuse reflections."
+    },
+    {
+      "question": "What is the difference between Listener Distance and Wall Occlusion?",
+      "answer": "Listener Distance models gradual high-frequency air absorption and inverse-distance attenuation across open space, whereas Wall Occlusion adds a steeper physical barrier roll-off as if a closed door or drywall partition blocks the sound."
+    },
+    {
+      "question": "Can I preserve some clarity for muffled dialogue?",
+      "answer": "Yes. Lower Wall Occlusion to 45–60% or raise Speaker High Cutoff to 2200–3000 Hz so consonant intelligibility remains readable through the wall."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to create the muffled effect?",
+      "answer": "No. Every audio sample is processed 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/echo",
+    "/app/bass-boost"
+  ]
+}

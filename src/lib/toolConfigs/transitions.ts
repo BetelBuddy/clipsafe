@@ -301,6 +301,60 @@ const WIPE_LEFT_PRESETS = freezeToolPresets([
   },
 ]);
 
+const WIPE_RIGHT_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Rewind Wipe (0.4s)',
+    description:
+      'Crisp 0.4s horizontal wipe-right cut at 1080p Full HD (CRF 18) for fast before/after reveals, broadcast replays, and product demos.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Showcase Wipe (0.9s)',
+    description:
+      'Balanced 0.9s linear wipe-right transition at 1080p Full HD (CRF 19) for course chapters, editorial explainers, and interview segments.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Reverse Wipe (1.8s)',
+    description:
+      'Deliberate 1.8s theatrical rightward wipe at 1080p (CRF 18) for flashbacks, widescreen travel films, and documentary chapter shifts.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Wipe Right (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical wipe-right reveal (720×1280, CRF 20) tuned for TikTok outfit swaps, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const CIRCLE_WIPE_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Spotlight Iris (0.4s)',
+    description:
+      'High-energy 0.4s circular iris-open wipe at 1080p Full HD (CRF 18) for punchy creator hooks, gaming highlights, and comedic reveals.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Classic Cinema Circle (1.0s)',
+    description:
+      'Balanced 1.0s circular iris transition at 1080p Full HD (CRF 19) for vintage-inspired vlogs, brand intros, and storytelling chapter opens.',
+    values: { duration: 1.0, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Theatrical Slow Aperture (2.0s)',
+    description:
+      'Deliberate 2.0s expanding circular iris sweep at 1080p (CRF 18) for silent-film homage openings, music videos, and dramatic reveals.',
+    values: { duration: 2.0, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Circle Pop (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical circle-wipe reveal (720×1280, CRF 20) crafted for TikTok focus reveals, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -312,6 +366,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['SlideDownTransitionTool', SLIDE_DOWN_PRESETS],
   ['PushTransitionTool', PUSH_TRANSITION_PRESETS],
   ['WipeLeftTransitionTool', WIPE_LEFT_PRESETS],
+  ['WipeRightTransitionTool', WIPE_RIGHT_PRESETS],
+  ['CircleWipeTransitionTool', CIRCLE_WIPE_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -328,6 +384,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['SlideDownTransitionTool', { variantLabel: 'Slide Down', defaultColor: '#000000' }],
   ['PushTransitionTool', { variantLabel: 'Push', defaultColor: '#000000' }],
   ['WipeLeftTransitionTool', { variantLabel: 'Wipe Left', defaultColor: '#000000' }],
+  ['WipeRightTransitionTool', { variantLabel: 'Wipe Right', defaultColor: '#000000' }],
+  ['CircleWipeTransitionTool', { variantLabel: 'Circle Wipe', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(
