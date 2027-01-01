@@ -144,6 +144,25 @@ const OBJECT_BLUR_INTENSITY_TIER_LABELS: ReadonlyMap<string, string> = new Map<s
   ['heavy', 'Maximum Redaction'],
 ]);
 
+const SMART_CROP_RATIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['9:16', '9:16 Vertical (TikTok / Reels)'],
+  ['1:1', '1:1 Square Feed'],
+  ['4:5', '4:5 Instagram Portrait'],
+  ['16:9', '16:9 Widescreen'],
+]);
+
+const SMART_CROP_ANCHOR_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['left', 'Left Third'],
+  ['center', 'Center Anchor'],
+  ['right', 'Right Third'],
+]);
+
+const AUTO_COLOR_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['natural', 'Natural Balance'],
+  ['vivid', 'Vivid Boost'],
+  ['rescue', 'Strong Rescue'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -747,30 +766,35 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'TikTok / Reels 9:16 Center', values: { ratio: '9:16', focusX: 50, crf: 20 } },
-      { label: 'Square Feed 1:1 Center', values: { ratio: '1:1', focusX: 50, crf: 20 } },
-      { label: 'Instagram 4:5 Portrait', values: { ratio: '4:5', focusX: 50, crf: 19 } },
-      { label: 'Vertical 9:16 Left Subject', values: { ratio: '9:16', focusX: 30, crf: 19 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok / Reels 9:16 Center',
+        description: 'Center-anchored 9:16 vertical crop optimized for TikTok, Instagram Reels, and YouTube Shorts',
+        values: { ratio: '9:16', focusX: 50, crf: 20 },
+      },
+      {
+        label: 'Square Feed 1:1 Center',
+        description: 'Balanced 1:1 square center crop for LinkedIn, X, and Instagram grid video posts',
+        values: { ratio: '1:1', focusX: 50, crf: 20 },
+      },
+      {
+        label: 'Instagram 4:5 Portrait',
+        description: 'High-clarity 4:5 feed portrait crop at CRF 19 maximizing vertical mobile screen space',
+        values: { ratio: '4:5', focusX: 50, crf: 19 },
+      },
+      {
+        label: 'Vertical 9:16 Left Subject',
+        description: 'Left-third 30% horizontal focus anchor keeping off-center interview subjects framed in 9:16',
+        values: { ratio: '9:16', focusX: 30, crf: 19 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const ratio = sanitizeOption(p.ratio, ['9:16', '1:1', '4:5', '16:9'] as const, '9:16');
       const focusX = Math.round(clampNum(p.focusX, 50, 0, 100, 0));
       const crf = clampNum(p.crf, 20, 14, 35, 0);
-      const ratioLabels = new Map<string, string>([
-        ['9:16', '9:16 Vertical (TikTok / Reels)'],
-        ['1:1', '1:1 Square Feed'],
-        ['4:5', '4:5 Instagram Portrait'],
-        ['16:9', '16:9 Widescreen'],
-      ]);
-      const ratioLabel = ratioLabels.get(ratio) ?? '9:16 Vertical (TikTok / Reels)';
+      const ratioLabel = SMART_CROP_RATIO_LABELS.get(ratio) ?? '9:16 Vertical (TikTok / Reels)';
       const anchorKey = focusX <= 35 ? 'left' : focusX >= 65 ? 'right' : 'center';
-      const anchorLabels = new Map<string, string>([
-        ['left', 'Left Third'],
-        ['center', 'Center Anchor'],
-        ['right', 'Right Third'],
-      ]);
-      const anchorLabel = anchorLabels.get(anchorKey) ?? 'Center Anchor';
+      const anchorLabel = SMART_CROP_ANCHOR_LABELS.get(anchorKey) ?? 'Center Anchor';
       return `Center Aspect Crop · ${ratioLabel} · Focus ${focusX}% (${anchorLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -794,17 +818,33 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Recovery', values: { strength: 0.15, saturation: 1.04 } },
-      { label: 'Balanced Daylight', values: { strength: 0.3, saturation: 1.12 } },
-      { label: 'Vivid Punch', values: { strength: 0.55, saturation: 1.28 } },
-      { label: 'Rescue Flat Log', values: { strength: 0.75, saturation: 1.36 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Recovery',
+        description: 'Gentle 15% histogram equalization and 1.04× vibrance lift for naturally lit interviews',
+        values: { strength: 0.15, saturation: 1.04 },
+      },
+      {
+        label: 'Balanced Daylight',
+        description: 'Standard 30% tonal expansion and 1.12× natural vibrance for everyday outdoor or indoor clips',
+        values: { strength: 0.3, saturation: 1.12 },
+      },
+      {
+        label: 'Vivid Punch',
+        description: 'Energetic 55% histogram contrast lift and 1.28× saturation boost for social reels and travel footage',
+        values: { strength: 0.55, saturation: 1.28 },
+      },
+      {
+        label: 'Rescue Flat Log',
+        description: 'Strong 75% dynamic-range recovery and 1.36× vibrance restoration for washed-out or flat log video',
+        values: { strength: 0.75, saturation: 1.36 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 0.9, 2);
       const sat = clampNum(p.saturation, 1.12, 0.7, 1.6, 2);
-      const profile =
-        strength >= 0.65 ? 'Strong Rescue' : strength >= 0.4 ? 'Vivid Boost' : 'Natural Balance';
+      const profileKey = strength >= 0.65 ? 'rescue' : strength >= 0.4 ? 'vivid' : 'natural';
+      const profile = AUTO_COLOR_PROFILE_LABELS.get(profileKey) ?? 'Natural Balance';
       return `Auto Color Correct · ${profile} (${Math.round(strength * 100)}% equalization) · Vibrance ${sat.toFixed(2)}×`;
     },
     buildArgs: (p, ext) => {

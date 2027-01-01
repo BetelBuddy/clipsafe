@@ -323,6 +323,18 @@ import {
   type AudioBinauralCrossfeedConfig,
   type AudioBinauralCrossfeedPresetId,
 } from '@/lib/audioBinauralCrossfeedEngine';
+import {
+  AUDIO_ENVELOPE_FILTER_WAH_MODES,
+  AUDIO_ENVELOPE_FILTER_WAH_PRESETS,
+  createBypassAudioEnvelopeFilterWahConfig,
+  getAudioEnvelopeFilterWahModeLabel,
+  getAudioEnvelopeFilterWahPresetById,
+  normalizeAudioEnvelopeFilterWahConfig,
+  summarizeAudioEnvelopeFilterWahConfig,
+  type AudioEnvelopeFilterWahConfig,
+  type AudioEnvelopeFilterWahMode,
+  type AudioEnvelopeFilterWahPresetId,
+} from '@/lib/audioEnvelopeFilterWahEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -441,6 +453,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioBinauralCrossfeedConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Auto-Wah, Envelope Filter & Dynamic Resonance Sweeper config updates. */
+  onAudioEnvelopeFilterWahChange?: (
+    config: Readonly<AudioEnvelopeFilterWahConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -474,6 +491,7 @@ export function AudioMixerPanel({
   onAudioLofiBitcrusherChange,
   onAudioTremoloAutoPanChange,
   onAudioBinauralCrossfeedChange,
+  onAudioEnvelopeFilterWahChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -1998,6 +2016,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioBinauralCrossfeedConfig = () => {
     commitAudioBinauralCrossfeedConfig(createBypassAudioBinauralCrossfeedConfig(), null);
+  };
+
+  const [audioEnvelopeFilterWahExpanded, setAudioEnvelopeFilterWahExpanded] =
+    useState<boolean>(true);
+  const [audioEnvelopeFilterWahPresetId, setAudioEnvelopeFilterWahPresetId] =
+    useState<AudioEnvelopeFilterWahPresetId | null>(null);
+  const [audioEnvelopeFilterWahConfig, setAudioEnvelopeFilterWahConfig] = useState<
+    Readonly<AudioEnvelopeFilterWahConfig>
+  >(() => createBypassAudioEnvelopeFilterWahConfig());
+
+  const audioEnvelopeFilterWahSummary = useMemo(
+    () => summarizeAudioEnvelopeFilterWahConfig(audioEnvelopeFilterWahConfig),
+    [audioEnvelopeFilterWahConfig],
+  );
+
+  const commitAudioEnvelopeFilterWahConfig = (
+    nextConfig: Partial<AudioEnvelopeFilterWahConfig>,
+    nextPresetId: AudioEnvelopeFilterWahPresetId | null,
+  ) => {
+    const normalized = normalizeAudioEnvelopeFilterWahConfig(nextConfig);
+    setAudioEnvelopeFilterWahPresetId(nextPresetId);
+    setAudioEnvelopeFilterWahConfig(normalized);
+    onAudioEnvelopeFilterWahChange?.(
+      normalized,
+      summarizeAudioEnvelopeFilterWahConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioEnvelopeFilterWahPreset = (
+    presetId: AudioEnvelopeFilterWahPresetId,
+  ) => {
+    const preset = getAudioEnvelopeFilterWahPresetById(presetId);
+    if (!preset) return;
+    commitAudioEnvelopeFilterWahConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioEnvelopeFilterWahMode = (mode: AudioEnvelopeFilterWahMode) => {
+    const nextMix =
+      audioEnvelopeFilterWahConfig.mix <= 0 ? 80 : audioEnvelopeFilterWahConfig.mix;
+    commitAudioEnvelopeFilterWahConfig(
+      {
+        ...audioEnvelopeFilterWahConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioEnvelopeFilterWahConfig = (
+    patch: Partial<AudioEnvelopeFilterWahConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioEnvelopeFilterWahConfig.mix <= 0
+          ? 80
+          : audioEnvelopeFilterWahConfig.mix;
+    commitAudioEnvelopeFilterWahConfig(
+      {
+        ...audioEnvelopeFilterWahConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioEnvelopeFilterWahConfig = () => {
+    commitAudioEnvelopeFilterWahConfig(createBypassAudioEnvelopeFilterWahConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -8141,6 +8231,259 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioBinauralCrossfeedSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 97: Audio Stereo Auto-Wah, Envelope Filter & Dynamic Resonance Sweeper Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-envelope-filter-wah-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-envelope-filter-wah-toggle"
+              aria-expanded={audioEnvelopeFilterWahExpanded}
+              onClick={() => setAudioEnvelopeFilterWahExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioEnvelopeFilterWahExpanded ? '▾' : '▸'} Auto-Wah & Envelope Filter
+            </Button>
+            <Badge
+              variant={
+                audioEnvelopeFilterWahConfig.enabled && audioEnvelopeFilterWahConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioEnvelopeFilterWahConfig.enabled && audioEnvelopeFilterWahConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-envelope-filter-wah-reset"
+            onClick={handleResetAudioEnvelopeFilterWahConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioEnvelopeFilterWahExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Envelope Filter Wah presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ENVELOPE_FILTER_WAH_PRESETS.map((preset) => {
+                const active = audioEnvelopeFilterWahPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-envelope-filter-wah-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioEnvelopeFilterWahPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Envelope Filter Wah modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ENVELOPE_FILTER_WAH_MODES.map((mode) => {
+                const active = audioEnvelopeFilterWahConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-envelope-filter-wah-mode-${mode}`}
+                    onClick={() => handleSelectAudioEnvelopeFilterWahMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioEnvelopeFilterWahModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sensitivity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioEnvelopeFilterWahConfig.sensitivity}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Sensitivity (%)"
+                  data-testid="audio-envelope-filter-wah-sensitivity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioEnvelopeFilterWahConfig.sensitivity]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ sensitivity: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Base Cutoff (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioEnvelopeFilterWahConfig.baseFreqHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Base Cutoff (Hz)"
+                  data-testid="audio-envelope-filter-wah-basefreq-slider"
+                  min={100}
+                  max={2500}
+                  step={10}
+                  value={[audioEnvelopeFilterWahConfig.baseFreqHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ baseFreqHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Resonance (Q)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    Q {audioEnvelopeFilterWahConfig.resonanceQ}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Resonance (Q)"
+                  data-testid="audio-envelope-filter-wah-resonance-slider"
+                  min={0.7}
+                  max={12}
+                  step={0.1}
+                  value={[audioEnvelopeFilterWahConfig.resonanceQ]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ resonanceQ: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Attack (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioEnvelopeFilterWahConfig.attackMs} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Attack (ms)"
+                  data-testid="audio-envelope-filter-wah-attack-slider"
+                  min={1}
+                  max={100}
+                  step={1}
+                  value={[audioEnvelopeFilterWahConfig.attackMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ attackMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Release (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioEnvelopeFilterWahConfig.releaseMs} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Release (ms)"
+                  data-testid="audio-envelope-filter-wah-release-slider"
+                  min={20}
+                  max={500}
+                  step={5}
+                  value={[audioEnvelopeFilterWahConfig.releaseMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ releaseMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioEnvelopeFilterWahConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Envelope Filter Mix (%)"
+                  data-testid="audio-envelope-filter-wah-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioEnvelopeFilterWahConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioEnvelopeFilterWahConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-envelope-filter-wah-status"
+              className="text-3xs font-mono"
+            >
+              {audioEnvelopeFilterWahSummary}
             </Text>
           </VStack>
         )}

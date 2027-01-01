@@ -5586,5 +5586,49 @@
     "subtitle": "Censor sensitive video regions in /app/object-blur with X/Y/Width/Height box controls, Gaussian blur or mosaic pixelate, and 4 frozen studio presets—100% offline.",
     "sourceFormat": "Dashcam Footage, Street Interviews, Screen Recordings, Corporate Demos, or Personal Clips (MP4, MOV, WebM)",
     "targetFormat": "Privacy-Redacted Video With Smooth Gaussian Blur or Mosaic Pixelation Over Sensitive Regions (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-auto-wah-envelope-filter-resonance-sweep-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-auto-wah-envelope-filter-resonance-sweep-offline-browser",
+    "title": "Stereo Auto-Wah & Envelope Filter Resonance Sweeper Offline | ClipSafe",
+    "description": "Add dynamic funk auto-wah, vocal formant bandpass sweeps, and Chamberlin resonant envelope filtering to video or audio locally in your browser—100% offline, zero uploads.",
+    "h1": "Stereo Auto-Wah & Envelope Filter Resonance Sweeper Offline",
+    "subtitle": "Shape expressive dynamic filter sweeps with 2× oversampled Chamberlin SVF resonance and deterministic FFmpeg export inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Guitar Tracks, Synth Leads, Vocal Stems, Music Videos, or Podcast Sound Effects (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Dynamic Envelope-Filtered Stereo Audio With Chamberlin Resonant Sweep & Soft Ceiling Protection (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-lfo-resonant-filter-morph-sub-bass-sweep-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-lfo-resonant-filter-morph-sub-bass-sweep-offline-browser",
+    "title": "LFO Resonant Filter Morph & Sub-Bass Low-Pass Sweep Offline | ClipSafe",
+    "description": "Create hypnotic sinusoidal LFO resonant filter morphs and warm analog sub-bass low-pass envelope sweeps locally in your browser—100% offline, zero uploads.",
+    "h1": "LFO Resonant Filter Morph & Sub-Bass Low-Pass Sweep Offline",
+    "subtitle": "Sweep warm sub-bass low-pass envelopes and evolving LFO resonant textures inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+    "sourceFormat": "Synth Basslines, Ambient Pads, Electronic Music Videos, Lo-Fi Beats, or Sound Design Stems (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Resonant LFO-Morphed & Low-Pass Envelope-Swept Stereo Audio With Soft Ceiling Protection (100% Offline)"
+  },
+  {
+    "path": "/guides/video-center-aspect-crop-vertical-square-portrait-offline-browser",
+    "routeType": "guides",
+    "slug": "video-center-aspect-crop-vertical-square-portrait-offline-browser",
+    "title": "Crop Video to 9:16 Vertical, 1:1 Square & 4:5 Portrait Offline | ClipSafe",
+    "description": "Crop widescreen 16:9 video to 9:16 TikTok/Reels vertical, 1:1 square, or 4:5 Instagram portrait with horizontal subject focus control locally in your browser—zero uploads.",
+    "h1": "Crop Video to 9:16 Vertical, 1:1 Square & 4:5 Portrait Offline",
+    "subtitle": "Reframe horizontal clips into crisp social aspect ratios in /app/smart-crop-ai with 4 deeply frozen studio presets and live focus-anchor telemetry—100% offline.",
+    "sourceFormat": "16:9 Widescreen Interviews, Gaming Clips, YouTube Videos, Podcasts, or Landscape Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Crisp Even-Dimension 9:16 Vertical, 1:1 Square, or 4:5 Portrait Social Video (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-auto-color-correct-histogram-vibrance-offline-browser",
+    "routeType": "guides",
+    "slug": "video-auto-color-correct-histogram-vibrance-offline-browser",
+    "title": "Auto Color Correct Flat Video & Restore Natural Vibrance Offline | ClipSafe",
+    "description": "Expand washed-out tonal range and restore natural color vibrance using FFmpeg histogram equalization and saturation recovery locally in your browser—100% offline, zero uploads.",
+    "h1": "Auto Color Correct Flat Video & Restore Natural Vibrance Offline",
+    "subtitle": "Rescue flat log, overcast, or low-contrast footage in /app/auto-color-correct-ai with 4 deeply frozen studio presets and live equalization telemetry—100% offline.",
+    "sourceFormat": "Flat Log Camera Footage, Overcast Outdoor Video, Washed-Out Phone Clips, or Hazy Drone Shots (MP4, MOV, WebM)",
+    "targetFormat": "Balanced High-Contrast Video With Restored Natural Vibrance & Even Dimensions (100% Offline, Zero Uploads)"
   }
 ]

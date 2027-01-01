@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-lfo-resonant-filter-morph-sub-bass-sweep-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-lfo-resonant-filter-morph-sub-bass-sweep-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open LFO Resonant Morph in Editor",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Launch Bass Boost Tool",
+  "title": "LFO Resonant Filter Morph & Sub-Bass Low-Pass Sweep Offline | ClipSafe",
+  "description": "Create hypnotic sinusoidal LFO resonant filter morphs and warm analog sub-bass low-pass envelope sweeps locally in your browser—100% offline, zero uploads.",
+  "h1": "LFO Resonant Filter Morph & Sub-Bass Low-Pass Sweep Offline",
+  "subtitle": "Sweep warm sub-bass low-pass envelopes and evolving LFO resonant textures inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your audio or video locally, open the Audio Mixer, and expand Auto-Wah & Envelope Filter. Select Warm Synth Low-Pass for smooth 220 Hz sub-bass envelope sweeps or Slow Ambient Sweep for sinusoidal LFO resonant morphing between low-pass and bandpass stages, fine-tune Base Cutoff, Resonance Q, and Mix, then export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Synth Basslines, Ambient Pads, Electronic Music Videos, Lo-Fi Beats, or Sound Design Stems (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Resonant LFO-Morphed & Low-Pass Envelope-Swept Stereo Audio With Soft Ceiling Protection (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Sinusoidal LFO LP/BP Morphing vs. Fixed-Band Filters",
+      "from": "Single-topology filters can sound thin or repetitive across long ambient pads and drone transitions",
+      "to": "LFO Resonant Morph smoothly crossfades low-pass warmth and bandpass focus in sync with deterministic sinusoidal modulation"
+    },
+    {
+      "aspect": "Sub-Bass Low-Pass Envelope Tracking vs. Muddy Bass Boosting",
+      "from": "Static bass boosts cloud low-mids across quiet sections and sustain tails",
+      "to": "Sub-Bass Low-Pass Env opens dynamically on bass transients (18 ms attack, 240 ms release) while keeping sustain tails warm and controlled"
+    },
+    {
+      "aspect": "Zero-Dependency On-Device DSP vs. Paid Cloud DAW Plugins",
+      "from": "Subscription fees, plugin activation dongles, or uploading stems to remote servers",
+      "to": "Deterministic Float32 stereo DSP and FFmpeg lowpass/bandpass + alimiter export running 100% offline in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Set Base Cutoff between 150–280 Hz in Sub-Bass Low-Pass Env mode so fundamental bass weight stays solid even when the envelope is closed.",
+    "Increase Release (240–400 ms) in Slow Ambient Sweep mode for smooth, cinematic filter decays across pads and atmospheric transitions.",
+    "Blend Mix around 60–80% on dense electronic mixes to retain transient clarity alongside resonant filter movement.",
+    "Want to reinforce low-end weight before or after filtering? Pair with ClipSafe's standalone Bass Boost tool (/app/bass-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Track in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your video or audio clip directly into the browser timeline—no upload required."
+    },
+    {
+      "name": "Expand Auto-Wah & Envelope Filter in Audio Mixer",
+      "text": "Open the Audio Mixer panel and locate the Auto-Wah & Envelope Filter section."
+    },
+    {
+      "name": "Select Warm Synth Low-Pass or Slow Ambient Sweep",
+      "text": "Click Warm Synth Low-Pass for sub-bass envelope sweeps or Slow Ambient Sweep for sinusoidal LFO resonant morphing."
+    },
+    {
+      "name": "Dial Cutoff, Resonance Q, Attack/Release & Export",
+      "text": "Fine-tune Base Cutoff (Hz), Resonance (Q), Sensitivity, and Mix (%), then export locally via deterministic FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Sub-Bass Low-Pass Env and LFO Resonant Morph?",
+      "answer": "Sub-Bass Low-Pass Env opens a warm low-pass filter strictly in response to input volume transients, whereas LFO Resonant Morph combines a deterministic sinusoidal LFO with envelope tracking to morph smoothly between low-pass and bandpass responses."
+    },
+    {
+      "question": "Does the LFO use random values or stay deterministic?",
+      "answer": "It is 100% deterministic with zero Math.random() calls—running the same input audio and settings always yields bit-identical output."
+    },
+    {
+      "question": "Can I use this on video soundtracks as well as standalone audio?",
+      "answer": "Yes. ClipSafe Studio Editor processes audio tracks inside MP4, MOV, and WebM videos as well as WAV and MP3 files completely offline."
+    },
+    {
+      "question": "Will high resonance distort my sub-bass?",
+      "answer": "No. The engine clamps cutoff safely below Nyquist and applies a Float32 soft-knee ceiling (<= 0.99) plus FFmpeg alimiter protection on export."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/audio-only-export",
+    "/app/auto-color-correct-ai"
+  ]
+}

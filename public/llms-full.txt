@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 720 static SEO/AEO routes (203 tools across 15 categories + 508 local workflow guides)
+Prerendered Coverage: 724 static SEO/AEO routes (203 tools across 15 categories + 512 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2166,6 +2166,22 @@ Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video
 ### Blur Faces, License Plates & Sensitive Regions in Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-region-privacy-blur-face-license-plate-mosaic-offline-browser
 Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, and select one of 4 deeply frozen studio presets—Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar—or dial exact Region X, Y, Width, Height (%), Censor Style (Smooth Gaussian Blur or Mosaic Pixelate), and Blur Intensity (4–35 px). Export redacted video locally via FFmpeg.wasm with zero uploads.
+
+### Stereo Auto-Wah & Envelope Filter Resonance Sweeper Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-auto-wah-envelope-filter-resonance-sweep-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Auto-Wah & Envelope Filter. Choose Classic Funk Envelope, Warm Synth Low-Pass, Talking Vocal Wah, or Slow Ambient Sweep, adjust Sensitivity (0–100%), Base Cutoff (100–2500 Hz), Resonance Q (0.7–12), Attack (1–100 ms), Release (20–500 ms), and Mix (0–100%), then export via deterministic FFmpeg bandpass/lowpass + alimiter filtergraphs—100% offline with zero uploads.
+
+### LFO Resonant Filter Morph & Sub-Bass Low-Pass Sweep Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-lfo-resonant-filter-morph-sub-bass-sweep-offline-browser
+Open ClipSafe's Studio Editor (/editor), load your audio or video locally, open the Audio Mixer, and expand Auto-Wah & Envelope Filter. Select Warm Synth Low-Pass for smooth 220 Hz sub-bass envelope sweeps or Slow Ambient Sweep for sinusoidal LFO resonant morphing between low-pass and bandpass stages, fine-tune Base Cutoff, Resonance Q, and Mix, then export locally via FFmpeg.wasm with zero uploads.
+
+### Crop Video to 9:16 Vertical, 1:1 Square & 4:5 Portrait Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-center-aspect-crop-vertical-square-portrait-offline-browser
+Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video locally in your browser, and pick one of 4 frozen studio presets: TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject. Adjust Subject Horizontal Focus (0–100%) and CRF quality, preview the live anchor telemetry readout, and export even-dimension H.264/WebM video locally via FFmpeg.wasm with zero uploads.
+
+### Auto Color Correct Flat Video & Restore Natural Vibrance Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-auto-color-correct-histogram-vibrance-offline-browser
+Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), load your video locally in your browser, and pick one of 4 frozen studio presets: Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. Fine-tune Correction Strength (0.05–0.90) and Natural Vibrance (0.70–1.60×), check the live equalization profile readout, and export locally via FFmpeg histeq + eq filters with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
