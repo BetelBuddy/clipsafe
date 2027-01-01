@@ -163,6 +163,23 @@ const AUTO_COLOR_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, s
   ['rescue', 'Strong Rescue'],
 ]);
 
+const FACE_TRACK_FRAMING_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Subtle Punch-In'],
+  ['medium', 'Medium Framing'],
+  ['closeup', 'Tight Close-Up'],
+]);
+
+const FACE_TRACK_ANCHOR_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['left', 'Left Third'],
+  ['center', 'Center Anchor'],
+  ['right', 'Right Third'],
+]);
+
+const UPSCALE_SCALE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['1.5', '1.5× Lanczos'],
+  ['2', '2× Lanczos'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -939,31 +956,37 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Punch-In (1.15×)', values: { zoom: 1.15, focusX: 50, focusY: 40, crf: 20 } },
-      { label: 'Talking Head Center (1.35×)', values: { zoom: 1.35, focusX: 50, focusY: 40, crf: 20 } },
-      { label: 'Close-Up Interview (1.65×)', values: { zoom: 1.65, focusX: 50, focusY: 35, crf: 19 } },
-      { label: 'Off-Center Left Subject (1.5×)', values: { zoom: 1.5, focusX: 35, focusY: 40, crf: 19 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Punch-In (1.15×)',
+        description: 'Gentle 1.15× Lanczos punch-in centered on upper-middle talking-head framing',
+        values: { zoom: 1.15, focusX: 50, focusY: 40, crf: 20 },
+      },
+      {
+        label: 'Talking Head Center (1.35×)',
+        description: 'Balanced 1.35× medium framing anchored on a centered speaker for tutorials and podcasts',
+        values: { zoom: 1.35, focusX: 50, focusY: 40, crf: 20 },
+      },
+      {
+        label: 'Close-Up Interview (1.65×)',
+        description: 'Tight 1.65× close-up punch-in at CRF 19 anchored slightly higher for dramatic interview emphasis',
+        values: { zoom: 1.65, focusX: 50, focusY: 35, crf: 19 },
+      },
+      {
+        label: 'Off-Center Left Subject (1.5×)',
+        description: '1.5× rule-of-thirds punch-in tracking a left-third interview subject with crisp Lanczos scaling',
+        values: { zoom: 1.5, focusX: 35, focusY: 40, crf: 19 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const zoom = clampNum(p.zoom, 1.35, 1.05, 2.2, 2);
       const focusX = Math.round(clampNum(p.focusX, 50, 15, 85, 0));
       const focusY = Math.round(clampNum(p.focusY, 40, 15, 85, 0));
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       const framingKey = zoom <= 1.2 ? 'subtle' : zoom >= 1.6 ? 'closeup' : 'medium';
-      const framingLabels = new Map<string, string>([
-        ['subtle', 'Subtle Punch-In'],
-        ['medium', 'Medium Framing'],
-        ['closeup', 'Tight Close-Up'],
-      ]);
-      const framingLabel = framingLabels.get(framingKey) ?? 'Medium Framing';
+      const framingLabel = FACE_TRACK_FRAMING_LABELS.get(framingKey) ?? 'Medium Framing';
       const anchorKey = focusX <= 40 ? 'left' : focusX >= 60 ? 'right' : 'center';
-      const anchorLabels = new Map<string, string>([
-        ['left', 'Left Third'],
-        ['center', 'Center Anchor'],
-        ['right', 'Right Third'],
-      ]);
-      const anchorLabel = anchorLabels.get(anchorKey) ?? 'Center Anchor';
+      const anchorLabel = FACE_TRACK_ANCHOR_LABELS.get(anchorKey) ?? 'Center Anchor';
       return `Dynamic Subject Zoom · ${zoom.toFixed(2)}× (${framingLabel}) · Anchor ${focusX}%, ${focusY}% (${anchorLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1118,19 +1141,31 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle 1.5× Clean', values: { scale: '1.5', sharpen: 0.6, denoise: 1.5, crf: 20 } },
-      { label: 'Balanced 2× HD', values: { scale: '2', sharpen: 0.9, denoise: 2.5, crf: 20 } },
-      { label: 'Crisp 2× Detail', values: { scale: '2', sharpen: 1.5, denoise: 2.0, crf: 18 } },
-      { label: 'Rescue Noisy 2×', values: { scale: '2', sharpen: 1.1, denoise: 5.5, crf: 19 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle 1.5× Clean',
+        description: 'Gentle 1.5× Lanczos upscale with light hqdn3d cleanup and subtle 0.6 unsharp edge recovery',
+        values: { scale: '1.5', sharpen: 0.6, denoise: 1.5, crf: 20 },
+      },
+      {
+        label: 'Balanced 2× HD',
+        description: 'All-purpose 2× Lanczos HD upscale balancing 2.5 pre-denoise and 0.9 detail sharpening',
+        values: { scale: '2', sharpen: 0.9, denoise: 2.5, crf: 20 },
+      },
+      {
+        label: 'Crisp 2× Detail',
+        description: 'High-clarity 2× Lanczos upscale with 1.5 unsharp edge recovery at CRF 18 for archival or screen clips',
+        values: { scale: '2', sharpen: 1.5, denoise: 2.0, crf: 18 },
+      },
+      {
+        label: 'Rescue Noisy 2×',
+        description: 'Strong 5.5 hqdn3d pre-denoise paired with 2× Lanczos upscale and 1.1 detail recovery for low-light footage',
+        values: { scale: '2', sharpen: 1.1, denoise: 5.5, crf: 19 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const scale = sanitizeOption(p.scale, ['1.5', '2'] as const, '2');
-      const scaleLabels = new Map<string, string>([
-        ['1.5', '1.5× Lanczos'],
-        ['2', '2× Lanczos'],
-      ]);
-      const scaleLabel = scaleLabels.get(scale) ?? '2× Lanczos';
+      const scaleLabel = UPSCALE_SCALE_LABELS.get(scale) ?? '2× Lanczos';
       const sharpen = clampNum(p.sharpen, 0.9, 0, 2.2, 1);
       const denoise = clampNum(p.denoise, 2.5, 0, 8, 1);
       const crf = clampNum(p.crf, 20, 14, 35, 0);

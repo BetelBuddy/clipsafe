@@ -361,6 +361,17 @@ import {
   type VideoTemporalTrailEchoMode,
   type VideoTemporalTrailEchoPresetId,
 } from '@/lib/videoTemporalTrailEchoEngine';
+import {
+  VIDEO_HUE_LUMA_CURVES_PRESETS,
+  createBypassVideoHueLumaCurvesConfig,
+  getVideoHueLumaCurvesModeLabel,
+  getVideoHueLumaCurvesPresetById,
+  normalizeVideoHueLumaCurvesConfig,
+  summarizeVideoHueLumaCurvesConfig,
+  type VideoHueLumaCurvesConfig,
+  type VideoHueLumaCurvesMode,
+  type VideoHueLumaCurvesPresetId,
+} from '@/lib/videoHueLumaCurvesEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -498,6 +509,8 @@ export interface VideoScopesPanelProps {
     config: VideoTemporalTrailEchoConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Hue-vs-Sat, Hue-vs-Luma & Luma-vs-Sat Secondary Color Curves settings change. */
+  onVideoHueLumaCurvesChange?: (config: VideoHueLumaCurvesConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -627,6 +640,7 @@ export function VideoScopesPanel({
   onVideoSplitToneBleachChange,
   onVideoCubeLutTransformChange,
   onVideoTemporalTrailEchoChange,
+  onVideoHueLumaCurvesChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -825,6 +839,11 @@ export function VideoScopesPanel({
     useState<VideoTemporalTrailEchoPresetId | null>(null);
   const [videoTemporalTrailEchoConfig, setVideoTemporalTrailEchoConfig] =
     useState<VideoTemporalTrailEchoConfig>(() => createBypassVideoTemporalTrailEchoConfig());
+  const [videoHueLumaCurvesExpanded, setVideoHueLumaCurvesExpanded] = useState(true);
+  const [activeVideoHueLumaCurvesPresetId, setActiveVideoHueLumaCurvesPresetId] =
+    useState<VideoHueLumaCurvesPresetId | null>(null);
+  const [videoHueLumaCurvesConfig, setVideoHueLumaCurvesConfig] =
+    useState<VideoHueLumaCurvesConfig>(() => createBypassVideoHueLumaCurvesConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1004,6 +1023,10 @@ export function VideoScopesPanel({
   const videoTemporalTrailEchoSummary = useMemo(
     () => summarizeVideoTemporalTrailEchoConfig(videoTemporalTrailEchoConfig),
     [videoTemporalTrailEchoConfig],
+  );
+  const videoHueLumaCurvesSummary = useMemo(
+    () => summarizeVideoHueLumaCurvesConfig(videoHueLumaCurvesConfig),
+    [videoHueLumaCurvesConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1783,6 +1806,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoTemporalTrailEcho = () => {
     commitVideoTemporalTrailEchoConfig(createBypassVideoTemporalTrailEchoConfig(), null);
+  };
+
+  const commitVideoHueLumaCurvesConfig = (
+    nextConfig: Partial<VideoHueLumaCurvesConfig>,
+    presetId: VideoHueLumaCurvesPresetId | null,
+  ) => {
+    const normalized = normalizeVideoHueLumaCurvesConfig(nextConfig);
+    setVideoHueLumaCurvesConfig(normalized);
+    setActiveVideoHueLumaCurvesPresetId(presetId);
+    onVideoHueLumaCurvesChange?.(normalized, summarizeVideoHueLumaCurvesConfig(normalized));
+  };
+
+  const handleSelectVideoHueLumaCurvesPreset = (presetId: VideoHueLumaCurvesPresetId) => {
+    const preset = getVideoHueLumaCurvesPresetById(presetId);
+    if (!preset) return;
+    commitVideoHueLumaCurvesConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoHueLumaCurves = () => {
+    commitVideoHueLumaCurvesConfig(createBypassVideoHueLumaCurvesConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -9814,6 +9857,350 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoTemporalTrailEchoSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-hue-luma-curves-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-hue-luma-curves-toggle"
+              aria-expanded={videoHueLumaCurvesExpanded}
+              onClick={() => setVideoHueLumaCurvesExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoHueLumaCurvesExpanded ? '▾' : '▸'} Hue &amp; Luma Secondary Curves
+            </Button>
+            <Badge
+              variant={
+                videoHueLumaCurvesConfig.enabled && videoHueLumaCurvesConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoHueLumaCurvesConfig.enabled && videoHueLumaCurvesConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-hue-luma-curves-reset"
+            onClick={handleResetVideoHueLumaCurves}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoHueLumaCurvesExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Hue and Luma Secondary Curves presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_HUE_LUMA_CURVES_PRESETS.map((preset) => {
+                const active = activeVideoHueLumaCurvesPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-hue-luma-curves-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoHueLumaCurvesPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Secondary Color Curves mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'hue-vs-sat',
+                  'hue-vs-luma',
+                  'luma-vs-sat',
+                  'full-secondary-curves',
+                ] as ReadonlyArray<VideoHueLumaCurvesMode>
+              ).map((modeId) => {
+                const active = videoHueLumaCurvesConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-hue-luma-curves-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoHueLumaCurvesConfig(
+                        {
+                          ...videoHueLumaCurvesConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoHueLumaCurvesModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Target Hue (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoHueLumaCurvesConfig.targetHueDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Target Hue Angle (0 to 360 degrees)"
+                  data-testid="video-hue-luma-curves-hue-slider"
+                  min={0}
+                  max={360}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.targetHueDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        targetHueDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Hue Bandwidth (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    ±{Math.round(videoHueLumaCurvesConfig.hueBandwidthDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Hue Bandwidth (10 to 120 degrees)"
+                  data-testid="video-hue-luma-curves-bandwidth-slider"
+                  min={10}
+                  max={120}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.hueBandwidthDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        hueBandwidthDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Hue-vs-Sat Boost (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoHueLumaCurvesConfig.satBoostPct >= 0 ? '+' : ''}
+                    {Math.round(videoHueLumaCurvesConfig.satBoostPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Hue-vs-Sat Boost (-100 to +100%)"
+                  data-testid="video-hue-luma-curves-sat-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.satBoostPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        satBoostPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Hue-vs-Luma Shift (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoHueLumaCurvesConfig.lumaShiftPct >= 0 ? '+' : ''}
+                    {Math.round(videoHueLumaCurvesConfig.lumaShiftPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Hue-vs-Luma Shift (-50 to +50%)"
+                  data-testid="video-hue-luma-curves-luma-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.lumaShiftPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        lumaShiftPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Desat (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoHueLumaCurvesConfig.shadowDesatPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Luma-vs-Sat Shadow Desaturation (0 to 100%)"
+                  data-testid="video-hue-luma-curves-shadow-desat-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.shadowDesatPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        shadowDesatPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Desat (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoHueLumaCurvesConfig.highlightDesatPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Luma-vs-Sat Highlight Desaturation (0 to 100%)"
+                  data-testid="video-hue-luma-curves-highlight-desat-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.highlightDesatPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoHueLumaCurvesConfig.mix),
+                        highlightDesatPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoHueLumaCurvesConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Secondary Color Curves Mix (%)"
+                  data-testid="video-hue-luma-curves-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoHueLumaCurvesConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoHueLumaCurvesConfig(
+                      {
+                        ...videoHueLumaCurvesConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-hue-luma-curves-status"
+              className="text-3xs font-mono"
+            >
+              {videoHueLumaCurvesSummary}
             </Text>
           </VStack>
         )}

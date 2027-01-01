@@ -5630,5 +5630,49 @@
     "subtitle": "Rescue flat log, overcast, or low-contrast footage in /app/auto-color-correct-ai with 4 deeply frozen studio presets and live equalization telemetry—100% offline.",
     "sourceFormat": "Flat Log Camera Footage, Overcast Outdoor Video, Washed-Out Phone Clips, or Hazy Drone Shots (MP4, MOV, WebM)",
     "targetFormat": "Balanced High-Contrast Video With Restored Natural Vibrance & Even Dimensions (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-hue-vs-sat-hue-vs-luma-secondary-color-curves-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hue-vs-sat-hue-vs-luma-secondary-color-curves-offline-browser",
+    "title": "Video Hue-vs-Sat & Hue-vs-Luma Secondary Color Curves Offline | ClipSafe",
+    "description": "Isolate and grade specific color ranges—deepen sky blues, pop lush foliage, or refine skin tones—using circular-hue secondary color curves locally in your browser with zero uploads.",
+    "h1": "Video Hue-vs-Sat & Hue-vs-Luma Secondary Color Curves Offline",
+    "subtitle": "Shape targeted Hue-vs-Sat and Hue-vs-Luma secondary color curves inside ClipSafe's Studio Editor (/editor) with smooth cosine hue rolloff and deterministic FFmpeg export—100% offline.",
+    "sourceFormat": "Outdoor Travel Footage, Landscape Drone Clips, Interview Portraits, or Commercial Product Video (MP4, MOV, WebM)",
+    "targetFormat": "Targeted Secondary-Graded Video With Deepened Skies, Vivid Foliage, or Refined Skin Luminance (100% Offline)"
+  },
+  {
+    "path": "/guides/video-luma-vs-sat-shadow-highlight-desaturation-rolloff-offline-browser",
+    "routeType": "guides",
+    "slug": "video-luma-vs-sat-shadow-highlight-desaturation-rolloff-offline-browser",
+    "title": "Video Luma-vs-Sat Shadow & Highlight Desaturation Rolloff Offline | ClipSafe",
+    "description": "Clean muddy shadow color cast and achieve filmic neutral highlights using Rec.709 Luma-vs-Sat desaturation rolloff curves locally in your browser—100% offline, zero uploads.",
+    "h1": "Video Luma-vs-Sat Shadow & Highlight Desaturation Rolloff Offline",
+    "subtitle": "Pull unwanted chroma noise out of deep shadows and specular highlights with smooth Rec.709 Hermite Luma-vs-Sat curves inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Low-Light Night Video, Log/LUT-Graded Footage, High-ISO Shadow Clips, or Mixed-Lighting Interviews (MP4, MOV, WebM)",
+    "targetFormat": "Cinema-Balanced Video With Clean Neutral Blacks, Filmic Highlight Rolloff & Intact Midtone Color (100% Offline)"
+  },
+  {
+    "path": "/guides/video-dynamic-subject-zoom-anchor-punch-in-lanczos-offline-browser",
+    "routeType": "guides",
+    "slug": "video-dynamic-subject-zoom-anchor-punch-in-lanczos-offline-browser",
+    "title": "Dynamic Subject Zoom & Anchor Punch-In Crop (Lanczos) Offline | ClipSafe",
+    "description": "Punch in cleanly on talking-head speakers, off-center interview subjects, or product details using configurable X/Y anchor coordinates and Lanczos scaling—100% offline in your browser.",
+    "h1": "Dynamic Subject Zoom & Anchor Punch-In Crop (Lanczos) Offline",
+    "subtitle": "Reframe static shots with crisp 1.05×–2.2× Lanczos punch-in zoom, X/Y anchor focus, and 4 deeply frozen studio presets in /app/face-track-zoom—zero uploads.",
+    "sourceFormat": "Talking-Head Tutorials, Wide Interview Shots, Podcast Video Clips, Product Demos, or Screen Recordings (MP4, MOV, WebM)",
+    "targetFormat": "Crisp Lanczos Punch-In Framed Video Anchored on Your Subject With Even Pixel Dimensions (100% Offline)"
+  },
+  {
+    "path": "/guides/video-sharpened-lanczos-upscale-hqdn3d-detail-recovery-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sharpened-lanczos-upscale-hqdn3d-detail-recovery-offline-browser",
+    "title": "Sharpened Lanczos Video Upscale With hqdn3d Denoise Offline | ClipSafe",
+    "description": "Upscale low-resolution 480p, 720p, or archival clips 1.5×–2× using pre-upscale hqdn3d temporal-spatial denoising, Lanczos interpolation, and unsharp detail recovery—100% offline.",
+    "h1": "Sharpened Lanczos Video Upscale With hqdn3d Denoise Offline",
+    "subtitle": "Enhance soft or noisy low-res video in /app/upscale-ai with 4 deeply frozen studio presets, live scale/denoise telemetry, and local FFmpeg.wasm rendering—zero uploads.",
+    "sourceFormat": "480p/720p Archival Video, Webcam Recordings, Compressed Social Downloads, or Low-Light Phone Clips (MP4, MOV, WebM)",
+    "targetFormat": "Crisp 1.5× or 2× Lanczos-Upscaled HD Video With Cleaned Noise & Recovered Edge Detail (100% Offline)"
   }
 ]

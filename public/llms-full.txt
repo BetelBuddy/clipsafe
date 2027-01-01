@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 724 static SEO/AEO routes (203 tools across 15 categories + 512 local workflow guides)
+Prerendered Coverage: 728 static SEO/AEO routes (203 tools across 15 categories + 516 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2182,6 +2182,22 @@ Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video lo
 ### Auto Color Correct Flat Video & Restore Natural Vibrance Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-auto-color-correct-histogram-vibrance-offline-browser
 Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), load your video locally in your browser, and pick one of 4 frozen studio presets: Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. Fine-tune Correction Strength (0.05–0.90) and Natural Vibrance (0.70–1.60×), check the live equalization profile readout, and export locally via FFmpeg histeq + eq filters with zero uploads.
+
+### Video Hue-vs-Sat & Hue-vs-Luma Secondary Color Curves Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-hue-vs-sat-hue-vs-luma-secondary-color-curves-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Hue & Luma Secondary Curves panel inside Broadcast Video Scopes, and pick a studio preset like Rich Sky Deep Blues or Vivid Foliage Pop—or dial Target Hue (0–360°), Hue Bandwidth (10–120°), Hue-vs-Sat Boost (-100 to +100%), and Hue-vs-Luma Shift (-50 to +50%) manually. ClipSafe grades RGBA pixels locally with smooth circular-hue cosine weighting, verbatim alpha preservation, and exact bit-identical Bypass—zero uploads.
+
+### Video Luma-vs-Sat Shadow & Highlight Desaturation Rolloff Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-luma-vs-sat-shadow-highlight-desaturation-rolloff-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Hue & Luma Secondary Curves panel in Broadcast Video Scopes, and click Filmic Rolloff Neutrals or Clean Skin & Desat Shadows—or switch to Luma vs Sat mode and adjust Shadow Desat (0–100%), Highlight Desat (0–100%), and Mix (0–100%). ClipSafe applies smooth Rec.709 Hermite luminance rolloff locally in your browser so deep blacks and specular whites stay crisp and color-cast free with zero uploads.
+
+### Dynamic Subject Zoom & Anchor Punch-In Crop (Lanczos) Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-dynamic-subject-zoom-anchor-punch-in-lanczos-offline-browser
+Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop your MP4, MOV, or WebM clip, and pick one of 4 deeply frozen studio presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—or customize Zoom Level and X/Y Focus anchors while monitoring the live framing readout. FFmpeg.wasm runs high-precision Lanczos rescaling and even-dimension cropping 100% locally in your browser with zero uploads.
+
+### Sharpened Lanczos Video Upscale With hqdn3d Denoise Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-sharpened-lanczos-upscale-hqdn3d-detail-recovery-offline-browser
+Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or WebM clip, and select one of 4 deeply frozen studio presets—Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2×—while checking the live scale, detail recovery, denoise, and CRF quality readout. ClipSafe runs hqdn3d pre-upscale denoising, Lanczos scaling, and unsharp edge recovery 100% locally in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
