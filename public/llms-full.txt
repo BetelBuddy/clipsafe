@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 756 static SEO/AEO routes (203 tools across 15 categories + 544 local workflow guides)
+Prerendered Coverage: 760 static SEO/AEO routes (203 tools across 15 categories + 548 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2310,6 +2310,22 @@ Open ClipSafe's Oil Paint tool (/app/oil-paint), drop your MP4, MOV, or WebM vid
 ### Video Pencil Sketch, Graphite & Charcoal Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-pencil-sketch-graphite-charcoal-presets-offline-browser
 Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), load your video locally, and choose Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—or tune Line Detail (0.02–0.25) and Pencil Darkness (0.8–2.2×). ClipSafe converts frames into crisp inverted edge-detected monochrome pencil drawings locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Video Film Gate Weave & Super 8 / 16mm Frame Jitter Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-film-gate-weave-super8-16mm-jitter-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Video Scopes & Color Lab panel, and select a Film Gate Weave & Projector Flicker preset—Super 8 Home Projector, 16mm Indie Cinema, 35mm Studio Gate, or Damaged Archival Reel—or dial Weave Amplitude (0–16 px), Rotation Jitter (0–2°), Edge Overscan (0–10%), and Mix (0–100%). All sub-pixel bilinear resampling runs deterministically in your browser with zero uploads.
+
+### Organic 35mm Projector Flicker & Archival Reel Motion Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-projector-flicker-35mm-archival-reel-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Video Scopes & Color Lab panel, and enable Film Gate Weave & Projector Flicker. Pick 35mm Studio Gate for subtle 5% theatrical shutter breathe or Damaged Archival Reel for pronounced 28% projector flicker and worn-sprocket jitter, then fine-tune Flicker Depth (0–40%), Frame Seed, and Mix (0–100%) locally in your browser with zero uploads.
+
+### Video Fade In / Out Black & White Presets With Audio Sync Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-fade-in-out-black-white-audio-sync-presets-offline-browser
+Open ClipSafe's Fade In / Out tool (/app/fade), drop your MP4, MOV, or WebM video, and click one of 4 studio presets—Quick Black (0.5s), Cinema Black (1.5s), White Flash (1.0s), or Fade Out Only (2.0s)—or customize Fade Direction, Fade Duration (0.2–8.0s), Fade Color, and Sync Audio Fade. ClipSafe renders frame-accurate FFmpeg fade and afade ramps locally in your browser with zero uploads.
+
+### Social Video Thumbnail Generator (YouTube HD, 1080p PNG, 9:16) Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-social-thumbnail-generator-hd-4k-png-presets-offline-browser
+Open ClipSafe's Social Thumbnail Generator (/app/thumbnail-generator), drop your MP4, MOV, or WebM video, enter your exact Capture Timestamp, and click one of 4 studio presets—YouTube HD (16:9), Full HD 1080p PNG, Reels / Shorts (9:16), or Square Post (1:1). Toggle Boost Thumbnail Pop for crisp contrast, saturation, and unsharp clarity, and download your JPG or PNG locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

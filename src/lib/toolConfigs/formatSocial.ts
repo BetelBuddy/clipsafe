@@ -114,6 +114,19 @@ const APNG_MOTION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['compact', 'Compact Loop'],
 ]);
 
+const THUMBNAIL_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1280x720', '1280×720 HD'],
+  ['1920x1080', '1920×1080 Full HD'],
+  ['1080x1080', '1080×1080 Square'],
+  ['1080x1920', '1080×1920 Vertical'],
+  ['original', 'Original Resolution'],
+]);
+
+const THUMBNAIL_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['jpg', 'JPEG'],
+  ['png', 'Lossless PNG'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -574,12 +587,32 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'enhance', label: 'Boost Thumbnail Pop', type: 'toggle', defaultValue: true },
     ],
-    presets: [
-      { label: 'YouTube HD (16:9)', values: { resolution: '1280x720', format: 'jpg', enhance: true } },
-      { label: 'Full HD 1080p PNG', values: { resolution: '1920x1080', format: 'png', enhance: true } },
-      { label: 'Reels / Shorts (9:16)', values: { resolution: '1080x1920', format: 'jpg', enhance: true } },
-      { label: 'Square Post (1:1)', values: { resolution: '1080x1080', format: 'jpg', enhance: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube HD (16:9)',
+        description:
+          'Standard 1280×720 widescreen JPEG thumbnail under 2 MB with crisp contrast and saturation pop enhancement.',
+        values: { resolution: '1280x720', format: 'jpg', enhance: true },
+      },
+      {
+        label: 'Full HD 1080p PNG',
+        description:
+          'Lossless 1920×1080 Full HD PNG still frame with subtle sharpening for cover art, design comps, and press kits.',
+        values: { resolution: '1920x1080', format: 'png', enhance: true },
+      },
+      {
+        label: 'Reels / Shorts (9:16)',
+        description:
+          'Center-cropped 1080×1920 vertical JPEG cover frame with vibrant pop enhancement for Reels, Shorts, and TikTok.',
+        values: { resolution: '1080x1920', format: 'jpg', enhance: true },
+      },
+      {
+        label: 'Square Post (1:1)',
+        description:
+          'Clean 1080×1080 square JPEG frame with natural unboosted color for feeds, podcasts, and community posts.',
+        values: { resolution: '1080x1080', format: 'jpg', enhance: false },
+      },
+    ]),
     getLiveStatus: (p) => {
       const res = sanitizeOption(
         p.resolution,
@@ -588,19 +621,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       );
       const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
       const t = clampNum(p.time, 1, 0, 3600, 1);
-      const resLabels = new Map<string, string>([
-        ['1280x720', '1280×720 HD'],
-        ['1920x1080', '1920×1080 Full HD'],
-        ['1080x1080', '1080×1080 Square'],
-        ['1080x1920', '1080×1920 Vertical'],
-        ['original', 'Original Resolution'],
-      ]);
-      const fmtLabels = new Map<string, string>([
-        ['jpg', 'JPEG'],
-        ['png', 'Lossless PNG'],
-      ]);
-      const resLabel = resLabels.get(res) ?? '1280×720 HD';
-      const fmtLabel = fmtLabels.get(ext) ?? 'JPEG';
+      const resLabel = THUMBNAIL_RESOLUTION_LABELS.get(res) ?? '1280×720 HD';
+      const fmtLabel = THUMBNAIL_FORMAT_LABELS.get(ext) ?? 'JPEG';
       const popLabel = p.enhance ? 'Pop Enhance On' : 'Natural Frame';
       return `Social Thumbnail · ${resLabel} · ${fmtLabel} @ ${t.toFixed(1)}s · ${popLabel}`;
     },

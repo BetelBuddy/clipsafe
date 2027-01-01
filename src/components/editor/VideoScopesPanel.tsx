@@ -405,6 +405,17 @@ import {
   type VideoOpticalVignetteSpotlightMode,
   type VideoOpticalVignetteSpotlightPresetId,
 } from '@/lib/videoOpticalVignetteSpotlightEngine';
+import {
+  VIDEO_FILM_GATE_WEAVE_FLICKER_PRESETS,
+  createBypassVideoFilmGateWeaveFlickerConfig,
+  getVideoFilmGateWeaveFlickerModeLabel,
+  getVideoFilmGateWeaveFlickerPresetById,
+  sanitizeVideoFilmGateWeaveFlickerConfig,
+  summarizeVideoFilmGateWeaveFlickerConfig,
+  type VideoFilmGateWeaveFlickerConfig,
+  type VideoFilmGateWeaveFlickerMode,
+  type VideoFilmGateWeaveFlickerPresetId,
+} from '@/lib/videoFilmGateWeaveFlickerEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -556,6 +567,11 @@ export interface VideoScopesPanelProps {
     config: VideoOpticalVignetteSpotlightConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Film Gate Weave, Frame Jitter & Organic Projector Flicker settings change. */
+  onVideoFilmGateWeaveFlickerChange?: (
+    config: VideoFilmGateWeaveFlickerConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -689,6 +705,7 @@ export function VideoScopesPanel({
   onVideoColorSpiderWarpChange,
   onVideoPrismDispersionFlareChange,
   onVideoOpticalVignetteSpotlightChange,
+  onVideoFilmGateWeaveFlickerChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -912,6 +929,16 @@ export function VideoScopesPanel({
     useState<VideoOpticalVignetteSpotlightConfig>(() =>
       createBypassVideoOpticalVignetteSpotlightConfig(),
     );
+  const [videoFilmGateWeaveFlickerExpanded, setVideoFilmGateWeaveFlickerExpanded] =
+    useState(true);
+  const [
+    activeVideoFilmGateWeaveFlickerPresetId,
+    setActiveVideoFilmGateWeaveFlickerPresetId,
+  ] = useState<VideoFilmGateWeaveFlickerPresetId | null>(null);
+  const [videoFilmGateWeaveFlickerConfig, setVideoFilmGateWeaveFlickerConfig] =
+    useState<VideoFilmGateWeaveFlickerConfig>(() =>
+      createBypassVideoFilmGateWeaveFlickerConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1107,6 +1134,10 @@ export function VideoScopesPanel({
   const videoOpticalVignetteSpotlightSummary = useMemo(
     () => summarizeVideoOpticalVignetteSpotlightConfig(videoOpticalVignetteSpotlightConfig),
     [videoOpticalVignetteSpotlightConfig],
+  );
+  const videoFilmGateWeaveFlickerSummary = useMemo(
+    () => summarizeVideoFilmGateWeaveFlickerConfig(videoFilmGateWeaveFlickerConfig),
+    [videoFilmGateWeaveFlickerConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1979,6 +2010,31 @@ export function VideoScopesPanel({
       createBypassVideoOpticalVignetteSpotlightConfig(),
       null,
     );
+  };
+
+  const commitVideoFilmGateWeaveFlickerConfig = (
+    nextConfig: Partial<VideoFilmGateWeaveFlickerConfig>,
+    presetId: VideoFilmGateWeaveFlickerPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoFilmGateWeaveFlickerConfig(nextConfig);
+    setVideoFilmGateWeaveFlickerConfig(sanitized);
+    setActiveVideoFilmGateWeaveFlickerPresetId(presetId);
+    onVideoFilmGateWeaveFlickerChange?.(
+      sanitized,
+      summarizeVideoFilmGateWeaveFlickerConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoFilmGateWeaveFlickerPreset = (
+    presetId: VideoFilmGateWeaveFlickerPresetId,
+  ) => {
+    const preset = getVideoFilmGateWeaveFlickerPresetById(presetId);
+    if (!preset) return;
+    commitVideoFilmGateWeaveFlickerConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoFilmGateWeaveFlicker = () => {
+    commitVideoFilmGateWeaveFlickerConfig(createBypassVideoFilmGateWeaveFlickerConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -11418,6 +11474,318 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoOpticalVignetteSpotlightSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-film-gate-weave-flicker-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-film-gate-weave-flicker-toggle"
+              aria-expanded={videoFilmGateWeaveFlickerExpanded}
+              onClick={() => setVideoFilmGateWeaveFlickerExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoFilmGateWeaveFlickerExpanded ? '▾' : '▸'} Film Gate Weave &amp; Projector
+              Flicker
+            </Button>
+            <Badge
+              variant={
+                videoFilmGateWeaveFlickerConfig.enabled && videoFilmGateWeaveFlickerConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoFilmGateWeaveFlickerConfig.enabled && videoFilmGateWeaveFlickerConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-film-gate-weave-flicker-reset"
+            onClick={handleResetVideoFilmGateWeaveFlicker}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoFilmGateWeaveFlickerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Film Gate Weave & Projector Flicker presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_FILM_GATE_WEAVE_FLICKER_PRESETS.map((preset) => {
+                const active = activeVideoFilmGateWeaveFlickerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-film-gate-weave-flicker-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoFilmGateWeaveFlickerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Film Gate Weave & Projector Flicker mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'super8-gate-weave',
+                  '16mm-projector-flicker',
+                  '35mm-subtle-breathe',
+                  'archival-reel-jitter',
+                ] as ReadonlyArray<VideoFilmGateWeaveFlickerMode>
+              ).map((modeId) => {
+                const active = videoFilmGateWeaveFlickerConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-film-gate-weave-flicker-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoFilmGateWeaveFlickerConfig(
+                        {
+                          ...videoFilmGateWeaveFlickerConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoFilmGateWeaveFlickerModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Weave Amplitude (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoFilmGateWeaveFlickerConfig.weaveAmplitudePx.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Gate Weave Amplitude (0 to 16 px)"
+                  data-testid="video-film-gate-weave-flicker-weave-slider"
+                  min={0}
+                  max={16}
+                  step={0.1}
+                  value={[videoFilmGateWeaveFlickerConfig.weaveAmplitudePx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoFilmGateWeaveFlickerConfig.mix),
+                        weaveAmplitudePx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Rotation Jitter (deg)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    ±{videoFilmGateWeaveFlickerConfig.rotationJitterDeg.toFixed(2)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Gate Rotation Jitter (0 to 2 deg)"
+                  data-testid="video-film-gate-weave-flicker-rotation-slider"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  value={[videoFilmGateWeaveFlickerConfig.rotationJitterDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoFilmGateWeaveFlickerConfig.mix),
+                        rotationJitterDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Flicker Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoFilmGateWeaveFlickerConfig.flickerDepth)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Projector Flicker Depth (0 to 40%)"
+                  data-testid="video-film-gate-weave-flicker-depth-slider"
+                  min={0}
+                  max={40}
+                  step={1}
+                  value={[videoFilmGateWeaveFlickerConfig.flickerDepth]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoFilmGateWeaveFlickerConfig.mix),
+                        flickerDepth: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Edge Overscan (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoFilmGateWeaveFlickerConfig.edgeOverscan.toFixed(1)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Gate Edge Overscan (0 to 10%)"
+                  data-testid="video-film-gate-weave-flicker-overscan-slider"
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  value={[videoFilmGateWeaveFlickerConfig.edgeOverscan]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoFilmGateWeaveFlickerConfig.mix),
+                        edgeOverscan: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Frame Seed (#)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    #{videoFilmGateWeaveFlickerConfig.frameIndex}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Deterministic Frame Index Seed (0 to 240)"
+                  data-testid="video-film-gate-weave-flicker-frame-slider"
+                  min={0}
+                  max={240}
+                  step={1}
+                  value={[Math.min(240, videoFilmGateWeaveFlickerConfig.frameIndex)]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoFilmGateWeaveFlickerConfig.mix),
+                        frameIndex: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoFilmGateWeaveFlickerConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Gate Weave & Projector Flicker Mix (%)"
+                  data-testid="video-film-gate-weave-flicker-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoFilmGateWeaveFlickerConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoFilmGateWeaveFlickerConfig(
+                      {
+                        ...videoFilmGateWeaveFlickerConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-film-gate-weave-flicker-status"
+              className="text-3xs font-mono"
+            >
+              {videoFilmGateWeaveFlickerSummary}
             </Text>
           </VStack>
         )}

@@ -158,6 +158,19 @@ const PENCIL_SKETCH_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['balanced', 'Balanced Sketch'],
 ]);
 
+const FADE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['in', 'Fade In Only'],
+  ['out', 'Fade Out Only'],
+  ['both', 'Fade In & Out'],
+]);
+
+const FADE_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#000000', 'Black'],
+  ['black', 'Black'],
+  ['#ffffff', 'White'],
+  ['white', 'White'],
+]);
+
 const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['forward', 'Darken Edges'],
   ['backward', 'Brighten Edges'],
@@ -497,28 +510,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick Black (0.5s)', values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true } },
-      { label: 'Cinema Black (1.5s)', values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true } },
-      { label: 'White Flash (1.0s)', values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true } },
-      { label: 'Fade Out Only (2.0s)', values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Black (0.5s)',
+        description:
+          'Snappy 0.5s black fade-in and fade-out with synchronized audio ramps for brisk social edits and B-roll cuts.',
+        values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Cinema Black (1.5s)',
+        description:
+          'Theatrical 1.5s black opening and closing envelope with matched audio fade-in/out for smooth scene transitions.',
+        values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'White Flash (1.0s)',
+        description:
+          'Dreamy 1.0s dip-to-white bookend transition with synced audio ramps for flashbacks, promos, and travel reels.',
+        values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true },
+      },
+      {
+        label: 'Fade Out Only (2.0s)',
+        description:
+          'Gradual 2.0s end-of-clip fade to black with gentle audio tail-out while keeping the opening frame untouched.',
+        values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
       const d = clampNum(p.duration, 1.5, 0.2, 8, 1);
       const rawColor = String(p.color ?? '#000000').trim().toLowerCase();
-      const colorLabel =
-        rawColor === '#000000' || rawColor === 'black'
-          ? 'Black'
-          : rawColor === '#ffffff' || rawColor === 'white'
-            ? 'White'
-            : sanitizeColor(rawColor, 'black');
-      const modeLabel =
-        type === 'in'
-          ? 'Fade In Only'
-          : type === 'out'
-            ? 'Fade Out Only'
-            : 'Fade In & Out';
+      const colorLabel = FADE_COLOR_LABELS.get(rawColor) ?? sanitizeColor(rawColor, 'black');
+      const modeLabel = FADE_MODE_LABELS.get(type) ?? 'Fade In & Out';
       const audioLabel = p.fadeAudio ? 'Audio Synced' : 'Video Only';
       const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
       return `${modeLabel} · ${d.toFixed(1)}s · Color: ${colorLabel} · ${audioLabel}${durationNote}`;

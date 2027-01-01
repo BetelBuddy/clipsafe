@@ -5982,5 +5982,49 @@
     "subtitle": "Apply 4 studio Pencil Sketch presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) with live darkness telemetry—100% offline.",
     "sourceFormat": "Music Videos, Storyboards, Architectural Walkthroughs, or Social Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Hand-Drawn Graphite, Classic Sketch, or Bold Charcoal Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-gate-weave-super8-16mm-jitter-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-gate-weave-super8-16mm-jitter-offline-browser",
+    "title": "Video Film Gate Weave & Super 8 / 16mm Frame Jitter Offline | ClipSafe",
+    "description": "Add authentic Super 8, 16mm, and 35mm optical film gate weave, sub-pixel sprocket jitter, and edge-clamped overscan locally in your browser with zero uploads.",
+    "h1": "Video Film Gate Weave & Super 8 / 16mm Frame Jitter Offline",
+    "subtitle": "Simulate organic Super 8, 16mm, and 35mm mechanical gate weave with deterministic frame-seeded oscillators and bilinear sub-pixel motion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Digital Cinema Clips, Music Videos, Documentary B-Roll, or Retro Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Analog-Style Film Gate Weave & Sprocket Jitter Video With Edge-Clamped Overscan (100% Offline)"
+  },
+  {
+    "path": "/guides/video-projector-flicker-35mm-archival-reel-offline-browser",
+    "routeType": "guides",
+    "slug": "video-projector-flicker-35mm-archival-reel-offline-browser",
+    "title": "Organic 35mm Projector Flicker & Archival Reel Motion Offline | ClipSafe",
+    "description": "Add authentic rotary-shutter projector luminance flicker, 35mm subtle gate breathe, and damaged archival reel jitter locally in your browser with zero uploads.",
+    "h1": "Organic 35mm Projector Flicker & Archival Reel Motion Offline",
+    "subtitle": "Sculpt organic shutter-blade exposure flicker (0–40%) and subtle 35mm or distressed archival reel motion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Narrative Short Films, Title Sequences, Music Videos, or Found-Footage Edits (MP4, MOV, WebM)",
+    "targetFormat": "Cinema-Style Organic Projector Flicker & Archival Reel Motion Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-fade-in-out-black-white-audio-sync-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-fade-in-out-black-white-audio-sync-presets-offline-browser",
+    "title": "Video Fade In / Out Black & White Presets With Audio Sync Offline | ClipSafe",
+    "description": "Apply smooth black or white video fade-in and fade-out envelopes with synchronized audio fades using 4 studio presets locally in your browser—zero uploads.",
+    "h1": "Video Fade In / Out Black & White Presets With Audio Sync Offline",
+    "subtitle": "Apply 4 studio Fade In / Out presets (Quick Black 0.5s, Cinema Black 1.5s, White Flash 1.0s, Fade Out Only 2.0s) with synchronized FFmpeg audio ramps—100% offline.",
+    "sourceFormat": "YouTube Intros, Short Films, Social Reels, Screencasts, or Event Recaps (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Smoothly Faded Video With Synchronized Audio Fade-In & Fade-Out (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-social-thumbnail-generator-hd-4k-png-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-social-thumbnail-generator-hd-4k-png-presets-offline-browser",
+    "title": "Social Video Thumbnail Generator (YouTube HD, 1080p PNG, 9:16) Offline | ClipSafe",
+    "description": "Capture crisp YouTube 16:9 HD, Full HD 1080p lossless PNG, Reels/Shorts 9:16, or 1:1 square thumbnails at any timestamp locally in your browser—zero uploads.",
+    "h1": "Social Video Thumbnail Generator (YouTube HD, 1080p PNG, 9:16) Offline",
+    "subtitle": "Extract high-impact frames with 4 studio Social Thumbnail presets (YouTube HD 16:9, Full HD 1080p PNG, Reels / Shorts 9:16, Square Post 1:1) and optional pop enhancement—100% offline.",
+    "sourceFormat": "YouTube Videos, Podcasts, Reels, TikToks, Webinars, or Product Demos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Platform-Sized JPEG (Under 2 MB) or Lossless 1080p PNG Video Thumbnail (100% Offline)"
   }
 ]

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-projector-flicker-35mm-archival-reel-offline-browser",
+  "routeType": "guides",
+  "slug": "video-projector-flicker-35mm-archival-reel-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Projector Flicker in Studio Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Open Film Grain Tool",
+  "title": "Organic 35mm Projector Flicker & Archival Reel Motion Offline | ClipSafe",
+  "description": "Add authentic rotary-shutter projector luminance flicker, 35mm subtle gate breathe, and damaged archival reel jitter locally in your browser with zero uploads.",
+  "h1": "Organic 35mm Projector Flicker & Archival Reel Motion Offline",
+  "subtitle": "Sculpt organic shutter-blade exposure flicker (0–40%) and subtle 35mm or distressed archival reel motion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Video Scopes & Color Lab panel, and enable Film Gate Weave & Projector Flicker. Pick 35mm Studio Gate for subtle 5% theatrical shutter breathe or Damaged Archival Reel for pronounced 28% projector flicker and worn-sprocket jitter, then fine-tune Flicker Depth (0–40%), Frame Seed, and Mix (0–100%) locally in your browser with zero uploads.",
+  "sourceFormat": "Narrative Short Films, Title Sequences, Music Videos, or Found-Footage Edits (MP4, MOV, WebM)",
+  "targetFormat": "Cinema-Style Organic Projector Flicker & Archival Reel Motion Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Multi-Harmonic Shutter Flicker vs. Harsh Strobe Opacity Hacks",
+      "from": "Manually keyframing harsh opacity strobes that cause eye fatigue and clip bright highlights",
+      "to": "Smooth multi-harmonic shutter-blade luminance modulation clamped safely between 0.55× and 1.45× gain with dry/wet Mix control"
+    },
+    {
+      "aspect": "4 Calibrated Film-Gauge Profiles vs. One-Size-Fits-All Shake",
+      "from": "Generic camera-shake filters that cannot distinguish pin-registered 35mm breathe from worn archival reels",
+      "to": "Dedicated Super 8, 16mm, 35mm Subtle Breathe, and Archival Reel Jitter harmonic profiles with live telemetry"
+    },
+    {
+      "aspect": "Private Offline Browser Engine vs. Cloud Vintage Video Sites",
+      "from": "Uploading unreleased film cuts to third-party web tools with compression degradation and watermarks",
+      "to": "100% client-side TypeScript + FFmpeg.wasm workflow with exact bit-identical bypass and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep Flicker Depth between 4% and 12% for narrative 35mm and 16mm scenes so viewers feel organic warmth without triggering harsh strobing.",
+    "Reserve Damaged Archival Reel (28% flicker, 9.5 px weave) for short transitions, horror/thriller montages, or historical title cards.",
+    "Dial Mix down to 50–75% when layering projector flicker over already-graded high-contrast footage to protect highlight roll-off.",
+    "Pair projector flicker with subtle organic texture from ClipSafe's Film Grain tool (/app/film-grain) for authentic celluloid realism."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor",
+      "text": "Navigate to /editor and import your video clip directly from your device—nothing is ever uploaded to a server."
+    },
+    {
+      "name": "Choose 35mm Studio Gate or Damaged Archival Reel",
+      "text": "Open Video Scopes & Color Lab and click 35mm Studio Gate for refined theatrical breathe or Damaged Archival Reel for heavy vintage flicker."
+    },
+    {
+      "name": "Dial Flicker Depth, Weave & Dry/Wet Mix",
+      "text": "Adjust Flicker Depth (0–40%), Weave Amplitude (0–16 px), Rotation Jitter (0–2°), and Mix (0–100%) while monitoring the live telemetry readout."
+    },
+    {
+      "name": "Export Your Projector-Styled Video Locally",
+      "text": "Render locally via FFmpeg.wasm with zero watermarks, or click Bypass at any time for an instant bit-identical A/B comparison."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is projector flicker calculated in ClipSafe?",
+      "answer": "ClipSafe combines a multi-harmonic rotary-shutter sine/cosine oscillator with deterministic SplitMix32 micro-variation seeded by frameIndex, producing smooth, repeatable luminance modulation."
+    },
+    {
+      "question": "Does enabling Film Gate Weave & Flicker alter my video's alpha channel?",
+      "answer": "No. The RGBA processor preserves every pixel's source alpha channel verbatim while applying bilinear weave, rotation, and flicker to RGB channels."
+    },
+    {
+      "question": "Can I A/B compare the original and processed footage instantly?",
+      "answer": "Yes. Clicking Bypass sets enabled to false and Mix to 0%, returning an exact bit-identical copy of the source frame."
+    },
+    {
+      "question": "Does this work completely offline as a PWA?",
+      "answer": "Yes. Once loaded, ClipSafe's Film Gate Weave & Projector Flicker engine and FFmpeg export run 100% offline with zero cloud dependencies."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/app/vintage",
+    "/app/fade"
+  ]
+}
