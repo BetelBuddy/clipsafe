@@ -1,6 +1,107 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { ensureEven, sanitizeColor } from '@/lib/ffmpegHelpers';
-import { buildVideoFilterArgs, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+import { buildVideoFilterArgs, hexToCss, OUTPUT_FORMAT_PARAM, QUALITY_CRF_PARAM } from './shared';
+
+function clampFinite(value: unknown, fallback: number, min: number, max: number): number {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
+
+const TRANSITION_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1280x720', '720p HD (1280×720)'],
+  ['1920x1080', '1080p Full HD (1920×1080)'],
+  ['720x1280', 'Vertical 9:16 (720×1280)'],
+]);
+
+const TRANSITION_PACE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['snappy', 'Snappy'],
+  ['balanced', 'Balanced'],
+  ['cinematic', 'Cinematic'],
+]);
+
+const FADE_BLACK_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Scene Cut (0.5s)',
+    description:
+      'Fast 0.5s dip-to-black beat at 1080p Full HD (CRF 19) for punchy YouTube chapter cuts and podcast topic switches.',
+    values: { duration: 0.5, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Broadcast Dip-to-Black (1.0s)',
+    description:
+      'Classic 1.0s studio dip-to-black transition at 1080p Full HD (CRF 20) for interviews, tutorials, and commercial breaks.',
+    values: { duration: 1.0, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 20 },
+  },
+  {
+    label: 'Cinematic Slow Curtain (2.2s)',
+    description:
+      'Deliberate 2.2s theatrical fade-through-black at 1080p (CRF 18) for act breaks, short films, and documentary endings.',
+    values: { duration: 2.2, offset: 4, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Blackout (0.7s)',
+    description:
+      'Crisp 0.7s 9:16 vertical fade-to-black (720×1280, CRF 20) tuned for TikTok, Instagram Reels, and YouTube Shorts hooks.',
+    values: { duration: 0.7, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const FADE_WHITE_PRESETS = freezeToolPresets([
+  {
+    label: 'Camera Shutter Flash (0.4s)',
+    description:
+      'Ultra-crisp 0.4s pure-white camera flash cut at 1080p Full HD (CRF 18) for highlight reels, sports edits, and beat drops.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#ffffff', crf: 18 },
+  },
+  {
+    label: 'Dreamy Memory Fade (1.2s)',
+    description:
+      'Soft 1.2s white-out memory transition at 1080p Full HD (CRF 19) for wedding films, flashbacks, and travel montages.',
+    values: { duration: 1.2, offset: 3.5, resolution: '1920x1080', bgColor: '#ffffff', crf: 19 },
+  },
+  {
+    label: 'Editorial Warm White (1.8s)',
+    description:
+      'Gentle 1.8s warm-white exposure bloom (#fffbeb) at 1080p (CRF 18) for lifestyle lookbooks and brand intros.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#fffbeb', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Flash Cut (0.5s)',
+    description:
+      'High-energy 0.5s 9:16 vertical white flash transition (720×1280, CRF 20) for Shorts, Reels, and fast social reveals.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#ffffff', crf: 20 },
+  },
+]);
+
+function formatFadeTransitionLiveStatus(
+  p: Record<string, string | number | boolean>,
+  ctx: { extraVideoCount?: number } | undefined,
+  variantLabel: string,
+  defaultColor: string,
+): string {
+  const duration = clampFinite(p.duration, 1.0, 0.3, 4.0);
+  const crf = Math.round(clampFinite(p.crf, 22, 14, 36));
+  const resKey = String(p.resolution || '1280x720');
+  const resLabel = TRANSITION_RESOLUTION_LABELS.get(resKey) ?? '720p HD (1280×720)';
+  const paceKey = duration <= 0.6 ? 'snappy' : duration <= 1.5 ? 'balanced' : 'cinematic';
+  const paceLabel = TRANSITION_PACE_LABELS.get(paceKey) ?? 'Balanced';
+  const colorHex = hexToCss(String(p.bgColor || defaultColor));
+  const hasSecond = (ctx?.extraVideoCount || 0) > 0;
+  const clipMode = hasSecond ? '2-Clip xfade' : 'Single-Clip Intro';
+  return `${variantLabel} · ${clipMode} · ${duration.toFixed(1)}s (${paceLabel}) · ${resLabel} · ${colorHex} · CRF ${crf}`;
+}
 
 interface TransitionSpec {
   key: string;
@@ -35,6 +136,27 @@ const TRANSITION_SPECS: TransitionSpec[] = [
 ];
 
 function makeTransitionConfig(spec: TransitionSpec): FilterToolConfig {
+  const isFadeBlack = spec.key === 'FadeBlackTransitionTool';
+  const isFadeWhite = spec.key === 'FadeWhiteTransitionTool';
+
+  const presets: ToolPreset[] = isFadeBlack
+    ? FADE_BLACK_PRESETS
+    : isFadeWhite
+      ? FADE_WHITE_PRESETS
+      : [
+          { label: 'Snappy (0.5s)', values: { duration: 0.5 } },
+          { label: 'Standard (1.0s)', values: { duration: 1.0 } },
+          { label: 'Cinematic (2.0s)', values: { duration: 2.0 } },
+        ];
+
+  const getLiveStatus = isFadeBlack
+    ? (p: Record<string, string | number | boolean>, ctx: { extraVideoCount?: number }) =>
+        formatFadeTransitionLiveStatus(p, ctx, 'Fade Black', '#000000')
+    : isFadeWhite
+      ? (p: Record<string, string | number | boolean>, ctx: { extraVideoCount?: number }) =>
+          formatFadeTransitionLiveStatus(p, ctx, 'Fade White', '#ffffff')
+      : undefined;
+
   return {
     id: spec.id,
     title: spec.title,
@@ -55,15 +177,12 @@ function makeTransitionConfig(spec: TransitionSpec): FilterToolConfig {
         { label: '1080p Full HD (1920×1080)', value: '1920x1080' },
         { label: 'Vertical 9:16 (720×1280)', value: '720x1280' },
       ] },
-      { id: 'bgColor', label: 'Canvas / Intro Color', type: 'color', defaultValue: '#000000' },
+      { id: 'bgColor', label: 'Canvas / Intro Color', type: 'color', defaultValue: isFadeWhite ? '#ffffff' : '#000000' },
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Snappy (0.5s)', values: { duration: 0.5 } },
-      { label: 'Standard (1.0s)', values: { duration: 1.0 } },
-      { label: 'Cinematic (2.0s)', values: { duration: 2.0 } },
-    ],
+    presets,
+    ...(getLiveStatus ? { getLiveStatus } : {}),
     buildArgs: (p, ext, ctx) => {
       const d = Math.max(0.2, Number(p.duration) || 1.0);
       const [rw, rh] = String(p.resolution || '1280x720').split('x').map((n) => ensureEven(Number(n), 320));

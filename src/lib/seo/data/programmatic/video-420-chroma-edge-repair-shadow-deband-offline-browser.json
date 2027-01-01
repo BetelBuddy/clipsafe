@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-420-chroma-edge-repair-shadow-deband-offline-browser",
+  "routeType": "guides",
+  "slug": "video-420-chroma-edge-repair-shadow-deband-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/sharpen",
+  "secondaryCtaLabel": "Try Standalone Video Sharpen Tool",
+  "title": "Fix 4:2:0 Chroma Edge Bleed & Dark Shadow Banding Offline | ClipSafe",
+  "description": "Repair jagged 4:2:0 red/blue chroma stair-stepping along high-contrast edges and rescue macroblocked dark shadows in 8-bit video—100% locally in your browser.",
+  "h1": "Fix 4:2:0 Chroma Edge Bleed & Dark Shadow Banding Offline",
+  "subtitle": "Clean subsampled 4:2:0 chroma stair-steps along neon, graphics, and red textiles while rescuing compressed low-light shadows inside ClipSafe's /editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand 10-Bit Gradient Debanding & Blue-Noise Dither inside Video Scopes, and select 4:2:0 Chroma Edge Clean or Dark Shadow 8-Bit Rescue. The engine separates BT.709 YCbCr channels to smooth jagged 4:2:0 chroma stair-steps along matching luma contours while preserving tack-sharp luma edges—100% offline.",
+  "sourceFormat": "4:2:0 8-Bit Smartphone, Mirrorless, Screen Capture, or Streaming Video (MP4, MOV, WebM)",
+  "targetFormat": "Clean Chroma-Repaired & Shadow-Debanded Video With Sharp Luma Edges (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Luma-Guided YCbCr Chroma Repair vs. RGB Softening",
+      "from": "Softening all RGB channels to hide jagged red/blue 4:2:0 pixels, which makes titles and outlines look blurry",
+      "to": "BT.709 YCbCr decomposition that reconstructs smooth Cb/Cr chroma along luma contours while leaving luma Y untouched"
+    },
+    {
+      "aspect": "Shadow-Weighted 8-Bit Rescue vs. Crushing Blacks",
+      "from": "Crushing shadow detail to pure black just to hide blocky dark-wall compression artifacts",
+      "to": "Shadow 8-Bit Rescue mode that concentrates debanding and triangular dither into dark tones while protecting midtone skin"
+    },
+    {
+      "aspect": "Zero-Upload Browser Finishing vs. Desktop Plug-In Suites",
+      "from": "Installing paid NLE plug-ins or uploading client footage to remote servers for chroma cleanup",
+      "to": "Instant offline browser RGBA processing and deterministic FFmpeg filtergraph export with zero uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "High-saturation red logos and neon text on dark backgrounds show the worst 4:2:0 stair-stepping; start with 4:2:0 Chroma Edge Clean (84% Chroma Edge Repair, 88% Detail Protect).",
+    "When rescuing dark low-light shadows, avoid raising Deband Threshold past 36 so subtle shadow edges and hair separation do not flatten out.",
+    "Keep Mix between 85% and 96% on mixed-lighting interviews so repaired chroma edges blend seamlessly with natural camera texture.",
+    "Always inspect black-level percentages on ClipSafe's Video Scopes status readout to ensure shadow rescue preserves true dark-tone separation."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your 4:2:0 Video in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, or WebM clip onto the local timeline and open the Video Scopes panel."
+    },
+    {
+      "name": "Choose 4:2:0 Chroma Edge Clean or Dark Shadow 8-Bit Rescue",
+      "text": "Expand 10-Bit Gradient Debanding & Blue-Noise Dither and pick the preset matching your footage artifact."
+    },
+    {
+      "name": "Dial 4:2:0 Chroma Edge Repair & Detail Protect",
+      "text": "Raise 4:2:0 Chroma Edge Repair (0–100%) to smooth blocky red/blue edges while keeping Detail Protect (75–90%) high to lock luma sharpness."
+    },
+    {
+      "name": "Preview & Render Locally With FFmpeg.wasm",
+      "text": "Confirm clean chroma boundaries and shadow gradients, then export your finished clip 100% locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes jagged red and blue edges in 4:2:0 video?",
+      "answer": "4:2:0 chroma subsampling stores color (Cb/Cr) at one-quarter the resolution of brightness (Y), creating visible 2×2 pixel stair-steps along high-contrast saturated edges."
+    },
+    {
+      "question": "Does 4:2:0 Chroma Edge Repair blur my video's sharpness?",
+      "answer": "No. The engine converts pixels to BT.709 YCbCr, applies luma-edge-weighted smoothing exclusively to Cb and Cr chroma channels, and reconstructs RGB with the original luma Y preserved."
+    },
+    {
+      "question": "How does Dark Shadow 8-Bit Rescue avoid softening midtone faces?",
+      "answer": "Shadow 8-Bit Rescue applies a dark-luma tonal weighting curve combined with local gradient edge protection, targeting flat compressed shadow zones while leaving detailed midtones crisp."
+    },
+    {
+      "question": "Is my video uploaded to a server during chroma edge repair?",
+      "answer": "Never. ClipSafe executes all RGBA scope processing and FFmpeg.wasm rendering 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sharpen",
+    "/app/denoise",
+    "/app/vignette"
+  ]
+}

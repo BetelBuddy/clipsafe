@@ -6598,5 +6598,49 @@
     "subtitle": "Create broadcast lower-third reveals and snappy social whip-in titles using Smooth Left Reveal, Snappy Right Whip, Lower-Third Rise, and Dramatic Slow Glide—zero uploads.",
     "sourceFormat": "Explainer, Interview, Trailer, or Short-Form Video (MP4, MOV, WebM)",
     "targetFormat": "Video With Smooth Kinetic Sliding Caption Entrances (100% Offline)"
+  },
+  {
+    "path": "/guides/video-10bit-gradient-debanding-blue-noise-dither-offline-browser",
+    "routeType": "guides",
+    "slug": "video-10bit-gradient-debanding-blue-noise-dither-offline-browser",
+    "title": "Remove 8-Bit Video Color Banding With Blue-Noise Dither Offline | ClipSafe",
+    "description": "Eliminate ugly 8-bit sky and backdrop contour banding in MP4/MOV/WebM footage using edge-preserving gradient debanding and deterministic blue-noise triangular dither—100% offline.",
+    "h1": "Remove 8-Bit Video Color Banding With Blue-Noise Dither Offline",
+    "subtitle": "Smooth quantized 8-bit skies, sunsets, and studio backdrops to 10-bit-like gradients using edge-guarded sampling and deterministic blue-noise dither inside ClipSafe's /editor.",
+    "sourceFormat": "8-Bit H.264/HEVC Camera, Drone, Screen Recording, or Web Footage (MP4, MOV, WebM)",
+    "targetFormat": "Banding-Free 10-Bit-Style Smooth Gradient Master Video With Blue-Noise Dither (100% Offline)"
+  },
+  {
+    "path": "/guides/video-420-chroma-edge-repair-shadow-deband-offline-browser",
+    "routeType": "guides",
+    "slug": "video-420-chroma-edge-repair-shadow-deband-offline-browser",
+    "title": "Fix 4:2:0 Chroma Edge Bleed & Dark Shadow Banding Offline | ClipSafe",
+    "description": "Repair jagged 4:2:0 red/blue chroma stair-stepping along high-contrast edges and rescue macroblocked dark shadows in 8-bit video—100% locally in your browser.",
+    "h1": "Fix 4:2:0 Chroma Edge Bleed & Dark Shadow Banding Offline",
+    "subtitle": "Clean subsampled 4:2:0 chroma stair-steps along neon, graphics, and red textiles while rescuing compressed low-light shadows inside ClipSafe's /editor.",
+    "sourceFormat": "4:2:0 8-Bit Smartphone, Mirrorless, Screen Capture, or Streaming Video (MP4, MOV, WebM)",
+    "targetFormat": "Clean Chroma-Repaired & Shadow-Debanded Video With Sharp Luma Edges (100% Offline)"
+  },
+  {
+    "path": "/guides/video-fade-black-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-fade-black-transition-xfade-presets-offline-browser",
+    "title": "Add Fade-to-Black Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Apply smooth FFmpeg xfade dip-to-black transitions between two clips or single-clip fade-in/out intros with 4 studio presets (Snappy 0.5s, Broadcast 1.0s, Cinematic 2.2s, Vertical Reels 0.7s)—100% offline.",
+    "h1": "Add Fade-to-Black Video Transitions With Studio Presets Offline",
+    "subtitle": "Create clean 2-clip FFmpeg xfade dip-to-black cuts or single-clip blackout intros with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade Dip-to-Black Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-fade-white-transition-flash-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-fade-white-transition-flash-presets-offline-browser",
+    "title": "Add Fade-to-White Flash Video Transitions Offline | ClipSafe",
+    "description": "Create crisp camera-shutter flash cuts and dreamy fade-through-white transitions with 4 studio presets (Camera Shutter Flash 0.4s, Dreamy Memory 1.2s, Editorial Warm White 1.8s, Vertical Reels Flash 0.5s)—100% offline.",
+    "h1": "Add Fade-to-White Flash Video Transitions Offline",
+    "subtitle": "Apply true 2-clip FFmpeg xfade=fadewhite flash transitions or bright white intro reveals with calibrated presets and live telemetry—zero uploads, zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Crisp FFmpeg xfade Fade-Through-White Flash Transition (100% Offline)"
   }
 ]

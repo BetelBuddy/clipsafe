@@ -486,6 +486,19 @@ import {
   type VideoAnamorphicOpticsMode,
   type VideoAnamorphicOpticsPresetId,
 } from '@/lib/videoAnamorphicOpticsEngine';
+import {
+  VIDEO_DEBANDING_DITHER_MODES,
+  VIDEO_DEBANDING_DITHER_PRESETS,
+  createBypassVideoDebandingDitherConfig,
+  getVideoDebandingDitherModeLabel,
+  getVideoDebandingDitherPresetById,
+  isVideoDebandingDitherBypassed,
+  sanitizeVideoDebandingDitherConfig,
+  summarizeVideoDebandingDitherConfig,
+  type VideoDebandingDitherConfig,
+  type VideoDebandingDitherMode,
+  type VideoDebandingDitherPresetId,
+} from '@/lib/videoDebandingDitherEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -672,6 +685,11 @@ export interface VideoScopesPanelProps {
     config: VideoAnamorphicOpticsConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video 10-Bit Gradient Debanding, Blue-Noise Dither & 4:2:0 Chroma Edge Repair settings change. */
+  onVideoDebandingDitherChange?: (
+    config: VideoDebandingDitherConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -812,6 +830,7 @@ export function VideoScopesPanel({
   onVideoCrossProcessSlideChange,
   onVideoOpticalDiffusionGlowChange,
   onVideoAnamorphicOpticsChange,
+  onVideoDebandingDitherChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1082,6 +1101,11 @@ export function VideoScopesPanel({
     useState<VideoAnamorphicOpticsPresetId | null>(null);
   const [videoAnamorphicOpticsConfig, setVideoAnamorphicOpticsConfig] =
     useState<VideoAnamorphicOpticsConfig>(() => createBypassVideoAnamorphicOpticsConfig());
+  const [videoDebandingDitherExpanded, setVideoDebandingDitherExpanded] = useState(true);
+  const [activeVideoDebandingDitherPresetId, setActiveVideoDebandingDitherPresetId] =
+    useState<VideoDebandingDitherPresetId | null>(null);
+  const [videoDebandingDitherConfig, setVideoDebandingDitherConfig] =
+    useState<VideoDebandingDitherConfig>(() => createBypassVideoDebandingDitherConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1305,6 +1329,10 @@ export function VideoScopesPanel({
   const videoAnamorphicOpticsSummary = useMemo(
     () => summarizeVideoAnamorphicOpticsConfig(videoAnamorphicOpticsConfig),
     [videoAnamorphicOpticsConfig],
+  );
+  const videoDebandingDitherSummary = useMemo(
+    () => summarizeVideoDebandingDitherConfig(videoDebandingDitherConfig),
+    [videoDebandingDitherConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2345,6 +2373,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoAnamorphicOptics = () => {
     commitVideoAnamorphicOpticsConfig(createBypassVideoAnamorphicOpticsConfig(), null);
+  };
+
+  const commitVideoDebandingDitherConfig = (
+    nextConfig: Partial<VideoDebandingDitherConfig>,
+    presetId: VideoDebandingDitherPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoDebandingDitherConfig(nextConfig);
+    setVideoDebandingDitherConfig(sanitized);
+    setActiveVideoDebandingDitherPresetId(presetId);
+    onVideoDebandingDitherChange?.(sanitized, summarizeVideoDebandingDitherConfig(sanitized));
+  };
+
+  const handleSelectVideoDebandingDitherPreset = (presetId: VideoDebandingDitherPresetId) => {
+    const preset = getVideoDebandingDitherPresetById(presetId);
+    if (!preset) return;
+    commitVideoDebandingDitherConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoDebandingDither = () => {
+    commitVideoDebandingDitherConfig(createBypassVideoDebandingDitherConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -14232,6 +14280,326 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoAnamorphicOpticsSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-debanding-dither-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-debanding-dither-toggle"
+              aria-expanded={videoDebandingDitherExpanded}
+              onClick={() => setVideoDebandingDitherExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoDebandingDitherExpanded ? '▾' : '▸'} 10-Bit Gradient Debanding &amp; Blue-Noise Dither
+            </Button>
+            <Badge
+              variant={
+                !isVideoDebandingDitherBypassed(videoDebandingDitherConfig)
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                !isVideoDebandingDitherBypassed(videoDebandingDitherConfig)
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-debanding-dither-reset"
+            onClick={handleResetVideoDebandingDither}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoDebandingDitherExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="10-Bit Gradient Debanding & Blue-Noise Dither presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DEBANDING_DITHER_PRESETS.map((preset) => {
+                const isActive = activeVideoDebandingDitherPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-debanding-dither-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoDebandingDitherPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="10-Bit Gradient Debanding & Blue-Noise Dither modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DEBANDING_DITHER_MODES.map((debandMode: VideoDebandingDitherMode) => {
+                const isActive = videoDebandingDitherConfig.mode === debandMode;
+                return (
+                  <Button
+                    key={debandMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-debanding-dither-mode-${debandMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoDebandingDitherConfig(
+                        {
+                          ...videoDebandingDitherConfig,
+                          enabled: true,
+                          mode: debandMode,
+                          debandThreshold:
+                            videoDebandingDitherConfig.debandThreshold > 0
+                              ? videoDebandingDitherConfig.debandThreshold
+                              : 18,
+                          mixPct:
+                            videoDebandingDitherConfig.mixPct > 0
+                              ? videoDebandingDitherConfig.mixPct
+                              : 95,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoDebandingDitherModeLabel(debandMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Deband Threshold
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDebandingDitherConfig.debandThreshold)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Deband Threshold"
+                  data-testid="video-debanding-dither-threshold-slider"
+                  min={0}
+                  max={64}
+                  step={1}
+                  value={[videoDebandingDitherConfig.debandThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: true,
+                        debandThreshold: value,
+                        mixPct: Math.max(85, videoDebandingDitherConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sample Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoDebandingDitherConfig.sampleRadiusPx}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Deband Sample Radius (px)"
+                  data-testid="video-debanding-dither-radius-slider"
+                  min={4}
+                  max={32}
+                  step={1}
+                  value={[videoDebandingDitherConfig.sampleRadiusPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: true,
+                        sampleRadiusPx: value,
+                        mixPct: Math.max(85, videoDebandingDitherConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Detail Protect (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDebandingDitherConfig.detailProtectPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Gradient Detail Protect (%)"
+                  data-testid="video-debanding-dither-detail-protect-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDebandingDitherConfig.detailProtectPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: true,
+                        detailProtectPct: value,
+                        mixPct: Math.max(85, videoDebandingDitherConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Blue-Noise Dither (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDebandingDitherConfig.ditherStrengthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Blue-Noise Dither Strength (%)"
+                  data-testid="video-debanding-dither-dither-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDebandingDitherConfig.ditherStrengthPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: true,
+                        ditherStrengthPct: value,
+                        mixPct: Math.max(85, videoDebandingDitherConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    4:2:0 Chroma Edge Repair (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDebandingDitherConfig.chromaEdgeRepairPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="4:2:0 Chroma Edge Repair (%)"
+                  data-testid="video-debanding-dither-chroma-repair-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDebandingDitherConfig.chromaEdgeRepairPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: true,
+                        chromaEdgeRepairPct: value,
+                        mixPct: Math.max(85, videoDebandingDitherConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDebandingDitherConfig.mixPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Debanding & Dither Mix (%)"
+                  data-testid="video-debanding-dither-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDebandingDitherConfig.mixPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDebandingDitherConfig(
+                      {
+                        ...videoDebandingDitherConfig,
+                        enabled: value > 0,
+                        debandThreshold:
+                          value > 0 &&
+                          videoDebandingDitherConfig.debandThreshold <= 0 &&
+                          videoDebandingDitherConfig.ditherStrengthPct <= 0 &&
+                          videoDebandingDitherConfig.chromaEdgeRepairPct <= 0
+                            ? 18
+                            : videoDebandingDitherConfig.debandThreshold,
+                        mixPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-debanding-dither-status"
+              className="text-3xs font-mono"
+            >
+              {videoDebandingDitherSummary}
             </Text>
           </VStack>
         )}

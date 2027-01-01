@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 812 static SEO/AEO routes (203 tools across 15 categories + 600 local workflow guides)
+Prerendered Coverage: 816 static SEO/AEO routes (203 tools across 15 categories + 604 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2534,6 +2534,22 @@ Open ClipSafe's Heavy Caption Stroke tool (/app/caption-stroke), drop your MP4, 
 ### Add Animated Sliding Caption Entrances to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-animated-caption-slide-entrance-presets-offline-browser
 Open ClipSafe's Animated Sliding Caption tool (/app/animated-caption-slide), drop your video locally, and choose from 4 studio presets—Smooth Left Reveal (600 px/s), Snappy Right Whip (1200 px/s), Lower-Third Rise (450 px/s), or Dramatic Slow Glide (250 px/s). Tune slide direction (left, right, or up), entrance speed (150–1800 px/s), font size, outline, and CRF quality—100% offline.
+
+### Remove 8-Bit Video Color Banding With Blue-Noise Dither Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-10bit-gradient-debanding-blue-noise-dither-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand 10-Bit Gradient Debanding & Blue-Noise Dither inside Video Scopes, and pick Sky Gradient Smooth or Cinema 10-Bit Master Dither. Dial Deband Threshold (0–64), Sample Radius (4–32px), Detail Protect (0–100%), and Blue-Noise Dither (0–100%) for deterministic edge-guarded gradient smoothing and FFmpeg deband/gradfun/noise export—100% offline.
+
+### Fix 4:2:0 Chroma Edge Bleed & Dark Shadow Banding Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-420-chroma-edge-repair-shadow-deband-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand 10-Bit Gradient Debanding & Blue-Noise Dither inside Video Scopes, and select 4:2:0 Chroma Edge Clean or Dark Shadow 8-Bit Rescue. The engine separates BT.709 YCbCr channels to smooth jagged 4:2:0 chroma stair-steps along matching luma contours while preserving tack-sharp luma edges—100% offline.
+
+### Add Fade-to-Black Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-fade-black-transition-xfade-presets-offline-browser
+Open ClipSafe's Fade Black Transition tool (/app/fade-black-transition), drop one video clip (for an animated fade-from-black intro) or two clips (for a true 2-clip FFmpeg xfade=fadeblack transition), and click one of 4 studio presets: Snappy Scene Cut (0.5s), Broadcast Dip-to-Black (1.0s), Cinematic Slow Curtain (2.2s), or Vertical Reels Blackout (0.7s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Fade-to-White Flash Video Transitions Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-fade-white-transition-flash-presets-offline-browser
+Open ClipSafe's Fade White Transition tool (/app/fade-white-transition), load one clip (for a white flash intro) or two clips (for a true 2-clip FFmpeg xfade=fadewhite transition), and choose from 4 studio presets: Camera Shutter Flash (0.4s), Dreamy Memory Fade (1.2s), Editorial Warm White (1.8s), or Vertical Reels Flash Cut (0.5s). Export locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

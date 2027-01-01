@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-10bit-gradient-debanding-blue-noise-dither-offline-browser",
+  "routeType": "guides",
+  "slug": "video-10bit-gradient-debanding-blue-noise-dither-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/denoise",
+  "secondaryCtaLabel": "Try Standalone Video Denoise Tool",
+  "title": "Remove 8-Bit Video Color Banding With Blue-Noise Dither Offline | ClipSafe",
+  "description": "Eliminate ugly 8-bit sky and backdrop contour banding in MP4/MOV/WebM footage using edge-preserving gradient debanding and deterministic blue-noise triangular dither—100% offline.",
+  "h1": "Remove 8-Bit Video Color Banding With Blue-Noise Dither Offline",
+  "subtitle": "Smooth quantized 8-bit skies, sunsets, and studio backdrops to 10-bit-like gradients using edge-guarded sampling and deterministic blue-noise dither inside ClipSafe's /editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand 10-Bit Gradient Debanding & Blue-Noise Dither inside Video Scopes, and pick Sky Gradient Smooth or Cinema 10-Bit Master Dither. Dial Deband Threshold (0–64), Sample Radius (4–32px), Detail Protect (0–100%), and Blue-Noise Dither (0–100%) for deterministic edge-guarded gradient smoothing and FFmpeg deband/gradfun/noise export—100% offline.",
+  "sourceFormat": "8-Bit H.264/HEVC Camera, Drone, Screen Recording, or Web Footage (MP4, MOV, WebM)",
+  "targetFormat": "Banding-Free 10-Bit-Style Smooth Gradient Master Video With Blue-Noise Dither (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Edge-Guarded Rotated Debanding vs. Global Gaussian Blur",
+      "from": "Blurring the entire frame to hide sky contours, which destroys hair, foliage, and typography sharpness",
+      "to": "4-tap stochastic rotated sampling guarded by Deband Threshold (0–64) and Detail Protect (0–100%) so sharp edges remain crisp"
+    },
+    {
+      "aspect": "Deterministic Blue-Noise Triangular Dither vs. Heavy Film Grain",
+      "from": "Dumping coarse white-noise grain across footage that eats bitrate and looks noisy on clean corporate shots",
+      "to": "Anti-correlated interleaved-gradient / blue-noise triangular PDF dither that breaks 8-bit quantization steps invisibly"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Transcoding Queues",
+      "from": "Uploading multi-gigabyte drone or cinema clips to third-party servers just to repair compressed gradients",
+      "to": "Instant local RGBA preview and matching FFmpeg deband/gradfun/noise export directly in your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Setting Deband Threshold above 40 on textured interiors can soften subtle skin pores or fabric weave; keep Threshold between 14 and 26 with Detail Protect above 75% for natural results.",
+    "Always pair gradient debanding with 20–55% Blue-Noise Dither so H.264/HEVC encoders do not immediately re-quantize your smoothed gradient back into visible bands.",
+    "Use wider Sample Radius values (18–26px) for broad daylight skies and tighter radii (8–14px) for tight studio backdrop vignettes.",
+    "Export at CRF 18 or lower when delivering heavily graded sunset or underwater footage so the encoder preserves the fine dither pattern."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Your Clip",
+      "text": "Import your MP4, MOV, or WebM video locally into the timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Select Sky Gradient Smooth or Cinema 10-Bit Master Dither",
+      "text": "Expand 10-Bit Gradient Debanding & Blue-Noise Dither and click a studio preset to immediately smooth flat-gradient contour steps."
+    },
+    {
+      "name": "Fine-Tune Threshold, Radius, Detail Protect & Blue-Noise Dither",
+      "text": "Adjust Deband Threshold (0–64) and Detail Protect (0–100%) to preserve fine subject edges while adding calibrated triangular blue-noise dither."
+    },
+    {
+      "name": "Verify on Waveform & Export 100% Offline",
+      "text": "Confirm smooth tonal roll-off on ClipSafe's Rec.709 Waveform, dial Mix (0–100%), and export your debanded master locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does 8-bit video show stair-step banding in skies and gradients?",
+      "answer": "8-bit video only provides 256 luminance steps per channel, and H.264/HEVC compression quantizes flat gradients even further, creating visible contour rings across smooth skies and backdrops."
+    },
+    {
+      "question": "Why is blue-noise triangular dither better than white noise for debanding?",
+      "answer": "Blue-noise triangular PDF dither pushes quantization error into high spatial frequencies with zero mean bias, breaking up flat contour steps without creating low-frequency blotches."
+    },
+    {
+      "question": "Will gradient debanding soften sharp text or subject details?",
+      "answer": "No. ClipSafe's Phase 120 engine computes local luma gradient energy and applies Detail Protect (0–100%) so high-contrast edges and crisp details bypass smoothing."
+    },
+    {
+      "question": "Does ClipSafe upload my footage when debanding video?",
+      "answer": "No. Both the real-time RGBA debanding preview and the FFmpeg.wasm filtergraph export execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/denoise",
+    "/app/sharpen",
+    "/app/color-balance"
+  ]
+}
