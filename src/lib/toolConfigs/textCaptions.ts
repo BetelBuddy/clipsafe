@@ -171,6 +171,40 @@ const CAPTION_SHADOW_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const KARAOKE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top Left'],
+  ['top-center', 'Top Center'],
+  ['top-right', 'Top Right'],
+  ['center-left', 'Center Left'],
+  ['center', 'Center'],
+  ['center-right', 'Center Right'],
+  ['bottom-left', 'Bottom Left'],
+  ['bottom-center', 'Bottom Center'],
+  ['bottom-right', 'Bottom Right'],
+]);
+
+const KARAOKE_POSITION_ALIGNMENT_MAP: ReadonlyMap<
+  string,
+  Readonly<{ alignment: number; marginV: number }>
+> = new Map<string, Readonly<{ alignment: number; marginV: number }>>([
+  ['top-left', Object.freeze({ alignment: 7, marginV: 40 })],
+  ['top-center', Object.freeze({ alignment: 8, marginV: 40 })],
+  ['top-right', Object.freeze({ alignment: 9, marginV: 40 })],
+  ['center-left', Object.freeze({ alignment: 4, marginV: 0 })],
+  ['center', Object.freeze({ alignment: 5, marginV: 0 })],
+  ['center-right', Object.freeze({ alignment: 6, marginV: 0 })],
+  ['bottom-left', Object.freeze({ alignment: 1, marginV: 48 })],
+  ['bottom-center', Object.freeze({ alignment: 2, marginV: 48 })],
+  ['bottom-right', Object.freeze({ alignment: 3, marginV: 48 })],
+]);
+
+const AUTO_CAPTION_STYLE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tiktok', 'TikTok Bold Yellow (#facc15, UPPERCASE)'],
+  ['youtube', 'YouTube Clean White (#ffffff)'],
+  ['news', 'Broadcast News Bar (Navy Box)'],
+  ['minimal', 'Minimal Cinema (Soft Ivory)'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -1328,29 +1362,38 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Hormozi Yellow Pop', values: { wordDur: 0.4, size: 64, position: 'center', activeColor: '#facc15', crf: 20 } },
-      { label: 'Neon Cyan Shorts', values: { wordDur: 0.5, size: 58, position: 'bottom-center', activeColor: '#22d3ee', crf: 20 } },
-      { label: 'Broadcast Sky Bar', values: { wordDur: 0.7, size: 44, position: 'bottom-center', activeColor: '#38bdf8', crf: 18 } },
-      { label: 'Slow Lyric Ballad', values: { wordDur: 1.2, size: 52, position: 'bottom-center', activeColor: '#fde68a', crf: 21 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Hormozi Yellow Pop',
+        description:
+          'Fast 0.4s/word centered 64px bold yellow word-by-word highlight engineered for high-retention Reels, Shorts, and TikTok hooks.',
+        values: { wordDur: 0.4, size: 64, position: 'center', activeColor: '#facc15', crf: 20 },
+      },
+      {
+        label: 'Neon Cyan Shorts',
+        description:
+          'Crisp 0.5s/word bottom-center 58px electric cyan karaoke captions that pop cleanly against dark or studio-lit vertical video.',
+        values: { wordDur: 0.5, size: 58, position: 'bottom-center', activeColor: '#22d3ee', crf: 20 },
+      },
+      {
+        label: 'Broadcast Sky Bar',
+        description:
+          'Measured 0.7s/word lower-third 44px sky-blue word highlights encoded at CRF 18 for explainers, interviews, and podcasts.',
+        values: { wordDur: 0.7, size: 44, position: 'bottom-center', activeColor: '#38bdf8', crf: 18 },
+      },
+      {
+        label: 'Slow Lyric Ballad',
+        description:
+          'Relaxed 1.2s/word warm amber-gold 52px karaoke pacing tailored for acoustic music videos, lyric reels, and storytelling.',
+        values: { wordDur: 1.2, size: 52, position: 'bottom-center', activeColor: '#fde68a', crf: 21 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const words = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
       const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
       const sz = Math.round(sanitizeNumber(p.size, 56, 24, 120));
       const color = sanitizeColor(String(p.activeColor), '#facc15').replace(/^0x/i, '#');
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top Left'],
-        ['top-center', 'Top Center'],
-        ['top-right', 'Top Right'],
-        ['center-left', 'Center Left'],
-        ['center', 'Center'],
-        ['center-right', 'Center Right'],
-        ['bottom-left', 'Bottom Left'],
-        ['bottom-center', 'Bottom Center'],
-        ['bottom-right', 'Bottom Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom Center';
+      const posLabel = KARAOKE_POSITION_LABELS.get(String(p.position)) ?? 'Bottom Center';
       const totalDur = (words.length * wd).toFixed(1);
       return `${words.length} ${words.length === 1 ? 'word' : 'words'} · ${wd.toFixed(1)}s/word (${totalDur}s) · ${sz}px · ${posLabel} · Highlight ${color}`;
     },
@@ -1365,18 +1408,9 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       const rawWords = String(p.text ?? '').trim().split(/\s+/).filter(Boolean);
       const words = rawWords.length > 0 ? rawWords : ['CAPTION'];
       const wd = sanitizeNumber(p.wordDur, 0.6, 0.2, 2.5);
-      const posAlignmentMap: Record<string, { alignment: number; marginV: number }> = {
-        'top-left': { alignment: 7, marginV: 40 },
-        'top-center': { alignment: 8, marginV: 40 },
-        'top-right': { alignment: 9, marginV: 40 },
-        'center-left': { alignment: 4, marginV: 0 },
-        center: { alignment: 5, marginV: 0 },
-        'center-right': { alignment: 6, marginV: 0 },
-        'bottom-left': { alignment: 1, marginV: 48 },
-        'bottom-center': { alignment: 2, marginV: 48 },
-        'bottom-right': { alignment: 3, marginV: 48 },
-      };
-      const pos = posAlignmentMap[String(p.position)] ?? posAlignmentMap['bottom-center'];
+      const pos =
+        KARAOKE_POSITION_ALIGNMENT_MAP.get(String(p.position)) ??
+        ({ alignment: 2, marginV: 48 } as const);
       const assContent = buildAssScript(
         {
           fontSize: sanitizeNumber(p.size, 56, 24, 120),
@@ -1777,22 +1811,37 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'TikTok Viral Bold', values: { style: 'tiktok', size: 58, crf: 20 } },
-      { label: 'YouTube Clean White', values: { style: 'youtube', size: 46, crf: 18 } },
-      { label: 'Broadcast News Bar', values: { style: 'news', size: 40, crf: 18 } },
-      { label: 'Minimal Cinema', values: { style: 'minimal', size: 36, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok Viral Bold',
+        description:
+          'High-impact 58px uppercase yellow creator subtitles with heavy black outline for vertical TikTok, Reels, and YouTube Shorts.',
+        values: { style: 'tiktok', size: 58, crf: 20 },
+      },
+      {
+        label: 'YouTube Clean White',
+        description:
+          'Crisp 46px white subtitles over a subtle semi-transparent black pill at CRF 18 for widescreen tutorials and talking-head videos.',
+        values: { style: 'youtube', size: 46, crf: 18 },
+      },
+      {
+        label: 'Broadcast News Bar',
+        description:
+          'Authoritative 40px uppercase white headlines anchored on a deep navy broadcast lower-third bar at CRF 18 for news and briefings.',
+        values: { style: 'news', size: 40, crf: 18 },
+      },
+      {
+        label: 'Minimal Cinema',
+        description:
+          'Understated 36px soft white theatrical subtitles with subtle drop-shadow lift for documentaries, film trailers, and essays.',
+        values: { style: 'minimal', size: 36, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 48, 20, 110));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const styleLabels: ReadonlyMap<string, string> = new Map([
-        ['tiktok', 'TikTok Bold Yellow (#facc15, UPPERCASE)'],
-        ['youtube', 'YouTube Clean White (#ffffff)'],
-        ['news', 'Broadcast News Bar (Navy Box)'],
-        ['minimal', 'Minimal Cinema (Soft Ivory)'],
-      ]);
-      const styleLabel = styleLabels.get(String(p.style)) ?? 'TikTok Bold Yellow (#facc15, UPPERCASE)';
+      const styleLabel =
+        AUTO_CAPTION_STYLE_LABELS.get(String(p.style)) ?? 'TikTok Bold Yellow (#facc15, UPPERCASE)';
       return `${styleLabel} · ${sz}px · CRF ${crf}`;
     },
     validate: (p, ctx) => {

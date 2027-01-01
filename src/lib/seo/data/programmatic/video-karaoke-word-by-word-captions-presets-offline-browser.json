@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-karaoke-word-by-word-captions-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-karaoke-word-by-word-captions-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/karaoke-captions",
+  "ctaLabel": "Open Karaoke Captions Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Word-by-Word Karaoke Video Captions With Presets Offline | ClipSafe",
+  "description": "Burn dynamic TikTok and Reels word-by-word karaoke captions into MP4, MOV, or WebM videos using 4 studio presets—Hormozi Yellow Pop, Neon Cyan Shorts, Broadcast Sky Bar, and Slow Lyric Ballad—100% offline.",
+  "h1": "Add Word-by-Word Karaoke Video Captions With Presets Offline",
+  "subtitle": "Highlight each spoken word sequentially with crisp ASS subtitle rendering using ClipSafe's standalone Karaoke Captions tool (/app/karaoke-captions)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Karaoke Word-by-Word Captions tool (/app/karaoke-captions), drop your video, enter your caption sentence, and select one of 4 frozen studio presets (Hormozi Yellow Pop, Neon Cyan Shorts, Broadcast Sky Bar, or Slow Lyric Ballad). ClipSafe generates an ASS word-timed subtitle script and burns it locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "TikTok Clips, Instagram Reels, YouTube Shorts, Lyric Videos, or Hooks (MP4, MOV, WebM)",
+  "targetFormat": "Video With Word-by-Word Highlighted Karaoke Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen Studio Presets vs. Manual Keyframe Animation",
+      "from": "Manually keyframing opacity and highlight color for every single word in a desktop NLE",
+      "to": "One-click studio presets (0.4s to 1.2s/word) with automatic ASS word-by-word timing and live duration telemetry"
+    },
+    {
+      "aspect": "Single-Pass ASS Subtitle Engine vs. Chained Drawtext Filters",
+      "from": "Slow, fragile drawtext chains that break on special characters or long sentences",
+      "to": "Clean single-pass ASS subtitle rendering with bold outline, contrast box, and exact anchor alignment"
+    },
+    {
+      "aspect": "100% Local Browser Rendering vs. Watermarked Caption Apps",
+      "from": "Uploading vertical clips to mobile subscription apps that stamp logos or compress bitrate",
+      "to": "Private offline FFmpeg.wasm rendering with selectable CRF quality (18–21) and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Hormozi Yellow Pop (0.4s/word, centered 64px) for fast 3-second vertical hooks, and Broadcast Sky Bar (0.7s/word) for calmer narration.",
+    "Check the live status readout before exporting to confirm total word count and exact caption duration match your spoken clip.",
+    "Keep sentences punchy (5–12 words per clip) so viewers can read every highlighted word comfortably on small phone screens.",
+    "Use CRF 18 on Broadcast Sky Bar when exporting crisp 1080p explainers to keep caption edges razor-sharp."
+  ],
+  "howTo": [
+    {
+      "name": "Open Karaoke Captions Tool (/app/karaoke-captions)",
+      "text": "Drag your MP4, MOV, or WebM video into ClipSafe. Your file stays strictly on your device."
+    },
+    {
+      "name": "Enter Your Caption Sentence & Pick a Studio Preset",
+      "text": "Type the phrase to highlight word-by-word and click Hormozi Yellow Pop, Neon Cyan Shorts, Broadcast Sky Bar, or Slow Lyric Ballad."
+    },
+    {
+      "name": "Fine-Tune Pacing, Anchor Position & Highlight Color",
+      "text": "Adjust Seconds per Word (0.2–2.5s), Font Size (24–120px), Position, and Active Word Color while watching the live status readout."
+    },
+    {
+      "name": "Export Offline With Zero Watermarks",
+      "text": "Click Export to burn the ASS karaoke captions locally in your browser and download the finished video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What presets are built into ClipSafe's Karaoke Captions tool?",
+      "answer": "Four studio presets: Hormozi Yellow Pop (0.4s/word, 64px center), Neon Cyan Shorts (0.5s/word, 58px bottom), Broadcast Sky Bar (0.7s/word, 44px CRF 18), and Slow Lyric Ballad (1.2s/word, 52px warm gold)."
+    },
+    {
+      "question": "How does ClipSafe calculate the total karaoke caption duration?",
+      "answer": "It multiplies the number of words by your Seconds per Word setting and displays the exact word count and total seconds in the live status readout."
+    },
+    {
+      "question": "Can I change where the karaoke words appear on screen?",
+      "answer": "Yes. You can anchor captions to any of 9 screen positions (top, center, or bottom; left, center, or right)."
+    },
+    {
+      "question": "Does ClipSafe upload my video or add a watermark?",
+      "answer": "No. Rendering runs 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/karaoke-captions",
+    "/editor",
+    "/app/auto-caption-style",
+    "/app/caption-box"
+  ]
+}

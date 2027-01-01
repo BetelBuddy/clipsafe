@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 792 static SEO/AEO routes (203 tools across 15 categories + 580 local workflow guides)
+Prerendered Coverage: 796 static SEO/AEO routes (203 tools across 15 categories + 584 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2454,6 +2454,22 @@ Open ClipSafe's Caption Outline tool (/app/caption-outline), drop your video, en
 ### Add Cinematic Drop Shadow Video Captions With Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-caption-drop-shadow-offset-presets-offline-browser
 Open ClipSafe's Caption Drop Shadow tool (/app/caption-shadow), drop your video, enter your caption text, and pick one of 4 studio presets—Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, or Retro Offset Left. ClipSafe renders clean FFmpeg.wasm drop shadows with signed X/Y pixel offsets (-16 to +16 px) and live status telemetry—100% offline in your browser.
+
+### Enhance Broadcast Dialogue Intelligibility Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-broadcast-dialogue-intelligibility-enhancer-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Broadcast Dialogue Intelligibility & Formant Clarity in the Audio Mixer, and click Broadcast Anchor Clarity or Noisy Room Speech Rescue. The local Float32 DSP chain applies a 2-pole rumble HPF, chest mud notch cut, vocal formant presence bell, transient-aware consonant clarity lift, and gentle fricative sibilance guard—100% offline with zero uploads.
+
+### Boost Vocal Formant Presence & Consonant Clarity Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocal-formant-presence-consonant-clarity-offline-browser
+In ClipSafe's Studio Editor (/editor), expand Broadcast Dialogue Intelligibility & Formant Clarity in the Audio Mixer and select Crisp Consonant Articulation or Warm Formant Presence. The engine combines a 2.4–3.1 kHz formant presence bell with a transient-aware 4–7 kHz consonant articulation lift and a 6.8–8.5 kHz sibilance guard so speech cuts through mixes smoothly—100% offline.
+
+### Add Word-by-Word Karaoke Video Captions With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-karaoke-word-by-word-captions-presets-offline-browser
+Open ClipSafe's Karaoke Word-by-Word Captions tool (/app/karaoke-captions), drop your video, enter your caption sentence, and select one of 4 frozen studio presets (Hormozi Yellow Pop, Neon Cyan Shorts, Broadcast Sky Bar, or Slow Lyric Ballad). ClipSafe generates an ASS word-timed subtitle script and burns it locally via FFmpeg.wasm with zero uploads.
+
+### Style Video Subtitles With TikTok, YouTube & News Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-auto-caption-style-presets-tiktok-youtube-offline-browser
+Open ClipSafe's Auto Caption Style Presets tool (/app/auto-caption-style), drop your video and optional .SRT/.VTT subtitle file (or generate timed captions on-device with Whisper), and choose TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, or Minimal Cinema. ClipSafe compiles styled ASS subtitles and burns them offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

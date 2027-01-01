@@ -6378,5 +6378,49 @@
     "subtitle": "Lift subtitles cleanly off complex footage without heavy borders using ClipSafe's standalone Caption Drop Shadow tool (/app/caption-shadow)—zero uploads, zero watermarks.",
     "sourceFormat": "Short Films, Documentaries, Trailers, YouTube Essays, or Reels (MP4, MOV, WebM)",
     "targetFormat": "Video With Cinematic Drop-Shadow Burned Captions (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-broadcast-dialogue-intelligibility-enhancer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-broadcast-dialogue-intelligibility-enhancer-offline-browser",
+    "title": "Enhance Broadcast Dialogue Intelligibility Offline in Browser | ClipSafe",
+    "description": "Clear muddy voice recordings, roll off proximity rumble, and lift broadcast speech intelligibility with formant presence and consonant clarity—100% offline in your browser.",
+    "h1": "Enhance Broadcast Dialogue Intelligibility Offline in Browser",
+    "subtitle": "Make podcasts, interviews, lectures, and field dialogue effortlessly intelligible on any speaker using ClipSafe's Broadcast Dialogue Intelligibility Enhancer inside /editor.",
+    "sourceFormat": "Podcasts, Field Interviews, Lectures, YouTube Talking-Head Clips, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Broadcast-Clear, Intelligible Dialogue With Controlled Sibilance & <= 0.99 Ceiling (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vocal-formant-presence-consonant-clarity-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocal-formant-presence-consonant-clarity-offline-browser",
+    "title": "Boost Vocal Formant Presence & Consonant Clarity Offline | ClipSafe",
+    "description": "Sharpen muffled consonants (4–7 kHz) and lift 2.4–3.1 kHz vocal formant presence with transient-aware clarity and built-in fricative sibilance protection—100% offline.",
+    "h1": "Boost Vocal Formant Presence & Consonant Clarity Offline",
+    "subtitle": "Rescue muffled lapel mics, masked voices, and dark dynamic microphones using ClipSafe's Spectral Formant Presence & Consonant Clarity engine inside /editor.",
+    "sourceFormat": "Muffled Lapel Mics, Dark Dynamic Mics, Documentary Narration, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Crisp, Articulate Speech With Balanced Vocal Formants & Smooth Fricatives (100% Offline)"
+  },
+  {
+    "path": "/guides/video-karaoke-word-by-word-captions-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-karaoke-word-by-word-captions-presets-offline-browser",
+    "title": "Add Word-by-Word Karaoke Video Captions With Presets Offline | ClipSafe",
+    "description": "Burn dynamic TikTok and Reels word-by-word karaoke captions into MP4, MOV, or WebM videos using 4 studio presets—Hormozi Yellow Pop, Neon Cyan Shorts, Broadcast Sky Bar, and Slow Lyric Ballad—100% offline.",
+    "h1": "Add Word-by-Word Karaoke Video Captions With Presets Offline",
+    "subtitle": "Highlight each spoken word sequentially with crisp ASS subtitle rendering using ClipSafe's standalone Karaoke Captions tool (/app/karaoke-captions)—zero uploads, zero watermarks.",
+    "sourceFormat": "TikTok Clips, Instagram Reels, YouTube Shorts, Lyric Videos, or Hooks (MP4, MOV, WebM)",
+    "targetFormat": "Video With Word-by-Word Highlighted Karaoke Captions (100% Offline)"
+  },
+  {
+    "path": "/guides/video-auto-caption-style-presets-tiktok-youtube-offline-browser",
+    "routeType": "guides",
+    "slug": "video-auto-caption-style-presets-tiktok-youtube-offline-browser",
+    "title": "Style Video Subtitles With TikTok, YouTube & News Presets Offline | ClipSafe",
+    "description": "Apply viral creator caption styles—TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, and Minimal Cinema—to .SRT/.VTT subtitles or single-line text 100% offline.",
+    "h1": "Style Video Subtitles With TikTok, YouTube & News Presets Offline",
+    "subtitle": "Turn raw .SRT/.VTT files or on-device Whisper transcripts into polished, platform-ready burned captions with ClipSafe's Auto Caption Style tool (/app/auto-caption-style).",
+    "sourceFormat": "Talking-Head Videos, Podcasts, News Clips, or Reels With Optional .SRT/.VTT Subtitles (MP4, MOV, WebM)",
+    "targetFormat": "Video With Styled Creator or Broadcast Burned-In Captions (100% Offline)"
   }
 ]

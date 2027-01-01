@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-broadcast-dialogue-intelligibility-enhancer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-broadcast-dialogue-intelligibility-enhancer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Enhance Broadcast Dialogue Intelligibility Offline in Browser | ClipSafe",
+  "description": "Clear muddy voice recordings, roll off proximity rumble, and lift broadcast speech intelligibility with formant presence and consonant clarity—100% offline in your browser.",
+  "h1": "Enhance Broadcast Dialogue Intelligibility Offline in Browser",
+  "subtitle": "Make podcasts, interviews, lectures, and field dialogue effortlessly intelligible on any speaker using ClipSafe's Broadcast Dialogue Intelligibility Enhancer inside /editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Broadcast Dialogue Intelligibility & Formant Clarity in the Audio Mixer, and click Broadcast Anchor Clarity or Noisy Room Speech Rescue. The local Float32 DSP chain applies a 2-pole rumble HPF, chest mud notch cut, vocal formant presence bell, transient-aware consonant clarity lift, and gentle fricative sibilance guard—100% offline with zero uploads.",
+  "sourceFormat": "Podcasts, Field Interviews, Lectures, YouTube Talking-Head Clips, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Broadcast-Clear, Intelligible Dialogue With Controlled Sibilance & <= 0.99 Ceiling (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dedicated Broadcast Intelligibility Chain vs. Broad Treble Boost",
+      "from": "Boosting a wide high shelf, which exaggerates room hiss and piercing 's' sibilance without fixing 300 Hz chest mud",
+      "to": "Targeted 2-pole rumble HPF + 265–330 Hz mud notch + 2.5–3.1 kHz vocal formant bell + sibilance-guarded consonant lift"
+    },
+    {
+      "aspect": "Noisy Room Speech Rescue vs. Heavy Noise Gates",
+      "from": "Chopping off quiet syllables and breaths with aggressive gating that makes speech sound unnatural",
+      "to": "Carving low-end rumble and boxy room resonance while lifting speech formants so voices stand clearly above ambient noise"
+    },
+    {
+      "aspect": "Zero-Upload Browser Studio vs. Cloud Voice Enhancers",
+      "from": "Uploading confidential interviews or client footage to third-party AI voice servers with paywalls",
+      "to": "Deterministic zero-dependency browser Float32 DSP & FFmpeg export with bit-identical bypass and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Rumble HPF between 75 Hz and 100 Hz for deep male voices so you clear mic handling noise without thinning chest warmth.",
+    "Use Noisy Room Speech Rescue (120 Hz HPF, -5.5 dB mud cut) for echoing rooms or distant shotgun mics, then dial Dry/Wet Mix to 75–90% if the voice feels too dry.",
+    "Always pair higher Consonant Articulation Clarity (> 60%) with Sibilance Guard around 45–60% so 's' and 'sh' sounds stay silky.",
+    "Toggle Bypass while listening on laptop speakers and earbuds to confirm speech clarity improved without adding listening fatigue."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Dialogue Video or Audio Into Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, WAV, or MP3 file into ClipSafe's timeline. Everything stays locally in browser memory with zero uploads."
+    },
+    {
+      "name": "Select a Broadcast Dialogue Intelligibility Preset",
+      "text": "Open the Audio Mixer, expand Broadcast Dialogue Intelligibility & Formant Clarity, and pick Broadcast Anchor Clarity or Noisy Room Speech Rescue."
+    },
+    {
+      "name": "Fine-Tune Rumble HPF, Mud Notch & Formant Presence",
+      "text": "Adjust Rumble HPF (40–200 Hz), Chest/Mud Cut (-12 to 0 dB), Vocal Formant Presence (0 to +10 dB), and Output Trim until dialogue sounds crisp and balanced."
+    },
+    {
+      "name": "Compare With Bypass and Export Offline",
+      "text": "Click Bypass to A/B against the raw recording, then export locally with a guaranteed <= 0.99 soft-knee ceiling."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does cutting 250–350 Hz improve speech intelligibility so much?",
+      "answer": "Close-miked voices and untreated rooms accumulate boxy low-mid mud between 250 Hz and 350 Hz that masks higher vocal formants. A -2 to -5 dB notch immediately unmasks speech clarity."
+    },
+    {
+      "question": "Does the enhancer clip loud plosives or peaks?",
+      "answer": "No. The engine includes an Output Trim control (-12 to +6 dB) and a deterministic Float32 soft-knee ceiling strictly capped at <= 0.99 linear."
+    },
+    {
+      "question": "Is Bypass truly bit-identical when disabled or at 0% Dry/Wet Mix?",
+      "answer": "Yes. When disabled or set to 0% mix, the engine returns verbatim copies of the input Float32 buffers and emits anull for FFmpeg filtergraphs."
+    },
+    {
+      "question": "Are my voice recordings uploaded to any cloud server?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/equalizer",
+    "/app/de-esser"
+  ]
+}

@@ -431,6 +431,18 @@ import {
   type AudioPhaseAlignedSubSculptorMode,
   type AudioPhaseAlignedSubSculptorPresetId,
 } from '@/lib/audioPhaseAlignedSubSculptorEngine';
+import {
+  AUDIO_DIALOGUE_INTELLIGIBILITY_MODES,
+  AUDIO_DIALOGUE_INTELLIGIBILITY_PRESETS,
+  createBypassAudioDialogueIntelligibilityConfig,
+  getAudioDialogueIntelligibilityModeLabel,
+  getAudioDialogueIntelligibilityPresetById,
+  sanitizeAudioDialogueIntelligibilityConfig,
+  summarizeAudioDialogueIntelligibilityConfig,
+  type AudioDialogueIntelligibilityConfig,
+  type AudioDialogueIntelligibilityMode,
+  type AudioDialogueIntelligibilityPresetId,
+} from '@/lib/audioDialogueIntelligibilityEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -594,6 +606,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioPhaseAlignedSubSculptorConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Dialogue Intelligibility Enhancer, Spectral Formant Presence & Consonant Clarity config updates. */
+  onAudioDialogueIntelligibilityChange?: (
+    config: Readonly<AudioDialogueIntelligibilityConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -636,6 +653,7 @@ export function AudioMixerPanel({
   onAudioTapeWowFlutterChange,
   onAudioSpectralDereverbChange,
   onAudioPhaseAlignedSubSculptorChange,
+  onAudioDialogueIntelligibilityChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2801,6 +2819,85 @@ export function AudioMixerPanel({
 
   const handleResetAudioPhaseAlignedSubSculptorConfig = () => {
     commitAudioPhaseAlignedSubSculptorConfig(createBypassAudioPhaseAlignedSubSculptorConfig(), null);
+  };
+
+  const [audioDialogueIntelligibilityExpanded, setAudioDialogueIntelligibilityExpanded] =
+    useState<boolean>(true);
+  const [audioDialogueIntelligibilityPresetId, setAudioDialogueIntelligibilityPresetId] =
+    useState<AudioDialogueIntelligibilityPresetId | null>(null);
+  const [audioDialogueIntelligibilityConfig, setAudioDialogueIntelligibilityConfig] = useState<
+    Readonly<AudioDialogueIntelligibilityConfig>
+  >(() => createBypassAudioDialogueIntelligibilityConfig());
+
+  const audioDialogueIntelligibilitySummary = useMemo(
+    () => summarizeAudioDialogueIntelligibilityConfig(audioDialogueIntelligibilityConfig),
+    [audioDialogueIntelligibilityConfig],
+  );
+
+  const commitAudioDialogueIntelligibilityConfig = (
+    nextConfig: Partial<AudioDialogueIntelligibilityConfig>,
+    nextPresetId: AudioDialogueIntelligibilityPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioDialogueIntelligibilityConfig(nextConfig);
+    setAudioDialogueIntelligibilityPresetId(nextPresetId);
+    setAudioDialogueIntelligibilityConfig(sanitized);
+    onAudioDialogueIntelligibilityChange?.(
+      sanitized,
+      summarizeAudioDialogueIntelligibilityConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioDialogueIntelligibilityPreset = (
+    presetId: AudioDialogueIntelligibilityPresetId,
+  ) => {
+    const preset = getAudioDialogueIntelligibilityPresetById(presetId);
+    if (!preset) return;
+    commitAudioDialogueIntelligibilityConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioDialogueIntelligibilityMode = (
+    mode: AudioDialogueIntelligibilityMode,
+  ) => {
+    const nextMix =
+      audioDialogueIntelligibilityConfig.dryWetMix <= 0
+        ? 100
+        : audioDialogueIntelligibilityConfig.dryWetMix;
+    commitAudioDialogueIntelligibilityConfig(
+      {
+        ...audioDialogueIntelligibilityConfig,
+        mode,
+        enabled: true,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioDialogueIntelligibilityConfig = (
+    patch: Partial<AudioDialogueIntelligibilityConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioDialogueIntelligibilityConfig.dryWetMix <= 0
+          ? 100
+          : audioDialogueIntelligibilityConfig.dryWetMix;
+    commitAudioDialogueIntelligibilityConfig(
+      {
+        ...audioDialogueIntelligibilityConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDialogueIntelligibilityConfig = () => {
+    commitAudioDialogueIntelligibilityConfig(
+      createBypassAudioDialogueIntelligibilityConfig(),
+      null,
+    );
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -11365,6 +11462,291 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioPhaseAlignedSubSculptorSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 115 — Audio Broadcast Dialogue Intelligibility Enhancer, Spectral Formant Presence & Consonant Clarity */}
+      <VStack
+        data-testid="audio-dialogue-intelligibility-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-dialogue-intelligibility-toggle"
+              aria-expanded={audioDialogueIntelligibilityExpanded}
+              onClick={() => setAudioDialogueIntelligibilityExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioDialogueIntelligibilityExpanded ? '▾' : '▸'} Broadcast Dialogue Intelligibility
+              &amp; Formant Clarity
+            </Button>
+            <Badge
+              variant={
+                audioDialogueIntelligibilityConfig.enabled &&
+                audioDialogueIntelligibilityConfig.dryWetMix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioDialogueIntelligibilityConfig.enabled &&
+                audioDialogueIntelligibilityConfig.dryWetMix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dialogue-intelligibility-reset"
+            onClick={handleResetAudioDialogueIntelligibilityConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDialogueIntelligibilityExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Broadcast Dialogue Intelligibility presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DIALOGUE_INTELLIGIBILITY_PRESETS.map((preset) => {
+                const active = audioDialogueIntelligibilityPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-dialogue-intelligibility-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioDialogueIntelligibilityPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Broadcast Dialogue Intelligibility modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DIALOGUE_INTELLIGIBILITY_MODES.map((mode) => {
+                const active =
+                  audioDialogueIntelligibilityConfig.enabled &&
+                  audioDialogueIntelligibilityConfig.dryWetMix > 0 &&
+                  audioDialogueIntelligibilityConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-dialogue-intelligibility-mode-${mode}`}
+                    onClick={() => handleSelectAudioDialogueIntelligibilityMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioDialogueIntelligibilityModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Rumble / Proximity HPF (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueIntelligibilityConfig.lowCutHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue Rumble Low-Cut HPF (Hz)"
+                  data-testid="audio-dialogue-intelligibility-lowcut-slider"
+                  min={40}
+                  max={200}
+                  step={5}
+                  value={[audioDialogueIntelligibilityConfig.lowCutHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ lowCutHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Chest / Mud Notch Cut (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDialogueIntelligibilityConfig.mudCutDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue Chest Mud Notch Cut (dB)"
+                  data-testid="audio-dialogue-intelligibility-mud-slider"
+                  min={-12}
+                  max={0}
+                  step={0.5}
+                  value={[audioDialogueIntelligibilityConfig.mudCutDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ mudCutDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Vocal Formant Presence (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioDialogueIntelligibilityConfig.formantBoostDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Formant Presence Boost (dB)"
+                  data-testid="audio-dialogue-intelligibility-formant-slider"
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  value={[audioDialogueIntelligibilityConfig.formantBoostDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ formantBoostDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Consonant Articulation Clarity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueIntelligibilityConfig.consonantClarityPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Consonant Articulation Clarity (%)"
+                  data-testid="audio-dialogue-intelligibility-consonant-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDialogueIntelligibilityConfig.consonantClarityPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({
+                        consonantClarityPct: value,
+                      });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Fricative Sibilance Guard (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueIntelligibilityConfig.sibilanceGuardPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Fricative Sibilance Guard (%)"
+                  data-testid="audio-dialogue-intelligibility-sibilance-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDialogueIntelligibilityConfig.sibilanceGuardPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ sibilanceGuardPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Output Trim (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDialogueIntelligibilityConfig.outputTrimDb >= 0 ? '+' : ''}
+                    {audioDialogueIntelligibilityConfig.outputTrimDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue Intelligibility Output Trim (dB)"
+                  data-testid="audio-dialogue-intelligibility-trim-slider"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={[audioDialogueIntelligibilityConfig.outputTrimDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ outputTrimDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueIntelligibilityConfig.dryWetMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue Intelligibility Dry/Wet Mix (%)"
+                  data-testid="audio-dialogue-intelligibility-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDialogueIntelligibilityConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueIntelligibilityConfig({ dryWetMix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-dialogue-intelligibility-status"
+              className="text-3xs font-mono"
+            >
+              {audioDialogueIntelligibilitySummary}
             </Text>
           </VStack>
         )}
