@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-parallel-new-york-compression-bus-glue-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-parallel-new-york-compression-bus-glue-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Parallel Bus Glue",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Launch Standalone Audio Compressor",
+  "title": "Audio Parallel New York Compression & Bus Glue Offline | ClipSafe",
+  "description": "Add explosive drum punch, broadcast vocal weight, and stereo bus glue by blending heavily compressed audio with your dry transients locally in your browser—zero uploads.",
+  "h1": "Audio Parallel New York Compression & Bus Glue Offline",
+  "subtitle": "Blend stereo-linked downward parallel compression with your dry transients inside ClipSafe's Studio Editor (/editor) using 4 studio presets and deterministic FFmpeg export—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Parallel NY Compression & Bus Glue panel inside the Audio Mixer, and select a studio preset like NY Punch Parallel or Broadcast Vocal Thickener—or dial Threshold (-40 to 0 dB), Ratio (1.5–20:1), Attack (0.5–50 ms), Release (20–500 ms), Saturation Drive, Makeup Gain, and Parallel Mix (0–100%) manually. ClipSafe processes planar Float32 stereo audio locally with sidechain high-pass filtering, soft-ceiling protection (<= 0.99), and exact bit-identical Bypass—zero uploads.",
+  "sourceFormat": "Drums, Podcast Dialogue, Voiceovers, Music Stems, or Stereo Mixes (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Punchy Parallel-Compressed Stereo Mix With Preserved Transients & Bus Cohesion (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Parallel New York Wet/Dry Blend vs. Serial Heavy Compression",
+      "from": "Serial high-ratio compression crushes snare attacks and vocal consonants, leaving mixes flat and lifeless",
+      "to": "Parallel compression blends a heavily compressed, harmonically enriched wet path underneath the untouched dry transients for massive perceived loudness and punch"
+    },
+    {
+      "aspect": "Stereo-Linked Sidechain HPF & 4 Frozen Studio Presets vs. Complex DAW Aux Routing",
+      "from": "Setting up latency-compensated auxiliary buses and sidechain filters manually across multiple DAW tracks",
+      "to": "One-click NY Punch Parallel, Broadcast Vocal Thickener, SSL-Style Bus Glue, and Analog Console Crush presets with phase-aligned stereo-linked detection"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Mastering Services",
+      "from": "Uploading unreleased music mixes or confidential podcast episodes to paid cloud servers",
+      "to": "Zero-upload client-side Float32 DSP and deterministic FFmpeg.wasm asplit/acompressor/alimiter/amix export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Parallel Mix between 25% and 45% on drum buses (NY Punch Parallel) so crisp stick attacks remain intact while the compressed body lifts sustain.",
+    "Use Broadcast Vocal Thickener (150 Hz sidechain HPF, 6:1 ratio, 45% mix) to prevent plosives and low-end rumble from pumping dialogue clarity.",
+    "Always toggle the Bypass button to loudness-match your parallel blend and verify you are adding density rather than simply boosting volume.",
+    "Need quick single-clip dynamic leveling before multi-track bus glue? Run ClipSafe's standalone Audio Compressor (/app/compressor) first."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Audio or Video",
+      "text": "Launch /editor and import your clip locally. All decoding, mixing, and parallel compression run strictly inside your browser."
+    },
+    {
+      "name": "Expand Parallel NY Compression & Bus Glue in the Audio Mixer",
+      "text": "Open the Audio Mixer drawer and locate the Parallel NY Compression & Bus Glue panel to view studio presets, modes, and dynamics sliders."
+    },
+    {
+      "name": "Choose a Studio Preset or Dial Custom Dynamics",
+      "text": "Pick NY Punch Parallel, Broadcast Vocal Thickener, SSL-Style Bus Glue, or Analog Console Crush, then fine-tune Threshold, Ratio, Attack, Release, Saturation Drive, Makeup, and Mix."
+    },
+    {
+      "name": "Export Deterministic FFmpeg Audio/Video Privately",
+      "text": "Export your finished mix locally via FFmpeg.wasm with zero uploads, no accounts, and no watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is New York (parallel) compression and why does it sound punchier?",
+      "answer": "New York compression splits your stereo signal into a clean dry path and a heavily compressed wet path, then blends them together. Quiet room detail and sustain rise up from the wet path while the dry path preserves sharp, natural transients."
+    },
+    {
+      "question": "Why does the parallel bus glue engine include a sidechain high-pass filter?",
+      "answer": "High-energy sub-bass frequencies can trigger excessive gain reduction across the whole stereo bus. Mode-specific sidechain high-pass filtering (65–150 Hz) lets kicks and bass breathe without causing audible pumping."
+    },
+    {
+      "question": "Can parallel compression clip my stereo output above 0 dBFS?",
+      "answer": "No. ClipSafe applies a deterministic soft-knee ceiling (<= 0.99) in the browser DSP and appends an FFmpeg alimiter stage during export so output stays strictly ceiling-safe."
+    },
+    {
+      "question": "Are my audio or video files uploaded during parallel compression?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/equalizer",
+    "/guides/audio-transformer-saturation-blend-master-bus-glue-offline-browser"
+  ]
+}

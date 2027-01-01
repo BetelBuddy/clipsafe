@@ -335,6 +335,18 @@ import {
   type AudioEnvelopeFilterWahMode,
   type AudioEnvelopeFilterWahPresetId,
 } from '@/lib/audioEnvelopeFilterWahEngine';
+import {
+  AUDIO_PARALLEL_BUS_GLUE_MODES,
+  AUDIO_PARALLEL_BUS_GLUE_PRESETS,
+  createBypassAudioParallelBusGlueConfig,
+  getAudioParallelBusGlueModeLabel,
+  getAudioParallelBusGluePresetById,
+  normalizeAudioParallelBusGlueConfig,
+  summarizeAudioParallelBusGlueConfig,
+  type AudioParallelBusGlueConfig,
+  type AudioParallelBusGlueMode,
+  type AudioParallelBusGluePresetId,
+} from '@/lib/audioParallelBusGlueEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -458,6 +470,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioEnvelopeFilterWahConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Parallel New York Compression, Saturation Blend & Bus Glue config updates. */
+  onAudioParallelBusGlueChange?: (
+    config: Readonly<AudioParallelBusGlueConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -492,6 +509,7 @@ export function AudioMixerPanel({
   onAudioTremoloAutoPanChange,
   onAudioBinauralCrossfeedChange,
   onAudioEnvelopeFilterWahChange,
+  onAudioParallelBusGlueChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2088,6 +2106,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioEnvelopeFilterWahConfig = () => {
     commitAudioEnvelopeFilterWahConfig(createBypassAudioEnvelopeFilterWahConfig(), null);
+  };
+
+  const [audioParallelBusGlueExpanded, setAudioParallelBusGlueExpanded] =
+    useState<boolean>(true);
+  const [audioParallelBusGluePresetId, setAudioParallelBusGluePresetId] =
+    useState<AudioParallelBusGluePresetId | null>(null);
+  const [audioParallelBusGlueConfig, setAudioParallelBusGlueConfig] = useState<
+    Readonly<AudioParallelBusGlueConfig>
+  >(() => createBypassAudioParallelBusGlueConfig());
+
+  const audioParallelBusGlueSummary = useMemo(
+    () => summarizeAudioParallelBusGlueConfig(audioParallelBusGlueConfig),
+    [audioParallelBusGlueConfig],
+  );
+
+  const commitAudioParallelBusGlueConfig = (
+    nextConfig: Partial<AudioParallelBusGlueConfig>,
+    nextPresetId: AudioParallelBusGluePresetId | null,
+  ) => {
+    const normalized = normalizeAudioParallelBusGlueConfig(nextConfig);
+    setAudioParallelBusGluePresetId(nextPresetId);
+    setAudioParallelBusGlueConfig(normalized);
+    onAudioParallelBusGlueChange?.(
+      normalized,
+      summarizeAudioParallelBusGlueConfig(normalized),
+    );
+  };
+
+  const handleSelectAudioParallelBusGluePreset = (
+    presetId: AudioParallelBusGluePresetId,
+  ) => {
+    const preset = getAudioParallelBusGluePresetById(presetId);
+    if (!preset) return;
+    commitAudioParallelBusGlueConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioParallelBusGlueMode = (mode: AudioParallelBusGlueMode) => {
+    const nextMix =
+      audioParallelBusGlueConfig.mix <= 0 ? 40 : audioParallelBusGlueConfig.mix;
+    commitAudioParallelBusGlueConfig(
+      {
+        ...audioParallelBusGlueConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioParallelBusGlueConfig = (
+    patch: Partial<AudioParallelBusGlueConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioParallelBusGlueConfig.mix <= 0
+          ? 40
+          : audioParallelBusGlueConfig.mix;
+    commitAudioParallelBusGlueConfig(
+      {
+        ...audioParallelBusGlueConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioParallelBusGlueConfig = () => {
+    commitAudioParallelBusGlueConfig(createBypassAudioParallelBusGlueConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -8484,6 +8574,282 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioEnvelopeFilterWahSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 99: Audio Parallel New York Compression, Saturation Blend & Bus Glue Engine (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-parallel-bus-glue-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-parallel-bus-glue-toggle"
+              aria-expanded={audioParallelBusGlueExpanded}
+              onClick={() => setAudioParallelBusGlueExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioParallelBusGlueExpanded ? '▾' : '▸'} Parallel NY Compression & Bus Glue
+            </Button>
+            <Badge
+              variant={
+                audioParallelBusGlueConfig.enabled && audioParallelBusGlueConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioParallelBusGlueConfig.enabled && audioParallelBusGlueConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-parallel-bus-glue-reset"
+            onClick={handleResetAudioParallelBusGlueConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioParallelBusGlueExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Parallel Bus Glue presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PARALLEL_BUS_GLUE_PRESETS.map((preset) => {
+                const active = audioParallelBusGluePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-parallel-bus-glue-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioParallelBusGluePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Parallel Bus Glue modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PARALLEL_BUS_GLUE_MODES.map((mode) => {
+                const active = audioParallelBusGlueConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-parallel-bus-glue-mode-${mode}`}
+                    onClick={() => handleSelectAudioParallelBusGlueMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioParallelBusGlueModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Threshold (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.thresholdDb} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Threshold (dB)"
+                  data-testid="audio-parallel-bus-glue-threshold-slider"
+                  min={-40}
+                  max={0}
+                  step={0.5}
+                  value={[audioParallelBusGlueConfig.thresholdDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ thresholdDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Ratio (:1)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.ratio}:1
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Ratio"
+                  data-testid="audio-parallel-bus-glue-ratio-slider"
+                  min={1.5}
+                  max={20}
+                  step={0.5}
+                  value={[audioParallelBusGlueConfig.ratio]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ ratio: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Attack (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.attackMs} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Attack (ms)"
+                  data-testid="audio-parallel-bus-glue-attack-slider"
+                  min={0.5}
+                  max={50}
+                  step={0.5}
+                  value={[audioParallelBusGlueConfig.attackMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ attackMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Release (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.releaseMs} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Release (ms)"
+                  data-testid="audio-parallel-bus-glue-release-slider"
+                  min={20}
+                  max={500}
+                  step={5}
+                  value={[audioParallelBusGlueConfig.releaseMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ releaseMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Saturation Drive (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.saturationDrive}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Saturation Drive (%)"
+                  data-testid="audio-parallel-bus-glue-saturation-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioParallelBusGlueConfig.saturationDrive]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ saturationDrive: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Makeup Gain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioParallelBusGlueConfig.makeupGainDb} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Makeup Gain (dB)"
+                  data-testid="audio-parallel-bus-glue-makeup-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={[audioParallelBusGlueConfig.makeupGainDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ makeupGainDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioParallelBusGlueConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Parallel Bus Glue Mix (%)"
+                  data-testid="audio-parallel-bus-glue-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioParallelBusGlueConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioParallelBusGlueConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-parallel-bus-glue-status"
+              className="text-3xs font-mono"
+            >
+              {audioParallelBusGlueSummary}
             </Text>
           </VStack>
         )}

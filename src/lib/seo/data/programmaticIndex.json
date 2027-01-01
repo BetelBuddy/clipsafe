@@ -5674,5 +5674,49 @@
     "subtitle": "Enhance soft or noisy low-res video in /app/upscale-ai with 4 deeply frozen studio presets, live scale/denoise telemetry, and local FFmpeg.wasm rendering—zero uploads.",
     "sourceFormat": "480p/720p Archival Video, Webcam Recordings, Compressed Social Downloads, or Low-Light Phone Clips (MP4, MOV, WebM)",
     "targetFormat": "Crisp 1.5× or 2× Lanczos-Upscaled HD Video With Cleaned Noise & Recovered Edge Detail (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-parallel-new-york-compression-bus-glue-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-parallel-new-york-compression-bus-glue-offline-browser",
+    "title": "Audio Parallel New York Compression & Bus Glue Offline | ClipSafe",
+    "description": "Add explosive drum punch, broadcast vocal weight, and stereo bus glue by blending heavily compressed audio with your dry transients locally in your browser—zero uploads.",
+    "h1": "Audio Parallel New York Compression & Bus Glue Offline",
+    "subtitle": "Blend stereo-linked downward parallel compression with your dry transients inside ClipSafe's Studio Editor (/editor) using 4 studio presets and deterministic FFmpeg export—100% offline.",
+    "sourceFormat": "Drums, Podcast Dialogue, Voiceovers, Music Stems, or Stereo Mixes (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Punchy Parallel-Compressed Stereo Mix With Preserved Transients & Bus Cohesion (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-transformer-saturation-blend-master-bus-glue-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-transformer-saturation-blend-master-bus-glue-offline-browser",
+    "title": "Audio Transformer Saturation Blend & Master Bus Glue Offline | ClipSafe",
+    "description": "Glue stereo mixes with SSL-style 4:1 master bus compression and warm analog transformer saturation locally in your browser—zero uploads, zero watermarks.",
+    "h1": "Audio Transformer Saturation Blend & Master Bus Glue Offline",
+    "subtitle": "Add cohesive stereo bus glue and normalized tanh transformer warmth inside ClipSafe's Studio Editor (/editor) with soft-ceiling protection and FFmpeg export—100% offline.",
+    "sourceFormat": "Stereo Master Mixes, Podcast Finals, YouTube Audio Beds, or Documentary Stems (WAV, MP3, MP4, MOV)",
+    "targetFormat": "Cohesive Mastered Stereo Bus With Analog Transformer Warmth & Headroom Safety (100% Offline)"
+  },
+  {
+    "path": "/guides/video-aces-filmic-tone-map-highlight-rolloff-offline-browser",
+    "routeType": "guides",
+    "slug": "video-aces-filmic-tone-map-highlight-rolloff-offline-browser",
+    "title": "ACES Filmic Tone Mapping & Highlight Roll-Off for Video Offline | ClipSafe",
+    "description": "Apply cinema-grade ACES filmic S-curve contrast and smooth highlight roll-off to digital video locally in your browser with 4 studio presets and zero uploads.",
+    "h1": "ACES Filmic Tone Mapping & Highlight Roll-Off for Video Offline",
+    "subtitle": "Tame harsh digital highlights and add theatrical Rec.709 S-curve depth with ClipSafe's standalone ACES Filmic Tone Map (/app/aces-convert)—100% private in your browser.",
+    "sourceFormat": "Mirrorless Camera Clips, Smartphone Video, Drone Footage, or Digital Cinema Exports (MP4, MOV, WebM)",
+    "targetFormat": "Filmic ACES-Style Tone-Mapped Rec.709 Video With Smooth Highlight Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser",
+    "title": "SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline | ClipSafe",
+    "description": "Transform flat SDR video with expanded dynamic contrast, specular peak luminance lift, and rich wide-gamut vibrance locally in your browser—zero uploads.",
+    "h1": "SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline",
+    "subtitle": "Give standard SDR footage vivid OLED-ready contrast, specular pop, and micro-detail sharpness with ClipSafe's standalone SDR to HDR Look (/app/sdr-to-hdr)—100% offline.",
+    "sourceFormat": "Standard SDR Camera Video, Screen Recordings, Sports Clips, or Travel Footage (MP4, MOV, WebM)",
+    "targetFormat": "High-Impact HDR-Style Video With Expanded Dynamic Contrast & Vivid Color Gamut (100% Offline)"
   }
 ]

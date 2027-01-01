@@ -98,6 +98,30 @@ const KODACHROME_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
   ['textured', 'Documentary Grain'],
 ]);
 
+const ACES_ROLLOFF_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Highlight Compression'],
+  ['filmic', 'ACES Filmic Roll-Off'],
+  ['bright', 'Bright Specular Curve'],
+]);
+
+const ACES_CONTRAST_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gentle', 'Gentle S-Curve'],
+  ['balanced', 'Rec.709 Balanced'],
+  ['punchy', 'Cinema Contrast'],
+]);
+
+const SDR_TO_HDR_PEAK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Peak Lift'],
+  ['cinema', 'Cinema Specular Boost'],
+  ['vivid', 'High-Peak OLED Pop'],
+]);
+
+const SDR_TO_HDR_GAMUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['natural', 'Natural Gamut'],
+  ['expanded', 'Expanded Gamut'],
+  ['vivid', 'Vivid Wide Gamut'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -398,31 +422,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'ACES Rec.709 Standard', values: { highlightRolloff: 0.85, contrast: 1.12, saturation: 1.08, crf: 20 } },
-      { label: 'Soft Highlight Roll-Off', values: { highlightRolloff: 0.7, contrast: 1.04, saturation: 1.0, crf: 19 } },
-      { label: 'High-Contrast Cinema', values: { highlightRolloff: 0.9, contrast: 1.28, saturation: 1.12, crf: 20 } },
-      { label: 'Vivid Commercial', values: { highlightRolloff: 0.95, contrast: 1.16, saturation: 1.28, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'ACES Rec.709 Standard',
+        description: 'Balanced 0.85 ACES filmic highlight roll-off with Rec.709 S-curve contrast and natural color',
+        values: { highlightRolloff: 0.85, contrast: 1.12, saturation: 1.08, crf: 20 },
+      },
+      {
+        label: 'Soft Highlight Roll-Off',
+        description: 'Gentle 0.70 highlight compression preserving bright sky and studio specular detail',
+        values: { highlightRolloff: 0.7, contrast: 1.04, saturation: 1.0, crf: 19 },
+      },
+      {
+        label: 'High-Contrast Cinema',
+        description: 'Punchy 1.28 theatrical S-curve with deep blacks and rich cinema highlight roll-off',
+        values: { highlightRolloff: 0.9, contrast: 1.28, saturation: 1.12, crf: 20 },
+      },
+      {
+        label: 'Vivid Commercial',
+        description: 'Crisp 0.95 specular curve with 1.28× vibrant commercial color saturation',
+        values: { highlightRolloff: 0.95, contrast: 1.16, saturation: 1.28, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const rolloff = clampNum(p.highlightRolloff, 0.85, 0.5, 1.2, 2);
       const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
       const sat = clampNum(p.saturation, 1.08, 0.5, 1.6, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const rolloffKey = rolloff <= 0.75 ? 'soft' : rolloff <= 0.9 ? 'filmic' : 'bright';
-      const rolloffLabels = new Map<string, string>([
-        ['soft', 'Soft Highlight Compression'],
-        ['filmic', 'ACES Filmic Roll-Off'],
-        ['bright', 'Bright Specular Curve'],
-      ]);
-      const rolloffLabel = rolloffLabels.get(rolloffKey) ?? 'ACES Filmic Roll-Off';
+      const rolloffLabel = ACES_ROLLOFF_LABELS.get(rolloffKey) ?? 'ACES Filmic Roll-Off';
       const contrastKey = contrast <= 1.08 ? 'gentle' : contrast <= 1.2 ? 'balanced' : 'punchy';
-      const contrastLabels = new Map<string, string>([
-        ['gentle', 'Gentle S-Curve'],
-        ['balanced', 'Rec.709 Balanced'],
-        ['punchy', 'Cinema Contrast'],
-      ]);
-      const contrastLabel = contrastLabels.get(contrastKey) ?? 'Rec.709 Balanced';
+      const contrastLabel = ACES_CONTRAST_LABELS.get(contrastKey) ?? 'Rec.709 Balanced';
       return `ACES Filmic Tone Map · ${rolloffLabel} (Roll-Off ${rolloff}) · ${contrastLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -531,31 +561,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Natural HDR Lift', values: { contrast: 1.16, brightness: 0.03, saturation: 1.18, crf: 19 } },
-      { label: 'Cinema HDR Pop', values: { contrast: 1.24, brightness: 0.04, saturation: 1.26, crf: 20 } },
-      { label: 'OLED Vivid Peak', values: { contrast: 1.4, brightness: 0.08, saturation: 1.46, crf: 20 } },
-      { label: 'Specular Sports HDR', values: { contrast: 1.32, brightness: 0.11, saturation: 1.34, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Natural HDR Lift',
+        description: 'Subtle +3% peak luminance lift and natural 1.18× gamut vibrance for clean SDR expansion',
+        values: { contrast: 1.16, brightness: 0.03, saturation: 1.18, crf: 19 },
+      },
+      {
+        label: 'Cinema HDR Pop',
+        description: 'Balanced 1.24 dynamic contrast and +4% specular boost for rich theatrical HDR impact',
+        values: { contrast: 1.24, brightness: 0.04, saturation: 1.26, crf: 20 },
+      },
+      {
+        label: 'OLED Vivid Peak',
+        description: 'High-impact 1.40 contrast, +8% peak luminance, and 1.46× wide gamut pop for OLED displays',
+        values: { contrast: 1.4, brightness: 0.08, saturation: 1.46, crf: 20 },
+      },
+      {
+        label: 'Specular Sports HDR',
+        description: 'Bright +11% specular highlight lift and crisp 1.32 contrast for outdoor sports and action clips',
+        values: { contrast: 1.32, brightness: 0.11, saturation: 1.34, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.24, 1.0, 1.7, 2);
       const brightness = clampNum(p.brightness, 0.04, 0, 0.2, 2);
       const sat = clampNum(p.saturation, 1.26, 1.0, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const peakKey = brightness <= 0.03 ? 'subtle' : brightness <= 0.07 ? 'cinema' : 'vivid';
-      const peakLabels = new Map<string, string>([
-        ['subtle', 'Subtle Peak Lift'],
-        ['cinema', 'Cinema Specular Boost'],
-        ['vivid', 'High-Peak OLED Pop'],
-      ]);
-      const peakLabel = peakLabels.get(peakKey) ?? 'Cinema Specular Boost';
+      const peakLabel = SDR_TO_HDR_PEAK_LABELS.get(peakKey) ?? 'Cinema Specular Boost';
       const gamutKey = sat <= 1.2 ? 'natural' : sat <= 1.38 ? 'expanded' : 'vivid';
-      const gamutLabels = new Map<string, string>([
-        ['natural', 'Natural Gamut'],
-        ['expanded', 'Expanded Gamut'],
-        ['vivid', 'Vivid Wide Gamut'],
-      ]);
-      const gamutLabel = gamutLabels.get(gamutKey) ?? 'Expanded Gamut';
+      const gamutLabel = SDR_TO_HDR_GAMUT_LABELS.get(gamutKey) ?? 'Expanded Gamut';
       return `SDR to HDR Look · ${peakLabel} (+${Math.round(brightness * 100)}% Peak) · ${gamutLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({

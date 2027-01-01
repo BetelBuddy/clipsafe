@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 728 static SEO/AEO routes (203 tools across 15 categories + 516 local workflow guides)
+Prerendered Coverage: 732 static SEO/AEO routes (203 tools across 15 categories + 520 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2198,6 +2198,22 @@ Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop your MP4,
 ### Sharpened Lanczos Video Upscale With hqdn3d Denoise Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-sharpened-lanczos-upscale-hqdn3d-detail-recovery-offline-browser
 Open ClipSafe's Sharpened Upscale tool (/app/upscale-ai), drop your MP4, MOV, or WebM clip, and select one of 4 deeply frozen studio presets—Subtle 1.5× Clean, Balanced 2× HD, Crisp 2× Detail, or Rescue Noisy 2×—while checking the live scale, detail recovery, denoise, and CRF quality readout. ClipSafe runs hqdn3d pre-upscale denoising, Lanczos scaling, and unsharp edge recovery 100% locally in your browser with zero uploads.
+
+### Audio Parallel New York Compression & Bus Glue Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-parallel-new-york-compression-bus-glue-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Parallel NY Compression & Bus Glue panel inside the Audio Mixer, and select a studio preset like NY Punch Parallel or Broadcast Vocal Thickener—or dial Threshold (-40 to 0 dB), Ratio (1.5–20:1), Attack (0.5–50 ms), Release (20–500 ms), Saturation Drive, Makeup Gain, and Parallel Mix (0–100%) manually. ClipSafe processes planar Float32 stereo audio locally with sidechain high-pass filtering, soft-ceiling protection (<= 0.99), and exact bit-identical Bypass—zero uploads.
+
+### Audio Transformer Saturation Blend & Master Bus Glue Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-transformer-saturation-blend-master-bus-glue-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Parallel NY Compression & Bus Glue in the Audio Mixer, and select SSL-Style Bus Glue (4:1 ratio, 20 ms punch-through attack, 18% drive) or Analog Console Crush (14:1 ratio, 68% transformer drive, 40% parallel mix). ClipSafe combines stereo-linked soft-knee compression with normalized tanh harmonic warmth locally in your browser with zero uploads and exact bit-identical Bypass.
+
+### ACES Filmic Tone Mapping & Highlight Roll-Off for Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-aces-filmic-tone-map-highlight-rolloff-offline-browser
+Open ClipSafe's ACES Filmic Tone Map tool (/app/aces-convert), drop in your video locally, and pick one of 4 deeply frozen studio presets—ACES Rec.709 Standard, Soft Highlight Roll-Off, High-Contrast Cinema, or Vivid Commercial—or dial Highlight Roll-Off (0.50–1.20), Filmic Contrast (0.80–1.60), and Color Saturation (0.50–1.60). ClipSafe renders an ACES-inspired filmic S-curve locally via FFmpeg.wasm with live telemetry and zero uploads.
+
+### SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser
+Open ClipSafe's SDR to HDR Look tool (/app/sdr-to-hdr), load your video locally, and pick one of 4 deeply frozen studio presets—Natural HDR Lift, Cinema HDR Pop, OLED Vivid Peak, or Specular Sports HDR—or customize Dynamic Contrast (1.00–1.70), Peak Luminance Boost (0–20%), and Gamut Vibrance (1.00–1.80). ClipSafe previews your grade live and renders locally via FFmpeg.wasm with subtle unsharp micro-contrast and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
