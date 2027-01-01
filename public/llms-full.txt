@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 768 static SEO/AEO routes (203 tools across 15 categories + 556 local workflow guides)
+Prerendered Coverage: 772 static SEO/AEO routes (203 tools across 15 categories + 560 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2358,6 +2358,22 @@ Open ClipSafe's Boomerang tool (/app/boomerang), drop a 1–5 second local clip,
 ### Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-ken-burns-zoom-pan-resolution-presets-offline-browser
 Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your local video or still-frame clip, and pick one of 4 studio presets—Documentary Zoom In (1.25× · 720p HD), Cinematic Zoom Out (1.35× · 1080p Full HD), Vertical 9:16 Pan (1.20× · 1080×1920), or 1080p Slow Reveal (1.30× · Pan Right → Left). Live telemetry confirms direction, zoom depth, and output resolution at 30 fps before rendering offline.
+
+### Audio Tape Pitch Wow, Flutter & Lo-Fi Cassette Effect Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-tape-wow-flutter-lofi-cassette-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and open Tape Wow, Flutter & Lo-Fi Character. Select a studio preset—Lo-Fi Cassette Deck, Warm Reel Master, Warped Vinyl 33 RPM, or Dreamy Tape Drift—or fine-tune Wow Depth (0–100%), Wow Rate (0.1–2.0 Hz), Flutter Depth (0–100%), Flutter Rate (2.0–15.0 Hz), Tape Warmth, Tape Hiss, and Mix. All fractional delay-line DSP runs 100% offline in your browser with zero uploads.
+
+### Audio Vinyl 33 RPM Warp Drift & 15 IPS Reel-to-Reel Warmth Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vinyl-warp-reel-to-reel-warmth-hiss-offline-browser
+Launch ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, and select Warm Reel Master (15 IPS) or Warped Vinyl 33 RPM inside Tape Wow, Flutter & Lo-Fi Character. Warm Reel Master applies gentle 0.35 Hz pitch movement, velvety tanh saturation, and whisper-low hiss, while Warped Vinyl 33 RPM models a 0.55 Hz platter warp cycle with warm stylus rolloff—all processed 100% locally in Float32 stereo with zero uploads.
+
+### Rotate Video 90°, 180°, 270° or Mirror Flip Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-rotate-90-180-mirror-flip-presets-offline-browser
+Open ClipSafe's Rotate Video tool (/app/rotate), drop your MP4, MOV, or WebM clip, and click one of 4 studio presets—90° Clockwise, 90° Counter-Clockwise, 180° Upside Down, or Flip Horizontal—or select Custom Angle (-180° to +180°) with a custom background fill color. Live telemetry previews the exact swapped output dimensions before FFmpeg.wasm exports your video 100% locally with zero uploads.
+
+### Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-blurred-background-fill-vertical-to-landscape-offline-browser
+Open ClipSafe's Blurred Background Fill tool (/app/blur-background), drop your vertical or landscape video, and click one of 4 studio presets—YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad. Adjust Backdrop Blur Strength (5–45 px) and Dim Backdrop (-40% to 0%) while live telemetry confirms your exact target canvas and CRF quality—all rendered 100% locally via FFmpeg.wasm with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -184,6 +184,13 @@ const KEN_BURNS_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map<string,
   ['1080x1920', '1080×1920 Vertical 9:16'],
 ]);
 
+const ROTATE_ANGLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['90', 'Rotate 90° Clockwise'],
+  ['270', 'Rotate 90° Counter-Clockwise'],
+  ['180', 'Rotate 180° Upside Down'],
+  ['hflip', 'Flip Horizontal (Mirror)'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -512,29 +519,45 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '90° Clockwise', values: { angle: '90' } },
-      { label: '90° Counter-Clockwise', values: { angle: '270' } },
-      { label: '180° Upside Down', values: { angle: '180' } },
-      { label: 'Flip Horizontal', values: { angle: 'hflip' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '90° Clockwise',
+        description:
+          'Rotate footage 90° clockwise to convert sideways portrait phone recordings into upright viewing orientation.',
+        values: { angle: '90' },
+      },
+      {
+        label: '90° Counter-Clockwise',
+        description:
+          'Rotate footage 90° counter-clockwise (270° CW) to fix left-tilted camera mounts and vertical action clips.',
+        values: { angle: '270' },
+      },
+      {
+        label: '180° Upside Down',
+        description:
+          'Invert upside-down ceiling, gimbal, or dashcam recordings by 180° while keeping original width and height.',
+        values: { angle: '180' },
+      },
+      {
+        label: 'Flip Horizontal',
+        description:
+          'Mirror footage left-to-right to correct inverted selfie cameras, front-facing webcams, and studio demonstrations.',
+        values: { angle: 'hflip' },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const mode = sanitizeOption(p.angle, ['90', '180', '270', 'hflip', 'custom'] as const, '90');
       const hasDims = ctx.width > 0 && ctx.height > 0;
-      if (mode === '90') {
-        return `Rotate 90° Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
+      if (mode === 'custom') {
+        const deg = clampNum(p.customDeg, 15, -180, 180, 0);
+        return `Custom rotation: ${deg}°${hasDims ? ` · Source: ${ctx.width}×${ctx.height}` : ''}`;
       }
-      if (mode === '270') {
-        return `Rotate 90° Counter-Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
-      }
-      if (mode === '180') {
-        return `Rotate 180° Upside Down${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
-      }
-      if (mode === 'hflip') {
-        return `Flip Horizontal (Mirror)${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
-      }
-      const deg = clampNum(p.customDeg, 15, -180, 180, 0);
-      return `Custom rotation: ${deg}°${hasDims ? ` · Source: ${ctx.width}×${ctx.height}` : ''}`;
+      const angleLabel = ROTATE_ANGLE_LABELS.get(mode) ?? 'Rotate 90° Clockwise';
+      const swapsDims = mode === '90' || mode === '270';
+      const outDims = hasDims
+        ? ` · Output: ${swapsDims ? `${ctx.height}×${ctx.width}` : `${ctx.width}×${ctx.height}`}`
+        : '';
+      return `${angleLabel}${outDims}`;
     },
     getPreviewStyle: (p) => {
       if (p.angle === 'hflip') {

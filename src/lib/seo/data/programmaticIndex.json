@@ -6114,5 +6114,49 @@
     "subtitle": "Animate static shots and documentary B-roll with 4 studio Ken Burns presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, 1080p Slow Reveal) inside /app/ken-burns—100% offline.",
     "sourceFormat": "Documentary B-Roll, Static Tripod Shots, Freeze-Frame Clips, or Presentation Videos (MP4, MOV, WebM)",
     "targetFormat": "Smooth 30 fps Ken Burns Zoom & Pan Video in 720p, 1080p, 1:1 Square, or 9:16 Vertical (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-tape-wow-flutter-lofi-cassette-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-tape-wow-flutter-lofi-cassette-offline-browser",
+    "title": "Audio Tape Pitch Wow, Flutter & Lo-Fi Cassette Effect Offline | ClipSafe",
+    "description": "Add authentic analog cassette pitch wow, mechanical capstan flutter, tanh tape warmth, and deterministic hiss to audio and video locally in your browser—zero uploads.",
+    "h1": "Audio Tape Pitch Wow, Flutter & Lo-Fi Cassette Effect Offline",
+    "subtitle": "Shape nostalgic Type-I cassette decks, dreamy worn-tape drift, and warm lo-fi character inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+    "sourceFormat": "Beats, Synth Stems, Dialogue Clips, Podcasts, or Video Soundtracks (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Analog Tape Wow/Flutter & Warm Lo-Fi Stereo Audio With Soft-Knee Ceiling <= 0.99 (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vinyl-warp-reel-to-reel-warmth-hiss-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vinyl-warp-reel-to-reel-warmth-hiss-offline-browser",
+    "title": "Audio Vinyl 33 RPM Warp Drift & 15 IPS Reel-to-Reel Warmth Offline | ClipSafe",
+    "description": "Emulate sun-warped 33.3 RPM vinyl platter drift or studio 15 IPS reel-to-reel tape warmth with gentle analog rolloff and soft-knee limiting offline in your browser.",
+    "h1": "Audio Vinyl 33 RPM Warp Drift & 15 IPS Reel-to-Reel Warmth Offline",
+    "subtitle": "Add subtle 15 IPS master-bus glue or expressive 0.55 Hz warped LP pitch drift inside ClipSafe's Studio Editor (/editor)—100% private and offline.",
+    "sourceFormat": "Master Mixes, Lo-Fi Instrumentals, Podcast Intros, or Film Scores (WAV, MP3, MP4, MOV, WebM)",
+    "targetFormat": "Warm 15 IPS Reel Master or Warped 33 RPM Vinyl Stereo Audio (100% Offline, Peak <= 0.99)"
+  },
+  {
+    "path": "/guides/video-rotate-90-180-mirror-flip-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rotate-90-180-mirror-flip-presets-offline-browser",
+    "title": "Rotate Video 90°, 180°, 270° or Mirror Flip Offline in Browser | ClipSafe",
+    "description": "Fix sideways phone videos, invert upside-down gimbal clips, or mirror selfie footage with 4 studio presets and live output-resolution telemetry—100% locally with zero uploads.",
+    "h1": "Rotate Video 90°, 180°, 270° or Mirror Flip Offline in Browser",
+    "subtitle": "Rotate footage 90° clockwise, 90° counter-clockwise, 180° upside down, mirror horizontally, or dial any custom angle inside ClipSafe's Rotate Video tool (/app/rotate)—zero uploads.",
+    "sourceFormat": "Sideways Phone Clips, Upside-Down Dashcam/Gimbal Footage, or Mirrored Selfie Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Upright Rotated or Horizontally Mirrored Even-Pixel Video (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-blurred-background-fill-vertical-to-landscape-offline-browser",
+    "routeType": "guides",
+    "slug": "video-blurred-background-fill-vertical-to-landscape-offline-browser",
+    "title": "Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline | ClipSafe",
+    "description": "Replace ugly black pillarbox bars with a smooth blurred video backdrop for YouTube 16:9, TikTok/Reels 9:16, or Square 1:1 locally in your browser—zero uploads.",
+    "h1": "Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline",
+    "subtitle": "Convert vertical phone clips to widescreen 1920×1080—or landscape shots to 1080×1920 Reels—with 4 studio blur-fill presets inside /app/blur-background, 100% offline.",
+    "sourceFormat": "Vertical 9:16 Phone Footage, Landscape 16:9 Clips, or 4:3 Archive Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "1920×1080, 1280×720, 1080×1920, or 1080×1080 Blurred-Backdrop Video (100% Offline)"
   }
 ]

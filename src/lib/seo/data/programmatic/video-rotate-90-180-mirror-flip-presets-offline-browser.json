@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-rotate-90-180-mirror-flip-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rotate-90-180-mirror-flip-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/rotate",
+  "ctaLabel": "Open Rotate Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Rotate Video 90°, 180°, 270° or Mirror Flip Offline in Browser | ClipSafe",
+  "description": "Fix sideways phone videos, invert upside-down gimbal clips, or mirror selfie footage with 4 studio presets and live output-resolution telemetry—100% locally with zero uploads.",
+  "h1": "Rotate Video 90°, 180°, 270° or Mirror Flip Offline in Browser",
+  "subtitle": "Rotate footage 90° clockwise, 90° counter-clockwise, 180° upside down, mirror horizontally, or dial any custom angle inside ClipSafe's Rotate Video tool (/app/rotate)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Rotate Video tool (/app/rotate), drop your MP4, MOV, or WebM clip, and click one of 4 studio presets—90° Clockwise, 90° Counter-Clockwise, 180° Upside Down, or Flip Horizontal—or select Custom Angle (-180° to +180°) with a custom background fill color. Live telemetry previews the exact swapped output dimensions before FFmpeg.wasm exports your video 100% locally with zero uploads.",
+  "sourceFormat": "Sideways Phone Clips, Upside-Down Dashcam/Gimbal Footage, or Mirrored Selfie Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Upright Rotated or Horizontally Mirrored Even-Pixel Video (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Pixel Transpose & Even-Dimension Safety vs. Fragile Metadata Flags",
+      "from": "Metadata-only rotation tags that break in older players, web embeds, and social media uploaders",
+      "to": "Hardware-compatible FFmpeg transpose/hflip re-encoding with automatic even-pixel clamping so every player renders upright"
+    },
+    {
+      "aspect": "Live Dimension-Swap Telemetry & Instant CSS Preview vs. Blind Exports",
+      "from": "Guessing whether 90° CW or 270° CCW fixes a sideways clip until after a slow upload and download",
+      "to": "Real-time live preview transform plus exact output resolution readout (e.g. 1920×1080 → 1080×1920) before encoding"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Video Rotators",
+      "from": "Uploading private family or client videos to third-party servers with file-size limits and watermarks",
+      "to": "Zero-upload, zero-watermark client-side FFmpeg.wasm execution that works even offline"
+    }
+  ],
+  "pitfalls": [
+    "Remember that 90° Clockwise and 90° Counter-Clockwise swap width and height (e.g., 1920×1080 becomes 1080×1920); check the live status bar to confirm.",
+    "Use Flip Horizontal (Mirror) to fix reversed text on front-facing webcam or selfie recordings without changing resolution.",
+    "When using Custom Angle for minor horizon leveling (e.g., -3° to +3°), pair with ClipSafe's Crop Video tool (/app/crop) to trim the angled fill corners.",
+    "Keep Quality CRF at 18–22 for crisp re-encoded output that preserves original sharpness without bloating file size."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Rotate Video Tool (/app/rotate)",
+      "text": "Navigate to /app/rotate and select or drag-and-drop your MP4, MOV, WebM, or MKV video. Processing stays 100% inside your browser."
+    },
+    {
+      "name": "Pick a Studio Rotation Preset or Custom Angle",
+      "text": "Click 90° Clockwise, 90° Counter-Clockwise, 180° Upside Down, or Flip Horizontal—or select Custom Angle to level a tilted horizon."
+    },
+    {
+      "name": "Verify Live Preview & Output Dimensions",
+      "text": "Check the instant video preview and live telemetry readout confirming the exact rotation mode and output width × height."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Click Rotate Video to encode via FFmpeg.wasm locally and save your upright clip immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What presets are included in ClipSafe's Rotate Video tool?",
+      "answer": "ClipSafe provides 4 deeply frozen studio presets: 90° Clockwise, 90° Counter-Clockwise, 180° Upside Down, and Flip Horizontal (Mirror), plus a Custom Angle slider from -180° to +180°."
+    },
+    {
+      "question": "Does rotating a 16:9 video by 90° automatically swap dimensions to 9:16?",
+      "answer": "Yes. Both 90° Clockwise and 90° Counter-Clockwise use FFmpeg transpose filters that physically swap width and height with even-pixel safety, shown immediately in the live status bar."
+    },
+    {
+      "question": "Will rotating my video keep the original audio track intact?",
+      "answer": "Yes. Audio is preserved automatically while the video frames are transposed or mirrored."
+    },
+    {
+      "question": "Does ClipSafe upload my video to rotate it?",
+      "answer": "Never. All rotation and encoding happen 100% client-side in your browser via WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/rotate",
+    "/app/crop",
+    "/app/aspect-ratio",
+    "/editor"
+  ]
+}

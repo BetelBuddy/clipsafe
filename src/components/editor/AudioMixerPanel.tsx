@@ -395,6 +395,18 @@ import {
   type AudioDopplerDistanceMode,
   type AudioDopplerDistancePresetId,
 } from '@/lib/audioDopplerDistanceEngine';
+import {
+  AUDIO_TAPE_WOW_FLUTTER_MODES,
+  AUDIO_TAPE_WOW_FLUTTER_PRESETS,
+  createBypassAudioTapeWowFlutterConfig,
+  getAudioTapeWowFlutterModeLabel,
+  getAudioTapeWowFlutterPresetById,
+  sanitizeAudioTapeWowFlutterConfig,
+  summarizeAudioTapeWowFlutterConfig,
+  type AudioTapeWowFlutterConfig,
+  type AudioTapeWowFlutterMode,
+  type AudioTapeWowFlutterPresetId,
+} from '@/lib/audioTapeWowFlutterEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -543,6 +555,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDopplerDistanceConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Vinyl/Tape Pitch Wow, Flutter & Warm Lo-Fi Character config updates. */
+  onAudioTapeWowFlutterChange?: (
+    config: Readonly<AudioTapeWowFlutterConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -582,6 +599,7 @@ export function AudioMixerPanel({
   onAudioMultibandTubeExciterChange,
   onAudioDialogueDeboxerClarityChange,
   onAudioDopplerDistanceChange,
+  onAudioTapeWowFlutterChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2531,6 +2549,69 @@ export function AudioMixerPanel({
 
   const handleResetAudioDopplerDistanceConfig = () => {
     commitAudioDopplerDistanceConfig(createBypassAudioDopplerDistanceConfig(), null);
+  };
+
+  const [audioTapeWowFlutterExpanded, setAudioTapeWowFlutterExpanded] = useState<boolean>(true);
+  const [audioTapeWowFlutterPresetId, setAudioTapeWowFlutterPresetId] =
+    useState<AudioTapeWowFlutterPresetId | null>(null);
+  const [audioTapeWowFlutterConfig, setAudioTapeWowFlutterConfig] = useState<
+    Readonly<AudioTapeWowFlutterConfig>
+  >(() => createBypassAudioTapeWowFlutterConfig());
+
+  const audioTapeWowFlutterSummary = useMemo(
+    () => summarizeAudioTapeWowFlutterConfig(audioTapeWowFlutterConfig),
+    [audioTapeWowFlutterConfig],
+  );
+
+  const commitAudioTapeWowFlutterConfig = (
+    nextConfig: Partial<AudioTapeWowFlutterConfig>,
+    nextPresetId: AudioTapeWowFlutterPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioTapeWowFlutterConfig(nextConfig);
+    setAudioTapeWowFlutterPresetId(nextPresetId);
+    setAudioTapeWowFlutterConfig(sanitized);
+    onAudioTapeWowFlutterChange?.(sanitized, summarizeAudioTapeWowFlutterConfig(sanitized));
+  };
+
+  const handleSelectAudioTapeWowFlutterPreset = (presetId: AudioTapeWowFlutterPresetId) => {
+    const preset = getAudioTapeWowFlutterPresetById(presetId);
+    if (!preset) return;
+    commitAudioTapeWowFlutterConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioTapeWowFlutterMode = (mode: AudioTapeWowFlutterMode) => {
+    const nextMix = audioTapeWowFlutterConfig.mix <= 0 ? 85 : audioTapeWowFlutterConfig.mix;
+    commitAudioTapeWowFlutterConfig(
+      {
+        ...audioTapeWowFlutterConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioTapeWowFlutterConfig = (patch: Partial<AudioTapeWowFlutterConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioTapeWowFlutterConfig.mix <= 0
+          ? 85
+          : audioTapeWowFlutterConfig.mix;
+    commitAudioTapeWowFlutterConfig(
+      {
+        ...audioTapeWowFlutterConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioTapeWowFlutterConfig = () => {
+    commitAudioTapeWowFlutterConfig(createBypassAudioTapeWowFlutterConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -10247,6 +10328,285 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDopplerDistanceSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 109: Audio Vinyl/Tape Pitch Wow, Flutter & Warm Lo-Fi Character (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-tape-wow-flutter-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-tape-wow-flutter-toggle"
+              aria-expanded={audioTapeWowFlutterExpanded}
+              onClick={() => setAudioTapeWowFlutterExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioTapeWowFlutterExpanded ? '▾' : '▸'} Tape Wow, Flutter & Lo-Fi Character
+            </Button>
+            <Badge
+              variant={
+                audioTapeWowFlutterConfig.enabled && audioTapeWowFlutterConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioTapeWowFlutterConfig.enabled && audioTapeWowFlutterConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-tape-wow-flutter-reset"
+            onClick={handleResetAudioTapeWowFlutterConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioTapeWowFlutterExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Tape Wow & Flutter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TAPE_WOW_FLUTTER_PRESETS.map((preset) => {
+                const active = audioTapeWowFlutterPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-tape-wow-flutter-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioTapeWowFlutterPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Tape Wow & Flutter modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TAPE_WOW_FLUTTER_MODES.map((mode) => {
+                const active =
+                  audioTapeWowFlutterConfig.enabled &&
+                  audioTapeWowFlutterConfig.mix > 0 &&
+                  audioTapeWowFlutterConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-tape-wow-flutter-mode-${mode}`}
+                    onClick={() => handleSelectAudioTapeWowFlutterMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioTapeWowFlutterModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Wow Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTapeWowFlutterConfig.wowDepthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Wow Depth (%)"
+                  data-testid="audio-tape-wow-flutter-wow-depth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTapeWowFlutterConfig.wowDepthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ wowDepthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Wow Rate (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTapeWowFlutterConfig.wowRateHz.toFixed(2)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Wow Rate (Hz)"
+                  data-testid="audio-tape-wow-flutter-wow-rate-slider"
+                  min={0.1}
+                  max={2.0}
+                  step={0.05}
+                  value={[audioTapeWowFlutterConfig.wowRateHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ wowRateHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Flutter Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTapeWowFlutterConfig.flutterDepthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Flutter Depth (%)"
+                  data-testid="audio-tape-wow-flutter-flutter-depth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTapeWowFlutterConfig.flutterDepthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ flutterDepthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Flutter Rate (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTapeWowFlutterConfig.flutterRateHz.toFixed(1)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Flutter Rate (Hz)"
+                  data-testid="audio-tape-wow-flutter-flutter-rate-slider"
+                  min={2.0}
+                  max={15.0}
+                  step={0.1}
+                  value={[audioTapeWowFlutterConfig.flutterRateHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ flutterRateHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tape Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTapeWowFlutterConfig.tapeWarmthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Warmth (%)"
+                  data-testid="audio-tape-wow-flutter-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTapeWowFlutterConfig.tapeWarmthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ tapeWarmthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tape Hiss (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTapeWowFlutterConfig.hissLevelPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Hiss Level (%)"
+                  data-testid="audio-tape-wow-flutter-hiss-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTapeWowFlutterConfig.hissLevelPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ hissLevelPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTapeWowFlutterConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tape Wow & Flutter Mix (%)"
+                  data-testid="audio-tape-wow-flutter-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTapeWowFlutterConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTapeWowFlutterConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-tape-wow-flutter-status"
+              className="text-3xs font-mono"
+            >
+              {audioTapeWowFlutterSummary}
             </Text>
           </VStack>
         )}

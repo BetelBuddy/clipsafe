@@ -21,12 +21,25 @@ import {
   QUALITY_CRF_PARAM,
 } from './shared';
 
-const BLUR_BG_PRESETS: Record<string, [number, number]> = {
-  '1920x1080': [1920, 1080],
-  '1280x720': [1280, 720],
-  '1080x1920': [1080, 1920],
-  '1080x1080': [1080, 1080],
-};
+const BLUR_BG_DIMENSIONS_MAP: ReadonlyMap<string, readonly [number, number]> = new Map([
+  ['1920x1080', [1920, 1080]],
+  ['1280x720', [1280, 720]],
+  ['1080x1920', [1080, 1920]],
+  ['1080x1080', [1080, 1080]],
+]);
+
+const BLUR_BG_CANVAS_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1920x1080', '1920×1080 (Landscape 16:9)'],
+  ['1280x720', '1280×720 (HD 16:9)'],
+  ['1080x1920', '1080×1920 (Vertical 9:16)'],
+  ['1080x1080', '1080×1080 (Square 1:1)'],
+]);
+
+const BLUR_BG_STRENGTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['light', 'Light Blur'],
+  ['balanced', 'Soft Blur'],
+  ['heavy', 'Heavy Bokeh'],
+]);
 
 function colorWithAlpha(color: unknown, fallback: string, alpha: number): string {
   const base = sanitizeColor(String(color ?? ''), fallback).split('@')[0];
@@ -420,36 +433,46 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'YouTube 16:9 Soft Blur', values: { preset: '1920x1080', blur: 20, darken: -0.1, crf: 20 } },
-      { label: 'YouTube 16:9 Heavy Bokeh', values: { preset: '1920x1080', blur: 36, darken: -0.25, crf: 19 } },
-      { label: 'TikTok / Reels 9:16 Fill', values: { preset: '1080x1920', blur: 24, darken: -0.15, crf: 20 } },
-      { label: 'Square 1:1 Social Pad', values: { preset: '1080x1080', blur: 18, darken: -0.1, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube 16:9 Soft Blur',
+        description:
+          'Reframe vertical footage onto a 1920×1080 widescreen canvas with a balanced 20px blurred backdrop and subtle -10% dimming.',
+        values: { preset: '1920x1080', blur: 20, darken: -0.1, crf: 20 },
+      },
+      {
+        label: 'YouTube 16:9 Heavy Bokeh',
+        description:
+          'Cinematic 1920×1080 landscape presentation with deep 36px bokeh blur and -25% darkened ambient backdrop for high foreground pop.',
+        values: { preset: '1920x1080', blur: 36, darken: -0.25, crf: 19 },
+      },
+      {
+        label: 'TikTok / Reels 9:16 Fill',
+        description:
+          'Convert landscape clips into 1080×1920 vertical Shorts and Reels with a smooth 24px blurred video fill and -15% backdrop dim.',
+        values: { preset: '1080x1920', blur: 24, darken: -0.15, crf: 20 },
+      },
+      {
+        label: 'Square 1:1 Social Pad',
+        description:
+          'Fit wide or tall clips into a 1080×1080 square social feed canvas with crisp 18px soft-focus background padding.',
+        values: { preset: '1080x1080', blur: 18, darken: -0.1, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const presetKey = String(p.preset ?? '1920x1080');
-      const presetLabels = new Map<string, string>([
-        ['1920x1080', '1920×1080 (Landscape 16:9)'],
-        ['1280x720', '1280×720 (HD 16:9)'],
-        ['1080x1920', '1080×1920 (Vertical 9:16)'],
-        ['1080x1080', '1080×1080 (Square 1:1)'],
-      ]);
-      const presetLabel = presetLabels.get(presetKey) ?? '1920×1080 (Landscape 16:9)';
+      const presetLabel =
+        BLUR_BG_CANVAS_LABELS.get(presetKey) ?? '1920×1080 (Landscape 16:9)';
       const blur = Math.round(sanitizeNumber(p.blur, 20, 5, 45));
       const blurKey = blur <= 15 ? 'light' : blur >= 30 ? 'heavy' : 'balanced';
-      const blurLabels = new Map<string, string>([
-        ['light', 'Light Blur'],
-        ['balanced', 'Soft Blur'],
-        ['heavy', 'Heavy Bokeh'],
-      ]);
-      const blurLabel = blurLabels.get(blurKey) ?? 'Soft Blur';
+      const blurLabel = BLUR_BG_STRENGTH_LABELS.get(blurKey) ?? 'Soft Blur';
       const darken = sanitizeNumber(p.darken, -0.1, -0.4, 0);
       const dimPct = Math.round(darken * 100);
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
       return `Blurred Background Fill · ${presetLabel} · ${blur}px (${blurLabel}) · Dim ${dimPct}% · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
-      const [w, h] = BLUR_BG_PRESETS[String(p.preset)] || [1920, 1080];
+      const [w, h] = BLUR_BG_DIMENSIONS_MAP.get(String(p.preset)) ?? [1920, 1080];
       const b = Math.round(sanitizeNumber(p.blur, 20, 5, 45));
       const darken = sanitizeNumber(p.darken, -0.1, -0.4, 0);
       const fc = `[0:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,boxblur=${b}:2,eq=brightness=${darken}[bg];[0:v]scale=${w}:${h}:force_original_aspect_ratio=decrease,setsar=1[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;

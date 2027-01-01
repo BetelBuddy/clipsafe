@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-blurred-background-fill-vertical-to-landscape-offline-browser",
+  "routeType": "guides",
+  "slug": "video-blurred-background-fill-vertical-to-landscape-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur-background",
+  "ctaLabel": "Open Blurred Background Fill Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline | ClipSafe",
+  "description": "Replace ugly black pillarbox bars with a smooth blurred video backdrop for YouTube 16:9, TikTok/Reels 9:16, or Square 1:1 locally in your browser—zero uploads.",
+  "h1": "Blurred Background Video Fill: Vertical 9:16 to YouTube 16:9 Offline",
+  "subtitle": "Convert vertical phone clips to widescreen 1920×1080—or landscape shots to 1080×1920 Reels—with 4 studio blur-fill presets inside /app/blur-background, 100% offline.",
+  "directAnswer": "Open ClipSafe's Blurred Background Fill tool (/app/blur-background), drop your vertical or landscape video, and click one of 4 studio presets—YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad. Adjust Backdrop Blur Strength (5–45 px) and Dim Backdrop (-40% to 0%) while live telemetry confirms your exact target canvas and CRF quality—all rendered 100% locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Vertical 9:16 Phone Footage, Landscape 16:9 Clips, or 4:3 Archive Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "1920×1080, 1280×720, 1080×1920, or 1080×1080 Blurred-Backdrop Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Blurred Video Backdrop vs. Harsh Black Pillarbox Bars",
+      "from": "Distracting solid black sidebars when placing vertical phone footage into a 16:9 YouTube timeline",
+      "to": "Edge-to-edge full-bleed blurred video backdrop with subtle brightness dimming that keeps viewer focus centered"
+    },
+    {
+      "aspect": "Multi-Platform Canvas Presets & Live Telemetry vs. Manual Filter Graphs",
+      "from": "Writing error-prone dual-stream FFmpeg filter_complex graphs by hand for each social aspect ratio",
+      "to": "One-click 16:9, 9:16, and 1:1 studio presets with live canvas, blur-tier (Light/Soft/Heavy Bokeh), dim %, and CRF status"
+    },
+    {
+      "aspect": "100% Client-Side Browser Rendering vs. Cloud Repurposing Apps",
+      "from": "Uploading gigabytes of footage to cloud social-resize apps that stamp logos and throttle exports",
+      "to": "Private, watermark-free, offline-capable FFmpeg.wasm rendering directly on your machine"
+    }
+  ],
+  "pitfalls": [
+    "Dim the blurred backdrop by -10% to -25% so bright highlights in the background never compete with the sharp foreground subject.",
+    "Use 18–24 px Soft Blur for subtle editorial framing, or 32–40 px Heavy Bokeh when the background contains distracting text or movement.",
+    "Verify the live status bar before exporting to confirm you selected 1920×1080 (YouTube), 1080×1920 (TikTok/Reels), or 1080×1080 (Square).",
+    "For solid-color matte borders instead of blurred video fill, use ClipSafe's Aspect Ratio (/app/aspect-ratio) or Pad / Letterbox (/app/pad) tool."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Blurred Background Fill (/app/blur-background)",
+      "text": "Launch /app/blur-background and load your vertical or landscape MP4, MOV, or WebM clip locally in your browser."
+    },
+    {
+      "name": "Select a Studio Canvas & Blur Preset",
+      "text": "Choose YouTube 16:9 Soft Blur, YouTube 16:9 Heavy Bokeh, TikTok / Reels 9:16 Fill, or Square 1:1 Social Pad."
+    },
+    {
+      "name": "Fine-Tune Blur Strength, Backdrop Dimming & Quality",
+      "text": "Dial Backdrop Blur Strength (5–45 px), Dim Backdrop (-0.4 to 0), and Quality CRF while monitoring the live telemetry status bar."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export your full-bleed blurred-backdrop video locally with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which target canvas sizes does Blurred Background Fill support?",
+      "answer": "ClipSafe supports 1920×1080 (Landscape 16:9), 1280×720 (HD 16:9), 1080×1920 (Vertical 9:16), and 1080×1080 (Square 1:1) with automatic aspect-ratio preservation for the foreground clip."
+    },
+    {
+      "question": "Will the foreground video get cropped or stretched?",
+      "answer": "No. The foreground stream scales with force_original_aspect_ratio=decrease and centers cleanly over the cropped, blurred, and dimmed background stream."
+    },
+    {
+      "question": "What are the 4 studio presets in Blurred Background Fill?",
+      "answer": "YouTube 16:9 Soft Blur (20px, -10% dim), YouTube 16:9 Heavy Bokeh (36px, -25% dim), TikTok / Reels 9:16 Fill (24px, -15% dim), and Square 1:1 Social Pad (18px, -10% dim)."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to generate the blurred background?",
+      "answer": "Never. All compositing, boxblur filtering, and H.264/WebM encoding run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur-background",
+    "/app/aspect-ratio",
+    "/app/pad",
+    "/editor"
+  ]
+}
