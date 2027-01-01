@@ -438,6 +438,17 @@ import {
   type VideoInfraredEmulsionGlowMode,
   type VideoInfraredEmulsionGlowPresetId,
 } from '@/lib/videoInfraredEmulsionGlowEngine';
+import {
+  VIDEO_ANAMORPHIC_DESQUEEZE_MATTE_PRESETS,
+  createBypassVideoAnamorphicDesqueezeMatteConfig,
+  getVideoAnamorphicDesqueezeMatteModeLabel,
+  getVideoAnamorphicDesqueezeMattePresetById,
+  sanitizeVideoAnamorphicDesqueezeMatteConfig,
+  summarizeVideoAnamorphicDesqueezeMatteConfig,
+  type VideoAnamorphicDesqueezeMatteConfig,
+  type VideoAnamorphicDesqueezeMatteMode,
+  type VideoAnamorphicDesqueezeMattePresetId,
+} from '@/lib/videoAnamorphicDesqueezeMatteEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -604,6 +615,11 @@ export interface VideoScopesPanelProps {
     config: VideoInfraredEmulsionGlowConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Anamorphic De-Squeeze, Cinema Aspect Framing & Letterbox Matte settings change. */
+  onVideoAnamorphicDesqueezeMatteChange?: (
+    config: VideoAnamorphicDesqueezeMatteConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -740,6 +756,7 @@ export function VideoScopesPanel({
   onVideoFilmGateWeaveFlickerChange,
   onVideoLensBreathingBokehChange,
   onVideoInfraredEmulsionGlowChange,
+  onVideoAnamorphicDesqueezeMatteChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -983,6 +1000,16 @@ export function VideoScopesPanel({
     useState<VideoInfraredEmulsionGlowPresetId | null>(null);
   const [videoInfraredEmulsionGlowConfig, setVideoInfraredEmulsionGlowConfig] =
     useState<VideoInfraredEmulsionGlowConfig>(() => createBypassVideoInfraredEmulsionGlowConfig());
+  const [videoAnamorphicDesqueezeMatteExpanded, setVideoAnamorphicDesqueezeMatteExpanded] =
+    useState(true);
+  const [
+    activeVideoAnamorphicDesqueezeMattePresetId,
+    setActiveVideoAnamorphicDesqueezeMattePresetId,
+  ] = useState<VideoAnamorphicDesqueezeMattePresetId | null>(null);
+  const [videoAnamorphicDesqueezeMatteConfig, setVideoAnamorphicDesqueezeMatteConfig] =
+    useState<VideoAnamorphicDesqueezeMatteConfig>(() =>
+      createBypassVideoAnamorphicDesqueezeMatteConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1190,6 +1217,10 @@ export function VideoScopesPanel({
   const videoInfraredEmulsionGlowSummary = useMemo(
     () => summarizeVideoInfraredEmulsionGlowConfig(videoInfraredEmulsionGlowConfig),
     [videoInfraredEmulsionGlowConfig],
+  );
+  const videoAnamorphicDesqueezeMatteSummary = useMemo(
+    () => summarizeVideoAnamorphicDesqueezeMatteConfig(videoAnamorphicDesqueezeMatteConfig),
+    [videoAnamorphicDesqueezeMatteConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2137,6 +2168,34 @@ export function VideoScopesPanel({
 
   const handleResetVideoInfraredEmulsionGlow = () => {
     commitVideoInfraredEmulsionGlowConfig(createBypassVideoInfraredEmulsionGlowConfig(), null);
+  };
+
+  const commitVideoAnamorphicDesqueezeMatteConfig = (
+    nextConfig: Partial<VideoAnamorphicDesqueezeMatteConfig>,
+    presetId: VideoAnamorphicDesqueezeMattePresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoAnamorphicDesqueezeMatteConfig(nextConfig);
+    setVideoAnamorphicDesqueezeMatteConfig(sanitized);
+    setActiveVideoAnamorphicDesqueezeMattePresetId(presetId);
+    onVideoAnamorphicDesqueezeMatteChange?.(
+      sanitized,
+      summarizeVideoAnamorphicDesqueezeMatteConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoAnamorphicDesqueezeMattePreset = (
+    presetId: VideoAnamorphicDesqueezeMattePresetId,
+  ) => {
+    const preset = getVideoAnamorphicDesqueezeMattePresetById(presetId);
+    if (!preset) return;
+    commitVideoAnamorphicDesqueezeMatteConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoAnamorphicDesqueezeMatte = () => {
+    commitVideoAnamorphicDesqueezeMatteConfig(
+      createBypassVideoAnamorphicDesqueezeMatteConfig(),
+      null,
+    );
   };
 
   const commitWheelGrade = (
@@ -12582,6 +12641,384 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoInfraredEmulsionGlowSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-anamorphic-desqueeze-matte-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-anamorphic-desqueeze-matte-toggle"
+              aria-expanded={videoAnamorphicDesqueezeMatteExpanded}
+              onClick={() => setVideoAnamorphicDesqueezeMatteExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoAnamorphicDesqueezeMatteExpanded ? '▾' : '▸'} Anamorphic De-Squeeze &amp; Cinema
+              Matte
+            </Button>
+            <Badge
+              variant={
+                videoAnamorphicDesqueezeMatteConfig.enabled &&
+                videoAnamorphicDesqueezeMatteConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoAnamorphicDesqueezeMatteConfig.enabled &&
+                videoAnamorphicDesqueezeMatteConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-anamorphic-desqueeze-matte-reset"
+            onClick={handleResetVideoAnamorphicDesqueezeMatte}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoAnamorphicDesqueezeMatteExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Anamorphic De-Squeeze & Cinema Matte presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_ANAMORPHIC_DESQUEEZE_MATTE_PRESETS.map((preset) => {
+                const isActive = activeVideoAnamorphicDesqueezeMattePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-anamorphic-desqueeze-matte-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoAnamorphicDesqueezeMattePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Anamorphic De-Squeeze & Cinema Matte modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'anamorphic-133x',
+                  'anamorphic-15x',
+                  'anamorphic-2x-scope',
+                  'cinema-matte-crop',
+                ] as ReadonlyArray<VideoAnamorphicDesqueezeMatteMode>
+              ).map((anamorphicMode) => {
+                const isActive = videoAnamorphicDesqueezeMatteConfig.mode === anamorphicMode;
+                return (
+                  <Button
+                    key={anamorphicMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-anamorphic-desqueeze-matte-mode-${anamorphicMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoAnamorphicDesqueezeMatteConfig(
+                        {
+                          ...videoAnamorphicDesqueezeMatteConfig,
+                          enabled: true,
+                          mode: anamorphicMode,
+                          squeezeRatio:
+                            anamorphicMode === 'anamorphic-133x'
+                              ? 1.33
+                              : anamorphicMode === 'anamorphic-15x'
+                                ? 1.5
+                                : anamorphicMode === 'anamorphic-2x-scope'
+                                  ? 2.0
+                                  : 1.0,
+                          mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoAnamorphicDesqueezeMatteModeLabel(anamorphicMode)}
+                  </Button>
+                );
+              })}
+              <Button
+                type="button"
+                size="sm"
+                variant={videoAnamorphicDesqueezeMatteConfig.showSafeGuides ? 'secondary' : 'outline'}
+                data-testid="video-anamorphic-desqueeze-matte-safe-guides-toggle"
+                aria-pressed={videoAnamorphicDesqueezeMatteConfig.showSafeGuides}
+                onClick={() =>
+                  commitVideoAnamorphicDesqueezeMatteConfig(
+                    {
+                      ...videoAnamorphicDesqueezeMatteConfig,
+                      enabled: true,
+                      mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                      showSafeGuides: !videoAnamorphicDesqueezeMatteConfig.showSafeGuides,
+                    },
+                    null,
+                  )
+                }
+                className="h-6 px-2 text-3xs"
+              >
+                Safe Guides
+              </Button>
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Squeeze Ratio (x)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicDesqueezeMatteConfig.squeezeRatio.toFixed(2)}x
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Squeeze Ratio (x)"
+                  data-testid="video-anamorphic-desqueeze-matte-squeeze-ratio-slider"
+                  min={1.0}
+                  max={2.2}
+                  step={0.01}
+                  value={[videoAnamorphicDesqueezeMatteConfig.squeezeRatio]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        squeezeRatio: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Target Aspect (:1)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicDesqueezeMatteConfig.targetAspect.toFixed(2)}:1
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cinema Target Aspect Ratio"
+                  data-testid="video-anamorphic-desqueeze-matte-target-aspect-slider"
+                  min={1.33}
+                  max={2.76}
+                  step={0.01}
+                  value={[videoAnamorphicDesqueezeMatteConfig.targetAspect]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        targetAspect: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Pan X (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicDesqueezeMatteConfig.panX > 0 ? '+' : ''}
+                    {Math.round(videoAnamorphicDesqueezeMatteConfig.panX)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Framing Pan X (%)"
+                  data-testid="video-anamorphic-desqueeze-matte-pan-x-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={[videoAnamorphicDesqueezeMatteConfig.panX]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        panX: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Pan Y (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicDesqueezeMatteConfig.panY > 0 ? '+' : ''}
+                    {Math.round(videoAnamorphicDesqueezeMatteConfig.panY)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Framing Pan Y (%)"
+                  data-testid="video-anamorphic-desqueeze-matte-pan-y-slider"
+                  min={-50}
+                  max={50}
+                  step={1}
+                  value={[videoAnamorphicDesqueezeMatteConfig.panY]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        panY: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Matte Opacity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicDesqueezeMatteConfig.matteOpacity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cinema Matte Opacity (%)"
+                  data-testid="video-anamorphic-desqueeze-matte-opacity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicDesqueezeMatteConfig.matteOpacity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        matteOpacity: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Matte Softness (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicDesqueezeMatteConfig.matteSoftnessPx)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cinema Matte Softness (px)"
+                  data-testid="video-anamorphic-desqueeze-matte-softness-slider"
+                  min={0}
+                  max={16}
+                  step={1}
+                  value={[videoAnamorphicDesqueezeMatteConfig.matteSoftnessPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: true,
+                        mix: Math.max(100, videoAnamorphicDesqueezeMatteConfig.mix),
+                        matteSoftnessPx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicDesqueezeMatteConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic De-Squeeze & Cinema Matte Mix (%)"
+                  data-testid="video-anamorphic-desqueeze-matte-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicDesqueezeMatteConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicDesqueezeMatteConfig(
+                      {
+                        ...videoAnamorphicDesqueezeMatteConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-anamorphic-desqueeze-matte-status"
+              className="text-3xs font-mono"
+            >
+              {videoAnamorphicDesqueezeMatteSummary}
             </Text>
           </VStack>
         )}

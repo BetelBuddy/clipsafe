@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-broadcast-lower-third-speaker-banner-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-broadcast-lower-third-speaker-banner-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/lower-third",
+  "ctaLabel": "Open Lower Third Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Broadcast Lower-Third Speaker Banners to Video Offline | ClipSafe",
+  "description": "Overlay clean broadcast-style speaker name and role lower-third banners onto interviews, webinars, and YouTube videos with 4 studio presets and live timing telemetry—100% offline.",
+  "h1": "Add Broadcast Lower-Third Speaker Banners to Video Offline",
+  "subtitle": "Style Broadcast News Blue, Documentary Slate, Creator Coral Pop, and Persistent Interview Tag nameplates in /app/lower-third—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Lower Third Banner tool (/app/lower-third), load your interview or presentation clip, enter the Speaker / Main Title and Role / Subtitle, and select one of 4 studio presets: Broadcast News Blue, Documentary Slate, Creator Coral Pop, or Persistent Interview Tag. ClipSafe composites crisp FFmpeg drawbox + drawtext lower-thirds with timed appear/duration controls—100% locally in your browser.",
+  "sourceFormat": "Interviews, Documentaries, Webinars, Podcasts, and YouTube Talking-Head Clips (MP4, MOV, WebM)",
+  "targetFormat": "Broadcast-Ready Video With Timed Speaker Name & Role Lower-Third Banner (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Curated Broadcast Themes vs. Building Graphics From Scratch",
+      "from": "Designing separate PNG nameplates in external image editors and manually timing overlay tracks for every interviewee",
+      "to": "One-click Broadcast News Blue, Documentary Slate, Creator Coral Pop, and Persistent Interview Tag presets with live timing telemetry"
+    },
+    {
+      "aspect": "Exact Appear-At & Duration Scheduling vs. Always-On Static Watermarks",
+      "from": "Banners stuck on screen for the entire clip or requiring complex timeline keyframing",
+      "to": "Built-in Appear At (seconds) and Display Duration (0 = Always On) controls powered by FFmpeg enable expressions"
+    },
+    {
+      "aspect": "100% Local Browser Privacy vs. Cloud Motion-Graphics Platforms",
+      "from": "Uploading confidential executive interviews, HR briefings, or embargoed press videos to online editors",
+      "to": "Zero-upload in-browser FFmpeg.wasm compositing with bundled TTF typography and instant local export"
+    }
+  ],
+  "pitfalls": [
+    "Set Display Duration to 5–8 seconds for standard interview introductions so the nameplate reads clearly without lingering over B-roll.",
+    "Use Display Duration = 0 (like Persistent Interview Tag) for multi-speaker webinars where viewers need constant speaker identification.",
+    "Keep Banner Opacity between 80% and 92% so white title text maintains high contrast over bright shirts or sunlit backgrounds.",
+    "Keep speaker roles concise (2–4 words) so both the main title and subtitle stay comfortably within the lower-third banner width."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Interview Clip in Lower Third Banner (/app/lower-third)",
+      "text": "Drop your MP4, MOV, or WebM video into ClipSafe's standalone Lower Third tool. Nothing leaves your browser."
+    },
+    {
+      "name": "Enter Speaker Name & Role Subtitle",
+      "text": "Fill in Speaker / Main Title and Role / Subtitle—both preview live over your video canvas."
+    },
+    {
+      "name": "Choose a One-Click Lower-Third Preset",
+      "text": "Pick Broadcast News Blue, Documentary Slate, Creator Coral Pop, or Persistent Interview Tag to configure color, opacity, font size, and timing."
+    },
+    {
+      "name": "Adjust Timing & Export Offline",
+      "text": "Fine-tune Appear At, Display Duration, Banner Opacity, and CRF quality, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I make the lower-third banner stay visible for the entire video?",
+      "answer": "Yes. Set Display Duration to 0 (or click the Persistent Interview Tag preset) and the live status bar will confirm 'Always on'."
+    },
+    {
+      "question": "How does ClipSafe time when the lower-third appears and disappears?",
+      "answer": "When Display Duration is greater than 0, ClipSafe generates exact FFmpeg between(t, start, end) enable expressions for both the banner box and text layers."
+    },
+    {
+      "question": "Can I omit the subtitle and show only a single headline?",
+      "answer": "Yes. Leave the Role / Subtitle field empty and ClipSafe renders only the main title cleanly inside the banner."
+    },
+    {
+      "question": "Are my interview clips uploaded to any server?",
+      "answer": "Never. All lower-third rendering and FFmpeg.wasm video encoding happen 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/lower-third",
+    "/app/scrolling-text",
+    "/app/text-overlay",
+    "/editor"
+  ]
+}

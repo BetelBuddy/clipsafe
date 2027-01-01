@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-scrolling-credits-news-ticker-marquee-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-scrolling-credits-news-ticker-marquee-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/scrolling-text",
+  "ctaLabel": "Open Scrolling Text Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Scrolling End Credits & News Ticker Marquee to Video Offline | ClipSafe",
+  "description": "Burn smooth vertical movie end credits or horizontal breaking-news ticker marquees onto any video using 4 studio presets and live speed/typography telemetry—100% locally in your browser.",
+  "h1": "Add Scrolling End Credits & News Ticker Marquee to Video Offline",
+  "subtitle": "Create Cinema End Credits, Breaking News Tickers, Fast Social Marquees, and Slow Documentary Rolls with bundled TTF typography in /app/scrolling-text—zero uploads.",
+  "directAnswer": "Open ClipSafe's Scrolling Credits / Marquee tool (/app/scrolling-text), load your video locally, type your credit roll or ticker copy, and pick one of 4 studio presets—Cinema End Credits, Breaking News Ticker, Fast Social Marquee, or Slow Documentary Roll. ClipSafe renders crisp FFmpeg drawtext scrolling motion with live direction, speed, font size, outline, and CRF telemetry—100% offline in your browser.",
+  "sourceFormat": "Short Films, Documentaries, Live Streams, News Clips, or Social Videos (MP4, MOV, WebM)",
+  "targetFormat": "Video With Smooth Vertical End Credits or Horizontal News Ticker Overlay (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Scrolling Presets vs. Manual Keyframe Trial-and-Error",
+      "from": "Manually keyframing text positions and guessing pixel-per-second scroll speeds that stutter or fly past too fast",
+      "to": "One-click Cinema End Credits (60 px/s), Breaking News Ticker (140 px/s), Fast Social Marquee (200 px/s), and Slow Documentary Roll (40 px/s)"
+    },
+    {
+      "aspect": "Built-In Outline & Backing Pill Box vs. Unreadable Floating Text",
+      "from": "Thin white scrolling text disappearing whenever bright footage moves behind the marquee",
+      "to": "Configurable 0–10px text outline plus optional semi-opaque backing pill box for broadcast-grade contrast"
+    },
+    {
+      "aspect": "100% Client-Side FFmpeg.wasm vs. Upload-Based Online Editors",
+      "from": "Uploading final film cuts or internal company broadcasts to third-party servers just to add a credit roll",
+      "to": "Zero-upload local rendering with bundled TTF fonts and instant watermark-free MP4/WebM export"
+    }
+  ],
+  "pitfalls": [
+    "Keep vertical movie credits between 40 and 70 px/s so viewers can comfortably read names without judder.",
+    "Enable the Backing Pill Box toggle for horizontal news tickers running across busy multi-color footage.",
+    "Use CRF 18–19 (like Cinema End Credits or Slow Documentary Roll) to keep crisp edges on thin typography.",
+    "Preview your text length against your clip duration so the entire marquee scrolls cleanly across the frame."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in Scrolling Credits / Marquee (/app/scrolling-text)",
+      "text": "Drop your MP4, MOV, or WebM clip into ClipSafe's standalone Scrolling Text tool. Your footage stays on your device."
+    },
+    {
+      "name": "Enter Your Credit Roll or Ticker Headline",
+      "text": "Type or paste your credits, cast list, or breaking-news announcement into the Scrolling Text input."
+    },
+    {
+      "name": "Pick a One-Click Studio Preset",
+      "text": "Select Cinema End Credits, Breaking News Ticker, Fast Social Marquee, or Slow Documentary Roll and check the live status bar."
+    },
+    {
+      "name": "Fine-Tune Speed, Outline & Export Offline",
+      "text": "Adjust Scroll Speed (20–300 px/s), Font Size, Text Color, Outline Thickness, and Backing Pill Box, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I switch between vertical movie credits and horizontal news tickers?",
+      "answer": "Yes. Choose Vertical Credits (Bottom → Top) for classic film credit rolls or Horizontal Ticker (Right → Left) for broadcast news and social marquees."
+    },
+    {
+      "question": "What does the live telemetry bar in Scrolling Text show?",
+      "answer": "It displays your active scroll direction label (Vertical Credits or Horizontal Ticker), scroll speed in px/s, font size, outline thickness, backing pill box state, and target CRF quality in real time."
+    },
+    {
+      "question": "Do I need to install fonts for ClipSafe to render scrolling text?",
+      "answer": "No. ClipSafe bundles a clean TTF font inside the browser FFmpeg.wasm environment so scrolling text renders reliably offline."
+    },
+    {
+      "question": "Is my video uploaded anywhere when adding scrolling credits?",
+      "answer": "Never. All video decoding, drawtext compositing, and encoding execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/scrolling-text",
+    "/app/lower-third",
+    "/app/text-overlay",
+    "/editor"
+  ]
+}

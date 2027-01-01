@@ -117,6 +117,18 @@ const TIMESTAMP_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const SCROLLING_TEXT_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['up', 'Vertical Credits'],
+  ['left', 'Horizontal Ticker'],
+]);
+
+const LOWER_THIRD_THEME_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#2563eb', 'Broadcast Blue'],
+  ['#334155', 'Documentary Slate'],
+  ['#e11d48', 'Creator Coral'],
+  ['#0f766e', 'Interview Teal'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -432,18 +444,35 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cinema End Credits', values: { direction: 'up', speed: 60, fontSize: 44, borderW: 2, box: false, crf: 18 } },
-      { label: 'Breaking News Ticker', values: { direction: 'left', speed: 140, fontSize: 36, borderW: 1, box: true, crf: 20 } },
-      { label: 'Fast Social Marquee', values: { direction: 'left', speed: 200, fontSize: 48, borderW: 3, box: true, crf: 20 } },
-      { label: 'Slow Documentary Roll', values: { direction: 'up', speed: 40, fontSize: 38, borderW: 2, box: false, crf: 19 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cinema End Credits',
+        description:
+          'Classic bottom-to-top theatrical credit roll at 60 px/s with 44px crisp typography and subtle 2px outline at archival CRF 18.',
+        values: { direction: 'up', speed: 60, fontSize: 44, borderW: 2, box: false, crf: 18 },
+      },
+      {
+        label: 'Breaking News Ticker',
+        description:
+          'Right-to-left broadcast news marquee at 140 px/s with a semi-opaque backing pill box for instant legibility over live footage.',
+        values: { direction: 'left', speed: 140, fontSize: 36, borderW: 1, box: true, crf: 20 },
+      },
+      {
+        label: 'Fast Social Marquee',
+        description:
+          'High-energy 200 px/s horizontal ticker with bold 48px headline text, 3px outline, and dark backing pill for Shorts and Reels.',
+        values: { direction: 'left', speed: 200, fontSize: 48, borderW: 3, box: true, crf: 20 },
+      },
+      {
+        label: 'Slow Documentary Roll',
+        description:
+          'Measured 40 px/s vertical credits roll designed for documentary dedications, archival attributions, and festival end cards.',
+        values: { direction: 'up', speed: 40, fontSize: 38, borderW: 2, box: false, crf: 19 },
+      },
+    ]),
     getLiveStatus: (p) => {
-      const dirLabels: ReadonlyMap<string, string> = new Map([
-        ['up', 'Vertical Credits'],
-        ['left', 'Horizontal Ticker'],
-      ]);
-      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Vertical Credits';
+      const dirLabel =
+        SCROLLING_TEXT_DIRECTION_LABELS.get(String(p.direction ?? 'up')) ?? 'Vertical Credits';
       const speed = Math.round(sanitizeNumber(p.speed, 80, 20, 300));
       const sz = Math.round(sanitizeNumber(p.fontSize, 40, 16, 100));
       const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
@@ -579,20 +608,35 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Broadcast News Blue', values: { accentColor: '#2563eb', boxOpacity: 0.9, fontSize: 30, startTime: 0, duration: 6, crf: 18 } },
-      { label: 'Documentary Slate', values: { accentColor: '#334155', boxOpacity: 0.84, fontSize: 28, startTime: 1, duration: 8, crf: 20 } },
-      { label: 'Creator Coral Pop', values: { accentColor: '#e11d48', boxOpacity: 0.92, fontSize: 34, startTime: 0.5, duration: 5, crf: 20 } },
-      { label: 'Persistent Interview Tag', values: { accentColor: '#0f766e', boxOpacity: 0.8, fontSize: 26, startTime: 0, duration: 0, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Broadcast News Blue',
+        description:
+          'Authoritative cobalt broadcast lower-third banner at 90% opacity for 6 seconds from frame zero with crisp 30px title.',
+        values: { accentColor: '#2563eb', boxOpacity: 0.9, fontSize: 30, startTime: 0, duration: 6, crf: 18 },
+      },
+      {
+        label: 'Documentary Slate',
+        description:
+          'Understated dark slate interview nameplate entering at 1s for 8 seconds at 84% opacity to blend naturally with graded footage.',
+        values: { accentColor: '#334155', boxOpacity: 0.84, fontSize: 28, startTime: 1, duration: 8, crf: 20 },
+      },
+      {
+        label: 'Creator Coral Pop',
+        description:
+          'High-contrast coral lower-third callout with 34px headline sizing for creator intros, product demos, and YouTube segments.',
+        values: { accentColor: '#e11d48', boxOpacity: 0.92, fontSize: 34, startTime: 0.5, duration: 5, crf: 20 },
+      },
+      {
+        label: 'Persistent Interview Tag',
+        description:
+          'Clean always-on teal speaker identification tag (26px, 80% opacity) ideal for webinars, podcasts, and panel discussions.',
+        values: { accentColor: '#0f766e', boxOpacity: 0.8, fontSize: 26, startTime: 0, duration: 0, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
-      const themeLabels: ReadonlyMap<string, string> = new Map([
-        ['#2563eb', 'Broadcast Blue'],
-        ['#334155', 'Documentary Slate'],
-        ['#e11d48', 'Creator Coral'],
-        ['#0f766e', 'Interview Teal'],
-      ]);
-      const themeLabel = themeLabels.get(String(p.accentColor ?? '').toLowerCase()) ?? 'Custom Banner';
+      const themeLabel =
+        LOWER_THIRD_THEME_LABELS.get(String(p.accentColor ?? '').toLowerCase()) ?? 'Custom Banner';
       const sz = Math.round(sanitizeNumber(p.fontSize, 30, 20, 48));
       const opacityPct = Math.round(sanitizeNumber(p.boxOpacity, 0.88, 0.3, 1) * 100);
       const startTime = sanitizeNumber(p.startTime, 0, 0, 3600);

@@ -6246,5 +6246,49 @@
     "subtitle": "Add accurate running HH:MM:SS timecode burn-in with 4 studio presets (Broadcast Top-Left, Security Cam Top-Right, Client Review Center, Clean Minimal TC) inside /app/timestamp—zero uploads.",
     "sourceFormat": "Client Review Rough Cuts, Editorial Dailies, Dashcam Clips, or Usability Tests (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Accurate Burned-In Running HH:MM:SS Timecode (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-anamorphic-desqueeze-cinemascope-aspect-framing-offline-browser",
+    "routeType": "guides",
+    "slug": "video-anamorphic-desqueeze-cinemascope-aspect-framing-offline-browser",
+    "title": "De-Squeeze Anamorphic Video (1.33x, 1.5x, 2x Scope) Offline in Browser | ClipSafe",
+    "description": "De-squeeze 1.33x, 1.5x, and 2.0x anamorphic camera footage into true 2.39:1 CinemaScope or 1.90:1 IMAX framing with bilinear resampling, pan/crop control, and cinema matte bars—100% locally in your browser.",
+    "h1": "De-Squeeze Anamorphic Video (1.33x, 1.5x, 2x Scope) Offline in Browser",
+    "subtitle": "Convert squeezed Sirui 1.33x, 1.5x, and Atlas 2.0x anamorphic footage into accurate widescreen CinemaScope framing inside ClipSafe's Studio Editor—zero uploads.",
+    "sourceFormat": "Anamorphic Squeezed Camera Footage (1.33x, 1.5x, 1.8x, 2.0x MP4, MOV, WebM)",
+    "targetFormat": "De-Squeezed CinemaScope 2.39:1 or IMAX 1.90:1 Widescreen Master (100% Offline)"
+  },
+  {
+    "path": "/guides/cinema-239-letterbox-matte-bars-framing-guides-offline-browser",
+    "routeType": "guides",
+    "slug": "cinema-239-letterbox-matte-bars-framing-guides-offline-browser",
+    "title": "Add 2.39:1 Cinema Letterbox Matte Bars & Safe Guides Offline in Browser | ClipSafe",
+    "description": "Frame spherical 16:9 footage into DCI 2.39:1 widescreen, 1.90:1 IMAX, or 1.33:1 Academy pillarbox with adjustable cinema matte opacity, soft feathered edges, and framing guides—100% offline.",
+    "h1": "Add 2.39:1 Cinema Letterbox Matte Bars & Safe Guides Offline in Browser",
+    "subtitle": "Deliver theatrical 2.39:1 letterbox mattes, 1.90:1 IMAX framing, and custom aspect overlays with vertical Pan Y tilt control inside ClipSafe—no uploads, no watermarks.",
+    "sourceFormat": "Standard 16:9 Spherical Video, Music Videos, Trailers, or Short Films (MP4, MOV, WebM)",
+    "targetFormat": "DCI 2.39:1 Letterboxed or Custom Cinema-Matted Video Master (100% Offline)"
+  },
+  {
+    "path": "/guides/video-scrolling-credits-news-ticker-marquee-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-scrolling-credits-news-ticker-marquee-presets-offline-browser",
+    "title": "Add Scrolling End Credits & News Ticker Marquee to Video Offline | ClipSafe",
+    "description": "Burn smooth vertical movie end credits or horizontal breaking-news ticker marquees onto any video using 4 studio presets and live speed/typography telemetry—100% locally in your browser.",
+    "h1": "Add Scrolling End Credits & News Ticker Marquee to Video Offline",
+    "subtitle": "Create Cinema End Credits, Breaking News Tickers, Fast Social Marquees, and Slow Documentary Rolls with bundled TTF typography in /app/scrolling-text—zero uploads.",
+    "sourceFormat": "Short Films, Documentaries, Live Streams, News Clips, or Social Videos (MP4, MOV, WebM)",
+    "targetFormat": "Video With Smooth Vertical End Credits or Horizontal News Ticker Overlay (100% Offline)"
+  },
+  {
+    "path": "/guides/video-broadcast-lower-third-speaker-banner-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-broadcast-lower-third-speaker-banner-presets-offline-browser",
+    "title": "Add Broadcast Lower-Third Speaker Banners to Video Offline | ClipSafe",
+    "description": "Overlay clean broadcast-style speaker name and role lower-third banners onto interviews, webinars, and YouTube videos with 4 studio presets and live timing telemetry—100% offline.",
+    "h1": "Add Broadcast Lower-Third Speaker Banners to Video Offline",
+    "subtitle": "Style Broadcast News Blue, Documentary Slate, Creator Coral Pop, and Persistent Interview Tag nameplates in /app/lower-third—zero uploads, zero watermarks.",
+    "sourceFormat": "Interviews, Documentaries, Webinars, Podcasts, and YouTube Talking-Head Clips (MP4, MOV, WebM)",
+    "targetFormat": "Broadcast-Ready Video With Timed Speaker Name & Role Lower-Third Banner (100% Offline)"
   }
 ]

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 780 static SEO/AEO routes (203 tools across 15 categories + 568 local workflow guides)
+Prerendered Coverage: 784 static SEO/AEO routes (203 tools across 15 categories + 572 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2406,6 +2406,22 @@ Open ClipSafe's Text Overlay tool (/app/text-overlay), load your video locally, 
 ### Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-timestamp-timecode-burn-in-presets-offline-browser
 Open ClipSafe's Timestamp / Timecode Burn-In tool (/app/timestamp), load your video locally, and select one of 4 studio presets: Broadcast Top-Left (32px, 65% dark backing box, CRF 18), Security Cam Top-Right (28px high-contrast 75% strip), Client Review Center (40px bottom-center for frame notes), or Clean Minimal TC (24px transparent bottom-right). Export your timecoded MP4 or WebM 100% offline in your browser with zero uploads.
+
+### De-Squeeze Anamorphic Video (1.33x, 1.5x, 2x Scope) Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-anamorphic-desqueeze-cinemascope-aspect-framing-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Anamorphic De-Squeeze & Cinema Matte panel inside the Video Scopes drawer, and pick Sirui 1.33x Widescreen, Atlas 2x CinemaScope, or IMAX 1.90 Framing Guide. The pure bilinear RGBA engine restores true horizontal geometry, lets you dial Pan X/Y framing and cinema matte bar opacity/softness, and builds a deterministic FFmpeg.wasm scale/crop/pad export—100% offline in your browser.
+
+### Add 2.39:1 Cinema Letterbox Matte Bars & Safe Guides Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/cinema-239-letterbox-matte-bars-framing-guides-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Anamorphic De-Squeeze & Cinema Matte panel in Video Scopes, and select DCI 2.39 Letterbox Matte. You can adjust Target Aspect from 1.33:1 to 2.76:1, shift vertical composition with Pan Y (-50% to +50%), tune Matte Opacity (0%–100%) and Matte Softness (0–16px), and enable Safe Guides—all processed 100% locally in your browser.
+
+### Add Scrolling End Credits & News Ticker Marquee to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-scrolling-credits-news-ticker-marquee-presets-offline-browser
+Open ClipSafe's Scrolling Credits / Marquee tool (/app/scrolling-text), load your video locally, type your credit roll or ticker copy, and pick one of 4 studio presets—Cinema End Credits, Breaking News Ticker, Fast Social Marquee, or Slow Documentary Roll. ClipSafe renders crisp FFmpeg drawtext scrolling motion with live direction, speed, font size, outline, and CRF telemetry—100% offline in your browser.
+
+### Add Broadcast Lower-Third Speaker Banners to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-broadcast-lower-third-speaker-banner-presets-offline-browser
+Open ClipSafe's Lower Third Banner tool (/app/lower-third), load your interview or presentation clip, enter the Speaker / Main Title and Role / Subtitle, and select one of 4 studio presets: Broadcast News Blue, Documentary Slate, Creator Coral Pop, or Persistent Interview Tag. ClipSafe composites crisp FFmpeg drawbox + drawtext lower-thirds with timed appear/duration controls—100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 
