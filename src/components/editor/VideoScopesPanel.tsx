@@ -499,6 +499,19 @@ import {
   type VideoDebandingDitherMode,
   type VideoDebandingDitherPresetId,
 } from '@/lib/videoDebandingDitherEngine';
+import {
+  VIDEO_TECHNICOLOR_DYE_TRANSFER_MODES,
+  VIDEO_TECHNICOLOR_DYE_TRANSFER_PRESETS,
+  createBypassVideoTechnicolorDyeTransferConfig,
+  getVideoTechnicolorDyeTransferModeLabel,
+  getVideoTechnicolorDyeTransferPresetById,
+  isVideoTechnicolorDyeTransferBypassed,
+  sanitizeVideoTechnicolorDyeTransferConfig,
+  summarizeVideoTechnicolorDyeTransferConfig,
+  type VideoTechnicolorDyeTransferConfig,
+  type VideoTechnicolorDyeTransferMode,
+  type VideoTechnicolorDyeTransferPresetId,
+} from '@/lib/videoTechnicolorDyeTransferEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -690,6 +703,11 @@ export interface VideoScopesPanelProps {
     config: VideoDebandingDitherConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Film Print Halation, 3-Strip Technicolor Dye-Transfer & Cineon Log Shoulder settings change. */
+  onVideoTechnicolorDyeTransferChange?: (
+    config: VideoTechnicolorDyeTransferConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -831,6 +849,7 @@ export function VideoScopesPanel({
   onVideoOpticalDiffusionGlowChange,
   onVideoAnamorphicOpticsChange,
   onVideoDebandingDitherChange,
+  onVideoTechnicolorDyeTransferChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1106,6 +1125,14 @@ export function VideoScopesPanel({
     useState<VideoDebandingDitherPresetId | null>(null);
   const [videoDebandingDitherConfig, setVideoDebandingDitherConfig] =
     useState<VideoDebandingDitherConfig>(() => createBypassVideoDebandingDitherConfig());
+  const [videoTechnicolorDyeTransferExpanded, setVideoTechnicolorDyeTransferExpanded] =
+    useState(true);
+  const [activeVideoTechnicolorDyeTransferPresetId, setActiveVideoTechnicolorDyeTransferPresetId] =
+    useState<VideoTechnicolorDyeTransferPresetId | null>(null);
+  const [videoTechnicolorDyeTransferConfig, setVideoTechnicolorDyeTransferConfig] =
+    useState<VideoTechnicolorDyeTransferConfig>(() =>
+      createBypassVideoTechnicolorDyeTransferConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1333,6 +1360,10 @@ export function VideoScopesPanel({
   const videoDebandingDitherSummary = useMemo(
     () => summarizeVideoDebandingDitherConfig(videoDebandingDitherConfig),
     [videoDebandingDitherConfig],
+  );
+  const videoTechnicolorDyeTransferSummary = useMemo(
+    () => summarizeVideoTechnicolorDyeTransferConfig(videoTechnicolorDyeTransferConfig),
+    [videoTechnicolorDyeTransferConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2393,6 +2424,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoDebandingDither = () => {
     commitVideoDebandingDitherConfig(createBypassVideoDebandingDitherConfig(), null);
+  };
+
+  const commitVideoTechnicolorDyeTransferConfig = (
+    nextConfig: Partial<VideoTechnicolorDyeTransferConfig>,
+    presetId: VideoTechnicolorDyeTransferPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoTechnicolorDyeTransferConfig(nextConfig);
+    setVideoTechnicolorDyeTransferConfig(sanitized);
+    setActiveVideoTechnicolorDyeTransferPresetId(presetId);
+    onVideoTechnicolorDyeTransferChange?.(
+      sanitized,
+      summarizeVideoTechnicolorDyeTransferConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoTechnicolorDyeTransferPreset = (
+    presetId: VideoTechnicolorDyeTransferPresetId,
+  ) => {
+    const preset = getVideoTechnicolorDyeTransferPresetById(presetId);
+    if (!preset) return;
+    commitVideoTechnicolorDyeTransferConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoTechnicolorDyeTransfer = () => {
+    commitVideoTechnicolorDyeTransferConfig(createBypassVideoTechnicolorDyeTransferConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -14600,6 +14656,423 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoDebandingDitherSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-technicolor-dye-transfer-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-technicolor-dye-transfer-toggle"
+              aria-expanded={videoTechnicolorDyeTransferExpanded}
+              onClick={() => setVideoTechnicolorDyeTransferExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoTechnicolorDyeTransferExpanded ? '▾' : '▸'} 3-Strip Technicolor &amp; Print Halation
+            </Button>
+            <Badge
+              variant={
+                !isVideoTechnicolorDyeTransferBypassed(videoTechnicolorDyeTransferConfig)
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                !isVideoTechnicolorDyeTransferBypassed(videoTechnicolorDyeTransferConfig)
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-technicolor-dye-transfer-reset"
+            onClick={handleResetVideoTechnicolorDyeTransfer}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoTechnicolorDyeTransferExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="3-Strip Technicolor & Print Halation presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_TECHNICOLOR_DYE_TRANSFER_PRESETS.map((preset) => {
+                const isActive = activeVideoTechnicolorDyeTransferPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-technicolor-dye-transfer-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoTechnicolorDyeTransferPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="3-Strip Technicolor & Print Halation modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_TECHNICOLOR_DYE_TRANSFER_MODES.map(
+                (techMode: VideoTechnicolorDyeTransferMode) => {
+                  const isActive = videoTechnicolorDyeTransferConfig.mode === techMode;
+                  return (
+                    <Button
+                      key={techMode}
+                      type="button"
+                      size="sm"
+                      variant={isActive ? 'secondary' : 'ghost'}
+                      data-testid={`video-technicolor-dye-transfer-mode-${techMode}`}
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        commitVideoTechnicolorDyeTransferConfig(
+                          {
+                            ...videoTechnicolorDyeTransferConfig,
+                            enabled: true,
+                            mode: techMode,
+                            cyanDyeDensityPct:
+                              videoTechnicolorDyeTransferConfig.cyanDyeDensityPct > 0
+                                ? videoTechnicolorDyeTransferConfig.cyanDyeDensityPct
+                                : 28,
+                            mixPct:
+                              videoTechnicolorDyeTransferConfig.mixPct > 0
+                                ? videoTechnicolorDyeTransferConfig.mixPct
+                                : 92,
+                          },
+                          null,
+                        )
+                      }
+                      className="h-6 px-2 text-3xs"
+                    >
+                      {getVideoTechnicolorDyeTransferModeLabel(techMode)}
+                    </Button>
+                  );
+                },
+              )}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cyan Dye Density (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.cyanDyeDensityPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cyan Dye Density (%)"
+                  data-testid="video-technicolor-dye-transfer-cyan-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.cyanDyeDensityPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        cyanDyeDensityPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Magenta Dye Density (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.magentaDyeDensityPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Magenta Dye Density (%)"
+                  data-testid="video-technicolor-dye-transfer-magenta-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.magentaDyeDensityPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        magentaDyeDensityPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Yellow Dye Density (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.yellowDyeDensityPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Yellow Dye Density (%)"
+                  data-testid="video-technicolor-dye-transfer-yellow-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.yellowDyeDensityPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        yellowDyeDensityPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bleach Bypass Silver (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.bleachBypassSilverPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Bleach Bypass Silver Retention (%)"
+                  data-testid="video-technicolor-dye-transfer-silver-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.bleachBypassSilverPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        bleachBypassSilverPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Film Gamma
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoTechnicolorDyeTransferConfig.filmGamma.toFixed(2)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Print Film Gamma"
+                  data-testid="video-technicolor-dye-transfer-gamma-slider"
+                  min={0.6}
+                  max={2.4}
+                  step={0.02}
+                  value={[videoTechnicolorDyeTransferConfig.filmGamma]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        filmGamma: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cineon Shoulder Softness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.shoulderKneeSoftnessPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cineon Shoulder Softness (%)"
+                  data-testid="video-technicolor-dye-transfer-shoulder-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.shoulderKneeSoftnessPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        shoulderKneeSoftnessPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Halation Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.halationIntensityPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Highlight Halation Intensity (%)"
+                  data-testid="video-technicolor-dye-transfer-halation-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.halationIntensityPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        halationIntensityPct: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Halation Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoTechnicolorDyeTransferConfig.halationRadiusPx}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Highlight Halation Radius (px)"
+                  data-testid="video-technicolor-dye-transfer-halation-radius-slider"
+                  min={1}
+                  max={16}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.halationRadiusPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: true,
+                        halationRadiusPx: value,
+                        mixPct: Math.max(85, videoTechnicolorDyeTransferConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTechnicolorDyeTransferConfig.mixPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3-Strip Technicolor & Halation Mix (%)"
+                  data-testid="video-technicolor-dye-transfer-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTechnicolorDyeTransferConfig.mixPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTechnicolorDyeTransferConfig(
+                      {
+                        ...videoTechnicolorDyeTransferConfig,
+                        enabled: value > 0,
+                        cyanDyeDensityPct:
+                          value > 0 &&
+                          videoTechnicolorDyeTransferConfig.cyanDyeDensityPct <= 0 &&
+                          videoTechnicolorDyeTransferConfig.magentaDyeDensityPct <= 0 &&
+                          videoTechnicolorDyeTransferConfig.yellowDyeDensityPct <= 0 &&
+                          videoTechnicolorDyeTransferConfig.halationIntensityPct <= 0 &&
+                          videoTechnicolorDyeTransferConfig.bleachBypassSilverPct <= 0
+                            ? 28
+                            : videoTechnicolorDyeTransferConfig.cyanDyeDensityPct,
+                        mixPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-technicolor-dye-transfer-status"
+              className="text-3xs font-mono"
+            >
+              {videoTechnicolorDyeTransferSummary}
             </Text>
           </VStack>
         )}

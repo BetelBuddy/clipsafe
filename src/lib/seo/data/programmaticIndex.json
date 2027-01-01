@@ -6686,5 +6686,49 @@
     "subtitle": "Create energetic 2-clip FFmpeg xfade=radial spin cuts or dynamic single-clip spin reveals with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Smooth FFmpeg xfade=radial Spin 360 Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-technicolor-3strip-dye-transfer-color-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-technicolor-3strip-dye-transfer-color-grading-offline-browser",
+    "title": "3-Strip Technicolor Dye-Transfer Video Color Grading Offline | ClipSafe",
+    "description": "Emulate classic 3-strip Technicolor IB CMY dye-transfer color separation, bleach-bypass silver retention, and optical highlight saturation roll-off locally in your browser—zero uploads.",
+    "h1": "3-Strip Technicolor Dye-Transfer Video Color Grading Offline",
+    "subtitle": "Shape authentic cyan, magenta, and yellow imbibition dye matrices, ENR silver retention, and print-stock shadow/highlight split tint inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Log, Rec.709, Cinema Camera, or Smartphone Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Graded Video With 3-Strip Technicolor IB CMY Dye-Transfer Matrix & Optical Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-print-2383-halation-cineon-shoulder-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-print-2383-halation-cineon-shoulder-offline-browser",
+    "title": "Add 2383 Film Print Halation & Cineon Log Shoulder Offline | ClipSafe",
+    "description": "Create authentic Kodak 2383 print-film red-orange highlight halation scatter and Cineon Log-to-Lin soft shoulder highlight roll-off locally in your browser—100% offline.",
+    "h1": "Add 2383 Film Print Halation & Cineon Log Shoulder Offline",
+    "subtitle": "Emulate anti-halation backing red-orange highlight bloom, 10-bit Cineon black/white reference curves, and theatrical 2383 print roll-off inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Digital Cinema, Mirrorless Log, or Rec.709 Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Filmic 2383 Print Video With Red-Orange Highlight Halation & Soft Cineon Shoulder (100% Offline)"
+  },
+  {
+    "path": "/guides/video-slide-left-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-slide-left-transition-xfade-presets-offline-browser",
+    "title": "Add Slide Left Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create crisp FFmpeg xfade=slideleft horizontal transitions between two clips or single-clip slide reveals with 4 studio presets (Snappy News 0.4s, Editorial Deck 0.9s, Panorama 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Slide Left Video Transitions With Studio Presets Offline",
+    "subtitle": "Slide Clip 2 smoothly from the right over Clip 1—or animate a single-clip slide-left intro—with calibrated studio presets and live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=slideleft Horizontal Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-slide-right-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-slide-right-transition-xfade-presets-offline-browser",
+    "title": "Add Slide Right Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Build smooth FFmpeg xfade=slideright transitions between two clips or single-clip slide-right reveals with 4 studio presets (Snappy Rewind 0.4s, Studio Showcase 0.9s, Reverse Sweep 1.8s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Slide Right Video Transitions With Studio Presets Offline",
+    "subtitle": "Slide Clip 2 seamlessly from the left over Clip 1—or animate a crisp single-clip slide-right intro—with calibrated presets and live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=slideright Horizontal Transition (100% Offline)"
   }
 ]

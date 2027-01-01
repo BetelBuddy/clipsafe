@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 820 static SEO/AEO routes (203 tools across 15 categories + 608 local workflow guides)
+Prerendered Coverage: 824 static SEO/AEO routes (203 tools across 15 categories + 612 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2566,6 +2566,22 @@ Open ClipSafe's Cross Zoom Transition tool (/app/cross-zoom-transition), load on
 ### Add Spin 360 Radial Video Transitions With Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-spin-360-transition-radial-presets-offline-browser
 Open ClipSafe's Spin 360 Transition tool (/app/spin-360-transition), load one clip (for a radial spin-in intro) or two clips (for a true 2-clip FFmpeg xfade=radial transition), and choose from 4 studio presets: Turbo 360 Whip Spin (0.4s), Smooth Radial Sweep (1.0s), Hypnotic Slow Orbit (2.0s), or Vertical Shorts Spin Cut (0.6s). Export locally with zero uploads or watermarks.
+
+### 3-Strip Technicolor Dye-Transfer Video Color Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-technicolor-3strip-dye-transfer-color-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the 3-Strip Technicolor & Print Halation panel in Video Scopes, and select the 3-Strip Technicolor IB or Bleach Bypass Noir studio preset. Dial Cyan, Magenta, and Yellow Dye Density alongside Bleach Bypass Silver retention and Film Gamma to build rich photochemical color separation locally in your browser with zero uploads.
+
+### Add 2383 Film Print Halation & Cineon Log Shoulder Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-film-print-2383-halation-cineon-shoulder-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the 3-Strip Technicolor & Print Halation panel inside Video Scopes, and click the 2383 Print Halation or Cineon Soft Shoulder preset. Tune Film Gamma, Cineon Shoulder Softness, Halation Intensity, and Halation Radius (px) to add red-orange specular halation and creamy highlight compression locally in your browser with zero uploads.
+
+### Add Slide Left Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-slide-left-transition-xfade-presets-offline-browser
+Open ClipSafe's Slide Left Transition tool (/app/slide-left-transition), load one video clip (for an animated slide-left reveal) or two clips (for a true 2-clip FFmpeg xfade=slideleft transition), and click one of 4 studio presets: Snappy News Slide (0.4s), Editorial Deck Glide (0.9s), Cinematic Panorama Sweep (1.8s), or Vertical Reels Swipe Left (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Slide Right Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-slide-right-transition-xfade-presets-offline-browser
+Open ClipSafe's Slide Right Transition tool (/app/slide-right-transition), load one video clip (for an animated slide-right reveal) or two clips (for a true 2-clip FFmpeg xfade=slideright transition), and select one of 4 studio presets: Snappy Rewind Slide (0.4s), Studio Showcase Glide (0.9s), Cinematic Reverse Sweep (1.8s), or Vertical Shorts Swipe Right (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-slide-left-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-slide-left-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/slide-left-transition",
+  "ctaLabel": "Open Slide Left Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Slide Left Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create crisp FFmpeg xfade=slideleft horizontal transitions between two clips or single-clip slide reveals with 4 studio presets (Snappy News 0.4s, Editorial Deck 0.9s, Panorama 1.8s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Slide Left Video Transitions With Studio Presets Offline",
+  "subtitle": "Slide Clip 2 smoothly from the right over Clip 1—or animate a single-clip slide-left intro—with calibrated studio presets and live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Slide Left Transition tool (/app/slide-left-transition), load one video clip (for an animated slide-left reveal) or two clips (for a true 2-clip FFmpeg xfade=slideleft transition), and click one of 4 studio presets: Snappy News Slide (0.4s), Editorial Deck Glide (0.9s), Cinematic Panorama Sweep (1.8s), or Vertical Reels Swipe Left (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=slideleft Horizontal Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True FFmpeg xfade=slideleft vs. Abrupt Hard Cuts",
+      "from": "Jarring cuts between presentation slides, product shots, or news segments",
+      "to": "Silky leftward directional slide transitions with automatic aspect-ratio padding, 30 fps sync, and yuv420p compatibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Guesswork",
+      "from": "Manually tweaking transition duration, canvas color, output resolution, and CRF compression each time",
+      "to": "One-click Snappy News (0.4s), Editorial Deck (0.9s), Cinematic Panorama (1.8s), and Vertical Reels (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Watermarked Web Editors",
+      "from": "Waiting on cloud uploads and downloading compressed, logo-stamped exports",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Transition Start Time (Offset) at least 0.5 seconds before Clip 1 finishes so the leftward slide completes cleanly into Clip 2.",
+    "Use Snappy News Slide (0.4s) or Vertical Reels Swipe Left (0.5s) for rapid social carousels and Editorial Deck Glide (0.9s) for tutorials.",
+    "Match Output Resolution to your delivery channel: 1080p Full HD (1920×1080) for YouTube and Vertical 9:16 (720×1280) for TikTok, Reels, and Shorts.",
+    "Check the live status badge to confirm Single-Clip Intro vs. 2-Clip xfade mode, duration pace, and CRF before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Slide Left Transition (/app/slide-left-transition)",
+      "text": "Drop your primary video clip locally in the browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=slideleft cut."
+    },
+    {
+      "name": "Pick One of the 4 Studio Presets",
+      "text": "Select Snappy News Slide (0.4s), Editorial Deck Glide (0.9s), Cinematic Panorama Sweep (1.8s), or Vertical Reels Swipe Left (0.5s)."
+    },
+    {
+      "name": "Verify Offset, Resolution & Live Telemetry",
+      "text": "Review the live status bar showing clip mode, slide duration pace, output resolution, canvas hex, and CRF quality."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Run the FFmpeg xfade=slideleft filtergraph locally in WebAssembly and download your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Slide Left Transition on a single video clip?",
+      "answer": "Yes. With a single clip loaded, ClipSafe renders an animated slide-left intro reveal from your selected canvas color while preserving your original audio track."
+    },
+    {
+      "question": "What if my two clips have different dimensions or frame rates?",
+      "answer": "ClipSafe automatically scales, letterbox-pads, and normalizes both clips to your chosen output resolution (720p, 1080p, or 9:16 Vertical) at 30 fps before applying xfade=slideleft."
+    },
+    {
+      "question": "Which Slide Left duration works best for explainers vs. Reels?",
+      "answer": "Use 0.4s–0.5s for punchy Reels/Shorts swipe transitions and 0.9s–1.8s for smoother YouTube explainers and panorama showcases."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to render transitions?",
+      "answer": "No. Every Slide Left transition processes 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/slide-left-transition",
+    "/app/slide-right-transition",
+    "/app/cross-zoom-transition",
+    "/editor"
+  ]
+}

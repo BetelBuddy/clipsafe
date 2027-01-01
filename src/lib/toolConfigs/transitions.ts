@@ -139,11 +139,67 @@ const SPIN_360_PRESETS = freezeToolPresets([
   },
 ]);
 
+const SLIDE_LEFT_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy News Slide (0.4s)',
+    description:
+      'Crisp 0.4s leftward horizontal slide at 1080p Full HD (CRF 18) for energetic YouTube explainers, tech reviews, and rapid topic switches.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Editorial Deck Glide (0.9s)',
+    description:
+      'Balanced 0.9s smooth slide-left transition at 1080p Full HD (CRF 19) for product demos, tutorials, and presentation decks.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Panorama Sweep (1.8s)',
+    description:
+      'Deliberate 1.8s wide leftward sweep at 1080p (CRF 18) for travel documentaries, architecture reels, and chapter reveals.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Swipe Left (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical swipe-left transition (720×1280, CRF 20) tuned for TikTok carousels, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const SLIDE_RIGHT_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Rewind Slide (0.4s)',
+    description:
+      'Fast 0.4s rightward horizontal slide at 1080p Full HD (CRF 18) for before/after comparisons, sports replays, and snappy B-roll cuts.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Showcase Glide (0.9s)',
+    description:
+      'Clean 0.9s smooth slide-right transition at 1080p Full HD (CRF 19) for brand promos, course chapters, and interview segments.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Reverse Sweep (1.8s)',
+    description:
+      'Extended 1.8s theatrical rightward sweep at 1080p (CRF 18) for flashbacks, lookbooks, and widescreen storytelling.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Swipe Right (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical swipe-right transition (720×1280, CRF 20) crafted for TikTok reveals, Reels outfit swaps, and Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
   ['CrossZoomTransitionTool', CROSS_ZOOM_PRESETS],
   ['Spin360TransitionTool', SPIN_360_PRESETS],
+  ['SlideLeftTransitionTool', SLIDE_LEFT_PRESETS],
+  ['SlideRightTransitionTool', SLIDE_RIGHT_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -154,6 +210,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['FadeWhiteTransitionTool', { variantLabel: 'Fade White', defaultColor: '#ffffff' }],
   ['CrossZoomTransitionTool', { variantLabel: 'Cross Zoom', defaultColor: '#000000' }],
   ['Spin360TransitionTool', { variantLabel: 'Spin 360', defaultColor: '#000000' }],
+  ['SlideLeftTransitionTool', { variantLabel: 'Slide Left', defaultColor: '#000000' }],
+  ['SlideRightTransitionTool', { variantLabel: 'Slide Right', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(
