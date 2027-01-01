@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-ken-burns-zoom-pan-resolution-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-ken-burns-zoom-pan-resolution-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/ken-burns",
+  "ctaLabel": "Open Ken Burns Motion Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline | ClipSafe",
+  "description": "Add smooth documentary Ken Burns slow zoom-in, zoom-out, and horizontal pan motion at 720p HD, 1080p Full HD, 1:1 square, or 9:16 vertical locally in your browser—zero uploads.",
+  "h1": "Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline",
+  "subtitle": "Animate static shots and documentary B-roll with 4 studio Ken Burns presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, 1080p Slow Reveal) inside /app/ken-burns—100% offline.",
+  "directAnswer": "Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your local video or still-frame clip, and pick one of 4 studio presets—Documentary Zoom In (1.25× · 720p HD), Cinematic Zoom Out (1.35× · 1080p Full HD), Vertical 9:16 Pan (1.20× · 1080×1920), or 1080p Slow Reveal (1.30× · Pan Right → Left). Live telemetry confirms direction, zoom depth, and output resolution at 30 fps before rendering offline.",
+  "sourceFormat": "Documentary B-Roll, Static Tripod Shots, Freeze-Frame Clips, or Presentation Videos (MP4, MOV, WebM)",
+  "targetFormat": "Smooth 30 fps Ken Burns Zoom & Pan Video in 720p, 1080p, 1:1 Square, or 9:16 Vertical (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Keyframe Curves",
+      "from": "Tedious manual scale/position keyframing that drifts off-center or breaks aspect ratios across 16:9 and 9:16 exports",
+      "to": "4 deeply frozen studio presets with centered FFmpeg zoompan expressions, square-pixel SAR normalization, and live resolution telemetry"
+    },
+    {
+      "aspect": "Multi-Aspect Output Targets vs. Single-Ratio Slideshow Apps",
+      "from": "Rigid slideshow makers that only export 720p landscape with visible brand watermarks",
+      "to": "Selectable 1280×720 HD, 1920×1080 Full HD, 1080×1080 Square, and 1080×1920 Vertical 9:16 outputs with zero watermarks"
+    },
+    {
+      "aspect": "100% Offline WebAssembly vs. Cloud Video Generators",
+      "from": "Cloud tools requiring sign-up, slow uploads, and queue waits for simple zoom/pan animation",
+      "to": "Instant client-side FFmpeg.wasm processing directly in your browser with complete file privacy"
+    }
+  ],
+  "pitfalls": [
+    "Keep Zoom Depth between 1.15× and 1.35× for natural documentary motion; values near 1.60× move rapidly and magnify compression noise on low-res sources.",
+    "Match Output Resolution to your delivery channel: choose 1080×1920 Vertical 9:16 for Reels/Shorts and 1920×1080 Full HD for YouTube or presentations.",
+    "When animating a single still frame from a video, extract a smooth hold first with ClipSafe's Freeze Frame (/app/freeze-frame) tool and then chain directly into Ken Burns.",
+    "Upscale low-resolution archival footage with Scale 2x (/app/scale-2x) before applying deep Ken Burns zooms to preserve edge crispness."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Ken Burns Motion & Load Your Clip",
+      "text": "Visit /app/ken-burns and drop your local MP4, MOV, or WebM file. Your footage remains completely private in browser memory."
+    },
+    {
+      "name": "Pick a Studio Ken Burns Preset or Custom Motion Style",
+      "text": "Click Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, or 1080p Slow Reveal—or choose any combination of direction, zoom depth (1.05×–1.60×), and output resolution."
+    },
+    {
+      "name": "Verify Live Motion & Resolution Telemetry",
+      "text": "Check the live status banner to confirm motion direction, exact zoom multiplier, and target pixel dimensions at 30 fps."
+    },
+    {
+      "name": "Render & Download Locally",
+      "text": "Choose your CRF quality and container format, then export locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which motion directions does ClipSafe's Ken Burns tool support?",
+      "answer": "ClipSafe supports 4 motion styles: Slow Zoom In (Center), Slow Zoom Out (Center), Pan Left → Right, and Pan Right → Left."
+    },
+    {
+      "question": "What output resolutions are available in Ken Burns Motion?",
+      "answer": "You can export at 1280×720 HD, 1920×1080 Full HD, 1080×1080 Square, or 1080×1920 Vertical 9:16, all with normalized 1:1 square pixels at 30 fps."
+    },
+    {
+      "question": "Can I combine Ken Burns motion with multi-track editing?",
+      "answer": "Yes. Export from /app/ken-burns or chain directly into ClipSafe's full multi-track Studio Editor (/editor) for titles, audio mixing, and color grading."
+    },
+    {
+      "question": "Is Ken Burns processing completely offline?",
+      "answer": "Yes. All FFmpeg.wasm zoompan rendering runs locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/ken-burns",
+    "/app/freeze-frame",
+    "/app/scale-2x",
+    "/editor"
+  ]
+}

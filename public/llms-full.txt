@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 764 static SEO/AEO routes (203 tools across 15 categories + 552 local workflow guides)
+Prerendered Coverage: 768 static SEO/AEO routes (203 tools across 15 categories + 556 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2342,6 +2342,22 @@ Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your local video, 
 ### Video Freeze Frame Hold & 24fps / 60fps Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-freeze-frame-hold-24fps-60fps-presets-offline-browser
 Open ClipSafe's Freeze Frame tool (/app/freeze-frame), load your video, set the Capture Timestamp (seconds), and select one of 4 studio presets—Quick Pause (2s), Cinema Hold (3s / 24fps), Title Card (5s / 30fps), or Smooth 60fps Hold (4s). ClipSafe extracts the exact frame with FFmpeg trim and tpad cloning locally in your browser with live frame-count readout and zero uploads.
+
+### Video Anamorphic Lens Breathing & Focus Rack Blur Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-anamorphic-lens-breathing-focus-rack-blur-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Video Scopes & Color Lab, and open the Anamorphic Lens Breathing & Iris Bokeh panel. Choose from 4 studio presets—Cinema Focus Rack, Anamorphic Oval Iris, Shallow Portrait f/1.4, or Subtle Lens Breathe—or dial Focus Rack Pull (0–100%), Blur Radius (0–12 px), Breathing Zoom (0–12%), Focus Plane Center Y (10–90%), and Mix (0–100%). All bilinear zoom and focus-plane defocus run offline in your browser.
+
+### Video Anamorphic Oval Iris Bokeh & Specular Highlight Bloom Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-iris-bokeh-oval-highlight-bloom-dof-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Video Scopes & Color Lab, and select the Anamorphic Oval Iris or Shallow Portrait f/1.4 preset in the Anamorphic Lens Breathing & Iris Bokeh panel. Dial Anamorphic Oval Ratio (1.00×–2.00×), Bokeh Highlight Bloom (0–100%), Blur Radius (0–12 px), and Focus Plane Center Y (10–90%) to sculpt realistic cinema depth of field entirely offline.
+
+### Video Boomerang Bounce Loop & Speed Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-boomerang-bounce-loop-speed-presets-offline-browser
+Open ClipSafe's Boomerang tool (/app/boomerang), drop a 1–5 second local clip, and pick one of 4 studio presets—Instagram Bounce (2 cycles · 1.50×), Smooth Single (1 cycle · 1.00×), Slow-Mo Dream (2 cycles · 0.75×), or Hyper 4× Loop (4 cycles · 2.00×). Live telemetry displays exact cycle count, total passes, pacing tier, and estimated output duration before exporting locally via FFmpeg.wasm.
+
+### Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-ken-burns-zoom-pan-resolution-presets-offline-browser
+Open ClipSafe's Ken Burns Motion tool (/app/ken-burns), drop your local video or still-frame clip, and pick one of 4 studio presets—Documentary Zoom In (1.25× · 720p HD), Cinematic Zoom Out (1.35× · 1080p Full HD), Vertical 9:16 Pan (1.20× · 1080×1920), or 1080p Slow Reveal (1.30× · Pan Right → Left). Live telemetry confirms direction, zoom depth, and output resolution at 30 fps before rendering offline.
 
 ## Complete Tool Catalog (203 Tools)
 

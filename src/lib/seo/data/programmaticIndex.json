@@ -6070,5 +6070,49 @@
     "subtitle": "Turn any exact timestamp into a crisp still-frame hold clip with 4 studio presets and live frame-count telemetry inside ClipSafe's Freeze Frame tool (/app/freeze-frame)—100% offline.",
     "sourceFormat": "Any Local Video Clip (MP4, MOV, WebM, MKV)",
     "targetFormat": "Smooth Muted Still-Frame Hold Video Clip at 24, 30, or 60 fps (100% Offline)"
+  },
+  {
+    "path": "/guides/video-anamorphic-lens-breathing-focus-rack-blur-offline-browser",
+    "routeType": "guides",
+    "slug": "video-anamorphic-lens-breathing-focus-rack-blur-offline-browser",
+    "title": "Video Anamorphic Lens Breathing & Focus Rack Blur Offline | ClipSafe",
+    "description": "Simulate cinema prime focus-rack pulls, optical lens breathing magnification, and spatially varying depth-of-field blur locally in your browser with zero uploads.",
+    "h1": "Video Anamorphic Lens Breathing & Focus Rack Blur Offline",
+    "subtitle": "Add authentic optical lens breathing magnification and smooth focus-rack blur transitions inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+    "sourceFormat": "Digital Cinema Clips, Interviews, Narrative B-Roll, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinema-Style Focus Rack & Lens Breathing Video With Bilinear Optical Magnification (100% Offline)"
+  },
+  {
+    "path": "/guides/video-iris-bokeh-oval-highlight-bloom-dof-offline-browser",
+    "routeType": "guides",
+    "slug": "video-iris-bokeh-oval-highlight-bloom-dof-offline-browser",
+    "title": "Video Anamorphic Oval Iris Bokeh & Specular Highlight Bloom Offline | ClipSafe",
+    "description": "Create tall 2x anamorphic oval iris bokeh, shallow f/1.4 portrait depth-of-field falloff, and luminous specular highlight bloom locally in your browser—zero uploads.",
+    "h1": "Video Anamorphic Oval Iris Bokeh & Specular Highlight Bloom Offline",
+    "subtitle": "Transform flat digital backgrounds into vertically stretched anamorphic oval bokeh with glowing specular highlight bloom inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Night Cityscapes, Portrait Footage, Music Videos, or Product B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Anamorphic Oval Bokeh & Specular Highlight Bloom Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-boomerang-bounce-loop-speed-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-boomerang-bounce-loop-speed-presets-offline-browser",
+    "title": "Video Boomerang Bounce Loop & Speed Presets Offline | ClipSafe",
+    "description": "Turn any short video clip into a seamless forward-and-reverse Boomerang loop with 4 studio presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, Hyper 4x) offline in your browser.",
+    "h1": "Video Boomerang Bounce Loop & Speed Presets Offline",
+    "subtitle": "Create seamless forward-then-reverse bounce loops with configurable repeat cycles, playback speed, and live output-duration telemetry inside ClipSafe's Boomerang tool (/app/boomerang)—zero uploads.",
+    "sourceFormat": "Short Action Clips, Stories, Reels, Product Spins, or Reaction Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Seamless Forward-and-Reverse Muted Boomerang Loop Video (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-ken-burns-zoom-pan-resolution-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-ken-burns-zoom-pan-resolution-presets-offline-browser",
+    "title": "Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline | ClipSafe",
+    "description": "Add smooth documentary Ken Burns slow zoom-in, zoom-out, and horizontal pan motion at 720p HD, 1080p Full HD, 1:1 square, or 9:16 vertical locally in your browser—zero uploads.",
+    "h1": "Video Ken Burns Zoom, Pan & 1080p / 9:16 Presets Offline",
+    "subtitle": "Animate static shots and documentary B-roll with 4 studio Ken Burns presets (Documentary Zoom In, Cinematic Zoom Out, Vertical 9:16 Pan, 1080p Slow Reveal) inside /app/ken-burns—100% offline.",
+    "sourceFormat": "Documentary B-Roll, Static Tripod Shots, Freeze-Frame Clips, or Presentation Videos (MP4, MOV, WebM)",
+    "targetFormat": "Smooth 30 fps Ken Burns Zoom & Pan Video in 720p, 1080p, 1:1 Square, or 9:16 Vertical (100% Offline)"
   }
 ]

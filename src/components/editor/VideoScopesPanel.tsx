@@ -416,6 +416,17 @@ import {
   type VideoFilmGateWeaveFlickerMode,
   type VideoFilmGateWeaveFlickerPresetId,
 } from '@/lib/videoFilmGateWeaveFlickerEngine';
+import {
+  VIDEO_LENS_BREATHING_BOKEH_PRESETS,
+  createBypassVideoLensBreathingBokehConfig,
+  getVideoLensBreathingBokehModeLabel,
+  getVideoLensBreathingBokehPresetById,
+  sanitizeVideoLensBreathingBokehConfig,
+  summarizeVideoLensBreathingBokehConfig,
+  type VideoLensBreathingBokehConfig,
+  type VideoLensBreathingBokehMode,
+  type VideoLensBreathingBokehPresetId,
+} from '@/lib/videoLensBreathingBokehEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -572,6 +583,11 @@ export interface VideoScopesPanelProps {
     config: VideoFilmGateWeaveFlickerConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Anamorphic Lens Breathing, Focus Rack Blur & Iris Bokeh settings change. */
+  onVideoLensBreathingBokehChange?: (
+    config: VideoLensBreathingBokehConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -706,6 +722,7 @@ export function VideoScopesPanel({
   onVideoPrismDispersionFlareChange,
   onVideoOpticalVignetteSpotlightChange,
   onVideoFilmGateWeaveFlickerChange,
+  onVideoLensBreathingBokehChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -939,6 +956,11 @@ export function VideoScopesPanel({
     useState<VideoFilmGateWeaveFlickerConfig>(() =>
       createBypassVideoFilmGateWeaveFlickerConfig(),
     );
+  const [videoLensBreathingBokehExpanded, setVideoLensBreathingBokehExpanded] = useState(true);
+  const [activeVideoLensBreathingBokehPresetId, setActiveVideoLensBreathingBokehPresetId] =
+    useState<VideoLensBreathingBokehPresetId | null>(null);
+  const [videoLensBreathingBokehConfig, setVideoLensBreathingBokehConfig] =
+    useState<VideoLensBreathingBokehConfig>(() => createBypassVideoLensBreathingBokehConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1138,6 +1160,10 @@ export function VideoScopesPanel({
   const videoFilmGateWeaveFlickerSummary = useMemo(
     () => summarizeVideoFilmGateWeaveFlickerConfig(videoFilmGateWeaveFlickerConfig),
     [videoFilmGateWeaveFlickerConfig],
+  );
+  const videoLensBreathingBokehSummary = useMemo(
+    () => summarizeVideoLensBreathingBokehConfig(videoLensBreathingBokehConfig),
+    [videoLensBreathingBokehConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2035,6 +2061,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoFilmGateWeaveFlicker = () => {
     commitVideoFilmGateWeaveFlickerConfig(createBypassVideoFilmGateWeaveFlickerConfig(), null);
+  };
+
+  const commitVideoLensBreathingBokehConfig = (
+    nextConfig: Partial<VideoLensBreathingBokehConfig>,
+    presetId: VideoLensBreathingBokehPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoLensBreathingBokehConfig(nextConfig);
+    setVideoLensBreathingBokehConfig(sanitized);
+    setActiveVideoLensBreathingBokehPresetId(presetId);
+    onVideoLensBreathingBokehChange?.(
+      sanitized,
+      summarizeVideoLensBreathingBokehConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoLensBreathingBokehPreset = (
+    presetId: VideoLensBreathingBokehPresetId,
+  ) => {
+    const preset = getVideoLensBreathingBokehPresetById(presetId);
+    if (!preset) return;
+    commitVideoLensBreathingBokehConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoLensBreathingBokeh = () => {
+    commitVideoLensBreathingBokehConfig(createBypassVideoLensBreathingBokehConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -11786,6 +11837,355 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoFilmGateWeaveFlickerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-lens-breathing-bokeh-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-lens-breathing-bokeh-toggle"
+              aria-expanded={videoLensBreathingBokehExpanded}
+              onClick={() => setVideoLensBreathingBokehExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoLensBreathingBokehExpanded ? '▾' : '▸'} Anamorphic Lens Breathing &amp; Iris
+              Bokeh
+            </Button>
+            <Badge
+              variant={
+                videoLensBreathingBokehConfig.enabled && videoLensBreathingBokehConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoLensBreathingBokehConfig.enabled && videoLensBreathingBokehConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-lens-breathing-bokeh-reset"
+            onClick={handleResetVideoLensBreathingBokeh}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoLensBreathingBokehExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Anamorphic Lens Breathing & Iris Bokeh presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_LENS_BREATHING_BOKEH_PRESETS.map((preset) => {
+                const isActive = activeVideoLensBreathingBokehPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-lens-breathing-bokeh-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoLensBreathingBokehPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Anamorphic Lens Breathing & Iris Bokeh modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'focus-rack-pull',
+                  'anamorphic-oval-bokeh',
+                  'portrait-iris-falloff',
+                  'cinematic-breathing-zoom',
+                ] as ReadonlyArray<VideoLensBreathingBokehMode>
+              ).map((opticalMode) => {
+                const isActive = videoLensBreathingBokehConfig.mode === opticalMode;
+                return (
+                  <Button
+                    key={opticalMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-lens-breathing-bokeh-mode-${opticalMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoLensBreathingBokehConfig(
+                        {
+                          ...videoLensBreathingBokehConfig,
+                          enabled: true,
+                          mode: opticalMode,
+                          mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                          blurRadiusPx:
+                            videoLensBreathingBokehConfig.blurRadiusPx > 0
+                              ? videoLensBreathingBokehConfig.blurRadiusPx
+                              : 5.5,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoLensBreathingBokehModeLabel(opticalMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Focus Rack Pull (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoLensBreathingBokehConfig.focusPull)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Focus Rack Pull Progression (0 to 100%)"
+                  data-testid="video-lens-breathing-bokeh-focus-pull-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoLensBreathingBokehConfig.focusPull]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        focusPull: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Blur Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoLensBreathingBokehConfig.blurRadiusPx.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Iris Bokeh Blur Radius (0 to 12 px)"
+                  data-testid="video-lens-breathing-bokeh-blur-radius-slider"
+                  min={0}
+                  max={12}
+                  step={0.5}
+                  value={[videoLensBreathingBokehConfig.blurRadiusPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        blurRadiusPx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Breathing Zoom (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{videoLensBreathingBokehConfig.breathingZoomPct.toFixed(1)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Lens Breathing Magnification (0 to 12%)"
+                  data-testid="video-lens-breathing-bokeh-breathing-zoom-slider"
+                  min={0}
+                  max={12}
+                  step={0.5}
+                  value={[videoLensBreathingBokehConfig.breathingZoomPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        breathingZoomPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Anamorphic Oval Ratio (×)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoLensBreathingBokehConfig.anamorphicRatio.toFixed(2)}×
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Oval Bokeh Ratio (1.0 to 2.0x)"
+                  data-testid="video-lens-breathing-bokeh-anamorphic-ratio-slider"
+                  min={1}
+                  max={2}
+                  step={0.05}
+                  value={[videoLensBreathingBokehConfig.anamorphicRatio]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        anamorphicRatio: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bokeh Highlight Bloom (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoLensBreathingBokehConfig.bokehHighlightBoost)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Specular Bokeh Highlight Bloom (0 to 100%)"
+                  data-testid="video-lens-breathing-bokeh-highlight-boost-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoLensBreathingBokehConfig.bokehHighlightBoost]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        bokehHighlightBoost: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Focus Plane Center Y (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoLensBreathingBokehConfig.focusCenterY)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vertical Focus Plane Center (10 to 90%)"
+                  data-testid="video-lens-breathing-bokeh-focus-center-slider"
+                  min={10}
+                  max={90}
+                  step={1}
+                  value={[videoLensBreathingBokehConfig.focusCenterY]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoLensBreathingBokehConfig.mix),
+                        focusCenterY: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoLensBreathingBokehConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Lens Breathing & Iris Bokeh Mix (%)"
+                  data-testid="video-lens-breathing-bokeh-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoLensBreathingBokehConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoLensBreathingBokehConfig(
+                      {
+                        ...videoLensBreathingBokehConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-lens-breathing-bokeh-status"
+              className="text-3xs font-mono"
+            >
+              {videoLensBreathingBokehSummary}
             </Text>
           </VStack>
         )}

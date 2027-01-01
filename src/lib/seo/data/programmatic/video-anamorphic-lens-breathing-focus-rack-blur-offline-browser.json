@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-anamorphic-lens-breathing-focus-rack-blur-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anamorphic-lens-breathing-focus-rack-blur-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Lens Breathing & Focus Rack in Studio Editor",
+  "secondaryCtaPath": "/app/tilt-shift",
+  "secondaryCtaLabel": "Open Tilt Shift Miniature Tool",
+  "title": "Video Anamorphic Lens Breathing & Focus Rack Blur Offline | ClipSafe",
+  "description": "Simulate cinema prime focus-rack pulls, optical lens breathing magnification, and spatially varying depth-of-field blur locally in your browser with zero uploads.",
+  "h1": "Video Anamorphic Lens Breathing & Focus Rack Blur Offline",
+  "subtitle": "Add authentic optical lens breathing magnification and smooth focus-rack blur transitions inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Video Scopes & Color Lab, and open the Anamorphic Lens Breathing & Iris Bokeh panel. Choose from 4 studio presets—Cinema Focus Rack, Anamorphic Oval Iris, Shallow Portrait f/1.4, or Subtle Lens Breathe—or dial Focus Rack Pull (0–100%), Blur Radius (0–12 px), Breathing Zoom (0–12%), Focus Plane Center Y (10–90%), and Mix (0–100%). All bilinear zoom and focus-plane defocus run offline in your browser.",
+  "sourceFormat": "Digital Cinema Clips, Interviews, Narrative B-Roll, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinema-Style Focus Rack & Lens Breathing Video With Bilinear Optical Magnification (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Coupled Lens Breathing + Focus Rack vs. Flat Uniform Gaussian Blur",
+      "from": "Static uniform blur filters that soften the entire frame equally without shifting field-of-view magnification",
+      "to": "Spatially varying focus-plane defocus coupled with centered bilinear breathing-zoom magnification (0–12%) and verbatim alpha preservation"
+    },
+    {
+      "aspect": "Deterministic Presets & Telemetry vs. Guesswork Keyframing",
+      "from": "Manual blur-and-scale stacks that drift out of sync or clip specular highlights on re-export",
+      "to": "4 switch-validated optical modes and deeply frozen studio presets with deterministic telemetry and matching FFmpeg filtergraph export"
+    },
+    {
+      "aspect": "100% Browser-Local Engine vs. Subscription Cloud Plugins",
+      "from": "Paid cloud optical plugins or desktop suites requiring raw footage uploads and license activations",
+      "to": "Zero-upload, zero-watermark, client-side WebAssembly pipeline running privately on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Breathing Zoom between 2.5% and 6.0% for realistic vintage cinema prime lenses; values above 9% create a dramatic telephoto pull effect.",
+    "Set Focus Plane Center Y around 38–42% for talking-head portraits so the subject's eyes remain razor-sharp while foreground and background fall off smoothly.",
+    "Avoid stacking high Blur Radius (10–12 px) on small text titles unless you intend to transition out of focus between scenes.",
+    "Pair Focus Rack Pull in /editor with ClipSafe's Tilt Shift (/app/tilt-shift) or Optical Vignette controls for a cohesive cinema lens package."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Video",
+      "text": "Navigate to /editor and drop your MP4, MOV, or WebM clip onto the timeline. Your media stays 100% private in browser memory."
+    },
+    {
+      "name": "Expand Anamorphic Lens Breathing & Iris Bokeh in Video Scopes",
+      "text": "Open the Video Scopes & Color Lab panel and locate the Anamorphic Lens Breathing & Iris Bokeh section."
+    },
+    {
+      "name": "Select Cinema Focus Rack or Dial Custom Optical Controls",
+      "text": "Click Cinema Focus Rack or Subtle Lens Breathe, then adjust Focus Rack Pull, Blur Radius, Breathing Zoom, Focus Plane Center Y, and Mix."
+    },
+    {
+      "name": "Review Telemetry & Export Locally",
+      "text": "Verify the live optical readout and export your focus-racked video locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is optical lens breathing in cinematography?",
+      "answer": "Lens breathing is the subtle shift in effective focal length and field-of-view magnification that occurs when pulling focus from near to far on real cinema lenses."
+    },
+    {
+      "question": "Which optical modes are built into ClipSafe's Lens Breathing & Bokeh engine?",
+      "answer": "ClipSafe provides 4 switch-validated modes: Focus Rack Pull, Anamorphic Oval Bokeh, Portrait Iris Falloff, and Cinematic Breathing Zoom."
+    },
+    {
+      "question": "Does the engine preserve transparency and exact bypass?",
+      "answer": "Yes. When disabled or set to 0% mix, the engine returns a bit-identical non-mutating copy of the input frame, and active processing preserves the alpha channel verbatim."
+    },
+    {
+      "question": "Are my video files uploaded to a server for focus rack processing?",
+      "answer": "Never. All RGBA pixel math, telemetry analysis, and FFmpeg.wasm exports execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/tilt-shift",
+    "/app/blur",
+    "/app/vignette"
+  ]
+}

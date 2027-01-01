@@ -155,6 +155,35 @@ const FREEZE_FRAME_FPS_MAP: ReadonlyMap<string, number> = new Map<string, number
   ['60', 60],
 ]);
 
+const BOOMERANG_CYCLE_UNIT_LABELS: ReadonlyMap<number, string> = new Map<number, string>([
+  [1, 'cycle'],
+  [2, 'cycles'],
+  [3, 'cycles'],
+  [4, 'cycles'],
+  [5, 'cycles'],
+]);
+
+const BOOMERANG_PACE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['dream', 'Dreamy Slow-Mo'],
+  ['natural', 'Natural Flow'],
+  ['snappy', 'Snappy Social'],
+  ['hyper', 'Hyper Bounce'],
+]);
+
+const KEN_BURNS_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['zoom-in', 'Slow Zoom In'],
+  ['zoom-out', 'Slow Zoom Out'],
+  ['pan-right', 'Pan Left → Right'],
+  ['pan-left', 'Pan Right → Left'],
+]);
+
+const KEN_BURNS_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['1280x720', '1280×720 HD'],
+  ['1920x1080', '1920×1080 Full HD'],
+  ['1080x1080', '1080×1080 Square'],
+  ['1080x1920', '1080×1920 Vertical 9:16'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -1083,19 +1112,43 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Instagram Bounce', values: { loops: 2, speed: 1.5 } },
-      { label: 'Smooth Single', values: { loops: 1, speed: 1 } },
-      { label: 'Slow-Mo Dream', values: { loops: 2, speed: 0.75 } },
-      { label: 'Hyper 4× Loop', values: { loops: 4, speed: 2 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Instagram Bounce',
+        description:
+          'Punchy 2-cycle forward-and-reverse bounce at 1.50× speed tailored for Stories, Reels, and social loops.',
+        values: { loops: 2, speed: 1.5 },
+      },
+      {
+        label: 'Smooth Single',
+        description:
+          'Clean 1-cycle real-time 1.00× forward-and-back boomerang ideal for product reveals and subtle motion.',
+        values: { loops: 1, speed: 1 },
+      },
+      {
+        label: 'Slow-Mo Dream',
+        description:
+          'Lush 2-cycle 0.75× slow-motion bounce for atmospheric hair flips, water splashes, and cinematic B-roll.',
+        values: { loops: 2, speed: 0.75 },
+      },
+      {
+        label: 'Hyper 4× Loop',
+        description:
+          'High-energy 4-cycle rapid bounce at 2.00× speed engineered for beat-synced edits and reaction GIFs.',
+        values: { loops: 4, speed: 2 },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
       const speed = clampNum(p.speed, 1.25, 0.5, 3, 2);
       const passes = loops * 2;
+      const cycleUnit = BOOMERANG_CYCLE_UNIT_LABELS.get(loops) ?? 'cycles';
+      const paceKey =
+        speed < 1 ? 'dream' : speed <= 1.25 ? 'natural' : speed < 2 ? 'snappy' : 'hyper';
+      const paceLabel = BOOMERANG_PACE_LABELS.get(paceKey) ?? 'Snappy Social';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${((ctx.duration * passes) / speed).toFixed(1)}s output` : '';
-      return `Boomerang: ${loops} ${loops === 1 ? 'cycle' : 'cycles'} (${passes} passes) · ${speed.toFixed(2)}× speed${estDuration}`;
+      return `Boomerang: ${loops} ${cycleUnit} (${passes} passes) · ${speed.toFixed(2)}× speed (${paceLabel})${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
@@ -1245,24 +1298,39 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Documentary Zoom In', values: { direction: 'zoom-in', zoomAmount: 1.25, resolution: '1280x720' } },
-      { label: 'Cinematic Zoom Out', values: { direction: 'zoom-out', zoomAmount: 1.35, resolution: '1920x1080' } },
-      { label: 'Vertical 9:16 Pan', values: { direction: 'pan-right', zoomAmount: 1.2, resolution: '1080x1920' } },
-      { label: '1080p Slow Reveal', values: { direction: 'pan-left', zoomAmount: 1.3, resolution: '1920x1080' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Documentary Zoom In',
+        description:
+          'Classic 1.25× slow center push-in at 1280×720 HD for archival photos, interviews, and explainer callouts.',
+        values: { direction: 'zoom-in', zoomAmount: 1.25, resolution: '1280x720' },
+      },
+      {
+        label: 'Cinematic Zoom Out',
+        description:
+          'Dramatic 1.35× Full HD 1080p pull-back reveal that opens smoothly from detail to full establishing context.',
+        values: { direction: 'zoom-out', zoomAmount: 1.35, resolution: '1920x1080' },
+      },
+      {
+        label: 'Vertical 9:16 Pan',
+        description:
+          'Steady left-to-right 1.20× pan formatted at 1080×1920 vertical 9:16 for Reels, Shorts, and TikTok stories.',
+        values: { direction: 'pan-right', zoomAmount: 1.2, resolution: '1080x1920' },
+      },
+      {
+        label: '1080p Slow Reveal',
+        description:
+          'Measured right-to-left 1.30× Full HD 1080p tracking pan ideal for landscape panoramas and title cards.',
+        values: { direction: 'pan-left', zoomAmount: 1.3, resolution: '1920x1080' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');
       const zMax = clampNum(p.zoomAmount, 1.25, 1.05, 1.6, 2);
       const size = sanitizeOption(p.resolution, ['1280x720', '1920x1080', '1080x1080', '1080x1920'] as const, '1280x720');
-      const directionLabels = new Map<string, string>([
-        ['zoom-in', 'Slow Zoom In'],
-        ['zoom-out', 'Slow Zoom Out'],
-        ['pan-right', 'Pan Left → Right'],
-        ['pan-left', 'Pan Right → Left'],
-      ]);
-      const dirLabel = directionLabels.get(direction) ?? 'Slow Zoom In';
-      return `Ken Burns: ${dirLabel} · Zoom ${zMax.toFixed(2)}× · Output ${size.replace('x', '×')} @ 30fps`;
+      const dirLabel = KEN_BURNS_DIRECTION_LABELS.get(direction) ?? 'Slow Zoom In';
+      const sizeLabel = KEN_BURNS_RESOLUTION_LABELS.get(size) ?? size.replace('x', '×');
+      return `Ken Burns: ${dirLabel} · Zoom ${zMax.toFixed(2)}× · Output ${sizeLabel} @ 30fps`;
     },
     buildArgs: (p, ext) => {
       const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');

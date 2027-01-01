@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-boomerang-bounce-loop-speed-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-boomerang-bounce-loop-speed-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/boomerang",
+  "ctaLabel": "Open Boomerang Loop Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Video Boomerang Bounce Loop & Speed Presets Offline | ClipSafe",
+  "description": "Turn any short video clip into a seamless forward-and-reverse Boomerang loop with 4 studio presets (Instagram Bounce, Smooth Single, Slow-Mo Dream, Hyper 4x) offline in your browser.",
+  "h1": "Video Boomerang Bounce Loop & Speed Presets Offline",
+  "subtitle": "Create seamless forward-then-reverse bounce loops with configurable repeat cycles, playback speed, and live output-duration telemetry inside ClipSafe's Boomerang tool (/app/boomerang)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Boomerang tool (/app/boomerang), drop a 1–5 second local clip, and pick one of 4 studio presets—Instagram Bounce (2 cycles · 1.50×), Smooth Single (1 cycle · 1.00×), Slow-Mo Dream (2 cycles · 0.75×), or Hyper 4× Loop (4 cycles · 2.00×). Live telemetry displays exact cycle count, total passes, pacing tier, and estimated output duration before exporting locally via FFmpeg.wasm.",
+  "sourceFormat": "Short Action Clips, Stories, Reels, Product Spins, or Reaction Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Seamless Forward-and-Reverse Muted Boomerang Loop Video (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Studio Presets & Live Pass Telemetry vs. Mobile App Cropping",
+      "from": "Social apps that lock you into one speed, force vertical cropping, and recompress clips with watermarks",
+      "to": "4 deeply frozen studio presets with customizable 1–5 bounce cycles, 0.5×–3.0× speed, live duration estimates, and original aspect-ratio fidelity"
+    },
+    {
+      "aspect": "Even-Pixel FFmpeg Concat Graph vs. Glitched Loop Seams",
+      "from": "Quick web converters that produce dropped frames or odd-dimension encoder errors at the reverse turnaround",
+      "to": "Normalized even-dimension FFmpeg split/reverse/concat filter_complex pipeline with clean PTS reset on every pass"
+    },
+    {
+      "aspect": "100% Private Browser Processing vs. Cloud Boomerang Sites",
+      "from": "Ad-heavy online boomerang makers that upload personal clips to remote servers with file-size caps",
+      "to": "Zero-upload, zero-watermark local browser processing via FFmpeg.wasm"
+    }
+  ],
+  "pitfalls": [
+    "Trim your source clip to 1–3 seconds before applying Boomerang so the reverse turnaround feels energetic and keeps memory usage fast.",
+    "Use Slow-Mo Dream (2 cycles at 0.75× speed) for water splashes, hair flips, or dramatic motion reveals, and reserve Hyper 4× Loop for rapid beat-synced loops.",
+    "Boomerang exports muted video by design so reversed audio artifacts never distract viewers—add fresh music afterward in /editor.",
+    "Watch the live telemetry banner before exporting so your total estimated loop duration fits Reels, Stories, or GIF length targets."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Boomerang & Drop Your Short Clip",
+      "text": "Visit /app/boomerang and select or drop your local MP4, MOV, or WebM clip. Processing stays 100% on your device."
+    },
+    {
+      "name": "Choose a Studio Boomerang Preset",
+      "text": "Click Instagram Bounce, Smooth Single, Slow-Mo Dream, or Hyper 4× Loop—or fine-tune Bounce Cycles (1–5) and Bounce Speed (0.5×–3.0×)."
+    },
+    {
+      "name": "Check Live Cycle & Output Duration Telemetry",
+      "text": "Review the live status readout showing cycles, total forward/reverse passes, pacing tier, and estimated output length."
+    },
+    {
+      "name": "Export & Download Locally",
+      "text": "Select your preferred CRF quality and output format (MP4 or WebM), then render and download with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many forward-and-reverse cycles can I configure in ClipSafe Boomerang?",
+      "answer": "You can configure between 1 and 5 bounce cycles (2 to 10 total passes) and adjust bounce speed from 0.50× slow motion up to 3.00× fast forward."
+    },
+    {
+      "question": "What are the 4 built-in Boomerang studio presets?",
+      "answer": "Instagram Bounce (2 cycles, 1.50×), Smooth Single (1 cycle, 1.00×), Slow-Mo Dream (2 cycles, 0.75×), and Hyper 4× Loop (4 cycles, 2.00×)."
+    },
+    {
+      "question": "Why does Boomerang mute the output video?",
+      "answer": "Playing original audio backward creates harsh artifacts; ClipSafe exports a clean muted loop that you can score with music in the Studio Editor (/editor)."
+    },
+    {
+      "question": "Does ClipSafe upload my video to create a Boomerang loop?",
+      "answer": "No. The entire FFmpeg.wasm split, reverse, and concat pipeline executes locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/boomerang",
+    "/app/loop",
+    "/app/speed-change",
+    "/editor"
+  ]
+}
