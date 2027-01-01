@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 732 static SEO/AEO routes (203 tools across 15 categories + 520 local workflow guides)
+Prerendered Coverage: 736 static SEO/AEO routes (203 tools across 15 categories + 524 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2214,6 +2214,22 @@ Open ClipSafe's ACES Filmic Tone Map tool (/app/aces-convert), drop in your vide
 ### SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser
 Open ClipSafe's SDR to HDR Look tool (/app/sdr-to-hdr), load your video locally, and pick one of 4 deeply frozen studio presets—Natural HDR Lift, Cinema HDR Pop, OLED Vivid Peak, or Specular Sports HDR—or customize Dynamic Contrast (1.00–1.70), Peak Luminance Boost (0–20%), and Gamut Vibrance (1.00–1.80). ClipSafe previews your grade live and renders locally via FFmpeg.wasm with subtle unsharp micro-contrast and zero uploads.
+
+### 3D Spherical Color Warp & 6-Vector Hue Spider Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-3d-color-spider-warp-six-vector-hue-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the 3D Color Spider Warp panel inside Broadcast Video Scopes, and choose a studio preset such as Hollywood Teal-Orange Warp or Six-Axis Broadcast Vector—or dial Red, Green, and Blue vector shifts (-30° to +30°), Cyan and Warm radial saturation scales (0.2× to 1.8×), Skin-Tone Protect, Gamut Compression, and Mix manually. ClipSafe warps RGBA pixels locally with smooth 6-vector circular raised-cosine interpolation, verbatim alpha preservation, and bit-identical Bypass—zero uploads.
+
+### Gamut-Safe Secondary Color Remapper & Skin-Guard Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-gamut-safe-secondary-color-remapper-skin-guard-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the 3D Color Spider Warp panel inside Broadcast Video Scopes, and select Gamut-Safe Vivid Cinema or Editorial Skin-Guard Spider. Adjust Gamut Compression (0–100%) to softly roll off extreme neon chroma before Rec.709 channel clipping occurs, and raise Skin-Tone Protect (0–100%) to lock natural 15°–45° portrait hues—all locally in your browser with zero uploads.
+
+### Broadcast Video Color Match & Multi-Camera Normalize Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-broadcast-color-match-multi-camera-normalize-offline-browser
+Open ClipSafe's Color Match & Normalize tool (/app/color-match), drop in your video locally, and pick one of four studio presets—Neutral Broadcast Match, Warm Daylight Grade, Cool Studio Balance, or High-Key Commercial—or dial Match Strength (10% to 100%) and Quality CRF manually. ClipSafe normalizes histogram tonal distribution and balances midtone/highlight color locally via FFmpeg.wasm with live status telemetry and zero server uploads.
+
+### Portrait Video Skin Tone Warmth & Redness Fix Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-portrait-skin-tone-warmth-redness-fix-offline-browser
+Open ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix), load your portrait or talking-head video locally, and pick one of four studio presets—Natural Portrait Warmth, Reduce Redness & Cool, Golden Hour Glow, or Crisp Studio Interview—or dial Healthy Warmth (-0.20 to +0.25), Skin Saturation (0.70× to 1.50×), and Subtle Skin Smoothing (0 to 5) manually. ClipSafe processes everything in-browser via FFmpeg.wasm with live telemetry and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

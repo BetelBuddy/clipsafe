@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-broadcast-color-match-multi-camera-normalize-offline-browser",
+  "routeType": "guides",
+  "slug": "video-broadcast-color-match-multi-camera-normalize-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-match",
+  "ctaLabel": "Open Color Match & Normalize",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Launch Studio Editor",
+  "title": "Broadcast Video Color Match & Multi-Camera Normalize Offline | ClipSafe",
+  "description": "Normalize tonal distribution, contrast, and color balance across mismatched A-cam and B-cam video clips locally in your browser using 4 studio presets and zero uploads.",
+  "h1": "Broadcast Video Color Match & Multi-Camera Normalize Offline",
+  "subtitle": "Align multi-camera footage to Neutral Broadcast, Warm Daylight, Cool Studio, or High-Key Commercial targets using ClipSafe's Color Match tool (/app/color-match)—100% offline.",
+  "directAnswer": "Open ClipSafe's Color Match & Normalize tool (/app/color-match), drop in your video locally, and pick one of four studio presets—Neutral Broadcast Match, Warm Daylight Grade, Cool Studio Balance, or High-Key Commercial—or dial Match Strength (10% to 100%) and Quality CRF manually. ClipSafe normalizes histogram tonal distribution and balances midtone/highlight color locally via FFmpeg.wasm with live status telemetry and zero server uploads.",
+  "sourceFormat": "Multi-Camera Interviews, Smartphone + Mirrorless B-Roll, Podcast Video, or Corporate Training Clips (MP4, MOV, WebM)",
+  "targetFormat": "Tonal-Normalized Broadcast-Matched Video Ready for Cohesive Multi-Cam Editing (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Deeply Frozen Studio Target Presets vs. Trial-and-Error Manual Matching",
+      "from": "Spending hours nudging exposure and RGB sliders trying to make a webcam match a mirrorless A-cam",
+      "to": "One-click Neutral Broadcast Match, Warm Daylight Grade, Cool Studio Balance, and High-Key Commercial presets with live match strength telemetry"
+    },
+    {
+      "aspect": "Histogram Normalization + Targeted Color Balance vs. Flat Brightness Filters",
+      "from": "Basic brightness filters wash out shadows without fixing mismatched color temperature or tonal spread",
+      "to": "Combined FFmpeg histeq tonal normalization and profile-tuned colorbalance shifts align both contrast range and color cast in one pass"
+    },
+    {
+      "aspect": "100% Private Local Processing vs. Cloud AI Color Matching",
+      "from": "Uploading multi-gigabyte raw interviews and confidential internal recordings to cloud servers",
+      "to": "Zero-upload browser-side FFmpeg.wasm processing with deterministic CRF quality control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Neutral Broadcast Match (50% strength) on both A-cam and B-cam clips before applying creative looks so both cameras share an identical baseline.",
+    "For indoor studio interviews under cool LED panels, use Cool Studio Balance (60%) or Warm Daylight Grade (65%) depending on your key light temperature.",
+    "Keep Match Strength below 75% on dim low-light footage so histogram equalization does not amplify shadow sensor noise.",
+    "Want to refine individual hue vectors after shot-matching? Continue into ClipSafe's Studio Editor (/editor) and open 3D Color Spider Warp."
+  ],
+  "howTo": [
+    {
+      "name": "Open Color Match & Load Your Video",
+      "text": "Navigate to /app/color-match and drop your clip into the browser. Your video stays strictly on your local machine."
+    },
+    {
+      "name": "Pick a Target Color Profile Preset",
+      "text": "Select Neutral Broadcast Match, Warm Daylight Grade, Cool Studio Balance, or High-Key Commercial to set target profile, strength, and CRF."
+    },
+    {
+      "name": "Fine-Tune Match Strength & Check Live Telemetry",
+      "text": "Adjust Match Strength (0.10–1.00) and confirm the live status readout shows Subtle, Balanced, or Strong Match at your target CRF."
+    },
+    {
+      "name": "Export Your Color-Matched Clip Locally",
+      "text": "Process and download your normalized video directly from your browser via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Color Match tool normalize different cameras?",
+      "answer": "It pairs FFmpeg histogram equalization (histeq) scaled by your Match Strength with profile-calibrated colorbalance midtone and highlight shifts so clips from different sensors converge toward a unified tonal and color profile."
+    },
+    {
+      "question": "Which preset is best for corporate or podcast multi-cam interviews?",
+      "answer": "Neutral Broadcast Match (50% strength, CRF 20) is ideal for clean, natural multi-camera alignment without introducing heavy stylized color casts."
+    },
+    {
+      "question": "Does Color Match preserve audio tracks and even video dimensions?",
+      "answer": "Yes. ClipSafe automatically enforces even pixel dimensions for H.264/HEVC compatibility and preserves your original audio stream."
+    },
+    {
+      "question": "Are my interview clips uploaded to run Color Match?",
+      "answer": "Never. All video processing runs 100% locally inside your browser using FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-match",
+    "/editor",
+    "/app/white-balance-auto",
+    "/app/skin-tone-fix"
+  ]
+}

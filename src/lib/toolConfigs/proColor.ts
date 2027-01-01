@@ -122,6 +122,31 @@ const SDR_TO_HDR_GAMUT_LABELS: ReadonlyMap<string, string> = new Map([
   ['vivid', 'Vivid Wide Gamut'],
 ]);
 
+const COLOR_MATCH_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['neutral', 'Neutral Broadcast'],
+  ['warm', 'Warm Daylight'],
+  ['cool', 'Cool Studio'],
+  ['bright', 'High-Key Bright'],
+]);
+
+const COLOR_MATCH_INTENSITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Match'],
+  ['balanced', 'Balanced Match'],
+  ['strong', 'Strong Match'],
+]);
+
+const SKIN_TONE_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cool', 'Redness Reduce'],
+  ['natural', 'Natural Portrait'],
+  ['golden', 'Golden Warmth'],
+]);
+
+const SKIN_TONE_SMOOTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['crisp', 'Crisp Texture'],
+  ['subtle', 'Subtle Smoothing'],
+  ['soft', 'Soft Retouch'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -621,30 +646,35 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Neutral Broadcast Match', values: { targetLook: 'neutral', strength: 0.5, crf: 20 } },
-      { label: 'Warm Daylight Grade', values: { targetLook: 'warm', strength: 0.65, crf: 19 } },
-      { label: 'Cool Studio Balance', values: { targetLook: 'cool', strength: 0.6, crf: 20 } },
-      { label: 'High-Key Commercial', values: { targetLook: 'bright', strength: 0.75, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Neutral Broadcast Match',
+        description: 'Balanced 50% tonal histogram normalization for clean multi-camera broadcast shot matching',
+        values: { targetLook: 'neutral', strength: 0.5, crf: 20 },
+      },
+      {
+        label: 'Warm Daylight Grade',
+        description: 'Cohesive 65% warm golden-daylight midtone shift for outdoor and lifestyle B-roll continuity',
+        values: { targetLook: 'warm', strength: 0.65, crf: 19 },
+      },
+      {
+        label: 'Cool Studio Balance',
+        description: 'Crisp 60% cool studio color-temperature alignment for tech reviews and indoor interviews',
+        values: { targetLook: 'cool', strength: 0.6, crf: 20 },
+      },
+      {
+        label: 'High-Key Commercial',
+        description: 'Bright 75% high-key highlight lift and uniform tonal distribution for product and ad spots',
+        values: { targetLook: 'bright', strength: 0.75, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const targetLook = sanitizeOption(p.targetLook, ['neutral', 'warm', 'cool', 'bright'] as const, 'neutral');
       const strength = clampNum(p.strength, 0.5, 0.1, 1, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const profileLabels = new Map<string, string>([
-        ['neutral', 'Neutral Broadcast'],
-        ['warm', 'Warm Daylight'],
-        ['cool', 'Cool Studio'],
-        ['bright', 'High-Key Bright'],
-      ]);
-      const profileLabel = profileLabels.get(targetLook) ?? 'Neutral Broadcast';
+      const profileLabel = COLOR_MATCH_PROFILE_LABELS.get(targetLook) ?? 'Neutral Broadcast';
       const intensityKey = strength <= 0.35 ? 'subtle' : strength <= 0.7 ? 'balanced' : 'strong';
-      const intensityLabels = new Map<string, string>([
-        ['subtle', 'Subtle Match'],
-        ['balanced', 'Balanced Match'],
-        ['strong', 'Strong Match'],
-      ]);
-      const intensityLabel = intensityLabels.get(intensityKey) ?? 'Balanced Match';
+      const intensityLabel = COLOR_MATCH_INTENSITY_LABELS.get(intensityKey) ?? 'Balanced Match';
       return `Color Match · ${profileLabel} · ${intensityLabel} (${Math.round(strength * 100)}%) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -718,31 +748,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Natural Portrait Warmth', values: { warmth: 0.08, saturation: 1.06, soften: 1.5, crf: 20 } },
-      { label: 'Reduce Redness & Cool', values: { warmth: -0.08, saturation: 0.96, soften: 1.0, crf: 19 } },
-      { label: 'Golden Hour Glow', values: { warmth: 0.16, saturation: 1.14, soften: 2.0, crf: 19 } },
-      { label: 'Crisp Studio Interview', values: { warmth: 0.04, saturation: 1.02, soften: 0.5, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Natural Portrait Warmth',
+        description: 'Healthy +0.08 portrait warmth with 1.06× natural skin saturation and subtle 1.5 smoothing',
+        values: { warmth: 0.08, saturation: 1.06, soften: 1.5, crf: 20 },
+      },
+      {
+        label: 'Reduce Redness & Cool',
+        description: 'Calms flushed skin with -0.08 cool correction, 0.96× restrained saturation, and light smoothing',
+        values: { warmth: -0.08, saturation: 0.96, soften: 1.0, crf: 19 },
+      },
+      {
+        label: 'Golden Hour Glow',
+        description: 'Sunlit +0.16 golden warmth with 1.14× vibrant skin tone and 2.0 soft retouching',
+        values: { warmth: 0.16, saturation: 1.14, soften: 2.0, crf: 19 },
+      },
+      {
+        label: 'Crisp Studio Interview',
+        description: 'Clean +0.04 studio warmth, 1.02× broadcast-accurate skin color, and crisp 0.5 texture retention',
+        values: { warmth: 0.04, saturation: 1.02, soften: 0.5, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.warmth, 0.08, -0.2, 0.25, 2);
       const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
       const soften = clampNum(p.soften, 1.5, 0, 5, 1);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const toneKey = warmth < -0.02 ? 'cool' : warmth <= 0.1 ? 'natural' : 'golden';
-      const toneLabels: ReadonlyMap<string, string> = new Map([
-        ['cool', 'Redness Reduce'],
-        ['natural', 'Natural Portrait'],
-        ['golden', 'Golden Warmth'],
-      ]);
       const smoothKey = soften <= 0.5 ? 'crisp' : soften <= 2 ? 'subtle' : 'soft';
-      const smoothLabels: ReadonlyMap<string, string> = new Map([
-        ['crisp', 'Crisp Texture'],
-        ['subtle', 'Subtle Smoothing'],
-        ['soft', 'Soft Retouch'],
-      ]);
-      const toneLabel = toneLabels.get(toneKey) ?? 'Natural Portrait';
-      const smoothLabel = smoothLabels.get(smoothKey) ?? 'Subtle Smoothing';
+      const toneLabel = SKIN_TONE_TONE_LABELS.get(toneKey) ?? 'Natural Portrait';
+      const smoothLabel = SKIN_TONE_SMOOTH_LABELS.get(smoothKey) ?? 'Subtle Smoothing';
       const warmthStr = warmth >= 0 ? `+${warmth.toFixed(2)}` : warmth.toFixed(2);
       return `Skin Tone Fix · ${toneLabel} (Warmth ${warmthStr}, Sat ${sat}) · ${smoothLabel} (${soften}) · Quality CRF ${crf}`;
     },

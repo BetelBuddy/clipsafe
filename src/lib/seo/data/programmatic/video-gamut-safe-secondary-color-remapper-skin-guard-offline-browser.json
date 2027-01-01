@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-gamut-safe-secondary-color-remapper-skin-guard-offline-browser",
+  "routeType": "guides",
+  "slug": "video-gamut-safe-secondary-color-remapper-skin-guard-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Gamut-Safe Color Remapper",
+  "secondaryCtaPath": "/app/skin-tone-fix",
+  "secondaryCtaLabel": "Launch Skin Tone Fix Tool",
+  "title": "Gamut-Safe Secondary Color Remapper & Skin-Guard Offline | ClipSafe",
+  "description": "Prevent neon RGB channel clipping and protect Rec.709 skin tones while boosting vivid cinema color locally in your browser with soft gamut compression and zero uploads.",
+  "h1": "Gamut-Safe Secondary Color Remapper & Skin-Guard Offline",
+  "subtitle": "Deliver punchy wide-gamut cinema looks without neon clipping or orange faces using ClipSafe's Gamut-Compressed Vivid and Skin-Safe Pastel Warp modes—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the 3D Color Spider Warp panel inside Broadcast Video Scopes, and select Gamut-Safe Vivid Cinema or Editorial Skin-Guard Spider. Adjust Gamut Compression (0–100%) to softly roll off extreme neon chroma before Rec.709 channel clipping occurs, and raise Skin-Tone Protect (0–100%) to lock natural 15°–45° portrait hues—all locally in your browser with zero uploads.",
+  "sourceFormat": "Concert LED Stage Footage, Neon Night B-Roll, Fashion Portraits, or High-Saturation Commercial Video (MP4, MOV, WebM)",
+  "targetFormat": "Gamut-Safe Rec.709 Cinema Video With Protected Skin Tones and Smooth High-Chroma Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Soft Rec.709 Gamut Compression Shoulder vs. Hard Channel Clipping",
+      "from": "Boosting saturation on LED lights or vibrant wardrobe causes harsh flat patches and neon magenta/blue channel clipping",
+      "to": "Hyperbolic soft gamut compression smoothly tames excess saturation above the Rec.709 knee while preserving crisp mid-chroma vibrance"
+    },
+    {
+      "aspect": "Rec.709 Skin-Tone Hue-Angle Guard (~15°–45°) vs. Unprotected Global Grades",
+      "from": "Creative secondary color shifts pull interview subjects toward sickly green or sunburned red",
+      "to": "Dedicated 15°–45° raised-cosine skin-tone protection locks natural flesh tones even during bold teal-orange or pastel warps"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Cloud Grading Pipelines",
+      "from": "Sending unreleased client portraits and live concert footage to third-party web servers",
+      "to": "100% private client-side RGBA remapping and deterministic FFmpeg.wasm export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "When grading neon-lit concert or night street footage, choose Gamut-Safe Vivid Cinema (78% gamut compression) so bright cyan and magenta LEDs retain smooth detail.",
+    "For fashion and editorial interviews, select Editorial Skin-Guard Spider (92% skin protection) to soften distracting background greens while keeping skin natural.",
+    "Keep Mix between 75% and 90% when combining high Cyan/Warm saturation scales with strong gamut compression for organic filmic transitions.",
+    "Need dedicated portrait retouching and redness reduction on a standalone clip? Pair with ClipSafe's Skin Tone Fix (/app/skin-tone-fix)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage in ClipSafe Studio Editor",
+      "text": "Open /editor and drop in your video locally. No files leave your device at any stage."
+    },
+    {
+      "name": "Open 3D Color Spider Warp in Broadcast Video Scopes",
+      "text": "Expand Broadcast Video Scopes and scroll to the 3D Color Spider Warp collapsible panel."
+    },
+    {
+      "name": "Enable Gamut Compression & Skin-Tone Protection",
+      "text": "Pick Gamut-Safe Vivid Cinema or Editorial Skin-Guard Spider, then fine-tune Gamut Compression (0–100%), Skin-Tone Protect (0–100%), and Mix."
+    },
+    {
+      "name": "Verify Bypass & Export Locally",
+      "text": "Toggle Bypass to compare against the original frame, then export your gamut-safe video locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Rec.709 gamut compression matter when grading vibrant video?",
+      "answer": "Extreme saturation pushes individual RGB channels past 255, destroying texture detail in bright neon signs, flowers, and stage lights. Soft gamut compression rolls off only out-of-bounds saturation above a configurable knee while leaving natural midtones vibrant."
+    },
+    {
+      "question": "What hue range does ClipSafe's Skin-Tone Protect guard?",
+      "answer": "Skin-Tone Protect targets the Rec.709 skin-tone hue-angle corridor around 15°–45° (centered at 30°) with a smooth raised-cosine falloff and chroma gating so neutral grays and background colors are unaffected."
+    },
+    {
+      "question": "Can I switch between Skin-Safe Pastel Warp and Gamut-Compressed Vivid modes?",
+      "answer": "Yes. Four switch-validated modes let you jump instantly between 6-Vector Spider, Teal-Orange Cinema, Skin-Safe Pastel Warp, and Gamut-Compressed Vivid while retaining custom slider adjustments."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply gamut compression?",
+      "answer": "No. Everything runs 100% locally in your browser via TypeScript RGBA processing and FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/skin-tone-fix",
+    "/app/curves",
+    "/app/split-tone"
+  ]
+}

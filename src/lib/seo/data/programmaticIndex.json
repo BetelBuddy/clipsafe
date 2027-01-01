@@ -5718,5 +5718,49 @@
     "subtitle": "Give standard SDR footage vivid OLED-ready contrast, specular pop, and micro-detail sharpness with ClipSafe's standalone SDR to HDR Look (/app/sdr-to-hdr)—100% offline.",
     "sourceFormat": "Standard SDR Camera Video, Screen Recordings, Sports Clips, or Travel Footage (MP4, MOV, WebM)",
     "targetFormat": "High-Impact HDR-Style Video With Expanded Dynamic Contrast & Vivid Color Gamut (100% Offline)"
+  },
+  {
+    "path": "/guides/video-3d-color-spider-warp-six-vector-hue-offline-browser",
+    "routeType": "guides",
+    "slug": "video-3d-color-spider-warp-six-vector-hue-offline-browser",
+    "title": "3D Spherical Color Warp & 6-Vector Hue Spider Offline | ClipSafe",
+    "description": "Bend red, yellow, green, cyan, blue, and magenta hue vectors smoothly with circular raised-cosine interpolation and teal-orange cinema separation locally in your browser with zero uploads.",
+    "h1": "3D Spherical Color Warp & 6-Vector Hue Spider Offline",
+    "subtitle": "Shape six-axis hue vectors and warm/cyan radial saturation inside ClipSafe's Studio Editor (/editor) with Rec.709 gamut safety and deterministic FFmpeg export—100% offline.",
+    "sourceFormat": "Cinema Log-to-Rec.709 Footage, Music Videos, Travel Reels, or Multi-Camera Commercial Clips (MP4, MOV, WebM)",
+    "targetFormat": "Six-Vector Spider-Warped Video With Smooth Teal-Orange Separation and Broadcast Hue Alignment (100% Offline)"
+  },
+  {
+    "path": "/guides/video-gamut-safe-secondary-color-remapper-skin-guard-offline-browser",
+    "routeType": "guides",
+    "slug": "video-gamut-safe-secondary-color-remapper-skin-guard-offline-browser",
+    "title": "Gamut-Safe Secondary Color Remapper & Skin-Guard Offline | ClipSafe",
+    "description": "Prevent neon RGB channel clipping and protect Rec.709 skin tones while boosting vivid cinema color locally in your browser with soft gamut compression and zero uploads.",
+    "h1": "Gamut-Safe Secondary Color Remapper & Skin-Guard Offline",
+    "subtitle": "Deliver punchy wide-gamut cinema looks without neon clipping or orange faces using ClipSafe's Gamut-Compressed Vivid and Skin-Safe Pastel Warp modes—100% offline.",
+    "sourceFormat": "Concert LED Stage Footage, Neon Night B-Roll, Fashion Portraits, or High-Saturation Commercial Video (MP4, MOV, WebM)",
+    "targetFormat": "Gamut-Safe Rec.709 Cinema Video With Protected Skin Tones and Smooth High-Chroma Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-broadcast-color-match-multi-camera-normalize-offline-browser",
+    "routeType": "guides",
+    "slug": "video-broadcast-color-match-multi-camera-normalize-offline-browser",
+    "title": "Broadcast Video Color Match & Multi-Camera Normalize Offline | ClipSafe",
+    "description": "Normalize tonal distribution, contrast, and color balance across mismatched A-cam and B-cam video clips locally in your browser using 4 studio presets and zero uploads.",
+    "h1": "Broadcast Video Color Match & Multi-Camera Normalize Offline",
+    "subtitle": "Align multi-camera footage to Neutral Broadcast, Warm Daylight, Cool Studio, or High-Key Commercial targets using ClipSafe's Color Match tool (/app/color-match)—100% offline.",
+    "sourceFormat": "Multi-Camera Interviews, Smartphone + Mirrorless B-Roll, Podcast Video, or Corporate Training Clips (MP4, MOV, WebM)",
+    "targetFormat": "Tonal-Normalized Broadcast-Matched Video Ready for Cohesive Multi-Cam Editing (100% Offline)"
+  },
+  {
+    "path": "/guides/video-portrait-skin-tone-warmth-redness-fix-offline-browser",
+    "routeType": "guides",
+    "slug": "video-portrait-skin-tone-warmth-redness-fix-offline-browser",
+    "title": "Portrait Video Skin Tone Warmth & Redness Fix Offline | ClipSafe",
+    "description": "Warm up pale talking-head video, calm flushed redness, and apply subtle portrait smoothing locally in your browser using 4 curated presets and zero uploads.",
+    "h1": "Portrait Video Skin Tone Warmth & Redness Fix Offline",
+    "subtitle": "Balance natural portrait warmth, skin saturation, and subtle hqdn3d smoothing using ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix)—100% private and offline.",
+    "sourceFormat": "Talking-Head Interviews, Webcams, Beauty & Lifestyle Vlogs, or Outdoor Portrait Reels (MP4, MOV, WebM)",
+    "targetFormat": "Balanced Natural Portrait Video With Healthy Skin Warmth and Subtle Texture Smoothing (100% Offline)"
   }
 ]

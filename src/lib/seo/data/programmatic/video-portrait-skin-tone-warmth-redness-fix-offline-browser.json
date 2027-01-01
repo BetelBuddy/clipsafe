@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-portrait-skin-tone-warmth-redness-fix-offline-browser",
+  "routeType": "guides",
+  "slug": "video-portrait-skin-tone-warmth-redness-fix-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/skin-tone-fix",
+  "ctaLabel": "Open Skin Tone Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Launch Studio Editor",
+  "title": "Portrait Video Skin Tone Warmth & Redness Fix Offline | ClipSafe",
+  "description": "Warm up pale talking-head video, calm flushed redness, and apply subtle portrait smoothing locally in your browser using 4 curated presets and zero uploads.",
+  "h1": "Portrait Video Skin Tone Warmth & Redness Fix Offline",
+  "subtitle": "Balance natural portrait warmth, skin saturation, and subtle hqdn3d smoothing using ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix)—100% private and offline.",
+  "directAnswer": "Open ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix), load your portrait or talking-head video locally, and pick one of four studio presets—Natural Portrait Warmth, Reduce Redness & Cool, Golden Hour Glow, or Crisp Studio Interview—or dial Healthy Warmth (-0.20 to +0.25), Skin Saturation (0.70× to 1.50×), and Subtle Skin Smoothing (0 to 5) manually. ClipSafe processes everything in-browser via FFmpeg.wasm with live telemetry and zero uploads.",
+  "sourceFormat": "Talking-Head Interviews, Webcams, Beauty & Lifestyle Vlogs, or Outdoor Portrait Reels (MP4, MOV, WebM)",
+  "targetFormat": "Balanced Natural Portrait Video With Healthy Skin Warmth and Subtle Texture Smoothing (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Portrait-Calibrated Presets vs. Harsh Beauty Filters",
+      "from": "Heavy plastic beauty filters blur eyes, hair, and eyelashes while shifting wardrobe colors unnaturally",
+      "to": "Curated Natural Portrait Warmth, Reduce Redness & Cool, Golden Hour Glow, and Crisp Studio Interview presets keep crisp eye detail with subtle hqdn3d smoothing"
+    },
+    {
+      "aspect": "Targeted Midtone Warmth + Redness Reduction vs. Crude Tint Sliders",
+      "from": "Generic tint sliders turn backgrounds purple or green when trying to fix flushed cheeks",
+      "to": "Balanced midtone colorbalance (rm/gm/bm) paired with 1.03 midtone gamma lifts pale faces or cools excessive redness naturally"
+    },
+    {
+      "aspect": "100% Client-Side Privacy vs. Cloud Face-Retouch Apps",
+      "from": "Uploading personal face videos and client interviews to cloud servers for retouching",
+      "to": "Zero-upload browser-side FFmpeg.wasm rendering directly on your device with no accounts and no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For professional corporate or podcast talking-head clips, choose Crisp Studio Interview (+0.04 warmth, 0.5 smoothing) to preserve sharp facial texture.",
+    "When subjects look flushed under warm tungsten lamps, select Reduce Redness & Cool (-0.08 warmth, 0.96× saturation) to restore neutral skin tones.",
+    "Keep Subtle Skin Smoothing at 2.0 or below on 1080p footage so hair strands and eyelashes stay sharp and natural.",
+    "Need secondary hue protection while applying a dramatic teal-orange grade? Use 3D Color Spider Warp inside ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Skin Tone Fix & Import Your Portrait Clip",
+      "text": "Launch /app/skin-tone-fix and select your video locally. All processing occurs privately inside your browser."
+    },
+    {
+      "name": "Select a Curated Portrait Preset",
+      "text": "Click Natural Portrait Warmth, Reduce Redness & Cool, Golden Hour Glow, or Crisp Studio Interview for an instant studio baseline."
+    },
+    {
+      "name": "Dial Warmth, Saturation & Smoothing With Live Telemetry",
+      "text": "Fine-tune Healthy Warmth, Skin Saturation, and Subtle Skin Smoothing while monitoring the live status readout and CRF quality."
+    },
+    {
+      "name": "Export Your Retouched Video Privately",
+      "text": "Render and download your balanced portrait video locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I fix overly red or flushed skin tones in video?",
+      "answer": "Select the Reduce Redness & Cool preset (-0.08 warmth, 0.96× saturation, 1.0 smoothing) in ClipSafe's Skin Tone Fix tool to gently cool midtone reds without turning the scene sterile."
+    },
+    {
+      "question": "Will Subtle Skin Smoothing make my video look blurry or artificial?",
+      "answer": "No. Setting Subtle Skin Smoothing between 0.5 and 1.5 applies gentle FFmpeg hqdn3d spatial-temporal smoothing that softens minor blemishes while keeping eyes, lips, and hair crisp."
+    },
+    {
+      "question": "Can I combine Skin Tone Fix with multi-camera Color Match?",
+      "answer": "Yes. Run Color Match (/app/color-match) first to align overall camera exposure and temperature, then chain directly into Skin Tone Fix (/app/skin-tone-fix) for portrait polish."
+    },
+    {
+      "question": "Are my personal portrait videos uploaded to any server?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with FFmpeg.wasm, zero uploads, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/skin-tone-fix",
+    "/editor",
+    "/app/color-match",
+    "/app/white-balance-auto"
+  ]
+}

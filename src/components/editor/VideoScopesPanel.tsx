@@ -372,6 +372,17 @@ import {
   type VideoHueLumaCurvesMode,
   type VideoHueLumaCurvesPresetId,
 } from '@/lib/videoHueLumaCurvesEngine';
+import {
+  VIDEO_COLOR_SPIDER_WARP_PRESETS,
+  createBypassVideoColorSpiderWarpConfig,
+  getVideoColorSpiderWarpModeLabel,
+  getVideoColorSpiderWarpPresetById,
+  normalizeVideoColorSpiderWarpConfig,
+  summarizeVideoColorSpiderWarpConfig,
+  type VideoColorSpiderWarpConfig,
+  type VideoColorSpiderWarpMode,
+  type VideoColorSpiderWarpPresetId,
+} from '@/lib/videoColorSpiderWarpEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -511,6 +522,8 @@ export interface VideoScopesPanelProps {
   ) => void;
   /** Optional callback fired when Video Hue-vs-Sat, Hue-vs-Luma & Luma-vs-Sat Secondary Color Curves settings change. */
   onVideoHueLumaCurvesChange?: (config: VideoHueLumaCurvesConfig, summary: string) => void;
+  /** Optional callback fired when Video 3D Spherical Color Warp & Vector Spider settings change. */
+  onVideoColorSpiderWarpChange?: (config: VideoColorSpiderWarpConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -641,6 +654,7 @@ export function VideoScopesPanel({
   onVideoCubeLutTransformChange,
   onVideoTemporalTrailEchoChange,
   onVideoHueLumaCurvesChange,
+  onVideoColorSpiderWarpChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -844,6 +858,11 @@ export function VideoScopesPanel({
     useState<VideoHueLumaCurvesPresetId | null>(null);
   const [videoHueLumaCurvesConfig, setVideoHueLumaCurvesConfig] =
     useState<VideoHueLumaCurvesConfig>(() => createBypassVideoHueLumaCurvesConfig());
+  const [videoColorSpiderWarpExpanded, setVideoColorSpiderWarpExpanded] = useState(true);
+  const [activeVideoColorSpiderWarpPresetId, setActiveVideoColorSpiderWarpPresetId] =
+    useState<VideoColorSpiderWarpPresetId | null>(null);
+  const [videoColorSpiderWarpConfig, setVideoColorSpiderWarpConfig] =
+    useState<VideoColorSpiderWarpConfig>(() => createBypassVideoColorSpiderWarpConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1027,6 +1046,10 @@ export function VideoScopesPanel({
   const videoHueLumaCurvesSummary = useMemo(
     () => summarizeVideoHueLumaCurvesConfig(videoHueLumaCurvesConfig),
     [videoHueLumaCurvesConfig],
+  );
+  const videoColorSpiderWarpSummary = useMemo(
+    () => summarizeVideoColorSpiderWarpConfig(videoColorSpiderWarpConfig),
+    [videoColorSpiderWarpConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1826,6 +1849,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoHueLumaCurves = () => {
     commitVideoHueLumaCurvesConfig(createBypassVideoHueLumaCurvesConfig(), null);
+  };
+
+  const commitVideoColorSpiderWarpConfig = (
+    nextConfig: Partial<VideoColorSpiderWarpConfig>,
+    presetId: VideoColorSpiderWarpPresetId | null,
+  ) => {
+    const normalized = normalizeVideoColorSpiderWarpConfig(nextConfig);
+    setVideoColorSpiderWarpConfig(normalized);
+    setActiveVideoColorSpiderWarpPresetId(presetId);
+    onVideoColorSpiderWarpChange?.(normalized, summarizeVideoColorSpiderWarpConfig(normalized));
+  };
+
+  const handleSelectVideoColorSpiderWarpPreset = (presetId: VideoColorSpiderWarpPresetId) => {
+    const preset = getVideoColorSpiderWarpPresetById(presetId);
+    if (!preset) return;
+    commitVideoColorSpiderWarpConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoColorSpiderWarp = () => {
+    commitVideoColorSpiderWarpConfig(createBypassVideoColorSpiderWarpConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -10201,6 +10244,382 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoHueLumaCurvesSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-color-spider-warp-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-color-spider-warp-toggle"
+              aria-expanded={videoColorSpiderWarpExpanded}
+              onClick={() => setVideoColorSpiderWarpExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoColorSpiderWarpExpanded ? '▾' : '▸'} 3D Color Spider Warp
+            </Button>
+            <Badge
+              variant={
+                videoColorSpiderWarpConfig.enabled && videoColorSpiderWarpConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoColorSpiderWarpConfig.enabled && videoColorSpiderWarpConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-color-spider-warp-reset"
+            onClick={handleResetVideoColorSpiderWarp}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoColorSpiderWarpExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="3D Color Spider Warp presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_COLOR_SPIDER_WARP_PRESETS.map((preset) => {
+                const active = activeVideoColorSpiderWarpPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-color-spider-warp-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoColorSpiderWarpPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="3D Color Spider Warp mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'six-vector-spider',
+                  'teal-orange-cinema',
+                  'skin-safe-pastel-warp',
+                  'gamut-compressed-vivid',
+                ] as ReadonlyArray<VideoColorSpiderWarpMode>
+              ).map((modeId) => {
+                const active = videoColorSpiderWarpConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-color-spider-warp-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoColorSpiderWarpConfig(
+                        {
+                          ...videoColorSpiderWarpConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoColorSpiderWarpModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Red Vector Shift (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoColorSpiderWarpConfig.redShiftDeg >= 0 ? '+' : ''}
+                    {Math.round(videoColorSpiderWarpConfig.redShiftDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Red Vector Shift (-30 to +30 degrees)"
+                  data-testid="video-color-spider-warp-red-slider"
+                  min={-30}
+                  max={30}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.redShiftDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        redShiftDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Green Vector Shift (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoColorSpiderWarpConfig.greenShiftDeg >= 0 ? '+' : ''}
+                    {Math.round(videoColorSpiderWarpConfig.greenShiftDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Green Vector Shift (-30 to +30 degrees)"
+                  data-testid="video-color-spider-warp-green-slider"
+                  min={-30}
+                  max={30}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.greenShiftDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        greenShiftDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Blue Vector Shift (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoColorSpiderWarpConfig.blueShiftDeg >= 0 ? '+' : ''}
+                    {Math.round(videoColorSpiderWarpConfig.blueShiftDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Blue Vector Shift (-30 to +30 degrees)"
+                  data-testid="video-color-spider-warp-blue-slider"
+                  min={-30}
+                  max={30}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.blueShiftDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        blueShiftDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cyan Sat Scale (×)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoColorSpiderWarpConfig.cyanSatScale.toFixed(2)}×
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cyan Radial Saturation Scale (0.2 to 1.8)"
+                  data-testid="video-color-spider-warp-cyan-sat-slider"
+                  min={0.2}
+                  max={1.8}
+                  step={0.02}
+                  value={[videoColorSpiderWarpConfig.cyanSatScale]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        cyanSatScale: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Warm Sat Scale (×)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoColorSpiderWarpConfig.warmSatScale.toFixed(2)}×
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Warm Radial Saturation Scale (0.2 to 1.8)"
+                  data-testid="video-color-spider-warp-warm-sat-slider"
+                  min={0.2}
+                  max={1.8}
+                  step={0.02}
+                  value={[videoColorSpiderWarpConfig.warmSatScale]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        warmSatScale: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Skin-Tone Protect (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoColorSpiderWarpConfig.skinProtect)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rec.709 Skin-Tone Hue Protection (0 to 100%)"
+                  data-testid="video-color-spider-warp-skin-protect-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.skinProtect]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        skinProtect: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Gamut Compression (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoColorSpiderWarpConfig.gamutCompression)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rec.709 Gamut Compression (0 to 100%)"
+                  data-testid="video-color-spider-warp-gamut-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.gamutCompression]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoColorSpiderWarpConfig.mix),
+                        gamutCompression: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoColorSpiderWarpConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="3D Color Spider Warp Mix (%)"
+                  data-testid="video-color-spider-warp-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoColorSpiderWarpConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoColorSpiderWarpConfig(
+                      {
+                        ...videoColorSpiderWarpConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-color-spider-warp-status"
+              className="text-3xs font-mono"
+            >
+              {videoColorSpiderWarpSummary}
             </Text>
           </VStack>
         )}
