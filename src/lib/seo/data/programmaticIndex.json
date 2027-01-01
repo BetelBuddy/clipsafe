@@ -6774,5 +6774,49 @@
     "subtitle": "Slide Clip 2 smoothly downward over Clip 1—or animate a clean single-clip slide-down reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Smooth FFmpeg xfade=slidedown Vertical Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-split-field-diopter-dual-focus-offline-browser",
+    "routeType": "guides",
+    "slug": "video-split-field-diopter-dual-focus-offline-browser",
+    "title": "Add Split-Field Diopter Dual-Plane Focus Effect Offline | ClipSafe",
+    "description": "Emulate classic cinema split-field diopter dual-plane focus with adjustable seam position, split angle, feather band, and near/far focus retention locally in your browser—zero uploads.",
+    "h1": "Add Split-Field Diopter Dual-Plane Focus Effect Offline",
+    "subtitle": "Keep both a foreground close-up and deep background subject sharp with an optical glass seam transition inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Cinema, Mirrorless, Action Cam, or Smartphone Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Optical Split-Field Diopter Dual-Plane Focus & Feathered Seam (100% Offline)"
+  },
+  {
+    "path": "/guides/video-tilt-plane-focus-anamorphic-bokeh-offline-browser",
+    "routeType": "guides",
+    "slug": "video-tilt-plane-focus-anamorphic-bokeh-offline-browser",
+    "title": "Add Tilt-Plane Focus Blur & Anamorphic Edge Bokeh Offline | ClipSafe",
+    "description": "Shape Scheimpflug tilt-plane miniature focus falloff, 2x anamorphic oval edge bokeh squeeze, cat's-eye corner vignetting, and out-of-focus highlight bloom locally in your browser—100% offline.",
+    "h1": "Add Tilt-Plane Focus Blur & Anamorphic Edge Bokeh Offline",
+    "subtitle": "Combine Scheimpflug tilted focal-plane blur with 2.0x anamorphic oval bokeh squeeze, cat's-eye vignetting, and highlight bloom inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Cinema, Drone, Mirrorless, or Smartphone Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Scheimpflug Tilt-Plane Focus & 2x Anamorphic Edge Bokeh (100% Offline)"
+  },
+  {
+    "path": "/guides/video-push-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-push-transition-xfade-presets-offline-browser",
+    "title": "Add Push Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create smooth FFmpeg xfade=smoothleft directional push transitions between two clips or single-clip push intros with 4 studio presets (Snappy Momentum 0.4s, Studio Broadcast 0.9s, Wide Dolly 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Push Video Transitions With Studio Presets Offline",
+    "subtitle": "Push Clip 1 smoothly off-screen as Clip 2 enters—or animate a crisp single-clip push reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=smoothleft Push Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-wipe-left-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-wipe-left-transition-xfade-presets-offline-browser",
+    "title": "Add Wipe Left Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create clean FFmpeg xfade=wipeleft horizontal wipe transitions between two clips or single-clip wipe reveals with 4 studio presets (Snappy Newsroom 0.4s, Editorial Chapter 0.9s, Classic Wipe 1.8s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Wipe Left Video Transitions With Studio Presets Offline",
+    "subtitle": "Sweep a crisp horizontal wipe-left edge between two clips—or animate a single-clip wipe-left reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Clean FFmpeg xfade=wipeleft Horizontal Transition (100% Offline)"
   }
 ]

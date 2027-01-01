@@ -512,6 +512,19 @@ import {
   type VideoTechnicolorDyeTransferMode,
   type VideoTechnicolorDyeTransferPresetId,
 } from '@/lib/videoTechnicolorDyeTransferEngine';
+import {
+  VIDEO_SPLIT_DIOPTER_MODES,
+  VIDEO_SPLIT_DIOPTER_PRESETS,
+  createBypassVideoSplitDiopterConfig,
+  getVideoSplitDiopterModeLabel,
+  getVideoSplitDiopterPresetById,
+  isVideoSplitDiopterBypassed,
+  sanitizeVideoSplitDiopterConfig,
+  summarizeVideoSplitDiopterConfig,
+  type VideoSplitDiopterFocusConfig,
+  type VideoSplitDiopterMode,
+  type VideoSplitDiopterPresetId,
+} from '@/lib/videoSplitDiopterFocusEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -708,6 +721,11 @@ export interface VideoScopesPanelProps {
     config: VideoTechnicolorDyeTransferConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Split-Field Diopter, Tilt-Plane Focus Blur & Anamorphic Edge Bokeh settings change. */
+  onVideoSplitDiopterFocusChange?: (
+    config: VideoSplitDiopterFocusConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -850,6 +868,7 @@ export function VideoScopesPanel({
   onVideoAnamorphicOpticsChange,
   onVideoDebandingDitherChange,
   onVideoTechnicolorDyeTransferChange,
+  onVideoSplitDiopterFocusChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1133,6 +1152,11 @@ export function VideoScopesPanel({
     useState<VideoTechnicolorDyeTransferConfig>(() =>
       createBypassVideoTechnicolorDyeTransferConfig(),
     );
+  const [videoSplitDiopterFocusExpanded, setVideoSplitDiopterFocusExpanded] = useState(true);
+  const [activeVideoSplitDiopterPresetId, setActiveVideoSplitDiopterPresetId] =
+    useState<VideoSplitDiopterPresetId | null>(null);
+  const [videoSplitDiopterFocusConfig, setVideoSplitDiopterFocusConfig] =
+    useState<VideoSplitDiopterFocusConfig>(() => createBypassVideoSplitDiopterConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1364,6 +1388,10 @@ export function VideoScopesPanel({
   const videoTechnicolorDyeTransferSummary = useMemo(
     () => summarizeVideoTechnicolorDyeTransferConfig(videoTechnicolorDyeTransferConfig),
     [videoTechnicolorDyeTransferConfig],
+  );
+  const videoSplitDiopterFocusSummary = useMemo(
+    () => summarizeVideoSplitDiopterConfig(videoSplitDiopterFocusConfig),
+    [videoSplitDiopterFocusConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2449,6 +2477,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoTechnicolorDyeTransfer = () => {
     commitVideoTechnicolorDyeTransferConfig(createBypassVideoTechnicolorDyeTransferConfig(), null);
+  };
+
+  const commitVideoSplitDiopterFocusConfig = (
+    nextConfig: Partial<VideoSplitDiopterFocusConfig>,
+    presetId: VideoSplitDiopterPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoSplitDiopterConfig(nextConfig);
+    setVideoSplitDiopterFocusConfig(sanitized);
+    setActiveVideoSplitDiopterPresetId(presetId);
+    onVideoSplitDiopterFocusChange?.(sanitized, summarizeVideoSplitDiopterConfig(sanitized));
+  };
+
+  const handleSelectVideoSplitDiopterPreset = (presetId: VideoSplitDiopterPresetId) => {
+    const preset = getVideoSplitDiopterPresetById(presetId);
+    if (!preset) return;
+    commitVideoSplitDiopterFocusConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoSplitDiopterFocus = () => {
+    commitVideoSplitDiopterFocusConfig(createBypassVideoSplitDiopterConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -15073,6 +15121,423 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoTechnicolorDyeTransferSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-split-diopter-focus-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-split-diopter-focus-toggle"
+              aria-expanded={videoSplitDiopterFocusExpanded}
+              onClick={() => setVideoSplitDiopterFocusExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoSplitDiopterFocusExpanded ? '▾' : '▸'} Split-Field Diopter &amp; Tilt-Plane Bokeh
+            </Button>
+            <Badge
+              variant={
+                !isVideoSplitDiopterBypassed(videoSplitDiopterFocusConfig) ? 'success' : 'neutral'
+              }
+              label={
+                !isVideoSplitDiopterBypassed(videoSplitDiopterFocusConfig) ? 'Active' : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-split-diopter-focus-reset"
+            onClick={handleResetVideoSplitDiopterFocus}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoSplitDiopterFocusExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Split-Field Diopter & Tilt-Plane Bokeh presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SPLIT_DIOPTER_PRESETS.map((preset) => {
+                const isActive = activeVideoSplitDiopterPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-split-diopter-focus-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoSplitDiopterPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Split-Field Diopter & Tilt-Plane Bokeh modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_SPLIT_DIOPTER_MODES.map((diopterMode: VideoSplitDiopterMode) => {
+                const isActive = videoSplitDiopterFocusConfig.mode === diopterMode;
+                return (
+                  <Button
+                    key={diopterMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-split-diopter-focus-mode-${diopterMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoSplitDiopterFocusConfig(
+                        {
+                          ...videoSplitDiopterFocusConfig,
+                          enabled: true,
+                          mode: diopterMode,
+                          nearDiopterPower:
+                            videoSplitDiopterFocusConfig.nearDiopterPower > 0
+                              ? videoSplitDiopterFocusConfig.nearDiopterPower
+                              : 2.0,
+                          mixPct:
+                            videoSplitDiopterFocusConfig.mixPct > 0
+                              ? videoSplitDiopterFocusConfig.mixPct
+                              : 92,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoSplitDiopterModeLabel(diopterMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Split Position (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.splitPositionPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split Position (%)"
+                  data-testid="video-split-diopter-focus-split-position-slider"
+                  min={10}
+                  max={90}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.splitPositionPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        splitPositionPct: value,
+                        nearDiopterPower:
+                          videoSplitDiopterFocusConfig.nearDiopterPower > 0
+                            ? videoSplitDiopterFocusConfig.nearDiopterPower
+                            : 2.0,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Seam Feather (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.seamFeatherPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Seam Feather (%)"
+                  data-testid="video-split-diopter-focus-seam-feather-slider"
+                  min={2}
+                  max={35}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.seamFeatherPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        seamFeatherPct: value,
+                        nearDiopterPower:
+                          videoSplitDiopterFocusConfig.nearDiopterPower > 0
+                            ? videoSplitDiopterFocusConfig.nearDiopterPower
+                            : 2.0,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Near Diopter Power (D)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{videoSplitDiopterFocusConfig.nearDiopterPower.toFixed(1)}D
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Near Diopter Power (D)"
+                  data-testid="video-split-diopter-focus-diopter-power-slider"
+                  min={0}
+                  max={4}
+                  step={0.1}
+                  value={[videoSplitDiopterFocusConfig.nearDiopterPower]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        nearDiopterPower: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Far Focus Retention (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.farFocusRetentionPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Far Focus Retention (%)"
+                  data-testid="video-split-diopter-focus-far-retention-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.farFocusRetentionPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        farFocusRetentionPct: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tilt-Plane Falloff (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.falloffGradientPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tilt-Plane Falloff Gradient (%)"
+                  data-testid="video-split-diopter-focus-falloff-slider"
+                  min={5}
+                  max={100}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.falloffGradientPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        falloffGradientPct: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Anamorphic Squeeze (x)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoSplitDiopterFocusConfig.aspectRatio.toFixed(2)}x
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Bokeh Squeeze Ratio"
+                  data-testid="video-split-diopter-focus-aspect-ratio-slider"
+                  min={1}
+                  max={2.4}
+                  step={0.05}
+                  value={[videoSplitDiopterFocusConfig.aspectRatio]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        aspectRatio: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cat&apos;s-Eye Vignette (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.catsEyeIntensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cat's-Eye Edge Bokeh Vignetting (%)"
+                  data-testid="video-split-diopter-focus-cats-eye-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.catsEyeIntensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        catsEyeIntensity: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Bloom (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.highlightBloom)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Highlight Bloom (%)"
+                  data-testid="video-split-diopter-focus-highlight-bloom-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.highlightBloom]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: true,
+                        highlightBloom: value,
+                        mixPct: Math.max(85, videoSplitDiopterFocusConfig.mixPct),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoSplitDiopterFocusConfig.mixPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Split-Field Diopter & Bokeh Mix (%)"
+                  data-testid="video-split-diopter-focus-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoSplitDiopterFocusConfig.mixPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoSplitDiopterFocusConfig(
+                      {
+                        ...videoSplitDiopterFocusConfig,
+                        enabled: value > 0,
+                        nearDiopterPower:
+                          value > 0 &&
+                          videoSplitDiopterFocusConfig.nearDiopterPower <= 0 &&
+                          videoSplitDiopterFocusConfig.catsEyeIntensity <= 0 &&
+                          videoSplitDiopterFocusConfig.highlightBloom <= 0
+                            ? 2.0
+                            : videoSplitDiopterFocusConfig.nearDiopterPower,
+                        mixPct: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-split-diopter-focus-status"
+              className="text-3xs font-mono"
+            >
+              {videoSplitDiopterFocusSummary}
             </Text>
           </VStack>
         )}

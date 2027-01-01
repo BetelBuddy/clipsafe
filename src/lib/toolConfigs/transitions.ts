@@ -247,6 +247,60 @@ const SLIDE_DOWN_PRESETS = freezeToolPresets([
   },
 ]);
 
+const PUSH_TRANSITION_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Momentum Push (0.4s)',
+    description:
+      'High-energy 0.4s directional smoothleft push at 1080p Full HD (CRF 18) for fast YouTube tech reviews, sports cuts, and product spotlights.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Broadcast Push (0.9s)',
+    description:
+      'Balanced 0.9s smooth directional push at 1080p Full HD (CRF 19) for interviews, webinar decks, and editorial B-roll sequences.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Wide Dolly Push (1.8s)',
+    description:
+      'Deliberate 1.8s theatrical push sweep at 1080p (CRF 18) for travel films, documentary scene shifts, and widescreen lookbooks.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Story Push (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical push transition (720×1280, CRF 20) tuned for TikTok storybooks, Instagram Reels carousels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const WIPE_LEFT_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Newsroom Wipe (0.4s)',
+    description:
+      'Razor-sharp 0.4s horizontal wipe-left cut at 1080p Full HD (CRF 18) for broadcast segments, before/after splits, and rapid explainers.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Editorial Chapter Wipe (0.9s)',
+    description:
+      'Clean 0.9s linear wipe-left transition at 1080p Full HD (CRF 19) for tutorials, comparison demos, and corporate case studies.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Classic Wipe (1.8s)',
+    description:
+      'Classic 1.8s theatrical horizontal wipe at 1080p (CRF 18) inspired by cinema chapter transitions, space epics, and archival montages.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Wipe Left (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical wipe-left reveal (720×1280, CRF 20) built for TikTok transformations, Reels before/afters, and Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -256,6 +310,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['SlideRightTransitionTool', SLIDE_RIGHT_PRESETS],
   ['SlideUpTransitionTool', SLIDE_UP_PRESETS],
   ['SlideDownTransitionTool', SLIDE_DOWN_PRESETS],
+  ['PushTransitionTool', PUSH_TRANSITION_PRESETS],
+  ['WipeLeftTransitionTool', WIPE_LEFT_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -270,6 +326,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['SlideRightTransitionTool', { variantLabel: 'Slide Right', defaultColor: '#000000' }],
   ['SlideUpTransitionTool', { variantLabel: 'Slide Up', defaultColor: '#000000' }],
   ['SlideDownTransitionTool', { variantLabel: 'Slide Down', defaultColor: '#000000' }],
+  ['PushTransitionTool', { variantLabel: 'Push', defaultColor: '#000000' }],
+  ['WipeLeftTransitionTool', { variantLabel: 'Wipe Left', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(

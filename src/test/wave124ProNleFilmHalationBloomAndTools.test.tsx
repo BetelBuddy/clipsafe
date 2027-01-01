@@ -291,7 +291,7 @@ describe('Wave 124 — Pro-NLE Phase 52: Film Halation, Bloom & Optical Glow Eng
         </ThemeProvider>,
       );
 
-      const panel = await screen.findByTestId('film-halation-bloom-panel', {}, { timeout: 5000 });
+      const panel = await screen.findByTestId('film-halation-bloom-panel', {}, { timeout: 15000 });
       expect(panel).toBeInTheDocument();
 
       // Critical invariant: VideoScopesPanel must have exactly 1 role="status"

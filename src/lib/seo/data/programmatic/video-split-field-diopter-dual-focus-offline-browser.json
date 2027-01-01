@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-split-field-diopter-dual-focus-offline-browser",
+  "routeType": "guides",
+  "slug": "video-split-field-diopter-dual-focus-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Studio Editor",
+  "secondaryCtaPath": "/app/tilt-shift",
+  "secondaryCtaLabel": "Open Tilt-Shift Miniature Tool",
+  "title": "Add Split-Field Diopter Dual-Plane Focus Effect Offline | ClipSafe",
+  "description": "Emulate classic cinema split-field diopter dual-plane focus with adjustable seam position, split angle, feather band, and near/far focus retention locally in your browser—zero uploads.",
+  "h1": "Add Split-Field Diopter Dual-Plane Focus Effect Offline",
+  "subtitle": "Keep both a foreground close-up and deep background subject sharp with an optical glass seam transition inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Split-Field Diopter & Tilt-Plane Bokeh panel inside Video Scopes, and select DePalma Split-Diopter Thriller (+2.5D, 48% split, 12% seam feather) or Dual-Subject Interview Diopter (+1.6D, 52% split). Dial in split position, seam feathering, near diopter power, and far focus retention with deterministic local rendering and zero uploads.",
+  "sourceFormat": "Cinema, Mirrorless, Action Cam, or Smartphone Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Optical Split-Field Diopter Dual-Plane Focus & Feathered Seam (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Optical Split-Field Diopter Engine vs. Simple Gaussian Blur",
+      "from": "Uniform blur masks that smear foreground subjects and create harsh digital cut lines",
+      "to": "Dual-plane diopter framing with angled seam placement, smooth optical glass feathering, and independent far-field sharpness retention"
+    },
+    {
+      "aspect": "4 Calibrated Cinema Presets vs. Manual Mask Keyframing",
+      "from": "Building complex feather masks and blur layers from scratch for every thriller or interview shot",
+      "to": "One-click DePalma Split-Diopter Thriller, Dual-Subject Interview Diopter, Tilt-Plane Miniature Shift, and Anamorphic 2x Edge Bokeh presets"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Cloud VFX Subscriptions",
+      "from": "Uploading raw camera dailies to cloud servers and waiting on remote render queues",
+      "to": "Zero-upload, deterministic client-side WebAssembly & RGBA optical processing with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Align Split Position (%) along a natural vertical element like a doorframe, pillar, or negative space between two actors so the feathered glass seam feels optically organic.",
+    "Increase Seam Feather (%) from 10% to 16% on bright or high-contrast backgrounds to soften the optical transition band.",
+    "Use Dual-Subject Interview Diopter (+1.6D) for documentary two-shots where both subjects sit at different focal distances.",
+    "Preview your changes at 85–95% Mix to retain natural sensor micro-contrast across both focus planes."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your footage locally in your browser and open the Video Scopes drawer to access the Split-Field Diopter & Tilt-Plane Bokeh panel."
+    },
+    {
+      "name": "Choose a Split-Field Diopter Preset",
+      "text": "Click DePalma Split-Diopter Thriller for dramatic foreground/background tension or Dual-Subject Interview Diopter for balanced dialogue framing."
+    },
+    {
+      "name": "Tune Split Position, Seam Feather & Diopter Power",
+      "text": "Adjust Split Position (%), Seam Feather (%), Near Diopter Power (+0.0D to +4.0D), and Far Focus Retention (%) while watching the live telemetry readout."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your graded clip directly in your browser using FFmpeg.wasm with zero watermarks and complete footage privacy."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is a split-field diopter look in cinema?",
+      "answer": "A split-field diopter is a half-convex glass lens mounted in front of a cinema lens so one half of the frame focuses close-up while the other half focuses deep in the background, separated by a signature soft optical seam."
+    },
+    {
+      "question": "Can I control how soft the dividing seam looks?",
+      "answer": "Yes. Adjust the Seam Feather (%) slider between 2% and 35% to transition from a crisp vintage glass edge to a gentle, barely perceptible optical blend."
+    },
+    {
+      "question": "Does this split-diopter effect work completely offline?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with zero server uploads, accounts, or watermarks."
+    },
+    {
+      "question": "How is Dual-Subject Interview Diopter different from DePalma Split-Diopter Thriller?",
+      "answer": "DePalma Split-Diopter Thriller uses stronger +2.5D optical power and a tighter 12% seam for suspenseful close-up tension, whereas Dual-Subject Interview Diopter uses a gentler +1.6D power and wider 16% seam for natural two-person dialogue."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/tilt-shift",
+    "/app/blur",
+    "/app/vignette"
+  ]
+}

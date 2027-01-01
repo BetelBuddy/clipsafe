@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-push-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-push-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/push-transition",
+  "ctaLabel": "Open Push Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Push Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create smooth FFmpeg xfade=smoothleft directional push transitions between two clips or single-clip push intros with 4 studio presets (Snappy Momentum 0.4s, Studio Broadcast 0.9s, Wide Dolly 1.8s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Push Video Transitions With Studio Presets Offline",
+  "subtitle": "Push Clip 1 smoothly off-screen as Clip 2 enters—or animate a crisp single-clip push reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Push Transition tool (/app/push-transition), load one clip (for an animated push-in reveal) or two clips (for a true 2-clip FFmpeg xfade=smoothleft transition), and choose from 4 studio presets: Snappy Momentum Push (0.4s), Studio Broadcast Push (0.9s), Cinematic Wide Dolly Push (1.8s), or Vertical Reels Story Push (0.5s). Render locally in MP4, WebM, MOV, or MKV with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=smoothleft Push Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Directional FFmpeg xfade=smoothleft Push vs. Hard Cuts",
+      "from": "Abrupt scene switches that disrupt visual momentum in tech reviews, interviews, and travel sequences",
+      "to": "Fluid directional push transitions with automatic resolution normalization, 30 fps alignment, and yuv420p export compatibility"
+    },
+    {
+      "aspect": "4 Studio Presets vs. Repetitive Manual Setup",
+      "from": "Reconfiguring transition duration, resolution, canvas hex, and CRF quality for every project",
+      "to": "One-click Snappy Momentum (0.4s), Studio Broadcast (0.9s), Wide Dolly (1.8s), and Vertical Reels (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Slow cloud uploads, account walls, and watermarked exports",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Transition Start Time (Offset) at least 0.5 seconds before Clip 1 ends so the directional push finishes cleanly into Clip 2.",
+    "Use Vertical Reels Story Push (0.5s) for native 9:16 TikTok, Instagram Reels, and YouTube Shorts carousels.",
+    "Choose Studio Broadcast Push (0.9s) for webinar decks and interviews where readability during the push matters.",
+    "Check the live status readout before rendering to verify Single-Clip Intro vs. 2-Clip xfade mode, pace, resolution, and CRF."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Push Transition (/app/push-transition)",
+      "text": "Drop your primary video clip locally in your browser; optionally add a second video clip for a true 2-clip FFmpeg xfade=smoothleft push."
+    },
+    {
+      "name": "Pick One of the 4 Calibrated Studio Presets",
+      "text": "Select Snappy Momentum Push (0.4s), Studio Broadcast Push (0.9s), Cinematic Wide Dolly Push (1.8s), or Vertical Reels Story Push (0.5s)."
+    },
+    {
+      "name": "Verify Offset, Resolution & Live Status",
+      "text": "Review the live telemetry bar confirming clip mode, transition duration pace, output resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Process the FFmpeg xfade=smoothleft filtergraph locally in WebAssembly and save your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Push Transition on a single video clip?",
+      "answer": "Yes. With a single clip loaded, ClipSafe animates a smooth directional push-in intro from your chosen canvas color while preserving your original audio track."
+    },
+    {
+      "question": "What if my two clips have mismatched aspect ratios or frame rates?",
+      "answer": "ClipSafe automatically scales, letterbox-pads, and normalizes both clips to your selected output resolution (720p, 1080p, or 9:16 Vertical) at 30 fps before applying xfade=smoothleft."
+    },
+    {
+      "question": "Which Push preset works best for YouTube Shorts and Reels?",
+      "answer": "Vertical Reels Story Push (0.5s) exports native 720×1280 9:16 video with a snappy push pace tuned for vertical social feeds."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to create a Push transition?",
+      "answer": "No. Every Push transition is rendered 100% locally in your browser via FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/push-transition",
+    "/app/wipe-left-transition",
+    "/app/slide-left-transition",
+    "/editor"
+  ]
+}

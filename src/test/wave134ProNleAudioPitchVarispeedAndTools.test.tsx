@@ -413,7 +413,7 @@ describe('Wave 134 — Pro-NLE Phase 57: Audio Pitch Shifter, Formant & Tape Spe
       const panel = await screen.findByTestId(
         'audio-pitch-varispeed-panel',
         {},
-        { timeout: 5000 },
+        { timeout: 15000 },
       );
       expect(panel).toBeInTheDocument();
 

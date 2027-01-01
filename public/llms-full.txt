@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 828 static SEO/AEO routes (203 tools across 15 categories + 616 local workflow guides)
+Prerendered Coverage: 832 static SEO/AEO routes (203 tools across 15 categories + 620 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2598,6 +2598,22 @@ Open ClipSafe's Slide Up Transition tool (/app/slide-up-transition), drop one vi
 ### Add Slide Down Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-slide-down-transition-xfade-presets-offline-browser
 Open ClipSafe's Slide Down Transition tool (/app/slide-down-transition), load one video clip (for an animated slide-down reveal) or two clips (for a true 2-clip FFmpeg xfade=slidedown transition), and click one of 4 studio presets: Snappy Drop-In Cut (0.4s), Editorial Shade Pull (0.9s), Cinematic Curtain Drop (1.8s), or Vertical Shorts Pull Down (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Split-Field Diopter Dual-Plane Focus Effect Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-split-field-diopter-dual-focus-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Split-Field Diopter & Tilt-Plane Bokeh panel inside Video Scopes, and select DePalma Split-Diopter Thriller (+2.5D, 48% split, 12% seam feather) or Dual-Subject Interview Diopter (+1.6D, 52% split). Dial in split position, seam feathering, near diopter power, and far focus retention with deterministic local rendering and zero uploads.
+
+### Add Tilt-Plane Focus Blur & Anamorphic Edge Bokeh Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-tilt-plane-focus-anamorphic-bokeh-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Split-Field Diopter & Tilt-Plane Bokeh panel inside Video Scopes, and pick Tilt-Plane Miniature Shift (Scheimpflug falloff) or Anamorphic 2x Edge Bokeh (2.00x oval squeeze, 58% cat's-eye vignette, 52% highlight bloom). Fine-tune falloff gradient, anamorphic squeeze ratio, cat's-eye intensity, and highlight bloom 100% offline in your browser.
+
+### Add Push Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-push-transition-xfade-presets-offline-browser
+Open ClipSafe's Push Transition tool (/app/push-transition), load one clip (for an animated push-in reveal) or two clips (for a true 2-clip FFmpeg xfade=smoothleft transition), and choose from 4 studio presets: Snappy Momentum Push (0.4s), Studio Broadcast Push (0.9s), Cinematic Wide Dolly Push (1.8s), or Vertical Reels Story Push (0.5s). Render locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Wipe Left Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-wipe-left-transition-xfade-presets-offline-browser
+Open ClipSafe's Wipe Left Transition tool (/app/wipe-left-transition), drop one video clip (for a single-clip wipe-left intro) or two clips (for a true 2-clip FFmpeg xfade=wipeleft transition), and pick from 4 studio presets: Snappy Newsroom Wipe (0.4s), Editorial Chapter Wipe (0.9s), Cinematic Classic Wipe (1.8s), or Vertical Shorts Wipe Left (0.5s). Export locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
