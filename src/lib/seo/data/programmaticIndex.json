@@ -5542,5 +5542,49 @@
     "subtitle": "Remove harsh lighting flicker and timelapse brightness jumps in /app/flicker-remove with 4 deeply frozen studio presets and live telemetry—100% offline.",
     "sourceFormat": "Indoor LED Slow-Motion Clips, 50/60 Hz Fluorescent Interviews, Sunrise/Sunset Timelapses, or Drone Footage (MP4, MOV, WebM)",
     "targetFormat": "Smooth Deflickered Even-Dimension Video With Consistent Frame Luminance (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-temporal-frame-trail-shutter-angle-ghosting-offline-browser",
+    "routeType": "guides",
+    "slug": "video-temporal-frame-trail-shutter-angle-ghosting-offline-browser",
+    "title": "Video Temporal Frame-Trail & 360° Shutter-Angle Ghosting Offline | ClipSafe",
+    "description": "Create Wong Kar-wai 360° step-printing motion ghosting, exponential frame trails, and damped optical feedback echoes locally in your browser with deterministic FFmpeg export—zero uploads.",
+    "h1": "Video Temporal Frame-Trail & 360° Shutter-Angle Ghosting Offline",
+    "subtitle": "Add cinema step-print shutter ghosting and multi-frame temporal decay trails inside ClipSafe's Studio Editor (/editor) with live shutter-angle telemetry—100% offline.",
+    "sourceFormat": "24fps/30fps Narrative Scenes, Music Video Performance Clips, Handheld Night Footage, or Dance Reels (MP4, MOV, WebM)",
+    "targetFormat": "Stylized Step-Printed Video With Smooth Exponential Frame Ghosting & Virtual Shutter-Angle Persistence (100% Offline)"
+  },
+  {
+    "path": "/guides/video-neon-light-trails-rgb-time-echo-offline-browser",
+    "routeType": "guides",
+    "slug": "video-neon-light-trails-rgb-time-echo-offline-browser",
+    "title": "Add Neon Light Trails & RGB Prism Time Echo to Video Offline | ClipSafe",
+    "description": "Create luminance-gated neon headlight light trails and staggered chromatic RGB time-echo prism streaks locally in your browser with zero uploads or watermarks.",
+    "h1": "Add Neon Light Trails & RGB Prism Time Echo to Video Offline",
+    "subtitle": "Turn night traffic, sparklers, and concert lights into glowing streaks or psychedelic RGB prism echoes inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Night Traffic Clips, Concert Lighting, Sparkler Motion, Cyberpunk Cityscapes, or Music Videos (MP4, MOV, WebM)",
+    "targetFormat": "Glowing Light-Trail & Chromatic RGB Time-Echo Video Exported Locally via FFmpeg.wasm (100% Offline)"
+  },
+  {
+    "path": "/guides/video-hot-dead-pixel-sensor-speckle-fix-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hot-dead-pixel-sensor-speckle-fix-offline-browser",
+    "title": "Fix Stuck Hot Pixels & Dead Sensor Speckles in Video Offline | ClipSafe",
+    "description": "Remove stuck white, red, or blue camera sensor hot pixels and salt-and-pepper low-light speckles using FFmpeg median + hqdn3d spatial polish locally in your browser—zero uploads.",
+    "h1": "Fix Stuck Hot Pixels & Dead Sensor Speckles in Video Offline",
+    "subtitle": "Clean stuck CMOS hot pixels and night-shoot speckles in /app/dead-pixel-fix with 4 deeply frozen studio presets and live median/denoise telemetry—100% offline.",
+    "sourceFormat": "High-ISO Night Footage, DSLR/Mirrorless Long-Exposure Clips, Drone Low-Light Shots, or Action-Cam Videos (MP4, MOV, WebM)",
+    "targetFormat": "Clean, Hot-Pixel-Free Even-Dimension Video With Optional Spatial Denoise Polish (100% Offline, Zero Uploads)"
+  },
+  {
+    "path": "/guides/video-region-privacy-blur-face-license-plate-mosaic-offline-browser",
+    "routeType": "guides",
+    "slug": "video-region-privacy-blur-face-license-plate-mosaic-offline-browser",
+    "title": "Blur Faces, License Plates & Sensitive Regions in Video Offline | ClipSafe",
+    "description": "Redact faces, vehicle license plates, corner watermarks, or screen-recording footers with smooth Gaussian blur or mosaic pixelation locally in your browser—100% private, zero uploads.",
+    "h1": "Blur Faces, License Plates & Sensitive Regions in Video Offline",
+    "subtitle": "Censor sensitive video regions in /app/object-blur with X/Y/Width/Height box controls, Gaussian blur or mosaic pixelate, and 4 frozen studio presets—100% offline.",
+    "sourceFormat": "Dashcam Footage, Street Interviews, Screen Recordings, Corporate Demos, or Personal Clips (MP4, MOV, WebM)",
+    "targetFormat": "Privacy-Redacted Video With Smooth Gaussian Blur or Mosaic Pixelation Over Sensitive Regions (100% Offline)"
   }
 ]

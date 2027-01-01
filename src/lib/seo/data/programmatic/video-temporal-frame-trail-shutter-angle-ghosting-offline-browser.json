@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-temporal-frame-trail-shutter-angle-ghosting-offline-browser",
+  "routeType": "guides",
+  "slug": "video-temporal-frame-trail-shutter-angle-ghosting-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Temporal Trail Engine",
+  "secondaryCtaPath": "/app/slow-motion",
+  "secondaryCtaLabel": "Launch Slow Motion Tool",
+  "title": "Video Temporal Frame-Trail & 360° Shutter-Angle Ghosting Offline | ClipSafe",
+  "description": "Create Wong Kar-wai 360° step-printing motion ghosting, exponential frame trails, and damped optical feedback echoes locally in your browser with deterministic FFmpeg export—zero uploads.",
+  "h1": "Video Temporal Frame-Trail & 360° Shutter-Angle Ghosting Offline",
+  "subtitle": "Add cinema step-print shutter ghosting and multi-frame temporal decay trails inside ClipSafe's Studio Editor (/editor) with live shutter-angle telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Temporal Trail & Echo panel inside Broadcast Video Scopes, and select the 360° Step-Print or Dream Feedback studio preset—or dial Trail Frames (1–12), Decay (0–95%), and Mix (0–100%) manually. ClipSafe processes RGBA frames non-destructively with verbatim alpha preservation and exports deterministic FFmpeg tmix/lagfun filtergraphs 100% locally in your browser with zero uploads.",
+  "sourceFormat": "24fps/30fps Narrative Scenes, Music Video Performance Clips, Handheld Night Footage, or Dance Reels (MP4, MOV, WebM)",
+  "targetFormat": "Stylized Step-Printed Video With Smooth Exponential Frame Ghosting & Virtual Shutter-Angle Persistence (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Exponential Multi-Frame Decay & Virtual Shutter Telemetry vs. Static Frame Blending",
+      "from": "Basic NLE frame-blending plugins smear frames uniformly without decay curve control or shutter-angle feedback",
+      "to": "Deterministic exponential persistence across 1–12 trailing frames with live inter-frame motion delta %, trail coverage %, persistence half-life, and equivalent virtual shutter angle telemetry"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & 4 Temporal Modes vs. Complex Node Graphs",
+      "from": "Building manual echo buffers and feedback loops from scratch in heavy desktop compositors",
+      "to": "Instant one-click 360° Step-Print, Neon Light Trails, RGB Time Echo, and Dream Feedback presets plus exact bit-identical Bypass comparison"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud AI Motion Effect Generators",
+      "from": "Uploading unreleased music video or short-film dailies to cloud servers with queues and watermarks",
+      "to": "Zero-upload client-side execution with deterministic FFmpeg.wasm tmix and lagfun export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Pair 360° Step-Print (6-frame trail, 74% decay) with slower subject pans or handheld night motion so moving silhouettes separate cleanly from static backgrounds.",
+    "Keep Mix between 70% and 88% when you want sharp leading edges on faces while trailing limbs and streetlights streak behind.",
+    "Use the Bypass button to verify exact bit-identical dry frames before rendering, ensuring highlights and skin tones remain clean.",
+    "Combining step-printing with half-speed playback? Slow down your clip first in ClipSafe's Slow Motion tool (/app/slow-motion) or directly on the Studio Editor timeline (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Launch /editor and import your video locally. All decoding, scope analysis, and frame-trail processing run strictly inside your browser."
+    },
+    {
+      "name": "Open Temporal Trail & Echo in Video Scopes",
+      "text": "Expand the Temporal Trail & Echo panel inside the Broadcast Video Scopes drawer to access presets, temporal modes, and sliders."
+    },
+    {
+      "name": "Pick 360° Step-Print or Fine-Tune Trail Parameters",
+      "text": "Select 360° Step-Print or Dream Feedback, then adjust Trail Frames (1–12), Decay (0–95%), and Mix (0–100%) while reviewing the virtual shutter-angle summary."
+    },
+    {
+      "name": "Export Clean FFmpeg Video Privately",
+      "text": "Export your sequence locally via FFmpeg.wasm using ClipSafe's deterministic tmix/lagfun filtergraph—zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is 360° shutter-angle step-print ghosting in cinema?",
+      "answer": "Step-printing duplicates or blends consecutive frames with slow shutter persistence—made famous by Wong Kar-wai films—creating poetic motion trails behind moving subjects while keeping static scenery anchored."
+    },
+    {
+      "question": "Does the Temporal Trail & Echo engine preserve alpha transparency?",
+      "answer": "Yes. ClipSafe's RGBA temporal engine preserves the alpha channel verbatim and guarantees an exact bit-identical copy of the source frame whenever Bypass or 0% Mix is active."
+    },
+    {
+      "question": "How does ClipSafe export temporal frame trails to MP4 or WebM?",
+      "answer": "ClipSafe compiles your exact mode, trail frame horizon, decay, and mix parameters into a deterministic FFmpeg filtergraph using tmix, lagfun, and tblend filters locally via FFmpeg.wasm."
+    },
+    {
+      "question": "Are my video files uploaded to apply temporal ghosting?",
+      "answer": "Never. Everything executes 100% locally in your browser with zero server uploads, no accounts, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/slow-motion",
+    "/app/timelapse",
+    "/app/video-stabilize"
+  ]
+}

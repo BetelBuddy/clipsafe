@@ -120,6 +120,30 @@ const FLICKER_WINDOW_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, 
   ['wide', 'Timelapse Smooth'],
 ]);
 
+const DEAD_PIXEL_RADIUS_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['1', 'Pinpoint Hot Pixel'],
+  ['2', 'Medium Speckle'],
+  ['3', 'Heavy Sensor Cluster'],
+]);
+
+const DEAD_PIXEL_DENOISE_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['none', 'median only (no spatial denoise)'],
+  ['light', 'Light Spatial Polish'],
+  ['medium', 'Balanced Sensor Polish'],
+  ['heavy', 'Aggressive Night Polish'],
+]);
+
+const OBJECT_BLUR_STYLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['blur', 'Smooth Gaussian Blur'],
+  ['pixelate', 'Mosaic Pixelate'],
+]);
+
+const OBJECT_BLUR_INTENSITY_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Soft Conceal'],
+  ['standard', 'Privacy Safe'],
+  ['heavy', 'Maximum Redaction'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -457,17 +481,38 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Light Hot Pixel (1px, 0)', values: { radius: 1, denoise: 0 } },
-      { label: 'Standard Sensor Fix (1px, 3)', values: { radius: 1, denoise: 3 } },
-      { label: 'Heavy Speckle (2px, 5)', values: { radius: 2, denoise: 5 } },
-      { label: 'Aggressive Night Sensor (3px, 8)', values: { radius: 3, denoise: 8 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Light Hot Pixel (1px, 0)',
+        description: 'Pure 1px median replacement for isolated stuck sensor pixels without softening fine detail',
+        values: { radius: 1, denoise: 0 },
+      },
+      {
+        label: 'Standard Sensor Fix (1px, 3)',
+        description: '1px median hot-pixel removal paired with balanced 3/10 hqdn3d spatial polish',
+        values: { radius: 1, denoise: 3 },
+      },
+      {
+        label: 'Heavy Speckle (2px, 5)',
+        description: '2px median kernel with 5/10 spatial denoising for multi-pixel salt-and-pepper speckles',
+        values: { radius: 2, denoise: 5 },
+      },
+      {
+        label: 'Aggressive Night Sensor (3px, 8)',
+        description: '3px median cluster suppression and 8/10 hqdn3d cleanup for high-ISO low-light footage',
+        values: { radius: 3, denoise: 8 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
       const denoise = Math.round(clampNum(p.denoise, 3, 0, 10, 0));
-      const polish = denoise > 0 ? `hqdn3d polish ${denoise}/10` : 'median only (no spatial denoise)';
-      return `Hot / Dead Pixel Fix: ${radius}px median radius · ${polish}`;
+      const radiusLabel = DEAD_PIXEL_RADIUS_TIER_LABELS.get(String(radius)) ?? 'Pinpoint Hot Pixel';
+      const denoiseKey =
+        denoise === 0 ? 'none' : denoise <= 3 ? 'light' : denoise <= 6 ? 'medium' : 'heavy';
+      const denoiseTier = DEAD_PIXEL_DENOISE_TIER_LABELS.get(denoiseKey) ?? 'Balanced Sensor Polish';
+      const polish =
+        denoise > 0 ? `hqdn3d polish ${denoise}/10 (${denoiseTier})` : denoiseTier;
+      return `Hot / Dead Pixel Fix: ${radius}px median radius (${radiusLabel}) · ${polish}`;
     },
     buildArgs: (p, ext) => {
       const radius = Math.round(clampNum(p.radius, 1, 1, 3, 0));
@@ -787,25 +832,39 @@ export const STABILIZE_AI_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Center Face Blur', values: { style: 'blur', xPct: 35, yPct: 20, wPct: 30, hPct: 35, blur: 18 } },
-      { label: 'License Plate Mosaic', values: { style: 'pixelate', xPct: 30, yPct: 65, wPct: 40, hPct: 20, blur: 14 } },
-      { label: 'Top-Right Logo Blur', values: { style: 'blur', xPct: 75, yPct: 5, wPct: 20, hPct: 15, blur: 16 } },
-      { label: 'Lower-Third Privacy Bar', values: { style: 'pixelate', xPct: 5, yPct: 75, wPct: 80, hPct: 20, blur: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Center Face Blur',
+        description: 'Smooth 18px Gaussian blur centered on talking-head or subject face region',
+        values: { style: 'blur', xPct: 35, yPct: 20, wPct: 30, hPct: 35, blur: 18 },
+      },
+      {
+        label: 'License Plate Mosaic',
+        description: '14px mosaic pixelation positioned over lower-center vehicle license plate zones',
+        values: { style: 'pixelate', xPct: 30, yPct: 65, wPct: 40, hPct: 20, blur: 14 },
+      },
+      {
+        label: 'Top-Right Logo Blur',
+        description: 'Clean 16px Gaussian blur targeting broadcast bugs and corner watermarks',
+        values: { style: 'blur', xPct: 75, yPct: 5, wPct: 20, hPct: 15, blur: 16 },
+      },
+      {
+        label: 'Lower-Third Privacy Bar',
+        description: 'Wide 20px mosaic strip redacting sensitive names, tickers, or screen-recording footers',
+        values: { style: 'pixelate', xPct: 5, yPct: 75, wPct: 80, hPct: 20, blur: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');
-      const styleLabels = new Map<string, string>([
-        ['blur', 'Smooth Gaussian Blur'],
-        ['pixelate', 'Mosaic Pixelate'],
-      ]);
-      const styleLabel = styleLabels.get(style) ?? 'Smooth Gaussian Blur';
+      const styleLabel = OBJECT_BLUR_STYLE_LABELS.get(style) ?? 'Smooth Gaussian Blur';
       const xPct = Math.round(clampNum(p.xPct, 35, 0, 90, 0));
       const yPct = Math.round(clampNum(p.yPct, 25, 0, 90, 0));
       const wPct = Math.round(clampNum(p.wPct, 30, 10, 80, 0));
       const hPct = Math.round(clampNum(p.hPct, 30, 10, 80, 0));
       const blur = Math.round(clampNum(p.blur, 16, 4, 35, 0));
-      return `Region Privacy Blur · ${styleLabel} · Box ${xPct}%, ${yPct}% (${wPct}%×${hPct}%) · ${blur}px intensity`;
+      const intensityKey = blur <= 10 ? 'subtle' : blur <= 20 ? 'standard' : 'heavy';
+      const intensityTier = OBJECT_BLUR_INTENSITY_TIER_LABELS.get(intensityKey) ?? 'Privacy Safe';
+      return `Region Privacy Blur · ${styleLabel} · Box ${xPct}%, ${yPct}% (${wPct}%×${hPct}%) · ${blur}px intensity (${intensityTier})`;
     },
     buildArgs: (p, ext, ctx) => {
       const style = sanitizeOption(p.style, ['blur', 'pixelate'] as const, 'blur');

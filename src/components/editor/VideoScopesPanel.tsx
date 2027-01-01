@@ -350,6 +350,17 @@ import {
   type VideoCubeLutTransformConfig,
   type VideoCubeLutTransformPresetId,
 } from '@/lib/videoCubeLutTransformEngine';
+import {
+  VIDEO_TEMPORAL_TRAIL_ECHO_PRESETS,
+  createBypassVideoTemporalTrailEchoConfig,
+  getVideoTemporalTrailEchoModeLabel,
+  getVideoTemporalTrailEchoPresetById,
+  normalizeVideoTemporalTrailEchoConfig,
+  summarizeVideoTemporalTrailEchoConfig,
+  type VideoTemporalTrailEchoConfig,
+  type VideoTemporalTrailEchoMode,
+  type VideoTemporalTrailEchoPresetId,
+} from '@/lib/videoTemporalTrailEchoEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -482,6 +493,11 @@ export interface VideoScopesPanelProps {
   onVideoSplitToneBleachChange?: (config: VideoSplitToneBleachConfig, summary: string) => void;
   /** Optional callback fired when Video 3D LUT Cube & Tetrahedral Color-Space Transform settings change. */
   onVideoCubeLutTransformChange?: (config: VideoCubeLutTransformConfig, summary: string) => void;
+  /** Optional callback fired when Video Temporal Frame-Trail, Optical Echo & Shutter-Angle Ghosting settings change. */
+  onVideoTemporalTrailEchoChange?: (
+    config: VideoTemporalTrailEchoConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -610,6 +626,7 @@ export function VideoScopesPanel({
   onVideoGraduatedNdChange,
   onVideoSplitToneBleachChange,
   onVideoCubeLutTransformChange,
+  onVideoTemporalTrailEchoChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -803,6 +820,11 @@ export function VideoScopesPanel({
     useState<VideoCubeLutTransformPresetId | null>(null);
   const [videoCubeLutTransformConfig, setVideoCubeLutTransformConfig] =
     useState<VideoCubeLutTransformConfig>(() => createBypassVideoCubeLutTransformConfig());
+  const [videoTemporalTrailEchoExpanded, setVideoTemporalTrailEchoExpanded] = useState(true);
+  const [activeVideoTemporalTrailEchoPresetId, setActiveVideoTemporalTrailEchoPresetId] =
+    useState<VideoTemporalTrailEchoPresetId | null>(null);
+  const [videoTemporalTrailEchoConfig, setVideoTemporalTrailEchoConfig] =
+    useState<VideoTemporalTrailEchoConfig>(() => createBypassVideoTemporalTrailEchoConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -978,6 +1000,10 @@ export function VideoScopesPanel({
   const videoCubeLutTransformSummary = useMemo(
     () => summarizeVideoCubeLutTransformConfig(videoCubeLutTransformConfig),
     [videoCubeLutTransformConfig],
+  );
+  const videoTemporalTrailEchoSummary = useMemo(
+    () => summarizeVideoTemporalTrailEchoConfig(videoTemporalTrailEchoConfig),
+    [videoTemporalTrailEchoConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1734,6 +1760,29 @@ export function VideoScopesPanel({
 
   const handleResetVideoCubeLutTransform = () => {
     commitVideoCubeLutTransformConfig(createBypassVideoCubeLutTransformConfig(), null);
+  };
+
+  const commitVideoTemporalTrailEchoConfig = (
+    nextConfig: Partial<VideoTemporalTrailEchoConfig>,
+    presetId: VideoTemporalTrailEchoPresetId | null,
+  ) => {
+    const normalized = normalizeVideoTemporalTrailEchoConfig(nextConfig);
+    setVideoTemporalTrailEchoConfig(normalized);
+    setActiveVideoTemporalTrailEchoPresetId(presetId);
+    onVideoTemporalTrailEchoChange?.(
+      normalized,
+      summarizeVideoTemporalTrailEchoConfig(normalized),
+    );
+  };
+
+  const handleSelectVideoTemporalTrailEchoPreset = (presetId: VideoTemporalTrailEchoPresetId) => {
+    const preset = getVideoTemporalTrailEchoPresetById(presetId);
+    if (!preset) return;
+    commitVideoTemporalTrailEchoConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoTemporalTrailEcho = () => {
+    commitVideoTemporalTrailEchoConfig(createBypassVideoTemporalTrailEchoConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -9485,6 +9534,286 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoCubeLutTransformSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-temporal-trail-echo-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-temporal-trail-echo-toggle"
+              aria-expanded={videoTemporalTrailEchoExpanded}
+              onClick={() => setVideoTemporalTrailEchoExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoTemporalTrailEchoExpanded ? '▾' : '▸'} Temporal Trail &amp; Echo
+            </Button>
+            <Badge
+              variant={
+                videoTemporalTrailEchoConfig.enabled && videoTemporalTrailEchoConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoTemporalTrailEchoConfig.enabled && videoTemporalTrailEchoConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-temporal-trail-echo-reset"
+            onClick={handleResetVideoTemporalTrailEcho}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoTemporalTrailEchoExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Temporal Trail and Echo presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_TEMPORAL_TRAIL_ECHO_PRESETS.map((preset) => {
+                const active = activeVideoTemporalTrailEchoPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-temporal-trail-echo-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoTemporalTrailEchoPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Temporal Trail mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'shutter-ghosting',
+                  'light-trail-max',
+                  'chromatic-rgb-lag',
+                  'feedback-echo-decay',
+                ] as ReadonlyArray<VideoTemporalTrailEchoMode>
+              ).map((modeId) => {
+                const active = videoTemporalTrailEchoConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-temporal-trail-echo-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoTemporalTrailEchoConfig(
+                        {
+                          ...videoTemporalTrailEchoConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoTemporalTrailEchoModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Trail Frames
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoTemporalTrailEchoConfig.trailFrames}f
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Temporal Trail Frames (1 to 12)"
+                  data-testid="video-temporal-trail-echo-frames-slider"
+                  min={1}
+                  max={12}
+                  step={1}
+                  value={[videoTemporalTrailEchoConfig.trailFrames]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTemporalTrailEchoConfig(
+                      {
+                        ...videoTemporalTrailEchoConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoTemporalTrailEchoConfig.mix),
+                        trailFrames: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Decay (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTemporalTrailEchoConfig.decay)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Temporal Trail Decay (%)"
+                  data-testid="video-temporal-trail-echo-decay-slider"
+                  min={0}
+                  max={95}
+                  step={1}
+                  value={[videoTemporalTrailEchoConfig.decay]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTemporalTrailEchoConfig(
+                      {
+                        ...videoTemporalTrailEchoConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoTemporalTrailEchoConfig.mix),
+                        decay: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Luma Threshold (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTemporalTrailEchoConfig.lumaThreshold)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Light Trail Luma Threshold (%)"
+                  data-testid="video-temporal-trail-echo-luma-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTemporalTrailEchoConfig.lumaThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTemporalTrailEchoConfig(
+                      {
+                        ...videoTemporalTrailEchoConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoTemporalTrailEchoConfig.mix),
+                        lumaThreshold: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Chroma Spread (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTemporalTrailEchoConfig.chromaSpread)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Chromatic RGB Lag Spread (%)"
+                  data-testid="video-temporal-trail-echo-chroma-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTemporalTrailEchoConfig.chromaSpread]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTemporalTrailEchoConfig(
+                      {
+                        ...videoTemporalTrailEchoConfig,
+                        enabled: true,
+                        mix: Math.max(75, videoTemporalTrailEchoConfig.mix),
+                        chromaSpread: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoTemporalTrailEchoConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Temporal Trail Echo Mix (%)"
+                  data-testid="video-temporal-trail-echo-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoTemporalTrailEchoConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoTemporalTrailEchoConfig(
+                      {
+                        ...videoTemporalTrailEchoConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-temporal-trail-echo-status"
+              className="text-3xs font-mono"
+            >
+              {videoTemporalTrailEchoSummary}
             </Text>
           </VStack>
         )}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 716 static SEO/AEO routes (203 tools across 15 categories + 504 local workflow guides)
+Prerendered Coverage: 720 static SEO/AEO routes (203 tools across 15 categories + 508 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2150,6 +2150,22 @@ Open ClipSafe's Horizon Leveler tool (/app/horizon-level), drop your tilted vide
 ### Video Deflicker for LED, Fluorescent & Timelapse Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-deflicker-led-fluorescent-timelapse-offline-browser
 Open ClipSafe's Flicker Remover tool (/app/flicker-remove), drop your flickering video locally, choose LED / Indoor (5f Mean), Fluorescent 60Hz (7f Smooth), Timelapse Smooth (15f Smooth), or Heavy Spike Guard (11f Median), and adjust Temporal Averaging Window (2–30 frames) and Averaging Mode. ClipSafe runs FFmpeg's temporal deflicker filter locally via FFmpeg.wasm—100% offline with zero uploads.
+
+### Video Temporal Frame-Trail & 360° Shutter-Angle Ghosting Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-temporal-frame-trail-shutter-angle-ghosting-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Temporal Trail & Echo panel inside Broadcast Video Scopes, and select the 360° Step-Print or Dream Feedback studio preset—or dial Trail Frames (1–12), Decay (0–95%), and Mix (0–100%) manually. ClipSafe processes RGBA frames non-destructively with verbatim alpha preservation and exports deterministic FFmpeg tmix/lagfun filtergraphs 100% locally in your browser with zero uploads.
+
+### Add Neon Light Trails & RGB Prism Time Echo to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-neon-light-trails-rgb-time-echo-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Temporal Trail & Echo in Video Scopes, and choose Neon Light Trails (luminance-gated Light Trail Max mode) or RGB Time Echo (staggered Chromatic RGB Lag mode). Adjust Luma Threshold (0–100%) to isolate bright neon lights from dark shadows, or dial Chroma Spread (0–100%) to separate red, green, and blue temporal decay—100% offline in your browser.
+
+### Fix Stuck Hot Pixels & Dead Sensor Speckles in Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-hot-dead-pixel-sensor-speckle-fix-offline-browser
+Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video locally, and pick one of 4 deeply frozen studio presets—Light Hot Pixel (1px, 0), Standard Sensor Fix (1px, 3), Heavy Speckle (2px, 5), or Aggressive Night Sensor (3px, 8)—or adjust the Median Filter Radius (1–3 px) and hqdn3d Spatial Polish (0–10) sliders. ClipSafe repairs stuck pixels and exports clean H.264/MP4 video locally via FFmpeg.wasm with zero uploads.
+
+### Blur Faces, License Plates & Sensitive Regions in Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-region-privacy-blur-face-license-plate-mosaic-offline-browser
+Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, and select one of 4 deeply frozen studio presets—Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar—or dial exact Region X, Y, Width, Height (%), Censor Style (Smooth Gaussian Blur or Mosaic Pixelate), and Blur Intensity (4–35 px). Export redacted video locally via FFmpeg.wasm with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

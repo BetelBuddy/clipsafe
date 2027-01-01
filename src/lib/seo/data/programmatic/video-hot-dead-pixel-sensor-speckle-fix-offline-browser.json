@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-hot-dead-pixel-sensor-speckle-fix-offline-browser",
+  "routeType": "guides",
+  "slug": "video-hot-dead-pixel-sensor-speckle-fix-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/dead-pixel-fix",
+  "ctaLabel": "Launch Hot / Dead Pixel Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Fix Stuck Hot Pixels & Dead Sensor Speckles in Video Offline | ClipSafe",
+  "description": "Remove stuck white, red, or blue camera sensor hot pixels and salt-and-pepper low-light speckles using FFmpeg median + hqdn3d spatial polish locally in your browser—zero uploads.",
+  "h1": "Fix Stuck Hot Pixels & Dead Sensor Speckles in Video Offline",
+  "subtitle": "Clean stuck CMOS hot pixels and night-shoot speckles in /app/dead-pixel-fix with 4 deeply frozen studio presets and live median/denoise telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Hot / Dead Pixel Fix tool (/app/dead-pixel-fix), drop your video locally, and pick one of 4 deeply frozen studio presets—Light Hot Pixel (1px, 0), Standard Sensor Fix (1px, 3), Heavy Speckle (2px, 5), or Aggressive Night Sensor (3px, 8)—or adjust the Median Filter Radius (1–3 px) and hqdn3d Spatial Polish (0–10) sliders. ClipSafe repairs stuck pixels and exports clean H.264/MP4 video locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "High-ISO Night Footage, DSLR/Mirrorless Long-Exposure Clips, Drone Low-Light Shots, or Action-Cam Videos (MP4, MOV, WebM)",
+  "targetFormat": "Clean, Hot-Pixel-Free Even-Dimension Video With Optional Spatial Denoise Polish (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Median Kernel + Optional hqdn3d Polish vs. Blur-Heavy Denoisers",
+      "from": "Generic Gaussian denoisers smear edges and still leave bright stuck sensor pixels visible as hazy dots",
+      "to": "A dedicated 1–3 px median filter replaces isolated stuck pixels with neighboring true colors while optional hqdn3d smooths surrounding high-ISO chroma noise"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & Live Telemetry vs. CLI Filter Trial-and-Error",
+      "from": "Guessing FFmpeg median radius and hqdn3d parameters in a terminal without status feedback",
+      "to": "Four deeply frozen sensor-cleanup presets and live tier telemetry let you pick pinpoint 1px removal or aggressive 3px night-sensor cleanup in one click"
+    },
+    {
+      "aspect": "100% Local Browser FFmpeg.wasm vs. Cloud Video Repair Sites",
+      "from": "Uploading multi-gigabyte camera originals to third-party web services with file-size limits",
+      "to": "Private, watermark-free FFmpeg.wasm repair running entirely on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Start with Light Hot Pixel (1px, 0) for isolated single-pixel red/white sensor dots on sharp daylight or studio footage so fine textures stay untouched.",
+    "Use Standard Sensor Fix (1px, 3) when stuck pixels appear alongside mild indoor ISO grain.",
+    "Reserve 2px or 3px median radii (Heavy Speckle or Aggressive Night Sensor) for clustered sensor blemishes or heavy low-light salt-and-pepper noise, as larger radii gently soften micro-detail.",
+    "Need to combine hot-pixel cleanup with color grading, deflickering, or multi-track cutting? Continue directly in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Hot / Dead Pixel Fix & Drop Your Clip",
+      "text": "Visit /app/dead-pixel-fix and select your video file locally. Your footage stays 100% on your device."
+    },
+    {
+      "name": "Select a Frozen Sensor-Repair Preset",
+      "text": "Click Light Hot Pixel (1px, 0), Standard Sensor Fix (1px, 3), Heavy Speckle (2px, 5), or Aggressive Night Sensor (3px, 8)."
+    },
+    {
+      "name": "Fine-Tune Median Radius & Spatial Polish",
+      "text": "Adjust Median Filter Radius (1–3 px) and Spatial Polish hqdn3d (0–10) while reviewing the live status readout."
+    },
+    {
+      "name": "Process & Download Clean Video Privately",
+      "text": "Pick your quality CRF and output format, click Process, and download your repaired video via local FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does a median filter remove hot pixels better than blur?",
+      "answer": "A median filter replaces each pixel with the median value of its local neighborhood, completely eliminating single-pixel white, red, or black spikes without smearing sharp object edges."
+    },
+    {
+      "question": "When should I set Spatial Polish (hqdn3d) to 0?",
+      "answer": "Set Spatial Polish to 0 (or pick Light Hot Pixel) when your clip is already clean and sharp except for a few isolated stuck sensor pixels, so no extra smoothing is applied."
+    },
+    {
+      "question": "Does fixing dead pixels preserve my video resolution and audio?",
+      "answer": "Yes. ClipSafe maintains even pixel dimensions for universal H.264/MP4 playback and preserves your original audio stream."
+    },
+    {
+      "question": "Are my camera originals uploaded to fix stuck pixels?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser so your footage never leaves your computer."
+    }
+  ],
+  "relatedPaths": [
+    "/app/dead-pixel-fix",
+    "/editor",
+    "/app/flicker-remove",
+    "/app/video-stabilize"
+  ]
+}
