@@ -371,6 +371,18 @@ import {
   type AudioMultibandTubeExciterMode,
   type AudioMultibandTubeExciterPresetId,
 } from '@/lib/audioMultibandTubeExciterEngine';
+import {
+  AUDIO_DIALOGUE_DEBOXER_CLARITY_MODES,
+  AUDIO_DIALOGUE_DEBOXER_CLARITY_PRESETS,
+  createBypassAudioDialogueDeboxerClarityConfig,
+  getAudioDialogueDeboxerClarityModeLabel,
+  getAudioDialogueDeboxerClarityPresetById,
+  sanitizeAudioDialogueDeboxerClarityConfig,
+  summarizeAudioDialogueDeboxerClarityConfig,
+  type AudioDialogueDeboxerClarityConfig,
+  type AudioDialogueDeboxerClarityMode,
+  type AudioDialogueDeboxerClarityPresetId,
+} from '@/lib/audioDialogueDeboxerClarityEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -509,6 +521,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioMultibandTubeExciterConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Dialogue De-Boxer, Dynamic Nasal Notch & Vocal Clarity Restorer config updates. */
+  onAudioDialogueDeboxerClarityChange?: (
+    config: Readonly<AudioDialogueDeboxerClarityConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -546,6 +563,7 @@ export function AudioMixerPanel({
   onAudioParallelBusGlueChange,
   onAudioSubOctaveShimmerChange,
   onAudioMultibandTubeExciterChange,
+  onAudioDialogueDeboxerClarityChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2358,6 +2376,80 @@ export function AudioMixerPanel({
 
   const handleResetAudioMultibandTubeExciterConfig = () => {
     commitAudioMultibandTubeExciterConfig(createBypassAudioMultibandTubeExciterConfig(), null);
+  };
+
+  const [audioDialogueDeboxerClarityExpanded, setAudioDialogueDeboxerClarityExpanded] =
+    useState<boolean>(true);
+  const [audioDialogueDeboxerClarityPresetId, setAudioDialogueDeboxerClarityPresetId] =
+    useState<AudioDialogueDeboxerClarityPresetId | null>(null);
+  const [audioDialogueDeboxerClarityConfig, setAudioDialogueDeboxerClarityConfig] = useState<
+    Readonly<AudioDialogueDeboxerClarityConfig>
+  >(() => createBypassAudioDialogueDeboxerClarityConfig());
+
+  const audioDialogueDeboxerClaritySummary = useMemo(
+    () => summarizeAudioDialogueDeboxerClarityConfig(audioDialogueDeboxerClarityConfig),
+    [audioDialogueDeboxerClarityConfig],
+  );
+
+  const commitAudioDialogueDeboxerClarityConfig = (
+    nextConfig: Partial<AudioDialogueDeboxerClarityConfig>,
+    nextPresetId: AudioDialogueDeboxerClarityPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioDialogueDeboxerClarityConfig(nextConfig);
+    setAudioDialogueDeboxerClarityPresetId(nextPresetId);
+    setAudioDialogueDeboxerClarityConfig(sanitized);
+    onAudioDialogueDeboxerClarityChange?.(
+      sanitized,
+      summarizeAudioDialogueDeboxerClarityConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioDialogueDeboxerClarityPreset = (
+    presetId: AudioDialogueDeboxerClarityPresetId,
+  ) => {
+    const preset = getAudioDialogueDeboxerClarityPresetById(presetId);
+    if (!preset) return;
+    commitAudioDialogueDeboxerClarityConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioDialogueDeboxerClarityMode = (
+    mode: AudioDialogueDeboxerClarityMode,
+  ) => {
+    const nextMix =
+      audioDialogueDeboxerClarityConfig.mix <= 0 ? 80 : audioDialogueDeboxerClarityConfig.mix;
+    commitAudioDialogueDeboxerClarityConfig(
+      {
+        ...audioDialogueDeboxerClarityConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioDialogueDeboxerClarityConfig = (
+    patch: Partial<AudioDialogueDeboxerClarityConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioDialogueDeboxerClarityConfig.mix <= 0
+          ? 80
+          : audioDialogueDeboxerClarityConfig.mix;
+    commitAudioDialogueDeboxerClarityConfig(
+      {
+        ...audioDialogueDeboxerClarityConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDialogueDeboxerClarityConfig = () => {
+    commitAudioDialogueDeboxerClarityConfig(createBypassAudioDialogueDeboxerClarityConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -9537,6 +9629,287 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioMultibandTubeExciterSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 105: Audio Broadcast Dialogue De-Boxer, Dynamic Nasal Notch & Vocal Clarity Restorer (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-dialogue-deboxer-clarity-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-dialogue-deboxer-clarity-toggle"
+              aria-expanded={audioDialogueDeboxerClarityExpanded}
+              onClick={() => setAudioDialogueDeboxerClarityExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioDialogueDeboxerClarityExpanded ? '▾' : '▸'} Dialogue De-Boxer & Vocal Clarity
+            </Button>
+            <Badge
+              variant={
+                audioDialogueDeboxerClarityConfig.enabled &&
+                audioDialogueDeboxerClarityConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioDialogueDeboxerClarityConfig.enabled &&
+                audioDialogueDeboxerClarityConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-dialogue-deboxer-clarity-reset"
+            onClick={handleResetAudioDialogueDeboxerClarityConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDialogueDeboxerClarityExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Dialogue De-Boxer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DIALOGUE_DEBOXER_CLARITY_PRESETS.map((preset) => {
+                const active = audioDialogueDeboxerClarityPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-dialogue-deboxer-clarity-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioDialogueDeboxerClarityPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Dialogue De-Boxer modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DIALOGUE_DEBOXER_CLARITY_MODES.map((mode) => {
+                const active =
+                  audioDialogueDeboxerClarityConfig.enabled &&
+                  audioDialogueDeboxerClarityConfig.mix > 0 &&
+                  audioDialogueDeboxerClarityConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-dialogue-deboxer-clarity-mode-${mode}`}
+                    onClick={() => handleSelectAudioDialogueDeboxerClarityMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioDialogueDeboxerClarityModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High-Pass Rumble (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueDeboxerClarityConfig.highPassHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue De-Boxer High-Pass (Hz)"
+                  data-testid="audio-dialogue-deboxer-clarity-hpf-slider"
+                  min={40}
+                  max={160}
+                  step={5}
+                  value={[audioDialogueDeboxerClarityConfig.highPassHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ highPassHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Box Resonance Freq (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueDeboxerClarityConfig.boxFreqHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Box Resonance Freq (Hz)"
+                  data-testid="audio-dialogue-deboxer-clarity-box-freq-slider"
+                  min={150}
+                  max={500}
+                  step={10}
+                  value={[audioDialogueDeboxerClarityConfig.boxFreqHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ boxFreqHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Box Cut (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDialogueDeboxerClarityConfig.boxCutDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Box Cut (dB)"
+                  data-testid="audio-dialogue-deboxer-clarity-box-cut-slider"
+                  min={-15}
+                  max={0}
+                  step={0.5}
+                  value={[audioDialogueDeboxerClarityConfig.boxCutDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ boxCutDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Nasal Notch Freq (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueDeboxerClarityConfig.nasalFreqHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Nasal Notch Freq (Hz)"
+                  data-testid="audio-dialogue-deboxer-clarity-nasal-freq-slider"
+                  min={700}
+                  max={2200}
+                  step={25}
+                  value={[audioDialogueDeboxerClarityConfig.nasalFreqHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ nasalFreqHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Nasal Cut (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDialogueDeboxerClarityConfig.nasalCutDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Nasal Cut (dB)"
+                  data-testid="audio-dialogue-deboxer-clarity-nasal-cut-slider"
+                  min={-12}
+                  max={0}
+                  step={0.5}
+                  value={[audioDialogueDeboxerClarityConfig.nasalCutDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ nasalCutDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Clarity Boost (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioDialogueDeboxerClarityConfig.clarityBoostDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Clarity Boost (dB)"
+                  data-testid="audio-dialogue-deboxer-clarity-boost-slider"
+                  min={0}
+                  max={9}
+                  step={0.5}
+                  value={[audioDialogueDeboxerClarityConfig.clarityBoostDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ clarityBoostDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDialogueDeboxerClarityConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue De-Boxer Mix (%)"
+                  data-testid="audio-dialogue-deboxer-clarity-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDialogueDeboxerClarityConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDialogueDeboxerClarityConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-dialogue-deboxer-clarity-status"
+              className="text-3xs font-mono"
+            >
+              {audioDialogueDeboxerClaritySummary}
             </Text>
           </VStack>
         )}

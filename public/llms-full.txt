@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 752 static SEO/AEO routes (203 tools across 15 categories + 540 local workflow guides)
+Prerendered Coverage: 756 static SEO/AEO routes (203 tools across 15 categories + 544 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2294,6 +2294,22 @@ Open ClipSafe's Cartoon / Cel Shade tool (/app/cartoon), drop your local video, 
 ### Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser
 Open ClipSafe's Retro Dither tool (/app/dither), load your local video, and select one of 4 studio presets: Subtle Print Grain (8 levels, 1× scale), Classic 16-Bit Dither (4 levels, 2× scale), Chunky 8-Bit Arcade (3 levels, 4× scale), or 1-Bit Newspaper Lo-Fi (2 levels, 3× scale, CRF 18). Customize Palette Depth (2–12), Dither Pattern Noise (4–45), and Retro Pixelation (1×–8×) with 100% offline FFmpeg.wasm export.
+
+### Audio Dialogue De-Boxer & 250 Hz Room Mud Removal Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Dialogue De-Boxer & Vocal Clarity panel inside the Audio Mixer, and select Podcast De-Box Clean, Lavalier Mic Rescue, Nasal Vocal Tamer, or Broadcast Dialogue Polish—or dial High-Pass (40–160 Hz), Box Resonance Freq (150–500 Hz), Box Cut (-15..0 dB), Nasal Notch, Clarity Boost, and Mix manually. ClipSafe executes pure planar Float32 stereo biquad DSP locally in your browser with zero server uploads.
+
+### Lavalier Mic Rescue, Dynamic Nasal Notch & Vocal Clarity Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Dialogue De-Boxer & Vocal Clarity panel in the Audio Mixer, and click Lavalier Mic Rescue or Nasal Vocal Tamer—or dial Nasal Notch Freq (700–2,200 Hz), Nasal Cut (-12..0 dB), Box Cut, High-Pass, Clarity Boost (0–9 dB), and Mix manually. ClipSafe restores muffled lapel recordings locally in your browser with zero uploads and exact bit-identical Bypass.
+
+### Video Oil Paint & Impasto Brushstroke Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-oil-paint-impasto-brushstroke-presets-offline-browser
+Open ClipSafe's Oil Paint tool (/app/oil-paint), drop your MP4, MOV, or WebM video, and pick one of 4 studio presets—Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold—or customize Brush Smoothness (1–12), Pigment Richness (0.8–2.2×), and Brushstroke Detail (0.5–3.0). ClipSafe renders painterly oil brushwork locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Video Pencil Sketch, Graphite & Charcoal Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-pencil-sketch-graphite-charcoal-presets-offline-browser
+Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), load your video locally, and choose Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—or tune Line Detail (0.02–0.25) and Pencil Darkness (0.8–2.2×). ClipSafe converts frames into crisp inverted edge-detected monochrome pencil drawings locally via FFmpeg.wasm with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

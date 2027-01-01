@@ -145,6 +145,19 @@ const DITHER_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['subtle', 'Fine Ordered Dither'],
 ]);
 
+const OIL_PAINT_STYLE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['impasto', 'Heavy Impasto'],
+  ['impressionist', 'Impressionist'],
+  ['wash', 'Subtle Wash'],
+  ['classic', 'Classic Oil'],
+]);
+
+const PENCIL_SKETCH_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['charcoal', 'Bold Charcoal'],
+  ['light', 'Light Graphite'],
+  ['balanced', 'Balanced Sketch'],
+]);
+
 const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['forward', 'Darken Edges'],
   ['backward', 'Brighten Edges'],
@@ -1637,17 +1650,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Canvas Wash', values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 } },
-      { label: 'Classic Oil Portrait', values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 } },
-      { label: 'Impressionist Brush', values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 } },
-      { label: 'Heavy Impasto Bold', values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Canvas Wash',
+        description:
+          'Delicate radius-2 painterly wash with gentle 1.15× pigment richness and soft 1.1 brushstroke edges.',
+        values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 },
+      },
+      {
+        label: 'Classic Oil Portrait',
+        description:
+          'Balanced gallery-style radius-4 oil smoothing with warm 1.35× pigment saturation and crisp 1.5 canvas detail.',
+        values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 },
+      },
+      {
+        label: 'Impressionist Brush',
+        description:
+          'Expressive radius-7 impressionist strokes with vivid 1.65× color richness and bold 2.0 edge definition.',
+        values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 },
+      },
+      {
+        label: 'Heavy Impasto Bold',
+        description:
+          'Thick radius-10 palette-knife impasto smoothing with dramatic 1.90× pigment saturation and sculpted 2.6 texture.',
+        values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
       const edge = clampNum(p.edgeBoost, 1.5, 0.5, 3, 1);
-      const style = r >= 9 ? 'Heavy Impasto' : r >= 6 ? 'Impressionist' : r <= 2 ? 'Subtle Wash' : 'Classic Oil';
+      const styleKey = r >= 9 ? 'impasto' : r >= 6 ? 'impressionist' : r <= 2 ? 'wash' : 'classic';
+      const style = OIL_PAINT_STYLE_LABELS.get(styleKey) ?? 'Classic Oil';
       return `Oil Paint · ${style} (Radius ${r}) · Pigment ${sat.toFixed(2)}× · Brush Detail ${edge.toFixed(1)}`;
     },
     buildArgs: (p, ext) => {
@@ -1670,16 +1704,37 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fine Graphite', values: { detail: 0.04, darkness: 1.2 } },
-      { label: 'Classic Sketch', values: { detail: 0.08, darkness: 1.3 } },
-      { label: 'Bold Charcoal', values: { detail: 0.12, darkness: 1.9 } },
-      { label: 'Light Architectural', values: { detail: 0.05, darkness: 0.9 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Fine Graphite',
+        description:
+          'High-precision 0.04 edge sensitivity with crisp 1.20× graphite shading for fine-line illustration detail.',
+        values: { detail: 0.04, darkness: 1.2 },
+      },
+      {
+        label: 'Classic Sketch',
+        description:
+          'Balanced 0.08 hand-drawn contour detection with natural 1.30× pencil shading on clean white paper.',
+        values: { detail: 0.08, darkness: 1.3 },
+      },
+      {
+        label: 'Bold Charcoal',
+        description:
+          'Dramatic 0.12 contour simplification with deep 1.90× charcoal contrast for expressive graphic-novel frames.',
+        values: { detail: 0.12, darkness: 1.9 },
+      },
+      {
+        label: 'Light Architectural',
+        description:
+          'Delicate 0.05 technical drafting lines with airy 0.90× light graphite contrast for clean architectural studies.',
+        values: { detail: 0.05, darkness: 0.9 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
       const darkness = clampNum(p.darkness, 1.3, 0.8, 2.2, 2);
-      const tier = darkness >= 1.7 ? 'Bold Charcoal' : darkness <= 1.05 ? 'Light Graphite' : 'Balanced Sketch';
+      const tierKey = darkness >= 1.7 ? 'charcoal' : darkness <= 1.05 ? 'light' : 'balanced';
+      const tier = PENCIL_SKETCH_TIER_LABELS.get(tierKey) ?? 'Balanced Sketch';
       return `Pencil Sketch · ${low.toFixed(2)} line detail · ${darkness.toFixed(2)}× darkness (${tier})`;
     },
     buildArgs: (p, ext) => {

@@ -5938,5 +5938,49 @@
     "subtitle": "Apply 4 studio Retro Dither presets (Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, 1-Bit Newspaper Lo-Fi) with live CRF telemetry—100% offline.",
     "sourceFormat": "Gaming Clips, Synthwave Visuals, Lo-Fi Music Videos, or Zine Reels (MP4, MOV, WebM, MKV)",
     "targetFormat": "Ordered-Dithered 16-Bit, 8-Bit Arcade, or 1-Bit Lo-Fi Pixel-Art Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser",
+    "title": "Audio Dialogue De-Boxer & 250 Hz Room Mud Removal Offline | ClipSafe",
+    "description": "Remove boxy 150–500 Hz untreated room mud, sub-bass handling rumble, and low-mid boom from podcast and interview dialogue locally in your browser with zero uploads.",
+    "h1": "Audio Dialogue De-Boxer & 250 Hz Room Mud Removal Offline",
+    "subtitle": "Carve resonant room boxiness with RBJ biquad high-pass, dynamic 250 Hz de-boxing, and clip-safe limiting inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Untreated-Room Podcasts, Zoom Interviews, Voiceovers, or Dialogue Stems (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean, De-Boxed Broadcast Dialogue With Tight Low-End and Natural Vocal Presence (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser",
+    "title": "Lavalier Mic Rescue, Dynamic Nasal Notch & Vocal Clarity Offline | ClipSafe",
+    "description": "Rescue muffled chest-mounted lavalier mics, tame 1 kHz nasal honk, and restore broadcast speech intelligibility locally in your browser with zero server uploads.",
+    "h1": "Lavalier Mic Rescue, Dynamic Nasal Notch & Vocal Clarity Offline",
+    "subtitle": "Notch 700–2,200 Hz nasal honk and sculpt 0–9 dB vocal presence inside ClipSafe's Studio Editor (/editor) with clip-safe soft-knee limiting—100% offline.",
+    "sourceFormat": "Chest-Mounted Lavalier Mics, Wireless Lapel Clips, Documentary Interviews, or Talking Heads (MP4, MOV, WAV)",
+    "targetFormat": "Articulate, Broadcast-Ready Speech With Tamed Nasal Honk and Crisp Consonant Clarity (100% Offline)"
+  },
+  {
+    "path": "/guides/video-oil-paint-impasto-brushstroke-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-oil-paint-impasto-brushstroke-presets-offline-browser",
+    "title": "Video Oil Paint & Impasto Brushstroke Presets Offline | ClipSafe",
+    "description": "Transform video into painterly oil canvas, impressionist brushwork, or bold palette-knife impasto using 4 studio presets locally in your browser—zero uploads.",
+    "h1": "Video Oil Paint & Impasto Brushstroke Presets Offline",
+    "subtitle": "Apply 4 studio Oil Paint presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, Heavy Impasto Bold) with live brushstroke telemetry—100% offline.",
+    "sourceFormat": "Travel Reels, Music Videos, Portraits, Landscapes, or Short Films (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Painterly Oil-Canvas, Impressionist, or Heavy-Impasto Stylized Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-pencil-sketch-graphite-charcoal-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-pencil-sketch-graphite-charcoal-presets-offline-browser",
+    "title": "Video Pencil Sketch, Graphite & Charcoal Presets Offline | ClipSafe",
+    "description": "Convert video into hand-drawn fine graphite, classic paper sketch, bold charcoal, or light architectural drafting lines using 4 studio presets locally in your browser.",
+    "h1": "Video Pencil Sketch, Graphite & Charcoal Presets Offline",
+    "subtitle": "Apply 4 studio Pencil Sketch presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) with live darkness telemetry—100% offline.",
+    "sourceFormat": "Music Videos, Storyboards, Architectural Walkthroughs, or Social Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Hand-Drawn Graphite, Classic Sketch, or Bold Charcoal Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]

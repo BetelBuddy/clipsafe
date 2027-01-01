@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Vocal Clarity Restorer",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Launch Audio De-Esser Tool",
+  "title": "Lavalier Mic Rescue, Dynamic Nasal Notch & Vocal Clarity Offline | ClipSafe",
+  "description": "Rescue muffled chest-mounted lavalier mics, tame 1 kHz nasal honk, and restore broadcast speech intelligibility locally in your browser with zero server uploads.",
+  "h1": "Lavalier Mic Rescue, Dynamic Nasal Notch & Vocal Clarity Offline",
+  "subtitle": "Notch 700–2,200 Hz nasal honk and sculpt 0–9 dB vocal presence inside ClipSafe's Studio Editor (/editor) with clip-safe soft-knee limiting—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Dialogue De-Boxer & Vocal Clarity panel in the Audio Mixer, and click Lavalier Mic Rescue or Nasal Vocal Tamer—or dial Nasal Notch Freq (700–2,200 Hz), Nasal Cut (-12..0 dB), Box Cut, High-Pass, Clarity Boost (0–9 dB), and Mix manually. ClipSafe restores muffled lapel recordings locally in your browser with zero uploads and exact bit-identical Bypass.",
+  "sourceFormat": "Chest-Mounted Lavalier Mics, Wireless Lapel Clips, Documentary Interviews, or Talking Heads (MP4, MOV, WAV)",
+  "targetFormat": "Articulate, Broadcast-Ready Speech With Tamed Nasal Honk and Crisp Consonant Clarity (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dedicated Lavalier Chest Rescue Mode vs. Generic EQ",
+      "from": "Generic treble boosts amplify clothing rustle and harsh sibilance while leaving chest resonance and 1 kHz honk intact",
+      "to": "Lavalier Chest Rescue pairs a 100 Hz HPF, dynamic 290 Hz chest carve, focused 1.25 kHz nasal notch, and smooth 3.4 kHz presence shelf"
+    },
+    {
+      "aspect": "Narrow-Q Nasal Notch (700–2,200 Hz) vs. Wide Midrange Scoop",
+      "from": "Wide midrange scoops make voices sound hollow and distant on mobile speakers and earbuds",
+      "to": "Targeted RBJ peaking notch (Q 2.0–2.8) surgically removes nasal honk and telephone resonance without hollowing speech body"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Cloud Audio Suites",
+      "from": "Uploading sensitive documentary or corporate lapel audio to external servers with upload caps and account walls",
+      "to": "100% local planar Float32 DSP and deterministic FFmpeg.wasm export directly on your machine with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Lapel mics clipped near the sternum often exhibit both 250–320 Hz chest boom and muted 3–5 kHz consonants—start with Lavalier Mic Rescue.",
+    "Sweep Nasal Notch Freq between 950 Hz and 1,350 Hz to pinpoint telephone-like nasal honk before dialing Nasal Cut between -3 dB and -7.5 dB.",
+    "If boosting Clarity Boost above +5 dB exposes sharp 'S' sounds, pair your edit with ClipSafe's standalone Audio De-Esser (/app/de-esser).",
+    "Use the Bypass button to level-check before and after so speech intelligibility improves without introducing listening fatigue."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Lavalier or Interview Video in Studio Editor",
+      "text": "Open /editor and load your video or audio clip locally. No files ever leave your device."
+    },
+    {
+      "name": "Open Dialogue De-Boxer & Vocal Clarity in Audio Mixer",
+      "text": "Scroll to the collapsible Dialogue De-Boxer & Vocal Clarity panel inside the Audio Mixer to access modes, presets, and sliders."
+    },
+    {
+      "name": "Apply Lavalier Mic Rescue or Nasal Vocal Tamer",
+      "text": "Click Lavalier Mic Rescue for chest-mounted lapel clips or Nasal Vocal Tamer for honky voices, then fine-tune Nasal Freq, Nasal Cut, and Clarity Boost."
+    },
+    {
+      "name": "Export Clip-Safe Broadcast Audio Locally",
+      "text": "Export directly in-browser via FFmpeg.wasm with deterministic <= 0.99 soft-knee limiting, zero uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do lavalier microphones sound muffled and chesty?",
+      "answer": "Chest-mounted lapel mics sit off-axis from the mouth and close to the ribcage, emphasizing 250–320 Hz chest resonance while rolling off 3–5 kHz speech consonants."
+    },
+    {
+      "question": "What frequency range fixes nasal honk in dialogue?",
+      "answer": "Nasal honk typically sits between 800 Hz and 1,400 Hz. ClipSafe's Nasal Honk 1 kHz mode applies a focused Q=2.8 RBJ peaking notch between 700 Hz and 2,200 Hz."
+    },
+    {
+      "question": "Will boosting Clarity Boost cause digital clipping?",
+      "answer": "No. ClipSafe applies a deterministic Float32 soft-knee ceiling strictly <= 0.99 during processing and includes alimiter=limit=0.99:level=false on FFmpeg export."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my interview audio?",
+      "answer": "No. Everything runs 100% offline in your browser with zero uploads, zero sign-ups, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/noise-gate",
+    "/guides/audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser"
+  ]
+}
