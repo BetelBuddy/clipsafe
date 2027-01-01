@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 796 static SEO/AEO routes (203 tools across 15 categories + 584 local workflow guides)
+Prerendered Coverage: 800 static SEO/AEO routes (203 tools across 15 categories + 588 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2470,6 +2470,22 @@ Open ClipSafe's Karaoke Word-by-Word Captions tool (/app/karaoke-captions), drop
 ### Style Video Subtitles With TikTok, YouTube & News Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-auto-caption-style-presets-tiktok-youtube-offline-browser
 Open ClipSafe's Auto Caption Style Presets tool (/app/auto-caption-style), drop your video and optional .SRT/.VTT subtitle file (or generate timed captions on-device with Whisper), and choose TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, or Minimal Cinema. ClipSafe compiles styled ASS subtitles and burns them offline in your browser.
+
+### Add Black Pro-Mist Optical Diffusion Glow to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-optical-diffusion-glow-black-pro-mist-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Optical Diffusion Glow & Black Pro-Mist inside Video Scopes, and select the Black Pro-Mist 1/4 preset or dial Diffusion Strength (0–100%), Highlight Threshold (40–98%), Bloom Radius (1–24px), Contrast Preserve, and Shadow Lift. ClipSafe runs an O(W·H) separable optical bloom engine with real-time RGBA preview and deterministic FFmpeg filtergraph export—100% offline.
+
+### Add 35mm Cinema Halation Red Fringe & Highlight Bloom Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cinema-halation-highlight-bloom-softener-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Optical Diffusion Glow & Black Pro-Mist in Video Scopes, and choose the Cinema Halation Glow or Ethereal Bloom Haze preset. ClipSafe extracts specular highlights above your threshold, scatters the red channel wider than green and blue in Halation Fringe mode, and blends the warm crimson-amber halo back with contrast preservation—100% locally in your browser.
+
+### Add Highlight Pill Box Captions to Video With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-box-highlight-pill-presets-offline-browser
+Open ClipSafe's standalone Caption Box tool (/app/caption-box), load your video locally, type your caption text, and pick one of 4 studio presets: Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, or Top Info Banner. Fine-tune Font Size (18–120px), Box Opacity (20–100%), Box Padding (4–40px), and Anchor Position, then burn captions locally with FFmpeg.wasm.
+
+### Position Video Captions With Safe-Margin Anchor Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-position-safe-margin-presets-offline-browser
+Open ClipSafe's standalone Caption Position tool (/app/caption-position), load your clip locally, and choose from 4 studio presets: Bottom Safe Title, Top-Left Watermark, Center Hook Title, or Lower-Right Credit. Adjust Anchor Position (7 grid anchors), Edge Margin (10–200px), Font Size (18–120px), and Outline Width (0–10px), then render locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

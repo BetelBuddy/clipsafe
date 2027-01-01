@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-cinema-halation-highlight-bloom-softener-offline-browser",
+  "routeType": "guides",
+  "slug": "video-cinema-halation-highlight-bloom-softener-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/cinematic-orange-teal",
+  "secondaryCtaLabel": "Try Standalone Cinema Color Tool",
+  "title": "Add 35mm Cinema Halation Red Fringe & Highlight Bloom Offline | ClipSafe",
+  "description": "Create authentic 35mm film anti-halation red-orange fringes around bright lights and dreamy highlight bloom—100% privately in your browser with zero uploads.",
+  "h1": "Add 35mm Cinema Halation Red Fringe & Highlight Bloom Offline",
+  "subtitle": "Reproduce physical red-layer light scatter around neon signs, car headlights, and backlit silhouettes using ClipSafe's Optical Diffusion Glow engine—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Optical Diffusion Glow & Black Pro-Mist in Video Scopes, and choose the Cinema Halation Glow or Ethereal Bloom Haze preset. ClipSafe extracts specular highlights above your threshold, scatters the red channel wider than green and blue in Halation Fringe mode, and blends the warm crimson-amber halo back with contrast preservation—100% locally in your browser.",
+  "sourceFormat": "Night Scenes, Neon Streetscapes, Music Videos, or Backlit Cinema Footage (MP4, MOV, WebM)",
+  "targetFormat": "35mm Film Halation & Dreamy Highlight Bloom Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Wavelength-Aware Red-Channel Scatter vs. Generic Tint Glow",
+      "from": "Tinting an entire highlight blur orange, which muddies cool blue/cyan highlights uniformly",
+      "to": "Dedicated wider red-channel scatter radius with attenuated blue scatter in Halation Fringe mode for authentic 35mm anti-halation rings"
+    },
+    {
+      "aspect": "Deterministic FFmpeg Filtergraph Export vs. Preview-Only Effects",
+      "from": "Browser canvas glows that disappear or shift color dramatically when rendered to MP4",
+      "to": "Matching deterministic FFmpeg split/lutrgb/gblur/blend/eq filtergraph generated from your exact panel parameters"
+    },
+    {
+      "aspect": "Zero-Upload Private Grading vs. Subscription Film Emulators",
+      "from": "Installing heavy GPU plugins or uploading raw reels to cloud grading tools",
+      "to": "Pure TypeScript in-browser RGBA halation preview and local FFmpeg.wasm export with zero accounts or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Halation Warmth between 70% and 90% in Halation Fringe mode; pushing warmth to 100% with low Highlight Threshold can tint white text overlays orange.",
+    "Use a wider Bloom Radius (11–18px) for night neon signs and a tighter radius (5–8px) for daytime window light so halos stay optically believable.",
+    "Blend the Mix slider down to 65–85% on commercial footage when you want subtle 35mm film polish without heavy dream haze.",
+    "Always check the Optical Diffusion Glow status readout and Bypass toggle to A/B compare your halation against the clean lens signal."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Night or Backlit Footage",
+      "text": "Drop your MP4, MOV, or WebM clip into the local timeline and open the Video Scopes panel."
+    },
+    {
+      "name": "Activate Cinema Halation Glow or Ethereal Bloom Haze",
+      "text": "Click Cinema Halation Glow for 35mm red-orange anti-halation scatter, or Ethereal Bloom Haze for wide atmospheric highlight bloom."
+    },
+    {
+      "name": "Sculpt Halation Warmth, Bloom Radius & Highlight Threshold",
+      "text": "Refine Highlight Threshold to isolate only bright light sources, then dial Halation Warmth and Bloom Radius to taste."
+    },
+    {
+      "name": "A/B With Bypass & Export Offline",
+      "text": "Toggle Bypass to verify contrast retention and export your halation-graded video locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does real 35mm film produce a red-orange halation glow?",
+      "answer": "Bright light passes through the film emulsion, reflects off the film base, and re-exposes the red-sensitive bottom layer slightly wider than the original highlight—creating a warm crimson-orange fringe."
+    },
+    {
+      "question": "What is the difference between Halation Fringe and Dreamy Bloom modes?",
+      "answer": "Halation Fringe isolates high-energy speculars and scatters the red channel wider for crisp 35mm red-orange rings, while Dreamy Bloom creates a broader, softer full-spectrum atmospheric glow."
+    },
+    {
+      "question": "Does the optical diffusion engine alter my video's alpha channel?",
+      "answer": "No. The RGBA processor preserves the alpha channel verbatim on every pixel and returns an exact bit-identical copy whenever bypassed."
+    },
+    {
+      "question": "Can I combine halation glow with ClipSafe's other color tools?",
+      "answer": "Yes. You can pair Optical Diffusion Glow with ClipSafe's Film Bleach-Bypass, Split-Tone, or Rec.709 scopes inside /editor without leaving your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/cinematic-orange-teal",
+    "/app/split-tone",
+    "/app/vintage"
+  ]
+}

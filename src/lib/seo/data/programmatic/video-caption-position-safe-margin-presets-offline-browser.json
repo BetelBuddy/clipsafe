@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-position-safe-margin-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-position-safe-margin-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-position",
+  "ctaLabel": "Open Caption Position Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Position Video Captions With Safe-Margin Anchor Presets Offline | ClipSafe",
+  "description": "Place styled captions at any anchor point with precise 10–200px edge margins, outline width, and 4 studio presets (Bottom Safe Title, Top-Left Watermark, Center Hook Title, Lower-Right Credit)—100% offline.",
+  "h1": "Position Video Captions With Safe-Margin Anchor Presets Offline",
+  "subtitle": "Keep titles, watermarks, hooks, and credits inside broadcast and social safe zones using ClipSafe's Caption Position tool—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's standalone Caption Position tool (/app/caption-position), load your clip locally, and choose from 4 studio presets: Bottom Safe Title, Top-Left Watermark, Center Hook Title, or Lower-Right Credit. Adjust Anchor Position (7 grid anchors), Edge Margin (10–200px), Font Size (18–120px), and Outline Width (0–10px), then render locally in your browser.",
+  "sourceFormat": "Horizontal 16:9 Videos, Vertical 9:16 Reels/Shorts, Tutorials, or Branded Clips (MP4, MOV, WebM)",
+  "targetFormat": "Video With Safe-Margin Anchored Captions & Credits (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Pixel-Exact Safe Edge Margins vs. Hardcoded Bottom Subtitles",
+      "from": "Fixed subtitle placement that collides with TikTok descriptions, YouTube scrubber bars, or TV overscan edges",
+      "to": "7 anchor positions with a 10–200px Edge Margin slider so captions sit cleanly inside every platform's safe area"
+    },
+    {
+      "aspect": "4 Calibrated Anchor Presets vs. Repeated Manual Alignment",
+      "from": "Re-entering coordinates, margins, and outline widths every time you switch from a hook title to a corner watermark",
+      "to": "One-click Bottom Safe Title, Top-Left Watermark, Center Hook Title, and Lower-Right Credit presets with live telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Uploading full-length exports to online caption editors just to move text 40 pixels higher",
+      "to": "Instant local FFmpeg.wasm drawtext rendering with zero uploads, zero sign-ups, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For 9:16 vertical videos on Reels and Shorts, avoid placing important text at bottom-center with a small 10–20px margin; increase Edge Margin to 120–180px or use the Center Hook Title preset.",
+    "Always keep at least a 2px Outline Width on white or light-slate text so corner watermarks and credits remain legible across bright cuts.",
+    "Use Lower-Right Credit (60px margin, 36px font) for subtle attribution that never competes with primary dialogue or lower-third graphics.",
+    "Check the live status readout before rendering to confirm your exact anchor, edge margin, font size, outline width, and CRF."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Caption Position (/app/caption-position) & Load Media",
+      "text": "Select your local MP4, MOV, or WebM video—everything stays on your device."
+    },
+    {
+      "name": "Choose an Anchor & Safe-Margin Studio Preset",
+      "text": "Click Bottom Safe Title, Top-Left Watermark, Center Hook Title, or Lower-Right Credit to snap immediately to a proven layout."
+    },
+    {
+      "name": "Fine-Tune Anchor Position, Edge Margin & Outline Width",
+      "text": "Dial Edge Margin (10–200px), Font Size, Text Color, and Outline Width while verifying the live preview overlay and status telemetry."
+    },
+    {
+      "name": "Export Cleanly Offline",
+      "text": "Render your positioned caption locally via FFmpeg.wasm and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many anchor positions does Caption Position support?",
+      "answer": "It supports 7 anchor points—Top-Left, Top-Center, Top-Right, Center, Bottom-Left, Bottom-Center, and Bottom-Right—combined with a 10–200px Edge Margin control."
+    },
+    {
+      "question": "Which preset is best for a discreet corner channel bug?",
+      "answer": "Top-Left Watermark uses a 32px crisp white font with a 30px edge margin and 2px outline for clean, unobtrusive branding."
+    },
+    {
+      "question": "Can I create bold center hooks for YouTube Shorts?",
+      "answer": "Yes. Click Center Hook Title for a 64px golden-yellow (#fde047) centered headline with a 4px outline rendered at CRF 18."
+    },
+    {
+      "question": "Does ClipSafe upload my video when positioning captions?",
+      "answer": "No. Caption Position runs 100% offline inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-position",
+    "/app/caption-box",
+    "/app/caption-shadow",
+    "/editor"
+  ]
+}

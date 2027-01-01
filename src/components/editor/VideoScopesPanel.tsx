@@ -461,6 +461,18 @@ import {
   type VideoCrossProcessSlideMode,
   type VideoCrossProcessSlidePresetId,
 } from '@/lib/videoCrossProcessSlideEngine';
+import {
+  VIDEO_OPTICAL_DIFFUSION_GLOW_MODES,
+  VIDEO_OPTICAL_DIFFUSION_GLOW_PRESETS,
+  createBypassVideoOpticalDiffusionGlowConfig,
+  getVideoOpticalDiffusionGlowModeLabel,
+  getVideoOpticalDiffusionGlowPresetById,
+  sanitizeVideoOpticalDiffusionGlowConfig,
+  summarizeVideoOpticalDiffusionGlowConfig,
+  type VideoOpticalDiffusionGlowConfig,
+  type VideoOpticalDiffusionGlowMode,
+  type VideoOpticalDiffusionGlowPresetId,
+} from '@/lib/videoOpticalDiffusionGlowEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -637,6 +649,11 @@ export interface VideoScopesPanelProps {
     config: VideoCrossProcessSlideConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Diffusion Glow, Black Pro-Mist Halation & Highlight Bloom Softener settings change. */
+  onVideoOpticalDiffusionGlowChange?: (
+    config: VideoOpticalDiffusionGlowConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -775,6 +792,7 @@ export function VideoScopesPanel({
   onVideoInfraredEmulsionGlowChange,
   onVideoAnamorphicDesqueezeMatteChange,
   onVideoCrossProcessSlideChange,
+  onVideoOpticalDiffusionGlowChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1033,6 +1051,13 @@ export function VideoScopesPanel({
     useState<VideoCrossProcessSlidePresetId | null>(null);
   const [videoCrossProcessSlideConfig, setVideoCrossProcessSlideConfig] =
     useState<VideoCrossProcessSlideConfig>(() => createBypassVideoCrossProcessSlideConfig());
+  const [videoOpticalDiffusionGlowExpanded, setVideoOpticalDiffusionGlowExpanded] = useState(true);
+  const [activeVideoOpticalDiffusionGlowPresetId, setActiveVideoOpticalDiffusionGlowPresetId] =
+    useState<VideoOpticalDiffusionGlowPresetId | null>(null);
+  const [videoOpticalDiffusionGlowConfig, setVideoOpticalDiffusionGlowConfig] =
+    useState<VideoOpticalDiffusionGlowConfig>(() =>
+      createBypassVideoOpticalDiffusionGlowConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1248,6 +1273,10 @@ export function VideoScopesPanel({
   const videoCrossProcessSlideSummary = useMemo(
     () => summarizeVideoCrossProcessSlideConfig(videoCrossProcessSlideConfig),
     [videoCrossProcessSlideConfig],
+  );
+  const videoOpticalDiffusionGlowSummary = useMemo(
+    () => summarizeVideoOpticalDiffusionGlowConfig(videoOpticalDiffusionGlowConfig),
+    [videoOpticalDiffusionGlowConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2243,6 +2272,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoCrossProcessSlide = () => {
     commitVideoCrossProcessSlideConfig(createBypassVideoCrossProcessSlideConfig(), null);
+  };
+
+  const commitVideoOpticalDiffusionGlowConfig = (
+    nextConfig: Partial<VideoOpticalDiffusionGlowConfig>,
+    presetId: VideoOpticalDiffusionGlowPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoOpticalDiffusionGlowConfig(nextConfig);
+    setVideoOpticalDiffusionGlowConfig(sanitized);
+    setActiveVideoOpticalDiffusionGlowPresetId(presetId);
+    onVideoOpticalDiffusionGlowChange?.(
+      sanitized,
+      summarizeVideoOpticalDiffusionGlowConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoOpticalDiffusionGlowPreset = (
+    presetId: VideoOpticalDiffusionGlowPresetId,
+  ) => {
+    const preset = getVideoOpticalDiffusionGlowPresetById(presetId);
+    if (!preset) return;
+    commitVideoOpticalDiffusionGlowConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoOpticalDiffusionGlow = () => {
+    commitVideoOpticalDiffusionGlowConfig(createBypassVideoOpticalDiffusionGlowConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -13405,6 +13459,378 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoCrossProcessSlideSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-optical-diffusion-glow-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-optical-diffusion-glow-toggle"
+              aria-expanded={videoOpticalDiffusionGlowExpanded}
+              onClick={() => setVideoOpticalDiffusionGlowExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoOpticalDiffusionGlowExpanded ? '▾' : '▸'} Optical Diffusion Glow &amp; Black
+              Pro-Mist
+            </Button>
+            <Badge
+              variant={
+                videoOpticalDiffusionGlowConfig.enabled &&
+                videoOpticalDiffusionGlowConfig.mix > 0 &&
+                videoOpticalDiffusionGlowConfig.diffusionStrength > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoOpticalDiffusionGlowConfig.enabled &&
+                videoOpticalDiffusionGlowConfig.mix > 0 &&
+                videoOpticalDiffusionGlowConfig.diffusionStrength > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-optical-diffusion-glow-reset"
+            onClick={handleResetVideoOpticalDiffusionGlow}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoOpticalDiffusionGlowExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Optical Diffusion Glow & Black Pro-Mist presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_OPTICAL_DIFFUSION_GLOW_PRESETS.map((preset) => {
+                const isActive = activeVideoOpticalDiffusionGlowPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-optical-diffusion-glow-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoOpticalDiffusionGlowPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Optical Diffusion Glow & Black Pro-Mist modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_OPTICAL_DIFFUSION_GLOW_MODES.map(
+                (diffusionMode: VideoOpticalDiffusionGlowMode) => {
+                  const isActive = videoOpticalDiffusionGlowConfig.mode === diffusionMode;
+                  return (
+                    <Button
+                      key={diffusionMode}
+                      type="button"
+                      size="sm"
+                      variant={isActive ? 'secondary' : 'ghost'}
+                      data-testid={`video-optical-diffusion-glow-mode-${diffusionMode}`}
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        commitVideoOpticalDiffusionGlowConfig(
+                          {
+                            ...videoOpticalDiffusionGlowConfig,
+                            enabled: true,
+                            mode: diffusionMode,
+                            diffusionStrength: Math.max(
+                              45,
+                              videoOpticalDiffusionGlowConfig.diffusionStrength,
+                            ),
+                            mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                          },
+                          null,
+                        )
+                      }
+                      className="h-6 px-2 text-3xs"
+                    >
+                      {getVideoOpticalDiffusionGlowModeLabel(diffusionMode)}
+                    </Button>
+                  );
+                },
+              )}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Diffusion Strength (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.diffusionStrength)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Diffusion Strength (%)"
+                  data-testid="video-optical-diffusion-glow-strength-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.diffusionStrength]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: value > 0,
+                        diffusionStrength: value,
+                        mix: value > 0 ? Math.max(85, videoOpticalDiffusionGlowConfig.mix) : 0,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Threshold (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.highlightThreshold)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Highlight Threshold (%)"
+                  data-testid="video-optical-diffusion-glow-threshold-slider"
+                  min={40}
+                  max={98}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.highlightThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: true,
+                        diffusionStrength: Math.max(
+                          45,
+                          videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        ),
+                        mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                        highlightThreshold: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bloom Radius (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.bloomRadiusPx)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Bloom Radius (px)"
+                  data-testid="video-optical-diffusion-glow-radius-slider"
+                  min={1}
+                  max={24}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.bloomRadiusPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: true,
+                        diffusionStrength: Math.max(
+                          45,
+                          videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        ),
+                        mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                        bloomRadiusPx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Halation Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.halationWarmth)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Halation Warmth (%)"
+                  data-testid="video-optical-diffusion-glow-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.halationWarmth]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: true,
+                        diffusionStrength: Math.max(
+                          45,
+                          videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        ),
+                        mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                        halationWarmth: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Contrast Preserve (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.contrastPreserve)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Contrast Preserve (%)"
+                  data-testid="video-optical-diffusion-glow-contrast-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.contrastPreserve]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: true,
+                        diffusionStrength: Math.max(
+                          45,
+                          videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        ),
+                        mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                        contrastPreserve: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Lift (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.shadowLift)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Shadow Lift (%)"
+                  data-testid="video-optical-diffusion-glow-shadow-slider"
+                  min={0}
+                  max={40}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.shadowLift]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: true,
+                        diffusionStrength: Math.max(
+                          45,
+                          videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        ),
+                        mix: Math.max(85, videoOpticalDiffusionGlowConfig.mix),
+                        shadowLift: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalDiffusionGlowConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Diffusion Glow Mix (%)"
+                  data-testid="video-optical-diffusion-glow-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalDiffusionGlowConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalDiffusionGlowConfig(
+                      {
+                        ...videoOpticalDiffusionGlowConfig,
+                        enabled: value > 0,
+                        diffusionStrength:
+                          value > 0
+                            ? Math.max(45, videoOpticalDiffusionGlowConfig.diffusionStrength)
+                            : videoOpticalDiffusionGlowConfig.diffusionStrength,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-optical-diffusion-glow-status"
+              className="text-3xs font-mono"
+            >
+              {videoOpticalDiffusionGlowSummary}
             </Text>
           </VStack>
         )}

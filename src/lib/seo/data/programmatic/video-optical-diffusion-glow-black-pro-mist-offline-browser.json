@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-optical-diffusion-glow-black-pro-mist-offline-browser",
+  "routeType": "guides",
+  "slug": "video-optical-diffusion-glow-black-pro-mist-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Try Standalone Vintage Film Tool",
+  "title": "Add Black Pro-Mist Optical Diffusion Glow to Video Offline | ClipSafe",
+  "description": "Emulate Black Pro-Mist 1/4 glass diffusion filters with highlight bloom, contrast preservation, gentle shadow lift, and dry/wet mix—100% locally in your browser.",
+  "h1": "Add Black Pro-Mist Optical Diffusion Glow to Video Offline",
+  "subtitle": "Soften harsh digital highlights into smooth, filmic halation halos while keeping deep blacks intact inside ClipSafe's /editor—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Optical Diffusion Glow & Black Pro-Mist inside Video Scopes, and select the Black Pro-Mist 1/4 preset or dial Diffusion Strength (0–100%), Highlight Threshold (40–98%), Bloom Radius (1–24px), Contrast Preserve, and Shadow Lift. ClipSafe runs an O(W·H) separable optical bloom engine with real-time RGBA preview and deterministic FFmpeg filtergraph export—100% offline.",
+  "sourceFormat": "Digital Mirrorless, Cinema Camera, or Smartphone Footage (MP4, MOV, WebM)",
+  "targetFormat": "Optical Black Pro-Mist Diffused Video With Filmic Highlight Bloom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Thresholded Optical Diffusion vs. Full-Frame Gaussian Blur",
+      "from": "Blurring the entire image, which destroys facial detail, eye sharpness, and shadow contrast",
+      "to": "Highlight-thresholded O(W·H) separable bloom extraction with Contrast Preserve so bright practicals glow while shadows stay crisp"
+    },
+    {
+      "aspect": "4 Studio Diffusion Modes vs. Static Filter Overlays",
+      "from": "Stacking fixed glow PNG overlays that ignore actual scene luminance and specular position",
+      "to": "Black Pro-Mist, Dreamy Bloom, Halation Fringe, and Glamour Softener modes driven directly by frame luminance with 0–100% dry/wet Mix"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Color Plugins",
+      "from": "Uploading high-bitrate camera originals to paid cloud suites for lens diffusion emulation",
+      "to": "Instant offline RGBA preview and matching FFmpeg split/gblur/blend/eq export directly in your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Setting Highlight Threshold below 50% on bright daylight footage can wash out midtones; keep Highlight Threshold between 68% and 80% for realistic Black Pro-Mist 1/4 behavior.",
+    "Avoid cranking Shadow Lift above 15% on already low-contrast log footage—lift shadows gently (5–10%) after setting your base exposure.",
+    "Keep Contrast Preserve above 75% for interviews and narrative dialogue so skin texture softens subtly without losing eye acuity.",
+    "Preview your diffused grade alongside ClipSafe's Rec.709 Luma Waveform to verify specular bloom stays smoothly rolled off below clipping."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Import Your Clip",
+      "text": "Load your MP4, MOV, or WebM footage locally into the timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Select the Black Pro-Mist 1/4 Preset",
+      "text": "Expand Optical Diffusion Glow & Black Pro-Mist and click Black Pro-Mist 1/4 for calibrated 1/4-strength cinema lens diffusion."
+    },
+    {
+      "name": "Tune Highlight Threshold, Bloom Radius & Contrast Preserve",
+      "text": "Adjust Highlight Threshold (40–98%), Bloom Radius (1–24px), Halation Warmth, and Shadow Lift while monitoring live scope telemetry."
+    },
+    {
+      "name": "Dial Parallel Mix & Export Locally",
+      "text": "Blend the diffused output with the clean lens signal via the 0–100% Mix slider and export 100% offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does a Black Pro-Mist 1/4 diffusion filter do to digital video?",
+      "answer": "A Black Pro-Mist 1/4 filter blooms bright highlights and softens harsh digital micro-contrast while using black flecks in the glass to prevent blacks from lifting excessively."
+    },
+    {
+      "question": "How does ClipSafe keep diffusion fast on high-resolution frames?",
+      "answer": "ClipSafe's optical diffusion engine uses a two-pass O(W·H) separable sliding-window box blur on extracted highlight channels, giving smooth Gaussian-like bloom falloff in linear time."
+    },
+    {
+      "question": "Can I use optical diffusion for portrait skin softening?",
+      "answer": "Yes. Switch to the Glamour Softener mode or click the Portrait Soft Diffusion preset to smooth specular skin sheen while keeping Contrast Preserve high for sharp eyes."
+    },
+    {
+      "question": "Does ClipSafe upload my video when applying optical diffusion glow?",
+      "answer": "No. All RGBA preview processing and FFmpeg.wasm filtergraph exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/app/vignette",
+    "/app/cinematic-orange-teal"
+  ]
+}

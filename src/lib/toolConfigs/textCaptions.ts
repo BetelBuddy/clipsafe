@@ -205,6 +205,26 @@ const AUTO_CAPTION_STYLE_LABELS: ReadonlyMap<string, string> = new Map([
   ['minimal', 'Minimal Cinema (Soft Ivory)'],
 ]);
 
+const CAPTION_BOX_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const CAPTION_POSITION_ANCHOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -1052,27 +1072,34 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Dark Cinema Pill', values: { size: 44, position: 'bottom-center', color: '#ffffff', boxcolor: '#000000', boxOpacity: 0.75, boxborderw: 14, crf: 20 } },
-      { label: 'Shorts Neon Highlight', values: { size: 56, position: 'center', color: '#000000', boxcolor: '#facc15', boxOpacity: 0.95, boxborderw: 18, crf: 18 } },
-      { label: 'Broadcast Lower Band', values: { size: 38, position: 'bottom-center', color: '#f8fafc', boxcolor: '#0f172a', boxOpacity: 0.85, boxborderw: 12, crf: 18 } },
-      { label: 'Top Info Banner', values: { size: 36, position: 'top-center', color: '#ffffff', boxcolor: '#1d4ed8', boxOpacity: 0.8, boxborderw: 10, crf: 22 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Dark Cinema Pill',
+        description: 'Classic 44px white subtitle over a 75% obsidian pill box with 14px padding for dark-grade clarity.',
+        values: { size: 44, position: 'bottom-center', color: '#ffffff', boxcolor: '#000000', boxOpacity: 0.75, boxborderw: 14, crf: 20 },
+      },
+      {
+        label: 'Shorts Neon Highlight',
+        description: 'High-impact 56px black text inside a 95% neon-yellow center box tailored for Reels and YouTube Shorts.',
+        values: { size: 56, position: 'center', color: '#000000', boxcolor: '#facc15', boxOpacity: 0.95, boxborderw: 18, crf: 18 },
+      },
+      {
+        label: 'Broadcast Lower Band',
+        description: 'Clean 38px crisp-slate headline over an 85% navy news band positioned in the bottom safe area.',
+        values: { size: 38, position: 'bottom-center', color: '#f8fafc', boxcolor: '#0f172a', boxOpacity: 0.85, boxborderw: 12, crf: 18 },
+      },
+      {
+        label: 'Top Info Banner',
+        description: 'Compact 36px white callout over an 80% cobalt-blue top header pill for tutorial chapters and alerts.',
+        values: { size: 36, position: 'top-center', color: '#ffffff', boxcolor: '#1d4ed8', boxOpacity: 0.8, boxborderw: 10, crf: 22 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 44, 18, 120));
       const opacityPct = Math.round(sanitizeNumber(p.boxOpacity, 0.75, 0.2, 1) * 100);
       const pad = Math.round(sanitizeNumber(p.boxborderw, 14, 4, 40));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const posLabel = CAPTION_BOX_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
       return `${posLabel} · ${sz}px · ${opacityPct}% box (${pad}px pad) · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
@@ -1112,27 +1139,34 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Bottom Safe Title', values: { position: 'bottom-center', margin: 48, size: 46, borderW: 2, color: '#ffffff', crf: 20 } },
-      { label: 'Top-Left Watermark', values: { position: 'top-left', margin: 30, size: 32, borderW: 2, color: '#f8fafc', crf: 20 } },
-      { label: 'Center Hook Title', values: { position: 'center', margin: 40, size: 64, borderW: 4, color: '#fde047', crf: 18 } },
-      { label: 'Lower-Right Credit', values: { position: 'bottom-right', margin: 60, size: 36, borderW: 2, color: '#e2e8f0', crf: 22 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Bottom Safe Title',
+        description: 'Standard 46px white subtitle anchored at bottom-center with a 48px broadcast-safe margin and 2px outline.',
+        values: { position: 'bottom-center', margin: 48, size: 46, borderW: 2, color: '#ffffff', crf: 20 },
+      },
+      {
+        label: 'Top-Left Watermark',
+        description: 'Discreet 32px channel bug anchored top-left with a 30px edge margin for clean corner branding.',
+        values: { position: 'top-left', margin: 30, size: 32, borderW: 2, color: '#f8fafc', crf: 20 },
+      },
+      {
+        label: 'Center Hook Title',
+        description: 'Bold 64px golden-yellow center hook with a 4px crisp outline built for high-retention vertical intros.',
+        values: { position: 'center', margin: 40, size: 64, borderW: 4, color: '#fde047', crf: 18 },
+      },
+      {
+        label: 'Lower-Right Credit',
+        description: 'Subtle 36px cool-slate attribution anchored bottom-right with a generous 60px margin for end credits.',
+        values: { position: 'bottom-right', margin: 60, size: 36, borderW: 2, color: '#e2e8f0', crf: 22 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const margin = Math.round(sanitizeNumber(p.margin, 40, 10, 200));
       const sz = Math.round(sanitizeNumber(p.size, 46, 18, 120));
       const bw = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const posLabel = CAPTION_POSITION_ANCHOR_LABELS.get(String(p.position)) ?? 'Bottom-Center';
       return `${posLabel} · ${margin}px margin · ${sz}px · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),

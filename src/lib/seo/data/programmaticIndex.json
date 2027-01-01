@@ -6422,5 +6422,49 @@
     "subtitle": "Turn raw .SRT/.VTT files or on-device Whisper transcripts into polished, platform-ready burned captions with ClipSafe's Auto Caption Style tool (/app/auto-caption-style).",
     "sourceFormat": "Talking-Head Videos, Podcasts, News Clips, or Reels With Optional .SRT/.VTT Subtitles (MP4, MOV, WebM)",
     "targetFormat": "Video With Styled Creator or Broadcast Burned-In Captions (100% Offline)"
+  },
+  {
+    "path": "/guides/video-optical-diffusion-glow-black-pro-mist-offline-browser",
+    "routeType": "guides",
+    "slug": "video-optical-diffusion-glow-black-pro-mist-offline-browser",
+    "title": "Add Black Pro-Mist Optical Diffusion Glow to Video Offline | ClipSafe",
+    "description": "Emulate Black Pro-Mist 1/4 glass diffusion filters with highlight bloom, contrast preservation, gentle shadow lift, and dry/wet mix—100% locally in your browser.",
+    "h1": "Add Black Pro-Mist Optical Diffusion Glow to Video Offline",
+    "subtitle": "Soften harsh digital highlights into smooth, filmic halation halos while keeping deep blacks intact inside ClipSafe's /editor—zero uploads, zero watermarks.",
+    "sourceFormat": "Digital Mirrorless, Cinema Camera, or Smartphone Footage (MP4, MOV, WebM)",
+    "targetFormat": "Optical Black Pro-Mist Diffused Video With Filmic Highlight Bloom (100% Offline)"
+  },
+  {
+    "path": "/guides/video-cinema-halation-highlight-bloom-softener-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cinema-halation-highlight-bloom-softener-offline-browser",
+    "title": "Add 35mm Cinema Halation Red Fringe & Highlight Bloom Offline | ClipSafe",
+    "description": "Create authentic 35mm film anti-halation red-orange fringes around bright lights and dreamy highlight bloom—100% privately in your browser with zero uploads.",
+    "h1": "Add 35mm Cinema Halation Red Fringe & Highlight Bloom Offline",
+    "subtitle": "Reproduce physical red-layer light scatter around neon signs, car headlights, and backlit silhouettes using ClipSafe's Optical Diffusion Glow engine—zero uploads, zero watermarks.",
+    "sourceFormat": "Night Scenes, Neon Streetscapes, Music Videos, or Backlit Cinema Footage (MP4, MOV, WebM)",
+    "targetFormat": "35mm Film Halation & Dreamy Highlight Bloom Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-box-highlight-pill-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-box-highlight-pill-presets-offline-browser",
+    "title": "Add Highlight Pill Box Captions to Video With Studio Presets Offline | ClipSafe",
+    "description": "Burn high-legibility tinted highlight pill box captions onto video with 4 one-click studio presets (Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, Top Info Banner)—100% offline.",
+    "h1": "Add Highlight Pill Box Captions to Video With Studio Presets Offline",
+    "subtitle": "Keep subtitles effortlessly readable over busy footage using customizable box opacity, padding, and 4 studio presets in ClipSafe's Caption Box tool—zero uploads, zero watermarks.",
+    "sourceFormat": "Reels, YouTube Shorts, Tutorials, News Clips, or Interviews (MP4, MOV, WebM)",
+    "targetFormat": "Video With High-Contrast Highlight Pill Box Captions (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-position-safe-margin-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-position-safe-margin-presets-offline-browser",
+    "title": "Position Video Captions With Safe-Margin Anchor Presets Offline | ClipSafe",
+    "description": "Place styled captions at any anchor point with precise 10–200px edge margins, outline width, and 4 studio presets (Bottom Safe Title, Top-Left Watermark, Center Hook Title, Lower-Right Credit)—100% offline.",
+    "h1": "Position Video Captions With Safe-Margin Anchor Presets Offline",
+    "subtitle": "Keep titles, watermarks, hooks, and credits inside broadcast and social safe zones using ClipSafe's Caption Position tool—zero uploads, zero watermarks.",
+    "sourceFormat": "Horizontal 16:9 Videos, Vertical 9:16 Reels/Shorts, Tutorials, or Branded Clips (MP4, MOV, WebM)",
+    "targetFormat": "Video With Safe-Margin Anchored Captions & Credits (100% Offline)"
   }
 ]
