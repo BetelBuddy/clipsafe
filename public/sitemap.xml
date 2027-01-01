@@ -3679,6 +3679,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-analog-console-transformer-bus-tape-glue-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-cross-zoom-transition-xfade-presets-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-spin-360-transition-radial-presets-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://clipsafe-edit.vercel.app/app/trim</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>

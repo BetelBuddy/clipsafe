@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-analog-console-transformer-bus-tape-glue-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-analog-console-transformer-bus-tape-glue-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Analog Console Transformer Warmth & Bus Tape Glue Offline | ClipSafe",
+  "description": "Add deterministic British console bus glue, Class-A iron transformer warmth, 15 IPS tape saturation, and subtle L/R crosstalk to video audio locally in your browser—zero uploads.",
+  "h1": "Analog Console Transformer Warmth & Bus Tape Glue Offline",
+  "subtitle": "Shape cohesive mix-bus punch, DC-blocked even/odd harmonic richness, and soft-knee RMS tape glue inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Analog Console Transformer & Bus Tape Glue panel inside the Audio Mixer, and select a studio preset such as British SSL Bus Glue, Neve Transformer Warmth, Master 15 IPS Tape Glue, or Vocal Air Exciter. Fine-tune Transformer Drive (0–18 dB), Even/Odd Harmonics, Bus Tape Glue Compression, High Air Sheen, Stereo Crosstalk, Output Trim, and Parallel Dry/Wet Mix with soft-knee ceiling protection (<= 0.99) 100% offline.",
+  "sourceFormat": "Dialogue, Podcasts, Music Videos, Documentary Mixes, or Stereo Stems (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Cohesive Analog-Glued Stereo Master With Warm Harmonics & Clip-Safe Ceiling (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "DC-Blocked Even/Odd Transformer Harmonics vs. Harsh Digital Clipping",
+      "from": "Sterile digital audio or brittle hard-clipping waveshapers that introduce DC offset and aliasing",
+      "to": "Asymmetric 2nd-order even warmth and 3rd-order odd tape saturation with a 15 Hz DC blocker and soft-knee 0.99 ceiling"
+    },
+    {
+      "aspect": "Soft-Knee Stereo-Linked Bus Tape Glue vs. Disjointed Stem Mixes",
+      "from": "Voiceovers, music beds, and sound effects sitting in separate acoustic spaces",
+      "to": "RMS-linked analog bus compression and subtle L/R console crosstalk that weld elements into a unified master"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Mastering Subscriptions",
+      "from": "Uploading unreleased mixes or client videos to remote mastering servers with per-track fees",
+      "to": "Zero-upload, deterministic WebAudio & FFmpeg.wasm processing directly on your machine"
+    }
+  ],
+  "pitfalls": [
+    "Dial Output Trim down (-0.5 to -1.5 dB) when pushing Transformer Drive above 6 dB so you judge harmonic density at matched loudness rather than louder volume.",
+    "Keep Stereo Console Crosstalk subtle (4–12%) to add natural analog cohesion without collapsing wide stereo music beds.",
+    "Use Parallel Dry/Wet Mix around 70–85% on dense mixes so sharp drum and speech transients stay intact alongside warm tape glue.",
+    "Verify the live status readout confirms Active mode and expected drive/glue percentages before exporting your final master."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your video or audio tracks into the multi-track timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Choose an Analog Console & Tape Glue Preset",
+      "text": "Click British SSL Bus Glue, Neve Transformer Warmth, Master 15 IPS Tape Glue, or Vocal Air Exciter to load calibrated studio starting points."
+    },
+    {
+      "name": "Sculpt Drive, Even/Odd Harmonics & Bus Glue",
+      "text": "Switch between the 4 console modes and adjust Drive, Even/Odd Harmonics, Bus Glue Compression, Air Sheen, Crosstalk, Trim, and Mix sliders."
+    },
+    {
+      "name": "Preview & Export 100% Offline",
+      "text": "Audition your analog-glued stereo bus with exact bit-identical Bypass A/B switching and render locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Even (2nd-order) and Odd (3rd-order) harmonics?",
+      "answer": "Even 2nd-order harmonics add warm, octave-rich Class-A transformer fullness, while odd 3rd-order harmonics add punchy, symmetrical analog tape density and focus."
+    },
+    {
+      "question": "Does asymmetric harmonic saturation create DC offset in my audio?",
+      "answer": "No. ClipSafe runs a dedicated 15 Hz 1-pole DC blocker immediately after harmonic waveshaping so your exported waveforms remain centered and headroom-safe."
+    },
+    {
+      "question": "Will pushing Transformer Drive and High Air Sheen cause digital clipping?",
+      "answer": "No. A deterministic soft-knee output ceiling strictly limits Float32 peaks to <= 0.99, preventing harsh full-scale digital overs."
+    },
+    {
+      "question": "Are my audio tracks uploaded to any server?",
+      "answer": "Never. All DSP processing and FFmpeg filtergraph exports run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/bass-boost",
+    "/app/stereo-widen"
+  ]
+}

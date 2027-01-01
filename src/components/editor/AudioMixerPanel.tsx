@@ -470,6 +470,18 @@ import {
   type AudioDynamicResonanceProcessingMode,
   type AudioDynamicResonanceStereoLinkMode,
 } from '@/lib/audioDynamicResonanceSuppressorEngine';
+import {
+  AUDIO_ANALOG_CONSOLE_GLUE_MODES,
+  AUDIO_ANALOG_CONSOLE_GLUE_PRESETS,
+  createBypassAudioAnalogConsoleGlueConfig,
+  getAudioAnalogConsoleGlueModeLabel,
+  getAudioAnalogConsoleGluePresetById,
+  sanitizeAudioAnalogConsoleGlueConfig,
+  summarizeAudioAnalogConsoleGlueConfig,
+  type AudioAnalogConsoleGlueConfig,
+  type AudioAnalogConsoleGlueMode,
+  type AudioAnalogConsoleGluePresetId,
+} from '@/lib/audioAnalogConsoleGlueEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -648,6 +660,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDynamicResonanceConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Harmonic Exciter, Analog Console Transformer & Bus Tape Glue config updates. */
+  onAudioAnalogConsoleGlueChange?: (
+    config: Readonly<AudioAnalogConsoleGlueConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -693,6 +710,7 @@ export function AudioMixerPanel({
   onAudioDialogueIntelligibilityChange,
   onAudioPlateSpringReverbChange,
   onAudioDynamicResonanceChange,
+  onAudioAnalogConsoleGlueChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -3122,6 +3140,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioDynamicResonanceConfig = () => {
     commitAudioDynamicResonanceConfig(createBypassAudioDynamicResonanceConfig(), null);
+  };
+
+  const [audioAnalogConsoleGlueExpanded, setAudioAnalogConsoleGlueExpanded] =
+    useState<boolean>(true);
+  const [audioAnalogConsoleGluePresetId, setAudioAnalogConsoleGluePresetId] =
+    useState<AudioAnalogConsoleGluePresetId | null>(null);
+  const [audioAnalogConsoleGlueConfig, setAudioAnalogConsoleGlueConfig] = useState<
+    Readonly<AudioAnalogConsoleGlueConfig>
+  >(() => createBypassAudioAnalogConsoleGlueConfig());
+
+  const audioAnalogConsoleGlueSummary = useMemo(
+    () => summarizeAudioAnalogConsoleGlueConfig(audioAnalogConsoleGlueConfig),
+    [audioAnalogConsoleGlueConfig],
+  );
+
+  const commitAudioAnalogConsoleGlueConfig = (
+    nextConfig: Partial<AudioAnalogConsoleGlueConfig>,
+    nextPresetId: AudioAnalogConsoleGluePresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioAnalogConsoleGlueConfig(nextConfig);
+    setAudioAnalogConsoleGluePresetId(nextPresetId);
+    setAudioAnalogConsoleGlueConfig(sanitized);
+    onAudioAnalogConsoleGlueChange?.(
+      sanitized,
+      summarizeAudioAnalogConsoleGlueConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioAnalogConsoleGluePreset = (
+    presetId: AudioAnalogConsoleGluePresetId,
+  ) => {
+    const preset = getAudioAnalogConsoleGluePresetById(presetId);
+    if (!preset) return;
+    commitAudioAnalogConsoleGlueConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioAnalogConsoleGlueMode = (mode: AudioAnalogConsoleGlueMode) => {
+    const nextMix =
+      audioAnalogConsoleGlueConfig.mixPct <= 0 ? 100 : audioAnalogConsoleGlueConfig.mixPct;
+    commitAudioAnalogConsoleGlueConfig(
+      {
+        ...audioAnalogConsoleGlueConfig,
+        mode,
+        enabled: true,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioAnalogConsoleGlueConfig = (
+    patch: Partial<AudioAnalogConsoleGlueConfig>,
+  ) => {
+    const nextMix =
+      patch.mixPct !== undefined
+        ? patch.mixPct
+        : audioAnalogConsoleGlueConfig.mixPct <= 0
+          ? 100
+          : audioAnalogConsoleGlueConfig.mixPct;
+    commitAudioAnalogConsoleGlueConfig(
+      {
+        ...audioAnalogConsoleGlueConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioAnalogConsoleGlueConfig = () => {
+    commitAudioAnalogConsoleGlueConfig(createBypassAudioAnalogConsoleGlueConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -12649,6 +12739,310 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDynamicResonanceSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 121: Audio Stereo Harmonic Exciter, Analog Console Transformer & Bus Tape Glue */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-analog-console-glue-panel"
+        aria-label="Analog Console Transformer & Bus Tape Glue"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={audioAnalogConsoleGlueExpanded}
+              data-testid="audio-analog-console-glue-toggle"
+              onClick={() => setAudioAnalogConsoleGlueExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioAnalogConsoleGlueExpanded ? '▾' : '▸'} Analog Console Transformer &amp; Bus Tape
+              Glue
+            </Button>
+            <Badge
+              variant={
+                audioAnalogConsoleGlueConfig.enabled && audioAnalogConsoleGlueConfig.mixPct > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioAnalogConsoleGlueConfig.enabled && audioAnalogConsoleGlueConfig.mixPct > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-analog-console-glue-reset"
+              onClick={handleResetAudioAnalogConsoleGlueConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioAnalogConsoleGlueExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Analog Console Glue studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ANALOG_CONSOLE_GLUE_PRESETS.map((preset) => {
+                const active = audioAnalogConsoleGluePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-analog-console-glue-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioAnalogConsoleGluePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Analog Console Glue operating mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_ANALOG_CONSOLE_GLUE_MODES.map((mode) => {
+                const active =
+                  audioAnalogConsoleGlueConfig.enabled &&
+                  audioAnalogConsoleGlueConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-analog-console-glue-mode-${mode}`}
+                    onClick={() => handleSelectAudioAnalogConsoleGlueMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioAnalogConsoleGlueModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Transformer Drive (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioAnalogConsoleGlueConfig.transformerDriveDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Transformer Drive (dB)"
+                  data-testid="audio-analog-console-glue-drive-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={[audioAnalogConsoleGlueConfig.transformerDriveDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ transformerDriveDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Even Harmonics 2nd Order (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAnalogConsoleGlueConfig.evenHarmonicsPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Even Harmonics (%)"
+                  data-testid="audio-analog-console-glue-even-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAnalogConsoleGlueConfig.evenHarmonicsPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ evenHarmonicsPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Odd Harmonics 3rd Order (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAnalogConsoleGlueConfig.oddHarmonicsPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Odd Harmonics (%)"
+                  data-testid="audio-analog-console-glue-odd-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAnalogConsoleGlueConfig.oddHarmonicsPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ oddHarmonicsPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bus Tape Glue Compression (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAnalogConsoleGlueConfig.tapeGlueCompPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Bus Tape Glue Compression (%)"
+                  data-testid="audio-analog-console-glue-comp-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAnalogConsoleGlueConfig.tapeGlueCompPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ tapeGlueCompPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High Air Sheen (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioAnalogConsoleGlueConfig.highAirSheenDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console High Air Sheen (dB)"
+                  data-testid="audio-analog-console-glue-air-slider"
+                  min={0}
+                  max={9}
+                  step={0.5}
+                  value={[audioAnalogConsoleGlueConfig.highAirSheenDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ highAirSheenDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Console Crosstalk (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAnalogConsoleGlueConfig.stereoCrosstalkPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Stereo Crosstalk (%)"
+                  data-testid="audio-analog-console-glue-crosstalk-slider"
+                  min={0}
+                  max={30}
+                  step={1}
+                  value={[audioAnalogConsoleGlueConfig.stereoCrosstalkPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ stereoCrosstalkPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Output Trim (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioAnalogConsoleGlueConfig.outputTrimDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Output Trim (dB)"
+                  data-testid="audio-analog-console-glue-trim-slider"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={[audioAnalogConsoleGlueConfig.outputTrimDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ outputTrimDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioAnalogConsoleGlueConfig.mixPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Analog Console Parallel Dry/Wet Mix (%)"
+                  data-testid="audio-analog-console-glue-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioAnalogConsoleGlueConfig.mixPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioAnalogConsoleGlueConfig({ mixPct: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-analog-console-glue-status"
+              className="text-3xs font-mono"
+            >
+              {audioAnalogConsoleGlueSummary}
             </Text>
           </VStack>
         )}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 816 static SEO/AEO routes (203 tools across 15 categories + 604 local workflow guides)
+Prerendered Coverage: 820 static SEO/AEO routes (203 tools across 15 categories + 608 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2550,6 +2550,22 @@ Open ClipSafe's Fade Black Transition tool (/app/fade-black-transition), drop on
 ### Add Fade-to-White Flash Video Transitions Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-fade-white-transition-flash-presets-offline-browser
 Open ClipSafe's Fade White Transition tool (/app/fade-white-transition), load one clip (for a white flash intro) or two clips (for a true 2-clip FFmpeg xfade=fadewhite transition), and choose from 4 studio presets: Camera Shutter Flash (0.4s), Dreamy Memory Fade (1.2s), Editorial Warm White (1.8s), or Vertical Reels Flash Cut (0.5s). Export locally with zero uploads.
+
+### Analog Console Transformer Warmth & Bus Tape Glue Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-analog-console-transformer-bus-tape-glue-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Analog Console Transformer & Bus Tape Glue panel inside the Audio Mixer, and select a studio preset such as British SSL Bus Glue, Neve Transformer Warmth, Master 15 IPS Tape Glue, or Vocal Air Exciter. Fine-tune Transformer Drive (0–18 dB), Even/Odd Harmonics, Bus Tape Glue Compression, High Air Sheen, Stereo Crosstalk, Output Trim, and Parallel Dry/Wet Mix with soft-knee ceiling protection (<= 0.99) 100% offline.
+
+### Stereo Harmonic Air Exciter & SSL Bus Warmth Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser
+Open ClipSafe's Studio Editor (/editor) and expand the Analog Console Transformer & Bus Tape Glue panel inside the Audio Mixer. Select Vocal Air Exciter or British SSL Bus Glue to combine 2nd-order even harmonic generation with a musical 10 kHz High Air Sheen shelf (+0 to +9 dB), gentle stereo bus compression, and parallel dry/wet blending—100% offline in your browser.
+
+### Add Cross Zoom Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cross-zoom-transition-xfade-presets-offline-browser
+Open ClipSafe's Cross Zoom Transition tool (/app/cross-zoom-transition), load one video clip (for an animated zoom-in intro) or two clips (for a true 2-clip FFmpeg xfade=zoomin transition), and click one of 4 studio presets: Hyper Zoom Punch (0.4s), Dynamic Vlog Zoom (0.8s), Cinematic Push-In (1.8s), or Vertical Reels Zoom Whip (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Spin 360 Radial Video Transitions With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-spin-360-transition-radial-presets-offline-browser
+Open ClipSafe's Spin 360 Transition tool (/app/spin-360-transition), load one clip (for a radial spin-in intro) or two clips (for a true 2-clip FFmpeg xfade=radial transition), and choose from 4 studio presets: Turbo 360 Whip Spin (0.4s), Smooth Radial Sweep (1.0s), Hypnotic Slow Orbit (2.0s), or Vertical Shorts Spin Cut (0.6s). Export locally with zero uploads or watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

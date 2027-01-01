@@ -6642,5 +6642,49 @@
     "subtitle": "Apply true 2-clip FFmpeg xfade=fadewhite flash transitions or bright white intro reveals with calibrated presets and live telemetry—zero uploads, zero watermarks.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Crisp FFmpeg xfade Fade-Through-White Flash Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-analog-console-transformer-bus-tape-glue-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-analog-console-transformer-bus-tape-glue-offline-browser",
+    "title": "Analog Console Transformer Warmth & Bus Tape Glue Offline | ClipSafe",
+    "description": "Add deterministic British console bus glue, Class-A iron transformer warmth, 15 IPS tape saturation, and subtle L/R crosstalk to video audio locally in your browser—zero uploads.",
+    "h1": "Analog Console Transformer Warmth & Bus Tape Glue Offline",
+    "subtitle": "Shape cohesive mix-bus punch, DC-blocked even/odd harmonic richness, and soft-knee RMS tape glue inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+    "sourceFormat": "Dialogue, Podcasts, Music Videos, Documentary Mixes, or Stereo Stems (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Cohesive Analog-Glued Stereo Master With Warm Harmonics & Clip-Safe Ceiling (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser",
+    "title": "Stereo Harmonic Air Exciter & SSL Bus Warmth Offline | ClipSafe",
+    "description": "Lift dull vocals and acoustic mixes with a 10 kHz harmonic air sheen shelf, British SSL bus glue, and parallel analog exciter warmth locally in your browser—zero uploads.",
+    "h1": "Stereo Harmonic Air Exciter & SSL Bus Warmth Offline",
+    "subtitle": "Add crystalline 10 kHz vocal air, lush Class-A harmonic overtones, and cohesive British console bus punch inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Vocals, Podcasts, Acoustic Guitars, Music Videos, or Muffled Camera Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Airy, Broadcast-Polished Stereo Audio With Silky High-End & Analog Glue (100% Offline)"
+  },
+  {
+    "path": "/guides/video-cross-zoom-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cross-zoom-transition-xfade-presets-offline-browser",
+    "title": "Add Cross Zoom Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create energetic FFmpeg xfade=zoomin cross-zoom transitions between two clips or single-clip zoom intros with 4 studio presets (Hyper Zoom 0.4s, Dynamic Vlog 0.8s, Cinematic 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Cross Zoom Video Transitions With Studio Presets Offline",
+    "subtitle": "Build punchy 2-clip FFmpeg xfade zoom-in transitions or animated single-clip zoom intros with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Dynamic FFmpeg xfade=zoomin Cross Zoom Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-spin-360-transition-radial-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-spin-360-transition-radial-presets-offline-browser",
+    "title": "Add Spin 360 Radial Video Transitions With Presets Offline | ClipSafe",
+    "description": "Apply rotational FFmpeg xfade=radial 360° spin transitions between two clips or single-clip spin intros with 4 studio presets (Turbo 0.4s, Smooth Radial 1.0s, Hypnotic Orbit 2.0s, Vertical Shorts 0.6s)—100% offline.",
+    "h1": "Add Spin 360 Radial Video Transitions With Presets Offline",
+    "subtitle": "Create energetic 2-clip FFmpeg xfade=radial spin cuts or dynamic single-clip spin reveals with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=radial Spin 360 Transition (100% Offline)"
   }
 ]

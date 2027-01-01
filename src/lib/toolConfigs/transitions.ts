@@ -85,6 +85,77 @@ const FADE_WHITE_PRESETS = freezeToolPresets([
   },
 ]);
 
+const CROSS_ZOOM_PRESETS = freezeToolPresets([
+  {
+    label: 'Hyper Zoom Punch (0.4s)',
+    description:
+      'High-impact 0.4s fast cross-zoom punch at 1080p Full HD (CRF 18) for energetic travel vlogs, beat-synced reels, and gaming montages.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Dynamic Vlog Zoom (0.8s)',
+    description:
+      'Balanced 0.8s smooth zoom-in cross transition at 1080p Full HD (CRF 19) for YouTube storytelling, product reveals, and B-roll cuts.',
+    values: { duration: 0.8, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Push-In (1.8s)',
+    description:
+      'Deliberate 1.8s theatrical zoom transition at 1080p (CRF 18) for trailers, music videos, and dramatic scene escalations.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Zoom Whip (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical cross-zoom whip (720×1280, CRF 20) tuned for TikTok, Instagram Reels, and YouTube Shorts hooks.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const SPIN_360_PRESETS = freezeToolPresets([
+  {
+    label: 'Turbo 360 Whip Spin (0.4s)',
+    description:
+      'Blistering 0.4s radial spin whip at 1080p Full HD (CRF 18) for sports highlights, dance edits, and beat-drop transitions.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Smooth Radial Sweep (1.0s)',
+    description:
+      'Clean 1.0s rotational radial sweep at 1080p Full HD (CRF 19) for creator vlogs, event recaps, and dynamic chapter switches.',
+    values: { duration: 1.0, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Hypnotic Slow Orbit (2.0s)',
+    description:
+      'Extended 2.0s cinematic 360° radial sweep at 1080p (CRF 18) for music videos, dream sequences, and stylized showcase intros.',
+    values: { duration: 2.0, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Spin Cut (0.6s)',
+    description:
+      'Punchy 0.6s 9:16 vertical radial spin transition (720×1280, CRF 20) built for TikTok transitions, Reels outfit swaps, and Shorts.',
+    values: { duration: 0.6, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
+  ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
+  ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
+  ['CrossZoomTransitionTool', CROSS_ZOOM_PRESETS],
+  ['Spin360TransitionTool', SPIN_360_PRESETS],
+]);
+
+const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
+  string,
+  { readonly variantLabel: string; readonly defaultColor: string }
+> = new Map([
+  ['FadeBlackTransitionTool', { variantLabel: 'Fade Black', defaultColor: '#000000' }],
+  ['FadeWhiteTransitionTool', { variantLabel: 'Fade White', defaultColor: '#ffffff' }],
+  ['CrossZoomTransitionTool', { variantLabel: 'Cross Zoom', defaultColor: '#000000' }],
+  ['Spin360TransitionTool', { variantLabel: 'Spin 360', defaultColor: '#000000' }],
+]);
+
 function formatFadeTransitionLiveStatus(
   p: Record<string, string | number | boolean>,
   ctx: { extraVideoCount?: number } | undefined,
@@ -136,26 +207,20 @@ const TRANSITION_SPECS: TransitionSpec[] = [
 ];
 
 function makeTransitionConfig(spec: TransitionSpec): FilterToolConfig {
-  const isFadeBlack = spec.key === 'FadeBlackTransitionTool';
   const isFadeWhite = spec.key === 'FadeWhiteTransitionTool';
+  const upgradedPresets = UPGRADED_TRANSITION_PRESETS.get(spec.key);
+  const statusMeta = UPGRADED_TRANSITION_STATUS_META.get(spec.key);
 
-  const presets: ToolPreset[] = isFadeBlack
-    ? FADE_BLACK_PRESETS
-    : isFadeWhite
-      ? FADE_WHITE_PRESETS
-      : [
-          { label: 'Snappy (0.5s)', values: { duration: 0.5 } },
-          { label: 'Standard (1.0s)', values: { duration: 1.0 } },
-          { label: 'Cinematic (2.0s)', values: { duration: 2.0 } },
-        ];
+  const presets: ToolPreset[] = upgradedPresets ?? [
+    { label: 'Snappy (0.5s)', values: { duration: 0.5 } },
+    { label: 'Standard (1.0s)', values: { duration: 1.0 } },
+    { label: 'Cinematic (2.0s)', values: { duration: 2.0 } },
+  ];
 
-  const getLiveStatus = isFadeBlack
+  const getLiveStatus = statusMeta
     ? (p: Record<string, string | number | boolean>, ctx: { extraVideoCount?: number }) =>
-        formatFadeTransitionLiveStatus(p, ctx, 'Fade Black', '#000000')
-    : isFadeWhite
-      ? (p: Record<string, string | number | boolean>, ctx: { extraVideoCount?: number }) =>
-          formatFadeTransitionLiveStatus(p, ctx, 'Fade White', '#ffffff')
-      : undefined;
+        formatFadeTransitionLiveStatus(p, ctx, statusMeta.variantLabel, statusMeta.defaultColor)
+    : undefined;
 
   return {
     id: spec.id,

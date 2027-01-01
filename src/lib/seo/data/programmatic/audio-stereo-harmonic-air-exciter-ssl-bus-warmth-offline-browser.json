@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-harmonic-air-exciter-ssl-bus-warmth-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Open Bass Boost Tool",
+  "title": "Stereo Harmonic Air Exciter & SSL Bus Warmth Offline | ClipSafe",
+  "description": "Lift dull vocals and acoustic mixes with a 10 kHz harmonic air sheen shelf, British SSL bus glue, and parallel analog exciter warmth locally in your browser—zero uploads.",
+  "h1": "Stereo Harmonic Air Exciter & SSL Bus Warmth Offline",
+  "subtitle": "Add crystalline 10 kHz vocal air, lush Class-A harmonic overtones, and cohesive British console bus punch inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor) and expand the Analog Console Transformer & Bus Tape Glue panel inside the Audio Mixer. Select Vocal Air Exciter or British SSL Bus Glue to combine 2nd-order even harmonic generation with a musical 10 kHz High Air Sheen shelf (+0 to +9 dB), gentle stereo bus compression, and parallel dry/wet blending—100% offline in your browser.",
+  "sourceFormat": "Vocals, Podcasts, Acoustic Guitars, Music Videos, or Muffled Camera Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Airy, Broadcast-Polished Stereo Audio With Silky High-End & Analog Glue (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Harmonic Air Exciter vs. Harsh High-Shelf EQ",
+      "from": "Boosting noisy 10 kHz EQ bands on dull recordings, which accentuates hiss and brittle sibilance",
+      "to": "Synthesizing smooth even harmonics paired with a calibrated 10 kHz air shelf and soft-knee bus glue"
+    },
+    {
+      "aspect": "4 Modeled Analog Topologies vs. Generic Saturation",
+      "from": "One-size-fits-all distortion that muddies spoken dialogue or flattens music dynamics",
+      "to": "Dedicated British Console Bus, American Transformer, Master Tape Glue, and Harmonic Air Exciter calibrations"
+    },
+    {
+      "aspect": "Instant Parallel Dry/Wet Blend vs. Destructive Processing",
+      "from": "Baking heavy saturation directly into tracks with no way to dial back intensity",
+      "to": "Real-time 0–100% parallel dry/wet mix with instant bit-identical Bypass A/B comparison"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing High Air Sheen above +5 dB on heavily compressed MP3 sources where upper-band artifacts already exist.",
+    "Pair Harmonic Air Exciter mode with 15–30% Bus Tape Glue Compression to keep airy vocal consonants smooth and controlled.",
+    "Use bit-identical Bypass toggle checks frequently to confirm the exciter adds clarity rather than ear fatigue.",
+    "Combine with ClipSafe's Bass Boost (/app/bass-boost) or Compressor (/app/compressor) when you want standalone quick exports."
+  ],
+  "howTo": [
+    {
+      "name": "Load Audio or Video in Studio Editor (/editor)",
+      "text": "Import your media locally into the timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Select Vocal Air Exciter or British SSL Bus Glue",
+      "text": "Click the preset button to apply calibrated even/odd harmonics, 10 kHz air sheen, and bus compression."
+    },
+    {
+      "name": "Fine-Tune Air Sheen, Even Harmonics & Parallel Mix",
+      "text": "Dial High Air Sheen (0–9 dB), Even Harmonics (0–100%), and Parallel Dry/Wet Mix (0–100%) while monitoring the live status readout."
+    },
+    {
+      "name": "Export Your Polished Master Offline",
+      "text": "Render locally in your browser via FFmpeg.wasm with zero cloud uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does a harmonic air exciter sound smoother than standard treble EQ?",
+      "answer": "Instead of only amplifying existing high-frequency noise, a harmonic exciter generates musical upper overtones from the midrange signal and blends them with a gentle 10 kHz air shelf."
+    },
+    {
+      "question": "Which preset is best for YouTube talking-head vocals and podcasts?",
+      "answer": "Start with Vocal Air Exciter for crisp, open speech presence, or British SSL Bus Glue when combining dialogue with background music."
+    },
+    {
+      "question": "Can I blend the analog exciter in parallel?",
+      "answer": "Yes. Use the Parallel Dry/Wet Mix slider (0–100%) to dial in subtle polish around 50–80% while keeping the dry transient punch intact."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my files?",
+      "answer": "No. Everything runs 100% locally in your browser with zero uploads and zero sign-ups."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/compressor",
+    "/app/stereo-widen"
+  ]
+}
