@@ -133,6 +133,18 @@ const EMBOSS_TONE_LABELS: ReadonlyMap<string, string> = new Map([
   ['color', 'Color Relief'],
 ]);
 
+const CARTOON_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bold', 'Bold Cel'],
+  ['subtle', 'Subtle Stylized'],
+  ['balanced', 'Balanced Cel'],
+]);
+
+const DITHER_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1bit', '1-Bit Lo-Fi'],
+  ['retro', 'Retro Palette'],
+  ['subtle', 'Fine Ordered Dither'],
+]);
+
 const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['forward', 'Darken Edges'],
   ['backward', 'Brighten Edges'],
@@ -1340,17 +1352,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Comic Book', values: { levels: 5, smooth: 2, saturation: 1.5 } },
-      { label: 'Anime Cel', values: { levels: 6, smooth: 3, saturation: 1.35 } },
-      { label: 'Bold Pop Art', values: { levels: 3, smooth: 4, saturation: 1.9 } },
-      { label: 'Soft Pastel', values: { levels: 9, smooth: 2, saturation: 1.05 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Comic Book',
+        description:
+          'Punchy 5-level graphic-novel color quantization with crisp contours and vibrant 1.50× saturation.',
+        values: { levels: 5, smooth: 2, saturation: 1.5 },
+      },
+      {
+        label: 'Anime Cel',
+        description:
+          'Clean 6-level cel-shaded animation palette with silky surface smoothing and balanced 1.35× vibrance.',
+        values: { levels: 6, smooth: 3, saturation: 1.35 },
+      },
+      {
+        label: 'Bold Pop Art',
+        description:
+          'High-impact 3-level silkscreen posterization with heavy smoothing and vivid 1.90× pop-art color.',
+        values: { levels: 3, smooth: 4, saturation: 1.9 },
+      },
+      {
+        label: 'Soft Pastel',
+        description:
+          'Gentle 9-level illustrated pastel palette preserving subtle skin-tone gradients at natural 1.05× vibrance.',
+        values: { levels: 9, smooth: 2, saturation: 1.05 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 6, 3, 12, 0));
       const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
-      const tier = levels <= 4 ? 'Bold Cel' : levels >= 8 ? 'Subtle Stylized' : 'Balanced Cel';
+      const tierKey = levels <= 4 ? 'bold' : levels >= 8 ? 'subtle' : 'balanced';
+      const tier = CARTOON_TIER_LABELS.get(tierKey) ?? 'Balanced Cel';
       return `Cartoon · ${levels} color levels · smooth ${smooth} · ${sat.toFixed(2)}× vibrance (${tier})`;
     },
     buildArgs: (p, ext) => {
@@ -1373,24 +1406,39 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Print Grain', values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 } },
-      { label: 'Classic 16-Bit Dither', values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 } },
-      { label: 'Chunky 8-Bit Arcade', values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 } },
-      { label: '1-Bit Newspaper Lo-Fi', values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Print Grain',
+        description:
+          'Fine 8-level ordered dither at native 1× pixel resolution for vintage editorial print texture.',
+        values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 },
+      },
+      {
+        label: 'Classic 16-Bit Dither',
+        description:
+          'Authentic 4-level 16-bit console dithering with balanced 2× pixelation and crisp retro grain.',
+        values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 },
+      },
+      {
+        label: 'Chunky 8-Bit Arcade',
+        description:
+          'Bold 3-level arcade pixel-art palette with chunky 4× nearest-neighbor blocks and lively dither noise.',
+        values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 },
+      },
+      {
+        label: '1-Bit Newspaper Lo-Fi',
+        description:
+          'Stark 2-level 1-bit monochrome-style dithering with heavy 36 grain and sharp CRF 18 zine aesthetic.',
+        values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 4, 2, 12, 0));
       const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));
       const pixelScale = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       const tierKey = levels <= 2 ? '1bit' : levels <= 5 ? 'retro' : 'subtle';
-      const tierLabels = new Map<string, string>([
-        ['1bit', '1-Bit Lo-Fi'],
-        ['retro', 'Retro Palette'],
-        ['subtle', 'Fine Ordered Dither'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Retro Palette';
+      const tierLabel = DITHER_TIER_LABELS.get(tierKey) ?? 'Retro Palette';
       return `Retro Dither · ${levels} levels (${tierLabel}) · Grain ${grain} · ${pixelScale}× pixel scale · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

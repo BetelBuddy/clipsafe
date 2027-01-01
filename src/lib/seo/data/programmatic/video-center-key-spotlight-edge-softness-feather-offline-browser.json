@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-center-key-spotlight-edge-softness-feather-offline-browser",
+  "routeType": "guides",
+  "slug": "video-center-key-spotlight-edge-softness-feather-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Center Spotlight Engine",
+  "secondaryCtaPath": "/app/lens-correction",
+  "secondaryCtaLabel": "Launch Lens Correction Tool",
+  "title": "Video Center Key Spotlight & Radial Edge Softness Feather Offline | ClipSafe",
+  "description": "Relight talking heads and portraits with an off-center key spotlight luminance lift and separable radial edge-softness blur locally in your browser—zero uploads.",
+  "h1": "Video Center Key Spotlight & Radial Edge Softness Feather Offline",
+  "subtitle": "Position a natural key spotlight at any X/Y frame anchor and feather peripheral softness in ClipSafe's Studio Editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Optical Vignette & Spotlight inside Video Scopes, and choose Portrait Key Spotlight or Soft Dream Edge. Place Center X (10–90%) and Center Y (10–90%) directly over your subject, then adjust Edge Softness (0–100%), Feather, Midpoint, and Mix for organic spotlight relighting with soft Rec.709 highlight roll-off—100% locally in your browser.",
+  "sourceFormat": "Talking-Head Interviews, Podcasts, Portraits, or Editorial B-Roll (MP4, MOV, WebM)",
+  "targetFormat": "Subject-Anchored Spotlight Relit & Edge-Feathered Video With Clean Highlight Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Movable X/Y Spotlight Anchor vs. Locked Frame Center",
+      "from": "Fixed center-only vignettes darken off-center rule-of-thirds interview subjects",
+      "to": "Independent Center X (10–90%) and Center Y (10–90%) controls anchor key lift directly on the subject's face"
+    },
+    {
+      "aspect": "Radial Mask-Weighted Separable Edge Blur vs. Global Softening",
+      "from": "Global blur filters soften the subject's eyes alongside distracting background edges",
+      "to": "Separable horizontal + vertical edge softness blends strictly along the outer radial falloff mask so subjects stay sharp"
+    },
+    {
+      "aspect": "Soft Highlight Roll-Off vs. Harsh Digital Clipping",
+      "from": "Naive brightness multipliers clip bright foreheads and studio rim lights at 255",
+      "to": "Smooth Rec.709 highlight compression above 86% luminance keeps spotlight key lift natural and filmic"
+    }
+  ],
+  "pitfalls": [
+    "Set Center Y around 40–45% for talking-head portraits so the key spotlight sits naturally on the speaker's eyes and upper torso.",
+    "Use Edge Soft Feather mode with Edge Softness at 55–80% for dreamy editorial looks without losing central sharpness.",
+    "Pair subtle Vignette Strength (+25% to +45%) with Center Key Spotlight to separate subjects from busy backgrounds cleanly.",
+    "If wide-angle distortion also bends background lines, run ClipSafe's Lens Correction tool (/app/lens-correction) first."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor",
+      "text": "Open /editor, drop your local video file onto the timeline, and display the Video Scopes panel."
+    },
+    {
+      "name": "Activate Portrait Key Spotlight or Soft Dream Edge",
+      "text": "Select Portrait Key Spotlight for subject relighting or Soft Dream Edge for feathered peripheral optical blur."
+    },
+    {
+      "name": "Anchor Center X / Center Y & Tune Edge Softness",
+      "text": "Move Center X (10–90%) and Center Y (10–90%) onto your subject, then refine Edge Softness (0–100%), Feather, and Mix."
+    },
+    {
+      "name": "Export Privately in Your Browser",
+      "text": "Render and download your relit video locally via FFmpeg.wasm with zero cloud uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does radial Edge Softness blur the center subject?",
+      "answer": "No. Edge Softness uses a separable horizontal and vertical blur weighted by the radial falloff mask, keeping the anchored subject center crisp while gently softening outer edges."
+    },
+    {
+      "question": "Can I reposition the spotlight for rule-of-thirds framing?",
+      "answer": "Yes. Center X (10–90%) and Center Y (10–90%) let you place the optical spotlight anywhere in the frame."
+    },
+    {
+      "question": "What happens when Mix is set to 0% or Bypass is clicked?",
+      "answer": "The engine returns an exact bit-identical copy of the source RGBA frame and outputs a clean 'null' FFmpeg filtergraph."
+    },
+    {
+      "question": "Does ClipSafe upload my interview footage to process lighting?",
+      "answer": "Never. Every pixel calculation and export happens 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/lens-correction",
+    "/app/vignette",
+    "/guides/video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser"
+  ]
+}

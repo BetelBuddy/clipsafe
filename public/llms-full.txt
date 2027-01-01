@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 748 static SEO/AEO routes (203 tools across 15 categories + 536 local workflow guides)
+Prerendered Coverage: 752 static SEO/AEO routes (203 tools across 15 categories + 540 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2278,6 +2278,22 @@ Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video locally, and
 ### Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-3d-emboss-relief-sculpted-stone-presets-offline-browser
 Open ClipSafe's Emboss Relief tool (/app/emboss), load your video locally, and select Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W (CRF 18)—or customize Emboss Depth and Grayscale Stone Look while watching the live status readout. ClipSafe applies deterministic 3×3 directional convolution kernels via FFmpeg.wasm directly on your device with zero uploads.
+
+### Video Optical Vignette Cosine-4th Falloff & Anamorphic Edge Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Optical Vignette & Spotlight panel inside Video Scopes, and select Anamorphic Cinema Frame or Vintage Lens Falloff. Tune Vignette Strength (-100% to +100%), Midpoint (10–90%), Roundness (20–100%), Feather, Edge Softness, and Wet/Dry Mix for deterministic zero-upload optical lens shading with verbatim alpha preservation.
+
+### Video Center Key Spotlight & Radial Edge Softness Feather Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-center-key-spotlight-edge-softness-feather-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Optical Vignette & Spotlight inside Video Scopes, and choose Portrait Key Spotlight or Soft Dream Edge. Place Center X (10–90%) and Center Y (10–90%) directly over your subject, then adjust Edge Softness (0–100%), Feather, Midpoint, and Mix for organic spotlight relighting with soft Rec.709 highlight roll-off—100% locally in your browser.
+
+### Video Cartoon Cel-Shade & Comic Quantization Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cartoon-cel-shade-comic-quantization-presets-offline-browser
+Open ClipSafe's Cartoon / Cel Shade tool (/app/cartoon), drop your local video, and pick one of 4 studio presets: Comic Book (5 levels, 1.50× vibrance), Anime Cel (6 levels, smooth 3), Bold Pop Art (3 levels, 1.90× vibrance), or Soft Pastel (9 levels, 1.05× vibrance). Fine-tune Color Quantization Levels (3–12), Surface Smoothing (1–6), and Vibrance, then export privately in your browser via FFmpeg.wasm.
+
+### Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser
+Open ClipSafe's Retro Dither tool (/app/dither), load your local video, and select one of 4 studio presets: Subtle Print Grain (8 levels, 1× scale), Classic 16-Bit Dither (4 levels, 2× scale), Chunky 8-Bit Arcade (3 levels, 4× scale), or 1-Bit Newspaper Lo-Fi (2 levels, 3× scale, CRF 18). Customize Palette Depth (2–12), Dither Pattern Noise (4–45), and Retro Pixelation (1×–8×) with 100% offline FFmpeg.wasm export.
 
 ## Complete Tool Catalog (203 Tools)
 

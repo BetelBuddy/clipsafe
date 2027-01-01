@@ -394,6 +394,17 @@ import {
   type VideoPrismDispersionFlareMode,
   type VideoPrismDispersionFlarePresetId,
 } from '@/lib/videoPrismDispersionFlareEngine';
+import {
+  VIDEO_OPTICAL_VIGNETTE_SPOTLIGHT_PRESETS,
+  createBypassVideoOpticalVignetteSpotlightConfig,
+  getVideoOpticalVignetteSpotlightModeLabel,
+  getVideoOpticalVignetteSpotlightPresetById,
+  sanitizeVideoOpticalVignetteSpotlightConfig,
+  summarizeVideoOpticalVignetteSpotlightConfig,
+  type VideoOpticalVignetteSpotlightConfig,
+  type VideoOpticalVignetteSpotlightMode,
+  type VideoOpticalVignetteSpotlightPresetId,
+} from '@/lib/videoOpticalVignetteSpotlightEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -540,6 +551,11 @@ export interface VideoScopesPanelProps {
     config: VideoPrismDispersionFlareConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Vignette Falloff, Anamorphic Edge Softness & Center Spotlight settings change. */
+  onVideoOpticalVignetteSpotlightChange?: (
+    config: VideoOpticalVignetteSpotlightConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -672,6 +688,7 @@ export function VideoScopesPanel({
   onVideoHueLumaCurvesChange,
   onVideoColorSpiderWarpChange,
   onVideoPrismDispersionFlareChange,
+  onVideoOpticalVignetteSpotlightChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -885,6 +902,16 @@ export function VideoScopesPanel({
     useState<VideoPrismDispersionFlarePresetId | null>(null);
   const [videoPrismDispersionFlareConfig, setVideoPrismDispersionFlareConfig] =
     useState<VideoPrismDispersionFlareConfig>(() => createBypassVideoPrismDispersionFlareConfig());
+  const [videoOpticalVignetteSpotlightExpanded, setVideoOpticalVignetteSpotlightExpanded] =
+    useState(true);
+  const [
+    activeVideoOpticalVignetteSpotlightPresetId,
+    setActiveVideoOpticalVignetteSpotlightPresetId,
+  ] = useState<VideoOpticalVignetteSpotlightPresetId | null>(null);
+  const [videoOpticalVignetteSpotlightConfig, setVideoOpticalVignetteSpotlightConfig] =
+    useState<VideoOpticalVignetteSpotlightConfig>(() =>
+      createBypassVideoOpticalVignetteSpotlightConfig(),
+    );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1076,6 +1103,10 @@ export function VideoScopesPanel({
   const videoPrismDispersionFlareSummary = useMemo(
     () => summarizeVideoPrismDispersionFlareConfig(videoPrismDispersionFlareConfig),
     [videoPrismDispersionFlareConfig],
+  );
+  const videoOpticalVignetteSpotlightSummary = useMemo(
+    () => summarizeVideoOpticalVignetteSpotlightConfig(videoOpticalVignetteSpotlightConfig),
+    [videoOpticalVignetteSpotlightConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1920,6 +1951,34 @@ export function VideoScopesPanel({
 
   const handleResetVideoPrismDispersionFlare = () => {
     commitVideoPrismDispersionFlareConfig(createBypassVideoPrismDispersionFlareConfig(), null);
+  };
+
+  const commitVideoOpticalVignetteSpotlightConfig = (
+    nextConfig: Partial<VideoOpticalVignetteSpotlightConfig>,
+    presetId: VideoOpticalVignetteSpotlightPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoOpticalVignetteSpotlightConfig(nextConfig);
+    setVideoOpticalVignetteSpotlightConfig(sanitized);
+    setActiveVideoOpticalVignetteSpotlightPresetId(presetId);
+    onVideoOpticalVignetteSpotlightChange?.(
+      sanitized,
+      summarizeVideoOpticalVignetteSpotlightConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoOpticalVignetteSpotlightPreset = (
+    presetId: VideoOpticalVignetteSpotlightPresetId,
+  ) => {
+    const preset = getVideoOpticalVignetteSpotlightPresetById(presetId);
+    if (!preset) return;
+    commitVideoOpticalVignetteSpotlightConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoOpticalVignetteSpotlight = () => {
+    commitVideoOpticalVignetteSpotlightConfig(
+      createBypassVideoOpticalVignetteSpotlightConfig(),
+      null,
+    );
   };
 
   const commitWheelGrade = (
@@ -10983,6 +11042,382 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoPrismDispersionFlareSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-optical-vignette-spotlight-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-optical-vignette-spotlight-toggle"
+              aria-expanded={videoOpticalVignetteSpotlightExpanded}
+              onClick={() => setVideoOpticalVignetteSpotlightExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoOpticalVignetteSpotlightExpanded ? '▾' : '▸'} Optical Vignette &amp; Spotlight
+            </Button>
+            <Badge
+              variant={
+                videoOpticalVignetteSpotlightConfig.enabled &&
+                videoOpticalVignetteSpotlightConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoOpticalVignetteSpotlightConfig.enabled &&
+                videoOpticalVignetteSpotlightConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-optical-vignette-spotlight-reset"
+            onClick={handleResetVideoOpticalVignetteSpotlight}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoOpticalVignetteSpotlightExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Optical Vignette & Spotlight presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_OPTICAL_VIGNETTE_SPOTLIGHT_PRESETS.map((preset) => {
+                const active = activeVideoOpticalVignetteSpotlightPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-optical-vignette-spotlight-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoOpticalVignetteSpotlightPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Optical Vignette & Spotlight mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'cinema-cosine-vignette',
+                  'anamorphic-oval-falloff',
+                  'center-key-spotlight',
+                  'edge-soft-feather',
+                ] as ReadonlyArray<VideoOpticalVignetteSpotlightMode>
+              ).map((modeId) => {
+                const active = videoOpticalVignetteSpotlightConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-optical-vignette-spotlight-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoOpticalVignetteSpotlightConfig(
+                        {
+                          ...videoOpticalVignetteSpotlightConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoOpticalVignetteSpotlightModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Vignette Strength (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoOpticalVignetteSpotlightConfig.vignetteStrength >= 0 ? '+' : ''}
+                    {Math.round(videoOpticalVignetteSpotlightConfig.vignetteStrength)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Vignette Strength (-100 to +100%)"
+                  data-testid="video-optical-vignette-spotlight-strength-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.vignetteStrength]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        vignetteStrength: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Midpoint (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.midpoint)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Vignette Midpoint (10 to 90%)"
+                  data-testid="video-optical-vignette-spotlight-midpoint-slider"
+                  min={10}
+                  max={90}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.midpoint]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        midpoint: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Roundness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.roundness)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Oval Roundness (20 to 100%)"
+                  data-testid="video-optical-vignette-spotlight-roundness-slider"
+                  min={20}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.roundness]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        roundness: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Feather (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.feather)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Falloff Feather (10 to 100%)"
+                  data-testid="video-optical-vignette-spotlight-feather-slider"
+                  min={10}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.feather]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        feather: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Edge Softness (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.edgeSoftness)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Edge Softness (0 to 100%)"
+                  data-testid="video-optical-vignette-spotlight-softness-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.edgeSoftness]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        edgeSoftness: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Center X (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.centerX)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spotlight Center X (10 to 90%)"
+                  data-testid="video-optical-vignette-spotlight-center-x-slider"
+                  min={10}
+                  max={90}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.centerX]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        centerX: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Center Y (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.centerY)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spotlight Center Y (10 to 90%)"
+                  data-testid="video-optical-vignette-spotlight-center-y-slider"
+                  min={10}
+                  max={90}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.centerY]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoOpticalVignetteSpotlightConfig.mix),
+                        centerY: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalVignetteSpotlightConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Vignette & Spotlight Mix (%)"
+                  data-testid="video-optical-vignette-spotlight-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalVignetteSpotlightConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalVignetteSpotlightConfig(
+                      {
+                        ...videoOpticalVignetteSpotlightConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-optical-vignette-spotlight-status"
+              className="text-3xs font-mono"
+            >
+              {videoOpticalVignetteSpotlightSummary}
             </Text>
           </VStack>
         )}

@@ -5894,5 +5894,49 @@
     "subtitle": "Apply 4 studio Emboss Relief presets (Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, Deep Sculpted B&W) with live telemetry—100% offline.",
     "sourceFormat": "Title Backgrounds, Architectural Footage, Music Videos, or Motion Graphics (MP4, MOV, WebM, MKV)",
     "targetFormat": "3D Sculpted Emboss Relief Video in Color or Monochrome Stone (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser",
+    "routeType": "guides",
+    "slug": "video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser",
+    "title": "Video Optical Vignette Cosine-4th Falloff & Anamorphic Edge Offline | ClipSafe",
+    "description": "Apply physical cosine-4th optical vignette falloff, anamorphic oval geometry, and edge softness to video locally in your browser with zero uploads and zero watermarks.",
+    "h1": "Video Optical Vignette Cosine-4th Falloff & Anamorphic Edge Offline",
+    "subtitle": "Shape cinema-grade cosine-4th lens shading and 2× anamorphic oval falloff inside ClipSafe's Studio Editor Video Scopes—100% offline.",
+    "sourceFormat": "Cinema Dailies, Music Videos, Interviews, or Widescreen Reels (MP4, MOV, WebM)",
+    "targetFormat": "Cosine-4th Optical Vignetted & Anamorphic Edge-Softened Video With Verbatim Alpha (100% Offline)"
+  },
+  {
+    "path": "/guides/video-center-key-spotlight-edge-softness-feather-offline-browser",
+    "routeType": "guides",
+    "slug": "video-center-key-spotlight-edge-softness-feather-offline-browser",
+    "title": "Video Center Key Spotlight & Radial Edge Softness Feather Offline | ClipSafe",
+    "description": "Relight talking heads and portraits with an off-center key spotlight luminance lift and separable radial edge-softness blur locally in your browser—zero uploads.",
+    "h1": "Video Center Key Spotlight & Radial Edge Softness Feather Offline",
+    "subtitle": "Position a natural key spotlight at any X/Y frame anchor and feather peripheral softness in ClipSafe's Studio Editor—100% offline.",
+    "sourceFormat": "Talking-Head Interviews, Podcasts, Portraits, or Editorial B-Roll (MP4, MOV, WebM)",
+    "targetFormat": "Subject-Anchored Spotlight Relit & Edge-Feathered Video With Clean Highlight Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-cartoon-cel-shade-comic-quantization-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cartoon-cel-shade-comic-quantization-presets-offline-browser",
+    "title": "Video Cartoon Cel-Shade & Comic Quantization Presets Offline | ClipSafe",
+    "description": "Turn any video into stylized comic-book, anime cel-shaded, bold pop-art, or soft pastel illustration using 4 studio presets locally in your browser—zero uploads.",
+    "h1": "Video Cartoon Cel-Shade & Comic Quantization Presets Offline",
+    "subtitle": "Apply 4 studio Cartoon / Cel Shade presets (Comic Book, Anime Cel, Bold Pop Art, Soft Pastel) with live vibrance telemetry—100% offline.",
+    "sourceFormat": "Vlogs, Music Videos, Skate Clips, or Social Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Stylized Comic-Book, Anime Cel-Shaded, or Pop-Art Quantized Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser",
+    "title": "Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline | ClipSafe",
+    "description": "Style video with 16-bit console dithering, chunky 8-bit arcade pixelation, or 1-bit lo-fi newspaper grain using 4 studio presets locally in your browser—zero uploads.",
+    "h1": "Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline",
+    "subtitle": "Apply 4 studio Retro Dither presets (Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, 1-Bit Newspaper Lo-Fi) with live CRF telemetry—100% offline.",
+    "sourceFormat": "Gaming Clips, Synthwave Visuals, Lo-Fi Music Videos, or Zine Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Ordered-Dithered 16-Bit, 8-Bit Arcade, or 1-Bit Lo-Fi Pixel-Art Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]
