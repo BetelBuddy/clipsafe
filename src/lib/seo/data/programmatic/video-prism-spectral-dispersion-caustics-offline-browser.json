@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-prism-spectral-dispersion-caustics-offline-browser",
+  "routeType": "guides",
+  "slug": "video-prism-spectral-dispersion-caustics-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Prism Dispersion Engine",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Launch Chromatic Aberration Tool",
+  "title": "Video Chromatic Prism Dispersion & Spectral Edge Caustics Offline | ClipSafe",
+  "description": "Add radial and angled RGB chromatic prism dispersion, spectral edge caustics, and soft Rec.709 highlight roll-off to video locally in your browser with zero uploads.",
+  "h1": "Video Chromatic Prism Dispersion & Spectral Edge Caustics Offline",
+  "subtitle": "Create physical glass-prism RGB wavelength separation and luminous caustic bloom in ClipSafe's Studio Editor Scopes—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Prism Dispersion & Flare panel inside Video Scopes, and select a studio preset such as Prism Crystal Edge or Golden Hour Caustics. Dial in Prism Dispersion (0–16 px), Flare Threshold (40–98%), Caustic Glow, Flare Angle (-45° to +45°), and Wet/Dry Mix for deterministic zero-upload optical refraction with soft Rec.709 highlight roll-off.",
+  "sourceFormat": "Music Videos, Fashion Reels, Title Sequences, or Cinema Dailies (MP4, MOV, WebM)",
+  "targetFormat": "Prismatic RGB-Dispersed & Spectral Caustic Graded Video With Verbatim Alpha & Rec.709 Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial & Angled Prism Dispersion vs. Uniform RGB Shift",
+      "from": "Flat global channel offsets blur centered subjects and faces equally alongside frame edges",
+      "to": "Radial edge-scaled RGB wavelength offsets keep center subjects sharper while refracting highlights toward frame edges"
+    },
+    {
+      "aspect": "Rec.709 Highlight-Thresholded Caustics vs. Muddy Global Glow",
+      "from": "Unthresholded blur overlays wash out shadow contrast and clip bright specular peaks",
+      "to": "Thresholded Rec.709 luma extraction (40–98%) blooms only specular highlights with smooth highlight roll-off"
+    },
+    {
+      "aspect": "100% Local Browser DSP & FFmpeg Filtergraph vs. Cloud VFX Suites",
+      "from": "Uploading high-bitrate camera masters to paid cloud VFX portals or heavy desktop plugins",
+      "to": "Pure zero-dependency client-side RGBA prism dispersion and deterministic rgbashift/gblur/eq FFmpeg export locally"
+    }
+  ],
+  "pitfalls": [
+    "Keep Dispersion under 5–6 px for subtle narrative cinema optics, and reserve 8–16 px for stylized music videos and prism title intros.",
+    "Raise Flare Threshold above 72% on brightly lit scenes so skin tones stay clean while specular lamps and sunlit edges produce spectral caustics.",
+    "Use Golden Caustic Bloom with negative or positive Flare Angle (-15° to +15°) to match natural window light direction.",
+    "Need quick standalone RGB channel separation without opening the multi-track editor? Try ClipSafe's Chromatic Aberration tool (/app/chromatic-aberration)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Video Scopes",
+      "text": "Launch /editor, import your video locally, and open the Video Scopes panel where Prism Dispersion & Flare lives."
+    },
+    {
+      "name": "Select a Prism or Caustic Studio Preset",
+      "text": "Choose Cinema Anamorphic Cyan, Prism Crystal Edge, Golden Hour Caustics, or Dream Spectral Halo."
+    },
+    {
+      "name": "Tune Dispersion, Threshold, Caustic Glow & Angle",
+      "text": "Adjust Prism Dispersion (0–16 px), Flare Threshold (40–98%), Caustic Glow, Flare Angle (-45° to +45°), and Mix (0–100%)."
+    },
+    {
+      "name": "Render & Export Locally Without Uploads",
+      "text": "Export your finished clip directly inside your browser with deterministic FFmpeg.wasm processing and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Prism Dispersion preserve my video's alpha channel?",
+      "answer": "Yes. ClipSafe's Prism Dispersion & Flare engine preserves alpha values verbatim and performs an exact bit-identical bypass whenever disabled or Mix is 0%."
+    },
+    {
+      "question": "How does Rec.709 highlight roll-off protect bright areas?",
+      "answer": "Instead of hard-clipping additive caustic glow at 255, ClipSafe applies a smooth Rec.709 highlight compression curve above 84% luminance to retain organic optical sheen."
+    },
+    {
+      "question": "Can I combine Prism Dispersion with anamorphic streaks?",
+      "answer": "Yes. Switch between Prism Spectral Edge, Anamorphic Cyan Streak, Golden Caustic Bloom, and Rainbow Halo Ghost modes or blend Streak Intensity and Caustic Glow together."
+    },
+    {
+      "question": "Are my video files uploaded to a server during processing?",
+      "answer": "Never. All RGBA optical dispersion and FFmpeg.wasm rendering runs 100% privately inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/app/lens-correction",
+    "/guides/video-anamorphic-cyan-streak-halo-flare-offline-browser"
+  ]
+}

@@ -383,6 +383,17 @@ import {
   type VideoColorSpiderWarpMode,
   type VideoColorSpiderWarpPresetId,
 } from '@/lib/videoColorSpiderWarpEngine';
+import {
+  VIDEO_PRISM_DISPERSION_FLARE_PRESETS,
+  createBypassVideoPrismDispersionFlareConfig,
+  getVideoPrismDispersionFlareModeLabel,
+  getVideoPrismDispersionFlarePresetById,
+  sanitizeVideoPrismDispersionFlareConfig,
+  summarizeVideoPrismDispersionFlareConfig,
+  type VideoPrismDispersionFlareConfig,
+  type VideoPrismDispersionFlareMode,
+  type VideoPrismDispersionFlarePresetId,
+} from '@/lib/videoPrismDispersionFlareEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -524,6 +535,11 @@ export interface VideoScopesPanelProps {
   onVideoHueLumaCurvesChange?: (config: VideoHueLumaCurvesConfig, summary: string) => void;
   /** Optional callback fired when Video 3D Spherical Color Warp & Vector Spider settings change. */
   onVideoColorSpiderWarpChange?: (config: VideoColorSpiderWarpConfig, summary: string) => void;
+  /** Optional callback fired when Video Chromatic Prism Dispersion & Anamorphic Lens Flare settings change. */
+  onVideoPrismDispersionFlareChange?: (
+    config: VideoPrismDispersionFlareConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -655,6 +671,7 @@ export function VideoScopesPanel({
   onVideoTemporalTrailEchoChange,
   onVideoHueLumaCurvesChange,
   onVideoColorSpiderWarpChange,
+  onVideoPrismDispersionFlareChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -863,6 +880,11 @@ export function VideoScopesPanel({
     useState<VideoColorSpiderWarpPresetId | null>(null);
   const [videoColorSpiderWarpConfig, setVideoColorSpiderWarpConfig] =
     useState<VideoColorSpiderWarpConfig>(() => createBypassVideoColorSpiderWarpConfig());
+  const [videoPrismDispersionFlareExpanded, setVideoPrismDispersionFlareExpanded] = useState(true);
+  const [activeVideoPrismDispersionFlarePresetId, setActiveVideoPrismDispersionFlarePresetId] =
+    useState<VideoPrismDispersionFlarePresetId | null>(null);
+  const [videoPrismDispersionFlareConfig, setVideoPrismDispersionFlareConfig] =
+    useState<VideoPrismDispersionFlareConfig>(() => createBypassVideoPrismDispersionFlareConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1050,6 +1072,10 @@ export function VideoScopesPanel({
   const videoColorSpiderWarpSummary = useMemo(
     () => summarizeVideoColorSpiderWarpConfig(videoColorSpiderWarpConfig),
     [videoColorSpiderWarpConfig],
+  );
+  const videoPrismDispersionFlareSummary = useMemo(
+    () => summarizeVideoPrismDispersionFlareConfig(videoPrismDispersionFlareConfig),
+    [videoPrismDispersionFlareConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -1869,6 +1895,31 @@ export function VideoScopesPanel({
 
   const handleResetVideoColorSpiderWarp = () => {
     commitVideoColorSpiderWarpConfig(createBypassVideoColorSpiderWarpConfig(), null);
+  };
+
+  const commitVideoPrismDispersionFlareConfig = (
+    nextConfig: Partial<VideoPrismDispersionFlareConfig>,
+    presetId: VideoPrismDispersionFlarePresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoPrismDispersionFlareConfig(nextConfig);
+    setVideoPrismDispersionFlareConfig(sanitized);
+    setActiveVideoPrismDispersionFlarePresetId(presetId);
+    onVideoPrismDispersionFlareChange?.(
+      sanitized,
+      summarizeVideoPrismDispersionFlareConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoPrismDispersionFlarePreset = (
+    presetId: VideoPrismDispersionFlarePresetId,
+  ) => {
+    const preset = getVideoPrismDispersionFlarePresetById(presetId);
+    if (!preset) return;
+    commitVideoPrismDispersionFlareConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoPrismDispersionFlare = () => {
+    commitVideoPrismDispersionFlareConfig(createBypassVideoPrismDispersionFlareConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -10620,6 +10671,318 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoColorSpiderWarpSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-prism-dispersion-flare-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-prism-dispersion-flare-toggle"
+              aria-expanded={videoPrismDispersionFlareExpanded}
+              onClick={() => setVideoPrismDispersionFlareExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoPrismDispersionFlareExpanded ? '▾' : '▸'} Prism Dispersion &amp; Flare
+            </Button>
+            <Badge
+              variant={
+                videoPrismDispersionFlareConfig.enabled && videoPrismDispersionFlareConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoPrismDispersionFlareConfig.enabled && videoPrismDispersionFlareConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-prism-dispersion-flare-reset"
+            onClick={handleResetVideoPrismDispersionFlare}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoPrismDispersionFlareExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Prism Dispersion & Lens Flare presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_PRISM_DISPERSION_FLARE_PRESETS.map((preset) => {
+                const active = activeVideoPrismDispersionFlarePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-prism-dispersion-flare-preset-${preset.id}`}
+                    aria-pressed={active}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoPrismDispersionFlarePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Prism Dispersion & Lens Flare mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {(
+                [
+                  'prism-spectral-edge',
+                  'anamorphic-cyan-streak',
+                  'golden-caustic-bloom',
+                  'rainbow-halo-ghost',
+                ] as ReadonlyArray<VideoPrismDispersionFlareMode>
+              ).map((modeId) => {
+                const active = videoPrismDispersionFlareConfig.mode === modeId;
+                return (
+                  <Button
+                    key={modeId}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    data-testid={`video-prism-dispersion-flare-mode-${modeId}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      commitVideoPrismDispersionFlareConfig(
+                        {
+                          ...videoPrismDispersionFlareConfig,
+                          mode: modeId,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoPrismDispersionFlareModeLabel(modeId)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Prism Dispersion (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoPrismDispersionFlareConfig.dispersionPx.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Chromatic Prism Dispersion (0 to 16 px)"
+                  data-testid="video-prism-dispersion-flare-dispersion-slider"
+                  min={0}
+                  max={16}
+                  step={0.5}
+                  value={[videoPrismDispersionFlareConfig.dispersionPx]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoPrismDispersionFlareConfig.mix),
+                        dispersionPx: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Flare Threshold (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoPrismDispersionFlareConfig.flareThreshold)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rec.709 Highlight Flare Threshold (40 to 98%)"
+                  data-testid="video-prism-dispersion-flare-threshold-slider"
+                  min={40}
+                  max={98}
+                  step={1}
+                  value={[videoPrismDispersionFlareConfig.flareThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoPrismDispersionFlareConfig.mix),
+                        flareThreshold: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Anamorphic Streak (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoPrismDispersionFlareConfig.streakIntensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Streak Intensity (0 to 100%)"
+                  data-testid="video-prism-dispersion-flare-streak-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoPrismDispersionFlareConfig.streakIntensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoPrismDispersionFlareConfig.mix),
+                        streakIntensity: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Caustic Glow (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoPrismDispersionFlareConfig.causticGlow)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spectral Caustic Glow (0 to 100%)"
+                  data-testid="video-prism-dispersion-flare-caustic-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoPrismDispersionFlareConfig.causticGlow]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoPrismDispersionFlareConfig.mix),
+                        causticGlow: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Flare Angle (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoPrismDispersionFlareConfig.flareAngleDeg >= 0 ? '+' : ''}
+                    {Math.round(videoPrismDispersionFlareConfig.flareAngleDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Flare Angle (-45 to +45 degrees)"
+                  data-testid="video-prism-dispersion-flare-angle-slider"
+                  min={-45}
+                  max={45}
+                  step={1}
+                  value={[videoPrismDispersionFlareConfig.flareAngleDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: true,
+                        mix: Math.max(70, videoPrismDispersionFlareConfig.mix),
+                        flareAngleDeg: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoPrismDispersionFlareConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Prism Dispersion & Lens Flare Mix (%)"
+                  data-testid="video-prism-dispersion-flare-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoPrismDispersionFlareConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoPrismDispersionFlareConfig(
+                      {
+                        ...videoPrismDispersionFlareConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-prism-dispersion-flare-status"
+              className="text-3xs font-mono"
+            >
+              {videoPrismDispersionFlareSummary}
             </Text>
           </VStack>
         )}

@@ -5806,5 +5806,49 @@
     "subtitle": "Catch blown highlights, protect 75% IRE skin tones, and verify 90–100% IRE broadcast safety in ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes)—100% offline.",
     "sourceFormat": "Outdoor Daylight Video, Studio Portraits, HDR-to-SDR Masters, or Broadcast Clips (MP4, MOV, WebM)",
     "targetFormat": "Zebra Clipping Alert Video Highlighting Overexposed IRE Pixels in Red or White (100% Offline)"
+  },
+  {
+    "path": "/guides/video-prism-spectral-dispersion-caustics-offline-browser",
+    "routeType": "guides",
+    "slug": "video-prism-spectral-dispersion-caustics-offline-browser",
+    "title": "Video Chromatic Prism Dispersion & Spectral Edge Caustics Offline | ClipSafe",
+    "description": "Add radial and angled RGB chromatic prism dispersion, spectral edge caustics, and soft Rec.709 highlight roll-off to video locally in your browser with zero uploads.",
+    "h1": "Video Chromatic Prism Dispersion & Spectral Edge Caustics Offline",
+    "subtitle": "Create physical glass-prism RGB wavelength separation and luminous caustic bloom in ClipSafe's Studio Editor Scopes—100% offline.",
+    "sourceFormat": "Music Videos, Fashion Reels, Title Sequences, or Cinema Dailies (MP4, MOV, WebM)",
+    "targetFormat": "Prismatic RGB-Dispersed & Spectral Caustic Graded Video With Verbatim Alpha & Rec.709 Roll-Off (100% Offline)"
+  },
+  {
+    "path": "/guides/video-anamorphic-cyan-streak-halo-flare-offline-browser",
+    "routeType": "guides",
+    "slug": "video-anamorphic-cyan-streak-halo-flare-offline-browser",
+    "title": "Anamorphic Cyan Lens Flare Streak & Rainbow Halo Ghost Offline | ClipSafe",
+    "description": "Generate authentic 2x anamorphic cyan highlight streaks and rainbow internal-reflection halo ghosts on video locally in your browser with zero uploads.",
+    "h1": "Anamorphic Cyan Lens Flare Streak & Rainbow Halo Ghost Offline",
+    "subtitle": "Synthesize directional anamorphic streaks, specular thresholds, and rainbow halo reflections in ClipSafe's Studio Editor—100% offline.",
+    "sourceFormat": "Sci-Fi Footage, Night Cityscapes, Automotive B-Roll, or Music Videos (MP4, MOV, WebM)",
+    "targetFormat": "Cinema Video With Directional Anamorphic Cyan Streaks & Rainbow Halo Ghosts (100% Offline)"
+  },
+  {
+    "path": "/guides/video-night-vision-phosphor-grain-scope-offline-browser",
+    "routeType": "guides",
+    "slug": "video-night-vision-phosphor-grain-scope-offline-browser",
+    "title": "Night Vision Green Phosphor & Scope Grain Video Filter Offline | ClipSafe",
+    "description": "Apply realistic Gen-3 green phosphor night-vision camera looks with sensor grain and scope vignette using 4 studio presets locally in your browser with zero uploads.",
+    "h1": "Night Vision Green Phosphor & Scope Grain Video Filter Offline",
+    "subtitle": "Style tactical NVG, security cam, and low-light recon footage in ClipSafe's Night Vision tool (/app/night-vision)—100% offline.",
+    "sourceFormat": "Action Footage, Horror Shorts, Found-Footage Clips, or Gaming Captures (MP4, MOV, WebM)",
+    "targetFormat": "Green-Phosphor Night-Vision Video With Sensor Noise & Optical Scope Vignette (100% Offline)"
+  },
+  {
+    "path": "/guides/video-halftone-print-comic-dot-screen-offline-browser",
+    "routeType": "guides",
+    "slug": "video-halftone-print-comic-dot-screen-offline-browser",
+    "title": "Halftone Print & Comic Book Dot Screen Video Effect Offline | ClipSafe",
+    "description": "Turn video into retro black-and-white newspaper halftone or bold CMYK comic-book dot screens with 4 studio presets locally in your browser with zero uploads.",
+    "h1": "Halftone Print & Comic Book Dot Screen Video Effect Offline",
+    "subtitle": "Create vintage newsprint and pop-art CMYK halftone dot screens in ClipSafe's Halftone Print tool (/app/halftone)—100% offline.",
+    "sourceFormat": "Music Videos, Lyric Edits, Motion Graphics, or Social Reels (MP4, MOV, WebM)",
+    "targetFormat": "Stylized Retro Newspaper or Color CMYK Comic Halftone Video (100% Offline)"
   }
 ]

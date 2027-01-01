@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-anamorphic-cyan-streak-halo-flare-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anamorphic-cyan-streak-halo-flare-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Anamorphic Flare Studio",
+  "secondaryCtaPath": "/app/lens-correction",
+  "secondaryCtaLabel": "Launch Lens Correction Tool",
+  "title": "Anamorphic Cyan Lens Flare Streak & Rainbow Halo Ghost Offline | ClipSafe",
+  "description": "Generate authentic 2x anamorphic cyan highlight streaks and rainbow internal-reflection halo ghosts on video locally in your browser with zero uploads.",
+  "h1": "Anamorphic Cyan Lens Flare Streak & Rainbow Halo Ghost Offline",
+  "subtitle": "Synthesize directional anamorphic streaks, specular thresholds, and rainbow halo reflections in ClipSafe's Studio Editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Prism Dispersion & Flare panel in Video Scopes, and click Cinema Anamorphic Cyan or Dream Spectral Halo. Adjust Flare Threshold (40–98%), Anamorphic Streak Intensity (0–100%), Flare Angle (-45° to +45°), and Wet/Dry Mix to add realistic directional anamorphic cyan streaks and internal-reflection rainbow halos completely offline.",
+  "sourceFormat": "Sci-Fi Footage, Night Cityscapes, Automotive B-Roll, or Music Videos (MP4, MOV, WebM)",
+  "targetFormat": "Cinema Video With Directional Anamorphic Cyan Streaks & Rainbow Halo Ghosts (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Highlight-Driven Anamorphic Streaks vs. Static Flare Stock Overlays",
+      "from": "Pasting static flare PNGs or stock clips that ignore real headlights, neon signs, and camera motion",
+      "to": "Real-time Rec.709 highlight extraction tracks every practical light source dynamically across every frame"
+    },
+    {
+      "aspect": "Adjustable Flare Angle (-45° to +45°) vs. Locked Horizontal Bars",
+      "from": "Rigid horizontal-only streaks that look unnatural on Dutch-angle shots or tilted handheld cameras",
+      "to": "Continuous -45° to +45° directional angle control aligns anamorphic streaks with camera roll"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Subscription VFX Plugins",
+      "from": "Paying monthly plugin licenses or uploading raw night footage to cloud flare generators",
+      "to": "Free, deterministic client-side optical flare processing in your browser with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Flare Threshold between 74% and 86% on night street footage so car headlights and neon signs streak cleanly without fogging dark skies.",
+    "Match Flare Angle to Dutch-angle shots (±10°–20°) so streaks stay physically aligned with the virtual anamorphic lens barrel.",
+    "Use Rainbow Halo Ghost mode with moderate Mix (55–78%) to add subtle across-center internal-reflection ghosts without overpowering subjects.",
+    "Need to straighten wide-angle barrel distortion before adding anamorphic flares? Start with ClipSafe's Lens Correction tool (/app/lens-correction)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage in ClipSafe Studio Editor",
+      "text": "Open /editor and add your video clip locally. All processing stays strictly on your device."
+    },
+    {
+      "name": "Choose Cinema Anamorphic Cyan or Dream Spectral Halo",
+      "text": "Expand Prism Dispersion & Flare in Video Scopes and pick an anamorphic cyan or rainbow halo preset."
+    },
+    {
+      "name": "Dial In Threshold, Streak Intensity & Angle",
+      "text": "Balance Flare Threshold (40–98%), Anamorphic Streak (0–100%), Caustic Glow, and Flare Angle (-45° to +45°)."
+    },
+    {
+      "name": "Export Your Anamorphic Graded Video",
+      "text": "Render your final video locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I get classic sci-fi horizontal cyan streaks?",
+      "answer": "Select the Cinema Anamorphic Cyan preset (Anamorphic Cyan Streak mode at 0° Flare Angle), which emphasizes cyan/blue directional highlight streaks with gentle edge dispersion."
+    },
+    {
+      "question": "What does Rainbow Halo Ghost mode do?",
+      "answer": "Rainbow Halo Ghost reflects thresholded highlights across the optical center with subtle RGB wavelength dispersion, mimicking multi-coated vintage cinema lens ghosts."
+    },
+    {
+      "question": "Can I quickly compare before and after?",
+      "answer": "Yes. Click the Bypass button in the Prism Dispersion & Flare header to revert instantaneously to an exact bit-identical pass-through."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to generate lens flares?",
+      "answer": "No. Every pixel calculation and FFmpeg export runs 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/lens-correction",
+    "/app/chromatic-aberration",
+    "/guides/video-prism-spectral-dispersion-caustics-offline-browser"
+  ]
+}

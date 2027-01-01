@@ -98,6 +98,24 @@ const AUTO_LEVELS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['rescue', 'High-Contrast Rescue'],
 ]);
 
+const NIGHT_VISION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bright', 'Full-Frame Bright'],
+  ['heavy', 'Heavy Grain NVG'],
+  ['clean', 'Clean Recon'],
+  ['tactical', 'Tactical Scope'],
+]);
+
+const HALFTONE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine', 'Fine Print'],
+  ['classic', 'Classic Screen'],
+  ['bold', 'Bold Poster'],
+]);
+
+const HALFTONE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['mono', 'B&W Newspaper'],
+  ['color', 'Color CMYK Screen'],
+]);
+
 const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['forward', 'Darken Edges'],
   ['backward', 'Brighten Edges'],
@@ -1401,25 +1419,46 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Clean Recon', values: { gain: 1.0, noise: 10, vignette: 0.35 } },
-      { label: 'Tactical Scope', values: { gain: 1.2, noise: 22, vignette: 0.65 } },
-      { label: 'Heavy Grain NVG', values: { gain: 1.55, noise: 38, vignette: 0.95 } },
-      { label: 'Full-Frame Bright', values: { gain: 1.75, noise: 14, vignette: 0 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Clean Recon',
+        description:
+          'Subtle unity green-phosphor gain with fine sensor noise and light optical scope vignette.',
+        values: { gain: 1.0, noise: 10, vignette: 0.35 },
+      },
+      {
+        label: 'Tactical Scope',
+        description:
+          'Balanced Gen-3 night-vision phosphor look with authentic grain and mid-strength scope falloff.',
+        values: { gain: 1.2, noise: 22, vignette: 0.65 },
+      },
+      {
+        label: 'Heavy Grain NVG',
+        description:
+          'High-ISO tactical NVG phosphor boost with coarse low-light sensor noise and deep binocular vignette.',
+        values: { gain: 1.55, noise: 38, vignette: 0.95 },
+      },
+      {
+        label: 'Full-Frame Bright',
+        description:
+          'Edge-to-edge bright green-phosphor intensification with zero vignette for full-frame security surveillance looks.',
+        values: { gain: 1.75, noise: 14, vignette: 0 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const gain = clampNum(p.gain, 1.2, 0.6, 2, 2);
       const noise = Math.round(clampNum(p.noise, 22, 5, 50, 0));
       const vig = clampNum(p.vignette, 0.65, 0, 1.3, 2);
       const vignetteLabel = vig > 0 ? `${vig.toFixed(2)} rad vignette` : 'No vignette';
-      const tier =
+      const tierKey =
         vig === 0 && gain >= 1.6
-          ? 'Full-Frame Bright'
+          ? 'bright'
           : noise >= 32
-            ? 'Heavy Grain NVG'
+            ? 'heavy'
             : noise <= 14 && gain <= 1.1
-              ? 'Clean Recon'
-              : 'Tactical Scope';
+              ? 'clean'
+              : 'tactical';
+      const tier = NIGHT_VISION_TIER_LABELS.get(tierKey) ?? 'Tactical Scope';
       return `Night Vision · ${gain.toFixed(2)}× gain · ${noise} grain · ${vignetteLabel} (${tier})`;
     },
     getPreviewStyle: () => ({ filter: 'sepia(1) hue-rotate(70deg) saturate(2.5) contrast(1.2)' }),
@@ -1447,29 +1486,40 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fine Newspaper Print', values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 } },
-      { label: 'Classic Halftone', values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 } },
-      { label: 'Bold Comic Screen', values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 } },
-      { label: 'Heavy Pop-Art Dots', values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Fine Newspaper Print',
+        description:
+          'Crisp 4px black-and-white halftone dot screen with gentle newsprint ink contrast.',
+        values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 },
+      },
+      {
+        label: 'Classic Halftone',
+        description:
+          'Balanced 6px monochrome print screening modeled on vintage editorial broadsheets.',
+        values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 },
+      },
+      {
+        label: 'Bold Comic Screen',
+        description:
+          'Punchy 10px color CMYK comic-book dot screen with high 2.0× ink contrast.',
+        values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 },
+      },
+      {
+        label: 'Heavy Pop-Art Dots',
+        description:
+          'Chunky 14px gallery pop-art CMYK poster dots at 2.3× contrast for bold stylized graphics.',
+        values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const dotSize = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
       const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 1);
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       const tierKey = dotSize <= 4 ? 'fine' : dotSize >= 10 ? 'bold' : 'classic';
-      const tierLabels = new Map<string, string>([
-        ['fine', 'Fine Print'],
-        ['classic', 'Classic Screen'],
-        ['bold', 'Bold Poster'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Screen';
+      const tierLabel = HALFTONE_TIER_LABELS.get(tierKey) ?? 'Classic Screen';
       const modeKey = p.monochrome ? 'mono' : 'color';
-      const modeLabels = new Map<string, string>([
-        ['mono', 'B&W Newspaper'],
-        ['color', 'Color CMYK Screen'],
-      ]);
-      const modeLabel = modeLabels.get(modeKey) ?? 'B&W Newspaper';
+      const modeLabel = HALFTONE_MODE_LABELS.get(modeKey) ?? 'B&W Newspaper';
       return `Halftone Print · ${dotSize}px dots (${tierLabel}) · Contrast ${contrast.toFixed(1)}× · ${modeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
