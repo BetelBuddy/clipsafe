@@ -193,6 +193,60 @@ const SLIDE_RIGHT_PRESETS = freezeToolPresets([
   },
 ]);
 
+const SLIDE_UP_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Feed Scroll Up (0.4s)',
+    description:
+      'High-energy 0.4s upward slide transition at 1080p Full HD (CRF 18) for social-style story reveals, tech demos, and fast chapter jumps.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Curtain Lift (0.9s)',
+    description:
+      'Balanced 0.9s smooth slide-up reveal at 1080p Full HD (CRF 19) for presentations, interviews, and product walkthroughs.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Horizon Rise (1.8s)',
+    description:
+      'Deliberate 1.8s vertical rise sweep at 1080p (CRF 18) for documentary title cards, architectural reels, and act transitions.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Swipe Up (0.5s)',
+    description:
+      'Native 0.5s 9:16 vertical swipe-up transition (720×1280, CRF 20) tuned for TikTok, Instagram Reels, and YouTube Shorts feeds.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const SLIDE_DOWN_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Drop-In Cut (0.4s)',
+    description:
+      'Crisp 0.4s downward slide transition at 1080p Full HD (CRF 18) for punchy tutorial callouts, gaming highlights, and beat drops.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Editorial Shade Pull (0.9s)',
+    description:
+      'Smooth 0.9s slide-down transition at 1080p Full HD (CRF 19) for course modules, YouTube explainers, and brand showcases.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Curtain Drop (1.8s)',
+    description:
+      'Theatrical 1.8s downward sweep at 1080p (CRF 18) for slow-paced film epilogues, travel montages, and lookbook reveals.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Pull Down (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical pull-down transition (720×1280, CRF 20) crafted for TikTok refreshes, Reels outfit reveals, and Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -200,6 +254,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['Spin360TransitionTool', SPIN_360_PRESETS],
   ['SlideLeftTransitionTool', SLIDE_LEFT_PRESETS],
   ['SlideRightTransitionTool', SLIDE_RIGHT_PRESETS],
+  ['SlideUpTransitionTool', SLIDE_UP_PRESETS],
+  ['SlideDownTransitionTool', SLIDE_DOWN_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -212,6 +268,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['Spin360TransitionTool', { variantLabel: 'Spin 360', defaultColor: '#000000' }],
   ['SlideLeftTransitionTool', { variantLabel: 'Slide Left', defaultColor: '#000000' }],
   ['SlideRightTransitionTool', { variantLabel: 'Slide Right', defaultColor: '#000000' }],
+  ['SlideUpTransitionTool', { variantLabel: 'Slide Up', defaultColor: '#000000' }],
+  ['SlideDownTransitionTool', { variantLabel: 'Slide Down', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 824 static SEO/AEO routes (203 tools across 15 categories + 612 local workflow guides)
+Prerendered Coverage: 828 static SEO/AEO routes (203 tools across 15 categories + 616 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2582,6 +2582,22 @@ Open ClipSafe's Slide Left Transition tool (/app/slide-left-transition), load on
 ### Add Slide Right Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-slide-right-transition-xfade-presets-offline-browser
 Open ClipSafe's Slide Right Transition tool (/app/slide-right-transition), load one video clip (for an animated slide-right reveal) or two clips (for a true 2-clip FFmpeg xfade=slideright transition), and select one of 4 studio presets: Snappy Rewind Slide (0.4s), Studio Showcase Glide (0.9s), Cinematic Reverse Sweep (1.8s), or Vertical Shorts Swipe Right (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Multiband Transient Shaper & Sub-Harmonic Punch Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-multiband-transient-shaper-sub-punch-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Multiband Transient Shaper & Room Decay panel in the Audio Mixer, and select Drum Bus Punch, Acoustic Snap & Sustain, or Master Transient Glue. Dial Low/High Linkwitz-Riley crossovers (60–350 Hz / 1800–8000 Hz), independent Low/Mid/High Attack (-12 to +12 dB), Sub-Harmonic Punch (0–100%), Output Trim, and Parallel Dry/Wet Mix with clip-safe <= 0.99 ceiling protection—100% offline.
+
+### Tighten Room Decay & Echo Tails With Transient Shaping Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-room-decay-tightening-transient-envelope-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Multiband Transient Shaper & Room Decay panel in the Audio Mixer, and click the Dialogue Room Tight preset. Dial Room Decay Control into negative dB (-6 to -10 dB) to suppress slow reverberant room tails while keeping Mid/High consonant attacks (+1.5 to +3.0 dB) crisp and intelligible—100% offline.
+
+### Add Slide Up Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-slide-up-transition-xfade-presets-offline-browser
+Open ClipSafe's Slide Up Transition tool (/app/slide-up-transition), drop one video clip (for an animated slide-up intro) or two clips (for a true 2-clip FFmpeg xfade=slideup transition), and pick one of 4 studio presets: Snappy Feed Scroll Up (0.4s), Studio Curtain Lift (0.9s), Cinematic Horizon Rise (1.8s), or Vertical Reels Swipe Up (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
+
+### Add Slide Down Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-slide-down-transition-xfade-presets-offline-browser
+Open ClipSafe's Slide Down Transition tool (/app/slide-down-transition), load one video clip (for an animated slide-down reveal) or two clips (for a true 2-clip FFmpeg xfade=slidedown transition), and click one of 4 studio presets: Snappy Drop-In Cut (0.4s), Editorial Shade Pull (0.9s), Cinematic Curtain Drop (1.8s), or Vertical Shorts Pull Down (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

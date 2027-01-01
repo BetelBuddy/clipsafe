@@ -482,6 +482,18 @@ import {
   type AudioAnalogConsoleGlueMode,
   type AudioAnalogConsoleGluePresetId,
 } from '@/lib/audioAnalogConsoleGlueEngine';
+import {
+  AUDIO_TRANSIENT_ENVELOPE_SHAPER_MODES,
+  AUDIO_TRANSIENT_ENVELOPE_SHAPER_PRESETS,
+  createBypassAudioTransientEnvelopeShaperConfig,
+  getAudioTransientEnvelopeShaperModeLabel,
+  getAudioTransientEnvelopeShaperPresetById,
+  sanitizeAudioTransientEnvelopeShaperConfig,
+  summarizeAudioTransientEnvelopeShaperConfig,
+  type AudioTransientEnvelopeShaperConfig,
+  type AudioTransientEnvelopeShaperMode,
+  type AudioTransientEnvelopeShaperPresetId,
+} from '@/lib/audioTransientEnvelopeShaperEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -665,6 +677,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioAnalogConsoleGlueConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Multiband Transient Envelope Shaper, Sub-Harmonic Punch & Room Decay Controller config updates. */
+  onAudioTransientEnvelopeShaperChange?: (
+    config: Readonly<AudioTransientEnvelopeShaperConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -711,6 +728,7 @@ export function AudioMixerPanel({
   onAudioPlateSpringReverbChange,
   onAudioDynamicResonanceChange,
   onAudioAnalogConsoleGlueChange,
+  onAudioTransientEnvelopeShaperChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -3212,6 +3230,85 @@ export function AudioMixerPanel({
 
   const handleResetAudioAnalogConsoleGlueConfig = () => {
     commitAudioAnalogConsoleGlueConfig(createBypassAudioAnalogConsoleGlueConfig(), null);
+  };
+
+  const [audioTransientEnvelopeShaperExpanded, setAudioTransientEnvelopeShaperExpanded] =
+    useState<boolean>(true);
+  const [audioTransientEnvelopeShaperPresetId, setAudioTransientEnvelopeShaperPresetId] =
+    useState<AudioTransientEnvelopeShaperPresetId | null>(null);
+  const [audioTransientEnvelopeShaperConfig, setAudioTransientEnvelopeShaperConfig] = useState<
+    Readonly<AudioTransientEnvelopeShaperConfig>
+  >(() => createBypassAudioTransientEnvelopeShaperConfig());
+
+  const audioTransientEnvelopeShaperSummary = useMemo(
+    () => summarizeAudioTransientEnvelopeShaperConfig(audioTransientEnvelopeShaperConfig),
+    [audioTransientEnvelopeShaperConfig],
+  );
+
+  const commitAudioTransientEnvelopeShaperConfig = (
+    nextConfig: Partial<AudioTransientEnvelopeShaperConfig>,
+    nextPresetId: AudioTransientEnvelopeShaperPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioTransientEnvelopeShaperConfig(nextConfig);
+    setAudioTransientEnvelopeShaperPresetId(nextPresetId);
+    setAudioTransientEnvelopeShaperConfig(sanitized);
+    onAudioTransientEnvelopeShaperChange?.(
+      sanitized,
+      summarizeAudioTransientEnvelopeShaperConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioTransientEnvelopeShaperPreset = (
+    presetId: AudioTransientEnvelopeShaperPresetId,
+  ) => {
+    const preset = getAudioTransientEnvelopeShaperPresetById(presetId);
+    if (!preset) return;
+    commitAudioTransientEnvelopeShaperConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioTransientEnvelopeShaperMode = (
+    mode: AudioTransientEnvelopeShaperMode,
+  ) => {
+    const nextMix =
+      audioTransientEnvelopeShaperConfig.dryWetMix <= 0
+        ? 100
+        : audioTransientEnvelopeShaperConfig.dryWetMix;
+    commitAudioTransientEnvelopeShaperConfig(
+      {
+        ...audioTransientEnvelopeShaperConfig,
+        mode,
+        enabled: true,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioTransientEnvelopeShaperConfig = (
+    patch: Partial<AudioTransientEnvelopeShaperConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioTransientEnvelopeShaperConfig.dryWetMix <= 0
+          ? 100
+          : audioTransientEnvelopeShaperConfig.dryWetMix;
+    commitAudioTransientEnvelopeShaperConfig(
+      {
+        ...audioTransientEnvelopeShaperConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioTransientEnvelopeShaperConfig = () => {
+    commitAudioTransientEnvelopeShaperConfig(
+      createBypassAudioTransientEnvelopeShaperConfig(),
+      null,
+    );
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -13043,6 +13140,335 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioAnalogConsoleGlueSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 123: Audio Multiband Transient Envelope Shaper, Sub-Harmonic Punch & Room Decay Controller */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-transient-envelope-shaper-panel"
+        aria-label="Multiband Transient Envelope Shaper & Room Decay Controller"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={audioTransientEnvelopeShaperExpanded}
+              data-testid="audio-transient-envelope-shaper-toggle"
+              onClick={() => setAudioTransientEnvelopeShaperExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioTransientEnvelopeShaperExpanded ? '▾' : '▸'} Multiband Transient Shaper &amp;
+              Room Decay
+            </Button>
+            <Badge
+              variant={
+                audioTransientEnvelopeShaperConfig.enabled &&
+                audioTransientEnvelopeShaperConfig.dryWetMix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioTransientEnvelopeShaperConfig.enabled &&
+                audioTransientEnvelopeShaperConfig.dryWetMix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-transient-envelope-shaper-reset"
+              onClick={handleResetAudioTransientEnvelopeShaperConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioTransientEnvelopeShaperExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Transient Envelope Shaper studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TRANSIENT_ENVELOPE_SHAPER_PRESETS.map((preset) => {
+                const active = audioTransientEnvelopeShaperPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-transient-envelope-shaper-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioTransientEnvelopeShaperPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Transient Envelope Shaper operating mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_TRANSIENT_ENVELOPE_SHAPER_MODES.map((mode) => {
+                const active =
+                  audioTransientEnvelopeShaperConfig.enabled &&
+                  audioTransientEnvelopeShaperConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-transient-envelope-shaper-mode-${mode}`}
+                    onClick={() => handleSelectAudioTransientEnvelopeShaperMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioTransientEnvelopeShaperModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Low Crossover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTransientEnvelopeShaperConfig.lowCrossoverHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Low Crossover (Hz)"
+                  data-testid="audio-transient-envelope-shaper-low-xover-slider"
+                  min={60}
+                  max={350}
+                  step={5}
+                  value={[audioTransientEnvelopeShaperConfig.lowCrossoverHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ lowCrossoverHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High Crossover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioTransientEnvelopeShaperConfig.highCrossoverHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper High Crossover (Hz)"
+                  data-testid="audio-transient-envelope-shaper-high-xover-slider"
+                  min={1800}
+                  max={8000}
+                  step={100}
+                  value={[audioTransientEnvelopeShaperConfig.highCrossoverHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ highCrossoverHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Low Band Attack (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioTransientEnvelopeShaperConfig.lowAttackDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Low Band Attack (dB)"
+                  data-testid="audio-transient-envelope-shaper-low-attack-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioTransientEnvelopeShaperConfig.lowAttackDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ lowAttackDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mid Band Attack (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioTransientEnvelopeShaperConfig.midAttackDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Mid Band Attack (dB)"
+                  data-testid="audio-transient-envelope-shaper-mid-attack-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioTransientEnvelopeShaperConfig.midAttackDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ midAttackDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High Band Attack (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioTransientEnvelopeShaperConfig.highAttackDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper High Band Attack (dB)"
+                  data-testid="audio-transient-envelope-shaper-high-attack-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioTransientEnvelopeShaperConfig.highAttackDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ highAttackDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Room Decay Control (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioTransientEnvelopeShaperConfig.roomDecayDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Room Decay Control (dB)"
+                  data-testid="audio-transient-envelope-shaper-room-decay-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioTransientEnvelopeShaperConfig.roomDecayDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ roomDecayDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sub-Harmonic Punch (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTransientEnvelopeShaperConfig.subPunch)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Sub-Harmonic Punch (%)"
+                  data-testid="audio-transient-envelope-shaper-sub-punch-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTransientEnvelopeShaperConfig.subPunch]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ subPunch: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Output Trim (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioTransientEnvelopeShaperConfig.outputTrimDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Output Trim (dB)"
+                  data-testid="audio-transient-envelope-shaper-trim-slider"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={[audioTransientEnvelopeShaperConfig.outputTrimDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ outputTrimDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioTransientEnvelopeShaperConfig.dryWetMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Transient Shaper Parallel Dry/Wet Mix (%)"
+                  data-testid="audio-transient-envelope-shaper-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioTransientEnvelopeShaperConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioTransientEnvelopeShaperConfig({ dryWetMix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-transient-envelope-shaper-status"
+              className="text-3xs font-mono"
+            >
+              {audioTransientEnvelopeShaperSummary}
             </Text>
           </VStack>
         )}

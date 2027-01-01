@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-room-decay-tightening-transient-envelope-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-room-decay-tightening-transient-envelope-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Tighten Room Decay & Echo Tails With Transient Shaping Offline | ClipSafe",
+  "description": "Reduce boxy room reverb and tighten reverberant decay tails on dialogue, podcasts, and interviews using deterministic 3-band differential transient envelope control—100% offline in your browser.",
+  "h1": "Tighten Room Decay & Echo Tails With Transient Shaping Offline",
+  "subtitle": "Clean up echoey location recordings and preserve crisp vocal consonants with ClipSafe's Multiband Transient Shaper & Room Decay Controller—zero uploads and zero cloud queues.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Multiband Transient Shaper & Room Decay panel in the Audio Mixer, and click the Dialogue Room Tight preset. Dial Room Decay Control into negative dB (-6 to -10 dB) to suppress slow reverberant room tails while keeping Mid/High consonant attacks (+1.5 to +3.0 dB) crisp and intelligible—100% offline.",
+  "sourceFormat": "Echoey Dialogue, Interviews, Podcasts, Screencasts, or Room-Mic Recordings (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Dry, Tightened Studio-Quality Speech With Crisp Consonant Transients (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Differential Room Decay Control vs. Hard Noise Gates",
+      "from": "Abrupt noise gates that chop off word endings and leave distracting silence pumping",
+      "to": "Smooth tail-envelope attenuation that tightens room decay proportionally while letting natural speech breathe"
+    },
+    {
+      "aspect": "Multiband Consonant Preservation vs. Aggressive De-Reverb Artifacts",
+      "from": "Phasey spectral artifacts and metallic underwater vocal shimmer",
+      "to": "Clean time-domain 3-band Linkwitz-Riley crossover shaping that preserves warm vocal body and crisp articulation"
+    },
+    {
+      "aspect": "100% Private Browser Processing vs. Cloud AI Speech Cleaners",
+      "from": "Uploading confidential client interviews, legal depositions, or embargoed podcasts to third-party servers",
+      "to": "Zero-upload deterministic browser DSP that keeps every frame and audio sample strictly on your machine"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting Room Decay Control all the way to -12 dB on quiet whispers; -6 to -9 dB in Dialogue Room Tight mode usually sounds most natural.",
+    "Set Low Crossover around 200–250 Hz on voice recordings to tame low-mid chest boom without thinning out vocal warmth.",
+    "Pair gentle Mid Attack (+2 dB) with Room Decay tightening so spoken consonants cut cleanly through background music.",
+    "Use the Bypass button to verify room echo reduction without unnatural gating on trailing syllables."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Recording in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your interview, podcast, or video file locally into the timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Select the Dialogue Room Tight Preset",
+      "text": "Click Dialogue Room Tight inside the Multiband Transient Shaper & Room Decay panel to load speech-calibrated crossover and decay curves."
+    },
+    {
+      "name": "Dial Room Decay Control & Consonant Attack",
+      "text": "Pull Room Decay Control negative (-4 to -10 dB) to shorten echo tails and fine-tune Mid/High Attack for crisp speech clarity."
+    },
+    {
+      "name": "Export Dry, Broadcast-Ready Audio Offline",
+      "text": "Render your tightened mix locally via FFmpeg.wasm with zero server uploads and soft-knee <= 0.99 peak safety."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Room Decay Control reduce echo without sounding choppy?",
+      "answer": "It compares each band's slow reverberant tail envelope against its fast direct-sound envelope, attenuating only the decay portion after a transient peak while leaving direct speech intact."
+    },
+    {
+      "question": "Can I also increase room sustain on dry studio instruments?",
+      "answer": "Yes. Pushing Room Decay Control into positive dB (+2 to +8 dB) in Acoustic Snap & Sustain mode naturally expands instrument body and room ambience."
+    },
+    {
+      "question": "Does this work for long podcasts and multi-track video interviews?",
+      "answer": "Yes. All processing runs locally in your browser with deterministic planar Float32 DSP and FFmpeg.wasm filtergraph export."
+    },
+    {
+      "question": "Is my confidential interview audio uploaded anywhere?",
+      "answer": "No. ClipSafe processes 100% offline in your browser with zero file uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/volume-normalize",
+    "/app/equalizer"
+  ]
+}

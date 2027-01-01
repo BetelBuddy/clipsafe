@@ -6730,5 +6730,49 @@
     "subtitle": "Slide Clip 2 seamlessly from the left over Clip 1—or animate a crisp single-clip slide-right intro—with calibrated presets and live telemetry, zero uploads, and zero watermarks.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Smooth FFmpeg xfade=slideright Horizontal Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-multiband-transient-shaper-sub-punch-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-multiband-transient-shaper-sub-punch-offline-browser",
+    "title": "Multiband Transient Shaper & Sub-Harmonic Punch Offline | ClipSafe",
+    "description": "Sculpt 3-band Linkwitz-Riley transient attack across Low, Mid, and High bands with DC-blocked sub-harmonic kick punch and soft-knee 0.99 ceiling protection locally in your browser—100% offline.",
+    "h1": "Multiband Transient Shaper & Sub-Harmonic Punch Offline",
+    "subtitle": "Add studio-grade drum bus impact, acoustic snap, and transient-gated sub-harmonic weight inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Drum Buses, Music Stems, Acoustic Instruments, Sound Effects, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Punchy 3-Band Transient-Sculpted Stereo Audio With Sub-Harmonic Weight (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-room-decay-tightening-transient-envelope-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-room-decay-tightening-transient-envelope-offline-browser",
+    "title": "Tighten Room Decay & Echo Tails With Transient Shaping Offline | ClipSafe",
+    "description": "Reduce boxy room reverb and tighten reverberant decay tails on dialogue, podcasts, and interviews using deterministic 3-band differential transient envelope control—100% offline in your browser.",
+    "h1": "Tighten Room Decay & Echo Tails With Transient Shaping Offline",
+    "subtitle": "Clean up echoey location recordings and preserve crisp vocal consonants with ClipSafe's Multiband Transient Shaper & Room Decay Controller—zero uploads and zero cloud queues.",
+    "sourceFormat": "Echoey Dialogue, Interviews, Podcasts, Screencasts, or Room-Mic Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Dry, Tightened Studio-Quality Speech With Crisp Consonant Transients (100% Offline)"
+  },
+  {
+    "path": "/guides/video-slide-up-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-slide-up-transition-xfade-presets-offline-browser",
+    "title": "Add Slide Up Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create smooth FFmpeg xfade=slideup vertical transitions between two clips or single-clip slide-up reveals with 4 studio presets (Snappy Feed 0.4s, Curtain Lift 0.9s, Horizon Rise 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Slide Up Video Transitions With Studio Presets Offline",
+    "subtitle": "Slide Clip 2 smoothly upward over Clip 1—or animate a crisp single-clip slide-up reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=slideup Vertical Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-slide-down-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-slide-down-transition-xfade-presets-offline-browser",
+    "title": "Add Slide Down Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Build crisp FFmpeg xfade=slidedown vertical transitions between two clips or single-clip slide-down reveals with 4 studio presets (Snappy Drop-In 0.4s, Editorial Shade 0.9s, Curtain Drop 1.8s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Slide Down Video Transitions With Studio Presets Offline",
+    "subtitle": "Slide Clip 2 smoothly downward over Clip 1—or animate a clean single-clip slide-down reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=slidedown Vertical Transition (100% Offline)"
   }
 ]
