@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 736 static SEO/AEO routes (203 tools across 15 categories + 524 local workflow guides)
+Prerendered Coverage: 740 static SEO/AEO routes (203 tools across 15 categories + 528 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2230,6 +2230,22 @@ Open ClipSafe's Color Match & Normalize tool (/app/color-match), drop in your vi
 ### Portrait Video Skin Tone Warmth & Redness Fix Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-portrait-skin-tone-warmth-redness-fix-offline-browser
 Open ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix), load your portrait or talking-head video locally, and pick one of four studio presets—Natural Portrait Warmth, Reduce Redness & Cool, Golden Hour Glow, or Crisp Studio Interview—or dial Healthy Warmth (-0.20 to +0.25), Skin Saturation (0.70× to 1.50×), and Subtle Skin Smoothing (0 to 5) manually. ClipSafe processes everything in-browser via FFmpeg.wasm with live telemetry and zero uploads.
+
+### Audio Sub-Octave Bass Synthesizer & LFE Boom Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-sub-octave-bass-synthesizer-lfe-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Sub-Octave Synth & Octave Shimmer panel inside the Audio Mixer, and select Cinematic Sub Drop or Warm Voice Chest Sub—or dial Sub-Octave Level, Bass Crossover (40–240 Hz), Harmonics Warmth, and Wet Mix manually. ClipSafe filters the bass band, tracks its amplitude envelope with a smoothed zero-crossing sub-octave divider, and enforces a clip-safe Float32 ceiling locally in your browser with zero uploads.
+
+### Audio Octave-Up Shimmer & Harmonic Exciter Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-octave-up-harmonic-shimmer-exciter-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Sub-Octave Synth & Octave Shimmer panel in the Audio Mixer, and click Ambient Octave Shimmer or Dual-Octave Organ Glue—or adjust Octave-Up Shimmer Level, Harmonics Warmth, Stereo Spread (0–100%), and Wet Mix manually. ClipSafe high-passes the source above the bass crossover, generates octave-up harmonics via DC-blocked full-wave rectification, widens L/R shimmer, and exports cleanly offline.
+
+### False Color Exposure IRE Zone Monitor Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-false-color-exposure-ire-zones-offline-browser
+Open ClipSafe's False Color Exposure tool (/app/false-color), drop your video clip, and choose one of 4 studio presets—Standard IRE (Viridis), High-Precision Turbo, Shadow Detail (Magma), or High-Gain Clip Check—or adjust Exposure Palette and Gain (0.7×–1.5×) manually. ClipSafe maps luminance IRE zones locally via FFmpeg.wasm pseudocolor filters with real-time telemetry and zero server uploads.
+
+### Zebra Stripes Video Highlight Clipping Monitor Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-zebra-stripes-highlight-clipping-monitor-offline-browser
+Open ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes), load your video locally, and pick one of 4 studio presets—Broadcast Safe (90% IRE), Skin Highlight Guard (75% IRE), Strict Clip Alert (95% IRE), or Pure White Blowout (100% IRE)—or dial your exact Clipping Threshold (65–100% IRE) and Clip Indicator manually. ClipSafe flags overexposed pixels via FFmpeg.wasm LUT filters right in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

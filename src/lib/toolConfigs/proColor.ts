@@ -68,6 +68,29 @@ const KODAK_PORTRA_WARMTH_LABELS: ReadonlyMap<string, string> = new Map([
   ['golden', 'Golden Sunset'],
 ]);
 
+const FALSE_COLOR_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['viridis', 'Viridis (Exposure Zones)'],
+  ['turbo', 'Turbo (High Precision)'],
+  ['magma', 'Magma (Shadow Detail)'],
+]);
+
+const FALSE_COLOR_GAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Gain'],
+  ['neutral', 'Neutral Gain'],
+  ['boosted', 'High-Gain Clip Check'],
+]);
+
+const ZEBRA_ZONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['skin', 'Skin Highlight Guard'],
+  ['broadcast', 'Broadcast Safe'],
+  ['peak', 'Peak Clipping Alert'],
+]);
+
+const ZEBRA_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['red', 'Bright Red Alert'],
+  ['white', 'Pure White Blowout'],
+]);
+
 const KODAK_PORTRA_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
   ['clean', 'Clean Digital'],
   ['fine', 'Portra 400 Fine'],
@@ -966,29 +989,39 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Standard IRE (Viridis)', values: { preset: 'viridis', contrast: 1.0, crf: 20 } },
-      { label: 'High-Precision Turbo', values: { preset: 'turbo', contrast: 1.05, crf: 19 } },
-      { label: 'Shadow Detail (Magma)', values: { preset: 'magma', contrast: 1.15, crf: 19 } },
-      { label: 'High-Gain Clip Check', values: { preset: 'turbo', contrast: 1.35, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Standard IRE (Viridis)',
+        description:
+          'Balanced Viridis false-color exposure map at unity gain for quick broadcast IRE checks.',
+        values: { preset: 'viridis', contrast: 1.0, crf: 20 },
+      },
+      {
+        label: 'High-Precision Turbo',
+        description:
+          'High-contrast Turbo spectrum palette that separates subtle midtone and skin-tone IRE bands.',
+        values: { preset: 'turbo', contrast: 1.05, crf: 19 },
+      },
+      {
+        label: 'Shadow Detail (Magma)',
+        description:
+          'Magma thermal luminance palette tuned to inspect crushed shadows and low-key roll-off.',
+        values: { preset: 'magma', contrast: 1.15, crf: 19 },
+      },
+      {
+        label: 'High-Gain Clip Check',
+        description:
+          'Boosted 1.35× Turbo false-color gain to immediately spot specular clipping and hot highlights.',
+        values: { preset: 'turbo', contrast: 1.35, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(p.preset, ['viridis', 'turbo', 'magma'] as const, 'viridis');
       const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const paletteLabels: ReadonlyMap<string, string> = new Map([
-        ['viridis', 'Viridis (Exposure Zones)'],
-        ['turbo', 'Turbo (High Precision)'],
-        ['magma', 'Magma (Shadow Detail)'],
-      ]);
       const gainKey = contrast < 0.95 ? 'soft' : contrast <= 1.15 ? 'neutral' : 'boosted';
-      const gainLabels: ReadonlyMap<string, string> = new Map([
-        ['soft', 'Soft Gain'],
-        ['neutral', 'Neutral Gain'],
-        ['boosted', 'High-Gain Clip Check'],
-      ]);
-      const paletteLabel = paletteLabels.get(preset) ?? 'Viridis (Exposure Zones)';
-      const gainLabel = gainLabels.get(gainKey) ?? 'Neutral Gain';
+      const paletteLabel = FALSE_COLOR_PALETTE_LABELS.get(preset) ?? 'Viridis (Exposure Zones)';
+      const gainLabel = FALSE_COLOR_GAIN_LABELS.get(gainKey) ?? 'Neutral Gain';
       return `False Color Exposure · ${paletteLabel} · ${gainLabel} (${contrast.toFixed(2)}×) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1012,28 +1045,39 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Broadcast Safe (90% IRE)', values: { ire: 90, highlightMode: 'red', crf: 20 } },
-      { label: 'Skin Highlight Guard (75% IRE)', values: { ire: 75, highlightMode: 'red', crf: 19 } },
-      { label: 'Strict Clip Alert (95% IRE)', values: { ire: 95, highlightMode: 'red', crf: 19 } },
-      { label: 'Pure White Blowout (100% IRE)', values: { ire: 100, highlightMode: 'white', crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Broadcast Safe (90% IRE)',
+        description:
+          'Flags highlights above 90% IRE in bright red to keep Rec.709 broadcast headroom clean.',
+        values: { ire: 90, highlightMode: 'red', crf: 20 },
+      },
+      {
+        label: 'Skin Highlight Guard (75% IRE)',
+        description:
+          'Protects portrait skin highlights at 75% IRE before facial roll-off clips on bright sets.',
+        values: { ire: 75, highlightMode: 'red', crf: 19 },
+      },
+      {
+        label: 'Strict Clip Alert (95% IRE)',
+        description:
+          'Tight 95% IRE red alert threshold for HDR-to-SDR mastering and bright outdoor daylight.',
+        values: { ire: 95, highlightMode: 'red', crf: 19 },
+      },
+      {
+        label: 'Pure White Blowout (100% IRE)',
+        description:
+          'Marks absolute 100% IRE sensor blowout pixels in pure white for final legalizer QC.',
+        values: { ire: 100, highlightMode: 'white', crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const ire = Math.round(clampNum(p.ire, 90, 65, 100, 0));
       const mode = sanitizeOption(p.highlightMode, ['red', 'white'] as const, 'red');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const zoneKey = ire <= 75 ? 'skin' : ire <= 90 ? 'broadcast' : 'peak';
-      const zoneLabels: ReadonlyMap<string, string> = new Map([
-        ['skin', 'Skin Highlight Guard'],
-        ['broadcast', 'Broadcast Safe'],
-        ['peak', 'Peak Clipping Alert'],
-      ]);
-      const modeLabels: ReadonlyMap<string, string> = new Map([
-        ['red', 'Bright Red Alert'],
-        ['white', 'Pure White Blowout'],
-      ]);
-      const zoneLabel = zoneLabels.get(zoneKey) ?? 'Broadcast Safe';
-      const modeLabel = modeLabels.get(mode) ?? 'Bright Red Alert';
+      const zoneLabel = ZEBRA_ZONE_LABELS.get(zoneKey) ?? 'Broadcast Safe';
+      const modeLabel = ZEBRA_MODE_LABELS.get(mode) ?? 'Bright Red Alert';
       return `Zebra Clipping Monitor · ${ire}% IRE (${zoneLabel}) · ${modeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

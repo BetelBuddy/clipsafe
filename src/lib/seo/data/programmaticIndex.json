@@ -5762,5 +5762,49 @@
     "subtitle": "Balance natural portrait warmth, skin saturation, and subtle hqdn3d smoothing using ClipSafe's Skin Tone Fix tool (/app/skin-tone-fix)—100% private and offline.",
     "sourceFormat": "Talking-Head Interviews, Webcams, Beauty & Lifestyle Vlogs, or Outdoor Portrait Reels (MP4, MOV, WebM)",
     "targetFormat": "Balanced Natural Portrait Video With Healthy Skin Warmth and Subtle Texture Smoothing (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-sub-octave-bass-synthesizer-lfe-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-sub-octave-bass-synthesizer-lfe-offline-browser",
+    "title": "Audio Sub-Octave Bass Synthesizer & LFE Boom Offline | ClipSafe",
+    "description": "Generate pitch-tracked sub-octave bass and cinema LFE weight below 40–240 Hz using envelope-tracked zero-crossing synthesis locally in your browser with zero uploads.",
+    "h1": "Audio Sub-Octave Bass Synthesizer & LFE Boom Offline",
+    "subtitle": "Synthesize clean, phase-coherent sub-octave bass and warm vocal chest weight inside ClipSafe's Studio Editor (/editor) with soft-knee ceiling safety—100% offline.",
+    "sourceFormat": "Dialogue Stems, Trailer Sound Design, Kick/Bass Loops, or Thin Podcast Recordings (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Sub-Octave Enhanced Audio With Pitch-Tracked LFE Foundation and Clip-Safe Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-octave-up-harmonic-shimmer-exciter-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-octave-up-harmonic-shimmer-exciter-offline-browser",
+    "title": "Audio Octave-Up Shimmer & Harmonic Exciter Offline | ClipSafe",
+    "description": "Synthesize silky octave-up harmonic shimmer with full-wave rectification, DC blocking, warmth saturation, and stereo spread locally in your browser with zero uploads.",
+    "h1": "Audio Octave-Up Shimmer & Harmonic Exciter Offline",
+    "subtitle": "Add airy octave-up overtones and wide stereo shimmer to guitars, pads, synths, and soundscapes inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Ambient Pads, Acoustic Guitars, Synths, Soundscapes, or Dull Music Stems (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Octave-Up Shimmer Enhanced Stereo Audio With Wide Harmonic Air and Safe Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/video-false-color-exposure-ire-zones-offline-browser",
+    "routeType": "guides",
+    "slug": "video-false-color-exposure-ire-zones-offline-browser",
+    "title": "False Color Exposure IRE Zone Monitor Offline | ClipSafe",
+    "description": "Inspect video exposure IRE zones using Viridis, Turbo, and Magma false-color luminance palettes with 4 studio presets locally in your browser with zero uploads.",
+    "h1": "False Color Exposure IRE Zone Monitor Offline",
+    "subtitle": "Visualize exact luminance bands, skin-tone exposure, and highlight clipping in ClipSafe's False Color Exposure tool (/app/false-color)—100% offline.",
+    "sourceFormat": "Cinema Camera Dailies, Log Footage, Interviews, or Broadcast Deliverables (MP4, MOV, WebM)",
+    "targetFormat": "False-Color IRE Exposure Overlay Video With Viridis, Turbo, or Magma Luminance Mapping (100% Offline)"
+  },
+  {
+    "path": "/guides/video-zebra-stripes-highlight-clipping-monitor-offline-browser",
+    "routeType": "guides",
+    "slug": "video-zebra-stripes-highlight-clipping-monitor-offline-browser",
+    "title": "Zebra Stripes Video Highlight Clipping Monitor Offline | ClipSafe",
+    "description": "Highlight overexposed video pixels above 65–100% IRE in bright red or pure white using 4 broadcast studio presets locally in your browser with zero uploads.",
+    "h1": "Zebra Stripes Video Highlight Clipping Monitor Offline",
+    "subtitle": "Catch blown highlights, protect 75% IRE skin tones, and verify 90–100% IRE broadcast safety in ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes)—100% offline.",
+    "sourceFormat": "Outdoor Daylight Video, Studio Portraits, HDR-to-SDR Masters, or Broadcast Clips (MP4, MOV, WebM)",
+    "targetFormat": "Zebra Clipping Alert Video Highlighting Overexposed IRE Pixels in Red or White (100% Offline)"
   }
 ]

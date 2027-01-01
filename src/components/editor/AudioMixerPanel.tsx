@@ -347,6 +347,18 @@ import {
   type AudioParallelBusGlueMode,
   type AudioParallelBusGluePresetId,
 } from '@/lib/audioParallelBusGlueEngine';
+import {
+  AUDIO_SUB_OCTAVE_SHIMMER_MODES,
+  AUDIO_SUB_OCTAVE_SHIMMER_PRESETS,
+  createBypassAudioSubOctaveShimmerConfig,
+  getAudioSubOctaveShimmerModeLabel,
+  getAudioSubOctaveShimmerPresetById,
+  sanitizeAudioSubOctaveShimmerConfig,
+  summarizeAudioSubOctaveShimmerConfig,
+  type AudioSubOctaveShimmerConfig,
+  type AudioSubOctaveShimmerMode,
+  type AudioSubOctaveShimmerPresetId,
+} from '@/lib/audioSubOctaveShimmerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -475,6 +487,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioParallelBusGlueConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Harmonic Sub-Octave Synthesizer & Octave-Up Shimmer config updates. */
+  onAudioSubOctaveShimmerChange?: (
+    config: Readonly<AudioSubOctaveShimmerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -510,6 +527,7 @@ export function AudioMixerPanel({
   onAudioBinauralCrossfeedChange,
   onAudioEnvelopeFilterWahChange,
   onAudioParallelBusGlueChange,
+  onAudioSubOctaveShimmerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2178,6 +2196,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioParallelBusGlueConfig = () => {
     commitAudioParallelBusGlueConfig(createBypassAudioParallelBusGlueConfig(), null);
+  };
+
+  const [audioSubOctaveShimmerExpanded, setAudioSubOctaveShimmerExpanded] =
+    useState<boolean>(true);
+  const [audioSubOctaveShimmerPresetId, setAudioSubOctaveShimmerPresetId] =
+    useState<AudioSubOctaveShimmerPresetId | null>(null);
+  const [audioSubOctaveShimmerConfig, setAudioSubOctaveShimmerConfig] = useState<
+    Readonly<AudioSubOctaveShimmerConfig>
+  >(() => createBypassAudioSubOctaveShimmerConfig());
+
+  const audioSubOctaveShimmerSummary = useMemo(
+    () => summarizeAudioSubOctaveShimmerConfig(audioSubOctaveShimmerConfig),
+    [audioSubOctaveShimmerConfig],
+  );
+
+  const commitAudioSubOctaveShimmerConfig = (
+    nextConfig: Partial<AudioSubOctaveShimmerConfig>,
+    nextPresetId: AudioSubOctaveShimmerPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioSubOctaveShimmerConfig(nextConfig);
+    setAudioSubOctaveShimmerPresetId(nextPresetId);
+    setAudioSubOctaveShimmerConfig(sanitized);
+    onAudioSubOctaveShimmerChange?.(
+      sanitized,
+      summarizeAudioSubOctaveShimmerConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioSubOctaveShimmerPreset = (
+    presetId: AudioSubOctaveShimmerPresetId,
+  ) => {
+    const preset = getAudioSubOctaveShimmerPresetById(presetId);
+    if (!preset) return;
+    commitAudioSubOctaveShimmerConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioSubOctaveShimmerMode = (mode: AudioSubOctaveShimmerMode) => {
+    const nextMix =
+      audioSubOctaveShimmerConfig.mix <= 0 ? 50 : audioSubOctaveShimmerConfig.mix;
+    commitAudioSubOctaveShimmerConfig(
+      {
+        ...audioSubOctaveShimmerConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioSubOctaveShimmerConfig = (
+    patch: Partial<AudioSubOctaveShimmerConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioSubOctaveShimmerConfig.mix <= 0
+          ? 50
+          : audioSubOctaveShimmerConfig.mix;
+    commitAudioSubOctaveShimmerConfig(
+      {
+        ...audioSubOctaveShimmerConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioSubOctaveShimmerConfig = () => {
+    commitAudioSubOctaveShimmerConfig(createBypassAudioSubOctaveShimmerConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -8850,6 +8940,259 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioParallelBusGlueSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 101: Audio Harmonic Sub-Octave Synthesizer, Octave-Up Shimmer & Pitch-Tracked Bass Generator (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-sub-octave-shimmer-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-sub-octave-shimmer-toggle"
+              aria-expanded={audioSubOctaveShimmerExpanded}
+              onClick={() => setAudioSubOctaveShimmerExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioSubOctaveShimmerExpanded ? '▾' : '▸'} Sub-Octave Synth & Octave Shimmer
+            </Button>
+            <Badge
+              variant={
+                audioSubOctaveShimmerConfig.enabled && audioSubOctaveShimmerConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioSubOctaveShimmerConfig.enabled && audioSubOctaveShimmerConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-sub-octave-shimmer-reset"
+            onClick={handleResetAudioSubOctaveShimmerConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioSubOctaveShimmerExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Sub-Octave Shimmer presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SUB_OCTAVE_SHIMMER_PRESETS.map((preset) => {
+                const active = audioSubOctaveShimmerPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-sub-octave-shimmer-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioSubOctaveShimmerPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Sub-Octave Shimmer modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SUB_OCTAVE_SHIMMER_MODES.map((mode) => {
+                const active = audioSubOctaveShimmerConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-sub-octave-shimmer-mode-${mode}`}
+                    onClick={() => handleSelectAudioSubOctaveShimmerMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioSubOctaveShimmerModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sub-Octave Level (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.subLevel}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sub-Octave Level (%)"
+                  data-testid="audio-sub-octave-shimmer-sub-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioSubOctaveShimmerConfig.subLevel]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ subLevel: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Octave-Up Shimmer (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.shimmerLevel}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Octave-Up Shimmer Level (%)"
+                  data-testid="audio-sub-octave-shimmer-shimmer-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioSubOctaveShimmerConfig.shimmerLevel]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ shimmerLevel: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bass Crossover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.crossoverHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sub-Octave Crossover (Hz)"
+                  data-testid="audio-sub-octave-shimmer-crossover-slider"
+                  min={40}
+                  max={240}
+                  step={5}
+                  value={[audioSubOctaveShimmerConfig.crossoverHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ crossoverHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Harmonics Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.harmonicsWarmth}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmonics Warmth (%)"
+                  data-testid="audio-sub-octave-shimmer-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioSubOctaveShimmerConfig.harmonicsWarmth]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ harmonicsWarmth: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Spread (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.stereoSpread}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Stereo Shimmer Spread (%)"
+                  data-testid="audio-sub-octave-shimmer-spread-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioSubOctaveShimmerConfig.stereoSpread]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ stereoSpread: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSubOctaveShimmerConfig.mix}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sub-Octave Shimmer Mix (%)"
+                  data-testid="audio-sub-octave-shimmer-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioSubOctaveShimmerConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSubOctaveShimmerConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-sub-octave-shimmer-status"
+              className="text-3xs font-mono"
+            >
+              {audioSubOctaveShimmerSummary}
             </Text>
           </VStack>
         )}
