@@ -129,6 +129,28 @@ const LOWER_THIRD_THEME_LABELS: ReadonlyMap<string, string> = new Map([
   ['#0f766e', 'Interview Teal'],
 ]);
 
+const PROGRESS_BAR_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#ef4444', 'YouTube Red'],
+  ['#22d3ee', 'Neon Cyan'],
+  ['#ffffff', 'Minimal White'],
+  ['#f59e0b', 'Podcast Gold'],
+]);
+
+const PROGRESS_BAR_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bottom', 'Bottom Edge'],
+  ['top', 'Top Edge'],
+]);
+
+const CAPTION_FADE_IN_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -697,25 +719,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'YouTube Red Bottom', values: { color: '#ef4444', height: 10, position: 'bottom', crf: 20 } },
-      { label: 'Shorts Neon Top', values: { color: '#22d3ee', height: 8, position: 'top', crf: 20 } },
-      { label: 'Minimal White Thin', values: { color: '#ffffff', height: 6, position: 'bottom', crf: 18 } },
-      { label: 'Podcast Gold Thick', values: { color: '#f59e0b', height: 16, position: 'top', crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube Red Bottom',
+        description:
+          'Classic 10px YouTube-style crimson progress bar anchored along the bottom edge for tutorials and explainers.',
+        values: { color: '#ef4444', height: 10, position: 'bottom', crf: 20 },
+      },
+      {
+        label: 'Shorts Neon Top',
+        description:
+          'High-visibility 8px neon cyan top-edge progress bar designed for vertical Reels, TikTok, and Shorts feeds.',
+        values: { color: '#22d3ee', height: 8, position: 'top', crf: 20 },
+      },
+      {
+        label: 'Minimal White Thin',
+        description:
+          'Sleek 6px crisp white bottom progress indicator rendered at CRF 18 for clean minimalist and documentary edits.',
+        values: { color: '#ffffff', height: 6, position: 'bottom', crf: 18 },
+      },
+      {
+        label: 'Podcast Gold Thick',
+        description:
+          'Bold 16px warm gold top-edge timeline bar tailored for audiograms, video podcasts, and social clips.',
+        values: { color: '#f59e0b', height: 16, position: 'top', crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
-      const colorLabels: ReadonlyMap<string, string> = new Map([
-        ['#ef4444', 'YouTube Red'],
-        ['#22d3ee', 'Neon Cyan'],
-        ['#ffffff', 'Minimal White'],
-        ['#f59e0b', 'Podcast Gold'],
-      ]);
-      const positionLabels: ReadonlyMap<string, string> = new Map([
-        ['bottom', 'Bottom Edge'],
-        ['top', 'Top Edge'],
-      ]);
-      const colorLabel = colorLabels.get(String(p.color ?? '').toLowerCase()) ?? 'Custom Color';
-      const posLabel = positionLabels.get(String(p.position ?? 'bottom')) ?? 'Bottom Edge';
+      const colorLabel =
+        PROGRESS_BAR_COLOR_LABELS.get(String(p.color ?? '').toLowerCase()) ?? 'Custom Color';
+      const posLabel = PROGRESS_BAR_POSITION_LABELS.get(String(p.position ?? 'bottom')) ?? 'Bottom Edge';
       const height = Math.round(sanitizeNumber(p.height, 10, 4, 32));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
       return `${colorLabel} · ${height}px · ${posLabel} · CRF ${crf}`;
@@ -747,23 +780,35 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Bottom Fade', values: { size: 48, position: 'bottom-center', startTime: 0.5, fadeDur: 1.0, color: '#ffffff', crf: 20 } },
-      { label: 'Fast Hook Reveal', values: { size: 64, position: 'center', startTime: 0.2, fadeDur: 0.4, color: '#facc15', crf: 18 } },
-      { label: 'Cinematic Slow Title', values: { size: 56, position: 'center', startTime: 1.0, fadeDur: 2.2, color: '#f8fafc', crf: 18 } },
-      { label: 'Top-Center Info Cue', values: { size: 40, position: 'top-center', startTime: 0.5, fadeDur: 0.8, color: '#38bdf8', crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Bottom Fade',
+        description:
+          'Smooth 1.0s alpha fade-in at bottom-center (48px crisp white) starting at 0.5s for clean narration subtitles.',
+        values: { size: 48, position: 'bottom-center', startTime: 0.5, fadeDur: 1.0, color: '#ffffff', crf: 20 },
+      },
+      {
+        label: 'Fast Hook Reveal',
+        description:
+          'Punchy 0.4s center-screen yellow hook reveal (64px, CRF 18) entering at 0.2s to grab short-form viewer attention.',
+        values: { size: 64, position: 'center', startTime: 0.2, fadeDur: 0.4, color: '#facc15', crf: 18 },
+      },
+      {
+        label: 'Cinematic Slow Title',
+        description:
+          'Measured 2.2s cinematic ivory title fade at center frame (56px, CRF 18) starting at 1.0s for film openings.',
+        values: { size: 56, position: 'center', startTime: 1.0, fadeDur: 2.2, color: '#f8fafc', crf: 18 },
+      },
+      {
+        label: 'Top-Center Info Cue',
+        description:
+          'Clean 0.8s cyan top-center callout fade (40px) entering at 0.5s for chapter cues and tutorial annotations.',
+        values: { size: 40, position: 'top-center', startTime: 0.5, fadeDur: 0.8, color: '#38bdf8', crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
-      const positionLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = positionLabels.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
+      const posLabel =
+        CAPTION_FADE_IN_POSITION_LABELS.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
       const size = Math.round(sanitizeNumber(p.size, 48, 18, 120));
       const startTime = sanitizeNumber(p.startTime, 0.5, 0, 3600);
       const fadeDur = sanitizeNumber(p.fadeDur, 1.0, 0.2, 5);

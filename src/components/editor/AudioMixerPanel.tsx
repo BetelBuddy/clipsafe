@@ -419,6 +419,18 @@ import {
   type AudioSpectralDereverbMode,
   type AudioSpectralDereverbPresetId,
 } from '@/lib/audioSpectralDereverbEngine';
+import {
+  AUDIO_PHASE_ALIGNED_SUB_SCULPTOR_MODES,
+  AUDIO_PHASE_ALIGNED_SUB_SCULPTOR_PRESETS,
+  createBypassAudioPhaseAlignedSubSculptorConfig,
+  getAudioPhaseAlignedSubSculptorModeLabel,
+  getAudioPhaseAlignedSubSculptorPresetById,
+  sanitizeAudioPhaseAlignedSubSculptorConfig,
+  summarizeAudioPhaseAlignedSubSculptorConfig,
+  type AudioPhaseAlignedSubSculptorConfig,
+  type AudioPhaseAlignedSubSculptorMode,
+  type AudioPhaseAlignedSubSculptorPresetId,
+} from '@/lib/audioPhaseAlignedSubSculptorEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -577,6 +589,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioSpectralDereverbConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Harmonic Sub-Bass Tightener, Phase-Aligned Low-End Sculptor & Club Mono-Sub config updates. */
+  onAudioPhaseAlignedSubSculptorChange?: (
+    config: Readonly<AudioPhaseAlignedSubSculptorConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -618,6 +635,7 @@ export function AudioMixerPanel({
   onAudioDopplerDistanceChange,
   onAudioTapeWowFlutterChange,
   onAudioSpectralDereverbChange,
+  onAudioPhaseAlignedSubSculptorChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2709,6 +2727,80 @@ export function AudioMixerPanel({
 
   const handleResetAudioSpectralDereverbConfig = () => {
     commitAudioSpectralDereverbConfig(createBypassAudioSpectralDereverbConfig(), null);
+  };
+
+  const [audioPhaseAlignedSubSculptorExpanded, setAudioPhaseAlignedSubSculptorExpanded] =
+    useState<boolean>(true);
+  const [audioPhaseAlignedSubSculptorPresetId, setAudioPhaseAlignedSubSculptorPresetId] =
+    useState<AudioPhaseAlignedSubSculptorPresetId | null>(null);
+  const [audioPhaseAlignedSubSculptorConfig, setAudioPhaseAlignedSubSculptorConfig] = useState<
+    Readonly<AudioPhaseAlignedSubSculptorConfig>
+  >(() => createBypassAudioPhaseAlignedSubSculptorConfig());
+
+  const audioPhaseAlignedSubSculptorSummary = useMemo(
+    () => summarizeAudioPhaseAlignedSubSculptorConfig(audioPhaseAlignedSubSculptorConfig),
+    [audioPhaseAlignedSubSculptorConfig],
+  );
+
+  const commitAudioPhaseAlignedSubSculptorConfig = (
+    nextConfig: Partial<AudioPhaseAlignedSubSculptorConfig>,
+    nextPresetId: AudioPhaseAlignedSubSculptorPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioPhaseAlignedSubSculptorConfig(nextConfig);
+    setAudioPhaseAlignedSubSculptorPresetId(nextPresetId);
+    setAudioPhaseAlignedSubSculptorConfig(sanitized);
+    onAudioPhaseAlignedSubSculptorChange?.(
+      sanitized,
+      summarizeAudioPhaseAlignedSubSculptorConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioPhaseAlignedSubSculptorPreset = (
+    presetId: AudioPhaseAlignedSubSculptorPresetId,
+  ) => {
+    const preset = getAudioPhaseAlignedSubSculptorPresetById(presetId);
+    if (!preset) return;
+    commitAudioPhaseAlignedSubSculptorConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioPhaseAlignedSubSculptorMode = (
+    mode: AudioPhaseAlignedSubSculptorMode,
+  ) => {
+    const nextMix =
+      audioPhaseAlignedSubSculptorConfig.mix <= 0 ? 100 : audioPhaseAlignedSubSculptorConfig.mix;
+    commitAudioPhaseAlignedSubSculptorConfig(
+      {
+        ...audioPhaseAlignedSubSculptorConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioPhaseAlignedSubSculptorConfig = (
+    patch: Partial<AudioPhaseAlignedSubSculptorConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioPhaseAlignedSubSculptorConfig.mix <= 0
+          ? 100
+          : audioPhaseAlignedSubSculptorConfig.mix;
+    commitAudioPhaseAlignedSubSculptorConfig(
+      {
+        ...audioPhaseAlignedSubSculptorConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioPhaseAlignedSubSculptorConfig = () => {
+    commitAudioPhaseAlignedSubSculptorConfig(createBypassAudioPhaseAlignedSubSculptorConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -10989,6 +11081,290 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioSpectralDereverbSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 113 — Audio Stereo Harmonic Sub-Bass Tightener, Phase-Aligned Low-End Sculptor & Club Mono-Sub */}
+      <VStack
+        data-testid="audio-phase-aligned-sub-sculptor-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-phase-aligned-sub-sculptor-toggle"
+              aria-expanded={audioPhaseAlignedSubSculptorExpanded}
+              onClick={() => setAudioPhaseAlignedSubSculptorExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioPhaseAlignedSubSculptorExpanded ? '▾' : '▸'} Phase-Aligned Sub-Bass &amp; Club
+              Mono-Sub
+            </Button>
+            <Badge
+              variant={
+                audioPhaseAlignedSubSculptorConfig.enabled &&
+                audioPhaseAlignedSubSculptorConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioPhaseAlignedSubSculptorConfig.enabled &&
+                audioPhaseAlignedSubSculptorConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-phase-aligned-sub-sculptor-reset"
+            onClick={handleResetAudioPhaseAlignedSubSculptorConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioPhaseAlignedSubSculptorExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Phase-Aligned Sub-Bass Sculptor presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PHASE_ALIGNED_SUB_SCULPTOR_PRESETS.map((preset) => {
+                const active = audioPhaseAlignedSubSculptorPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-phase-aligned-sub-sculptor-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioPhaseAlignedSubSculptorPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Phase-Aligned Sub-Bass Sculptor modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PHASE_ALIGNED_SUB_SCULPTOR_MODES.map((mode) => {
+                const active =
+                  audioPhaseAlignedSubSculptorConfig.enabled &&
+                  audioPhaseAlignedSubSculptorConfig.mix > 0 &&
+                  audioPhaseAlignedSubSculptorConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-phase-aligned-sub-sculptor-mode-${mode}`}
+                    onClick={() => handleSelectAudioPhaseAlignedSubSculptorMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioPhaseAlignedSubSculptorModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Crossover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.crossoverHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sub-Bass Crossover Frequency (Hz)"
+                  data-testid="audio-phase-aligned-sub-sculptor-crossover-slider"
+                  min={40}
+                  max={250}
+                  step={5}
+                  value={[audioPhaseAlignedSubSculptorConfig.crossoverHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ crossoverHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sub Rumble HPF (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.subRumbleHpfHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Subsonic Rumble High-Pass Frequency (Hz)"
+                  data-testid="audio-phase-aligned-sub-sculptor-hpf-slider"
+                  min={15}
+                  max={60}
+                  step={1}
+                  value={[audioPhaseAlignedSubSculptorConfig.subRumbleHpfHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ subRumbleHpfHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mono-Sub Width (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.monoSubWidthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Mono-Sub Width (%)"
+                  data-testid="audio-phase-aligned-sub-sculptor-width-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPhaseAlignedSubSculptorConfig.monoSubWidthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ monoSubWidthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sub Gain (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaseAlignedSubSculptorConfig.subGainDb >= 0 ? '+' : ''}
+                    {audioPhaseAlignedSubSculptorConfig.subGainDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sub-Bass Gain (dB)"
+                  data-testid="audio-phase-aligned-sub-sculptor-gain-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioPhaseAlignedSubSculptorConfig.subGainDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ subGainDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Harmonic Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.harmonicWarmthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmonic Low-End Warmth (%)"
+                  data-testid="audio-phase-aligned-sub-sculptor-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPhaseAlignedSubSculptorConfig.harmonicWarmthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ harmonicWarmthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Phase Alignment (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPhaseAlignedSubSculptorConfig.phaseShiftDeg > 0 ? '+' : ''}
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.phaseShiftDeg)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Low-End Phase Alignment Rotation (deg)"
+                  data-testid="audio-phase-aligned-sub-sculptor-phase-slider"
+                  min={-180}
+                  max={180}
+                  step={5}
+                  value={[audioPhaseAlignedSubSculptorConfig.phaseShiftDeg]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ phaseShiftDeg: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioPhaseAlignedSubSculptorConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Phase-Aligned Sub Sculptor Dry/Wet Mix (%)"
+                  data-testid="audio-phase-aligned-sub-sculptor-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPhaseAlignedSubSculptorConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPhaseAlignedSubSculptorConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-phase-aligned-sub-sculptor-status"
+              className="text-3xs font-mono"
+            >
+              {audioPhaseAlignedSubSculptorSummary}
             </Text>
           </VStack>
         )}

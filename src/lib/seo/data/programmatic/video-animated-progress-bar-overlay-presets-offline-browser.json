@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-animated-progress-bar-overlay-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-animated-progress-bar-overlay-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/progress-bar",
+  "ctaLabel": "Open Animated Progress Bar Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add an Animated Video Progress Bar Overlay With Presets Offline | ClipSafe",
+  "description": "Overlay a smooth animated timeline progress bar across the top or bottom of Reels, Shorts, TikToks, and tutorials with 4 studio presets—100% locally in your browser.",
+  "h1": "Add an Animated Video Progress Bar Overlay With Presets Offline",
+  "subtitle": "Boost viewer retention on short-form videos, audiograms, and explainers using ClipSafe's standalone Animated Progress Bar tool (/app/progress-bar)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Animated Progress Bar tool (/app/progress-bar), drop your video, and pick one of 4 studio presets—YouTube Red Bottom, Shorts Neon Top, Minimal White Thin, or Podcast Gold Thick. ClipSafe renders a frame-accurate FFmpeg.wasm animated bar that sweeps cleanly from 0% to 100% across your video duration with live status telemetry—100% offline in your browser.",
+  "sourceFormat": "Vertical Reels, TikToks, YouTube Shorts, Audiograms, or Tutorial Clips (MP4, MOV, WebM)",
+  "targetFormat": "Video With Smooth Animated Top or Bottom Progress Bar Overlay (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "One-Click Studio Presets vs. Manual Keyframe Animation",
+      "from": "Manually keyframing rectangular shape layers across the timeline in heavy desktop NLEs for every short clip",
+      "to": "4 deeply frozen studio presets (YouTube Red Bottom, Shorts Neon Top, Minimal White Thin, Podcast Gold Thick) with instant live status readout"
+    },
+    {
+      "aspect": "Top & Bottom Safe Placement vs. UI-Covered Bars",
+      "from": "Fixed bottom bars that get hidden behind TikTok captions, Reels buttons, or YouTube scrubbers",
+      "to": "Switchable Top Edge or Bottom Edge placement with 4–32 px thickness control tailored to each platform"
+    },
+    {
+      "aspect": "100% Private Local Export vs. Watermarked Web Generators",
+      "from": "Uploading client clips to online progress-bar makers that stamp watermarks or throttle export resolution",
+      "to": "Private in-browser FFmpeg.wasm rendering with configurable CRF quality (14–35) and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Top Edge placement (like Shorts Neon Top) for vertical 9:16 TikTok and Reels videos so captions at the bottom never obscure the bar.",
+    "Choose 6–10 px height for clean widescreen YouTube tutorials and 14–16 px (Podcast Gold Thick) for high-contrast audiogram clips.",
+    "Pick a high-contrast bar color that stands out against both bright and dark scenes across your footage.",
+    "Keep CRF at 18–20 for sharp bar edges without banding or noticeable file-size bloat."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Animated Progress Bar Tool (/app/progress-bar)",
+      "text": "Launch the standalone Animated Progress Bar tool and drop your MP4, MOV, or WebM video directly into the browser."
+    },
+    {
+      "name": "Select One of 4 Curated Progress Bar Presets",
+      "text": "Click YouTube Red Bottom, Shorts Neon Top, Minimal White Thin, or Podcast Gold Thick to apply tuned color, height, edge placement, and CRF settings."
+    },
+    {
+      "name": "Customize Color, Height & Edge Position",
+      "text": "Fine-tune Bar Color, Bar Height (4–32 px), and Top/Bottom Edge placement while checking the live status readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export your video locally via FFmpeg.wasm with zero uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the progress bar automatically match my video's exact length?",
+      "answer": "Yes. ClipSafe reads your loaded video's duration and width automatically so the animated bar sweeps smoothly from 0% at the first frame to 100% at the final frame."
+    },
+    {
+      "question": "Which preset is best for vertical TikTok, Reels, and YouTube Shorts?",
+      "answer": "Shorts Neon Top places a crisp 8px cyan bar along the top edge, keeping it completely clear of bottom captions and platform UI controls."
+    },
+    {
+      "question": "Can I use a custom brand hex color instead of the 4 preset colors?",
+      "answer": "Yes. After picking any preset, simply change the Bar Color picker to your exact brand color; the live status updates immediately."
+    },
+    {
+      "question": "Are my videos uploaded to a remote server during progress bar rendering?",
+      "answer": "Never. All video decoding, overlay compositing, and encoding happen 100% locally in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/progress-bar",
+    "/editor",
+    "/app/caption-fade-in",
+    "/app/lower-third"
+  ]
+}

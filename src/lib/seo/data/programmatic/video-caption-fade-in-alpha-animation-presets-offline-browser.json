@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-fade-in-alpha-animation-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-fade-in-alpha-animation-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-fade-in",
+  "ctaLabel": "Open Caption Fade In Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Smooth Fade-In Captions & Title Reveals to Video Offline | ClipSafe",
+  "description": "Burn smooth alpha fade-in captions, hook reveals, and cinematic titles into MP4, MOV, or WebM videos with 4 studio presets—100% locally in your browser.",
+  "h1": "Add Smooth Fade-In Captions & Title Reveals to Video Offline",
+  "subtitle": "Create polished intro hooks, narration subtitles, and chapter cues with ClipSafe's standalone Caption Fade In tool (/app/caption-fade-in)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Caption Fade In tool (/app/caption-fade-in), drop your video, enter your caption text, and pick one of 4 studio presets—Subtle Bottom Fade, Fast Hook Reveal, Cinematic Slow Title, or Top-Center Info Cue. ClipSafe burns frame-accurate alpha-animated text into your video locally via FFmpeg.wasm with live telemetry and zero watermarks.",
+  "sourceFormat": "Talking-Head Clips, Reels Hooks, Documentary Intros, or Tutorials (MP4, MOV, WebM)",
+  "targetFormat": "Video With Smooth Alpha Fade-In Burned Captions or Titles (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Smooth Alpha Fade-In vs. Jarring Hard-Cut Text",
+      "from": "Abruptly popping static captions onto the screen with harsh frame-to-frame transitions",
+      "to": "Configurable Fade Start (0–3600s) and Fade Duration (0.2–5.0s) alpha ramps for cinematic polish"
+    },
+    {
+      "aspect": "4 Curated Typography Presets vs. Trial-and-Error Styling",
+      "from": "Guessing font sizes, safe positions, and fade speeds from scratch on every edit",
+      "to": "4 deeply frozen studio presets (Subtle Bottom Fade, Fast Hook Reveal, Cinematic Slow Title, Top-Center Info Cue) with live status readout"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Caption Burners",
+      "from": "Uploading unreleased footage to online text editors with export limits or watermarks",
+      "to": "Private client-side FFmpeg.wasm drawtext alpha rendering right on your device with full CRF control"
+    }
+  ],
+  "pitfalls": [
+    "Use Fast Hook Reveal (0.2s start, 0.4s fade, 64px yellow center) for short-form Reels and Shorts where the first second decides retention.",
+    "Choose Cinematic Slow Title (1.0s start, 2.2s fade) over establishing shots so the text eases in smoothly without rushing the mood.",
+    "Avoid bottom-center placement on vertical 9:16 social videos if platform descriptions sit at the bottom—switch to Center or Top-Center Info Cue.",
+    "Preview your text contrast against the brightest frame of your clip and keep CRF at 18–20 for razor-sharp letterforms."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Caption Fade In Tool (/app/caption-fade-in)",
+      "text": "Navigate to /app/caption-fade-in and drop your MP4, MOV, or WebM clip. Your footage never leaves your device."
+    },
+    {
+      "name": "Enter Your Caption or Title Text",
+      "text": "Type your hook, narration subtitle, or chapter cue into the Caption Text field."
+    },
+    {
+      "name": "Apply One of 4 Studio Fade-In Presets",
+      "text": "Select Subtle Bottom Fade, Fast Hook Reveal, Cinematic Slow Title, or Top-Center Info Cue, then refine Font Size, Position, Fade Start, and Fade Duration."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Verify the live status telemetry and click export to render your alpha fade-in caption offline via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How fast should a caption fade-in be for short-form videos vs. films?",
+      "answer": "For TikTok, Reels, and YouTube Shorts, a 0.3–0.5s fade (Fast Hook Reveal) feels snappy and engaging. For documentaries or YouTube intros, a 1.0–2.2s fade (Cinematic Slow Title) looks smooth and deliberate."
+    },
+    {
+      "question": "Can I control the exact timestamp when the caption starts fading in?",
+      "answer": "Yes. Set the Fade Start input in seconds (0 to 3600s, in 0.1s steps) and Fade Duration (0.2 to 5.0s) to time your caption to speech or music beats."
+    },
+    {
+      "question": "Which screen positions are supported for fade-in captions?",
+      "answer": "All 7 standard frame positions are supported: Top-Left, Top-Center, Top-Right, Center, Bottom-Left, Bottom-Center, and Bottom-Right."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add fade-in captions?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm 100% locally in your browser with zero cloud uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-fade-in",
+    "/editor",
+    "/app/progress-bar",
+    "/app/text-overlay"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 784 static SEO/AEO routes (203 tools across 15 categories + 572 local workflow guides)
+Prerendered Coverage: 788 static SEO/AEO routes (203 tools across 15 categories + 576 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2422,6 +2422,22 @@ Open ClipSafe's Scrolling Credits / Marquee tool (/app/scrolling-text), load you
 ### Add Broadcast Lower-Third Speaker Banners to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-broadcast-lower-third-speaker-banner-presets-offline-browser
 Open ClipSafe's Lower Third Banner tool (/app/lower-third), load your interview or presentation clip, enter the Speaker / Main Title and Role / Subtitle, and select one of 4 studio presets: Broadcast News Blue, Documentary Slate, Creator Coral Pop, or Persistent Interview Tag. ClipSafe composites crisp FFmpeg drawbox + drawtext lower-thirds with timed appear/duration controls—100% locally in your browser.
+
+### Tighten Sub-Bass & Collapse Club Mono-Sub Audio Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-phase-aligned-sub-bass-tightener-club-mono-sub-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Phase-Aligned Sub-Bass & Club Mono-Sub panel in the Audio Mixer, and click Club PA Mono Sub or Vinyl Master Sub Clean. The zero-dependency stereo DSP splits your mix at a complementary crossover (40–250 Hz), filters infrasonic rumble (15–60 Hz), collapses low-end stereo width to pure mono, and enforces a safe 0.99 Float32 ceiling—100% offline in your browser.
+
+### Sculpt Harmonic Sub-Bass & Align Kick-Bass Phase Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-harmonic-low-end-sculptor-crossover-phase-alignment-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Phase-Aligned Sub-Bass & Club Mono-Sub inside the Audio Mixer, and select Warm Laptop Harmonics or Tight Kick Phase Lock. The engine generates DC-blocked even/odd low-end harmonics below your crossover so bass translates on phones and laptops, while a first-order all-pass phase rotator aligns kick and bass coherence—100% offline in your browser.
+
+### Add an Animated Video Progress Bar Overlay With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-animated-progress-bar-overlay-presets-offline-browser
+Open ClipSafe's Animated Progress Bar tool (/app/progress-bar), drop your video, and pick one of 4 studio presets—YouTube Red Bottom, Shorts Neon Top, Minimal White Thin, or Podcast Gold Thick. ClipSafe renders a frame-accurate FFmpeg.wasm animated bar that sweeps cleanly from 0% to 100% across your video duration with live status telemetry—100% offline in your browser.
+
+### Add Smooth Fade-In Captions & Title Reveals to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-fade-in-alpha-animation-presets-offline-browser
+Open ClipSafe's Caption Fade In tool (/app/caption-fade-in), drop your video, enter your caption text, and pick one of 4 studio presets—Subtle Bottom Fade, Fast Hook Reveal, Cinematic Slow Title, or Top-Center Info Cue. ClipSafe burns frame-accurate alpha-animated text into your video locally via FFmpeg.wasm with live telemetry and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

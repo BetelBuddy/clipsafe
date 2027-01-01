@@ -6290,5 +6290,49 @@
     "subtitle": "Style Broadcast News Blue, Documentary Slate, Creator Coral Pop, and Persistent Interview Tag nameplates in /app/lower-third—zero uploads, zero watermarks.",
     "sourceFormat": "Interviews, Documentaries, Webinars, Podcasts, and YouTube Talking-Head Clips (MP4, MOV, WebM)",
     "targetFormat": "Broadcast-Ready Video With Timed Speaker Name & Role Lower-Third Banner (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-phase-aligned-sub-bass-tightener-club-mono-sub-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-phase-aligned-sub-bass-tightener-club-mono-sub-offline-browser",
+    "title": "Tighten Sub-Bass & Collapse Club Mono-Sub Audio Offline in Browser | ClipSafe",
+    "description": "Tighten muddy stereo low-end, clear subsonic rumble, and collapse sub-bass to pure mono below a complementary crossover with phase alignment—100% locally in your browser.",
+    "h1": "Tighten Sub-Bass & Collapse Club Mono-Sub Audio Offline in Browser",
+    "subtitle": "Deliver punchy, phase-coherent low-end for club PA systems, vinyl cuts, and YouTube mixes with ClipSafe's Phase-Aligned Sub-Bass & Club Mono-Sub engine inside /editor—zero uploads.",
+    "sourceFormat": "Wide Stereo Bass Mixes, Electronic Tracks, DJ Sets, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Tight, Phase-Coherent Mono-Sub Low-End With Clean Subsonic Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-harmonic-low-end-sculptor-crossover-phase-alignment-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-harmonic-low-end-sculptor-crossover-phase-alignment-offline-browser",
+    "title": "Sculpt Harmonic Sub-Bass & Align Kick-Bass Phase Offline in Browser | ClipSafe",
+    "description": "Add warm even/odd low-end harmonics so deep sub-bass translates on laptop and phone speakers while aligning low-band phase via a first-order all-pass filter—100% offline.",
+    "h1": "Sculpt Harmonic Sub-Bass & Align Kick-Bass Phase Offline in Browser",
+    "subtitle": "Make 808s, synth bass, and cinematic LFE punch through small speakers without mud using ClipSafe's Harmonic Low-End Sculptor & Phase Alignment engine inside /editor.",
+    "sourceFormat": "Deep 808 Beats, Cinematic Trailers, Podcast Intros, or Music Videos (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Warm, Small-Speaker-Ready Harmonic Low-End With Locked Kick/Bass Phase (100% Offline)"
+  },
+  {
+    "path": "/guides/video-animated-progress-bar-overlay-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-animated-progress-bar-overlay-presets-offline-browser",
+    "title": "Add an Animated Video Progress Bar Overlay With Presets Offline | ClipSafe",
+    "description": "Overlay a smooth animated timeline progress bar across the top or bottom of Reels, Shorts, TikToks, and tutorials with 4 studio presets—100% locally in your browser.",
+    "h1": "Add an Animated Video Progress Bar Overlay With Presets Offline",
+    "subtitle": "Boost viewer retention on short-form videos, audiograms, and explainers using ClipSafe's standalone Animated Progress Bar tool (/app/progress-bar)—zero uploads, zero watermarks.",
+    "sourceFormat": "Vertical Reels, TikToks, YouTube Shorts, Audiograms, or Tutorial Clips (MP4, MOV, WebM)",
+    "targetFormat": "Video With Smooth Animated Top or Bottom Progress Bar Overlay (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-fade-in-alpha-animation-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-fade-in-alpha-animation-presets-offline-browser",
+    "title": "Add Smooth Fade-In Captions & Title Reveals to Video Offline | ClipSafe",
+    "description": "Burn smooth alpha fade-in captions, hook reveals, and cinematic titles into MP4, MOV, or WebM videos with 4 studio presets—100% locally in your browser.",
+    "h1": "Add Smooth Fade-In Captions & Title Reveals to Video Offline",
+    "subtitle": "Create polished intro hooks, narration subtitles, and chapter cues with ClipSafe's standalone Caption Fade In tool (/app/caption-fade-in)—zero uploads, zero watermarks.",
+    "sourceFormat": "Talking-Head Clips, Reels Hooks, Documentary Intros, or Tutorials (MP4, MOV, WebM)",
+    "targetFormat": "Video With Smooth Alpha Fade-In Burned Captions or Titles (100% Offline)"
   }
 ]
