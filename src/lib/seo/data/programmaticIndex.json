@@ -6466,5 +6466,49 @@
     "subtitle": "Keep titles, watermarks, hooks, and credits inside broadcast and social safe zones using ClipSafe's Caption Position tool—zero uploads, zero watermarks.",
     "sourceFormat": "Horizontal 16:9 Videos, Vertical 9:16 Reels/Shorts, Tutorials, or Branded Clips (MP4, MOV, WebM)",
     "targetFormat": "Video With Safe-Margin Anchored Captions & Credits (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vintage-plate-spring-reverb-damping-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vintage-plate-spring-reverb-damping-offline-browser",
+    "title": "Add Vintage Plate & Spring Reverb With HF Damping Offline | ClipSafe",
+    "description": "Emulate EMT-140 steel plate, gold-foil plate, tank-spring, and twin-spring stereo reverbs with high-frequency damping and low-cut mud filtering—100% locally in your browser.",
+    "h1": "Add Vintage Plate & Spring Reverb With HF Damping Offline",
+    "subtitle": "Shape classic steel-plate vocal halos and spring-tank bounce inside ClipSafe's /editor Audio Mixer using deterministic zero-upload DSP and FFmpeg export.",
+    "sourceFormat": "Dry Vocals, Voiceovers, Guitar Stems, Interviews, or Video Audio Tracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Stereo Vintage Plate & Spring Reverberated Audio With Controlled HF Damping (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-reverb-pre-delay-dialogue-tail-ducking-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-reverb-pre-delay-dialogue-tail-ducking-offline-browser",
+    "title": "Use Reverb Pre-Delay & Dialogue Tail Ducking Offline | ClipSafe",
+    "description": "Keep vocals and spoken dialogue crystal clear inside lush plate or spring reverb using calibrated pre-delay (0–250ms) and automatic sidechain tail ducking—100% offline in your browser.",
+    "h1": "Use Reverb Pre-Delay & Dialogue Tail Ducking Offline",
+    "subtitle": "Separate dry consonants from ambient tails with precision pre-delay and automatic dialogue-aware tail ducking inside ClipSafe's /editor—zero uploads, zero plugins.",
+    "sourceFormat": "Narrative Dialogue, Podcasts, Vocal Performances, or Documentary Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Clean Dialogue-Ducked Reverb Mix With Calibrated Pre-Delay (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-color-contrast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-color-contrast-presets-offline-browser",
+    "title": "Style Video Caption Colors With High-Contrast Presets Offline | ClipSafe",
+    "description": "Burn vibrant, accessible colored captions onto video with 4 one-click studio presets (Yellow Pop Shorts, Neon Cyan Callout, Broadcast White, Alert Red Banner)—100% locally in your browser.",
+    "h1": "Style Video Caption Colors With High-Contrast Presets Offline",
+    "subtitle": "Pair punchy caption colors with calibrated outline widths and anchor positions inside ClipSafe's Caption Color tool—zero uploads, zero watermarks.",
+    "sourceFormat": "TikToks, YouTube Shorts, Reels, Tutorials, or Broadcast Clips (MP4, MOV, WebM)",
+    "targetFormat": "Video With High-Contrast Colored Captions & Crisp Outlines (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-size-typography-scale-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-size-typography-scale-presets-offline-browser",
+    "title": "Scale Video Caption Size With Typography Presets Offline | ClipSafe",
+    "description": "Resize video captions from 32px subtle subtitles to 136px giant poster headlines with 4 studio presets (Subtle Subtitle, Standard Social, Big Impact Hook, Giant Poster Title)—100% offline.",
+    "h1": "Scale Video Caption Size With Typography Presets Offline",
+    "subtitle": "Match caption typography scale to cinema subtitles, mobile feeds, or bold opener hooks inside ClipSafe's Caption Size tool—zero uploads, zero watermarks.",
+    "sourceFormat": "Widescreen 16:9 Films, Vertical 9:16 Reels/Shorts, Tutorials, or Trailers (MP4, MOV, WebM)",
+    "targetFormat": "Video With Scaled Subtitles, Social Captions, or Giant Poster Headlines (100% Offline)"
   }
 ]

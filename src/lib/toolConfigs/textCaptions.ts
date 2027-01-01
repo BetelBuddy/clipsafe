@@ -225,6 +225,44 @@ const CAPTION_POSITION_ANCHOR_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const CAPTION_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['white', 'White'],
+  ['yellow', 'Yellow'],
+  ['cyan', 'Cyan'],
+  ['red', 'Red'],
+  ['0x00FF66', 'Lime Green'],
+  ['0xFF8800', 'Orange'],
+  ['magenta', 'Magenta'],
+  ['black', 'Black'],
+]);
+
+const CAPTION_COLOR_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const CAPTION_SIZE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const CAPTION_SIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtitle', 'Subtitle'],
+  ['social', 'Social'],
+  ['headline', 'Headline'],
+  ['poster', 'Poster'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -1203,37 +1241,38 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Yellow Pop Shorts', values: { color: 'yellow', position: 'bottom-center', size: 54, borderw: 4, crf: 18 } },
-      { label: 'Neon Cyan Callout', values: { color: 'cyan', position: 'center', size: 60, borderw: 3, crf: 20 } },
-      { label: 'Broadcast White', values: { color: 'white', position: 'bottom-center', size: 42, borderw: 2, crf: 18 } },
-      { label: 'Alert Red Banner', values: { color: 'red', position: 'top-center', size: 50, borderw: 4, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Yellow Pop Shorts',
+        description:
+          'High-contrast 54px yellow bottom-center caption with bold 4px dark outline engineered for vertical Shorts and Reels retention.',
+        values: { color: 'yellow', position: 'bottom-center', size: 54, borderw: 4, crf: 18 },
+      },
+      {
+        label: 'Neon Cyan Callout',
+        description:
+          'Punchy 60px centered cyan highlight caption with crisp 3px outline for tech explainers, gaming highlights, and key takeaways.',
+        values: { color: 'cyan', position: 'center', size: 60, borderw: 3, crf: 20 },
+      },
+      {
+        label: 'Broadcast White',
+        description:
+          'Clean 42px broadcast-standard white bottom-center subtitle with subtle 2px outline for documentaries, interviews, and YouTube.',
+        values: { color: 'white', position: 'bottom-center', size: 42, borderw: 2, crf: 18 },
+      },
+      {
+        label: 'Alert Red Banner',
+        description:
+          'Urgent 50px top-center red headline caption with heavy 4px outline for breaking announcements, warnings, and promo hooks.',
+        values: { color: 'red', position: 'top-center', size: 50, borderw: 4, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
       const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 10));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
-      const colorLabels: ReadonlyMap<string, string> = new Map([
-        ['white', 'White'],
-        ['yellow', 'Yellow'],
-        ['cyan', 'Cyan'],
-        ['red', 'Red'],
-        ['0x00FF66', 'Lime Green'],
-        ['0xFF8800', 'Orange'],
-        ['magenta', 'Magenta'],
-        ['black', 'Black'],
-      ]);
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const colorLabel = colorLabels.get(String(p.color)) ?? 'Yellow';
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const colorLabel = CAPTION_COLOR_LABELS.get(String(p.color)) ?? 'Yellow';
+      const posLabel = CAPTION_COLOR_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
       return `${colorLabel} · ${posLabel} · ${sz}px · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
@@ -1269,34 +1308,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Subtitle', values: { size: 32, position: 'bottom-center', color: '#ffffff', borderw: 2, crf: 20 } },
-      { label: 'Standard Social', values: { size: 56, position: 'bottom-center', color: '#ffffff', borderw: 3, crf: 20 } },
-      { label: 'Big Impact Hook', values: { size: 96, position: 'center', color: '#fde047', borderw: 5, crf: 18 } },
-      { label: 'Giant Poster Title', values: { size: 136, position: 'center', color: '#ffffff', borderw: 6, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Subtitle',
+        description:
+          'Discreet 32px bottom-center white subtitle with clean 2px outline ideal for widescreen cinema and long-form dialogue.',
+        values: { size: 32, position: 'bottom-center', color: '#ffffff', borderw: 2, crf: 20 },
+      },
+      {
+        label: 'Standard Social',
+        description:
+          'Balanced 56px bottom-center white caption with 3px outline tailored for mobile feeds, LinkedIn clips, and YouTube tutorials.',
+        values: { size: 56, position: 'bottom-center', color: '#ffffff', borderw: 3, crf: 20 },
+      },
+      {
+        label: 'Big Impact Hook',
+        description:
+          'Attention-grabbing 96px centered yellow headline with bold 5px outline built to stop the scroll in the first 2 seconds.',
+        values: { size: 96, position: 'center', color: '#fde047', borderw: 5, crf: 18 },
+      },
+      {
+        label: 'Giant Poster Title',
+        description:
+          'Ultra-bold 136px centered white display title with heavy 6px outline for chapter cards, trailers, and thumbnail openers.',
+        values: { size: 136, position: 'center', color: '#ffffff', borderw: 6, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 64, 16, 160));
       const bw = Math.round(sanitizeNumber(p.borderw, 3, 0, 12));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
       const tierKey = sz >= 112 ? 'poster' : sz >= 72 ? 'headline' : sz >= 44 ? 'social' : 'subtitle';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['subtitle', 'Subtitle'],
-        ['social', 'Social'],
-        ['headline', 'Headline'],
-        ['poster', 'Poster'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
-      const tierLabel = tierLabels.get(tierKey) ?? 'Social';
+      const posLabel = CAPTION_SIZE_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = CAPTION_SIZE_TIER_LABELS.get(tierKey) ?? 'Social';
       return `${sz}px (${tierLabel}) · ${posLabel} · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),

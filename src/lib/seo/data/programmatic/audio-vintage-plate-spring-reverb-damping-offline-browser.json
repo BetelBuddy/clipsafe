@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vintage-plate-spring-reverb-damping-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vintage-plate-spring-reverb-damping-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Try Standalone Audio Echo Tool",
+  "title": "Add Vintage Plate & Spring Reverb With HF Damping Offline | ClipSafe",
+  "description": "Emulate EMT-140 steel plate, gold-foil plate, tank-spring, and twin-spring stereo reverbs with high-frequency damping and low-cut mud filtering—100% locally in your browser.",
+  "h1": "Add Vintage Plate & Spring Reverb With HF Damping Offline",
+  "subtitle": "Shape classic steel-plate vocal halos and spring-tank bounce inside ClipSafe's /editor Audio Mixer using deterministic zero-upload DSP and FFmpeg export.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Vintage Plate & Spring Reverb Damping & Tail Ducking inside the Audio Mixer, and choose one of 4 studio presets (Vocal EMT-140 Plate, Cinema Gold Foil, Retro Tank Spring, Ducked Twin-Spring) or select a topology directly. Dial Pre-Delay (0–250ms), Decay Time (0.2–6.0s), HF Damping (1.5–16 kHz), Low-Cut Mud Filter (40–600 Hz), and Stereo Diffusion Width (0–200%)—100% offline.",
+  "sourceFormat": "Dry Vocals, Voiceovers, Guitar Stems, Interviews, or Video Audio Tracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Stereo Vintage Plate & Spring Reverberated Audio With Controlled HF Damping (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Damped Plate & Spring Topologies vs. Generic Metallic Echo",
+      "from": "Flat feedback echoes that ring harshly in the 8–12 kHz sibilance band and muddy up 100 Hz bass",
+      "to": "Dedicated EMT-140, Gold Foil, Tank Spring, and Twin-Spring diffusion networks with in-loop HF damping and 2-pole low-cut mud filtering"
+    },
+    {
+      "aspect": "Independent Stereo Width & Parallel Mix vs. Mono Wet Wash",
+      "from": "Smearing dry vocals into an unfocused mono wash that pushes voices back in the mix",
+      "to": "Mid/Side stereo diffusion width (0–200%) and 0–100% parallel wet/dry blending with soft-knee ceiling protection"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Mastering Subscriptions",
+      "from": "Uploading unreleased vocal stems or client interviews to third-party servers for reverb processing",
+      "to": "Deterministic client-side stereo processing and matching FFmpeg highpass/lowpass/aecho/extrastereo export with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Leaving Low-Cut Mud Filter below 120 Hz on vocal or dialogue tracks lets plosives and chest resonance excite the reverb tank; set Low-Cut between 160 Hz and 240 Hz for clean tails.",
+    "Cranking HF Damping above 10 kHz on bright condenser microphones can exaggerate 's' and 't' sibilance; keep HF Damping around 5.0–7.0 kHz for warm vintage steel-plate tone.",
+    "Using Decay Time longer than 2.5 seconds on fast-paced podcasts or Reels causes overlapping phrases to blur together unless paired with tail ducking.",
+    "Watch stereo width above 160% if your mix must collapse cleanly to mono phone speakers—110–135% preserves spaciousness without phase hollowing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Your Track",
+      "text": "Import your video or audio stem locally into the timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Pick a Vintage Plate or Spring Topology",
+      "text": "Expand Vintage Plate & Spring Reverb Damping & Tail Ducking and click Vocal EMT-140 Plate, Cinema Gold Foil, Retro Tank Spring, or Ducked Twin-Spring."
+    },
+    {
+      "name": "Sculpt Low-Cut Mud Filter & HF Damping",
+      "text": "Set Low-Cut (140–240 Hz) to clear low-end rumble and roll off HF Damping (4.2–8.2 kHz) so the tail decays warmly behind the dry voice."
+    },
+    {
+      "name": "Balance Stereo Width & Wet/Dry Mix, Then Export Offline",
+      "text": "Set Wet/Dry Mix between 18% and 35% for natural polish and export locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the sonic difference between EMT-140 steel plate and tank spring reverb?",
+      "answer": "An EMT-140 steel plate produces a dense, smooth, high-diffusion tail ideal for vocals and cinema mixes, whereas a tank spring introduces characteristic dispersive bounce and warm mid-focused grit."
+    },
+    {
+      "question": "Why does vintage reverb need both a low-cut filter and high-frequency damping?",
+      "answer": "The low-cut filter keeps bass and vocal plosives from muddying the reverb build-up, while in-loop HF damping mimics physical metal/air absorption so highs fade naturally faster than mids."
+    },
+    {
+      "question": "Does ClipSafe preserve bit-identical audio when reverb is bypassed?",
+      "answer": "Yes. Setting the panel to Bypass or Wet/Dry Mix to 0% compiles FFmpeg to anull and outputs exact bit-identical dry samples."
+    },
+    {
+      "question": "Are my audio stems uploaded to a server when adding plate or spring reverb?",
+      "answer": "No. Every DSP calculation and FFmpeg.wasm export runs 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/audio-delay",
+    "/app/audio-fade"
+  ]
+}

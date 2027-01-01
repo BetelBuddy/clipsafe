@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-reverb-pre-delay-dialogue-tail-ducking-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-reverb-pre-delay-dialogue-tail-ducking-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Try Standalone Audio Delay Tool",
+  "title": "Use Reverb Pre-Delay & Dialogue Tail Ducking Offline | ClipSafe",
+  "description": "Keep vocals and spoken dialogue crystal clear inside lush plate or spring reverb using calibrated pre-delay (0–250ms) and automatic sidechain tail ducking—100% offline in your browser.",
+  "h1": "Use Reverb Pre-Delay & Dialogue Tail Ducking Offline",
+  "subtitle": "Separate dry consonants from ambient tails with precision pre-delay and automatic dialogue-aware tail ducking inside ClipSafe's /editor—zero uploads, zero plugins.",
+  "directAnswer": "In ClipSafe's Studio Editor (/editor), open the Audio Mixer's Vintage Plate & Spring Reverb panel and select Ducked Twin-Spring or Vocal EMT-140 Plate. Set Pre-Delay to 25–45ms so initial spoken transients arrive cleanly before the reverb blooms, then dial Dialogue Tail Ducking (6–14 dB) and Ducking Release (160–280ms) so the wet tail dips during active speech and swells smoothly into pauses—100% locally in your browser.",
+  "sourceFormat": "Narrative Dialogue, Podcasts, Vocal Performances, or Documentary Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean Dialogue-Ducked Reverb Mix With Calibrated Pre-Delay (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dialogue-Aware Tail Ducking vs. Static Reverb Level",
+      "from": "Constant reverb level washing over every syllable and forcing editors to turn wet mix down until ambience disappears",
+      "to": "Automatic envelope-driven tail ducking (0–24 dB) with FFmpeg sidechaincompress export that tucks tails under speech and blooms during pauses"
+    },
+    {
+      "aspect": "Calibrated Pre-Delay (0–250ms) vs. Zero-Delay Smearing",
+      "from": "Reverb starting at 0ms and masking plosives, consonants, and upfront vocal intimacy",
+      "to": "20–45ms pre-delay gap that preserves upfront vocal intelligibility while still delivering cinematic space"
+    },
+    {
+      "aspect": "One-Panel Offline Workflow vs. Complex DAW Sidechain Routing",
+      "from": "Creating auxiliary send buses, compressor sidechain keys, and external VST chains just to duck reverb tails",
+      "to": "Integrated pre-delay, damping, and tail ducking controls inside ClipSafe's browser Audio Mixer with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Setting Pre-Delay above 70ms on rapid dialogue can sound like a distinct slapback echo rather than cohesive room separation; stay between 20ms and 45ms for speech.",
+    "Pairing deep Tail Ducking (16+ dB) with a very short Ducking Release (< 80ms) can cause audible pumping between words; aim for 160–280ms release for smooth swells.",
+    "Forgetting to raise Low-Cut Mud Filter above 180 Hz lets low-frequency rumble hold the ducking detector open longer than intended.",
+    "Always audition ducked tails alongside your full music bed to verify the wet bloom complements pauses without exceeding loudness targets."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Vocal or Dialogue Track in ClipSafe (/editor)",
+      "text": "Drag your local video or audio clip onto the timeline and open the Audio Mixer."
+    },
+    {
+      "name": "Select Ducked Twin-Spring or Vocal EMT-140 Plate",
+      "text": "Click a dialogue-ready preset inside Vintage Plate & Spring Reverb Damping & Tail Ducking to initialize calibrated pre-delay and ducking."
+    },
+    {
+      "name": "Dial Pre-Delay, Tail Ducking Depth & Release",
+      "text": "Set Pre-Delay (25–45ms) for upfront consonants, Tail Ducking (8–14 dB) to clear active speech, and Release (180–260ms) for smooth ambient recovery."
+    },
+    {
+      "name": "Verify Status Telemetry & Export Locally",
+      "text": "Check the live status readout and export 100% offline with ClipSafe's sidechaincompress FFmpeg filtergraph."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does dialogue reverb tail ducking work?",
+      "answer": "An envelope follower monitors the dry vocal signal and temporarily attenuates the wet reverb tail by up to 24 dB while someone is speaking, then smoothly releases the tail during pauses."
+    },
+    {
+      "question": "What is the best pre-delay setting for voiceovers and vocals?",
+      "answer": "For most voiceovers and lead vocals, 25–40ms of pre-delay creates clear separation between the dry voice and the reverb halo without sounding like a disconnected echo."
+    },
+    {
+      "question": "How does ClipSafe export ducked reverb tails in FFmpeg?",
+      "answer": "When Tail Ducking is above 0 dB, ClipSafe compiles a deterministic asplit + highpass/lowpass/aecho/extrastereo + sidechaincompress + amix filtergraph directly in FFmpeg.wasm."
+    },
+    {
+      "question": "Is any audio sent to the cloud during sidechain tail ducking?",
+      "answer": "No. Everything runs locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-delay",
+    "/app/echo",
+    "/app/audio-fade"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-color-contrast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-color-contrast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-color",
+  "ctaLabel": "Open Caption Color Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Style Video Caption Colors With High-Contrast Presets Offline | ClipSafe",
+  "description": "Burn vibrant, accessible colored captions onto video with 4 one-click studio presets (Yellow Pop Shorts, Neon Cyan Callout, Broadcast White, Alert Red Banner)—100% locally in your browser.",
+  "h1": "Style Video Caption Colors With High-Contrast Presets Offline",
+  "subtitle": "Pair punchy caption colors with calibrated outline widths and anchor positions inside ClipSafe's Caption Color tool—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Caption Color tool (/app/caption-color), drop your MP4, MOV, or WebM video, enter your caption text, and click one of 4 studio presets—Yellow Pop Shorts, Neon Cyan Callout, Broadcast White, or Alert Red Banner. Fine-tune Font Size (18–120px), Outline Width (0–10px), and Position while live telemetry confirms your exact color, anchor, outline, and CRF settings—100% offline.",
+  "sourceFormat": "TikToks, YouTube Shorts, Reels, Tutorials, or Broadcast Clips (MP4, MOV, WebM)",
+  "targetFormat": "Video With High-Contrast Colored Captions & Crisp Outlines (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Color + Outline Presets vs. Raw Unoutlined Text",
+      "from": "Thin colored text that disappears whenever footage cuts to bright sky, white shirts, or colorful graphics",
+      "to": "4 studio presets pairing high-visibility colors (Yellow, Cyan, White, Red) with 2–4px dark outlines for universal legibility"
+    },
+    {
+      "aspect": "Live Parameter Telemetry vs. Blind Render Trials",
+      "from": "Exporting repeatedly to check whether font size, anchor position, and CRF match your deliverable spec",
+      "to": "Instant live status readout summarizing Color, Anchor Position, Font Size, Outline Width, and CRF before exporting"
+    },
+    {
+      "aspect": "100% Private Local Processing vs. Watermarked Cloud Captioners",
+      "from": "Uploading private clips to online caption generators that inject logos or require paid seats",
+      "to": "Local FFmpeg.wasm drawtext rendering in your browser with bundled fonts, zero uploads, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Using saturated red or magenta captions without at least a 3–4px dark outline causes severe chroma-subsampling blur in 4:2:0 MP4 exports.",
+    "Placing bright white captions at 0px outline over sunlit outdoor footage reduces WCAG contrast; keep at least a 2px outline for Broadcast White.",
+    "Avoid mixing more than two caption colors in a single short clip—reserve Yellow or Cyan for key callouts and White for standard dialogue.",
+    "Leave enough bottom margin on vertical 9:16 videos so platform buttons do not overlap Bottom-Center captions."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Caption Color (/app/caption-color) & Drop Your Video",
+      "text": "Select any local MP4, MOV, or WebM clip; the file stays strictly in browser memory."
+    },
+    {
+      "name": "Enter Your Caption & Click a Studio Preset",
+      "text": "Choose Yellow Pop Shorts, Neon Cyan Callout, Broadcast White, or Alert Red Banner for instant high-contrast styling."
+    },
+    {
+      "name": "Adjust Outline Width, Font Size & Anchor Position",
+      "text": "Customize Outline Width (0–10px), Font Size (18–120px), and Position while checking the live preview overlay and telemetry bar."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Click export to burn crisp colored captions locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which caption color is easiest to read on mobile Shorts and Reels?",
+      "answer": "Yellow Pop Shorts (bright yellow with a 4px dark outline) and Broadcast White (white with a 2–3px outline) offer the highest contrast across rapidly changing video backgrounds."
+    },
+    {
+      "question": "Can I switch between top, center, and bottom caption positions?",
+      "answer": "Yes. ClipSafe supports all 7 standard anchor positions (Top-Left, Top-Center, Top-Right, Center, Bottom-Left, Bottom-Center, Bottom-Right)."
+    },
+    {
+      "question": "Does ClipSafe bundle its own font for offline caption rendering?",
+      "answer": "Yes. ClipSafe bundles a clean TTF font locally inside FFmpeg.wasm so captions render identically without downloading external fonts."
+    },
+    {
+      "question": "Does Caption Color upload my video to any server?",
+      "answer": "No. All rendering happens locally on your device inside the browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-color",
+    "/app/caption-size",
+    "/app/caption-outline",
+    "/editor"
+  ]
+}

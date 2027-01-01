@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 800 static SEO/AEO routes (203 tools across 15 categories + 588 local workflow guides)
+Prerendered Coverage: 804 static SEO/AEO routes (203 tools across 15 categories + 592 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2486,6 +2486,22 @@ Open ClipSafe's standalone Caption Box tool (/app/caption-box), load your video 
 ### Position Video Captions With Safe-Margin Anchor Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-caption-position-safe-margin-presets-offline-browser
 Open ClipSafe's standalone Caption Position tool (/app/caption-position), load your clip locally, and choose from 4 studio presets: Bottom Safe Title, Top-Left Watermark, Center Hook Title, or Lower-Right Credit. Adjust Anchor Position (7 grid anchors), Edge Margin (10–200px), Font Size (18–120px), and Outline Width (0–10px), then render locally in your browser.
+
+### Add Vintage Plate & Spring Reverb With HF Damping Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vintage-plate-spring-reverb-damping-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Vintage Plate & Spring Reverb Damping & Tail Ducking inside the Audio Mixer, and choose one of 4 studio presets (Vocal EMT-140 Plate, Cinema Gold Foil, Retro Tank Spring, Ducked Twin-Spring) or select a topology directly. Dial Pre-Delay (0–250ms), Decay Time (0.2–6.0s), HF Damping (1.5–16 kHz), Low-Cut Mud Filter (40–600 Hz), and Stereo Diffusion Width (0–200%)—100% offline.
+
+### Use Reverb Pre-Delay & Dialogue Tail Ducking Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-reverb-pre-delay-dialogue-tail-ducking-offline-browser
+In ClipSafe's Studio Editor (/editor), open the Audio Mixer's Vintage Plate & Spring Reverb panel and select Ducked Twin-Spring or Vocal EMT-140 Plate. Set Pre-Delay to 25–45ms so initial spoken transients arrive cleanly before the reverb blooms, then dial Dialogue Tail Ducking (6–14 dB) and Ducking Release (160–280ms) so the wet tail dips during active speech and swells smoothly into pauses—100% locally in your browser.
+
+### Style Video Caption Colors With High-Contrast Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-color-contrast-presets-offline-browser
+Open ClipSafe's Caption Color tool (/app/caption-color), drop your MP4, MOV, or WebM video, enter your caption text, and click one of 4 studio presets—Yellow Pop Shorts, Neon Cyan Callout, Broadcast White, or Alert Red Banner. Fine-tune Font Size (18–120px), Outline Width (0–10px), and Position while live telemetry confirms your exact color, anchor, outline, and CRF settings—100% offline.
+
+### Scale Video Caption Size With Typography Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-size-typography-scale-presets-offline-browser
+Open ClipSafe's Caption Size tool (/app/caption-size), load your local video, type your caption or headline, and choose one of 4 calibrated typography presets: Subtle Subtitle (32px), Standard Social (56px), Big Impact Hook (96px), or Giant Poster Title (136px). Adjust Font Size (16–160px), Outline Width (0–12px), Color, and Position with live tier telemetry—100% offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

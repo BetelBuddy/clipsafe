@@ -443,6 +443,18 @@ import {
   type AudioDialogueIntelligibilityMode,
   type AudioDialogueIntelligibilityPresetId,
 } from '@/lib/audioDialogueIntelligibilityEngine';
+import {
+  AUDIO_PLATE_SPRING_REVERB_PRESETS,
+  AUDIO_PLATE_SPRING_REVERB_TOPOLOGIES,
+  createBypassAudioPlateSpringReverbConfig,
+  getAudioPlateSpringReverbPresetById,
+  getAudioPlateSpringReverbTopologyLabel,
+  sanitizeAudioPlateSpringReverbConfig,
+  summarizeAudioPlateSpringReverbConfig,
+  type AudioPlateSpringReverbConfig,
+  type AudioPlateSpringReverbPresetId,
+  type AudioPlateSpringReverbTopology,
+} from '@/lib/audioPlateSpringReverbEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -611,6 +623,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDialogueIntelligibilityConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Vintage Plate & Spring Reverb Damping, Pre-Delay & Tail Ducking config updates. */
+  onAudioPlateSpringReverbChange?: (
+    config: Readonly<AudioPlateSpringReverbConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -654,6 +671,7 @@ export function AudioMixerPanel({
   onAudioSpectralDereverbChange,
   onAudioPhaseAlignedSubSculptorChange,
   onAudioDialogueIntelligibilityChange,
+  onAudioPlateSpringReverbChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2898,6 +2916,82 @@ export function AudioMixerPanel({
       createBypassAudioDialogueIntelligibilityConfig(),
       null,
     );
+  };
+
+  const [audioPlateSpringReverbExpanded, setAudioPlateSpringReverbExpanded] =
+    useState<boolean>(true);
+  const [audioPlateSpringReverbPresetId, setAudioPlateSpringReverbPresetId] =
+    useState<AudioPlateSpringReverbPresetId | null>(null);
+  const [audioPlateSpringReverbConfig, setAudioPlateSpringReverbConfig] = useState<
+    Readonly<AudioPlateSpringReverbConfig>
+  >(() => createBypassAudioPlateSpringReverbConfig());
+
+  const audioPlateSpringReverbSummary = useMemo(
+    () => summarizeAudioPlateSpringReverbConfig(audioPlateSpringReverbConfig),
+    [audioPlateSpringReverbConfig],
+  );
+
+  const commitAudioPlateSpringReverbConfig = (
+    nextConfig: Partial<AudioPlateSpringReverbConfig>,
+    nextPresetId: AudioPlateSpringReverbPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioPlateSpringReverbConfig(nextConfig);
+    setAudioPlateSpringReverbPresetId(nextPresetId);
+    setAudioPlateSpringReverbConfig(sanitized);
+    onAudioPlateSpringReverbChange?.(
+      sanitized,
+      summarizeAudioPlateSpringReverbConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioPlateSpringReverbPreset = (
+    presetId: AudioPlateSpringReverbPresetId,
+  ) => {
+    const preset = getAudioPlateSpringReverbPresetById(presetId);
+    if (!preset) return;
+    commitAudioPlateSpringReverbConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioPlateSpringReverbTopology = (
+    topology: AudioPlateSpringReverbTopology,
+  ) => {
+    const nextMix =
+      audioPlateSpringReverbConfig.wetDryMixPct <= 0
+        ? 26
+        : audioPlateSpringReverbConfig.wetDryMixPct;
+    commitAudioPlateSpringReverbConfig(
+      {
+        ...audioPlateSpringReverbConfig,
+        topology,
+        enabled: true,
+        wetDryMixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioPlateSpringReverbConfig = (
+    patch: Partial<AudioPlateSpringReverbConfig>,
+  ) => {
+    const nextMix =
+      patch.wetDryMixPct !== undefined
+        ? patch.wetDryMixPct
+        : audioPlateSpringReverbConfig.wetDryMixPct <= 0
+          ? 26
+          : audioPlateSpringReverbConfig.wetDryMixPct;
+    commitAudioPlateSpringReverbConfig(
+      {
+        ...audioPlateSpringReverbConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        wetDryMixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioPlateSpringReverbConfig = () => {
+    commitAudioPlateSpringReverbConfig(createBypassAudioPlateSpringReverbConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -11747,6 +11841,310 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDialogueIntelligibilitySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 117 — Audio Stereo Vintage Plate & Spring Reverb Damping, Pre-Delay & Tail Ducking */}
+      <VStack
+        data-testid="audio-plate-spring-reverb-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-plate-spring-reverb-toggle"
+              aria-expanded={audioPlateSpringReverbExpanded}
+              onClick={() => setAudioPlateSpringReverbExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioPlateSpringReverbExpanded ? '▾' : '▸'} Vintage Plate &amp; Spring Reverb
+              Damping &amp; Tail Ducking
+            </Button>
+            <Badge
+              variant={
+                audioPlateSpringReverbConfig.enabled &&
+                audioPlateSpringReverbConfig.wetDryMixPct > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioPlateSpringReverbConfig.enabled &&
+                audioPlateSpringReverbConfig.wetDryMixPct > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-plate-spring-reverb-reset"
+            onClick={handleResetAudioPlateSpringReverbConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioPlateSpringReverbExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Vintage Plate and Spring Reverb presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PLATE_SPRING_REVERB_PRESETS.map((preset) => {
+                const active = audioPlateSpringReverbPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-plate-spring-reverb-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioPlateSpringReverbPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Vintage Plate and Spring Reverb topologies"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_PLATE_SPRING_REVERB_TOPOLOGIES.map((topology) => {
+                const active =
+                  audioPlateSpringReverbConfig.enabled &&
+                  audioPlateSpringReverbConfig.topology === topology;
+                return (
+                  <Button
+                    key={topology}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-plate-spring-reverb-topology-${topology}`}
+                    onClick={() => handleSelectAudioPlateSpringReverbTopology(topology)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioPlateSpringReverbTopologyLabel(topology)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Pre-Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.preDelayMs.toFixed(0)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Pre-Delay (ms)"
+                  data-testid="audio-plate-spring-reverb-predelay-slider"
+                  min={0}
+                  max={250}
+                  step={1}
+                  value={[audioPlateSpringReverbConfig.preDelayMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ preDelayMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Decay Time (s)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.decaySeconds.toFixed(1)} s
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Decay Time (s)"
+                  data-testid="audio-plate-spring-reverb-decay-slider"
+                  min={0.2}
+                  max={6}
+                  step={0.1}
+                  value={[audioPlateSpringReverbConfig.decaySeconds]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ decaySeconds: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    HF Damping (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {(audioPlateSpringReverbConfig.hfDampingHz / 1000).toFixed(1)} kHz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb HF Damping (Hz)"
+                  data-testid="audio-plate-spring-reverb-damping-slider"
+                  min={1500}
+                  max={16000}
+                  step={100}
+                  value={[audioPlateSpringReverbConfig.hfDampingHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ hfDampingHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Low-Cut Mud Filter (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.lowCutHz} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Low-Cut Mud Filter (Hz)"
+                  data-testid="audio-plate-spring-reverb-lowcut-slider"
+                  min={40}
+                  max={600}
+                  step={10}
+                  value={[audioPlateSpringReverbConfig.lowCutHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ lowCutHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Diffusion Width (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.stereoWidthPct}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Stereo Diffusion Width (%)"
+                  data-testid="audio-plate-spring-reverb-width-slider"
+                  min={0}
+                  max={200}
+                  step={5}
+                  value={[audioPlateSpringReverbConfig.stereoWidthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ stereoWidthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dialogue Tail Ducking (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    -{audioPlateSpringReverbConfig.tailDuckingDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Dialogue Tail Ducking (dB)"
+                  data-testid="audio-plate-spring-reverb-ducking-slider"
+                  min={0}
+                  max={24}
+                  step={0.5}
+                  value={[audioPlateSpringReverbConfig.tailDuckingDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ tailDuckingDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Ducking Release (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.duckingReleaseMs} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Ducking Release (ms)"
+                  data-testid="audio-plate-spring-reverb-release-slider"
+                  min={40}
+                  max={800}
+                  step={10}
+                  value={[audioPlateSpringReverbConfig.duckingReleaseMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ duckingReleaseMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Wet/Dry Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioPlateSpringReverbConfig.wetDryMixPct}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Plate and Spring Reverb Wet/Dry Mix (%)"
+                  data-testid="audio-plate-spring-reverb-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioPlateSpringReverbConfig.wetDryMixPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioPlateSpringReverbConfig({ wetDryMixPct: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-plate-spring-reverb-status"
+              className="text-3xs font-mono"
+            >
+              {audioPlateSpringReverbSummary}
             </Text>
           </VStack>
         )}
