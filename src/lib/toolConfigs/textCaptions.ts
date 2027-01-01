@@ -246,6 +246,35 @@ const CAPTION_COLOR_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const UPPERCASE_CAPTIONS_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const UPPERCASE_CAPTIONS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['compact', 'Compact'],
+  ['impact', 'Impact'],
+  ['headline', 'Headline'],
+]);
+
+const MULTILINE_CAPTIONS_LINE_LABELS: ReadonlyMap<number, string> = new Map([
+  [0, '0 lines'],
+  [1, '1 line'],
+  [2, '2 lines'],
+  [3, '3 lines'],
+]);
+
+const MULTILINE_CAPTIONS_DENSITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tight', 'Tight'],
+  ['balanced', 'Balanced'],
+  ['airy', 'Airy'],
+]);
+
 const CAPTION_SIZE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['top-left', 'Top-Left'],
   ['top-center', 'Top-Center'],
@@ -1376,34 +1405,40 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Hormozi Yellow Hook', values: { size: 64, position: 'center', color: '#facc15', borderw: 5, crf: 18 } },
-      { label: 'Clean White Shorts', values: { size: 54, position: 'bottom-center', color: '#ffffff', borderw: 4, crf: 20 } },
-      { label: 'Neon Cyan Alert', values: { size: 60, position: 'top-center', color: '#22d3ee', borderw: 4, crf: 20 } },
-      { label: 'Compact Subtitle Caps', values: { size: 36, position: 'bottom-center', color: '#f8fafc', borderw: 2, crf: 22 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Hormozi Yellow Hook',
+        description:
+          'High-retention 64px centered ALL-CAPS yellow creator hook with bold 5px outline encoded at CRF 18 for Shorts and Reels.',
+        values: { size: 64, position: 'center', color: '#facc15', borderw: 5, crf: 18 },
+      },
+      {
+        label: 'Clean White Shorts',
+        description:
+          'Crisp 54px bottom-center ALL-CAPS white vertical video caption with 4px outline for talking-head explainers and podcasts.',
+        values: { size: 54, position: 'bottom-center', color: '#ffffff', borderw: 4, crf: 20 },
+      },
+      {
+        label: 'Neon Cyan Alert',
+        description:
+          'Punchy 60px top-center ALL-CAPS cyan callout banner with 4px dark stroke for product launches, tech demos, and highlights.',
+        values: { size: 60, position: 'top-center', color: '#22d3ee', borderw: 4, crf: 20 },
+      },
+      {
+        label: 'Compact Subtitle Caps',
+        description:
+          'Discreet 36px bottom-center ALL-CAPS slate-white subtitle with 2px outline suited for widescreen trailers and documentaries.',
+        values: { size: 36, position: 'bottom-center', color: '#f8fafc', borderw: 2, crf: 22 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 54, 20, 130));
       const bw = Math.round(sanitizeNumber(p.borderw, 4, 0, 12));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
       const color = sanitizeColor(String(p.color), '#facc15').replace(/^0x/i, '#');
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
       const tierKey = sz >= 72 ? 'headline' : sz >= 48 ? 'impact' : 'compact';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['compact', 'Compact'],
-        ['impact', 'Impact'],
-        ['headline', 'Headline'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
-      const tierLabel = tierLabels.get(tierKey) ?? 'Impact';
+      const posLabel = UPPERCASE_CAPTIONS_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
+      const tierLabel = UPPERCASE_CAPTIONS_TIER_LABELS.get(tierKey) ?? 'Impact';
       return `ALL-CAPS (${tierLabel}) · ${sz}px · ${posLabel} · ${color} · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
@@ -1530,31 +1565,40 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Standard 2-Line Stack', values: { size: 40, spacing: 14, color: '#ffffff', crf: 20 } },
-      { label: 'Compact 3-Line Subtitle', values: { size: 30, spacing: 10, color: '#f8fafc', crf: 22 } },
-      { label: 'Bold Yellow Hook Stack', values: { size: 56, spacing: 18, color: '#facc15', crf: 18 } },
-      { label: 'Airy Editorial Stack', values: { size: 44, spacing: 26, color: '#e2e8f0', crf: 19 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Standard 2-Line Stack',
+        description:
+          'Balanced 40px white two-line lower-third caption stack with 14px line spacing tailored for YouTube explainers and interviews.',
+        values: { size: 40, spacing: 14, color: '#ffffff', crf: 20 },
+      },
+      {
+        label: 'Compact 3-Line Subtitle',
+        description:
+          'Tight 30px slate-white three-line subtitle stack with 10px spacing designed for dense dialogue translations and tutorials.',
+        values: { size: 30, spacing: 10, color: '#f8fafc', crf: 22 },
+      },
+      {
+        label: 'Bold Yellow Hook Stack',
+        description:
+          'High-impact 56px yellow multi-line hook stack with 18px spacing encoded at CRF 18 to stop the scroll on Reels and Shorts.',
+        values: { size: 56, spacing: 18, color: '#facc15', crf: 18 },
+      },
+      {
+        label: 'Airy Editorial Stack',
+        description:
+          'Generously spaced 44px cool-gray editorial caption stack with 26px breathing room for documentary title cards and essays.',
+        values: { size: 44, spacing: 26, color: '#e2e8f0', crf: 19 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const activeLines = [p.line1, p.line2, p.line3].filter((l) => String(l || '').trim()).length;
       const sz = Math.round(sanitizeNumber(p.size, 40, 16, 96));
       const sp = Math.round(sanitizeNumber(p.spacing, 14, 4, 40));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
-      const lineLabels: ReadonlyMap<number, string> = new Map([
-        [0, '0 lines'],
-        [1, '1 line'],
-        [2, '2 lines'],
-        [3, '3 lines'],
-      ]);
       const densityKey = sp >= 22 ? 'airy' : sp >= 12 ? 'balanced' : 'tight';
-      const densityLabels: ReadonlyMap<string, string> = new Map([
-        ['tight', 'Tight'],
-        ['balanced', 'Balanced'],
-        ['airy', 'Airy'],
-      ]);
-      const lineLabel = lineLabels.get(activeLines) ?? `${activeLines} lines`;
-      const densityLabel = densityLabels.get(densityKey) ?? 'Balanced';
+      const lineLabel = MULTILINE_CAPTIONS_LINE_LABELS.get(activeLines) ?? `${activeLines} lines`;
+      const densityLabel = MULTILINE_CAPTIONS_DENSITY_LABELS.get(densityKey) ?? 'Balanced';
       return `${lineLabel} · ${sz}px · ${sp}px spacing (${densityLabel}) · CRF ${crf}`;
     },
     validate: (p) => (![p.line1, p.line2, p.line3].some((l) => String(l || '').trim()) ? 'Enter at least one caption line.' : null),

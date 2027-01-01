@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 804 static SEO/AEO routes (203 tools across 15 categories + 592 local workflow guides)
+Prerendered Coverage: 808 static SEO/AEO routes (203 tools across 15 categories + 596 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2502,6 +2502,22 @@ Open ClipSafe's Caption Color tool (/app/caption-color), drop your MP4, MOV, or 
 ### Scale Video Caption Size With Typography Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-caption-size-typography-scale-presets-offline-browser
 Open ClipSafe's Caption Size tool (/app/caption-size), load your local video, type your caption or headline, and choose one of 4 calibrated typography presets: Subtle Subtitle (32px), Standard Social (56px), Big Impact Hook (96px), or Giant Poster Title (136px). Adjust Font Size (16–160px), Outline Width (0–12px), Color, and Position with live tier telemetry—100% offline in your browser.
+
+### Add Panavision & Cooke Anamorphic Streak Flares to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-anamorphic-streak-flare-panavision-cooke-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Anamorphic Streak Flare & Oval Bokeh inside Video Scopes, and pick Panavision Blue Streak or Cooke Amber Anamorphic. Dial Streak Intensity (0–100%), Streak Threshold (140–250), Streak Length (10–100%), and Squeeze Ratio (1.33x–2.0x) for real-time O(W·H) bidirectional horizontal specular streak convolution and deterministic FFmpeg export—100% offline.
+
+### Add Anamorphic Oval Bokeh & Edge Chromatic Dispersion Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-anamorphic-oval-bokeh-edge-dispersion-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Anamorphic Streak Flare & Oval Bokeh inside Video Scopes, and select Vintage 2x Oval Bokeh or Cinema Edge Prism. Tune Oval Bokeh Blur (0–100%), Edge Chromatic Shift (0–12px), and Squeeze Ratio (1.33x–2.0x) to apply elliptical radial edge softening and outward R/B chromatic dispersion while preserving center sharpness—100% offline.
+
+### Add Bold Uppercase Impact Captions to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-uppercase-impact-captions-presets-offline-browser
+Open ClipSafe's Uppercase Impact Captions tool (/app/uppercase-captions), load your MP4, MOV, or WebM video locally, and select one of 4 studio presets—Hormozi Yellow Hook (64px centered yellow, 5px outline), Clean White Shorts (54px bottom-center), Neon Cyan Alert (60px top-center), or Compact Subtitle Caps (36px). ClipSafe converts your text to ALL-CAPS automatically and renders locally in your browser with zero uploads.
+
+### Create Multi-Line Stacked Video Captions With Spacing Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-multi-line-stacked-captions-presets-offline-browser
+Open ClipSafe's Multi-Line Stacked Captions tool (/app/multi-line-captions), load your video locally, enter up to 3 stacked caption lines, and choose from 4 studio presets: Standard 2-Line Stack (40px, 14px spacing), Compact 3-Line Subtitle (30px, 10px spacing), Bold Yellow Hook Stack (56px, 18px spacing), or Airy Editorial Stack (44px, 26px spacing). ClipSafe renders crisp multi-line drawtext filters 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

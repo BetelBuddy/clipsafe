@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-anamorphic-oval-bokeh-edge-dispersion-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anamorphic-oval-bokeh-edge-dispersion-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Try Standalone Video Vignette Tool",
+  "title": "Add Anamorphic Oval Bokeh & Edge Chromatic Dispersion Offline | ClipSafe",
+  "description": "Emulate 2x anamorphic elliptical edge oval bokeh softening and lateral Red/Blue chromatic prism dispersion with crisp center focus—100% locally in your browser.",
+  "h1": "Add Anamorphic Oval Bokeh & Edge Chromatic Dispersion Offline",
+  "subtitle": "Shape authentic 1.33x–2.0x squeezed peripheral bokeh falloff and optical R/B edge fringing while keeping your center subject tack-sharp inside ClipSafe's /editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Anamorphic Streak Flare & Oval Bokeh inside Video Scopes, and select Vintage 2x Oval Bokeh or Cinema Edge Prism. Tune Oval Bokeh Blur (0–100%), Edge Chromatic Shift (0–12px), and Squeeze Ratio (1.33x–2.0x) to apply elliptical radial edge softening and outward R/B chromatic dispersion while preserving center sharpness—100% offline.",
+  "sourceFormat": "Spherical Digital Video, Interviews, Music Videos, or Short Films (MP4, MOV, WebM)",
+  "targetFormat": "Anamorphic Cinema Footage With Elliptical 2x Oval Bokeh & Edge Chromatic Dispersion (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Elliptical Squeeze-Weighted Edge Bokeh vs. Uniform Radial Blur",
+      "from": "Applying circular Gaussian blur across the frame that softens faces and lacks vertical anamorphic stretch",
+      "to": "Anisotropic vertically elongated O(W·H) bokeh weighted by Squeeze Ratio (1.33x–2.0x) with a clean, tack-sharp center sweet spot"
+    },
+    {
+      "aspect": "Lateral R/B Edge Chromatic Dispersion vs. Full-Frame RGB Shift",
+      "from": "Shifting Red and Blue channels uniformly across the center of the image, making dialogue eyes look out of focus",
+      "to": "Radial edge-weighted lateral R/B chromatic dispersion (0–12px) that anchors Green on-axis and fringes only peripheral frame borders"
+    },
+    {
+      "aspect": "Zero-Upload Browser Optics vs. Heavy Desktop Lens Plugins",
+      "from": "Installing expensive third-party GPU plugins or uploading raw takes to cloud editors for vintage lens character",
+      "to": "Deterministic zero-dependency browser RGBA optical processing and matching FFmpeg rgbashift/gblur export with 100% local privacy"
+    }
+  ],
+  "pitfalls": [
+    "Pushing Edge Chromatic Shift above 8px on footage with small corner subtitles or HUD graphics can reduce text legibility—keep shift at 2.0–4.5px for narrative realism.",
+    "Match Squeeze Ratio to your framing aesthetic: 1.33x–1.5x gives subtle modern widescreen falloff, while 1.8x–2.0x produces bold vertical oval bokeh.",
+    "Keep center subjects framed within the inner 50% optical sweet spot so the elliptical edge falloff naturally draws viewer attention inward.",
+    "Toggle the Bypass button while comparing edges and center acuity to confirm your Mix percentage enhances depth without looking synthetic."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Video Into ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, or WebM clip into the local timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Select Vintage 2x Oval Bokeh or Cinema Edge Prism",
+      "text": "Expand Anamorphic Streak Flare & Oval Bokeh and click Vintage 2x Oval Bokeh for dreamy 2.0x edge softness or Cinema Edge Prism for bold lateral R/B dispersion."
+    },
+    {
+      "name": "Dial Oval Bokeh Blur, Edge Chromatic Shift & Squeeze Ratio",
+      "text": "Customize Oval Bokeh Blur (0–100%), Edge Chromatic Shift (0–12px), and Squeeze Ratio (1.33x–2.0x) to match your lens look."
+    },
+    {
+      "name": "Preview & Export Locally With Zero Uploads",
+      "text": "Check the live status readout, dial the parallel Mix slider to taste, and export your finished video 100% offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does anamorphic bokeh look vertically oval instead of round?",
+      "answer": "Anamorphic lenses compress the horizontal field of view by 1.33x to 2.0x onto the sensor; when desqueezed, out-of-focus background highlights stretch vertically into signature oval bokeh."
+    },
+    {
+      "question": "How does Edge Chromatic Dispersion keep the center of the frame sharp?",
+      "answer": "ClipSafe weights lateral Red/Blue pixel displacement by elliptical radial distance from the optical center, so displacement is zero at the center and grows smoothly toward the frame edges."
+    },
+    {
+      "question": "Is the alpha channel preserved during optical processing?",
+      "answer": "Yes. ClipSafe's Anamorphic Optics engine preserves alpha bytes verbatim and guarantees exact bit-identical bypass whenever disabled or at 0% Mix."
+    },
+    {
+      "question": "Does this run offline without sending my video to any server?",
+      "answer": "Yes. Every optical pass and FFmpeg.wasm export runs entirely in your local browser tab with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/vintage",
+    "/app/cinematic-orange-teal"
+  ]
+}

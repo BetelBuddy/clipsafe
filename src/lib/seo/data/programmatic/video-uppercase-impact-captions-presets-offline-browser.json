@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-uppercase-impact-captions-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-uppercase-impact-captions-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/uppercase-captions",
+  "ctaLabel": "Open Uppercase Impact Captions Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Add Bold Uppercase Impact Captions to Video Offline | ClipSafe",
+  "description": "Burn ALL-CAPS creator-style impact captions onto vertical Shorts, Reels, and TikToks with 4 studio presets (Hormozi Yellow Hook, Clean White Shorts, Neon Cyan Alert, Compact Subtitle Caps)—100% offline.",
+  "h1": "Add Bold Uppercase Impact Captions to Video Offline",
+  "subtitle": "Automatically force bold ALL-CAPS typography with calibrated outline thickness, anchor placement, and live telemetry inside ClipSafe's Uppercase Impact Captions tool.",
+  "directAnswer": "Open ClipSafe's Uppercase Impact Captions tool (/app/uppercase-captions), load your MP4, MOV, or WebM video locally, and select one of 4 studio presets—Hormozi Yellow Hook (64px centered yellow, 5px outline), Clean White Shorts (54px bottom-center), Neon Cyan Alert (60px top-center), or Compact Subtitle Caps (36px). ClipSafe converts your text to ALL-CAPS automatically and renders locally in your browser with zero uploads.",
+  "sourceFormat": "Vertical 9:16 TikToks, Reels, YouTube Shorts, or 16:9 Promos (MP4, MOV, WebM)",
+  "targetFormat": "Video With Burned-In ALL-CAPS Creator Impact Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Automatic ALL-CAPS Studio Presets vs. Manual Retyping",
+      "from": "Manually toggling Caps Lock and guessing font size, outline stroke, and color hex codes on every clip",
+      "to": "4 deeply frozen studio presets (Hormozi Yellow Hook, Clean White Shorts, Neon Cyan Alert, Compact Subtitle Caps) with automatic uppercase conversion"
+    },
+    {
+      "aspect": "Live Typography Tier Telemetry vs. Trial-and-Error Exports",
+      "from": "Exporting multiple test renders just to see if caption size, outline width, and CRF match your platform",
+      "to": "Instant live status readout showing ALL-CAPS tier (Compact, Impact, Headline), pixel size, anchor position, color hex, outline width, and CRF"
+    },
+    {
+      "aspect": "100% Private Local Encoding vs. Watermarked Cloud Caption Apps",
+      "from": "Uploading unreleased creator drafts to cloud caption services that stamp watermarks or paywall 1080p exports",
+      "to": "Instant FFmpeg.wasm local browser burn-in with crisp outlines, custom CRF control, zero uploads, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep uppercase hook lines concise (3–6 words) so 60–64px ALL-CAPS text stays comfortably inside vertical 9:16 safe margins without clipping at the edges.",
+    "Always pair bright yellow (#facc15) or cyan (#22d3ee) uppercase text with at least a 4–5px dark outline so letters remain legible over bright outdoor footage.",
+    "Use Center placement for opening 2-second scroll-stopping hooks, and switch to Bottom-Center for ongoing spoken captions to avoid covering the speaker's face.",
+    "Lower CRF to 18 for crisp typography edges on high-motion clips, or keep CRF at 20–22 for faster social uploads."
+  ],
+  "howTo": [
+    {
+      "name": "Open Uppercase Impact Captions (/app/uppercase-captions)",
+      "text": "Drop your local MP4, MOV, or WebM video into ClipSafe's browser-based Uppercase Impact Captions tool."
+    },
+    {
+      "name": "Pick One of the 4 Studio ALL-CAPS Presets",
+      "text": "Click Hormozi Yellow Hook, Clean White Shorts, Neon Cyan Alert, or Compact Subtitle Caps to apply calibrated size, color, position, and outline width."
+    },
+    {
+      "name": "Enter Your Caption & Check Live Status Telemetry",
+      "text": "Type your hook in any case—ClipSafe automatically forces ALL-CAPS and updates the live status readout with tier, size, anchor, color, and CRF."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Click export to burn your bold uppercase captions directly in your browser with zero cloud uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to type my caption in capital letters?",
+      "answer": "No. ClipSafe's Uppercase Impact Captions tool automatically transforms your text to ALL-CAPS in both the live preview overlay and the final FFmpeg render."
+    },
+    {
+      "question": "Which preset works best for TikTok and YouTube Shorts hooks?",
+      "answer": "Hormozi Yellow Hook uses 64px centered bright yellow (#facc15) ALL-CAPS text with a 5px dark outline at CRF 18—engineered specifically for high-retention vertical hooks."
+    },
+    {
+      "question": "Can I customize the text color, position, and outline thickness after selecting a preset?",
+      "answer": "Yes. Presets populate all controls in one click, and you can freely fine-tune Font Size (20–130px), Position, Text Color, Outline Width (0–12px), and Quality CRF."
+    },
+    {
+      "question": "Are my videos uploaded to a server to burn in uppercase captions?",
+      "answer": "Never. ClipSafe processes and encodes every frame 100% locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/uppercase-captions",
+    "/app/multi-line-captions",
+    "/app/caption-color",
+    "/editor"
+  ]
+}

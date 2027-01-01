@@ -473,6 +473,19 @@ import {
   type VideoOpticalDiffusionGlowMode,
   type VideoOpticalDiffusionGlowPresetId,
 } from '@/lib/videoOpticalDiffusionGlowEngine';
+import {
+  VIDEO_ANAMORPHIC_OPTICS_MODES,
+  VIDEO_ANAMORPHIC_OPTICS_PRESETS,
+  createBypassVideoAnamorphicOpticsConfig,
+  getVideoAnamorphicOpticsModeLabel,
+  getVideoAnamorphicOpticsPresetById,
+  isVideoAnamorphicOpticsBypassed,
+  sanitizeVideoAnamorphicOpticsConfig,
+  summarizeVideoAnamorphicOpticsConfig,
+  type VideoAnamorphicOpticsConfig,
+  type VideoAnamorphicOpticsMode,
+  type VideoAnamorphicOpticsPresetId,
+} from '@/lib/videoAnamorphicOpticsEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -654,6 +667,11 @@ export interface VideoScopesPanelProps {
     config: VideoOpticalDiffusionGlowConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Anamorphic Streak Flare, Edge Chromatic Dispersion & Oval Bokeh settings change. */
+  onVideoAnamorphicOpticsChange?: (
+    config: VideoAnamorphicOpticsConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -793,6 +811,7 @@ export function VideoScopesPanel({
   onVideoAnamorphicDesqueezeMatteChange,
   onVideoCrossProcessSlideChange,
   onVideoOpticalDiffusionGlowChange,
+  onVideoAnamorphicOpticsChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1058,6 +1077,11 @@ export function VideoScopesPanel({
     useState<VideoOpticalDiffusionGlowConfig>(() =>
       createBypassVideoOpticalDiffusionGlowConfig(),
     );
+  const [videoAnamorphicOpticsExpanded, setVideoAnamorphicOpticsExpanded] = useState(true);
+  const [activeVideoAnamorphicOpticsPresetId, setActiveVideoAnamorphicOpticsPresetId] =
+    useState<VideoAnamorphicOpticsPresetId | null>(null);
+  const [videoAnamorphicOpticsConfig, setVideoAnamorphicOpticsConfig] =
+    useState<VideoAnamorphicOpticsConfig>(() => createBypassVideoAnamorphicOpticsConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1277,6 +1301,10 @@ export function VideoScopesPanel({
   const videoOpticalDiffusionGlowSummary = useMemo(
     () => summarizeVideoOpticalDiffusionGlowConfig(videoOpticalDiffusionGlowConfig),
     [videoOpticalDiffusionGlowConfig],
+  );
+  const videoAnamorphicOpticsSummary = useMemo(
+    () => summarizeVideoAnamorphicOpticsConfig(videoAnamorphicOpticsConfig),
+    [videoAnamorphicOpticsConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2297,6 +2325,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoOpticalDiffusionGlow = () => {
     commitVideoOpticalDiffusionGlowConfig(createBypassVideoOpticalDiffusionGlowConfig(), null);
+  };
+
+  const commitVideoAnamorphicOpticsConfig = (
+    nextConfig: Partial<VideoAnamorphicOpticsConfig>,
+    presetId: VideoAnamorphicOpticsPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoAnamorphicOpticsConfig(nextConfig);
+    setVideoAnamorphicOpticsConfig(sanitized);
+    setActiveVideoAnamorphicOpticsPresetId(presetId);
+    onVideoAnamorphicOpticsChange?.(sanitized, summarizeVideoAnamorphicOpticsConfig(sanitized));
+  };
+
+  const handleSelectVideoAnamorphicOpticsPreset = (presetId: VideoAnamorphicOpticsPresetId) => {
+    const preset = getVideoAnamorphicOpticsPresetById(presetId);
+    if (!preset) return;
+    commitVideoAnamorphicOpticsConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoAnamorphicOptics = () => {
+    commitVideoAnamorphicOpticsConfig(createBypassVideoAnamorphicOpticsConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -13831,6 +13879,359 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoOpticalDiffusionGlowSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-anamorphic-optics-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-anamorphic-optics-toggle"
+              aria-expanded={videoAnamorphicOpticsExpanded}
+              onClick={() => setVideoAnamorphicOpticsExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoAnamorphicOpticsExpanded ? '▾' : '▸'} Anamorphic Streak Flare &amp; Oval Bokeh
+            </Button>
+            <Badge
+              variant={
+                !isVideoAnamorphicOpticsBypassed(videoAnamorphicOpticsConfig)
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                !isVideoAnamorphicOpticsBypassed(videoAnamorphicOpticsConfig)
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-anamorphic-optics-reset"
+            onClick={handleResetVideoAnamorphicOptics}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoAnamorphicOpticsExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Anamorphic Streak Flare & Oval Bokeh presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_ANAMORPHIC_OPTICS_PRESETS.map((preset) => {
+                const isActive = activeVideoAnamorphicOpticsPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-anamorphic-optics-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoAnamorphicOpticsPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Anamorphic Streak Flare & Oval Bokeh modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_ANAMORPHIC_OPTICS_MODES.map((opticsMode: VideoAnamorphicOpticsMode) => {
+                const isActive = videoAnamorphicOpticsConfig.mode === opticsMode;
+                return (
+                  <Button
+                    key={opticsMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-anamorphic-optics-mode-${opticsMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoAnamorphicOpticsConfig(
+                        {
+                          ...videoAnamorphicOpticsConfig,
+                          enabled: true,
+                          mode: opticsMode,
+                          streakIntensity:
+                            videoAnamorphicOpticsConfig.streakIntensity > 0
+                              ? videoAnamorphicOpticsConfig.streakIntensity
+                              : 64,
+                          mix:
+                            videoAnamorphicOpticsConfig.mix > 0
+                              ? videoAnamorphicOpticsConfig.mix
+                              : 95,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoAnamorphicOpticsModeLabel(opticsMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Streak Intensity (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicOpticsConfig.streakIntensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Streak Intensity (%)"
+                  data-testid="video-anamorphic-optics-streak-intensity-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicOpticsConfig.streakIntensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        streakIntensity: value,
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Streak Threshold
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicOpticsConfig.streakThreshold)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Streak Threshold"
+                  data-testid="video-anamorphic-optics-streak-threshold-slider"
+                  min={140}
+                  max={250}
+                  step={1}
+                  value={[videoAnamorphicOpticsConfig.streakThreshold]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        streakThreshold: value,
+                        streakIntensity: Math.max(45, videoAnamorphicOpticsConfig.streakIntensity),
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Streak Length (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicOpticsConfig.streakLength)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Streak Length (%)"
+                  data-testid="video-anamorphic-optics-streak-length-slider"
+                  min={10}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicOpticsConfig.streakLength]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        streakLength: value,
+                        streakIntensity: Math.max(45, videoAnamorphicOpticsConfig.streakIntensity),
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Oval Bokeh Blur (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicOpticsConfig.ovalBokehBlur)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Oval Bokeh Blur (%)"
+                  data-testid="video-anamorphic-optics-oval-bokeh-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicOpticsConfig.ovalBokehBlur]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        ovalBokehBlur: value,
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Edge Chromatic Shift (px)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicOpticsConfig.edgeChromaticShift.toFixed(1)}px
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Edge Chromatic Shift (px)"
+                  data-testid="video-anamorphic-optics-chromatic-shift-slider"
+                  min={0}
+                  max={12}
+                  step={0.5}
+                  value={[videoAnamorphicOpticsConfig.edgeChromaticShift]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        edgeChromaticShift: value,
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Squeeze Ratio (x)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoAnamorphicOpticsConfig.squeezeRatio.toFixed(2)}x
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Squeeze Ratio (x)"
+                  data-testid="video-anamorphic-optics-squeeze-ratio-slider"
+                  min={1.33}
+                  max={2.0}
+                  step={0.01}
+                  value={[videoAnamorphicOpticsConfig.squeezeRatio]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: true,
+                        squeezeRatio: value,
+                        mix: Math.max(85, videoAnamorphicOpticsConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoAnamorphicOpticsConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Anamorphic Optics Mix (%)"
+                  data-testid="video-anamorphic-optics-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoAnamorphicOpticsConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoAnamorphicOpticsConfig(
+                      {
+                        ...videoAnamorphicOpticsConfig,
+                        enabled: value > 0,
+                        streakIntensity:
+                          value > 0 &&
+                          videoAnamorphicOpticsConfig.streakIntensity <= 0 &&
+                          videoAnamorphicOpticsConfig.ovalBokehBlur <= 0 &&
+                          videoAnamorphicOpticsConfig.edgeChromaticShift <= 0
+                            ? 55
+                            : videoAnamorphicOpticsConfig.streakIntensity,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-anamorphic-optics-status"
+              className="text-3xs font-mono"
+            >
+              {videoAnamorphicOpticsSummary}
             </Text>
           </VStack>
         )}
